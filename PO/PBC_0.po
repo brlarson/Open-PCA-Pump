@@ -1,0 +1,186 @@
+-- VCgen: verification conditions of ../iPCA_Operation_Threads.sysml, ../BLESS_Types.sysml,
+--   ../Physical_Types.sysml, ../Platform/Abstract_Devices.sysml, ../Platform/Buses.sysml,
+--   ../Platform/CPAL.sysml, ../Platform/Communications.sysml, ../Platform/Device_Drivers.sysml,
+--   ../Platform/Feature_Groups.sysml, ../Platform/Functional.sysml, ../Platform/Hardware.sysml,
+--   ../Platform/Human_Machine_Interface.sysml, ../Platform/Logging.sysml,
+--   ../Platform/Operation.sysml, ../Platform/Peripherals.sysml, ../Platform/Platform.sysml,
+--   ../Platform/Platform_Properties.sysml, ../Platform/Safety.sysml, ../Platform/Security.sysml,
+--   ../Platform/Separation.sysml, ../Platform/Services.sysml, ../Platform/Storage_Services.sysml,
+--   ../iPCA_Assertions.sysml, ../iPCA_Boss.sysml, ../iPCA_Buses.sysml, ../iPCA_Communication.sysml,
+--   ../iPCA_Context.sysml, ../iPCA_Control_Panel.sysml, ../iPCA_Drug_Library.sysml,
+--   ../iPCA_Feature_Groups.sysml, ../iPCA_HMI.sysml, ../iPCA_Hardware.sysml,
+--   ../iPCA_Hazard_Sets.sysml, ../iPCA_Medical_Device.sysml, ../iPCA_Operation.sysml,
+--   ../iPCA_Peripherals.sysml, ../iPCA_Power.sysml, ../iPCA_Properties.sysml, ../iPCA_Safety.sysml,
+--   ../iPCA_Security.sysml, ../iPCA_Services.sysml, ../iPCA_Types.sysml
+
+Occurrences Patient_Bolus_Checker.i : minimum_time_between_bolus, patient_button_request,
+                                      patient_request_not_too_soon, patient_request_too_soon, quit,
+                                      powerOn, run, check_last_bolus_time, done_
+EventPort Patient_Bolus_Checker.i::patient_request_not_too_soon [1307] << PATIENT_REQUEST_NOT_TOO_SOON(now)
+                                                                              >>
+EventPort Patient_Bolus_Checker.i::patient_request_too_soon [1310] << PATIENT_REQUEST_TOO_SOON(now)
+                                                                          >>
+Assume Patient_Bolus_Checker.i [1320] << I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
+                                             I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]] >>
+Assume Patient_Bolus_Checker.i [1303] << patient_button_request@now
+                                             implies
+                                             (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] =
+                                             true) >>
+Assume Patient_Bolus_Checker.i [1316] << I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]
+                                             = I[[minimum_time_between_bolus::itm::value,now]] >>
+Assume Patient_Bolus_Checker.i [1316] << I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]
+                                             <=
+                                          I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]
+                                             >>
+Assume Patient_Bolus_Checker.i [1326] << I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
+                                             or I[[Patient_Bolus_Checker::bolus_allowed,now]] =
+                                             false >>
+Assume Patient_Bolus_Checker.i [1316] << I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]
+                                             = I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,instant(seconds(now))]]
+                                             >>
+Assume Patient_Bolus_Checker.i [1299] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+                                        realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])
+                                             >>
+
+-- Patient_Bolus_Checker.i: <<M(run)>> -> <<I>> from invariant I when complete state run has
+--   Assertion <<M(run)>> in its definition.
+Theorem Patient_Bolus_Checker.i::run_invariant
+P [1335] << LPB() >>
+S [1334] ->
+Q [1287] << (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
+                implies
+                (PATIENT_REQUEST_NOT_TOO_SOON(I[[Patient_Bolus_Checker::last_patient_bolus,now]])
+                and not (exists t~Instant that
+                           seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]) < seconds(t)
+                               and seconds(t) < seconds(now) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
+                               and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
+                               implies not (exists t~Instant that
+                                              seconds(t) < seconds(now)
+                                                  and PATIENT_REQUEST_NOT_TOO_SOON(t))) >>
+
+-- Patient_Bolus_Checker.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   powerOn, <<M(powerOn)>> -> <<e1 or e2 or . . . en>>
+--   trivially true:  go has no guard:  its execute condition is true
+
+-- Patient_Bolus_Checker.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   check_last_bolus_time, <<M(check_last_bolus_time)>> -> <<e1 or e2 or . . . en>>
+Theorem Patient_Bolus_Checker.i::check_last_bolus_time_serban
+P [1337] << LPB() and patient_button_request@now >>
+S [1336] ->
+Q [1362] << ((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
+                or (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]])) >
+                seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))
+            or ((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true)
+                and (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]]))
+                <= seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) >>
+
+-- Patient_Bolus_Checker.i: <<M(powerOn) and x>> A <<M(run)>> for go: powerOn-[x]->run{A}
+Theorem Patient_Bolus_Checker.i::go
+P [1333] << now = start >>
+S [1345] first start;
+         then assign bolus_allowed := false;
+         then done;
+Q [1335] << LPB() >>
+
+-- Patient_Bolus_Checker.i: <<M(run) and x>> A <<M(check_last_bolus_time)>> for button:
+--   run-[x]->check_last_bolus_time{A}
+Theorem Patient_Bolus_Checker.i::button
+P [1335] << LPB()
+            and (patient_button_request@now and (exists v~Item that
+                  v in I[[patient_button_request::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(run) ., now are
+                   not ((patient_button_request@u and (exists v~Item that
+                         v in I[[patient_button_request::incomingBuffer::elements,u]]))
+                             or (quit@u and (exists v~Item that
+                                               v in I[[quit::incomingBuffer::elements,u]])))) >>
+S [1355] first start;
+         then accept AadlEvent via patient_button_request {
+           @Assert{k=AssertKind::post; f="<< LPB() and patient_button_request@now >>";} }
+         then done;
+Q [1337] << LPB() and patient_button_request@now >>
+
+-- Patient_Bolus_Checker.i: <<M(check_last_bolus_time)
+--   and x>> A <<M(run)>> for nottoosoon: check_last_bolus_time-[x]->run{A}
+Theorem Patient_Bolus_Checker.i::nottoosoon
+P [1337] << (LPB() and patient_button_request@now)
+            and ((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
+                or (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]])) >
+                seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) >>
+S [1368] first start;
+         then send new AadlEvent() via patient_request_not_too_soon {
+           @Assert{k=AssertKind::pre; f="<< LPB() and patient_button_request@now and "+
+             "(I[[Patient_Bolus_Checker::bolus_allowed,now]] = false or "+
+             "seconds(now) - 60 * "+
+             "realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) > "+
+             "seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])) >>";}
+           @Assert{k=AssertKind::post; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) >>";} }
+         then assign last_patient_bolus := localClock.currentTime {
+           @Assert{k=AssertKind::post; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) and "+
+             "I[[Patient_Bolus_Checker::last_patient_bolus,now]] = now >>";} }
+         then assign bolus_allowed := true {
+           @Assert{k=AssertKind::post; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) and "+
+             "I[[Patient_Bolus_Checker::last_patient_bolus,now]] = now and "+
+             "I[[Patient_Bolus_Checker::bolus_allowed,now]] = true >>";} }
+         then done;
+Q [1335] << LPB() >>
+
+-- Patient_Bolus_Checker.i: <<M(check_last_bolus_time)
+--   and x>> A <<M(run)>> for toosoon: check_last_bolus_time-[x]->run{A}
+Theorem Patient_Bolus_Checker.i::toosoon
+P [1337] << (LPB() and patient_button_request@now)
+            and ((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true)
+                and (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]]))
+                <= seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) >>
+S [1393] first start;
+         then send new AadlEvent() via patient_request_too_soon;
+         then done;
+Q [1335] << LPB() >>
+
+-- Patient_Bolus_Checker.i: <<M(run) and x>> A <<M(done_)>> for quit_run: run-[x]->done_{A}
+Theorem Patient_Bolus_Checker.i::quit_run
+P [1335] << LPB()
+            and (quit@now and (exists v~Item that
+                                 v in I[[quit::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(run) ., now are
+                   not ((patient_button_request@u and (exists v~Item that
+                         v in I[[patient_button_request::incomingBuffer::elements,u]]))
+                             or (quit@u and (exists v~Item that
+                                               v in I[[quit::incomingBuffer::elements,u]])))) >>
+S [1403] first start;
+         then accept AadlEvent via quit {
+           @Assert{k=AssertKind::post; f="<< LPB() and quit@now >>";} }
+         then done;
+Q [1338] << true >>
+
+-- Labelled assertions
+
+-- PATIENT_REQUEST_NOT_TOO_SOON:  on Patient_Bolus_Checker, for Patient_Bolus_Checker.i
+[1274] << PATIENT_REQUEST_NOT_TOO_SOON : x~Instant : patient_button_request@x
+              and not (exists t~Instant that
+                         seconds(x) - 60 *
+                             realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+                             seconds(t) and seconds(t) < seconds(x)
+                             and PATIENT_REQUEST_NOT_TOO_SOON(t)) >>
+
+-- PATIENT_REQUEST_TOO_SOON:  on Patient_Bolus_Checker, for Patient_Bolus_Checker.i
+[1281] << PATIENT_REQUEST_TOO_SOON : x~Instant : patient_button_request@x
+              and PATIENT_REQUEST_NOT_TOO_SOON(I[[Patient_Bolus_Checker::last_patient_bolus,x]])
+              and seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]])
+              <= seconds(I[[Patient_Bolus_Checker::last_patient_bolus,x]]) >>
+
+-- LPB:  on Patient_Bolus_Checker, for Patient_Bolus_Checker.i, invariant
+[1287] << LPB : : (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
+              implies
+              (PATIENT_REQUEST_NOT_TOO_SOON(I[[Patient_Bolus_Checker::last_patient_bolus,now]])
+              and not (exists t~Instant that
+                         seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]) < seconds(t)
+                             and seconds(t) < seconds(now) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
+                             and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
+                             implies not (exists t~Instant that
+                                            seconds(t) < seconds(now)
+                                                and PATIENT_REQUEST_NOT_TOO_SOON(t))) >>
+
+-- minimum_time_between_bolusValue:  on Patient_Bolus_Checker::minimum_time_between_bolus, for Patient_Bolus_Checker.i, value
+[1299] << minimum_time_between_bolusValue : :=
+              realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
+

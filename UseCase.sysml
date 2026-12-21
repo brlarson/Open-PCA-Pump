@@ -1,0 +1,1514 @@
+//UseCase.sysml
+//the Open PCA Pump's use cases, from the Open PCA Pump Requirements
+//(artifact-requirements:  OpenPCArequirements.tex, tex/concepts.tex and uc/*.tex)
+package UseCase {
+  doc
+  /*
+   * The use cases of the Open PCA Pump (Requirements 3.1, Use Cases:  UC1 .. UC9), each a use
+   * case def with its ID as its short name.  Its subject is the PCA pump system, its actor the
+   * Requirements' primary actor (the context's Patient, Clinician or PCA_Control_App).  Its
+   * objective frames the system goals the use case relates to (Stakeholder's concerns G0 .. G8),
+   * assumes its preconditions and requires its postconditions, each a constraint whose doc is the
+   * Requirements' text.  Its main success scenario is a succession of actions s1, s2, ..., in the
+   * Requirements' order and numbering (other use cases refer to "steps 1 to 14 of Normal
+   * Operation"), each step's text its doc, verbatim, with the exception cases it names.
+   *
+   * As the Requirements have them:
+   *   - UC4's file holds UC5;  UC7, UC8 and UC9 relate to no system goal;
+   *   - UC9's (Prime Pump) precondition and postcondition are UC8's (Flush Pump), word for word:
+   *     probably a copying error in the Requirements, kept here as they are;
+   *   - UC3's step 4 names the exception case Inactivity Timeout, which is EC24.
+   *
+   * The exception cases (Requirements 3.2, Exception Cases:  EC1 .. EC24) are use case defs too,
+   * the same way, their exception success scenario their steps (EC22's are lettered b .. f, as
+   * the Requirements letter them).  A step's sub-items are in its doc.  Each use case step that
+   * names an exception case depends on it (a dependency from the step to the exception case).
+   * As the Requirements have them:
+   *   - EC1's actor is the patient or the clinician, EC18's the PCA pump (the subject), and
+   *     several have none;  EC7, EC8 and EC23's titles differ between the summary table and the
+   *     case (Over-Flow Rate Alarm, Under-Flow Rate Alarm/Warning, Alert-Stop-Sequence/
+   *     Alert-Stop-Start Sequence:  the case's are used);
+   *   - EC11 (Upstream Occlusion) describes a "blockage detected between pump and patient", as
+   *     EC10 does:  corrected here to between pump and reservoir, as the table has it;
+   *   - EC18 has no scenario;  EC22 has no item a);  EC24's scenario has a broken sentence
+   *     ("inactivity of / Similarly, ..."), its fragment removed here;  EC24 relates to no system
+   *     goal.
+   *
+   * The use case maps (UCM/pca.jucm) branch, loop and fork where the Requirements' scenarios are
+   * sequences:  their decisions are the use cases' too.  A use case whose map branches reads the
+   * maps' scenario variables (ref part vars : ScenarioVariables::Scenario_State), and:
+   *   - each OR-fork is a decide node named after it (its doc names the map's fork), each branch a
+   *     succession guarded by the map's condition (!x is not vars.x;  alarm_inactivation=
+   *     suspended_sound is vars.alarm_inactivation == Audio_Paused);  a condition the map writes
+   *     as the literal true or false stays so, except where a variable says it (UC2's and UC3's
+   *     timers read maximum_safe_dose, as UC3's map does);
+   *   - each OR-join, and each loop's re-entry, is a merge node;  each AND-fork and AND-join a
+   *     fork and a join node (EC1, EC10 .. EC12);
+   *   - each stub whose plug-in is a use case or an exception case is an included use case
+   *     (include use case ec4 : Power_On_Self_Test_Failure), at the step the stub stands for;
+   *   - a timer or waiting place with two outcomes is a decide node.
+   * UC1 holds its maps' decisions:  UC1, initialize, operate, exception and terminate's, and the
+   * checks that select an exception case (UC1.2's, UC1.9's, UC9's).  EC2, EC3 and EC4 hold their
+   * own (OrFork940 and OrFork973, OrFork1718, run POST), as UC2 and UC3 do:  each is included
+   * where the map enters its stub, and UC1 decides which of the stub's ends it reached
+   * (soft_limit_ended, hard_limit_ended, POST_ended), reading the same variables.  Below a
+   * step's granularity, and not here:  UC1.2's OrFork740 (no sound, which its acknowledgement
+   * reads as AudioFail), EC1's squawk timer, and EC7's OrFork6167, which sounds the alarm on the
+   * control panel or the clinician console, where the Requirements (and EC10 .. EC12's maps)
+   * have both.
+   *
+   * The maps' responsibilities' code is each step's assignments to vars, in order, after a comment
+   * naming the responsibility (EC2's s2:  assign vars.'message' := Rx_Exceeds_Soft_Limit);  the
+   * scenarios' own driver code (operate's loop_count, and the requests it sets from it) is left
+   * out.  The maps' start points' preconditions and end points' postconditions are constraints
+   * over vars:
+   *   - a use case's own are its objective's assume and require constraints, beside the
+   *     Requirements' (with several ends, each end's condition implies its postcondition);
+   *   - those of the maps UC1 holds (initialize, UC1.2, operate, terminate) are asserted
+   *     constraints of the step at that point:  pre_... when it starts, post_... when it is done,
+   *     at_... on a merge, when it is reached.
+   * The stubs' bindings' preconditions are all true.  The SFS Proof Assistant's Conform.py checks
+   * these conditions on every path (Conform.py "SFS examples/Open PCA Pump" --assertions).
+   */
+  private import iPCA_Context::Patient;
+  private import iPCA_Context::Clinician;
+  private import iPCA_Context::PCA_Control_App;
+  private import iPCA_Medical_Device::PCA_Pump_System;
+  private import Stakeholder::*;
+  private import ScenarioVariables::*;
+  private import iPCA_Types::AlarmInactivation;
+  private import iPCA_Types::PumpingMode;
+
+  use case def <UC1> Normal_Operation {
+    doc /* This use case describes normal operation of the PCA Pump.  Steps 1 through 14 define the
+      * actions required to begin infusing.  Steps 17 through 19 define the steps actions to cease
+      * infusing.  Step 15 is infusion, defined in other use cases, terminated by step 16,
+      * pressing the stop button. */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      frame concern g1 : Enough_Drug;
+      frame concern g2 : Not_Too_Much_Drug;
+      assume constraint { doc /* Patient is ready for infusion */ }
+      assume constraint { doc /* Physician has prescribed drug */ }
+      assume constraint { doc /* Pharmacy has filled prescription */ }
+      assume constraint { doc /* Pharmacy has installed drug library into PCA pump */ }
+      assume constraint { doc /* Drug has been delivered to clinician */ }
+      assume constraint { doc /* PCA pump is off */ }
+      require constraint { doc /* PCA pump is turned off */ }
+      require constraint { doc /* Infusion needle removed from patient */ }
+      assume constraint power_off {
+        doc /* the UC1 map's start point power-off:  Power=Off */
+        not vars.power_on
+      }
+      require constraint power_down {
+        doc /* the UC1 map's end point power-down:  Power=Off and !needle_in_vein and
+          * !vial_inserted and !tube_attached.  Its end error power-down asserts only Power=Off,
+          * but here the exception path takes UC1.17-19 too */
+        not vars.power_on and not vars.needle_in_vein and not vars.vial_inserted and
+          not vars.tube_attached
+      }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+
+    // UC1.1, then initialize (UC1.2-14):  each check's failure includes its exception case, all
+    // of them merged at initialization_failure (initialize's AuthenticationFailureJoin)
+    first start;
+    then action s1 { doc /* Clinician turns on PCA pump (Exception Case: Power-On Self Test Failure) */
+      // the UC1 map's UC1.1 press power switch:  Power:=On; pump_rate:=zero;
+      first start;
+      then assign vars.power_on := true;
+      then assign vars.pump_rate := PumpingMode::Off;
+      then done;
+      assert constraint post_UC1_2_14_start {
+        doc /* when s1 is done:  initialize's start point UC1.2-14 start, Power=On and
+          * pump_rate=zero */
+        vars.power_on and vars.pump_rate == PumpingMode::Off
+      }
+    }
+    then include use case ec4 : Power_On_Self_Test_Failure {
+      doc /* the POST stub:  EC4 decides (its run POST) */
+    }
+    then decide POST_ended { doc /* the POST stub's ends:  EC4end (passed), or POST failed */ }
+      if vars.POSTfail then initialization_failure;
+      if not vars.POSTfail then s2;
+    action s2 { doc /* Clinician presses button when hearing audible alarm sound (Exception
+      * Case: Sound Failure) */
+      assert constraint pre_UC1_2start {
+        doc /* when s2 starts:  UC1.2's start point UC1.2start, not POSTfail and Power=On and
+          * pump_rate=zero */
+        not vars.POSTfail and vars.power_on and vars.pump_rate == PumpingMode::Off
+      }
+      // UC1.2's Show "Touch Screen After Beep", UC1.2 make sound, Stop Ping and UC1.2 acknowledge
+      // audio
+      first start;
+      then assign vars.'message' := Scenario_Message::Touch_Screen_After_Beep;
+      then if vars.sound_made { assign vars.sound := Scenario_Sound::Ping; }
+      then assign vars.sound := Scenario_Sound::Silence;
+      then assign vars.AudioFail := not vars.PingHeard;
+      then done;
+    }
+    then decide audio_acknowledged { doc /* UC1.2's OrFork728 (the UC1.2 confirm audio stub) */ }
+      if vars.PingHeard then s3;
+      if vars.AudioFail then ec17;
+    include use case ec17 : Sound_Failure;
+    then initialization_failure;
+    action s3 { doc /* Clinician scans own badge */
+      assert constraint pre_UC1_2end {
+        doc /* when s3 starts:  UC1.2's end point UC1.2end (the audio acknowledged), not AudioFail
+          * and not POSTfail and Power=On and pump_rate=zero */
+        not vars.AudioFail and not vars.POSTfail and vars.power_on and
+          vars.pump_rate == PumpingMode::Off
+      }
+      // initialize's show:  "Scan Your Badge"
+      assign vars.'message' := Scenario_Message::Scan_Your_Badge;
+    }
+    then action s4 { doc /* Clinician is authenticated to operate PCA pump (Exception Case:
+      * Clinician Authentication Failure) */
+      // initialize's UC1.4 authenticate clinician
+      assign vars.clinician_ok := vars.clinician_authentic;
+    }
+    then decide check_clinician_authentication {
+      doc /* initialize's Check Clinician Authentication */
+    }
+      if vars.clinician_authentic then s5;
+      if not vars.clinician_authentic then ec14;
+    include use case ec14 : Clinician_Authentication_Failure;
+    then initialization_failure;
+    action s5 { doc /* Clinician scans patient information (wristband) */
+      // initialize's show:  "Scan Patient Wristband"
+      assign vars.'message' := Scenario_Message::Scan_Patient_Wristband;
+    }
+    then action s6 { doc /* Patient is authenticated to receive medical care (Exception Case:
+      * Patient Authentication Failure) */
+      // initialize's UC1.6 authenticate patient
+      assign vars.patient_ok := vars.patient_authentic;
+    }
+    then decide check_patient_authentication { doc /* initialize's Check Patient Authentication */ }
+      if vars.patient_authentic then s7;
+      if not vars.patient_authentic then ec15;
+    include use case ec15 : Patient_Authentication_Failure;
+    then initialization_failure;
+    action s7 { doc /* Clinician scans drug information and patient's prescription from drug
+      * container (vial) */
+      // initialize's Show:  "Scan Drug Label"
+      assign vars.'message' := Scenario_Message::Scan_Drug_Label;
+    }
+    then action s8 { doc /* Prescription is authenticated for the patient (Exception Case:
+      * Prescription Authentication Failure) */ }
+    then decide check_Rx_authentication { doc /* initialize's Check Rx Authentication */ }
+      if vars.Rx_authentic then s9;
+      if not vars.Rx_authentic then ec16;
+    include use case ec16 : Prescription_Authentication_Failure;
+    then initialization_failure;
+    action s9 { doc /* PCA pump compares prescription with its drug library (Exception Cases:
+      * Drug Library Soft Limit and Drug Library Hard Limit) */ }
+    then decide drug_in_library { doc /* UC1.9's OrFork5966 (the UC1.9 drug library check stub) */ }
+      if vars.drug_in_library then ec3;
+      if not vars.drug_in_library then initialization_failure;
+    include use case ec3 : Drug_Library_Hard_Limit {
+      doc /* the EC3 hard limit stub:  EC3 decides (its OrFork1718) */
+    }
+    then decide hard_limit_ended {
+      doc /* the EC3 hard limit stub's ends:  to EC2, Soft Limit, or Hard Limit Violated */
+    }
+      if vars.hard_ok then ec2;
+      if not vars.hard_ok then initialization_failure;
+    include use case ec2 : Drug_Library_Soft_Limit {
+      doc /* the EC2 soft limit stub, after EC3 hard limit's exit to EC2:  EC2 decides (its
+        * OrFork940 and OrFork973) */
+    }
+    then decide soft_limit_ended {
+      doc /* the EC2 soft limit stub's ends:  Rx okay (soft limits okay, or exceeded and
+        * approved), to UC1.9's end Rx okay;  or Soft Limit Rejected */
+    }
+      if not vars.soft_limit or vars.approve_soft_limit then s10;
+      if vars.soft_limit and not vars.approve_soft_limit then initialization_failure;
+    action s10 { doc /* Clinician puts drug vial into the reservoir and closes and locks the
+      * door */
+      // initialize's UC1.10a insert vial and UC1.10b close door (door:=Closed)
+      first start;
+      then assign vars.vial_inserted := true;
+      then assign vars.door_closed := true;
+      then done;
+    }
+    then action s11 { doc /* Clinician attaches infusion tube and needle to pump */
+      // initialize's UC1.11 attach tube
+      assign vars.tube_attached := true;
+    }
+    then action s12 { doc /* Clinician primes pump (Exception Case: Pump Priming Failure) */
+      // UC9's UC9.1 show:  "Prime Pump" and UC9.2 Clinician presses Start button (the UC1.12 prime
+      // stub)
+      first start;
+      then assign vars.'message' := Scenario_Message::Prime_Pump;
+      then assign vars.primed := not vars.bad_prime;
+      then done;
+    }
+    then decide primed { doc /* UC9's timer UC9.3 (the UC1.12 prime stub) */ }
+      if vars.bad_prime then ec6;
+      if not vars.bad_prime then s13;
+    include use case ec6 : Pump_Priming_Failure;
+    then initialization_failure;
+    action s13 { doc /* Clinician inserts infusion needle into patient's vein */
+      // initialize's UC1.13 insert needle
+      assign vars.needle_in_vein := true;
+    }
+    then resume_join;
+    merge resume_join { doc /* initialize's resume join:  UC1.20, resuming after stop (UC7) */ }
+    then action s14 { doc /* Clinician presses Start button to begin basal-rate infusion */
+      // initialize's UC1.14 start button
+      first start;
+      then assign vars.phase := Phase::Operating;
+      then assign vars.'message' := Scenario_Message::Infusing_Basal_Rate;
+      then assign vars.pump_rate := PumpingMode::Basal;
+      then done;
+      assert constraint post_UC1_2_14_end {
+        doc /* when s14 is done:  initialize's end point UC1.2-14 end, and operate's start point
+          * initialize finished */
+        vars.power_on and not vars.POSTfail and not vars.AudioFail and vars.Rx_ok and
+          vars.clinician_ok and vars.door_closed and vars.hard_ok and vars.needle_in_vein and
+          vars.patient_ok and vars.phase == Phase::Operating and vars.primed and
+          vars.tube_attached and vars.vial_inserted and vars.pump_rate == PumpingMode::Basal
+      }
+    }
+    then operating;
+    merge initialization_failure {
+      doc /* initialize's AuthenticationFailureJoin, to its end Initialization Failure */
+      assert constraint at_Initialization_Failure {
+        doc /* when it is reached:  initialize's end point Initialization Failure;  with not
+          * drug_in_library, which the map's condition lacks (UC1.9's check was the literals
+          * true and false) */
+        not vars.clinician_authentic or not vars.patient_authentic or not vars.Rx_authentic or
+          not vars.drug_in_library or not vars.hard_ok or
+          (vars.soft_limit and not vars.approve_soft_limit) or vars.POSTfail or vars.AudioFail or
+          not vars.primed
+      }
+    }
+    then exception_case_join;
+
+    // operate (UC1.15-16):  infusing basal rate until an error, the stop button, or a bolus
+    // request;  a bolus (UC2, UC3) or a resumed hazard (UC4-5, EC8, EC18, EC20) loops back
+    merge operating { doc /* operate's OrJoin254 */ }
+    then action s15 { doc /* Bolus dose infused upon request; see Use Case: Bolus Infusion */
+      // operate's detect error?
+      assign vars.error_detected := vars.error_exists;
+    }
+    then decide error_occurs { doc /* operate's error occurs */ }
+      if vars.error_detected then exceptions;
+      if not vars.error_detected then press_stop_button;
+    decide press_stop_button { doc /* operate's press stop button */ }
+      if vars.stop_button then s16;
+      if not vars.stop_button then press_patient_button;
+    decide press_patient_button { doc /* operate's press patient button */ }
+      if vars.patient_bolus_request then uc2;
+      if not vars.patient_bolus_request then clinician_bolus;
+    include use case uc2 : Patient_Requested_Bolus;
+    then decide patient_bolus_ended {
+      doc /* the UC2 stub's ends:  resume basal rate, or EC13 Maximum Safe Dose */
+    }
+      if not vars.maximum_safe_dose then operating;
+      if vars.maximum_safe_dose then exceptions;
+    decide clinician_bolus {
+      doc /* operate's clinician bolus;  no request:  UC1.15 continue basal */
+    }
+      if vars.clinician_bolus_request then uc3;
+      if not vars.clinician_bolus_request then operating;
+    include use case uc3 : Clinician_Requested_Bolus;
+    then decide clinician_bolus_ended {
+      doc /* the UC3 stub's ends:  pump basal rate, or EC13 Maximum Safe Dose */
+    }
+      if not vars.maximum_safe_dose then operating;
+      if vars.maximum_safe_dose then exceptions;
+
+    // the exception stub:  each hazard's use case, then resume infusion or halt
+    merge exceptions { doc /* operate's OrJoin3613, into the exception stub */ }
+    then decide which_exception {
+      doc /* exception's OrFork4916:  each branch's condition is true */
+    }
+      if true then uc4;
+      if true then ec7;
+      if true then ec8;
+      if true then ec9;
+      if true then ec10;
+      if true then ec11;
+      if true then ec12;
+      if true then ec18;
+      if true then ec20;
+      if true then ec21;
+    include use case uc4 : Externally_Detected_Hazard;
+    then uc5;
+    include use case uc5 : Resume_After_Externally_Detected_Hazard;
+    then decide safe_to_resume { doc /* UC4-5's OrFork3814 (the UC4-5 stub's ends) */ }
+      if vars.safe_to_resume then resume_infusion;
+      if not vars.safe_to_resume then error_halt;
+    include use case ec7 : Over_Flow_Rate_Alarm;
+    then error_halt;
+    include use case ec8 : Under_Flow_Rate_Warning;
+    then resume_infusion;
+    include use case ec9 : Pump_Overheating;
+    then error_halt;
+    include use case ec10 : Downstream_Occlusion;
+    then error_halt;
+    include use case ec11 : Upstream_Occlusion;
+    then error_halt;
+    include use case ec12 : Air_In_Line_Embolism;
+    then error_halt;
+    include use case ec18 : Network_Failure;
+    then resume_infusion;
+    include use case ec20 : Reservoir_Low;
+    then resume_infusion;
+    include use case ec21 : Reservoir_Empty;
+    then error_halt;
+    merge resume_infusion { doc /* exception's OrJoin5053, to its end Resume Infusion */ }
+    then operating;
+    merge error_halt {
+      doc /* exception's OrJoin4978, to its end error halt (operate's Error Stop) */
+    }
+    then exception_case_join;
+
+    // terminate (UC1.17-19):  stopped, the clinician resumes (UC7) or ends the infusion;  an
+    // initialization failure or an error halt ends it the same way (UC1's Exception Case Join)
+    action s16 { doc /* Clinician presses Stop button to halt infusion */
+      // terminate's stop pumping
+      assign vars.pump_rate := PumpingMode::Off;
+      assert constraint post_UC1_16_19 {
+        doc /* when s16 is done:  operate's end point UC1.16-19 and terminate's start point from
+          * UC1.16, stop_button */
+        vars.stop_button
+      }
+    }
+    then decide resume_after_stop { doc /* terminate's OrFork3516 */ }
+      if vars.resume_infusion then uc7;
+      if not vars.resume_infusion then exception_case_join;
+    include use case uc7 : Resume_Infusion;
+    then resume_join;
+    merge exception_case_join {
+      doc /* UC1's Exception Case Join, merged with terminate's path to UC1.17:  the map's
+        * exception path repeats UC1.17-19 (remove needle, flush, turn off power) */
+    }
+    then action s17 { doc /* Clinician removes infusion needle from patient's vein, and infusion
+      * tube from pump */
+      // terminate's UC1.17 remove needle (and the UC1 map's remove needle)
+      first start;
+      then assign vars.needle_in_vein := false;
+      then assign vars.tube_attached := false;
+      then done;
+    }
+    then include use case uc8 : Flush_Pump { doc /* the UC1.18 Flush stub */ }
+    then action s18 { doc /* Clinician removes drug vial, returning remaining drug to pharmacy */ }
+    then action s19 { doc /* Clinician turns off PCA pump power. */
+      // terminate's UC1.19 turn off (and the UC1 map's turn off power)
+      assign vars.power_on := false;
+    }
+    then done;
+  }
+
+  use case def <UC2> Patient_Requested_Bolus {
+    doc /* This use case describes operation when the patient requests an extra dose of drug. */
+    subject pump : PCA_Pump_System;
+    actor patient : Patient;
+    objective {
+      frame concern g1 : Enough_Drug;
+      frame concern g2 : Not_Too_Much_Drug;
+      assume constraint { doc /* Steps 1 to 14 of Normal Operation Use Case completed */ }
+      assume constraint { doc /* Basal rate being infused */ }
+      assume constraint { doc /* Prescribed minimum time between boluses has elapsed */ }
+      require constraint { doc /* Resume basal rate infusion */ }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+
+    first start;
+    then action s1 { doc /* Patient presses bolus request button */ }
+    then action s2 { doc /* Time since last bolus compared with prescribed minimum time between
+      * boluses (Exception Case: Bolus Request Too Soon) */ }
+    then decide too_soon { doc /* UC2's OrFork604 */ }
+      if vars.patient_bolus_request_too_soon then ec1;
+      if not vars.patient_bolus_request_too_soon then s3;
+    include use case ec1 : Bolus_Request_Too_Soon;
+    then finished;
+    action s3 { doc /* If not too soon, begin infusing VTBI (Exception Case: Maximum Safe
+      * Dose) */ }
+    then decide vtbi_infused {
+      doc /* UC2's timer U2.3 infuse VTBI:  the map's conditions are the literals true (to UC2.4)
+        * and false (to EC13), read here as UC3's timer reads them, maximum_safe_dose */
+    }
+      if not vars.maximum_safe_dose then s4;
+      if vars.maximum_safe_dose then ec13;
+    include use case ec13 : Maximum_Safe_Dose;
+    then finished;
+    action s4 { doc /* After prescribed volume-to-be-infused (VTBI) has been infused, resume
+      * basal rate infusion */ }
+    then finished;
+    merge finished { doc /* UC2's OrJoin619, to resume basal rate, and its end EC13 */ }
+    then done;
+  }
+
+  use case def <UC3> Clinician_Requested_Bolus {
+    doc /* This use case describes operation when the clinician requests an extra dose of drug. */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      frame concern g1 : Enough_Drug;
+      frame concern g2 : Not_Too_Much_Drug;
+      assume constraint { doc /* Steps 1 to 14 of Normal Operation Use Case completed */ }
+      assume constraint { doc /* Basal rate being infused */ }
+      require constraint { doc /* Resume basal rate infusion */ }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+
+    first start;
+    then action s1 { doc /* Clinician scans own badge */ }
+    then action s2 { doc /* Clinician is authenticated to operate PCA pump (Exception Case:
+      * Clinician Authentication Failure) */ }
+    then decide choose_duration {
+      doc /* UC3's OrFork5914:  the clinician chooses a duration, or not (each condition true) */
+    }
+      if true then s3;
+      if true then duration_chosen;
+    action s3 { doc /* Clinician (optionally) sets duration of bolus infusion on Control
+      * Panel */ }
+    then duration_chosen;
+    merge duration_chosen { doc /* UC3's OrJoin5931 */ }
+    then action s4 { doc /* Clinician requests bolus infusion on Control Panel, by pressing the
+      * Start Button (Exception Case: Inactivity Timeout) */ }
+    then action s5 { doc /* Begin infusing bolus at rate so that prescribed VTBI is infused over the
+      * duration selected by the clinician, interrupted by a patient-requested bolus, and resumed
+      * afterward. (Exception Case: Maximum Safe Dose) */
+      // UC3's UC3.3 begin clinician bolus (pump_rate:=square)
+      assign vars.pump_rate := PumpingMode::Clinician_Bolus;
+    }
+    then decide vtbi_infused {
+      doc /* UC3's timer U3.3:  maximum_safe_dose to EC13, else (the map's literal true) UC3.4 */
+    }
+      if vars.maximum_safe_dose then ec13;
+      if not vars.maximum_safe_dose then s6;
+    include use case ec13 : Maximum_Safe_Dose;
+    then finished;
+    action s6 { doc /* When the duration ends, resume basal rate infusion */
+      // UC3's UC3.4 resume basal rate
+      assign vars.pump_rate := PumpingMode::Basal;
+    }
+    then finished;
+    merge finished { doc /* UC3's ends, pump basal rate and EC13 */ }
+    then done;
+  }
+
+  use case def <UC4> Externally_Detected_Hazard {
+    doc /* This use case describes operation when a control application, executed by a network
+      * supervisor, determines a hazard may exist by monitoring other networked devices such as
+      * pulse oximeters, respiration monitors, or electrocardiograms. */
+    subject pump : PCA_Pump_System;
+    actor control_application : PCA_Control_App { doc /* Control Application (on Network
+      * Supervisor) */ }
+    objective {
+      frame concern g2 : Not_Too_Much_Drug;
+      frame concern g3 : Hazards_Notified;
+      assume constraint { doc /* Steps 1 to 14 of Normal Operation Use Case completed */ }
+      assume constraint { doc /* Basal rate or bolus rate being infused */ }
+      assume constraint { doc /* PCA pump communicating with Control Application over network */ }
+      assume constraint { doc /* Monitoring device(s) communicating with Control Application over
+        * network */ }
+      assume constraint { doc /* Control Application app initialized and registered to PCA pump and
+        * monitoring devices */ }
+      require constraint { doc /* KVO rate infusion */ }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+    first start;
+    then action s1 { doc /* Control Application determines that a patient-hazard may be occurring */ }
+    then action s2 { doc /* Control Application issues alarm which displays and sounds on the
+      * Clinician Console */ }
+    then action s3 { doc /* Control Application signals PCA pump to switch to KVO infusion rate */ }
+    then action s4 { doc /* PCA pump switches to KVO infusion rate */
+      // UC4-5's UC4.4 pump KVO rate
+      first start;
+      then assign vars.prior_pump_rate := vars.pump_rate;
+      then assign vars.pump_rate := PumpingMode::KVO;
+      then done;
+    }
+    then action s5 { doc /* PCA pump signals Control Application that it has switched to KVO rate
+      * infusion */
+      // UC4-5's U4.5 Signal Control Application of KVO
+      assign vars.pump_rate := PumpingMode::KVO;
+    }
+    then action s6 { doc /* Display "Hazard Detected by Control Application, pump rate=KVO" on
+      * Control Panel and Clinician Console */ }
+    then done;
+  }
+
+  use case def <UC5> Resume_After_Externally_Detected_Hazard {
+    doc /* This use case describes operation when the infusion rate had been switched to KVO because
+      * a Control Application determined a hazard may exist, and the clinician has determined it is
+      * safe to return to normal operation. */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      frame concern g1 : Enough_Drug;
+      assume constraint { doc /* Control Application determined a hazard may exist */ }
+      assume constraint { doc /* Clinician notified of hazard by alarm on Clinician Console */ }
+      assume constraint { doc /* PCA pump switched to KVO infusion rate */ }
+      require constraint { doc /* Normal operation resumed */ }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+
+    first start;
+    then action s1 { doc /* Clinician checks patient vital signs */ }
+    then action s2 { doc /* Clinician determines it is safe to resume prescribed infusion, or stops
+      * pump */ }
+    then decide safe_to_resume { doc /* UC4-5's OrFork3814:  is safe, or is not (error stop) */ }
+      if vars.safe_to_resume then s3;
+      if not vars.safe_to_resume then finished;
+    action s3 { doc /* Clinician clears Control Application-generated alarm on Clinician
+      * Console */ }
+    then action s4 { doc /* Control Application signals PCA pump to resume prescribed infusion */ }
+    then action s5 { doc /* PCA pump resumes prescribed infusion */
+      // UC4-5's U5.5 Resume Prescribed Infusion
+      assign vars.pump_rate := vars.prior_pump_rate;
+    }
+    then action s6 { doc /* PCA pump signals Control Application and Control Panel of resumption */ }
+    then action s7 { doc /* Control Application indicates normal operation has resumed on Clinician
+      * Console */ }
+    then finished;
+    merge finished { doc /* UC4-5's ends, normal operation and error stop */ }
+    then done;
+  }
+
+  use case def <UC6> Audible_Alarm_Inactivation {
+    doc /* The Clinician using the Control Panel, or the Clinician Console, may inactive audible
+      * alarm indication either temporarily or indefinitely.  (Console-Initiated Audible Alarm
+      * Inactivation.)  Alternate success scenario:  all alarms and warnings are cancelled upon
+      * pressing the stop button. */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      frame concern g3 : Hazards_Notified;
+      assume constraint { doc /* Normal operation */ }
+      require constraint { doc /* Audible alarm on PCA pump inactivated */ }
+      require constraint { doc /* Visual indication of audible alarm inactivation */ }
+      assume constraint Active_Alarm {
+        doc /* UC6's start point Active Alarm:  alarm_inactivation=normal */
+        vars.alarm_inactivation == AlarmInactivation::On
+      }
+      require constraint Alarm_Re_activated {
+        doc /* UC6's end point Alarm Re-activated:  alarm_inactivation=normal */
+        vars.alarm_inactivation == AlarmInactivation::On
+      }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+
+    first start;
+    then action s1 { doc /* Clinician using the Control Panel, or the Clinician Console, tells
+      * device to inactivate audible alarms either temporarily or indefinitely */ }
+    then action s2 { doc /* PCA pump inactivates audible alarms */
+      // UC6's UC6.3 Inactivate Audible Alarms
+      assign vars.alarm_inactivation := vars.inactivation_choice;
+    }
+    then action s3 { doc /* PCA pump indicates audible alarm inactivation to both the Control Panel
+      * and the Clinician Console */ }
+    then decide temporary {
+      doc /* UC6's OrFork4216:  audible alarms suspended (suspended_sound, Audio_Paused), or not */
+    }
+      if vars.alarm_inactivation == AlarmInactivation::Audio_Paused then reactivation_timer;
+      if not (vars.alarm_inactivation == AlarmInactivation::Audio_Paused)
+        then clinician_reactivates;
+    decide reactivation_timer {
+      doc /* UC6's reactivation timer:  the clinician reactivates first (the map's literal true), or
+        * the pause elapses (false) */
+    }
+      if true then clinician_reactivates;
+      if false then s4;
+    action s4 { doc /* If temporary, alarm reactivates after alarm pause duration
+      * Delta_ap = 10 minutes */
+      // UC6's UC6.6 Pump Reactivates Alarm, after OrJoin4348
+      assign vars.alarm_inactivation := AlarmInactivation::On;
+    }
+    then reactivated;
+    merge clinician_reactivates { doc /* UC6's OrJoin4272 */ }
+    then action s5 { doc /* Clinician may reactivate audible alarm from either the Control Panel,
+      * or the Clinician Console */
+      // UC6's UC6.6 Pump Reactivates Alarm, after OrJoin4348
+      assign vars.alarm_inactivation := AlarmInactivation::On;
+    }
+    then reactivated;
+    merge reactivated { doc /* UC6's OrJoin4348, then UC6.6 Pump Reactivates Alarm */ }
+    then done;
+  }
+
+  use case def <UC7> Resume_Infusion {
+    doc /* Resume infusion after stop. */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      assume constraint { doc /* Infusion Halted by Stop Button */ }
+      require constraint { doc /* Resume previous normal operation */ }
+      assume constraint UC7_Resume_After_Stop {
+        doc /* terminate's end point UC7 Resume After Stop:  pump_rate=zero */
+        vars.pump_rate == PumpingMode::Off
+      }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+    first start;
+    then action s1 { doc /* Clinician presses Start Button */ }
+    then action s2 { doc /* Previous normal operation resumes */ }
+    then done;
+  }
+
+  use case def <UC8> Flush_Pump {
+    doc /* Flush drug from pump after removal of needle before turning off. */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      assume constraint { doc /* Infusion Halted by Stop Button */ }
+      assume constraint { doc /* Needle Removed From Patient */ }
+      assume constraint { doc /* Infusion Tube Removed From Pump */ }
+      require constraint { doc /* Drug Flushed from Pump */ }
+      assume constraint Start_UC1_18_Flush {
+        doc /* UC8's start point Start UC1.18 Flush:  !needle_in_vein and !tube_attached */
+        not vars.needle_in_vein and not vars.tube_attached
+      }
+      require constraint Finish_UC1_18_Flush {
+        doc /* UC8's end point Finish UC1.18 Flush:  !needle_in_vein and !vial_inserted and
+          * !tube_attached and pump_rate=zero and flushed and !flushing_liquid */
+        not vars.needle_in_vein and not vars.vial_inserted and not vars.tube_attached and
+          vars.pump_rate == PumpingMode::Off and vars.flushed and not vars.flushing_liquid
+      }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+    first start;
+    then action s1 { doc /* Clinician presses Stop Button again */
+      // UC8's UC8.1 Press Stop Button Again
+      assign vars.pump_rate := PumpingMode::Off;
+    }
+    then action s2 { doc /* Message displayed to replace drug vial with flushing liquid */ }
+    then action s3 { doc /* Clinician removes current drug in reservoir */
+      // UC8's UC8.3 Clinician replaces drug in reservoir with flushing liquid (removes the drug)
+      assign vars.vial_inserted := false;
+    }
+    then action s4 { doc /* Clinician scans drug to be used for flush and checks that it is
+      * correct */ }
+    then action s5 { doc /* Clinician places flush liquid into the reservoir */
+      // UC8's UC8.3 Clinician replaces drug in reservoir with flushing liquid (places the flushing
+      // liquid)
+      assign vars.flushing_liquid := true;
+    }
+    then action s6 { doc /* Clinician presses Flush Button */ }
+    then action s7 { doc /* Pump flushing liquid until Clinician presses Stop Button */ }
+    then action s8 { doc /* Message displayed to remove flushing liquid, then turn off power */
+      // UC8's UC8.6 show "remove flushing liquid and turn off power"
+      assign vars.flushed := true;
+    }
+    then action s9 { doc /* Clinician removes flushing liquid */
+      // UC8's UC8.7 Clinician removes flushing liquid
+      assign vars.flushing_liquid := false;
+    }
+    then done;
+  }
+
+  use case def <UC9> Prime_Pump {
+    doc /* Pump drug through tube and needle to expel any residual air after loading drug into
+      * reservoir.  (Its precondition and postcondition are the Requirements' as written, the same
+      * as Flush Pump's:  see the package's doc.) */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      assume constraint { doc /* Infusion Halted by Stop Button */ }
+      assume constraint { doc /* Needle Removed From Patient */ }
+      assume constraint { doc /* Infusion Tube Removed From Pump */ }
+      require constraint { doc /* Drug Flushed from Pump */ }
+      require constraint UC1_12end {
+        doc /* UC9's end point UC1.12end (primed in time):  primed */
+        not vars.bad_prime implies vars.primed
+      }
+      require constraint Prime_Failed {
+        doc /* UC9's end point Prime Failed:  !primed */
+        vars.bad_prime implies not vars.primed
+      }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+
+    first start;
+    then action s1 { doc /* Message displayed to start priming */
+      // UC9's UC9.1 show:  "Prime Pump"
+      assign vars.'message' := Scenario_Message::Prime_Pump;
+    }
+    then action s2 { doc /* Clinician presses Start Button */
+      // UC9's UC9.2 Clinician presses Start button
+      assign vars.primed := not vars.bad_prime;
+    }
+    then action s3 { doc /* Pump drug until Clinician presses Stop Button (time-out Exception Case:
+      * Pump Priming Failure) */ }
+    then decide priming_timeout { doc /* UC9's timer UC9.3 */ }
+      if vars.bad_prime then ec6;
+      if not vars.bad_prime then s4;
+    include use case ec6 : Pump_Priming_Failure;
+    then finished;
+    action s4 { doc /* Clinician presses Stop Button before priming time-out */ }
+    then action s5 { doc /* Stop pumping */ }
+    then action s6 { doc /* Message displayed that priming was successful */ }
+    then finished;
+    merge finished { doc /* UC9's ends, UC1.12end and Prime Failed */ }
+    then done;
+  }
+
+  // ---------------------------------------------------------------- exception cases (3.2)
+
+  use case def <EC1> Bolus_Request_Too_Soon {
+    doc /* A bolus is requested prior to prescribed minimum time elapsing between boluses. */
+    subject pump : PCA_Pump_System;
+    actor patient : Patient[0..1] { doc /* Patient or Clinician */ }
+    actor clinician : Clinician[0..1] { doc /* Patient or Clinician */ }
+    objective {
+      frame concern g2 : Not_Too_Much_Drug;
+      frame concern g3 : Hazards_Notified;
+      assume constraint { doc /* Patient received recent bolus */ }
+      require constraint { doc /* No bolus infused */ }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+    first start;
+    then action s1 { doc /* Check of minimum time between boluses fails (Use Cases: Patient-Requested
+      * Bolus or Clinician-Requested Bolus) */ }
+    then fork announce_and_log { doc /* EC1's AndFork1840 */ }
+      then s2;
+      then s3;
+    action s2 { doc /* Control Panel and Clinician Console (if connected) issue audible warning
+      * and display visual warning */
+      // EC1's EC1.2 announce, then Stop Squawk after its Half-Second timer
+      first start;
+      then assign vars.'message' := Scenario_Message::Drug_Request_Too_Soon;
+      then assign vars.sound := Scenario_Sound::Squawk;
+      then assign vars.sound := Scenario_Sound::Silence;
+      then done;
+    }
+    action s3 { doc /* Warning recorded in Fault Log */ }
+    first s2 then announced_and_logged;
+    first s3 then announced_and_logged;
+    join announced_and_logged { doc /* EC1's AndJoin1841 */ }
+    then done;
+  }
+
+  use case def <EC2> Drug_Library_Soft_Limit {
+    doc /* Programmed or prescribed basal rate or bolus VTBI exceeds Drug Library soft limits. */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      frame concern g2 : Not_Too_Much_Drug;
+      frame concern g3 : Hazards_Notified;
+      assume constraint { doc /* Drug library loaded into PCA pump by pharmacy */ }
+      require constraint { doc /* Either Clinician sets infusion rate within soft limits, or
+        * Clinician explicitly authorizes infusion rate exceeding soft limits */ }
+      assume constraint EC2_Soft_Limit {
+        doc /* EC2's start point EC2 Soft Limit:  hard_ok */
+        vars.hard_ok
+      }
+      require constraint Rx_okay_end {
+        doc /* EC2's end point Rx okay (soft limits okay, or approved):  Rx_ok */
+        (not vars.soft_limit or vars.approve_soft_limit) implies vars.Rx_ok
+      }
+      require constraint Soft_Limit_Rejected_end {
+        doc /* EC2's end point Soft Limit Rejected:  !Rx_ok and soft_limit and !approve_soft_limit */
+        (vars.soft_limit and not vars.approve_soft_limit) implies (not vars.Rx_ok and
+          vars.soft_limit and not vars.approve_soft_limit)
+      }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+
+    // the EC2 map:  EC2.1 check soft limit;  violated, EC2.2 .. EC2.4, then the clinician's
+    // decision.  Its two ends are both done (a use case has one):  Rx okay through OrJoin1006,
+    // Soft Limit Rejected after s5_rejected;  UC1 tells them apart by the same variables
+    first start;
+    then action s1 { doc /* Detection that entered infusion rate exceeded soft limit of drug library
+      * by:  less volume than VTBI Lower Soft limit;  more volume than VTBI Upper Soft limit;
+      * smaller infusion rate than Basal Rate Lower Soft limit;  greater infusion rate than Basal
+      * Rate Upper Soft limit */
+      // EC2's EC2.1 Check Soft Limit
+      assign vars.Rx_ok := not vars.soft_limit;
+    }
+    then decide soft_limit_violated {
+      doc /* EC2's OrFork940:  soft limit violation, or soft limits okay (to its end Rx okay) */
+    }
+      if vars.soft_limit then s2;
+      if not vars.soft_limit then Rx_okay;
+    action s2 { doc /* Warning sound and message on Control Panel and Clinician Console */
+      // EC2's EC2.2 Show:  Soft Limit Message
+      assign vars.'message' := Scenario_Message::Rx_Exceeds_Soft_Limit;
+    }
+    then action s3 { doc /* Attempt to exceed soft limit recorded in Event Log */ }
+    then action s4 { doc /* Clinician confirms or rejects VTBI or basal rate:  If confirmed,
+      * programmed or prescribed rate used for infusion;  if rejected, typical VTBI or basal rate
+      * from Drug Library used for infusion */ }
+    then decide approve_soft_limit { doc /* EC2's OrFork973 */ }
+      if vars.approve_soft_limit then s5_approved;
+      if not vars.approve_soft_limit then s5_rejected;
+    action s5_approved {
+      doc /* Clinician confirmation or rejection recorded in Event Log:  confirmed (the map's
+        * EC2.5 Log and Show:  "Soft Limit Approved") */
+      // EC2's EC2.5 Log and Show:  "Soft Limit Approved"
+      assign vars.Rx_ok := true;
+    }
+    then Rx_okay;
+    action s5_rejected {
+      doc /* Clinician confirmation or rejection recorded in Event Log:  rejected (the map's
+        * EC2.5 Show:  "Soft Limit Rejected"), to its end Soft Limit Rejected */
+      // EC2's EC2.5 Show:  "Soft Limit Rejected"
+      assign vars.Rx_ok := false;
+    }
+    then done;
+    merge Rx_okay { doc /* EC2's OrJoin1006:  soft limits okay, or approved;  to its end Rx okay */ }
+    then done;
+  }
+
+  use case def <EC3> Drug_Library_Hard_Limit {
+    doc /* Programmed or prescribed basal rate or VTBI exceeds Drug Library hard limits. */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      frame concern g2 : Not_Too_Much_Drug;
+      frame concern g3 : Hazards_Notified;
+      frame concern g5 : Safe_On_Failure;
+      assume constraint { doc /* Drug library loaded into PCA pump by pharmacy */ }
+      require constraint { doc /* Either Typical VTBI or basal rate from Drug Library used for
+        * infusion, or Clinician sets infusion rate within hard limits */ }
+      require constraint to_EC2_end {
+        doc /* EC3's end point to EC2, Soft Limit:  hard_ok (by OrFork1718's pass) */
+        vars.hard_ok implies vars.hard_ok
+      }
+      require constraint Hard_Limit_Violated_end {
+        doc /* EC3's end point Hard Limit Violated:  !hard_ok (by OrFork1718's fail) */
+        not vars.hard_ok implies not vars.hard_ok
+      }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+
+    // the EC3 map:  check hard limits;  exceeded, show "Rx Exceeds Hard Limit" to its end Hard
+    // Limit Violated.  Its two ends are both done (a use case has one), met at ended;  UC1
+    // tells them apart by the same variable
+    first start;
+    then action s1 { doc /* Detection that entered infusion rate exceeded hard limit of drug library
+      * by:  less volume than VTBI Lower Hard limit;  more volume than VTBI Upper Hard limit;
+      * smaller infusion rate than Basal Rate Lower Hard limit;  greater infusion rate than Basal
+      * Rate Upper Hard limit */ }
+    then decide hard_limit_violated { doc /* EC3's OrFork1718:  fail, or pass (to its end to EC2) */ }
+      if not vars.hard_ok then s2;
+      if vars.hard_ok then ended;
+    action s2 { doc /* Warning sound and message on Control Panel and Clinician Console */ }
+    then action s3 { doc /* Typical VTBI or basal rate from Drug Library used for infusion */ }
+    then action s4 { doc /* Attempt to exceed hard limit recorded in Fault Log */ }
+    then action s5 { doc /* Clinician may try to program rate not exceeding hard limit */ }
+    then ended;
+    merge ended {
+      doc /* EC3's ends:  to EC2, Soft Limit (OrFork1718's pass), and Hard Limit Violated (after
+        * s5) */
+    }
+    then done;
+  }
+
+  use case def <EC4> Power_On_Self_Test_Failure {
+    doc /* Power-on self test (POST) fails. */
+    subject pump : PCA_Pump_System;
+    objective {
+      frame concern g5 : Safe_On_Failure;
+      assume constraint { doc /* PCA pump connected to mains power */ }
+      assume constraint { doc /* PCA pump turned on */ }
+      require constraint { doc /* Alarm sounded and displayed */ }
+      require constraint { doc /* Infusion inhibited */ }
+      assume constraint EC4start {
+        doc /* EC4's start point EC4start:  Power=On and pump_rate=zero */
+        vars.power_on and vars.pump_rate == PumpingMode::Off
+      }
+      require constraint EC4end {
+        doc /* EC4's end point EC4end:  !POSTfail (by run POST's pass) */
+        not vars.POSTfail implies not vars.POSTfail
+      }
+      require constraint POST_failed_end {
+        doc /* EC4's end point POST failed:  POSTfail (by run POST's fail) */
+        vars.POSTfail implies vars.POSTfail
+      }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+
+    // the EC4 map:  run POST;  failed, to its end POST failed.  Its two ends are both done (a use
+    // case has one), met at ended;  UC1 tells them apart by the same variable
+    first start;
+    then decide run_POST { doc /* EC4's run POST:  fail, or pass (to its end EC4end) */ }
+      if vars.POSTfail then s1;
+      if not vars.POSTfail then ended;
+    action s1 { doc /* POST fails */ }
+    then action s2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
+    then action s3 { doc /* Failure recorded in Fault Log */ }
+    then action s4 { doc /* All infusion inhibited. */ }
+    then ended;
+    merge ended { doc /* EC4's ends:  EC4end (run POST's pass), and POST failed (after s4) */ }
+    then done;
+  }
+
+  use case def <EC5> Internal_Electronic_Failure {
+    doc /* Memory fails, processor fails, thread monitor fails, power supply fails, or battery fails
+      * during operation. */
+    subject pump : PCA_Pump_System;
+    objective {
+      frame concern g5 : Safe_On_Failure;
+      assume constraint { doc /* normal operation */ }
+      require constraint { doc /* Alarm sounded and displayed */ }
+      require constraint { doc /* Infusion rate switched to KVO or halted */ }
+    }
+    first start;
+    then action s1 { doc /* Electronic fault detected:  (a) Random-access memory fault, issue RAM
+      * failure alarm;  (b) Read-only memory fault, issue ROM failure alarm;  (c) Microprocessor
+      * fault, issue CPU failure alarm;  (d) Thread monitor fault, issue thread monitor alarm;
+      * (e) Battery failure, issue battery failure alarm;  (f) Power supply voltage our of range,
+      * issue voltage out-of-range alarm */ }
+    then action s2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
+    then action s3 { doc /* Failure recorded in Fault Log */ }
+    then action s4 { doc /* Infusion halted or switched to infusion rate in Table PCA Pump Alarm
+      * Priority and Alarm Pump Rate. */ }
+    then done;
+  }
+
+  use case def <EC6> Pump_Priming_Failure {
+    doc /* Pump fails to prime indicated by time-out while priming. */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      frame concern g5 : Safe_On_Failure;
+      assume constraint { doc /* Drug loaded into reservoir */ }
+      assume constraint { doc /* Door Closed */ }
+      assume constraint { doc /* Tube attached */ }
+      require constraint { doc /* Alarm sounded and displayed */ }
+      require constraint { doc /* Infusion inhibited */ }
+      require constraint Prime_Failed {
+        doc /* EC6's end point Prime Failed:  !primed */
+        not vars.primed
+      }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+    first start;
+    then action s1 { doc /* Pump priming failure detected by time-out */
+      // EC6's priming failure (the map's EC6.2, which has no EC6.1)
+      assign vars.primed := false;
+    }
+    then action s2 { doc /* priming failure alarm sounded and displayed by Control Panel and
+      * Clinician Console */
+      // EC6's EC6.2 issue:  "Priming Failure Alarm"
+      assign vars.'message' := Scenario_Message::Prime_Failed;
+    }
+    then action s3 { doc /* Failure recorded in Fault Log */ }
+    then action s4 { doc /* No infusion allowed */ }
+    then done;
+  }
+
+  use case def <EC7> Over_Flow_Rate_Alarm {
+    doc /* Measured drug flow rate exceeds programmed value by more than allowed tolerance. */
+    subject pump : PCA_Pump_System;
+    objective {
+      frame concern g5 : Safe_On_Failure;
+      assume constraint { doc /* normal operation */ }
+      require constraint { doc /* Alarm sounded and displayed */ }
+      require constraint { doc /* Infusion halted */ }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+    first start;
+    then action s1 {
+      doc /* Measured drug flow rate checked: */
+      first start;
+      then decide which_hazard { doc /* EC7's OrFork5267:  each condition true */ }
+        if true then a;
+        if true then b;
+        if true then c;
+        if true then d;
+        if true then e;
+        if true then f;
+      action a { doc /* (a) basal flow rate exceeds prescribed basal flow rate by more than its
+        * allowed tolerance over a period of more than 5 minutes, issue basal over-infusion
+        * alarm */ } then checked; action b { doc /* (b) basal flow rate goes into free flow,
+        * issue basal over-infusion alarm immediately */ }
+      then checked;
+      action c { doc /* (c) patient-requested bolus flow rate exceeds the prescribed
+        * patient-requested bolus rate setting by more than its allowed tolerance over a period
+        * of more than 10 seconds the pump shall issue a bolus over-infusion alarm */ }
+      then checked;
+      action d { doc /* (d) patient-requested bolus flow rate goes into free flow, issue a
+        * bolus over-infusion alarm immediately */ }
+      then checked;
+      action e { doc /* (e) clinician-requested bolus flow rate exceeds the prescribed
+        * patient-requested bolus rate setting by more than its allowed tolerance over a period
+        * of more than 1 minutes the pump shall issue a square bolus over-infusion alarm */ }
+      then checked;
+      action f { doc /* (f) clinician-requested bolus flow rate goes into free flow, issue a
+        * square bolus over-infusion alarm immediately */ }
+      then checked;
+      merge checked {
+        doc /* EC7's OrJoin5368:  the map joins (a, b), (c, d) and (e, f) first (OrJoin5362, 5398,
+          * 5444), each pair to issue its alarm, which the Requirements' items issue themselves */
+      }
+      then done;
+    }
+    then action s2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
+    then action s3 { doc /* Pump at KVO rate */
+      // EC7's EC7.3 Pump KVO rate:  the map's code is pump_rate:=zero, but its label and the step
+      // say KVO
+      assign vars.pump_rate := PumpingMode::KVO;
+    }
+    then action s4 { doc /* Failure recorded in Fault Log */ }
+    then done;
+  }
+
+  use case def <EC8> Under_Flow_Rate_Warning {
+    doc /* Measured drug flow rate is less than programmed value by more than allowed tolerance. */
+    subject pump : PCA_Pump_System;
+    objective {
+      frame concern g5 : Safe_On_Failure;
+      assume constraint { doc /* normal operation */ }
+      require constraint { doc /* Alarm sounded and displayed */ }
+    }
+    first start;
+    then action s1 {
+      doc /* Measured drug flow rate: */
+      first start;
+      then decide which_hazard { doc /* EC8's OrFork5601:  each condition true */ }
+        if true then a;
+        if true then b;
+        if true then c;
+      action a { doc /* (a) basal flow rate is less than prescribed basal flow rate by more
+        * than its allowed tolerance over a period of more than 5 minutes, issue basal
+        * under-infusion warning */ }
+      then checked;
+      action b { doc /* (b) patient-requested bolus flow rate is less than the prescribed
+        * patient-requested bolus rate by more than its allowed tolerance over a period of more
+        * than 10 seconds the pump shall issue a bolus under-infusion warning */ }
+      then checked;
+      action c { doc /* (c) clinician-requested bolus flow rate is less than the prescribed
+        * patient-requested bolus rate setting by more than its allowed tolerance over a period
+        * of more than 1 minutes the pump issues a square bolus under-infusion warning */ }
+      then checked;
+      merge checked {
+        doc /* EC8's OrJoin5624:  each item issues its warning, as the map's
+          * Issue ... warning does */
+      }
+      then done;
+    }
+    then action s2 { doc /* Warning sounded and displayed by Control Panel and Clinician Console */ }
+    then action s3 { doc /* Failure recorded in Fault Log */ }
+    then done;
+  }
+
+  use case def <EC9> Pump_Overheating {
+    doc /* Pump temperature exceeds limit. */
+    subject pump : PCA_Pump_System;
+    objective {
+      frame concern g5 : Safe_On_Failure;
+      assume constraint { doc /* normal operation */ }
+      require constraint { doc /* Alarm sounded and displayed */ }
+      require constraint { doc /* Infusion halted */ }
+    }
+    first start;
+    then action s1 { doc /* Pump temperature exceeds 55 C, issue pump overheated alarm */ }
+    then action s2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
+    then action s3 { doc /* Pumping halted */ }
+    then action s4 { doc /* Failure recorded in Fault Log */ }
+    then done;
+  }
+
+  use case def <EC10> Downstream_Occlusion {
+    doc /* Blockage detected between pump and patient.
+      *
+      * Step 2 as the use case map EC10 has it (UCM/pca.jucm):  an and-fork to two
+      * responsibilities, each in its component -- the Control Panel and the Clinician Console --
+      * and an and-join before the infusion halts.  Each branch is performed within the pump:  the
+      * control panel by the pump's GUI subsystem, and the clinician console's by the pump's
+      * communication subsystem, through which the console (outside the pump, not modeled) is
+      * told.  So the subject is the pump's implementation, whose functional architecture (func)
+      * has those subsystems. */
+    subject pump : iPCA_Medical_Device::'PCA_Pump_System.i';
+    objective {
+      frame concern g5 : Safe_On_Failure;
+      assume constraint { doc /* normal operation */ }
+      require constraint { doc /* Alarm sounded and displayed */ }
+      require constraint { doc /* Infusion halted */ }
+    }
+
+    // the performers of step 2, within the pump (the map's components)
+    ref part control_panel :> pump.func.gui_subsystem {
+      doc /* the pump's control panel (the map's component Control Panel) */
+      perform s2_control_panel;
+    }
+    ref part console_link :> pump.func.communication_subsystem {
+      doc /* the pump's communication subsystem, which tells the clinician console (the map's
+        * component Clinician Console) */
+      perform s2_clinician_console;
+    }
+
+    first start;
+    then action s1 { doc /* Downstream occlusion detected, issue downstream occlusion alarm */ }
+    then fork s2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
+      then s2_control_panel;
+      then s2_clinician_console;
+    action s2_control_panel { doc /* EC10.2 Alarm sounded and displayed on control panel */ }
+    action s2_clinician_console { doc /* EC10.2 Alarm sounded and displayed on clinician console */ }
+    first s2_control_panel then s2_join;
+    first s2_clinician_console then s2_join;
+    join s2_join;
+    then action s3 { doc /* Pumping halted */ }
+    then action s4 { doc /* Failure recorded in Fault Log */ }
+    then done;
+  }
+
+  use case def <EC11> Upstream_Occlusion {
+    doc /* Blockage detected between pump and reservoir.
+      *
+      * Step 2 as the use case map EC11 has it (UCM/pca.jucm):  an and-fork to two
+      * responsibilities, each in its component -- the Control Panel and the Clinician Console --
+      * and an and-join before the infusion halts.  Each branch is performed within the pump:  the
+      * control panel by the pump's GUI subsystem, and the clinician console's by the pump's
+      * communication subsystem, through which the console (outside the pump, not modeled) is
+      * told.  So the subject is the pump's implementation, whose functional architecture (func)
+      * has those subsystems.  (The map's second responsibility
+      * reads "Alarm sonded":  "sounded" here.) */
+    subject pump : iPCA_Medical_Device::'PCA_Pump_System.i';
+    objective {
+      frame concern g5 : Safe_On_Failure;
+      assume constraint { doc /* normal operation */ }
+      require constraint { doc /* Alarm sounded and displayed */ }
+      require constraint { doc /* Infusion halted */ }
+    }
+
+    // the performers of step 2, within the pump (the map's components)
+    ref part control_panel :> pump.func.gui_subsystem {
+      doc /* the pump's control panel (the map's component Control Panel) */
+      perform s2_control_panel;
+    }
+    ref part console_link :> pump.func.communication_subsystem {
+      doc /* the pump's communication subsystem, which tells the clinician console (the map's
+        * component Clinician Console) */
+      perform s2_clinician_console;
+    }
+
+    first start;
+    then action s1 { doc /* Upstream occlusion detected, issue upstream occlusion alarm */ }
+    then fork s2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
+      then s2_control_panel;
+      then s2_clinician_console;
+    action s2_control_panel { doc /* EC11.2 Alarm sounded and displayed on control panel */ }
+    action s2_clinician_console { doc /* EC11.2 Alarm sounded and displayed on clinician console */ }
+    first s2_control_panel then s2_join;
+    first s2_clinician_console then s2_join;
+    join s2_join;
+    then action s3 { doc /* Pumping halted */ }
+    then action s4 { doc /* Failure recorded in Fault Log */ }
+    then done;
+  }
+
+  use case def <EC12> Air_In_Line_Embolism {
+    doc /* Air-in-line embolism (bubble) detected between pump and patient.
+      *
+      * Step 2 as the use case map EC12 has it (UCM/pca.jucm):  an and-fork to two
+      * responsibilities, each in its component -- the Control Panel and the Clinician Console --
+      * and an and-join before the infusion halts.  Each branch is performed within the pump:  the
+      * control panel by the pump's GUI subsystem, and the clinician console's by the pump's
+      * communication subsystem, through which the console (outside the pump, not modeled) is
+      * told.  So the subject is the pump's implementation, whose functional architecture (func)
+      * has those subsystems. */
+    subject pump : iPCA_Medical_Device::'PCA_Pump_System.i';
+    objective {
+      frame concern g4 : Air_In_Line_Halts;
+      assume constraint { doc /* normal operation */ }
+      require constraint { doc /* Alarm sounded and displayed */ }
+      require constraint { doc /* Infusion halted */ }
+    }
+
+    // the performers of step 2, within the pump (the map's components)
+    ref part control_panel :> pump.func.gui_subsystem {
+      doc /* the pump's control panel (the map's component Control Panel) */
+      perform s2_control_panel;
+    }
+    ref part console_link :> pump.func.communication_subsystem {
+      doc /* the pump's communication subsystem, which tells the clinician console (the map's
+        * component Clinician Console) */
+      perform s2_clinician_console;
+    }
+
+    first start;
+    then action s1 { doc /* Air-in-line embolism detected, issue air-in-line embolism alarm */ }
+    then fork s2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
+      then s2_control_panel;
+      then s2_clinician_console;
+    action s2_control_panel { doc /* EC12.2 Alarm sounded and displayed on control panel */ }
+    action s2_clinician_console { doc /* EC12.2 Alarm sounded and displayed on clinician console */ }
+    first s2_control_panel then s2_join;
+    first s2_clinician_console then s2_join;
+    join s2_join;
+    then action s3 { doc /* Pumping halted */ }
+    then action s4 { doc /* Failure recorded in Fault Log */ }
+    then done;
+  }
+
+  use case def <EC13> Maximum_Safe_Dose {
+    doc /* Maximum dose of drug over period of time allowed by Drug Library reached. */
+    subject pump : PCA_Pump_System;
+    objective {
+      frame concern g2 : Not_Too_Much_Drug;
+      assume constraint { doc /* normal operation */ }
+      require constraint { doc /* Alarm sounded and displayed */ }
+      require constraint { doc /* Infusion switched to KVO rate */ }
+    }
+    first start;
+    then action s1 { doc /* Total drug dose for period of time in Drug Library exceeded, issue max
+      * dose warning */ }
+    then action s2 { doc /* Warning sounded and displayed by Control Panel and Clinician Console */ }
+    then action s3 { doc /* Infusion switched to KVO rate */ }
+    then action s4 { doc /* Event recorded in Fault Log and Event Log */ }
+    then done;
+  }
+
+  use case def <EC14> Clinician_Authentication_Failure {
+    doc /* Clinician not authorized to operate pump. */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      frame concern g6 : As_Prescribed;
+      assume constraint { doc /* Clinician badge scanned */ }
+      assume constraint { doc /* Information from badge fails authentication */ }
+      require constraint { doc /* Display clinician authentication failure on Control Panel and
+        * Clinician Console */ }
+      require constraint { doc /* Inhibit pump operation */ }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+    first start;
+    then action s1 { doc /* Pump cannot be operated by unauthorized person */
+      // initialize's EC14 show:  "Clinician Not Authenticated"
+      assign vars.'message' := Scenario_Message::Clinician_Not_Authenticated;
+    }
+    then done;
+  }
+
+  use case def <EC15> Patient_Authentication_Failure {
+    doc /* Patient not admitted to hospital.  Special case:  In the event that the PCA Pump is unable
+      * to identify the patient (due to an issue with the patient's wristband, etc.), it may be
+      * necessary to allow authorization of a temporarily "Unidentified Patient" record to
+      * continue healthcare, and require clinicians to reconcile the discrepancy later. */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      frame concern g6 : As_Prescribed;
+      assume constraint { doc /* Patient wristband scanned */ }
+      assume constraint { doc /* Information from wristband fails authentication */ }
+      require constraint { doc /* Display patient authentication failure on Control Panel and
+        * Clinician Console */ }
+      require constraint { doc /* Inhibit pump operation */ }
+    }
+    ref part vars : Scenario_State {
+      doc /* the scenario variables its decisions and conditions read and its steps set */
+    }
+    first start;
+    then action s1 { doc /* Pump can only be used on admitted patients */
+      // initialize's EC15 show:  "Patient Not Authenticated"
+      assign vars.'message' := Scenario_Message::Patient_Not_Authenticated;
+    }
+    then done;
+  }
+
+  use case def <EC16> Prescription_Authentication_Failure {
+    doc /* Drug or prescription not intended for this patient. */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      frame concern g6 : As_Prescribed;
+      assume constraint { doc /* Drug container label scanned */ }
+      assume constraint { doc /* Information from label fails authentication */ }
+      require constraint { doc /* Display prescription authentication failure on Control Panel and
+        * Clinician Console */ }
+      require constraint { doc /* Inhibit pump operation */ }
+    }
+    first start;
+    then action s1 { doc /* Pump may only administer drug to the patient for which it was
+      * prescribed */ }
+    then done;
+  }
+
+  use case def <EC17> Sound_Failure {
+    doc /* No audible alarm. */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      frame concern g5 : Safe_On_Failure;
+      assume constraint { doc /* PCA pump plugged-in and turned-on */ }
+      assume constraint { doc /* Clinician (normal hearing) in room, nearby */ }
+      require constraint { doc /* Display sound failure on Control Panel and Clinician Console */ }
+      require constraint { doc /* Inhibit pump operation */ }
+    }
+    first start;
+    then action s1 { doc /* Pump may only administer drug to the patient when audible alarms can
+      * alert clinician(s) to a possibly-hazardous condition. */ }
+    then done;
+  }
+
+  use case def <EC18> Network_Failure {
+    doc /* The control panel will visually indicate when the PCA pump is not connected to an
+      * operational network.  When the network fails, all alarms are reactivated, and is indicated
+      * visually on the control panel.  (Primary actor:  the PCA pump, the subject.  No exception
+      * success scenario.) */
+    subject pump : PCA_Pump_System;
+    objective {
+      frame concern g3 : Hazards_Notified;
+      assume constraint { doc /* PCA pump plugged-in and turned-on */ }
+      require constraint { doc /* Lack of netwrok connection indicated on control panel */ }
+      require constraint { doc /* All alarms enabled */ }
+    }
+  }
+
+  use case def <EC19> Drug_Library_Not_Present_Or_Corrupted {
+    doc /* The Drug Library is absent, corrupted, or incorrectly authenticated. */
+    subject pump : PCA_Pump_System;
+    objective {
+      frame concern g2 : Not_Too_Much_Drug;
+      frame concern g3 : Hazards_Notified;
+      frame concern g5 : Safe_On_Failure;
+      assume constraint { doc /* normal operation */ }
+      require constraint { doc /* Alarm sounded and displayed */ }
+      require constraint { doc /* Infusion halted */ }
+    }
+    first start;
+    then action s1 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
+    then action s2 { doc /* Pumping halted */ }
+    then action s3 { doc /* Failure recorded in Fault Log */ }
+    then done;
+  }
+
+  use case def <EC20> Reservoir_Low {
+    doc /* Remaining drug falls below reservoir low limit. */
+    subject pump : PCA_Pump_System;
+    objective {
+      frame concern g1 : Enough_Drug;
+      assume constraint { doc /* normal operation */ }
+      require constraint { doc /* Warning sounded and displayed; pump rate limited to basal rate */ }
+    }
+    first start;
+    then action s1 { doc /* Remaining volume of drug falls below a reservoir low limit, either
+      * measured or determined */ }
+    then action s2 { doc /* Warning sounded and displayed by Control Panel and Clinician Console */ }
+    then action s3 { doc /* Pump rate limited to basal rate */ }
+    then action s4 { doc /* Occurrence recorded in Fault Log */ }
+    then done;
+  }
+
+  use case def <EC21> Reservoir_Empty {
+    doc /* Remaining drug falls below reservoir empty limit. */
+    subject pump : PCA_Pump_System;
+    objective {
+      frame concern g1 : Enough_Drug;
+      assume constraint { doc /* low drug (EC20) */ }
+      require constraint { doc /* Alarm sounded and displayed; pumping halted */ }
+    }
+    first start;
+    then action s1 { doc /* Remaining volume of drug falls below a reservoir empty limit, either
+      * measured or determined */ }
+    then action s2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
+    then action s3 { doc /* Pumping halted */ }
+    then action s4 { doc /* Occurrence recorded in Fault Log */ }
+    then done;
+  }
+
+  use case def <EC22> Diagnostic_Detected_Hazards {
+    doc /* Internal diagnostics detect a hazard (battery or power supply, reservoir door open, self
+      * tests, continuous fault detection, fault masking, failure LED).  In all cases log the
+      * fault, raise alarm and change pump rate if warranted. */
+    subject pump : PCA_Pump_System;
+    objective {
+      frame concern g1 : Enough_Drug;
+      assume constraint { doc /* normal operation */ }
+      require constraint { doc /* depends on hazard */ }
+    }
+    first start;
+    then action sb { doc /* reservoir door:  An open door alarm is triggered when the reservoir door
+      * is opened while the pump is not stopped. */ }
+    then action sc { doc /* self tests:  Perform periodic self-tests to assure system integrity
+      * during long periods of use.  Failure of a self-test shall raise a self-test alarm, stop
+      * pump, */ }
+    then action sd { doc /* continuous fault detection:  Continuously monitor faults. */ }
+    then action se { doc /* masked faults:  Faults may be masked, but must be recorded. */ }
+    then action sf { doc /* failure LED:  Faults that cannot be displayed on the Control Panel will
+      * illuminate a LED indicating failure. */ }
+    then done;
+  }
+
+  use case def <EC23> Alert_Stop_Start_Sequence {
+    doc /* Repeated alert (alarm or warning) followed by attempt to resume infusion indicate a serious
+      * problem such as downstream occlusion.  Therefore alert-stop-start sequences are limited. */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      frame concern g1 : Enough_Drug;
+      assume constraint { doc /* normal operation */ }
+      require constraint { doc /* pumping halted */ }
+    }
+    first start;
+    then action s1 { doc /* If the same alert-stop-start sequence occurs 3 or more times in ten
+      * minutes, infusion will be stopped, and an audible alarm sounded. */ }
+    then done;
+  }
+
+  use case def <EC24> Inactivity_Timeout {
+    doc /* Inactivity following clinician authentication indicates that the clinician may have been
+      * called away, thus requiring re-authentication. */
+    subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
+    objective {
+      assume constraint { doc /* clinician authenticated and action expected */ }
+      require constraint { doc /* require new clinician authentication */ }
+    }
+    first start;
+    then action s1 { doc /* During initialization, following clinician authentication (UC1.4) and
+      * before start of infusion (UC1.14), following clinician
+      * authentication for clinician requested bolus (UC3.2) and before its commencement, (UC3.5)
+      * inactivity of T_to = 3 minutes will require new clinician authentication. */ }
+    then done;
+  }
+
+  // ---------------------------------------------------------------- use case steps' exception
+  // cases
+  // each step that names an exception case depends on it
+
+  dependency from Normal_Operation::s1 to Power_On_Self_Test_Failure;
+  dependency from Normal_Operation::s2 to Sound_Failure;
+  dependency from Normal_Operation::s4 to Clinician_Authentication_Failure;
+  dependency from Normal_Operation::s6 to Patient_Authentication_Failure;
+  dependency from Normal_Operation::s8 to Prescription_Authentication_Failure;
+  dependency from Normal_Operation::s9 to Drug_Library_Soft_Limit, Drug_Library_Hard_Limit;
+  dependency from Normal_Operation::s12 to Pump_Priming_Failure;
+  dependency from Patient_Requested_Bolus::s2 to Bolus_Request_Too_Soon;
+  dependency from Patient_Requested_Bolus::s3 to Maximum_Safe_Dose;
+  dependency from Clinician_Requested_Bolus::s2 to Clinician_Authentication_Failure;
+  dependency from Clinician_Requested_Bolus::s4 to Inactivity_Timeout;
+  dependency from Clinician_Requested_Bolus::s5 to Maximum_Safe_Dose;
+  dependency from Prime_Pump::s3 to Pump_Priming_Failure;
+}

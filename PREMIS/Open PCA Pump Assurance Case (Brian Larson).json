@@ -1,0 +1,5473 @@
+[
+  {
+    "description": "This Open PCA Pump assurance case is an exemplary medical device design artifact created as part of the NSF/FDA Scholar in Residence program.\u00A0 It is intended to show a convincing argument that would be part of a submission for FDA medical device approval.<br /><br />An assurance case should be developed concurrently with device design, starting at the beginning of the project by engineers, not thrown together by Regulatory Affairs during submission preparation.\u00A0 <br /><br />This assurance case should be considered to be mid-project, necessarily incomplete, with placeholders for test reports and clinical trials.\u00A0 An actual assurance case would continue to be refined and expanded until complete, with references to all the reports and data needed to support asserted facts and claims.<br /><br />Ideally preparation of an assurance case would be the responsibility of a seasoned, experienced system engineer, with contributions from the entire engineering team with contributions from marketing, regulatory affairs, research, clinical trials, and potential users.\u00A0 Tracing of the argument down to facts from requirements, architecture, verification and validation will be superb training for novice engineers.<br />",
+    "label": "Cxt1",
+    "name": "An argument that Kansas State University's Open PCA Pump design is both acceptably safe and effective",
+    "type": "Context"
+  },
+  {
+    "description": "The scope of this Open PCA Pump Assurance Case is a hypothetical patient-controlled analgesia pump, its requirements developed according to FAA's Requirements Engineering Management Handbook, and its architectural model in the Architecture Analysis and Design Language.<br /><br />\u00A0<br />",
+    "label": "Subject of Assurance Case",
+    "name": "PCA Pump",
+    "parent": "Cxt1",
+    "type": "Context"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf",
+    "description": "<br />",
+    "label": "Requirements",
+    "name": "Draft 0.11",
+    "parent": "Cxt1",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Cxt2",
+    "name": "Background Information",
+    "parent": "Cxt1",
+    "type": "Context"
+  },
+  {
+    "address": "TRUST-IT notation.pdf",
+    "description": "Basics of TRUST-IT notation are explained in attached document.<br /><br />[<i>note: how you can get the document?<br /></i>1) select the &quot;Evidence&quot; bar below<br />2) click the &quot;Open Evidence&quot; button<br />A short summary of NOR-STA/TRUST-IT notation will open a .pdf in another tab of your browser.<br />]\u00A0",
+    "label": "Ev1",
+    "name": "TRUST-IT assurance case notation",
+    "parent": "Cxt2",
+    "type": "Evidence"
+  },
+  {
+    "description": "All references placed under &quot;Evidence&quot; information node.\u00A0 Then multiple parts of the assurance case can reference the same evidence.<br />",
+    "label": "Cxt3",
+    "name": "Conventions",
+    "parent": "Cxt2",
+    "type": "Context"
+  },
+  {
+    "description": "AADL - Architecture Analysis and Design Language<br />BLESS - Behavior Language for Embedded Systems with Software<br />FHA - Functional Hazard Assessment<br />FMEA - Failure Modes and Effects Analysis<br />FTA - Fault Tree Analysis<br />KVO - Keep Vein Open (rate) <br />OSATE - Open-Source AADL Tool Environment<br />PCA - Patient-Controlled Analgesic (pump) <br />RDAL - Requirements Definition and Analysis Language<br />SFT - System Feature Test<br />VTBI - Volume To Be Infused <br /><br />",
+    "label": "Cxt4",
+    "name": "Abbreviations",
+    "parent": "Cxt2",
+    "type": "Context"
+  },
+  {
+    "description": "'Wet' safety concerns improper use.\u00A0 'Dry' safety concerns the device itself.<br />Achieving safety in practice requires both, but the skills necessary are vastly different.\u00A0 <br /><br />Wet safety involves human factors and institutional processes that are necessarily subjective.\u00A0 Dry safety can be definitively engineered.<br /><br />Whenever possible, wet safety hazards should be mitigated by dry safety means.\u00A0 For the Open PCA Pump, hazards due to improper prescription entry are mitigated by reading the prescription from the drug container with a scanner, followed by authentication.\u00A0 Similarly, clinician authorization is enforced by authenticating clinician badges, but the hospital itself must assure that those so authorized are indeed capable, competent, and trained.<br /><br />Nevertheless, engineered dry safety can never overcome all wet safety hazards.\u00A0 Those think they're being revelatory in pointing this out become tedious and annoying. <br />",
+    "label": "Cxt5",
+    "name": "'Wet' Safety vs. 'Dry' Safety",
+    "parent": "Cxt2",
+    "type": "Context"
+  },
+  {
+    "description": "<br />",
+    "label": "Cxt6",
+    "name": "'Major' Level of Concern",
+    "parent": "Cxt1",
+    "type": "Context"
+  },
+  {
+    "address": "FDA_Hazard_Analysis.pdf#page=8",
+    "description": "<br />",
+    "label": "Ev2",
+    "name": "Guidance for the Content of Premarket Submissions for Software Contained in Medical Devices",
+    "parent": "Cxt6",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G1",
+    "name": "PCA Pump is Major Level of Concern as defined by FDA",
+    "parent": "Cxt6",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "S1",
+    "name": "Apply criteria in Tables 1 & 2 of FDA Guidance",
+    "parent": "G1",
+    "type": "Strategy"
+  },
+  {
+    "description": "Second question of Table 1 in FDA Guidance<br />",
+    "label": "J1",
+    "name": "2. Is the Software Device intended to be used in combination with a drug or biologic?  Yes.",
+    "parent": "S1",
+    "type": "Justification"
+  },
+  {
+    "description": "<br /><br />\t<br />\t\t<br />\t\t<br />\t<br />\t<br />\t\t<div class=\"page\" title=\"Page 5\"><br />\t\t\t<div class=\"layoutArea\"><br />\t\t\t\t<div class=\"column\"><br />\t\t\t\t\t<ol start=\"19\" style=\"list-style-type: none\"><li><br />\t\t\t\t\t\t\t<p><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPSMT'\">19 \u00A0</span><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPS'; font-weight: 700\">§ 880.5725 Infusion pump<br /></span></p><br />\t\t\t\t\t\t</li><li><br />\t\t\t\t\t\t\t<p><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPSMT'\">20 \u00A0</span><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPS'; font-weight: 700\">(a) Identification. An infusion pump is a device used in a health care facility to pump fluids<br /></span></p><br />\t\t\t\t\t\t</li><li><br />\t\t\t\t\t\t\t<p><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPSMT'\">21 \u00A0</span><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPS'; font-weight: 700\">into a patient in a controlled manner. The device may use a piston pump, a roller pump, or<br /></span></p><br />\t\t\t\t\t\t</li><li><br />\t\t\t\t\t\t\t<p><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPSMT'\">22 \u00A0</span><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPS'; font-weight: 700\">a peristaltic pump and may be powered electrically or mechanically. The device may also<br /></span></p><br />\t\t\t\t\t\t</li><li><br />\t\t\t\t\t\t\t<p><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPSMT'\">23 \u00A0</span><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPS'; font-weight: 700\">operate using a constant force to propel the fluid through a narrow tube which determines<br /></span></p><br />\t\t\t\t\t\t</li><li><br />\t\t\t\t\t\t\t<p><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPSMT'\">24 \u00A0</span><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPS'; font-weight: 700\">the flow rate. The device may include means to detect a fault condition, such as air in, or<br /></span></p><br />\t\t\t\t\t\t</li><li><br />\t\t\t\t\t\t\t<p><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPSMT'\">25 \u00A0</span><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPS'; font-weight: 700\">blockage of, the infusion line and to activate an alarm.<br /></span></p><br />\t\t\t\t\t\t</li><li><br />\t\t\t\t\t\t\t<p><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPSMT'\">26 \u00A0</span><span style=\"font-size: 12.000000pt; font-family: 'TimesNewRomanPS'; font-weight: 700\">(b) Classification. Class II (performance standards).<br /></span></p><br />\t\t\t\t\t\t</li></ol><br />\t\t\t\t</div><br />\t\t\t</div><br />\t\t</div><br />\t<br />",
+    "label": "Cxt7",
+    "name": "External Infusion Pumps are FDA Class II Devices",
+    "parent": "Cxt1",
+    "type": "Context"
+  },
+  {
+    "address": "IPGeneraGuidance.pdf#page=5",
+    "description": "<br />",
+    "label": "Ev3",
+    "name": "21 CFR 880.5725",
+    "parent": "Cxt7",
+    "type": "Evidence"
+  },
+  {
+    "description": "This is the principal claim of the assurance case.\u00A0 It corresponds to evaluation criteria of medical devices used by US Food and Drug Administration to determine approval.<br />",
+    "label": "Claim 0",
+    "name": "PCA pump is effective in its medical function and is acceptably safe",
+    "parent": "Cxt1",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 0",
+    "name": "Argue for safety and effectiveness separately, but coordinated",
+    "parent": "Claim 0",
+    "type": "Strategy"
+  },
+  {
+    "description": "If you had an ailment that kills 99% of those diagnosed within a year, a drug or device that kills half of those who get it, but extends normal mortality for five years for the others, will be justified.<br /><br />A PCA pump cures nothing.\u00A0 It merely reduces the pain caused by something else.\u00A0 As such, the acceptable risk of using a PCA pump is very low, but not zero.<br /><br />Therefor, PCA pump must be exceptionally safe, chasing down and mitigating every possible hazard<br />",
+    "label": "Rationale 0",
+    "name": "No medical device can be completely safety; its benefit must justify its risk",
+    "parent": "Strategy 0",
+    "type": "Justification"
+  },
+  {
+    "label": "#D0.0",
+    "name": "No context specified",
+    "parent": "Rationale 0",
+    "type": "Context"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 1",
+    "name": "PCA pump is effective",
+    "parent": "Strategy 0",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 1",
+    "name": "PCA pump performs intended function which has been clinically verified",
+    "parent": "Claim 1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 1",
+    "name": "PCA pump must perform intended function; that function must be medically effective",
+    "parent": "Strategy 1",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "A1",
+    "name": "Intended function defined in requirements document",
+    "parent": "Strategy 1",
+    "type": "Assumption"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 1.1",
+    "name": "PCA pump performs intended function",
+    "parent": "Strategy 1",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "S2",
+    "name": "Argue over all behaviors, that they are performed correctly, and their composition is the intended function",
+    "parent": "Claim 1.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "J2",
+    "name": "Divide into individual behaviors, and then argue their composition has intended function",
+    "parent": "S2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "A2",
+    "name": "Individual behaviors, and intended function, as defined in Requirements",
+    "parent": "S2",
+    "type": "Assumption"
+  },
+  {
+    "description": "This is combination of features, not components.\u00A0 For the PCA pump,<br /><br /><ul><li>pump drug at prescribed rate</li><li>give extra bolus upon patient request, except if possibly unsafe</li><li>authenticate patient, prescription, and attending clinician (the operator)</li><li>display current pump rate</li><li>allow clinician to administer extra bolus upon discretion, except if possibly unsafe</li></ul><br />",
+    "label": "Claim 1.1.1",
+    "name": "Combination of individual behaviors is the intended function",
+    "parent": "S2",
+    "type": "Claim"
+  },
+  {
+    "description": "The Requirements defines the &quot;intended function&quot; for the PCA pump.<br /><br />All this says is that, all the claims following (1.1.2 to 1.1.7+) trace to Requirements.\u00A0 Therefore the behaviors claimed are indeed the intended function of the PCA pump<br />",
+    "label": "Strategy 1.1.1",
+    "name": "Claimed behaviors are traced to Requirements",
+    "parent": "Claim 1.1.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 1.1.1",
+    "name": "Requirement define intended function, tracing behavior to requirements shows it's part of the intended function",
+    "parent": "Strategy 1.1.1",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "A3",
+    "name": "The Requirements define intended function",
+    "parent": "Strategy 1.1.1",
+    "type": "Assumption"
+  },
+  {
+    "description": "<br  />",
+    "label": "Cxt8",
+    "name": "Requirements Reference",
+    "parent": "Strategy 1.1.1",
+    "type": "Context"
+  },
+  {
+    "description": "When properly programmed, by authenticated clinician.<br />Background (normal) rate of infusion.<br />",
+    "label": "Claim 1.1.2",
+    "name": "PCA Pump infuses at basal rate",
+    "parent": "S2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 1.1.2",
+    "name": "Trace to Requirement and System Feature Test",
+    "parent": "Claim 1.1.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 1.1.2",
+    "name": "SFT is direct confirmation of behavior defined in requirment",
+    "parent": "Strategy 1.1.2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G2",
+    "name": "Basal Rate Required",
+    "parent": "Strategy 1.1.2",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=basal%20flow%20rate",
+    "description": "<br />",
+    "label": "Ev4",
+    "name": "Requirement: R4.1.0(1) Basal Flow Rate",
+    "parent": "G2",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G3",
+    "name": "Basal Rate System Feature Test Report",
+    "parent": "Strategy 1.1.2",
+    "type": "Claim"
+  },
+  {
+    "description": "This is the main function.\u00A0 There are all sorts of safety limitations, but here we're arguing that it performs its normal function.<br />",
+    "label": "Claim 1.1.3",
+    "name": "Upon pressing of Patient Button, a VTBI will be infused quickly, returning to basal rate",
+    "parent": "S2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 1.1.3",
+    "name": "Trace to Requirement and System Feature Test",
+    "parent": "Claim 1.1.3",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 1.1.3",
+    "name": "SFT is direct confirmation of behavior defined in requirment",
+    "parent": "Strategy 1.1.3",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G4",
+    "name": "Patient-Bolus Request Required",
+    "parent": "Strategy 1.1.3",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Rrequirements.pdf#nameddest=patient-requested%20bolus",
+    "description": "<br />",
+    "label": "Ev6",
+    "name": "Requirement: R4.2.0(1) Patient-Requested Bolus",
+    "parent": "G4",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G5",
+    "name": "Patient-Bolus Request  System Feature Test Report",
+    "parent": "Strategy 1.1.3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 1.1.4",
+    "name": "Clinician may command VTBI to be infused over a specified period of time",
+    "parent": "S2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 1.1.4",
+    "name": "Trace to Requirement and System Feature Test",
+    "parent": "Claim 1.1.4",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 1.1.4",
+    "name": "SFT is direct confirmation of behavior defined in requirment",
+    "parent": "Strategy 1.1.4",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G6",
+    "name": "Clinician-Requested Bolus Required",
+    "parent": "Strategy 1.1.4",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=clinician-requested%20bolus",
+    "description": "<br />",
+    "label": "Ev8",
+    "name": "Requirement: R4.3.0(2)",
+    "parent": "G6",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G7",
+    "name": "Clinician-Requested Bolus System Feature Test Report",
+    "parent": "Strategy 1.1.4",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 1.1.5",
+    "name": "Pressing Stop Button stops pumping",
+    "parent": "S2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 1.1.5",
+    "name": "Trace to Requirement and System Feature Test",
+    "parent": "Claim 1.1.5",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 1.1.5",
+    "name": "SFT is direct confirmation of behavior defined in requirment",
+    "parent": "Strategy 1.1.5",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G8",
+    "name": "Stop Button Halts Infusion Required",
+    "parent": "Strategy 1.1.5",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCArequirements.pdf#nameddest=stop infusion",
+    "description": "<br />",
+    "label": "Ev10",
+    "name": "Requirement: R5.5.0(6) Stop Infusion",
+    "parent": "G8",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G9",
+    "name": "Stop Infusion  System Feature Test Report",
+    "parent": "Strategy 1.1.5",
+    "type": "Claim"
+  },
+  {
+    "description": "as specified in Table XX of the Requirements<br />",
+    "label": "Claim 1.1.6",
+    "name": "Upon detection of minor hazards, pump at KVO rate",
+    "parent": "S2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 1.1.6",
+    "name": "Trace to Requirement and System Feature Test",
+    "parent": "Claim 1.1.6",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 1.1.6",
+    "name": "SFT is direct confirmation of behavior defined in requirment",
+    "parent": "Strategy 1.1.6",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G10",
+    "name": "Pump KVO upon minor hazard Required",
+    "parent": "Strategy 1.1.6",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=alarm%20stops%20patient-requested%20bolus",
+    "description": "<br />",
+    "label": "Ev12",
+    "name": "Requirement: R4.2.0(6) Alarm Stops Patient-Reqested Bolus",
+    "parent": "G10",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=alarm%20halts%20clinician-requested%20bolus",
+    "description": "<br />",
+    "label": "Ev13",
+    "name": "Requirement: R4.3.0(4) Alarm Halts Clinician-Reqested Bolus",
+    "parent": "G10",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=alarm%20stops%20basal%20rate",
+    "description": "<br />",
+    "label": "Ev14",
+    "name": "Requirement: R4.1.0(4) Alarm Stops Basal Rate",
+    "parent": "G10",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G11",
+    "name": "KVO or Stop on Warning or Alarm System Feature Test Report",
+    "parent": "Strategy 1.1.6",
+    "type": "Claim"
+  },
+  {
+    "description": "as specified in Table XX of the Requirements<br />",
+    "label": "Claim 1.1.7",
+    "name": "Upon detection of critical hazards, stop pumping",
+    "parent": "S2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 1.1.7",
+    "name": "Trace to Requirement and System Feature Test",
+    "parent": "Claim 1.1.7",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 1.1.7",
+    "name": "SFT is direct confirmation of behavior defined in requirment",
+    "parent": "Strategy 1.1.7",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G12",
+    "name": "Stop on Critical Hazard Required",
+    "parent": "Strategy 1.1.7",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=alarm%20stops%20patient-requested%20bolus",
+    "description": "<br />",
+    "label": "Ev16",
+    "name": "Requirement: R4.2.0(6) Alarm Stops Patient-Reqested Bolus",
+    "parent": "G12",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=alarm%20halts%20clinician-requested%20bolus",
+    "description": "<br />",
+    "label": "Ev17",
+    "name": "Requirement: R4.3.0(4) Alarm Halts Clinician-Reqested Bolus",
+    "parent": "G12",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=alarm%20stops%20basal%20rate",
+    "description": "<br />",
+    "label": "Ev18",
+    "name": "Requirement: R4.1.0(4) Alarm Stops Basal Rate",
+    "parent": "G12",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G13",
+    "name": "Patient-Bolus Request  System Feature Test Report",
+    "parent": "Strategy 1.1.7",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Cxt9",
+    "name": "Many other intended functions, left to reader to add to assurance case",
+    "parent": "S2",
+    "type": "Context"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 1.2",
+    "name": "Effectiveness of intended function demonstrated in clinical trials",
+    "parent": "Strategy 1",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 1.2",
+    "name": "Clinical trials must be well designed, well executed, the intended function performed, and results are acceptably safe",
+    "parent": "Claim 1.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 4",
+    "name": "Valid clinical trials must apply the intended function, and show it's acceptably safe",
+    "parent": "Strategy 1.2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G14",
+    "name": "Clinical trials are well designed",
+    "parent": "Strategy 1.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "G15",
+    "name": "Clinical trials are well executed",
+    "parent": "Strategy 1.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "G16",
+    "name": "Clinical trials apply the intended function",
+    "parent": "Strategy 1.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "G17",
+    "name": "Results of clinical trials show intended function had intended effect",
+    "parent": "Strategy 1.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2",
+    "name": "PCA pump is acceptably safe",
+    "parent": "Strategy 0",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2",
+    "name": "Residule risk of potential hazards after mitigations is acceptable considering the theraputic value of its intended function",
+    "parent": "Claim 2",
+    "type": "Strategy"
+  },
+  {
+    "description": "This is the central value question to be answered: <br />&quot;Does the patient benefit warrant potential harm?&quot;<br /><br />The risk, can (potentially) be estimated, but the benefit is inherently subjective.\u00A0 PCA pumps are frequently used in hospice, to alleviate the suffering the last days of terminal illness.\u00A0 Such patients will accept much more risk than patients recovering from minor surgery.<br />",
+    "label": "J3",
+    "name": "Theraputic value justifies risk",
+    "parent": "Strategy 2",
+    "type": "Justification"
+  },
+  {
+    "description": "Stategy:<br />Devide is safe when:<br />- all the hazards are mitigated<br />- common causes are mitigated (software)<br />- risk analysis shows acceptable overall risk level<br />",
+    "label": "#D2.r",
+    "name": "Rationale for strategy",
+    "parent": "J3",
+    "type": "Context"
+  },
+  {
+    "label": "#D2.1",
+    "name": "Incorrect accepted risk level",
+    "parent": "J3",
+    "type": "Context"
+  },
+  {
+    "label": "#D2.2",
+    "name": "Not all hazards identified",
+    "parent": "J3",
+    "type": "Context"
+  },
+  {
+    "label": "#D2.3",
+    "name": "Not all hazards successfully mitigated",
+    "parent": "J3",
+    "type": "Context"
+  },
+  {
+    "label": "#D2.4",
+    "name": "Incorrect result of risk analysis",
+    "parent": "J3",
+    "type": "Context"
+  },
+  {
+    "label": "#D2.5",
+    "name": "Unclear inference rule how software correctnes (Claim 2.4) influences pump safety",
+    "parent": "J3",
+    "type": "Context"
+  },
+  {
+    "label": "#D2.6",
+    "name": "Device used improperly by clinicians or other users",
+    "parent": "J3",
+    "type": "Context"
+  },
+  {
+    "description": "The subjective argument is unavoidable, must be made, but can be separated from those parts of the assurance case for which objective facts can be ascertained.<br />",
+    "label": "Cxt10",
+    "name": "Subjective argument about the value of pain relief",
+    "parent": "Strategy 2",
+    "type": "Context"
+  },
+  {
+    "description": "FDA guidance for 510(k) approval for infusion pumps was used to guide development of argument that the Open PCA Pump is safe.\u00A0 Many of the hazards identified are errors in use (wet safety), few of which can be addressed by product design (dry safety).\u00A0 Therefore an assertion case about the device itself must assume that it is used according to labeling.<br  />",
+    "label": "A4",
+    "name": "Used properly by trained clinicians",
+    "parent": "Strategy 2",
+    "type": "Assumption"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.1",
+    "name": "All hazards have been identified",
+    "parent": "Strategy 2",
+    "type": "Claim"
+  },
+  {
+    "description": "There can always be hazards, as yet, unknown.\u00A0 Earnestly trying to find all potential hazards is the best anyone can do.\u00A0 The best companies will have process records to show that good people tried to find all hazards.<br /><br /><br />",
+    "label": "Strategy 2.1",
+    "name": "Diligent searching by competent professionals for all possible hazards",
+    "parent": "Claim 2.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "Of course, hazards can be missed, but that all hazards have been identified must be one of the claims, albeit one that can never be fully assured<br />",
+    "label": "J4",
+    "name": "Diligent searching by competent professionals is the best that can be done",
+    "parent": "Strategy 2.1",
+    "type": "Justification"
+  },
+  {
+    "description": "List of individual's names, their degrees and relevant training courses, and summary of relevant experience.\u00A0 Some of the team will be novices; others will be experts with long service.<br />",
+    "label": "Cxt11",
+    "name": "Certification and experience of those performing hazard analysis",
+    "parent": "Strategy 2.1",
+    "type": "Context"
+  },
+  {
+    "description": "How was the list of potential hazards compiled?<br />",
+    "label": "Cxt12",
+    "name": "Report on process of hazard elicitation",
+    "parent": "Strategy 2.1",
+    "type": "Context"
+  },
+  {
+    "description": "List any external references such as standards or FDA Guidance documents used to identify potential hzards.<br />",
+    "label": "Cxt13",
+    "name": "Standards and FDA guidance",
+    "parent": "Strategy 2.1",
+    "type": "Context"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2",
+    "name": "All identified hazards have been mitigated",
+    "parent": "Strategy 2",
+    "type": "Claim"
+  },
+  {
+    "description": "Grouping hazards makes the argument easier to understand<br />",
+    "label": "Strategy 2.2",
+    "name": "Induction over all identified hazards, by class of hazard",
+    "parent": "Claim 2.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2",
+    "name": "Mitigation of each hazard adds confidence of safety",
+    "parent": "Strategy 2.2",
+    "type": "Justification"
+  },
+  {
+    "label": "#D2.2.1",
+    "name": "Incomplete list of hazards types (Claim 2.1 not satisfied)",
+    "parent": "Rationale 2.2",
+    "type": "Context"
+  },
+  {
+    "label": "#D2.2.2",
+    "name": "Operational hazards have NOT been mitigated",
+    "parent": "Rationale 2.2",
+    "type": "Context"
+  },
+  {
+    "description": "following Table A in guidance<br />",
+    "label": "Claim 2.2.A",
+    "name": "Operational hazards have been mitigated",
+    "parent": "Strategy 2.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "S3",
+    "name": "Strategy 2.2.A Induction over operational hazards",
+    "parent": "Claim 2.2.A",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.A",
+    "name": "Mitigation of each hazard adds confidence to safety",
+    "parent": "S3",
+    "type": "Justification"
+  },
+  {
+    "label": "#D2.2.A.1",
+    "name": "Operational hazards not mitigated when all premises satisfied",
+    "parent": "Rationale 2.2.A",
+    "type": "Context"
+  },
+  {
+    "description": "<br  />",
+    "label": "Cxt14",
+    "name": "Table 1 – Operational Hazard Examples",
+    "parent": "S3",
+    "type": "Context"
+  },
+  {
+    "address": "IPGeneraGuidance.pdf#page=12",
+    "description": "<br />",
+    "label": "Ev22",
+    "name": "Table 1 – Operational Hazard Examples",
+    "parent": "Cxt14",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.A.1",
+    "name": "Air in Line hazard has been mitigated",
+    "parent": "S3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.A.1",
+    "name": "Argue for mitigation of internal and external causes of air in line separately",
+    "parent": "Claim 2.2.A.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.A.1",
+    "name": "Mitigations of external and internal hazards differ",
+    "parent": "Strategy 2.2.A.1",
+    "type": "Justification"
+  },
+  {
+    "description": "Action: add assurance claim",
+    "label": "#D2.2.A.1.1",
+    "name": "Claim not satisfied when premises satisfied: air not detected",
+    "parent": "Rationale 2.2.A.1",
+    "type": "Context"
+  },
+  {
+    "description": "Action: add assurance claim",
+    "label": "#D2.2.A.1.2",
+    "name": "Claim not satisfied when premises satisfied: air to be removed from line when connecting infusion set",
+    "parent": "Rationale 2.2.A.1",
+    "type": "Context"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.A.1.1",
+    "name": "Pump stopped when Internal air in line is detected",
+    "parent": "Strategy 2.2.A.1",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.A.1.1",
+    "name": "Stopping pump prevents air in line from entering patient",
+    "parent": "Claim 2.2.A.1.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "J5",
+    "name": "Trace mitigation to requirements, architecture, and verification artifacts",
+    "parent": "Strategy 2.2.A.1.1",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G18",
+    "name": "Trace mitigation to requirements",
+    "parent": "Strategy 2.2.A.1.1",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=detect%20air-in-line%20embolism",
+    "description": "<br />",
+    "label": "Ev23",
+    "name": "Reference to requirements for mitigation",
+    "parent": "G18",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G19",
+    "name": "Trace mitigation to architecture",
+    "parent": "Strategy 2.2.A.1.1",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev24",
+    "name": "Reference to AADL architecture component",
+    "parent": "G19",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G20",
+    "name": "Verification of mitigation",
+    "parent": "Strategy 2.2.A.1.1",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "S4",
+    "name": "Tests and Proof",
+    "parent": "G20",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "J6",
+    "name": "Each test adds some confidence; proof adds much confidence",
+    "parent": "S4",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G21",
+    "name": "Trace mitigation to testing",
+    "parent": "S4",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Ev25",
+    "name": "Reference to test demonstrating mitigation",
+    "parent": "G21",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev26",
+    "name": "Reference to another test demonstrating mitigation",
+    "parent": "G21",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G22",
+    "name": "Trace mitigation to software correctness proof",
+    "parent": "S4",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Ev27",
+    "name": "Links to formal specification and proof",
+    "parent": "G22",
+    "type": "Evidence"
+  },
+  {
+    "description": "This claim is weak; relies on labeling/training/proper use<br />",
+    "label": "Claim 2.2.A.1.2",
+    "name": "Clinician training mitigates external sources of air in line",
+    "parent": "Strategy 2.2.A.1",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.A.1.2",
+    "name": "Rely on training because pump cannot detect external air in line",
+    "parent": "Claim 2.2.A.1.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "J7",
+    "name": "Training mitigates external sources of air in line",
+    "parent": "Strategy 2.2.A.1.2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G23",
+    "name": "Clinician manual and training ensures sealed delivery path",
+    "parent": "Strategy 2.2.A.1.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev28",
+    "name": "Reference to clinician manual",
+    "parent": "G23",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G24",
+    "name": "Clinician manual and training ensures compatible infusion set",
+    "parent": "Strategy 2.2.A.1.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev29",
+    "name": "Reference to clinician manual",
+    "parent": "G24",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.A.2",
+    "name": "Occlusion hazard has been mitigated",
+    "parent": "S3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.A.2",
+    "name": "Detect occlusion; stop pump",
+    "parent": "Claim 2.2.A.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "J8",
+    "name": "Stopping pump upon occlusion is safe",
+    "parent": "Strategy 2.2.A.2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.A.2.1",
+    "name": "Occlusion is detected by up- and down-stream monitors",
+    "parent": "Strategy 2.2.A.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "S5",
+    "name": "Occluison is detected",
+    "parent": "Claim 2.2.A.2.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "J9",
+    "name": "Trace mitigation to requirements, architecture, and verification artifacts",
+    "parent": "S5",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G25",
+    "name": "Trace mitigation to requirements",
+    "parent": "S5",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev30",
+    "name": "Reference to requirements for mitigation",
+    "parent": "G25",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G26",
+    "name": "Trace mitigation to architecture",
+    "parent": "S5",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev31",
+    "name": "Reference to AADL architecture component",
+    "parent": "G26",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G27",
+    "name": "Verification of mitigation",
+    "parent": "S5",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "S6",
+    "name": "Tests and Proof",
+    "parent": "G27",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "J10",
+    "name": "Each test adds some confidence; proof adds much confidence",
+    "parent": "S6",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G28",
+    "name": "Trace mitigation to testing",
+    "parent": "S6",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Ev32",
+    "name": "Reference to test demonstrating mitigation",
+    "parent": "G28",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev33",
+    "name": "Reference to another test demonstrating mitigation",
+    "parent": "G28",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G29",
+    "name": "Trace mitigation to software correctness proof",
+    "parent": "S6",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Ev34",
+    "name": "Links to formal specification and proof",
+    "parent": "G29",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.A.2.2",
+    "name": "Pump stops",
+    "parent": "Strategy 2.2.A.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.A.2.2",
+    "name": "Pump stops when commanded to do so",
+    "parent": "Claim 2.2.A.2.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "J11",
+    "name": "Trace mitigation to requirements, architecture, and verification artifacts",
+    "parent": "Strategy 2.2.A.2.2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G30",
+    "name": "Trace mitigation to requirements",
+    "parent": "Strategy 2.2.A.2.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev35",
+    "name": "Reference to requirements for mitigation",
+    "parent": "G30",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G31",
+    "name": "Trace mitigation to architecture",
+    "parent": "Strategy 2.2.A.2.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev36",
+    "name": "Reference to AADL architecture component",
+    "parent": "G31",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G32",
+    "name": "Verification of mitigation",
+    "parent": "Strategy 2.2.A.2.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "S7",
+    "name": "Tests and Proof",
+    "parent": "G32",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "J12",
+    "name": "Each test adds some confidence; proof adds much confidence",
+    "parent": "S7",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G33",
+    "name": "Trace mitigation to testing",
+    "parent": "S7",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Ev37",
+    "name": "Reference to test demonstrating mitigation",
+    "parent": "G33",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev38",
+    "name": "Reference to another test demonstrating mitigation",
+    "parent": "G33",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G34",
+    "name": "Trace mitigation to software correctness proof",
+    "parent": "S7",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Ev39",
+    "name": "Links to formal specification and proof",
+    "parent": "G34",
+    "type": "Evidence"
+  },
+  {
+    "description": "This hazard only occurs in &quot;hanging bag&quot; infusion pumps that don't actually pump, but instead regulate gravity-fed flow.<br />",
+    "label": "Claim 2.2.A.3",
+    "name": "Free flow hazard has been mitigated",
+    "parent": "S3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.A.3",
+    "name": "Show pump is incapable of free-flow",
+    "parent": "Claim 2.2.A.3",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "J13",
+    "name": "Rely on mechanical design of pumping mechanism",
+    "parent": "Strategy 2.2.A.3",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G35",
+    "name": "Trace mitigation to requirements",
+    "parent": "Strategy 2.2.A.3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev40",
+    "name": "Reference to requirements for mitigation",
+    "parent": "G35",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G36",
+    "name": "Trace mitigation to mechanical pump design",
+    "parent": "Strategy 2.2.A.3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev41",
+    "name": "Reference to requirements for mitigation",
+    "parent": "G36",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G37",
+    "name": "Verification of Mitigation",
+    "parent": "Strategy 2.2.A.3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "S8",
+    "name": "Tests and mechanical analysis",
+    "parent": "G37",
+    "type": "Strategy"
+  },
+  {
+    "description": "Because it is impossible to <i>prove</i> a negative (no free flow), observation that flow never occurs must be augmented with mechanical engineering analysis.<br />",
+    "label": "J14",
+    "name": "Both tests and analysis needed",
+    "parent": "S8",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G38",
+    "name": "No observed free flow",
+    "parent": "S8",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev42",
+    "name": "Attestation no free flow occurs",
+    "parent": "G38",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G39",
+    "name": "Mechanical engineering analysis that free flow is impossible",
+    "parent": "S8",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev43",
+    "name": "Mechanical analysis",
+    "parent": "G39",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.A.4",
+    "name": "Reverse flow hazard has been mitigated",
+    "parent": "S3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.A.4",
+    "name": "Show pump is incapable of reverse flow",
+    "parent": "Claim 2.2.A.4",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "J15",
+    "name": "Rely on mechanical design of pumping mechanism",
+    "parent": "Strategy 2.2.A.4",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G40",
+    "name": "Trace mitigation to requirements",
+    "parent": "Strategy 2.2.A.4",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev44",
+    "name": "Reference to requirements for mitigation",
+    "parent": "G40",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G41",
+    "name": "Trace mitigation to mechanical pump design",
+    "parent": "Strategy 2.2.A.4",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev45",
+    "name": "Reference to requirements for mitigation",
+    "parent": "G41",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G42",
+    "name": "Verification of Mitigation",
+    "parent": "Strategy 2.2.A.4",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "S9",
+    "name": "Tests and mechanical analysis",
+    "parent": "G42",
+    "type": "Strategy"
+  },
+  {
+    "description": "Because it is impossible to <i>prove</i> a negative (no free flow), observation that flow never occurs must be augmented with mechanical engineering analysis.<br />",
+    "label": "J16",
+    "name": "Both tests and analysis needed",
+    "parent": "S9",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G43",
+    "name": "No observed reverse flow",
+    "parent": "S9",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Ev46",
+    "name": "Attestation no reverse flow occurs",
+    "parent": "G43",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G44",
+    "name": "Mechanical engineering analysis that reverse flow is impossible",
+    "parent": "S9",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev47",
+    "name": "Mechanical analysis",
+    "parent": "G44",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.A.5",
+    "name": "Too many user boluses hazard has been mitigated",
+    "parent": "S3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.A.5",
+    "name": "Show minimum time between patient-requested boluses",
+    "parent": "Claim 2.2.A.5",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.A.5",
+    "name": "Enforcing minimum time between boluses prevents too many user boluses",
+    "parent": "Strategy 2.2.A.5",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G45",
+    "name": "Paitent bolus will not be delivered until minimum time between boluses has expired",
+    "parent": "Strategy 2.2.A.5",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=minimum%20time%20between%20patient-requested%20bolus",
+    "description": "<br />",
+    "label": "Ev48",
+    "name": "Requirement R4.2.0(3): Minimum time between patient-requested bolus",
+    "parent": "G45",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Operation_Threads.aadl",
+    "description": "<br />",
+    "label": "Ev49",
+    "name": "Architecture:  PCA_Operation_Threads::Patient_Bolus_Checker.imp",
+    "parent": "G45",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev50",
+    "name": "SFT: Attempt to press patient button before minimum time between boluses expires",
+    "parent": "G45",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.A.6",
+    "name": "Uneven delivery hazard has been mitigated",
+    "parent": "S3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.A.6",
+    "name": "Measure drug flow and alarm if measurement differs from intended pump rate by more than allowed tolerance",
+    "parent": "Claim 2.2.A.6",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.A.6",
+    "name": "Alarming when upon uneven delivery stops flow and hails clinician",
+    "parent": "Strategy 2.2.A.6",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G46",
+    "name": "Uneven delivery detected and warning or alarm issued",
+    "parent": "Strategy 2.2.A.6",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=basal%20over-infusion%20alarm",
+    "description": "<br />",
+    "label": "Ev51",
+    "name": "Requirement R5.4.0(2) Basal Over-Infusion Alarm",
+    "parent": "G46",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=basal%20under-infusion%20warning",
+    "description": "<br />",
+    "label": "Ev52",
+    "name": "Requirement R5.4.0(3) Basal Under-Infusion Warning",
+    "parent": "G46",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=bolus%20over-infusion%20alarm",
+    "description": "<br />",
+    "label": "Ev53",
+    "name": "Requirement R5.4.0(4) Bolus Over-Infusion Alarm",
+    "parent": "G46",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=bolus%20under-infusion%20warning",
+    "description": "<br />",
+    "label": "Ev54",
+    "name": "Requirement R5.4.0(5): Bolus Under-Infusion Warning",
+    "parent": "G46",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20over-infusion%20alarm",
+    "description": "<br />",
+    "label": "Ev55",
+    "name": "Requirement R5.4.0(6): Square Bolus Over-Infusion Alarm",
+    "parent": "G46",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20under-infusion%20warning",
+    "description": "<br />",
+    "label": "Ev56",
+    "name": "Requirement R5.4.0(7) Square Bolus Under-Infusion Warning",
+    "parent": "G46",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Alarm.aadl",
+    "description": "<br />",
+    "label": "Ev57",
+    "name": "Architecture:  PCA_Alarm::Flow_Rate_Checker.imp",
+    "parent": "G46",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev58",
+    "name": "SFT:  Force variance of flow rate, check if appropriat alarm or warning is railed",
+    "parent": "G46",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.A.7",
+    "name": "Drug leakage hazard has been mitigated",
+    "parent": "S3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.A.7",
+    "name": "Argue drug leakage minimized by competent mechanical engineering",
+    "parent": "Claim 2.2.A.7",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.A.7",
+    "name": "Mechanical engineers should be able to design pumps that don't leak by now",
+    "parent": "Strategy 2.2.A.7",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G47",
+    "name": "Pump minimizes drug leakage",
+    "parent": "Strategy 2.2.A.7",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=minimize%20drug%20leakage",
+    "description": "<br />",
+    "label": "Ev59",
+    "name": "Requirement R6.7.0(1) Minimize Drug Leakage",
+    "parent": "G47",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.A.8",
+    "name": "Incorrect flow rate hazard has been mitigated",
+    "parent": "S3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.A.8",
+    "name": "Measure drug flow and alarm if measurement differs from intended pump rate by more than allowed tolerance",
+    "parent": "Claim 2.2.A.8",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.A.8",
+    "name": "Alarming when upon uneven delivery stops flow and hails clinician",
+    "parent": "Strategy 2.2.A.8",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G48",
+    "name": "Uneven delivery detected and warning or alarm issued",
+    "parent": "Strategy 2.2.A.8",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=basal%20over-infusion%20alarm",
+    "description": "<br />",
+    "label": "Ev60",
+    "name": "Requirement R5.4.0(2) Basal Over-Infusion Alarm",
+    "parent": "G48",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=basal%20under-infusion%20warning",
+    "description": "<br />",
+    "label": "Ev61",
+    "name": "Requirement R5.4.0(3) Basal Under-Infusion Warning",
+    "parent": "G48",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=bolus%20over-infusion%20alarm",
+    "description": "<br />",
+    "label": "Ev62",
+    "name": "Requirement R5.4.0(4) Bolus Over-Infusion Alarm",
+    "parent": "G48",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=bolus%20under-infusion%20warning",
+    "description": "<br />",
+    "label": "Ev63",
+    "name": "Requirement R5.4.0(5): Bolus Under-Infusion Warning",
+    "parent": "G48",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20over-infusion%20alarm",
+    "description": "<br />",
+    "label": "Ev64",
+    "name": "Requirement R5.4.0(6): Square Bolus Over-Infusion Alarm",
+    "parent": "G48",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20under-infusion%20warning",
+    "description": "<br />",
+    "label": "Ev65",
+    "name": "Requirement R5.4.0(7) Square Bolus Under-Infusion Warning",
+    "parent": "G48",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Alarm.aadl",
+    "description": "<br />",
+    "label": "Ev66",
+    "name": "Architecture:  PCA_Alarm::Flow_Rate_Checker.imp",
+    "parent": "G48",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev67",
+    "name": "SFT:  Force variance of flow rate, check if appropriat alarm or warning is railed",
+    "parent": "G48",
+    "type": "Evidence"
+  },
+  {
+    "description": "following Table B in guidance<br />",
+    "label": "Claim 2.2.B",
+    "name": "Environmental hazards have been mitigated",
+    "parent": "Strategy 2.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.B",
+    "name": "Induction over environmental hazards",
+    "parent": "Claim 2.2.B",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.B",
+    "name": "Mitigation of each environmental hazard adds confidence to safety",
+    "parent": "Strategy 2.2.B",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "Cxt15",
+    "name": "Table 2 – Environmental Hazard Examples",
+    "parent": "Strategy 2.2.B",
+    "type": "Context"
+  },
+  {
+    "address": "IPGeneraGuidance.pdf#page=14",
+    "description": "<br />",
+    "label": "Ev68",
+    "name": "Table 2 – Environmental Hazard Examples",
+    "parent": "Cxt15",
+    "type": "Evidence"
+  },
+  {
+    "description": "Corresponding<span style=\"font-size: 10.000000pt; font-family: 'TimesNewRomanPS'; font-weight: 700\"> Risk(s) to Health<br /></span><div class=\"page\" title=\"Page 14\"><div class=\"layoutArea\"><div class=\"column\"><br />\t\t\t\t\t<p><span style=\"font-size: 10.000000pt; font-family: 'TimesNewRomanPSMT'\">Overdose Underdose Delay of therapy Electric shock<br /></span><br />\u00A0<br /></p><div class=\"page\" title=\"Page 14\"><div class=\"layoutArea\"><div class=\"column\"><p><span style=\"font-size: 10.000000pt; font-family: 'TimesNewRomanPS'; font-weight: 700\">Potential Cause(s)<br /></span></p>Temperature /Humidity/ Air pressure too high or too<span style=\"font-size: 10.000000pt; font-family: 'TimesNewRomanPSMT'\"> low<br /></span><br />\t\t\t\t</div><br />\t\t\t</div><br />\t\t</div><br />\t<br /><p>\u00A0</p><br />\t\t\t\t</div><br />\t\t\t</div><br />\t\t</div><br />\t<br />",
+    "label": "Claim 2.2.B.1",
+    "name": "Failure to Operate due to Environment Mitigated",
+    "parent": "Strategy 2.2.B",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.B.1",
+    "name": "Restrict operation to safe environments",
+    "parent": "Claim 2.2.B.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.B.1",
+    "name": "Restricting to environments for which the device was designed mitigates environmental effects",
+    "parent": "Strategy 2.2.B.1",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G49",
+    "name": "Restricted temperature range",
+    "parent": "Strategy 2.2.B.1",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=temperature%20range",
+    "description": "<br />",
+    "label": "Ev69",
+    "name": "Requirement R2.4.0(1) Temperature Range",
+    "parent": "G49",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=labeling",
+    "description": "<br />",
+    "label": "Ev70",
+    "name": "Labeling",
+    "parent": "G49",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G50",
+    "name": "Restricted Atmospheric Pressure",
+    "parent": "Strategy 2.2.B.1",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=atmospheric%20pressure",
+    "description": "<br />",
+    "label": "Ev71",
+    "name": "Requirement R2.4.0(2) Atmospheric Pressure",
+    "parent": "G50",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=labeling",
+    "description": "<br />",
+    "label": "Ev72",
+    "name": "Labeling",
+    "parent": "G50",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G51",
+    "name": "Restricted Relative Humidity",
+    "parent": "Strategy 2.2.B.1",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=relative%20humidity",
+    "description": "<br />",
+    "label": "Ev73",
+    "name": "Requirement R2.4.0(3) Relative Humidity",
+    "parent": "G51",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=labeling",
+    "description": "<br />",
+    "label": "Ev74",
+    "name": "Labeling",
+    "parent": "G51",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G52",
+    "name": "Splashing Resistance",
+    "parent": "Strategy 2.2.B.1",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=splashing",
+    "description": "<br />",
+    "label": "Ev75",
+    "name": "Requirement R2.4.0(4) Splashing",
+    "parent": "G52",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=labeling",
+    "description": "<br />",
+    "label": "Ev76",
+    "name": "Labeling",
+    "parent": "G52",
+    "type": "Evidence"
+  },
+  {
+    "description": "Corresponding Risk(s) to Health<br /><div class=\"page\" title=\"Page 14\"><div class=\"layoutArea\"><div class=\"column\"><div class=\"page\" title=\"Page 14\"><div class=\"layoutArea\"><div class=\"column\"><p><span style=\"font-size: 10.000000pt; font-family: 'TimesNewRomanPSMT'\">Trauma, Infection,<br />Allergic response<br /></span></p><br /><br />\t<br />\t\t<br />\t\t<br />\t<br />\t<br />\t\t<div class=\"page\" title=\"Page 14\"><br />\t\t\t<div class=\"layoutArea\"><br />\t\t\t\t<div class=\"column\"><br />\t\t\t\t\t<p><span style=\"font-size: 10.000000pt; font-family: 'TimesNewRomanPS'; font-weight: 700\">Potential Cause(s)<br /></span></p><br />\t\t\t\t</div><br />\t\t\t</div><br />\t\t</div><br />\t<br /><br /><br />\t<br />\t\t<br />\t\t<br />\t<br />\t<br />\t\t<div class=\"page\" title=\"Page 14\"><br />\t\t\t<div class=\"layoutArea\"><br />\t\t\t\t<div class=\"column\"><br />\t\t\t\t\t<p><span style=\"font-size: 10.000000pt; font-family: 'TimesNewRomanPSMT'\">Contamination due to spillage / exposure to toxins<br /></span></p><br />\t\t\t\t</div><br />\t\t\t</div><br />\t\t</div><br />\t<br /><br /><br />\t<br />\t\t<br />\t\t<br />\t<br />\t<br />\t\t<div class=\"page\" title=\"Page 14\"><br />\t\t\t<div class=\"layoutArea\"><br />\t\t\t\t<div class=\"column\"><br />\t\t\t\t\t<p><span style=\"font-size: 10.000000pt; font-family: 'TimesNewRomanPSMT'\">Battery leak<br /></span></p><br />\t\t\t\t</div><br />\t\t\t</div><br />\t\t</div><br />\t<br />\t\t\t\t</div><br />\t\t\t</div><br />\t\t</div><br />\t<br /><p>\u00A0<br /><br />\t<br />\t\t<br />\t\t<br />\t<br />\t<br />\t\t</p><div class=\"page\" title=\"Page 14\"><br />\t\t\t<div class=\"layoutArea\"><br />\t\t\t\t<div class=\"column\"><br />\t\t\t\t\t<p><span style=\"font-size: 10.000000pt; font-family: 'TimesNewRomanPS'; font-weight: 700\">Potential Cause(s)<br /></span></p><br />\t\t\t\t</div><br />\t\t\t</div><br />\t\t</div><br />\t<br /><p><br /><br />\t<br />\t\t<br />\t\t<br />\t<br />\t<br />\t\t</p><div class=\"page\" title=\"Page 14\"><br />\t\t\t<div class=\"layoutArea\"><br />\t\t\t\t<div class=\"column\"><br />\t\t\t\t\t<p><span style=\"font-size: 10.000000pt; font-family: 'TimesNewRomanPSMT'\">Contamination due to spillage / exposure to toxins<br /></span></p><br />\t\t\t\t</div><br />\t\t\t</div><br />\t\t</div><br />\t<br /><br />\t\t\t\t</div><br />\t\t\t</div><br />\t\t</div><br />\t<br />",
+    "label": "Claim 2.2.B.2",
+    "name": "Pump Exposed to Pathogens, Allergens, Hazardous Substances Mitigated",
+    "parent": "Strategy 2.2.B",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.B.2",
+    "name": "Don't expose to hazardous subtances, limit battery leakage",
+    "parent": "Claim 2.2.B.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.B.2",
+    "name": "Prevent exposure and limiting battery leakage mitigates hazardous subtances",
+    "parent": "Strategy 2.2.B.2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G53",
+    "name": "Battery failure won't harm patient",
+    "parent": "Strategy 2.2.B.2",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=component%20failure",
+    "description": "<br />",
+    "label": "Ev77",
+    "name": "Requirement R6.3.0(8) Component Failure",
+    "parent": "G53",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G54",
+    "name": "Hospital procedures prevent contamination",
+    "parent": "Strategy 2.2.B.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev78",
+    "name": "Wet safety",
+    "parent": "G54",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br /><br />\t<br />\t\t<br />\t\t<br />\t<br />\t<br />\t\t<div class=\"page\" title=\"Page 14\"><br />\t\t\t<div class=\"layoutArea\"><br />\t\t\t\t<div class=\"column\"><br />\t\t\t\t\t<p><span style=\"font-size: 10.000000pt; font-family: 'TimesNewRomanPSMT'\">(for example, by a<br />patient during home use to adjust<br />drug delivery)<br /></span></p><br />\t\t\t\t</div><br />\t\t\t</div><br />\t\t</div><br />\t<br />",
+    "label": "Claim 2.2.B.3",
+    "name": "Tampering mitigated",
+    "parent": "Strategy 2.2.B",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.B.3",
+    "name": "Show tampering mitigated by pump features",
+    "parent": "Claim 2.2.B.3",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.B.3",
+    "name": "Must mitigate each different kind of tampering",
+    "parent": "Strategy 2.2.B.3",
+    "type": "Justification"
+  },
+  {
+    "description": "Pump settings defined on hard-to-fake label of drug container,<br />Authentication of Rx on label<br />Authentication of Clinician <br />",
+    "label": "Claim 2.2.B.3.1",
+    "name": "Unauthorized tampering of pump settings mitigated",
+    "parent": "Strategy 2.2.B.3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.B.3.1",
+    "name": "Pump setting can only be read from authenticated prescription on drug container label",
+    "parent": "Claim 2.2.B.3.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.B.3.1",
+    "name": "Can't tamper what can't be changed",
+    "parent": "Strategy 2.2.B.3.1",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G55",
+    "name": "Prescriptions are read from drug container and authenticated",
+    "parent": "Strategy 2.2.B.3.1",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication",
+    "description": "<br />",
+    "label": "Ev79",
+    "name": "Requirement R7.1.0(3): Prescription Authentication",
+    "parent": "G55",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Security.aadl",
+    "description": "<br />",
+    "label": "Ev80",
+    "name": "Architecture: PCA_Security::Security",
+    "parent": "G55",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Ev81",
+    "name": "Only authenticated prescription scanned from the drug container can be used",
+    "parent": "G55",
+    "type": "Evidence"
+  },
+  {
+    "description": "Lock must be hard to pick too<br />",
+    "label": "Claim 2.2.B.3.2",
+    "name": "Panel lock broken mitigated by having strong lock and case",
+    "parent": "Strategy 2.2.B.3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.B.3.2",
+    "name": "Argue strong lock and case mitigates breakage",
+    "parent": "Claim 2.2.B.3.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.B.3.2",
+    "name": "Strong lock and case is hard to break",
+    "parent": "Strategy 2.2.B.3.2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G56",
+    "name": "PCA pump has strong lock and case",
+    "parent": "Strategy 2.2.B.3.2",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=tamper-resistant%20door",
+    "description": "<br />",
+    "label": "Ev82",
+    "name": "Requirement R6.5.0(1) Tamper-Resistant Door",
+    "parent": "G56",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=pump%20case",
+    "description": "<br />",
+    "label": "Ev83",
+    "name": "Requirement R6.5.0(4) Pump Case",
+    "parent": "G56",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.B.3.3",
+    "name": "Panel/door opened during insfusion mitigated by strong lock and case",
+    "parent": "Strategy 2.2.B.3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.B.3.3",
+    "name": "Argue strong lock and case mitigates door opening",
+    "parent": "Claim 2.2.B.3.3",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.B.3.3",
+    "name": "Strong lock and case makes door hard to open inappropriately",
+    "parent": "Strategy 2.2.B.3.3",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G57",
+    "name": "PCA pump has strong lock and case",
+    "parent": "Strategy 2.2.B.3.3",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=tamper-resistant%20door",
+    "description": "<br />",
+    "label": "Ev84",
+    "name": "Requirement R6.5.0(1) Tamper-Resistant Door",
+    "parent": "G57",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=pump%20case",
+    "description": "<br />",
+    "label": "Ev85",
+    "name": "Requirement R6.5.0(4) Pump Case",
+    "parent": "G57",
+    "type": "Evidence"
+  },
+  {
+    "description": "Trace to use case and architecture<br />",
+    "label": "Claim 2.2.B.3.4",
+    "name": "Infusion cannot be started with open door",
+    "parent": "Strategy 2.2.B.3",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.B.3.4",
+    "name": "Argue that requiring the door to be closed makes tampering difficult",
+    "parent": "Claim 2.2.B.3.4",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.B.3.4",
+    "name": "Temperis is difficult when the door is closed",
+    "parent": "Strategy 2.2.B.3.4",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G58",
+    "name": "Infusion can be started only when door is closed",
+    "parent": "Strategy 2.2.B.3.4",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=door%20closed%20and%20locked",
+    "description": "<br />",
+    "label": "Ev86",
+    "name": "Requirement R6.5.0(2) Door Closed and Locked",
+    "parent": "G58",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G59",
+    "name": "Opening the door when infusing raises alarm",
+    "parent": "Strategy 2.2.B.3.4",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=open%20door%20alarm",
+    "description": "<br />",
+    "label": "Ev87",
+    "name": "Requirement R6.2.0(8) Open Door Alarm",
+    "parent": "G59",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.B.4",
+    "name": "Non-human Interference mitigated",
+    "parent": "Strategy 2.2.B",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.B.4",
+    "name": "Mandate electromagnetic compatiblity and non-interference",
+    "parent": "Claim 2.2.B.4",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.B.4",
+    "name": "Electromagnetic compatibility mitigates interference",
+    "parent": "Strategy 2.2.B.4",
+    "type": "Justification"
+  },
+  {
+    "description": "This should be added to the requirements<br />",
+    "label": "Claim 2.2.B.4.1",
+    "name": "Electromagnetic Interference Mitigated by Shielding of Case",
+    "parent": "Strategy 2.2.B.4",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.B.4.1",
+    "name": "Argue shielding mitigates electrical interference",
+    "parent": "Claim 2.2.B.4.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.B.4.1",
+    "name": "Shielding mitigates electrical interference",
+    "parent": "Strategy 2.2.B.4.1",
+    "type": "Justification"
+  },
+  {
+    "description": "Medical Electrical Equipment, Part 1: General Requirements for Safety, 2. Collateral Standard: Electromagnetic Compatibility - Requirements and Tests",
+    "label": "G60",
+    "name": "Compliant with standard IEC 60601-1-2 (2001)",
+    "parent": "Strategy 2.2.B.4.1",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=electromagnetically%20compatible",
+    "description": "<br />",
+    "label": "Ev88",
+    "name": "Requirement R6.3.0(9) Electromagnetically Compatible",
+    "parent": "G60",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.B.4.2",
+    "name": "Electrostatic discharge  mitigated by touch-screen and case design",
+    "parent": "Strategy 2.2.B.4",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.B.4.2",
+    "name": "Argue reducing effects of electrostatic discharge mitigate interference",
+    "parent": "Claim 2.2.B.4.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.B.4.2",
+    "name": "Reducing effects of electrostatic discharge mitigate interference",
+    "parent": "Strategy 2.2.B.4.2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G61",
+    "name": "Effect of electrostatic discharge limited",
+    "parent": "Strategy 2.2.B.4.2",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=electrostatic%20discharge",
+    "description": "<br />",
+    "label": "Ev89",
+    "name": "Requirement R6.3.0(10): Electrostatic Discharge",
+    "parent": "G61",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.B.4.3",
+    "name": "Interference from power mitigated by ferrite filter",
+    "parent": "Strategy 2.2.B.4",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.B.4.3",
+    "name": "Argue reducing interference from power mitigates interference",
+    "parent": "Claim 2.2.B.4.3",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.B.4.3",
+    "name": "Reducing interference from power mitigates interference",
+    "parent": "Strategy 2.2.B.4.3",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G62",
+    "name": "Pwer interference limited by ferrite filter",
+    "parent": "Strategy 2.2.B.4.3",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=filter%20power%20interference",
+    "description": "<br />",
+    "label": "Ev90",
+    "name": "Requirement R6.3.0(11): Filter Power Interference",
+    "parent": "G62",
+    "type": "Evidence"
+  },
+  {
+    "description": "following Table c in guidance<br />",
+    "label": "Claim 2.2.C",
+    "name": "Electrical hazards have been mitigated",
+    "parent": "Strategy 2.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.C",
+    "name": "Induction over electrical hazards",
+    "parent": "Claim 2.2.C",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.C",
+    "name": "Mitigation of each hazard adds confidence to safety",
+    "parent": "Strategy 2.2.C",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "Cxt16",
+    "name": "Table 3 – Electrical Hazard Examples",
+    "parent": "Strategy 2.2.C",
+    "type": "Context"
+  },
+  {
+    "address": "IPGeneraGuidance.pdf#page=15",
+    "description": "<br />",
+    "label": "Ev91",
+    "name": "Table 3 – Electrical Hazard Examples",
+    "parent": "Cxt16",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.C.1",
+    "name": "Power supply overheating mitigated by shutting down if temperature gets too high",
+    "parent": "Strategy 2.2.C",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.C.1",
+    "name": "No power supply overheating detection",
+    "parent": "Claim 2.2.C.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.C.1",
+    "name": "Let it fail and switch to battery backup",
+    "parent": "Strategy 2.2.C.1",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G63",
+    "name": "Switch to battery backup upon power supply failure",
+    "parent": "Strategy 2.2.C.1",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=battery%20backup",
+    "description": "<br />",
+    "label": "Ev92",
+    "name": "Requirement R6.3.0(1) Battery Backup",
+    "parent": "G63",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Power.aadl",
+    "description": "<br />",
+    "label": "Ev93",
+    "name": "Architecture:  PCA_Power::power_control.imp",
+    "parent": "G63",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.C.2",
+    "name": "Backup Battery Charge Fault Mitigated by Detection and Reporting",
+    "parent": "Strategy 2.2.C",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.C.2",
+    "name": "Detect and report battery failure and low battery voltage",
+    "parent": "Claim 2.2.C.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.C.2",
+    "name": "Detecting and reporting battery problems mitigates their effect",
+    "parent": "Strategy 2.2.C.2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G64",
+    "name": "Battery problems are detected and reported",
+    "parent": "Strategy 2.2.C.2",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=low-battery%20warning",
+    "description": "<br />",
+    "label": "Ev94",
+    "name": "Requirement R6.3.0(4) Low-Battery Warning",
+    "parent": "G64",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=battery%20failure%20alarm",
+    "description": "<br />",
+    "label": "Ev95",
+    "name": "Requirement R6.3.0(5) Battery Failure Alarm",
+    "parent": "G64",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Power.aadl",
+    "description": "<br />",
+    "label": "Ev96",
+    "name": "Architecture:  PCA_Power::power_control.imp",
+    "parent": "G64",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.C.3",
+    "name": "Supply voltage error mitiagetd by monitoring and reporting",
+    "parent": "Strategy 2.2.C",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.C.3",
+    "name": "Detect and report power supply voltage out-of-range",
+    "parent": "Claim 2.2.C.3",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.C.3",
+    "name": "Detecting and reporting power supply voltage out-of-range mitigates their effect",
+    "parent": "Strategy 2.2.C.3",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G65",
+    "name": "Battery problems are detected and reported",
+    "parent": "Strategy 2.2.C.3",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=voltage%20out-of-range%20warning",
+    "description": "<br />",
+    "label": "Ev97",
+    "name": "Requirement R6.3.0(6) Voltage Out-Of-Range Warning",
+    "parent": "G65",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Power.aadl",
+    "description": "<br />",
+    "label": "Ev98",
+    "name": "Architecture:  PCA_Power::power_control.imp",
+    "parent": "G65",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.C.4",
+    "name": "Battery failure mitigated by detection and reporting",
+    "parent": "Strategy 2.2.C",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.C.4",
+    "name": "Detect and report battery failure",
+    "parent": "Claim 2.2.C.4",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.C.4",
+    "name": "Detecting and reporting battery failures mitigates their effect",
+    "parent": "Strategy 2.2.C.4",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G66",
+    "name": "Battery failures are detected and reported",
+    "parent": "Strategy 2.2.C.4",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=battery%20failure%20alarm",
+    "description": "<br />",
+    "label": "Ev99",
+    "name": "Requirement R6.3.0(5) Battery Failure Alarm",
+    "parent": "G66",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Power.aadl",
+    "description": "<br />",
+    "label": "Ev100",
+    "name": "Architecture:  PCA_Power::power_control.imp",
+    "parent": "G66",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.C.5",
+    "name": "Leakage current mitigated by isolating mains power",
+    "parent": "Strategy 2.2.C",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.C.5",
+    "name": "Limit leakage current",
+    "parent": "Claim 2.2.C.5",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.C.5",
+    "name": "Limiting leakeage current mitigates its hazard",
+    "parent": "Strategy 2.2.C.5",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G67",
+    "name": "Leakage current limited to 10 mA",
+    "parent": "Strategy 2.2.C.5",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=leakage%20current",
+    "description": "<br />",
+    "label": "Ev101",
+    "name": "Requirement R6.3.0(7) Leakage Current",
+    "parent": "G67",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.C.6",
+    "name": "Power supply circuit failure mitigated by detection and shut off",
+    "parent": "Strategy 2.2.C",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.C.6",
+    "name": "No power supply circuit failure detection",
+    "parent": "Claim 2.2.C.6",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.C.6",
+    "name": "Let it fail and switch to battery backup",
+    "parent": "Strategy 2.2.C.6",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G68",
+    "name": "Switch to battery backup upon power supply failure",
+    "parent": "Strategy 2.2.C.6",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=battery%20backup",
+    "description": "<br />",
+    "label": "Ev102",
+    "name": "Requirement R6.3.0(1) Battery Backup",
+    "parent": "G68",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Power.aadl",
+    "description": "<br />",
+    "label": "Ev103",
+    "name": "Architecture:  PCA_Power::power_control.imp",
+    "parent": "G68",
+    "type": "Evidence"
+  },
+  {
+    "description": "and verified by EMI lab testing.<br /><br />Cite FCC limits on commercial site emissions<br />",
+    "label": "Claim 2.2.C.7",
+    "name": "EMI from pump mitiageted by design",
+    "parent": "Strategy 2.2.C",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.C.7",
+    "name": "Argue shielding mitigates electrical interference",
+    "parent": "Claim 2.2.C.7",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.C.7",
+    "name": "Shielding mitigates electrical interference",
+    "parent": "Strategy 2.2.C.7",
+    "type": "Justification"
+  },
+  {
+    "description": "Medical Electrical Equipment, Part 1: General Requirements for Safety, 2. Collateral Standard: Electromagnetic Compatibility - Requirements and Tests",
+    "label": "G69",
+    "name": "Compliant with standard IEC 60601-1-2 (2001)",
+    "parent": "Strategy 2.2.C.7",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=electromagnetically%20compatible",
+    "description": "<br />",
+    "label": "Ev104",
+    "name": "Requirement R6.3.0(9) Electromagnetically Compatible",
+    "parent": "G69",
+    "type": "Evidence"
+  },
+  {
+    "description": "Hardware hazards are those hazards related to the failure of a hardware component of the device. <br /><br />following Table D in guidance<br />",
+    "label": "Claim 2.2.D",
+    "name": "Hardware hazards have been mitigated",
+    "parent": "Strategy 2.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.D",
+    "name": "Induction over hardware hazards",
+    "parent": "Claim 2.2.D",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.D",
+    "name": "Mitigation of each hazard adds confidence to safety",
+    "parent": "Strategy 2.2.D",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "Cxt17",
+    "name": "Table 4 – Hardware Hazard Examples",
+    "parent": "Strategy 2.2.D",
+    "type": "Context"
+  },
+  {
+    "address": "IPGeneraGuidance.pdf#page=17",
+    "description": "<br />",
+    "label": "Ev105",
+    "name": "Table 4 – Hardware Hazard Examples",
+    "parent": "Cxt17",
+    "type": "Evidence"
+  },
+  {
+    "description": "Underdose Delay in therapy Incorrect therapy<br /><br />Malfunctioning component<br />Synchronization error between pump components Watchdog failure<br />Reliability specification not met",
+    "label": "Claim 2.2.D.1",
+    "name": "System Failure Mitigated by Safety Architecture",
+    "parent": "Strategy 2.2.D",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.D.1",
+    "name": "Argue that separate safety architecture detects and mitigates faults in operation",
+    "parent": "Claim 2.2.D.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.D.1",
+    "name": "Separate safety architecture detects and mitigates faults in operation",
+    "parent": "Strategy 2.2.D.1",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G70",
+    "name": "PCA pump safety architecture mitigates system failure",
+    "parent": "Strategy 2.2.D.1",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=safety%20architecture",
+    "description": "<br />",
+    "label": "Ev106",
+    "name": "Requirement R6.1.0(1) Safety Architecture",
+    "parent": "G70",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Safety.aadl",
+    "description": "<br />",
+    "label": "Ev107",
+    "name": "Architecture:  PCA_Safety::safety.imp",
+    "parent": "G70",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.D.2",
+    "name": "Network error mitigated by switching to stand-alone mode",
+    "parent": "Strategy 2.2.D",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.D.2",
+    "name": "Argue that witching from ICE to stand alone is always safe",
+    "parent": "Claim 2.2.D.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.D.2",
+    "name": "Switching from ICE to stand alone is always safe",
+    "parent": "Strategy 2.2.D.2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G71",
+    "name": "PCA pump act as stand-alone device when its ICE network connection fails",
+    "parent": "Strategy 2.2.D.2",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=stand-alone",
+    "description": "<br />",
+    "label": "Ev108",
+    "name": "Requirement R7.5.0(6) Stand-Alone",
+    "parent": "G71",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Operation_Threads.aadl",
+    "description": "<br />",
+    "label": "Ev109",
+    "name": "Architecture:  PCA_Operation_Threads::ICE_thread.imp",
+    "parent": "G71",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.D.3",
+    "name": "Memory failure mitigated by error correction",
+    "parent": "Strategy 2.2.D",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.D.3",
+    "name": "Argue that error correction masks some memory errors",
+    "parent": "Claim 2.2.D.3",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.D.3",
+    "name": "Error correction masks some memory errors",
+    "parent": "Strategy 2.2.D.3",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G72",
+    "name": "Continuous fault detection and correction masks memory errors",
+    "parent": "Strategy 2.2.D.3",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=continuous%20fault-detection",
+    "description": "<br />",
+    "label": "Ev110",
+    "name": "Requirement: R6.4.0(3) Continuous Fault-Detection",
+    "parent": "G72",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=single-event%20upsets",
+    "description": "<br />",
+    "label": "Ev111",
+    "name": "Requirement: R6.4.0(4) Single-Event Upsets",
+    "parent": "G72",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=masked%20faults",
+    "description": "<br />",
+    "label": "Ev112",
+    "name": "Requirement: R6.4.0(5) Masked Faults",
+    "parent": "G72",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=hardware%20detected%20faults",
+    "description": "<br />",
+    "label": "Ev113",
+    "name": "Requirement: R6.4.0(6) Hardware Detected Faults",
+    "parent": "G72",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.D.4",
+    "name": "False alarms are not hazards",
+    "parent": "Strategy 2.2.D",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.D.4",
+    "name": "Argue that false alarms are not hazards",
+    "parent": "Claim 2.2.D.4",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.D.4",
+    "name": "False alarms are annoying, and may cause alarm fatigue, but are not themselves hazards",
+    "parent": "Strategy 2.2.D.4",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.D.5",
+    "name": "Missed alarm due to sensor failure mitigated by safety architecture",
+    "parent": "Strategy 2.2.D",
+    "type": "Claim"
+  },
+  {
+    "description": "<br /><br />",
+    "label": "Strategy 2.2.D.5",
+    "name": "Argue that separate safety architecture detects and mitigates sensor failure",
+    "parent": "Claim 2.2.D.5",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.D.5",
+    "name": "Separate safety architecture detects and mitigates sensor failure by continuously monitoring sensors and sounding alarm upon failure",
+    "parent": "Strategy 2.2.D.5",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G73",
+    "name": "PCA pump safety architecture mitigates sensor failure by monitoring and alarm if failed",
+    "parent": "Strategy 2.2.D.5",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=safety%20architecture",
+    "description": "<br />",
+    "label": "Ev114",
+    "name": "Requirement R6.1.0(1) Safety Architecture",
+    "parent": "G73",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Safety.aadl",
+    "description": "<br />",
+    "label": "Ev115",
+    "name": "Architecture:  PCA_Safety::safety.imp",
+    "parent": "G73",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=upstream%20occlusion%20alarm",
+    "description": "<br />",
+    "label": "Ev116",
+    "name": "Requirement R6.2.0(4) Upstream Occlusion Alarm",
+    "parent": "G73",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=downstream%20occlusion%20alarm",
+    "description": "<br />",
+    "label": "Ev117",
+    "name": "Requirement R6.2.0(5) Downstream Occlusion Alarm",
+    "parent": "G73",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=safety%20architecture",
+    "description": "<br />",
+    "label": "Ev118",
+    "name": "Requirement R6.1.0(1) Safety Architecture",
+    "parent": "G73",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G74",
+    "name": "Flow sensor failure detected and warning or alarm issued",
+    "parent": "Strategy 2.2.D.5",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=basal%20over-infusion%20alarm",
+    "description": "<br />",
+    "label": "Ev119",
+    "name": "Requirement R5.4.0(2) Basal Over-Infusion Alarm",
+    "parent": "G74",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=basal%20under-infusion%20warning",
+    "description": "<br />",
+    "label": "Ev120",
+    "name": "Requirement R5.4.0(3) Basal Under-Infusion Warning",
+    "parent": "G74",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=bolus%20over-infusion%20alarm",
+    "description": "<br />",
+    "label": "Ev121",
+    "name": "Requirement R5.4.0(4) Bolus Over-Infusion Alarm",
+    "parent": "G74",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=bolus%20under-infusion%20warning",
+    "description": "<br />",
+    "label": "Ev122",
+    "name": "Requirement R5.4.0(5): Bolus Under-Infusion Warning",
+    "parent": "G74",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20over-infusion%20alarm",
+    "description": "<br />",
+    "label": "Ev123",
+    "name": "Requirement R5.4.0(6): Square Bolus Over-Infusion Alarm",
+    "parent": "G74",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20under-infusion%20warning",
+    "description": "<br />",
+    "label": "Ev124",
+    "name": "Requirement R5.4.0(7) Square Bolus Under-Infusion Warning",
+    "parent": "G74",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Alarm.aadl",
+    "description": "<br />",
+    "label": "Ev125",
+    "name": "Architecture:  PCA_Alarm::Flow_Rate_Checker.imp",
+    "parent": "G74",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev126",
+    "name": "SFT:  Force variance of flow rate, check if appropriat alarm or warning is railed",
+    "parent": "G74",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.D.6",
+    "name": "Incorrect dose mitigated by Rx on label, authenticated",
+    "parent": "Strategy 2.2.D",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.D.6",
+    "name": "Scanning and authenticating the prescription from the label on the drug container obviates many mechanical and use hazards",
+    "parent": "Claim 2.2.D.6",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.D.6",
+    "name": "Scanning prescription avoids entry errors; authentication mitigates hazard the label is mis-read",
+    "parent": "Strategy 2.2.D.6",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G75",
+    "name": "Prescriptions are scanned from drug label",
+    "parent": "Strategy 2.2.D.6",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication",
+    "description": "<br />",
+    "label": "Ev127",
+    "name": "Requirement R7.1.0(3) Prescription Authentication",
+    "parent": "G75",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=drug's%20package%20label",
+    "description": "<br />",
+    "label": "Ev128",
+    "name": "Requirement R5.1.0(3) Scan Drug's Package Label",
+    "parent": "G75",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Mechanical.aadl",
+    "description": "<br />",
+    "label": "Ev129",
+    "name": "Architecture:  PCA_Mechanical::scanner.imp",
+    "parent": "G75",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Security.aadl",
+    "description": "<br />",
+    "label": "Ev130",
+    "name": "Architecture:  PCA_Security::security.imp",
+    "parent": "G75",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev131",
+    "name": "SFT:  read prescription from label, check authentication",
+    "parent": "G75",
+    "type": "Evidence"
+  },
+  {
+    "description": "following Table E in guidance<br />",
+    "label": "Claim 2.2.E",
+    "name": "Software hazards have been mitigated",
+    "parent": "Strategy 2.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.E",
+    "name": "Induction over software hazards",
+    "parent": "Claim 2.2.E",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.E",
+    "name": "Mitigation of each hazard adds confidence to safety",
+    "parent": "Strategy 2.2.E",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "Cxt18",
+    "name": "Table 5 – Software Hazard Examples",
+    "parent": "Strategy 2.2.E",
+    "type": "Context"
+  },
+  {
+    "address": "IPGeneraGuidance.pdf#page=18",
+    "description": "<br />",
+    "label": "Ev132",
+    "name": "Table 5 – Software Hazard Examples",
+    "parent": "Cxt18",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.E.1",
+    "name": "Data errors in event and fault logs are mitigated by fault masking and sending event reports to ICE as they occur",
+    "parent": "Strategy 2.2.E",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.E.1",
+    "name": "Argue fault masking and redundant recording mitigate data errors",
+    "parent": "Claim 2.2.E.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.E.1",
+    "name": "Memory error correction masks many data errors, sending event to ICE as they occur provides redundant backup",
+    "parent": "Strategy 2.2.E.1",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G76",
+    "name": "Continuous fault detection and correction masks memory errors",
+    "parent": "Strategy 2.2.E.1",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=continuous%20fault-detection",
+    "description": "<br />",
+    "label": "Ev133",
+    "name": "Requirement: R6.4.0(3) Continuous Fault-Detection",
+    "parent": "G76",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=single-event%20upsets",
+    "description": "<br />",
+    "label": "Ev134",
+    "name": "Requirement: R6.4.0(4) Single-Event Upsets",
+    "parent": "G76",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=masked%20faults",
+    "description": "<br />",
+    "label": "Ev135",
+    "name": "Requirement: R6.4.0(5) Masked Faults",
+    "parent": "G76",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=hardware%20detected%20faults",
+    "description": "<br />",
+    "label": "Ev136",
+    "name": "Requirement: R6.4.0(6) Hardware Detected Faults",
+    "parent": "G76",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Safety.aadl",
+    "description": "<br />",
+    "label": "Ev137",
+    "name": "Architecture: PCA_Safety::error_detector.imp",
+    "parent": "G76",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Pump.aadl",
+    "description": "<br />",
+    "label": "Ev138",
+    "name": "Architecture: PCA_Pump::PCA_memory.imp",
+    "parent": "G76",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G77",
+    "name": "Sending events to ICE provides another copy of data if corrupted or lost in device",
+    "parent": "Strategy 2.2.E.1",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=ICE%20alarms",
+    "description": "<br />",
+    "label": "Ev139",
+    "name": "Requirement: R5.7.0(2) ICE Alarms",
+    "parent": "G77",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_System.aadl",
+    "description": "<br />",
+    "label": "Ev140",
+    "name": "Architecture: PCA_System::ice_bus_adaptor.imp",
+    "parent": "G77",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Operation_Threads.aadl",
+    "description": "<br />",
+    "label": "Ev141",
+    "name": "Architecture: PCA_Operation_Threads::ICE_thread.imp",
+    "parent": "G77",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.E.2",
+    "name": "Software runtime errors mitigated by proving program correctness and avoiding problematic software functions",
+    "parent": "Strategy 2.2.E",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.E.2",
+    "name": "Argue avoiding problematic software function prevents problems from them and that correctness proof enhance confidence that software meets it specification",
+    "parent": "Claim 2.2.E.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.E.2",
+    "name": "Avoiding problematic software function prevents problems from them and that correctness proof enhance confidence that software meets it specification",
+    "parent": "Strategy 2.2.E.2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G78",
+    "name": "No buffers are used so cannot overflow",
+    "parent": "Strategy 2.2.E.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev142",
+    "name": "Can't reference the absence of something",
+    "parent": "G78",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G79",
+    "name": "No dynamic memory allocation or pointers are used, so the can't be null",
+    "parent": "Strategy 2.2.E.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev143",
+    "name": "Can't reference the absence of something",
+    "parent": "G79",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G80",
+    "name": "No memory is allocated, so it can't leak",
+    "parent": "Strategy 2.2.E.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev144",
+    "name": "Can't reference the absence of something",
+    "parent": "G80",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G81",
+    "name": "All variables are initialized in their declaration",
+    "parent": "Strategy 2.2.E.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Ev145",
+    "name": "Examine variable declarations in every thread",
+    "parent": "G81",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G82",
+    "name": "No dynamic libraries are used so cannot be incorrect",
+    "parent": "Strategy 2.2.E.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev146",
+    "name": "Can't reference the absence of something",
+    "parent": "G82",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.E.3",
+    "name": "Corrupted Infusion Commands mitigated by limiting their possible function",
+    "parent": "Strategy 2.2.E",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.E.3",
+    "name": "Argue limiting ICE commands to safe operations precludes their corrruption",
+    "parent": "Claim 2.2.E.3",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.E.3",
+    "name": "ICE can only suspend and resume infusion or inactivate alarms which cannot cause harm",
+    "parent": "Strategy 2.2.E.3",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G83",
+    "name": "ICE commands limited to suspend and resume infusion and alarm inactivation",
+    "parent": "Strategy 2.2.E.3",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=cICE%20KVO%20rate",
+    "description": "<br />",
+    "label": "Ev147",
+    "name": "Requirement: R5.7.0(4) ICE KVO Rate",
+    "parent": "G83",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=ICE%20resume%20infusion",
+    "description": "<br />",
+    "label": "Ev148",
+    "name": "Requirement: R5.7.0(5) ICE Resume Infusion",
+    "parent": "G83",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=ICE%20inactivate%20alarms",
+    "description": "<br />",
+    "label": "Ev149",
+    "name": "Requirement: R5.7.0(7) ICE Inactivate Alarms",
+    "parent": "G83",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.E.4",
+    "name": "Pump could not be silenced by alarm inactivation",
+    "parent": "Strategy 2.2.E",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.E.4",
+    "name": "Unplug pump from power, and defenestrate it",
+    "parent": "Claim 2.2.E.4",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.E.4",
+    "name": "Thowing the alarming device out the window may not silence alarms, but you won't hear it so louldy any more",
+    "parent": "Strategy 2.2.E.4",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.E.5",
+    "name": "Incorrect Software mitigated by version control",
+    "parent": "Strategy 2.2.E",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.E.5",
+    "name": "Proper version control prevents incorrect software versions or updates to be fielded",
+    "parent": "Claim 2.2.E.5",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.E.5",
+    "name": "FDA Quality System Regulation requires proper version control",
+    "parent": "Strategy 2.2.E.5",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G84",
+    "name": "Version control is a business process issue (wet safety) that cannot be mitigated by device design",
+    "parent": "Strategy 2.2.E.5",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.E.6",
+    "name": "Incorrect drug library loaded mitigated by authentication",
+    "parent": "Strategy 2.2.E",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.E.6",
+    "name": "Argue that drug library authentication mitigates mistakes and deliberate forgery",
+    "parent": "Claim 2.2.E.6",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.E.6",
+    "name": "Drug library authentication makes it difficut to install an incorrent drug library",
+    "parent": "Strategy 2.2.E.6",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G85",
+    "name": "Drug libraries are authenticated",
+    "parent": "Strategy 2.2.E.6",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=drug%20library%20authentication",
+    "description": "<br />",
+    "label": "Ev150",
+    "name": "Requirement: R7.1.0(4) Drug Library Authentication",
+    "parent": "G85",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Security.aadl",
+    "description": "<br />",
+    "label": "Ev151",
+    "name": "Architecture:  PCA_Security::security.imp",
+    "parent": "G85",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.E.7",
+    "name": "Failure to install software updates mitigated by manufacturer and hospital process",
+    "parent": "Strategy 2.2.E",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.E.7",
+    "name": "Proper version control prevents incorrect software versions or updates to be fielded",
+    "parent": "Claim 2.2.E.7",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.E.7",
+    "name": "FDA Quality System Regulation requires proper version control",
+    "parent": "Strategy 2.2.E.7",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G86",
+    "name": "Version control is a business process issue (wet safety) that cannot be mitigated by device design",
+    "parent": "Strategy 2.2.E.7",
+    "type": "Claim"
+  },
+  {
+    "description": "following Table F in guidance<br />",
+    "label": "Claim 2.2.F",
+    "name": "Mechanical hazards have been mitigated",
+    "parent": "Strategy 2.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.F",
+    "name": "Induction over mechanical hazards",
+    "parent": "Claim 2.2.F",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.F",
+    "name": "Mitigation of each hazard adds confidence to safety",
+    "parent": "Strategy 2.2.F",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "Cxt19",
+    "name": "Table 6 – Mechanical Hazard Examples",
+    "parent": "Strategy 2.2.F",
+    "type": "Context"
+  },
+  {
+    "address": "IPGeneraGuidance.pdf#page=12",
+    "description": "<br />",
+    "label": "Ev152",
+    "name": "Table 6 – Mechanical Hazard Examples",
+    "parent": "Cxt19",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.F.1",
+    "name": "Unable to set dose mitigated by scanning Rx from label",
+    "parent": "Strategy 2.2.F",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.F.1",
+    "name": "Scanning and authenticating the prescription from the label on the drug container obviates many mechanical and use hazards",
+    "parent": "Claim 2.2.F.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.F.1",
+    "name": "Scanning prescription avoids entry errors; authentication mitigates hazard the label is mis-read",
+    "parent": "Strategy 2.2.F.1",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G87",
+    "name": "Prescriptions are scanned from drug label",
+    "parent": "Strategy 2.2.F.1",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication",
+    "description": "<br />",
+    "label": "Ev153",
+    "name": "Requirement R7.1.0(3) Prescription Authentication",
+    "parent": "G87",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=drug's%20package%20label",
+    "description": "<br />",
+    "label": "Ev154",
+    "name": "Requirement R5.1.0(3) Scan Drug's Package Label",
+    "parent": "G87",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Mechanical.aadl",
+    "description": "<br />",
+    "label": "Ev155",
+    "name": "Architecture:  PCA_Mechanical::scanner.imp",
+    "parent": "G87",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Security.aadl",
+    "description": "<br />",
+    "label": "Ev156",
+    "name": "Architecture:  PCA_Security::security.imp",
+    "parent": "G87",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev157",
+    "name": "SFT:  read prescription from label, check authentication",
+    "parent": "G87",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.F.2",
+    "name": "Failure to alarm by broken speaker mitigated by alarm through ICE and audible test",
+    "parent": "Strategy 2.2.F",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "S10",
+    "name": "Argue that audible test ensures speaker works when beginning infusion, and that alarms through ICE mitigate sound failure during operation",
+    "parent": "Claim 2.2.F.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "J17",
+    "name": "Audible test ensure initially working speaker; ICE alarm mitigates failure during operation",
+    "parent": "S10",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G88",
+    "name": "Audible test ensures working speaker when starting infusion",
+    "parent": "S10",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=sound%20of%20audible%20alarm",
+    "description": "<br />",
+    "label": "Ev158",
+    "name": "Requirement R5.5.0(19) Confirm Sound of Audible Alarm",
+    "parent": "G88",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G89",
+    "name": "Redundant alarm when connected to ICE",
+    "parent": "S10",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=ICE%20alarms",
+    "description": "<br />",
+    "label": "Ev159",
+    "name": "Requirement R5.7.0(2): ICE alarms",
+    "parent": "G89",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.F.3",
+    "name": "Broken power cord mitigated by eletrocuting users",
+    "parent": "Strategy 2.2.F",
+    "type": "Claim"
+  },
+  {
+    "description": "Yes, this is a joke.<br />",
+    "label": "S11",
+    "name": "Argue dead users won't use PCA Pump with broken power cord again",
+    "parent": "Claim 2.2.F.3",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "J18",
+    "name": "Dead men infuse no drug",
+    "parent": "S11",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.F.4",
+    "name": "Pump motor failure mitigated by alarm upon pump stopping",
+    "parent": "Strategy 2.2.F",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "S12",
+    "name": "Strategy 2.2.F.5  Argue that alarm mitigates failure",
+    "parent": "Claim 2.2.F.4",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "J19",
+    "name": "Rationale 2.2.F.5 When notified of pump failure by alarm, clinician can substitute working pump",
+    "parent": "S12",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G90",
+    "name": "Under-infusion warning when pump stops",
+    "parent": "S12",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=basal%20under-infusion%20warning",
+    "description": "<br />",
+    "label": "Ev160",
+    "name": "Requirement R5.4.0(3) Basal Under-Infusion Warning",
+    "parent": "G90",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=bolus%20under-infusion%20warning",
+    "description": "<br />",
+    "label": "Ev161",
+    "name": "Requirement R5.4.0(5): Bolus Under-Infusion Warning",
+    "parent": "G90",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20under-infusion%20warning",
+    "description": "<br />",
+    "label": "Ev162",
+    "name": "Requirement R5.4.0(7) Square Bolus Under-Infusion Warning",
+    "parent": "G90",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Alarm.aadl",
+    "description": "<br />",
+    "label": "Ev163",
+    "name": "Architecture:  PCA_Alarm::Flow_Rate_Checker.imp",
+    "parent": "G90",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev164",
+    "name": "SFT:  artificially force pump stoppage, check for warning(s)",
+    "parent": "G90",
+    "type": "Evidence"
+  },
+  {
+    "description": "following Table G in guidance<br />",
+    "label": "Claim 2.2.G",
+    "name": "Biological and chemical hazards have been mitigated",
+    "parent": "Strategy 2.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.G",
+    "name": "Biological and chemical hazards are mitigated by using biocompatible materials, and proper procedure",
+    "parent": "Claim 2.2.G",
+    "type": "Strategy"
+  },
+  {
+    "description": "Wet safety hazards arise from human misuse of the product, few of which can be mitigated by dry safety features.\u00A0 Therefore, mitigation of many misuse hazards can only be procedural, addressed by clinician training and restriction to authenticated users.<br /><br />The exception is reminding to flush, and adapt priming functionality to do something similar with cleaning fluid after use.<br />",
+    "label": "Rationale 2.2.G",
+    "name": "These are mostly 'wet' safety hazards, or material issues unrelated to system design",
+    "parent": "Strategy 2.2.G",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "Cxt20",
+    "name": "Table 7 – Biological and Chemical Hazard Examples",
+    "parent": "Strategy 2.2.G",
+    "type": "Context"
+  },
+  {
+    "address": "IPGeneraGuidance.pdf#page=20",
+    "description": "<br />",
+    "label": "Ev165",
+    "name": "Table 7 – Biological and Chemical Hazard Examples",
+    "parent": "Cxt20",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.G.1",
+    "name": "Hazard of inadequate device cleaning mitigated by user training and certification",
+    "parent": "Strategy 2.2.G",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.G.2",
+    "name": "Hazard of contamination by blood or leaking fluid mitigated by proper cleaning",
+    "parent": "Strategy 2.2.G",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.G.3",
+    "name": "Hazard of failure to flush mitigated by control panel message reminder",
+    "parent": "Strategy 2.2.G",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.G.4",
+    "name": "Hazard of pump connected to non-sterile infusion sets mitigated by training and certification",
+    "parent": "Strategy 2.2.G",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.G.5",
+    "name": "Hazard of packaging of the pump is damaged prior to its use mitigated by receiving inspection",
+    "parent": "Strategy 2.2.G",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.G.6",
+    "name": "Hazard of patient allergy to the infusion set or infusion set adhesive by knowing allergies of patient and comparing with material of infusion set",
+    "parent": "Strategy 2.2.G",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.G.7",
+    "name": "Hazard of clinician fails to rotate infusion sites as recommended mitigated by training and certification",
+    "parent": "Strategy 2.2.G",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.G.8",
+    "name": "Hazard of chemical precipitation inside the delivery path mitigated by cleaning and material compatibility",
+    "parent": "Strategy 2.2.G",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.G.9",
+    "name": "Hazard of physical damage to pump from Inadequate device cleaning or disinfection mitigated by user training",
+    "parent": "Strategy 2.2.G",
+    "type": "Claim"
+  },
+  {
+    "description": "following Table H in FDA guidance<br />",
+    "label": "Claim 2.2.H",
+    "name": "Use hazards have been mitigated",
+    "parent": "Strategy 2.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.H",
+    "name": "Induction over use hazards",
+    "parent": "Claim 2.2.H",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.H",
+    "name": "Mitigation of each hazard adds confidence to safety",
+    "parent": "Strategy 2.2.H",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "Cxt21",
+    "name": "Table 8 – Use Hazard Examples",
+    "parent": "Strategy 2.2.H",
+    "type": "Context"
+  },
+  {
+    "address": "IPGeneraGuidance.pdf#page=22",
+    "description": "<br />",
+    "label": "Ev166",
+    "name": "Table 8 – Use Hazard Examples",
+    "parent": "Cxt21",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.H.1",
+    "name": "The hazard of user not understanding how to initiate pump operation is mitigated by clinician authentication and training",
+    "parent": "Strategy 2.2.H",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Mitigation 2.2.H.1",
+    "name": "Clinician authentication and clinician training",
+    "parent": "Claim 2.2.H.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.H.1",
+    "name": "Authentication prevents use by untrained persons",
+    "parent": "Mitigation 2.2.H.1",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G91",
+    "name": "Clinicians are authenticated before use allowed",
+    "parent": "Mitigation 2.2.H.1",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=clinician%20authentication",
+    "description": "<br />",
+    "label": "Requirement R7.1.0(1)",
+    "name": "Clinician Authentication",
+    "parent": "G91",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Security.aadl",
+    "description": "<br />",
+    "label": "Architecture",
+    "name": "PCA_Security::Security",
+    "parent": "G91",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "System Feture Test",
+    "name": "Pump can only be operated by authenticated clinician",
+    "parent": "G91",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G92",
+    "name": "Clinicians are properly trained",
+    "parent": "Mitigation 2.2.H.1",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=labeling",
+    "description": "<br />",
+    "label": "Labeling",
+    "name": "Clinicians using the device must be trained; only trained clinicians may be authenticated.",
+    "parent": "G92",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.H.2",
+    "name": "Incorrect prescription mitigated by prescription authentication",
+    "parent": "Strategy 2.2.H",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.H.2",
+    "name": "Having prescription electronically read from drug container, and authenticated ensures the prescription from the pharmacy is used during operation",
+    "parent": "Claim 2.2.H.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.H.2",
+    "name": "Reading Rx from drug container precludes mistakes in entry, and authentication precludes deliberate mis-entry",
+    "parent": "Strategy 2.2.H.2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G93",
+    "name": "Prescriptions are read from drug container and authenticated",
+    "parent": "Strategy 2.2.H.2",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication",
+    "description": "<br />",
+    "label": "Ev167",
+    "name": "Requirement R7.1.0(3): Prescription Authentication",
+    "parent": "G93",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Security.aadl",
+    "description": "<br />",
+    "label": "Ev168",
+    "name": "Architecture: PCA_Security::Security",
+    "parent": "G93",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "SFT 2.2.H.2",
+    "name": "Only authenticated prescription scanned from the drug container can be used",
+    "parent": "G93",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G94",
+    "name": "Physician prescribes correctly",
+    "parent": "Strategy 2.2.H.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev169",
+    "name": "Physician education, experience, and judgement",
+    "parent": "G94",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G95",
+    "name": "Pharmacy fills prescription correctly, and attaches correct label",
+    "parent": "Strategy 2.2.H.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev170",
+    "name": "Pharmacist education, training, and judgement",
+    "parent": "G95",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev171",
+    "name": "Hospital procedures for prescribing, transmitting and filling prescriptions",
+    "parent": "G95",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.H.3",
+    "name": "The hazard that infusion is stopped prematurely can only be mitigated by proper procedure",
+    "parent": "Strategy 2.2.H",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.H.3",
+    "name": "Anyone can press the Stop Button to halt infusion",
+    "parent": "Claim 2.2.H.3",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.H.3",
+    "name": "Necessity to allow halting of infusion when (possibly) unsafe make the risk that infusion is stopped prematurely unpreventable",
+    "parent": "Strategy 2.2.H.3",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G96",
+    "name": "Stop button halts infusion",
+    "parent": "Strategy 2.2.H.3",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=stop%20button",
+    "description": "<br />",
+    "label": "Requirement R5.5.0(6)",
+    "name": "Stop Button",
+    "parent": "G96",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=stop%20infusion",
+    "description": "<br />",
+    "label": "Requirement R5.5.0(7)",
+    "name": "Stop Infusion",
+    "parent": "G96",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Control_Panel.aadl",
+    "description": "<br />",
+    "label": "Ev172",
+    "name": "PCA_Control_Panel::ui_thread",
+    "parent": "G96",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G97",
+    "name": "Start button resumes infusion",
+    "parent": "Strategy 2.2.H.3",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=start%20button",
+    "description": "<br />",
+    "label": "Ev173",
+    "name": "Requirement R5.5.0(2): Start Button",
+    "parent": "G97",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=resume%20infusion",
+    "description": "<br />",
+    "label": "Requirement R5.5.0(22)",
+    "name": "Resume Infusion",
+    "parent": "G97",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Control_Panel.aadl",
+    "description": "<br />",
+    "label": "Ev174",
+    "name": "PCA_Control_Panel::ui_thread",
+    "parent": "G97",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.H.4",
+    "name": "The hazard that the user fails to detect notifications is mitigated",
+    "parent": "Strategy 2.2.H",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.H.4",
+    "name": "Pump makes audible alarms, which are heard by clinician(s), and not ignored",
+    "parent": "Claim 2.2.H.4",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.H.4",
+    "name": "To detect audible notification they must be heard and not ignored",
+    "parent": "Strategy 2.2.H.4",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.H.4.1",
+    "name": "Alarm fatigue is avoided by only raising necessary alarms",
+    "parent": "Strategy 2.2.H.4",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "isCounter": true,
+    "label": "Strategy 2.2.H.1",
+    "name": "This is an unverifiable claim",
+    "parent": "Claim 2.2.H.4.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "J20",
+    "name": "Definition of necessary alarm is inherently subjective, and alarm fatigue can only be judged by those who hear the alarms",
+    "parent": "Strategy 2.2.H.1",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G98",
+    "name": "Audio test ensures pump can sound alarms",
+    "parent": "Strategy 2.2.H.4",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=sound%20of%20audible%20alarm",
+    "description": "<br />",
+    "label": "Ev175",
+    "name": "Requirement R.5.5.0(19) Sound of Audible Alarm Test",
+    "parent": "G98",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Control_Panel.aadl",
+    "description": "<br />",
+    "label": "Ev176",
+    "name": "Architecture:  PCA_Control_Panel::pca_speaker",
+    "parent": "G98",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Boss.aadl",
+    "description": "<br />",
+    "label": "Ev177",
+    "name": "Architecture: PCA_Boss::Boss_Thread.imp => UC1_2_make_sound EC17_audio_fail",
+    "parent": "G98",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G99",
+    "name": "Issues alarms and warnings",
+    "parent": "Strategy 2.2.H.4",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=issue%20alarms%20and%20warnings",
+    "description": "<br />",
+    "label": "Ev178",
+    "name": "Requirement R5.4.0(1) Issue Alarms and Warnings",
+    "parent": "G99",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G100",
+    "name": "Audibly sounds alarms",
+    "parent": "Strategy 2.2.H.4",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=sound%20alarm",
+    "description": "<br />",
+    "label": "Ev179",
+    "name": "Requirement R5.5.0(12) Sound Alarm",
+    "parent": "G100",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Control_Panel.aadl",
+    "description": "<br />",
+    "label": "Ev180",
+    "name": "Architecture:  PCA_Control_Panel::pca_speaker",
+    "parent": "G100",
+    "type": "Evidence"
+  },
+  {
+    "description": "Because alarms can be inactivated, they may not be heard.<br />",
+    "label": "G101",
+    "name": "Alarms can be inactivated",
+    "parent": "Strategy 2.2.H.4",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=inactivate%20audible%20alarms%20indefinitely",
+    "description": "<br />",
+    "label": "Ev181",
+    "name": "Requirements: R4.4.0(14) Inactivate Audible Alarms Indefinitely",
+    "parent": "G101",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=inactivate%20audible%20alarms%20temporarily",
+    "description": "<br />",
+    "label": "Ev182",
+    "name": "Requirements: R4.4.0(15) Inactivate Audible Alarms Temporarily",
+    "parent": "G101",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.H.4.2",
+    "name": "Background noise will not cause user(s) to fail to detect notification(s)",
+    "parent": "Strategy 2.2.H.4",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "isCounter": true,
+    "label": "Strategy 2.2.H.4.2",
+    "name": "Background noise is a function of place of use",
+    "parent": "Claim 2.2.H.4.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.H.4.2",
+    "name": "This claim is unverifiable",
+    "parent": "Strategy 2.2.H.4.2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G102",
+    "name": "Alarms will be loud enough",
+    "parent": "Strategy 2.2.H.4",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=auditory%20volume",
+    "description": "<br />",
+    "label": "Ev183",
+    "name": "Requirement R5.4.3(2) Auditory Volume",
+    "parent": "G102",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Control_Panel.aadl",
+    "description": "<br />",
+    "label": "Ev184",
+    "name": "Architecture:  PCA_Control_Panel::pca_speaker",
+    "parent": "G102",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.H.5",
+    "name": "The wrong drug hazard has been mitigated by authenticating Rx.",
+    "parent": "Strategy 2.2.H",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "S13",
+    "name": "Trace mitigation to requirements, architecture, SFT",
+    "parent": "Claim 2.2.H.5",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "J21",
+    "name": "Tracing is how the fact of mitigation is established",
+    "parent": "S13",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G103",
+    "name": "Trace Mitigation to Architecture",
+    "parent": "S13",
+    "type": "Claim"
+  },
+  {
+    "address": "PCA_Security.aadl",
+    "description": "<br />",
+    "label": "Ev185",
+    "name": "PCA_Security::security",
+    "parent": "G103",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G104",
+    "name": "Trace Mitigation to Test",
+    "parent": "S13",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Ev186",
+    "name": "Prescription Authentication Test",
+    "parent": "G104",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G105",
+    "name": "Trace Mitigation to Requirements",
+    "parent": "S13",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication",
+    "description": "<br />",
+    "label": "Ev187",
+    "name": "Requirement 7.1.0(3) Prescription Authentication",
+    "parent": "G105",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.H.6",
+    "name": "Physical set up is correct",
+    "parent": "Strategy 2.2.H",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "isCounter": true,
+    "label": "Mitigation 2.2.H.6",
+    "name": "Physical set up, such as routing of tubing or selection of appropriate tubing set cannot be assured",
+    "parent": "Claim 2.2.H.6",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.H.6",
+    "name": "Clinicians administering PCA must do it right; nothing in pump design can help",
+    "parent": "Mitigation 2.2.H.6",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G106",
+    "name": "Clinicians are authenticated before use allowed",
+    "parent": "Mitigation 2.2.H.6",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=clinician%20authentication",
+    "description": "<br />",
+    "label": "Ev188",
+    "name": "Clinician Authentication",
+    "parent": "G106",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Security.aadl",
+    "description": "<br />",
+    "label": "Ev189",
+    "name": "PCA_Security::Security",
+    "parent": "G106",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev190",
+    "name": "Pump can only be operated by authenticated clinician",
+    "parent": "G106",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G107",
+    "name": "Clinicians are properly trained",
+    "parent": "Mitigation 2.2.H.6",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=labeling",
+    "description": "<br />",
+    "label": "Ev191",
+    "name": "Clinicians using the device must be trained; only trained clinicians may be authenticated.",
+    "parent": "G107",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.H.7",
+    "name": "Users cannot \"work around\" or \"bypass\" software limits on drug/dose paprameters",
+    "parent": "Strategy 2.2.H",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.H.7",
+    "name": "Authenticated prescription and drug library hard/soft limits preclude work arounds",
+    "parent": "Claim 2.2.H.7",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.H.7",
+    "name": "PCA Pump features prevent anything other than correct prescription use",
+    "parent": "Strategy 2.2.H.7",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G108",
+    "name": "Prescriptions are authenticated",
+    "parent": "Strategy 2.2.H.7",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication",
+    "description": "<br />",
+    "label": "Ev192",
+    "name": "Requirement R7.1.0(3): Prescription Authentication",
+    "parent": "G108",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Security.aadl",
+    "description": "<br />",
+    "label": "Ev193",
+    "name": "Architecture: PCA_Security::Security",
+    "parent": "G108",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Ev194",
+    "name": "SFT:  Only authenticated prescription scanned from the drug container can be used",
+    "parent": "G108",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G109",
+    "name": "Drug library enforces hard/soft limits",
+    "parent": "Strategy 2.2.H.7",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=drug%20library%20checking",
+    "description": "<br />",
+    "label": "Ev195",
+    "name": "Requirement R5.9.0(3): Drug Library Checking",
+    "parent": "G109",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Drug_Library.aadl",
+    "description": "<br />",
+    "label": "Ev196",
+    "name": "Architecture:  PCA_Drug_Library::drug_library_thread.imp",
+    "parent": "G109",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Operation_Threads.aadl",
+    "description": "<br />",
+    "label": "Ev197",
+    "name": "Architecture:  PCA_Operation_Threads::Prescription_Checker.imp",
+    "parent": "G109",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev198",
+    "name": "SFT:  Drug library is accessed for drug prescribed and hard/soft limits checked",
+    "parent": "G109",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.H.8",
+    "name": "The hazard that clinicians ignore warnings and alarms is mitigated",
+    "parent": "Strategy 2.2.H",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.H.8",
+    "name": "Make alarms/warnings loud, distinctive, and redundant",
+    "parent": "Claim 2.2.H.8",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.H.8",
+    "name": "Loud, distinctive alarms/warnings are hard to ignore, minimizing false alarms reduces alarm fatigue, rendundant alarms make it more likely that someone will hear/see them",
+    "parent": "Strategy 2.2.H.8",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "Fact 2.2.H.8.1",
+    "name": "Alarm/warning tone and volume follow IEC 60601-1-8 1.3.1",
+    "parent": "Strategy 2.2.H.8",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=audible%20alarms%20signals",
+    "description": "<br />",
+    "label": "Ev199",
+    "name": "Requirement R5.4.3(1) Audible Alarm Signals",
+    "parent": "Fact 2.2.H.8.1",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=auditory%20volume",
+    "description": "<br />",
+    "label": "Ev200",
+    "name": "Requirement R5.4.3(2) Auditory Volume",
+    "parent": "Fact 2.2.H.8.1",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=alarm%20melody",
+    "description": "<br />",
+    "label": "Ev201",
+    "name": "Requirement R5.4.3(1) Alarm Melody",
+    "parent": "Fact 2.2.H.8.1",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Control_Panel.aadl",
+    "description": "<br />",
+    "label": "Ev202",
+    "name": "Architecture:  PCA_Control_Panel::pca_speaker.imp and PCA_Control_Panel.ui_thread.imp",
+    "parent": "Fact 2.2.H.8.1",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev203",
+    "name": "SFT:  Measure alarm/warning volume and tone",
+    "parent": "Fact 2.2.H.8.1",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.H.8.1",
+    "name": "False alarms/warnings are minimized to reduce alarm fatigue",
+    "parent": "Strategy 2.2.H.8",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "isCounter": true,
+    "label": "Strategy 2.2.H.8.1",
+    "name": "No way to verify that alarms/warnings are minimized, or that alarm fatigue is reduced.",
+    "parent": "Claim 2.2.H.8.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.H.8.1",
+    "name": "This is 'wet' safety",
+    "parent": "Strategy 2.2.H.8.1",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "Fact 2.2.H.8.2",
+    "name": "Alarms/warnings sounded and displayed on control panel and ICE console",
+    "parent": "Strategy 2.2.H.8",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=ICE%20alarms",
+    "description": "<br />",
+    "label": "Ev204",
+    "name": "Requirement R5.7.0(2): ICE Alarms",
+    "parent": "Fact 2.2.H.8.2",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Operation_Threads.aadl",
+    "description": "<br />",
+    "label": "Ev205",
+    "name": "Architecture:  PCA_Operation_Threads::ICE_Thread.imp",
+    "parent": "Fact 2.2.H.8.2",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_System.aadl",
+    "description": "<br />",
+    "label": "Ev206",
+    "name": "Architecture:  PCA_System::ice_bus_adaptor.imp",
+    "parent": "Fact 2.2.H.8.2",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev207",
+    "name": "SFT: Alarms/warning relayed to ICE console",
+    "parent": "Fact 2.2.H.8.2",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.H.9",
+    "name": "Clinicians do not misinterpret alarms/warnings",
+    "parent": "Strategy 2.2.H",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.H.9",
+    "name": "Use standard symbols and sounds; meaningful, unambiguous messages",
+    "parent": "Claim 2.2.H.9",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.H.9",
+    "name": "Standard symbols are commonly understood; meaningful, unambiguous messages are understood",
+    "parent": "Strategy 2.2.H.9",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.H.9.1",
+    "name": "Standard symbols and sounds reduce misinterpretation",
+    "parent": "Strategy 2.2.H.9",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.H.9.1",
+    "name": "Make unsupported claim",
+    "parent": "Claim 2.2.H.9.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.H.9.1",
+    "name": "Presume that standard sounds and symbols are commonly, and unambiguously understood",
+    "parent": "Strategy 2.2.H.9.1",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "Fact 2.2.H.9.1",
+    "name": "Alarm/warning tone and volume follow IEC 60601-1-8 1.3.1",
+    "parent": "Strategy 2.2.H.9",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=audible%20alarms%20signals",
+    "description": "<br />",
+    "label": "Ev208",
+    "name": "Requirement R5.4.3(1) Audible Alarm Signals",
+    "parent": "Fact 2.2.H.9.1",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=auditory%20volume",
+    "description": "<br />",
+    "label": "Ev209",
+    "name": "Requirement R5.4.3(2) Auditory Volume",
+    "parent": "Fact 2.2.H.9.1",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=alarm%20melody",
+    "description": "<br />",
+    "label": "Ev210",
+    "name": "Requirement R5.4.3(1) Alarm Melody",
+    "parent": "Fact 2.2.H.9.1",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Control_Panel.aadl",
+    "description": "<br />",
+    "label": "Ev211",
+    "name": "Architecture:  PCA_Control_Panel::pca_speaker.imp and PCA_Control_Panel.ui_thread.imp",
+    "parent": "Fact 2.2.H.9.1",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev212",
+    "name": "SFT:  Measure alarm/warning volume and tone",
+    "parent": "Fact 2.2.H.9.1",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.H.9.2",
+    "name": "Messages are meaningful and unambiguous",
+    "parent": "Strategy 2.2.H.9",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.H.9.2",
+    "name": "Test focus group of clinicians for their understanding of messages",
+    "parent": "Claim 2.2.H.9.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.H.9.2",
+    "name": "Asking users is the only way to assess understanding",
+    "parent": "Strategy 2.2.H.9.2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "Fact 2.2.H.9.2.1",
+    "name": "Clinician focus groups understand messages",
+    "parent": "Strategy 2.2.H.9.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev213",
+    "name": "Focus group summary",
+    "parent": "Fact 2.2.H.9.2.1",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Fact 2.2.H.9.2",
+    "name": "Control panel displays helpful messages",
+    "parent": "Strategy 2.2.H.9",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=helpful%20messages",
+    "description": "<br />",
+    "label": "Ev214",
+    "name": "Requirement R5.5.0(4) Helpful messages",
+    "parent": "Fact 2.2.H.9.2",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Control_Panel.aadl",
+    "description": "<br />",
+    "label": "Ev215",
+    "name": "Architecture:  PCA_Control_Panel.ui_thread.imp",
+    "parent": "Fact 2.2.H.9.2",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Ev216",
+    "name": "SFT:  Verify helpful messages",
+    "parent": "Fact 2.2.H.9.2",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.H.10",
+    "name": "Users understand pump status and operational modes",
+    "parent": "Strategy 2.2.H",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.H.10",
+    "name": "Test focus group of clinicians for their understanding of status and modes",
+    "parent": "Claim 2.2.H.10",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.H.10",
+    "name": "Asking users is the only way to assess understanding",
+    "parent": "Strategy 2.2.H.10",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "Fact 2.2.H.10.1",
+    "name": "Clinician focus groups understand status and modes",
+    "parent": "Strategy 2.2.H.10",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev217",
+    "name": "Focus group summary",
+    "parent": "Fact 2.2.H.10.1",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Fact 2.2.H.10.2",
+    "name": "Infusion rate displayed on control panel and ICE console",
+    "parent": "Strategy 2.2.H.10",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=display%20infusion%20rate",
+    "description": "<br />",
+    "label": "Ev218",
+    "name": "Requirement R5.5.0(23): Display Infusion Rate",
+    "parent": "Fact 2.2.H.10.2",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Control_Panel.aadl",
+    "description": "<br />",
+    "label": "Ev219",
+    "name": "Architecture:  PCA_Control_Panel::ui_thread.imp",
+    "parent": "Fact 2.2.H.10.2",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=ICE%20operating%20status",
+    "description": "<br />",
+    "label": "Ev220",
+    "name": "Requirement R5.7.0(1): ICE Operating Status",
+    "parent": "Fact 2.2.H.10.2",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Operation_Threads.aadl",
+    "description": "<br />",
+    "label": "Ev221",
+    "name": "Architecture:  PCA_Operation_Threads::ICE_Thread.imp",
+    "parent": "Fact 2.2.H.10.2",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev222",
+    "name": "SFT: Check that infusion rate/operating status displayed on control panel and ICE console",
+    "parent": "Fact 2.2.H.10.2",
+    "type": "Evidence"
+  },
+  {
+    "description": "This is a 'wet' safety hazard that pump design can do nothing about<br />",
+    "label": "Claim 2.2.H.11",
+    "name": "The user's motion cause motion causes the pump to be disconnected from the user.",
+    "parent": "Strategy 2.2.H",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.H.12",
+    "name": "The self over-medication hazard has been mitigated by requiring a minimum time between patient boluses.",
+    "parent": "Strategy 2.2.H",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "S14",
+    "name": "Trace mitigation to requirements, architecture, SFT",
+    "parent": "Claim 2.2.H.12",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "J22",
+    "name": "Tracing is how the fact of mitigation is established",
+    "parent": "S14",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G110",
+    "name": "Trace Mitigation to Requirements",
+    "parent": "S14",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=minimum%20time%20between%20patient-requested%20bolus",
+    "description": "<br />",
+    "label": "Ev223",
+    "name": "Requirement R4.2.0(3):  Minimum Time Between Patient-Requested Bolus",
+    "parent": "G110",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G111",
+    "name": "Trace Mitigation to Architecture",
+    "parent": "S14",
+    "type": "Claim"
+  },
+  {
+    "address": "PCA_Operation_Threads.aadl",
+    "description": "<br />",
+    "label": "Ev224",
+    "name": "Architecture:  PCA_Operation_Threads::Patient_Bolus_Checker.imp",
+    "parent": "G111",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G112",
+    "name": "Trace Mitigation to Test",
+    "parent": "S14",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Ev225",
+    "name": "SFT:  Show that no patient bolus delivered before minimum time between bolus",
+    "parent": "G112",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Claim 2.2.H.13",
+    "name": "The clinician follows instructions to disconnect the pump",
+    "parent": "Strategy 2.2.H",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Strategy 2.2.H.13",
+    "name": "Clinician training to disconnect pump",
+    "parent": "Claim 2.2.H.13",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.2.H.13",
+    "name": "Wet safety that cannot be accomplished by pump (Use Case 1 step 17)",
+    "parent": "Strategy 2.2.H.13",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.H.14",
+    "name": "The  hazard of giving the drug to the wrong patient has been mitigated by patient authentication.",
+    "parent": "Strategy 2.2.H",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.2.H.14",
+    "name": "Require patient authentication before operation",
+    "parent": "Claim 2.2.H.14",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "Rationale 2.2.H.14",
+    "name": "Substantially reduce mistakes, and inhibit deliberate misuse",
+    "parent": "Strategy 2.2.H.14",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G113",
+    "name": "Trace to Requirements",
+    "parent": "Strategy 2.2.H.14",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=patient%20authentication",
+    "description": "<br />",
+    "label": "Ev226",
+    "name": "Requirement R7.1.0(2): Patient Authentication",
+    "parent": "G113",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G114",
+    "name": "Trace to Architecture",
+    "parent": "Strategy 2.2.H.14",
+    "type": "Claim"
+  },
+  {
+    "address": "PCA_Security.aadl",
+    "description": "<br />",
+    "label": "Ev227",
+    "name": "Architecture:  PCA_Security::security.imp",
+    "parent": "G114",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G115",
+    "name": "SFT:  Show only authenticated patient can get infusion",
+    "parent": "Strategy 2.2.H.14",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.2.H.15",
+    "name": "The use by unauthorized persons hazard has been mitigated by clinician authentication.",
+    "parent": "Strategy 2.2.H",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "S15",
+    "name": "Trace mitigation to requirements, architecture, SFT",
+    "parent": "Claim 2.2.H.15",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "J23",
+    "name": "Tracing is how the fact of mitigation is established",
+    "parent": "S15",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "G116",
+    "name": "Requirement: R7.1.0(1) Clinician Authentication",
+    "parent": "S15",
+    "type": "Claim"
+  },
+  {
+    "address": "ICE-PCA-Requirements.pdf#nameddest=clinician%20authentication",
+    "description": "<br />",
+    "label": "Ev228",
+    "name": "Reference to requirements for  clinician authentication",
+    "parent": "G116",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "G117",
+    "name": "Architecture:  PCA_Security::security.imp",
+    "parent": "S15",
+    "type": "Claim"
+  },
+  {
+    "address": "PCA_Security.aadl",
+    "description": "<br />",
+    "label": "Ev229",
+    "name": "Architecture:  PCA_Security::security.imp",
+    "parent": "G117",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G118",
+    "name": "Trace Mitigation to Test",
+    "parent": "S15",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Ev230",
+    "name": "Reference to test demonstrating mitigation",
+    "parent": "G118",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Cxt22",
+    "name": "Device Hazard Analysis Guidance By FDA",
+    "parent": "Claim 2.2",
+    "type": "Context"
+  },
+  {
+    "address": "FDA_Hazard_Analysis.pdf",
+    "description": "<br />",
+    "label": "Ev231",
+    "name": "Guidance for the Content of Premarket Submissions for Software Contained in Medical Devices",
+    "parent": "Cxt22",
+    "type": "Evidence"
+  },
+  {
+    "description": "This claim concerns physical malfunction, including electronics and radiation effects, but not software<br />",
+    "label": "Claim 2.3",
+    "name": "Risk analysis shows fewer than one death or permanent injury in a million hours of operation due to malfunction",
+    "parent": "Strategy 2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.3",
+    "name": "Medical device risk analyses",
+    "parent": "Claim 2.3",
+    "type": "Strategy"
+  },
+  {
+    "description": "FDA currently has no published guidance for risk analyses of medical devices.<br /><br />The following are standard risk analyses performed by other safety-critical industries:<br />FHA - Functional Hazard Assessment<br />FMEA - Failure Modes and Effects Analysis<br />FTA - Fault Tree Analysis<br />",
+    "label": "J24",
+    "name": "FDA Guidance on Risk Analyses",
+    "parent": "Strategy 2.3",
+    "type": "Justification"
+  },
+  {
+    "label": "#D2.3.1",
+    "name": "No facts !!!",
+    "parent": "J24",
+    "type": "Context"
+  },
+  {
+    "label": "#D2.3.2",
+    "name": "incorrect risk analysis",
+    "parent": "J24",
+    "type": "Context"
+  },
+  {
+    "label": "#D2.3.3",
+    "name": "Inadequate model",
+    "parent": "J24",
+    "type": "Context"
+  },
+  {
+    "label": "#D2.3.4",
+    "name": "Incomplete / incorrect set of analysis methods",
+    "parent": "J24",
+    "type": "Context"
+  },
+  {
+    "description": "Necessarily, only models can be <i>analyzed</i>.\u00A0 <br /><br />Consequently, the question of how accurately the model abstracts error behavior arises. <br />",
+    "label": "A5",
+    "name": "Analyses of model apply to actual devices",
+    "parent": "Strategy 2.3",
+    "type": "Assumption"
+  },
+  {
+    "description": "Placeholder for actual analysis.<br />",
+    "label": "Cxt23",
+    "name": "Functional Hazard Assessment (FHA)",
+    "parent": "Strategy 2.3",
+    "type": "Context"
+  },
+  {
+    "description": "Placeholder for actual analysis.",
+    "label": "Cxt24",
+    "name": "Failure Modes and Effects Analysis (FMEA)",
+    "parent": "Strategy 2.3",
+    "type": "Context"
+  },
+  {
+    "description": "Placeholder for actual analysis.",
+    "label": "Cxt25",
+    "name": "Fault Tree Analysis (FTA)",
+    "parent": "Strategy 2.3",
+    "type": "Context"
+  },
+  {
+    "description": "Placeholder for actual analysis.",
+    "label": "Cxt26",
+    "name": "Event Tree Analysis (ETA)",
+    "parent": "Strategy 2.3",
+    "type": "Context"
+  },
+  {
+    "description": "Placeholder for actual analysis.",
+    "label": "Cxt27",
+    "name": "System Theoretic Process Analysis (STPA)",
+    "parent": "Strategy 2.3",
+    "type": "Context"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.4",
+    "name": "Software correctly performs intended function",
+    "parent": "Strategy 2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "S16",
+    "name": "Transitivity",
+    "parent": "Claim 2.4",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br />",
+    "label": "J25",
+    "name": "Requirement -> specification -> behavior",
+    "parent": "S16",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "A6",
+    "name": "Requirements define intended function",
+    "parent": "S16",
+    "type": "Assumption"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.4.1",
+    "name": "Software specification reflects requirements (validation)",
+    "parent": "S16",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "S17",
+    "name": "Validation by inspection and system feature tests",
+    "parent": "Claim 2.4.1",
+    "type": "Strategy"
+  },
+  {
+    "description": "Software <i>requirements</i> are written in natural language of domain experts.<br />",
+    "label": "J26",
+    "name": "Boundary of formalism must be human judged",
+    "parent": "S17",
+    "type": "Justification"
+  },
+  {
+    "description": "<br />",
+    "label": "Claim 2.4.2",
+    "name": "Software conforms to its specification (verification)",
+    "parent": "S16",
+    "type": "Claim"
+  },
+  {
+    "description": "<br />",
+    "label": "Strategy 2.4.2",
+    "name": "Use tests and formal correctness proofs to argue that software conforms to its specifcation",
+    "parent": "Claim 2.4.2",
+    "type": "Strategy"
+  },
+  {
+    "description": "<br  />",
+    "label": "Rationale 2.4.2",
+    "name": "Tests and proofs together provide greater confidence that software meets its specificaiton than either alone",
+    "parent": "Strategy 2.4.2",
+    "type": "Justification"
+  },
+  {
+    "description": "<br  />",
+    "label": "G119",
+    "name": "Tests can show that a tiny fraction of the overall state space is safe and effective",
+    "parent": "Strategy 2.4.2",
+    "type": "Claim"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev232",
+    "name": "Software Tests",
+    "parent": "G119",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "G120",
+    "name": "Proofs can show that the entire state space of critical software meets its specificaiton",
+    "parent": "Strategy 2.4.2",
+    "type": "Claim"
+  },
+  {
+    "description": "All evidence linked to this node<br />",
+    "label": "Cxt28",
+    "name": "Evidence",
+    "parent": "Cxt1",
+    "type": "Context"
+  },
+  {
+    "description": "<br  />",
+    "label": "Cxt29",
+    "name": "System Feature Tests",
+    "parent": "Cxt28",
+    "type": "Context"
+  },
+  {
+    "address": "Basal Rate SFT.txt",
+    "description": "System feature test of basal rate infusion<br />",
+    "label": "Ev5",
+    "name": "Basal Rate SFT",
+    "parent": "Cxt29",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev7",
+    "name": "Patient-Bolus Request SFT",
+    "parent": "Cxt29",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br />",
+    "label": "Ev9",
+    "name": "Clinician-Requested Bolust SFT",
+    "parent": "Cxt29",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev11",
+    "name": "Stop Infusion SFT",
+    "parent": "Cxt29",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev15",
+    "name": "KVO or Stop on Warning or Alarm SFT",
+    "parent": "Cxt29",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Cxt30",
+    "name": "Software Tests",
+    "parent": "Cxt28",
+    "type": "Context"
+  },
+  {
+    "description": "<br  />",
+    "label": "Cxt31",
+    "name": "Hardware Tests",
+    "parent": "Cxt28",
+    "type": "Context"
+  },
+  {
+    "description": "FMEA, FTA, residual risk, etc.<br />",
+    "label": "Cxt32",
+    "name": "Risk Analyses",
+    "parent": "Cxt28",
+    "type": "Context"
+  },
+  {
+    "description": "<br  />",
+    "label": "Cxt33",
+    "name": "Correctness Proofs",
+    "parent": "Cxt28",
+    "type": "Context"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev233",
+    "name": "BLESS proof script for PCA Pump",
+    "parent": "Cxt33",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev234",
+    "name": "BLESS proof of critical thread conformance to specification",
+    "parent": "Cxt33",
+    "type": "Evidence"
+  },
+  {
+    "description": "Clinical trials of the intended function on patients to gauge safety and effectiveness.<br />",
+    "label": "Cxt34",
+    "name": "Clinical Trials",
+    "parent": "Cxt28",
+    "type": "Context"
+  },
+  {
+    "address": "Clinical Trial Report.txt",
+    "description": "reference is to faux evidence that would be replaced by a real clinical trial report for a real medical device<br />",
+    "label": "Ev21",
+    "name": "Clinical Trial Report",
+    "parent": "Cxt34",
+    "type": "Evidence"
+  },
+  {
+    "description": "perhaps someone who knows these can add references<br />",
+    "label": "Ev19",
+    "name": "FDA clinical trials law, regulation, and guidance",
+    "parent": "Cxt34",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Ev20",
+    "name": "Clinical trial design documents",
+    "parent": "Cxt34",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Cxt35",
+    "name": "Standards and FDA Guidance",
+    "parent": "Cxt28",
+    "type": "Context"
+  },
+  {
+    "address": "IPGeneraGuidance.pdf",
+    "description": "<br />",
+    "label": "Ev235",
+    "name": "Total Product Life Cycle: Infusion Pump - Premarket Notification [510(k)] Submissions",
+    "parent": "Cxt35",
+    "type": "Evidence"
+  },
+  {
+    "address": "FDA_Hazard_Analysis.pdf",
+    "description": "<br />",
+    "label": "Ev236",
+    "name": "Guidance for the Content of Premarket Submissions for Software Contained in Medical Devices",
+    "parent": "Cxt35",
+    "type": "Evidence"
+  },
+  {
+    "description": "<br  />",
+    "label": "Cxt36",
+    "name": "Architecture",
+    "parent": "Cxt28",
+    "type": "Context"
+  },
+  {
+    "address": "PCA_Alarm.aadl",
+    "description": "<br />",
+    "label": "Ev237",
+    "name": "PCA_Alarm",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Assertions.aadl",
+    "description": "<br />",
+    "label": "Ev238",
+    "name": "PCA_Assertions",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Boss.aadl",
+    "description": "<br />",
+    "label": "Ev239",
+    "name": "PCA_Boss",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Control_Panel.aadl",
+    "description": "<br />",
+    "label": "Ev240",
+    "name": "PCA_Control_Panel",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Display.aadl",
+    "description": "<br />",
+    "label": "Ev241",
+    "name": "PCA_Display",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Drug_Library.aadl",
+    "description": "<br />",
+    "label": "Ev242",
+    "name": "PCA_Drug_Library",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Error_Model.aadl",
+    "description": "<br />",
+    "label": "Ev243",
+    "name": "PCA_Error_Model",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Fluid.aadl",
+    "description": "<br />",
+    "label": "Ev244",
+    "name": "PCA_Fluid",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Mechanical.aadl",
+    "description": "<br />",
+    "label": "Ev245",
+    "name": "PCA_Mechanical",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Operation.aadl",
+    "description": "<br />",
+    "label": "Ev246",
+    "name": "PCA_Operation",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Operation_Threads.aadl",
+    "description": "<br />",
+    "label": "Ev247",
+    "name": "PCA_Operation_Threads",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Power.aadl",
+    "description": "<br />",
+    "label": "Ev248",
+    "name": "PCA_Power",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Pump.aadl",
+    "description": "<br />",
+    "label": "Ev249",
+    "name": "PCA_Pump",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Safety.aadl",
+    "description": "<br />",
+    "label": "Ev250",
+    "name": "PCA_Safety",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Security.aadl",
+    "description": "<br />",
+    "label": "Ev251",
+    "name": "PCA_Security",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_System.aadl",
+    "description": "<br />",
+    "label": "Ev252",
+    "name": "PCA_System",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "PCA_Types.aadl",
+    "description": "<br />",
+    "label": "Ev253",
+    "name": "PCA_Types",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "address": "ICE.aadl",
+    "description": "<br />",
+    "label": "Ev254",
+    "name": "ICE",
+    "parent": "Cxt36",
+    "type": "Evidence"
+  },
+  {
+    "label": "Requirements",
+    "parent": "Cxt8"
+  },
+  {
+    "label": "Ev5",
+    "parent": "G3"
+  },
+  {
+    "label": "Ev7",
+    "parent": "G5"
+  },
+  {
+    "label": "Ev9",
+    "parent": "G7"
+  },
+  {
+    "label": "Ev11",
+    "parent": "G9"
+  },
+  {
+    "label": "Ev15",
+    "parent": "G11"
+  },
+  {
+    "label": "Ev14",
+    "parent": "G13"
+  },
+  {
+    "label": "Ev19",
+    "parent": "Rationale 4"
+  },
+  {
+    "label": "Ev20",
+    "parent": "G14"
+  },
+  {
+    "label": "Ev21",
+    "parent": "G15"
+  },
+  {
+    "label": "Ev21",
+    "parent": "G16"
+  },
+  {
+    "label": "Ev21",
+    "parent": "G17"
+  }
+]

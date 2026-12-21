@@ -1,0 +1,64 @@
+-- ReduceComposite: FL_0.po with successions reduced
+
+Occurrences Failure_LED.i : illuminate, light, stop, powerOn, run, done_
+DataPort Failure_LED.i::light [117] << (I[[light::itm::value,now]] = true implies HW_FAILED())
+                                           and (HW_FAILED()
+                                           implies I[[light::itm::value,now]] = true) >>
+Assume Failure_LED.i [110] << (I[[illuminate::itm::value,now]] = true implies HW_FAILED())
+                                  and (HW_FAILED() implies I[[illuminate::itm::value,now]] = true)
+                                  >>
+
+-- Failure_LED.i: <<P>> S1 <<Q1>> in sequential composition for led1
+Theorem Failure_LED.i::led1.1
+From: Failure_LED.i::led1
+By: reduce succession
+P [144] << (illuminate@now and (exists v~Item that
+                                  v in I[[illuminate::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(run) ., now are
+                  not ((illuminate@u and (exists v~Item that
+                                            v in I[[illuminate::incomingBuffer::elements,u]]))
+                                                or (stop@u and (exists v~Item that
+                                                      v in I[[stop::incomingBuffer::elements,u]]))))
+                                                          >>
+S [149] assign light.itm.value := illuminate.itm.value {
+          // BLESS light!(true)
+        }
+Q [150] << (I[[light::itm::value,now]] = true implies HW_FAILED())
+               and (HW_FAILED() implies I[[light::itm::value,now]] = true) >>
+
+-- Failure_LED.i: <<Q1>> S2 <<Q>> in sequential composition for led1
+Theorem Failure_LED.i::led1.2
+From: Failure_LED.i::led1
+By: reduce succession
+P [150] << (I[[light::itm::value,now]] = true implies HW_FAILED())
+               and (HW_FAILED() implies I[[light::itm::value,now]] = true) >>
+S [152] send light.itm via light
+Q [135] << true >>
+
+-- Failure_LED.i: <<P>> S1 <<Q1>> in sequential composition for led2
+Theorem Failure_LED.i::led2.1
+From: Failure_LED.i::led2
+By: reduce succession
+P [157] << (stop@now and (exists v~Item that
+                            v in I[[stop::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(run) ., now are
+                  not ((illuminate@u and (exists v~Item that
+                                            v in I[[illuminate::incomingBuffer::elements,u]]))
+                                                or (stop@u and (exists v~Item that
+                                                      v in I[[stop::incomingBuffer::elements,u]]))))
+                                                          >>
+S [162] accept AadlEvent via stop
+Q [163] << stop@now >>
+
+-- Failure_LED.i: <<Q1>> -> <<Q>> in sequential composition for led2
+--   trivially true:  Q is true
+
+-- Labelled assertions
+
+-- HW_FAILED:  on Safety, for Failure_LED.i
+[96] << HW_FAILED : : exists t~Instant that
+                        t <= now and (I[[iPCA_Assertions::POST_FAIL,t]] = true
+                            or I[[iPCA_Assertions::RAM_FAIL,t]] = true
+                            or I[[iPCA_Assertions::ROM_FAIL,t]] = true
+                            or I[[iPCA_Assertions::CPU_FAIL,t]] = true
+                            or I[[iPCA_Assertions::TM_FAIL,t]] = true) >>

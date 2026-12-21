@@ -1,0 +1,159 @@
+-- VCgen: verification conditions of ../iPCA_Operation_Threads.sysml, ../BLESS_Types.sysml,
+--   ../Physical_Types.sysml, ../Platform/Abstract_Devices.sysml, ../Platform/Buses.sysml,
+--   ../Platform/CPAL.sysml, ../Platform/Communications.sysml, ../Platform/Device_Drivers.sysml,
+--   ../Platform/Feature_Groups.sysml, ../Platform/Functional.sysml, ../Platform/Hardware.sysml,
+--   ../Platform/Human_Machine_Interface.sysml, ../Platform/Logging.sysml,
+--   ../Platform/Operation.sysml, ../Platform/Peripherals.sysml, ../Platform/Platform.sysml,
+--   ../Platform/Platform_Properties.sysml, ../Platform/Safety.sysml, ../Platform/Security.sysml,
+--   ../Platform/Separation.sysml, ../Platform/Services.sysml, ../Platform/Storage_Services.sysml,
+--   ../iPCA_Assertions.sysml, ../iPCA_Boss.sysml, ../iPCA_Buses.sysml, ../iPCA_Communication.sysml,
+--   ../iPCA_Context.sysml, ../iPCA_Control_Panel.sysml, ../iPCA_Drug_Library.sysml,
+--   ../iPCA_Feature_Groups.sysml, ../iPCA_HMI.sysml, ../iPCA_Hardware.sysml,
+--   ../iPCA_Hazard_Sets.sysml, ../iPCA_Medical_Device.sysml, ../iPCA_Operation.sysml,
+--   ../iPCA_Peripherals.sysml, ../iPCA_Power.sysml, ../iPCA_Properties.sysml, ../iPCA_Safety.sysml,
+--   ../iPCA_Security.sysml, ../iPCA_Services.sysml, ../iPCA_Types.sysml
+
+Occurrences Power_Control.i : Battery_Voltage, Battery_Current, low_battery_warning,
+                              Defective_Battery, voltage_oor, Power_Voltage, Using_Battery_Power,
+                              Remaining_Battery_Time, p_bus, powerOn, run, done_
+EventPort Power_Control.i::low_battery_warning [149] << LOW_BATTERY() >>
+EventPort Power_Control.i::Defective_Battery [154] << BTTY_FAIL() >>
+EventPort Power_Control.i::voltage_oor [159] << VOLTAGE_OOR() >>
+DataPort Power_Control.i::Using_Battery_Power [170] << (I[[Using_Battery_Power::itm::value,now]] =
+                                                           true
+                                                           implies
+                                                   realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]])
+                                                           > 0)
+                                                           and
+                                                  (realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]])
+                                                           > 0
+                                                           implies
+                                                           I[[Using_Battery_Power::itm::value,now]]
+                                                           = true) >>
+DataPort Power_Control.i::Remaining_Battery_Time [179] << realOf(I[[Remaining_Battery_Time::itm::value,now]])
+                                                              = realOf(I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]])
+                                                              >>
+DataPort Power_Control.i::p_bus [None]
+Assume Power_Control.i [190] << AXIOM_RBT() >>
+Assume Power_Control.i [137] << realOf(I[[Battery_Voltage::itm::value,now]]) =
+                                    realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) >>
+Assume Power_Control.i [142] << realOf(I[[Battery_Current::itm::value,now]]) =
+                                    realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) >>
+Assume Power_Control.i [163] << realOf(I[[Power_Voltage::itm::value,now]]) =
+                                    realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >>
+Assume Power_Control.i [41] << realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]) = 0.5 >>
+Assume Power_Control.i [37] << realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]]) = 1.5 >>
+Assume Power_Control.i [46] << realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]]) = 4.0 >>
+Assume Power_Control.i [44] << realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]) = 6.0 >>
+
+-- Power_Control.i: <<M(run)>> -> <<I>> from invariant I when complete state run has Assertion
+--   <<M(run)>> in its definition.
+--   trivially true:  Power_Control.i has no invariant
+
+-- Power_Control.i: Serban's Theorem:  disjunction of execute conditions leaving state powerOn,
+--   <<M(powerOn)>> -> <<e1 or e2 or . . . en>>
+--   trivially true:  bbc0 has no guard:  its execute condition is true
+
+-- Power_Control.i: <<M(powerOn) and x>> -> <<M(run)>> for bbc0: powerOn-[x]->run{}
+--   trivially true:  M(run) is true
+
+-- Power_Control.i: <<M(run) and x>> A <<M(run)>> for bbc1: run-[x]->run{A}
+Theorem Power_Control.i::bbc1
+P [221] << ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+           and (forall u~Instant in birth(run) ., now are
+                  not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)) >>
+S [224] // BLESS's concurrent composition (&):  a fork of disjoint branches
+                first start;
+                then fork warnings;
+                  then defective;
+                  then low;
+                  then out_of_range;
+                  then on_battery;
+                  then remaining;
+                action defective {
+                  first start;
+                  then if Battery_Voltage.itm.value < iPCA_Properties::Defective_Battery_Voltage {
+                    send new AadlEvent() via Defective_Battery;
+                  }
+                  then done;
+                }
+                action low {
+                  first start;
+                  then if Battery_Voltage.itm.value < iPCA_Properties::Low_Battery_Voltage {
+                    send new AadlEvent() via low_battery_warning;
+                  }
+                  then done;
+                }
+                action out_of_range {
+                  first start;
+                  then if Power_Voltage.itm.value < iPCA_Properties::Minimum_Power_Voltage or
+                      Power_Voltage.itm.value > iPCA_Properties::Maximum_Power_Voltage {
+                    send new AadlEvent() via voltage_oor;
+                  }
+                  then done;
+                }
+                action on_battery {
+                  first start;
+                  then if Battery_Current.itm.value > 0.0 {
+                    assign Using_Battery_Power.itm.value := true;
+                  } else {
+                    assign Using_Battery_Power.itm.value := false;
+                  }
+                  then send Using_Battery_Power.itm via Using_Battery_Power {
+                    @Assert{k=AssertKind::pre; f="<< (I[[Using_Battery_Power::itm::value,now]] = true "+
+                      "implies realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0) and "+
+                      "(realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0 implies "+
+                      "I[[Using_Battery_Power::itm::value,now]] = true) >>";} }
+                  then done;
+                }
+                action remaining {  // fudge calculation of remaining battery time
+                  @Assert{k=AssertKind::pre; f="<< AXIOM_RBT() >>";}
+                  first start;
+                  then assign Remaining_Battery_Time.itm.value := remaining_btty_time {
+                    @Assert{k=AssertKind::post; f="<< realOf(I[[Remaining_Battery_Time::itm::value,now]]) = "+
+                      "realOf(I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]]) >>";} }
+                  then send Remaining_Battery_Time.itm via Remaining_Battery_Time;
+                  then done;
+                }
+                first defective then joined;
+                first low then joined;
+                first out_of_range then joined;
+                first on_battery then joined;
+                first remaining then joined;
+                join joined;
+                then done;
+Q [212] << true >>
+
+-- Labelled assertions
+
+-- AXIOM_RBT:  on Power_Control, for Power_Control.i
+[188] << AXIOM_RBT : : I[[Power_Control::remaining_btty_time,now]] =
+             I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]] >>
+
+-- Battery_VoltageValue:  on Power_Control::Battery_Voltage, for Power_Control.i, value
+[137] << Battery_VoltageValue : := realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) >>
+
+-- Battery_CurrentValue:  on Power_Control::Battery_Current, for Power_Control.i, value
+[142] << Battery_CurrentValue : := realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) >>
+
+-- Power_VoltageValue:  on Power_Control::Power_Voltage, for Power_Control.i, value
+[163] << Power_VoltageValue : := realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >>
+
+-- Remaining_Battery_TimeValue:  on Power_Control::Remaining_Battery_Time, for Power_Control.i, value
+[179] << Remaining_Battery_TimeValue : := realOf(I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]])
+             >>
+
+-- LOW_BATTERY:  on iPCA_Assertions, for Power_Control.i
+[268] << LOW_BATTERY : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+             realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]]) >>
+
+-- BTTY_FAIL:  on iPCA_Assertions, for Power_Control.i
+[270] << BTTY_FAIL : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+             realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]) >>
+
+-- VOLTAGE_OOR:  on iPCA_Assertions, for Power_Control.i
+[272] << VOLTAGE_OOR : : realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
+             realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]])
+             or realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >
+             realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]) >>
+

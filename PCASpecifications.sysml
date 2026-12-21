@@ -1,0 +1,550 @@
+//PCASpecifications.sysml
+//the Open PCA Pump's formal specifications, its low-level requirements stated by @Assert
+package PCASpecifications {
+  doc
+  /*
+   * The Open PCA Pump's specifications:  the low-level requirements its design states formally,
+   * each a requirement usage of the SFS library's Specification.  Each states, by its own
+   * @Assert, a formula of the design, copied from the @Assert of the design element that
+   * implements it (its subject), whose file a comment gives;  ties it to the
+   * requirement of PCARequirements it expresses;  and names the theorems of the pump's Lean
+   * proofs (Lean/*.lean, by their full Lean names) that prove it (proof) and that depend on it
+   * (usedBy).  The Proof Assistant reads the design's @Assert, not this copy:  change the two
+   * together.
+   *
+   * What is here:  every formula a part promises, which the part implements, so the
+   * proofs of its environment may rely on it:
+   *   - each port guaranty, on the part that implements it:  a guaranty a container or a
+   *     feature group restates across a delegation (Operation_Process.i's, Operation_Thread_
+   *     Group.i's, User_Interface_iPCA's patient_request_not_too_soon, ...) is the same
+   *     guaranty, whose connection's VC is from the part at its end, so not here again;
+   *   - each part invariant (not a loop invariant, which is a step of a proof);
+   *   - each output port's value (k=value) of the threads the Proof Assistant proves:  the
+   *     rate Rate_Controller sends the pump, the prescription's values Prescription_Checker
+   *     sends.
+   * Not here:  the assumptions (k='assume'), which the part's environment implements, not the
+   * part;  the input ports' values, which are assumptions;  the formulas of a proof outline
+   * (pre, post, state assertions), which are how a thread meets its specifications, not
+   * specifications;  and the definitions (no k), which give a specification's terms meaning.
+   *
+   * proof:  the thread's correctness theorem (DL.DL_correct, ...), whose VCs include each send
+   * at the port, which must make its guaranty or value true (ReduceAtomic's SendEventPort,
+   * SendDataPort), and each transition, which must keep the invariant.  A specification with no
+   * proof is of a part with no behavior the Proof Assistant proves:  a blackbox device
+   * (Mechanical_Pump_func, the error detector, the patient button), a thread with no BLESS
+   * annex (UI_Thread, Max_Drug_Per_Hour_Watcher, Flow_Rate_Checker), the security subsystem, or
+   * Boss_Thread, checked for conformance to the use cases instead (BossConformance):  the
+   * proofs rely on it, unproved.
+   *
+   * usedBy:  the composition VCs (SYS_0.lean) of the connections that start at the port, each
+   * proving the assumption of the port at the connection's other end from the guaranty or
+   * value, the correctness theorem of the component that owns the connection (SYS.lean), and
+   * the whole-system theorems that carry it further (StopPump.lean, InfusionRate.lean,
+   * Values.lean).  WholeSystem.OpenPCA_correct, which every thread's and component's
+   * correctness theorem goes into, depends on them all, and is not named on each.  A
+   * specification with no usedBy is not relied on by another proof:  its port's connections
+   * end at ports with no assumption (the boss, the alarm thread's warnings, the GUI).
+   */
+
+  private import Assert::*;
+  private import AssertKinds::*;
+  private import Specifications::*;
+
+  // Operation:  the boss, the prescription checker and the drug library
+
+  requirement Boss_Thread_begin_infusion : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";}
+    // iPCA_Boss.sysml:  infusion begins only with the prescription checked (RxOKAY);  Boss_Thread
+    // is checked for conformance to the use cases, not proved
+    subject design = iPCA_Boss::Boss_Thread::begin_infusion meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::drug_library_checking;
+    attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.bi",
+        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct");
+  }
+
+  requirement Prescription_Checker_prescription_okay : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Prescription_Checker::prescription_okay
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::drug_library_checking;
+    attribute :>> proof = "PC.PC_correct";
+    attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.rxok",
+        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct");
+  }
+
+  requirement Prescription_Checker_soft_limit_warning : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< SOFT_LIMIT_VIOLATED() >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Prescription_Checker::soft_limit_warning
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::soft_limit_confirmation;
+    attribute :>> proof = "PC.PC_correct";
+  }
+
+  requirement Prescription_Checker_hard_limit_violated : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< HARD_LIMIT_VIOLATED() >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Prescription_Checker::hard_limit_violated
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::hard_limit;
+    attribute :>> proof = "PC.PC_correct";
+  }
+
+  requirement Prescription_Checker_get_drug_record : Specification {
+    @Assert{k=AssertKind::value;
+      f="<< get_drug_recordValue : := "+
+        "I[[iPCA_Assertions::DRUG_CODE,now]] >>";}
+    // iPCA_Operation_Threads.sysml:  the drug record asked for is the prescription's drug's
+    subject design = iPCA_Operation_Threads::Prescription_Checker::get_drug_record
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::drug_in_library;
+    attribute :>> proof = "PC.PC_correct";
+    attribute :>> usedBy = ("SYS_0.Operation_Process.i.gdr_value",
+        "SYS.Operation_Process_i.Operation_Process_i_correct");
+  }
+
+  requirement Prescription_Checker_vtbi : Specification {
+    @Assert{k=AssertKind::value;
+      f="<< vtbiValue : := "+
+        "realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Prescription_Checker::vtbi meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::device_parameters;
+    attribute :>> proof = "PC.PC_correct";
+    attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.vtb_value",
+        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct",
+        "Values.vtb_value_source",
+        "Values.vtb_value_reaches");
+  }
+
+  requirement Prescription_Checker_square_bolus_rate : Specification {
+    @Assert{k=AssertKind::value;
+      f="<< square_bolus_rateValue : := realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Prescription_Checker::square_bolus_rate
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::device_parameters;
+    attribute :>> proof = "PC.PC_correct";
+    attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.sbr_value",
+        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct",
+        "Values.sbr_value_source",
+        "Values.sbr_value_reaches");
+  }
+
+  requirement Prescription_Checker_patient_bolus_rate : Specification {
+    @Assert{k=AssertKind::value;
+      f="<< patient_bolus_rateValue : := realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Prescription_Checker::patient_bolus_rate
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::device_parameters;
+    attribute :>> proof = "PC.PC_correct";
+    attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.pbr_value",
+        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct",
+        "Values.pbr_value_source",
+        "Values.pbr_value_reaches");
+  }
+
+  requirement Prescription_Checker_basal_rate : Specification {
+    @Assert{k=AssertKind::value;
+      f="<< basal_rateValue : := "+
+        "realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Prescription_Checker::basal_rate meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::device_parameters;
+    attribute :>> proof = "PC.PC_correct";
+    attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.bar_value",
+        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct",
+        "Values.bar_value_source",
+        "Values.bar_value_reaches");
+  }
+
+  requirement Prescription_Checker_minimum_time_between_bolus : Specification {
+    @Assert{k=AssertKind::value;
+      f="<< minimum_time_between_bolusValue : := realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Prescription_Checker::minimum_time_between_bolus
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::device_parameters;
+    attribute :>> proof = "PC.PC_correct";
+    attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.mtbb_value",
+        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct",
+        "Values.mtbb_value_source",
+        "Values.mtbb_value_reaches");
+  }
+
+  requirement Prescription_Checker_max_drug_per_hour : Specification {
+    @Assert{k=AssertKind::value;
+      f="<< max_drug_per_hourValue : := realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Prescription_Checker::max_drug_per_hour
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::device_parameters;
+    attribute :>> proof = "PC.PC_correct";
+    attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.mdh_value",
+        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct",
+        "Values.mdh_value_source",
+        "Values.mdh_value_reaches");
+  }
+
+  requirement Drug_Library_Thread_INV_DL : Specification {
+    @Assert{k=AssertKind::invariant; n="INV_DL";
+      f="<< INV_DL : : DLL() or "+
+        "not (exists v~Item that v in I[[Drug_Library_Thread::dl,now]]) >>";}
+    // iPCA_Drug_Library.sysml:  the drug library, once loaded, is the pharmacy's
+    subject design = iPCA_Drug_Library::Drug_Library_Thread meta KerML::Element;
+    ref requirement :>> nlRequirement = PCARequirements::drug_library;
+    attribute :>> proof = "DL.DL_correct";
+  }
+
+  requirement Drug_Library_Thread_the_drug_record : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< I[[the_drug_record::itm::value::code,now]] = "+
+        "I[[iPCA_Assertions::DRUG_CODE,now]] >>";}
+    // iPCA_Drug_Library.sysml
+    subject design = iPCA_Drug_Library::Drug_Library_Thread::the_drug_record meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::drug_in_library;
+    attribute :>> proof = "DL.DL_correct";
+    attribute :>> usedBy = ("SYS_0.Operation_Process.i.tdr",
+        "SYS.Operation_Process_i.Operation_Process_i_correct");
+  }
+
+  requirement Drug_Library_Thread_no_drug_found : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< NDF(DLS()) >>";}
+    // iPCA_Drug_Library.sysml
+    subject design = iPCA_Drug_Library::Drug_Library_Thread::no_drug_found meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::unknown_drug;
+    attribute :>> proof = "DL.DL_correct";
+    attribute :>> usedBy = ("SYS_0.Operation_Process.i.ndf_2",
+        "SYS.Operation_Process_i.Operation_Process_i_correct");
+  }
+
+  requirement Event_Logger_Thread_INV_ELT : Specification {
+    @Assert{k=AssertKind::invariant; n="INV_ELT";
+      f="<< INV_ELT : : "+
+        "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) >>";}
+    // iPCA_Operation.sysml
+    subject design = iPCA_Operation::Event_Logger_Thread meta KerML::Element;
+    ref requirement :>> nlRequirement = PCARequirements::event_log;
+    attribute :>> proof = "EL.EL_correct";
+  }
+
+  // Operation:  rate control and patient bolus
+
+  requirement Rate_Controller_infusion_flow_rate : Specification {
+    @Assert{k=AssertKind::value; f="<< infusion_flow_rateValue : := PUMP_RATE() >>";}
+    // iPCA_Operation_Threads.sysml:  the pump rate:  0 halted, KVO, or the prescribed basal or
+    // bolus rate (PUMP_RATE)
+    subject design = iPCA_Operation_Threads::Rate_Controller::infusion_flow_rate meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::pca_pump_function;
+    attribute :>> proof = "PCA.PCA_correct";
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_sa_1_value",
+        "SYS.PCA_Function_i.PCA_Function_i_correct",
+        "SYS_0.Operation_Thread_Group.i.ifl_value",
+        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct",
+        "InfusionRate.o_sa_source",
+        "InfusionRate.rate_reaches_patient_at",
+        "InfusionRate.rate_reaches_patient",
+        "Values.ifl_value_source",
+        "Values.ifl_value_reaches");
+  }
+
+  requirement Patient_Bolus_Checker_LPB : Specification {
+    @Assert{k=AssertKind::invariant; n="LPB";
+      f="<< LPB : : "+
+        "(I[[Patient_Bolus_Checker::bolus_allowed,now]] = true implies "+
+        "(PATIENT_REQUEST_NOT_TOO_SOON(I[[Patient_Bolus_Checker::last_patient_bolus,now]]) and "+
+        "not (exists t~Instant that "+
+        "seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]) < seconds(t) and "+
+        "seconds(t) < seconds(now) and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and "+
+        "(I[[Patient_Bolus_Checker::bolus_allowed,now]] = false implies "+
+        "not (exists t~Instant that seconds(t) < seconds(now) and "+
+        "PATIENT_REQUEST_NOT_TOO_SOON(t))) >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Patient_Bolus_Checker meta KerML::Element;
+    ref requirement :>> nlRequirement =
+      PCARequirements::minimum_time_between_patient_requested_bolus;
+    attribute :>> proof = "PBC.PBC_correct";
+  }
+
+  requirement Patient_Bolus_Checker_patient_request_not_too_soon : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Patient_Bolus_Checker::patient_request_not_too_soon
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement =
+      PCARequirements::minimum_time_between_patient_requested_bolus;
+    attribute :>> proof = "PBC.PBC_correct";
+    attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.rcprnts",
+        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct",
+        "SYS_0.PCA_Function.i.o_g_7",
+        "SYS.PCA_Function_i.PCA_Function_i_correct");
+  }
+
+  requirement Patient_Bolus_Checker_patient_request_too_soon : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_TOO_SOON(now) >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Patient_Bolus_Checker::patient_request_too_soon
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement =
+      PCARequirements::minimum_time_between_patient_requested_bolus;
+    attribute :>> proof = "PBC.PBC_correct";
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_8",
+        "SYS.PCA_Function_i.PCA_Function_i_correct");
+  }
+
+  requirement Max_Drug_Per_Hour_Watcher_Near_Max_Drug_Per_Hour : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< PATIENT_NEAR_MAX_DRUG_PER_HOUR() >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Max_Drug_Per_Hour_Watcher::Near_Max_Drug_Per_Hour
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::patient_bolus_max_dose_warning;
+  }
+
+  requirement Max_Drug_Per_Hour_Watcher_at_max_drug_per_hour : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< PATIENT_AT_MAX_DRUG_PER_HOUR() >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Max_Drug_Per_Hour_Watcher::at_max_drug_per_hour
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::patient_bolus_max_dose_warning;
+    attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.pom",
+        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct");
+  }
+
+  // The control panel and security
+
+  requirement UI_Thread_confirm_soft_limit_exception : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true >>";}
+    // iPCA_Control_Panel.sysml
+    subject design = iPCA_Control_Panel::UI_Thread::confirm_soft_limit_exception meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::soft_limit_confirmation;
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_17",
+        "SYS.PCA_Function_i.PCA_Function_i_correct");
+  }
+
+  requirement UI_Thread_reject_soft_limit_exception : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false >>";}
+    // iPCA_Control_Panel.sysml
+    subject design = iPCA_Control_Panel::UI_Thread::reject_soft_limit_exception meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::soft_limit_confirmation;
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_19",
+        "SYS.PCA_Function_i.PCA_Function_i_correct");
+  }
+
+  requirement Crypto_Control_prescription : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< I[[prescription::itm::value::code,now]] = "+
+        "I[[iPCA_Assertions::DRUG_CODE,now]] >>";}
+    // iPCA_Feature_Groups.sysml:  the prescription scanned from the drug container's label is the
+    // loaded drug's
+    subject design = iPCA_Feature_Groups::Crypto_Control_iPCA::prescription meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::enter_prescription;
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.cryp_o_sec_7",
+        "SYS_0.PCA_Function.i.cryp_o_sec_8",
+        "SYS.PCA_Function_i.PCA_Function_i_correct");
+  }
+
+  // Safety:  alarms and flow rate
+
+  requirement Alarm_Thread_stop_pumping_completely : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< STOP_PUMP() >>";}
+    // iPCA_Safety.sysml
+    subject design = iPCA_Safety_Subsystem::Alarm_Thread::stop_pumping_completely meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::halt_pumping;
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.ha_1",
+        "SYS.PCA_Function_i.PCA_Function_i_correct",
+        "StopPump.ha_1_source",
+        "StopPump.alarm_thread_halts");
+  }
+
+  requirement Alarm_Thread_pump_at_KVO_rate : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< PUMP_KVO() >>";}
+    // iPCA_Safety.sysml
+    subject design = iPCA_Safety_Subsystem::Alarm_Thread::pump_at_KVO_rate meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::alarm_pump_rate;
+    attribute :>> proof = "AT.AT_correct";
+  }
+
+  requirement Flow_Rate_Checker_basal_overinfusion : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true "+
+        ">>";}
+    // iPCA_Safety.sysml
+    subject design = iPCA_Safety_Subsystem::Flow_Rate_Checker::basal_overinfusion meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::basal_over_infusion_alarm;
+    attribute :>> usedBy = ("SYS_0.PCA_Alarm_Process.i.baso",
+        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct");
+  }
+
+  requirement Flow_Rate_Checker_bolus_overinfusion : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true "+
+        ">>";}
+    // iPCA_Safety.sysml
+    subject design = iPCA_Safety_Subsystem::Flow_Rate_Checker::bolus_overinfusion meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::bolus_over_infusion_alarm;
+    attribute :>> usedBy = ("SYS_0.PCA_Alarm_Process.i.bolo",
+        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct");
+  }
+
+  requirement Flow_Rate_Checker_square_bolus_overinfusion : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true "+
+        ">>";}
+    // iPCA_Safety.sysml
+    subject design = iPCA_Safety_Subsystem::Flow_Rate_Checker::square_bolus_overinfusion
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::square_bolus_over_infusion_alarm;
+    attribute :>> usedBy = ("SYS_0.PCA_Alarm_Process.i.sbo",
+        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct");
+  }
+
+  requirement Flow_Rate_Checker_basal_underinfusion : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true "+
+        ">>";}
+    // iPCA_Safety.sysml
+    subject design = iPCA_Safety_Subsystem::Flow_Rate_Checker::basal_underinfusion
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::basal_under_infusion_warning;
+    attribute :>> usedBy = ("SYS_0.PCA_Alarm_Process.i.basu",
+        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct");
+  }
+
+  requirement Flow_Rate_Checker_bolus_underinfusion : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true "+
+        ">>";}
+    // iPCA_Safety.sysml
+    subject design = iPCA_Safety_Subsystem::Flow_Rate_Checker::bolus_underinfusion
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::bolus_under_infusion_warning;
+    attribute :>> usedBy = ("SYS_0.PCA_Alarm_Process.i.bolu",
+        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct");
+  }
+
+  requirement Flow_Rate_Checker_square_bolus_underinfusion : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = "+
+        "true >>";}
+    // iPCA_Safety.sysml
+    subject design = iPCA_Safety_Subsystem::Flow_Rate_Checker::square_bolus_underinfusion
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::square_bolus_under_infusion_warning;
+    attribute :>> usedBy = ("SYS_0.PCA_Alarm_Process.i.sbu",
+        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct");
+  }
+
+  // Safety:  hardware fault detection
+
+  requirement iPCA_Error_Detector_halt : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< I[[iPCA_Assertions::TM_FAIL,now]] = true or "+
+        "I[[iPCA_Assertions::RAM_FAIL,now]] = true or I[[iPCA_Assertions::ROM_FAIL,now]] = true or "+
+        "I[[iPCA_Assertions::CPU_FAIL,now]] = true >>";}
+    // iPCA_Hardware.sysml
+    subject design = iPCA_Hardware::'iPCA_Error_Detector.i'::halt meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::hardware_detected_faults;
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.ha_2",
+        "SYS.PCA_Function_i.PCA_Function_i_correct",
+        "StopPump.error_detector_halts");
+  }
+
+  requirement Error_Detector_illuminate : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< (I[[illuminate::itm::value,now]] = true implies "+
+        "HW_FAILED()) and (HW_FAILED() implies I[[illuminate::itm::value,now]] = true) >>";}
+    // Platform/Safety.sysml
+    subject design = Safety::Error_Detector::illuminate meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::hardware_fault_indicator;
+    attribute :>> usedBy = ("SYS_0.Safety.i.i",
+        "SYS.Safety_i.Safety_i_correct",
+        "SYS_0.iPCA_Safety.i.i",
+        "SYS.iPCA_Safety_i.iPCA_Safety_i_correct");
+  }
+
+  requirement Failure_LED_light : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< (I[[light::itm::value,now]] = true implies "+
+        "HW_FAILED()) and (HW_FAILED() implies I[[light::itm::value,now]] = true) >>";}
+    // Platform/Safety.sysml
+    subject design = Safety::Failure_LED::light meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::hardware_fault_indicator;
+    attribute :>> proof = "FL.FL_correct";
+  }
+
+  // Power
+
+  requirement Power_Control_low_battery_warning : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< LOW_BATTERY() >>";}
+    // iPCA_Power.sysml
+    subject design = iPCA_Power::Power_Control::low_battery_warning meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::low_battery_warning;
+    attribute :>> proof = "PWC.PWC_correct";
+  }
+
+  requirement Power_Control_Defective_Battery : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< BTTY_FAIL() >>";}
+    // iPCA_Power.sysml
+    subject design = iPCA_Power::Power_Control::Defective_Battery meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::battery_failure_alarm;
+    attribute :>> proof = "PWC.PWC_correct";
+  }
+
+  requirement Power_Control_voltage_oor : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< VOLTAGE_OOR() >>";}
+    // iPCA_Power.sysml
+    subject design = iPCA_Power::Power_Control::voltage_oor meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::voltage_out_of_range_warning;
+    attribute :>> proof = "PWC.PWC_correct";
+  }
+
+  requirement Power_Control_Using_Battery_Power : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< (I[[Using_Battery_Power::itm::value,now]] = true "+
+        "implies realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0) and "+
+        "(realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0 implies "+
+        "I[[Using_Battery_Power::itm::value,now]] = true) >>";}
+    // iPCA_Power.sysml:  true iff the pump is on battery power
+    subject design = iPCA_Power::Power_Control::Using_Battery_Power meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::remaining_battery_minutes;
+    attribute :>> proof = "PWC.PWC_correct";
+  }
+
+  requirement Power_Control_Remaining_Battery_Time : Specification {
+    @Assert{k=AssertKind::value;
+      f="<< Remaining_Battery_TimeValue : := "+
+        "realOf(I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]]) >>";}
+    // iPCA_Power.sysml
+    subject design = iPCA_Power::Power_Control::Remaining_Battery_Time meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::remaining_battery_minutes;
+    attribute :>> proof = "PWC.PWC_correct";
+  }
+
+  // Peripherals
+
+  requirement Patient_Button_request_bolus : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>";}
+    // iPCA_Peripherals.sysml
+    subject design = iPCA_Peripherals::Patient_Button_func::request_bolus meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::patient_bolus_VTBI;
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_sa_5",
+        "SYS.PCA_Function_i.PCA_Function_i_correct");
+  }
+
+  requirement Mechanical_Pump_infuses_at_rate : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]) = "+
+        "realOf(I[[rate::itm::value,now]]) >>";}
+    // iPCA_Peripherals.sysml:  the pump infuses at the rate it is given
+    subject design = iPCA_Peripherals::Mechanical_Pump_func meta KerML::Element;
+    ref requirement :>> nlRequirement = PCARequirements::pump_drug;
+    attribute :>> usedBy = ("InfusionRate.rate_reaches_patient_at",
+        "InfusionRate.rate_reaches_patient");
+  }
+}

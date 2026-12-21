@@ -1,0 +1,694 @@
+//iPCA_Boss.sysml
+//converted from artifact-open-pca-aadl/AADL-workspace/Functional_PCA/packages/iPCA_Boss.aadl
+package iPCA_Boss {
+  doc
+  /*
+   * iPCA_Boss.aadl
+   */
+  private import AADLpp::*;
+  private import ScalarValues::*;
+  private import Assert::*;
+  private import AssertKinds::*;
+  private import Domain::*;
+
+  //the boss thread executes Use Case 1:  Normal Operation
+  //and ancillary events.  therefore, there really isn't any
+  //formal specification, just validation that the ues/exception
+  //cases were done correctly
+  //contained by PCA_Operation::Operation_Thread_Group
+  #blackbox part def Boss_Thread :> Thread {
+    doc
+    /*
+     * Not proved here either (its state machine's BLESS annex is DO_NOT_PROVE):  it sequences
+     * through the use cases' steps.  When the use cases are in the model, it is to be checked
+     * that it carries them out as intended.
+     */
+    port post_done : '~EventPort' { doc /* power-on self-test completed */ }
+    port post_fail : '~EventPort' { doc /* power-on self-test failure */ }
+    port display_message : iPCA_Types::MessageEventPort {
+      doc /* message to be displayed on control panel */
+    }
+    port sound_type : iPCA_Types::PcaSoundEventPort { doc /* sound to be made by control panel */ }
+    port stop_button_pressed : '~EventPort' { doc /* stop button was pressed */ }
+    port start_button_pressed : '~EventPort' { doc /* start button was pressed */ }
+    port do_scan : EventPort { doc /* tell scanner to scan */ }
+    port scan_done : '~EventPort' { doc /* scan completed */ }
+    port authenticate_clinician : EventPort { doc /* do clinican authentication */ }
+    port authenticate_patient : EventPort { doc /* do patient authentication */ }
+    port authenticate_prescription : EventPort { doc /* do prescription authentication */ }
+    port authentication_fail : '~EventPort' { doc /* authentication failed */ }
+    port authentication_pass : '~EventPort' { doc /* authentication passed */ }
+    port check_prescription : EventPort { doc /* check drug */ }
+    port drug_not_in_library : '~EventPort' { doc /* drug is not in library */ }
+    port hard_limit_violated : '~EventPort' { doc /* hard limit was violated */ }
+    port reject_soft_limit_exception : '~EventPort' {
+      doc /* clinician did not accept soft limit violation */
+    }
+    port confirm_soft_limit_exception : '~EventPort' { doc /* prescription confirmed */ }
+    port prescription_okay : '~EventPort' {
+      @Assert{k=AssertKind::'assume'; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";}
+    }
+    //the prescription approved for infusion
+    port door_closed : '~EventPort' { doc /* the drug door was closed */ }
+    port begin_priming : EventPort { doc /* start priming */ }
+    port end_priming : EventPort { doc /* stop priming */ }
+    port priming_failure : EventPort { doc /* priming not stopped in time */ }
+    port begin_infusion : EventPort {
+      doc /* start infusion */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";}
+    }
+    port halt_infusion : EventPort { doc /* stop infusion */ }
+    port turn_off : '~EventPort' { doc /* the "off" switch was pressed */ }
+    //log events
+    port log_event : iPCA_Types::EventRecordEventPort {
+      doc
+      /*
+       * SFS (2026-12-16):  what it sends is the new event record, as Event_Logger_Thread's
+       * log_event assumes (Operation_Process.i's le_value).  It holds of every send via
+       * log_event, there being none:  the state machine sends nothing via log_event.
+       */
+      @Assert{k=AssertKind::value; f="<< log_eventValue : := "+
+        "I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>";}
+    }
+    attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Sporadic);
+  }
+
+  #whitebox part def 'Boss_Thread.i' :> Boss_Thread {
+    state Boss_Thread_States : StateMachine {
+      doc
+      /*
+       * The boss thread executes Use Case 1, normal operation.  Its BLESS annex is
+       * DO_NOT_PROVE (not proved yet, keep from generating unsolved proof obligations):  it
+       * has no assertions but invariant <<true>>.
+       *
+       * Changes from Boss_Thread.i's BLESS annex:  the state machine is in the implementation,
+       * where the AADL has the annex (2026-12-18), its variables the thread type's attributes;
+       * an output to an event data port (display_message!(message'Scan_Badge)) assigns its
+       * item's value, then sends it;  BLESS's concurrent outputs (&) are sequential;  a dispatch on "p or q" (or "p or timeout (q) d") is one transition for
+       * each, named <name>_<p> (and <name>_timeout), as each takes its own event;  a timeout is in
+       * seconds (BLESS 1.0 min is 60.0).
+       *
+       * Changed to conform to UseCase's Normal_Operation (UC1, 2026-12-10;  BossConformance says where each state and
+       * transition is in UC1):  the states of UC2, UC3 and
+       * EC1, carried out by Patient_Bolus_Checker and Rate_Controller, and Initialization_fail,
+       * UC1_12_prime_stop, UC1_14_display_press_start and UC7_resume_infusion_after_stop, none of
+       * which had a transition, are removed;  so are the scan time-outs (BLESS scan_to), which UC1
+       * has no step for;  a failure, and pressing stop again after a stop, end the infusion as UC1
+       * does, through UC1.17 (remove needle), UC1.18 (remove vial) and UC1.19 (turn off), each
+       * confirmed by the stop button, to Power_Down;  until then, a failure went straight to
+       * UC1_19_display_turn_off_pump, which had no transition out, and the stopped pump to
+       * Power_Down on turn_off.
+       */
+      state UC1_1_press_power_switch : InitialState;
+      state EC4_POST : CompleteState;
+      state EC4_POST_fail : CompleteState;
+      state UC1_2_make_sound : CompleteState;
+      state EC17_audio_fail : CompleteState;
+      state UC1_3_display_scan_badge : ExecutionState;
+      state UC1_3_do_scan : CompleteState;
+      state UC1_4_authenticate_clinician : CompleteState;
+      state EC14_clinician_authentication_fail : CompleteState;
+      state UC1_5_display_scan_wristband : CompleteState;
+      state UC1_6_authenticate_patient : CompleteState;
+      state EC15_patient_authentication_fail : CompleteState;
+      state UC1_7_display_scan_Rx : CompleteState;
+      state UC1_8_authenticate_Rx : CompleteState;
+      state EC16_Rx_authentication_fail : CompleteState;
+      state UC1_9_drug_check : CompleteState;
+      state UC1_9_drug_not_in_library : CompleteState;
+      state EC3_hard_limit_fail : CompleteState;
+      state EC2_soft_limit_rejected : CompleteState;
+      state UC1_10_display_insert_vial : CompleteState;
+      state UC1_11_display_attach_tube : CompleteState;
+      state UC1_12_display_prime_pump : CompleteState;
+      state UC1_12_prime_start : CompleteState;
+      state EC6_display_priming_fail : CompleteState;
+      state UC1_13_display_insert_needle : CompleteState;
+      state UC1_15_continue_basal : CompleteState;
+      state UC1_16_stop_button_pressed : CompleteState;
+      state UC1_17_display_remove_needle : ExecutionState;
+      state UC1_17_remove_needle : CompleteState;
+      state UC1_18_display_remove_vial : CompleteState;
+      state UC1_19_display_turn_off_pump : CompleteState;
+      state Power_Down : FinalState;
+
+      entry; then UC1_1_press_power_switch;
+
+      transition UC1_1 : Transition  // power-on, do POST
+        first UC1_1_press_power_switch
+        do action {
+          first start;
+          then assign display_message.itm.value := iPCA_Types::Message::No_Message;
+          then send display_message.itm via display_message;
+          then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence;
+          then send sound_type.itm via sound_type;
+          then done;
+        }
+        then EC4_POST;
+
+      transition EC4 : DispatchTransition  // POST fail
+        first EC4_POST
+        if Arrived(post_fail)
+        do action {
+          first start;
+          then accept AadlEvent via post_fail {
+            @Assert{k=AssertKind::post; f="<< post_fail@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::POST_failure;
+          then send display_message.itm via display_message;
+          then assign sound_type.itm.value := iPCA_Types::PcaSound::Beep;
+          then send sound_type.itm via sound_type;
+          then done;
+        }
+        then EC4_POST_fail;
+
+      transition EC4a : DispatchTransition  // turn off
+        first EC4_POST_fail
+        if Timeout(post_fail, 2.0)
+        do action {
+          first start;
+          then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence;
+          then send sound_type.itm via sound_type;
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition EC4b : DispatchTransition  // POST pass, do audio check
+        first EC4_POST
+        if Arrived(post_done)
+        do action {
+          first start;
+          then accept AadlEvent via post_done {
+            @Assert{k=AssertKind::post; f="<< post_done@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::If_Beep_Press_Stop_Button;
+          then send display_message.itm via display_message;
+          then assign sound_type.itm.value := iPCA_Types::PcaSound::Beep;
+          then send sound_type.itm via sound_type;
+          then done;
+        }
+        then UC1_2_make_sound;
+
+      transition UC1_2 : DispatchTransition  // audio check
+        first UC1_2_make_sound
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then done;
+        }
+        then UC1_3_display_scan_badge;
+
+      transition EC17 : DispatchTransition  // button not pressed in time, show sound failure
+        first UC1_2_make_sound
+        if Timeout(post_done, 10.0)
+        do action {
+          first start;
+          then assign display_message.itm.value := iPCA_Types::Message::Sound_Failure;
+          then send display_message.itm via display_message;
+          then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence;
+          then send sound_type.itm via sound_type;
+          then done;
+        }
+        then EC17_audio_fail;
+
+      transition EC17a_stop_button_pressed : DispatchTransition  // end the infusion (UC1.17) on stop button or timeout
+        first EC17_audio_fail
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition EC17a_timeout : DispatchTransition
+        first EC17_audio_fail
+        if Timeout(post_done, 15.0)
+        then UC1_17_display_remove_needle;
+
+      transition UC1_3 : Transition  // scan badge
+        first UC1_3_display_scan_badge
+        do action {
+          first start;
+          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge;
+          then send display_message.itm via display_message;
+          then send new AadlEvent() via do_scan;
+          then done;
+        }
+        then UC1_3_do_scan;
+
+      transition UC1_3a : DispatchTransition  // badge scan done
+        first UC1_3_do_scan
+        if Arrived(scan_done)
+        do action {
+          first start;
+          then accept AadlEvent via scan_done {
+            @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
+          then send new AadlEvent() via authenticate_clinician;
+          then done;
+        }
+        then UC1_4_authenticate_clinician;
+
+      transition UC1_4 : DispatchTransition  // clinician authentication passed
+        first UC1_4_authenticate_clinician
+        if Arrived(authentication_pass)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_pass {
+            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Scan_Wristband;
+          then send display_message.itm via display_message;
+          then send new AadlEvent() via do_scan;
+          then done;
+        }
+        then UC1_5_display_scan_wristband;
+
+      transition EC14 : DispatchTransition  // clinician authentication failed
+        first UC1_4_authenticate_clinician
+        if Arrived(authentication_fail)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_fail {
+            @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated;
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then EC14_clinician_authentication_fail;
+
+      transition EC14a_stop_button_pressed : DispatchTransition  // end the infusion (UC1.17) on stop button or timeout
+        first EC14_clinician_authentication_fail
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition EC14a_timeout : DispatchTransition
+        first EC14_clinician_authentication_fail
+        if Timeout(authenticate_clinician, 90.0)
+        then UC1_17_display_remove_needle;
+
+      transition UC1_5 : DispatchTransition  // wristband scan
+        first UC1_5_display_scan_wristband
+        if Arrived(scan_done)
+        do action {
+          first start;
+          then accept AadlEvent via scan_done {
+            @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
+          then send new AadlEvent() via authenticate_patient;
+          then done;
+        }
+        then UC1_6_authenticate_patient;
+
+      transition UC1_6 : DispatchTransition  // patient authentication passed
+        first UC1_6_authenticate_patient
+        if Arrived(authentication_pass)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_pass {
+            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Scan_Rx;
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then UC1_7_display_scan_Rx;
+
+      transition EC15 : DispatchTransition  // patient authentication failed
+        first UC1_6_authenticate_patient
+        if Arrived(authentication_fail)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_fail {
+            @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Patient_Not_Authenticated;
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then EC15_patient_authentication_fail;
+
+      transition EC15a_stop_button_pressed : DispatchTransition  // end the infusion (UC1.17) on stop button or timeout
+        first EC15_patient_authentication_fail
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition EC15a_timeout : DispatchTransition
+        first EC15_patient_authentication_fail
+        if Timeout(authenticate_patient, 90.0)
+        then UC1_17_display_remove_needle;
+
+      transition UC1_7 : DispatchTransition  // scan vial
+        first UC1_7_display_scan_Rx
+        if Arrived(scan_done)
+        do action {
+          first start;
+          then accept AadlEvent via scan_done {
+            @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
+          then send new AadlEvent() via authenticate_prescription;
+          then done;
+        }
+        then UC1_8_authenticate_Rx;
+
+      transition UC1_8 : DispatchTransition  // prescription authentication passed:  tell prescription checker to do its thing
+        first UC1_8_authenticate_Rx
+        if Arrived(authentication_pass)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_pass {
+            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
+          then send new AadlEvent() via check_prescription;
+          then done;
+        }
+        then UC1_9_drug_check;
+
+      transition EC16 : DispatchTransition  // prescription authentication failed
+        first UC1_8_authenticate_Rx
+        if Arrived(authentication_fail)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_fail {
+            @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Prescription_Not_Authenticated;
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then EC16_Rx_authentication_fail;
+
+      transition EC16a_stop_button_pressed : DispatchTransition  // end the infusion (UC1.17) on stop button or timeout
+        first EC16_Rx_authentication_fail
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition EC16a_timeout : DispatchTransition
+        first EC16_Rx_authentication_fail
+        if Timeout(authenticate_prescription, 90.0)
+        then UC1_17_display_remove_needle;
+
+      transition UC1_9a : DispatchTransition  // drug not in library
+        first UC1_9_drug_check
+        if Arrived(drug_not_in_library)
+        do action {
+          first start;
+          then accept AadlEvent via drug_not_in_library {
+            @Assert{k=AssertKind::post; f="<< drug_not_in_library@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::drug_not_in_library;
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then UC1_9_drug_not_in_library;
+
+      transition UC1_9b_stop_button_pressed : DispatchTransition  // end the infusion (UC1.17) on stop button or timeout
+        first UC1_9_drug_not_in_library
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition UC1_9b_timeout : DispatchTransition
+        first UC1_9_drug_not_in_library
+        if Timeout(check_prescription, 90.0)
+        then UC1_17_display_remove_needle;
+
+      transition EC3 : DispatchTransition  // check hard limits
+        first UC1_9_drug_check
+        if Arrived(hard_limit_violated)
+        do action {
+          first start;
+          then accept AadlEvent via hard_limit_violated {
+            @Assert{k=AssertKind::post; f="<< hard_limit_violated@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::hard_limit_violated;
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then EC3_hard_limit_fail;
+
+      transition EC3a_stop_button_pressed : DispatchTransition  // end the infusion (UC1.17) on stop button or timeout
+        first EC3_hard_limit_fail
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition EC3a_timeout : DispatchTransition
+        first EC3_hard_limit_fail
+        if Timeout(hard_limit_violated, 90.0)
+        then UC1_17_display_remove_needle;
+
+      transition EC2 : DispatchTransition  // check soft limits
+        first UC1_9_drug_check
+        if Arrived(reject_soft_limit_exception)
+        do action {
+          first start;
+          then accept AadlEvent via reject_soft_limit_exception {
+            @Assert{k=AssertKind::post; f="<< reject_soft_limit_exception@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Soft_Limit_Rejected;
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then EC2_soft_limit_rejected;
+
+      transition EC2a_stop_button_pressed : DispatchTransition  // end the infusion (UC1.17) on stop button or timeout
+        first EC2_soft_limit_rejected
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition EC2a_timeout : DispatchTransition
+        first EC2_soft_limit_rejected
+        if Timeout(reject_soft_limit_exception, 90.0)
+        then UC1_17_display_remove_needle;
+
+      transition UC1_9c_confirm_soft_limit_exception : DispatchTransition  // hard and soft limits okay
+        first UC1_9_drug_check
+        if Arrived(confirm_soft_limit_exception)
+        do action {
+          first start;
+          then accept AadlEvent via confirm_soft_limit_exception {
+            @Assert{k=AssertKind::post; f="<< confirm_soft_limit_exception@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_and_Close_Door;
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then UC1_10_display_insert_vial;
+
+      transition UC1_9c_prescription_okay : DispatchTransition  // hard and soft limits okay
+        first UC1_9_drug_check
+        if Arrived(prescription_okay)
+        do action {
+          first start;
+          then accept AadlEvent via prescription_okay {
+            @Assert{k=AssertKind::post; f="<< prescription_okay@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_and_Close_Door;
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then UC1_10_display_insert_vial;
+
+      transition UC1_10 : DispatchTransition  // insert vial and close door
+        first UC1_10_display_insert_vial
+        if Arrived(door_closed)
+        do action {
+          first start;
+          then accept AadlEvent via door_closed {
+            @Assert{k=AssertKind::post; f="<< door_closed@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Attach_Tube;
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then UC1_11_display_attach_tube;
+
+      transition UC1_11 : DispatchTransition  // attach tube
+        first UC1_11_display_attach_tube
+        if Timeout(door_closed, 20.0)
+        do action {
+          first start;
+          then assign display_message.itm.value := iPCA_Types::Message::Press_start_to_begin_priming;
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then UC1_12_display_prime_pump;
+
+      transition UC1_12 : DispatchTransition  // start priming
+        first UC1_12_display_prime_pump
+        if Arrived(start_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via start_button_pressed {
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Press_stop_to_end_priming;
+          then send display_message.itm via display_message;
+          then send new AadlEvent() via begin_priming;
+          then done;
+        }
+        then UC1_12_prime_start;
+
+      transition UC1_13 : DispatchTransition  // stop priming
+        first UC1_12_prime_start
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Insert_Needle_Then_Press_Start;
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then UC1_13_display_insert_needle;
+
+      transition EC6 : DispatchTransition  // priming failure
+        first UC1_12_prime_start
+        if Timeout(begin_priming, iPCA_Properties::Prime_Time_s)
+        do action {
+          first start;
+          then assign display_message.itm.value := iPCA_Types::Message::Priming_Failure;
+          then send display_message.itm via display_message;
+          then send new AadlEvent() via end_priming;
+          then done;
+        }
+        then EC6_display_priming_fail;
+
+      transition EC6a_stop_button_pressed : DispatchTransition  // end the infusion (UC1.17) on stop button or timeout
+        first EC6_display_priming_fail
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition EC6a_timeout : DispatchTransition
+        first EC6_display_priming_fail
+        if Timeout(begin_priming, 90.0)
+        then UC1_17_display_remove_needle;
+
+      transition UC1_15 : DispatchTransition  // start infusion
+        first UC1_13_display_insert_needle
+        if Arrived(start_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via start_button_pressed {
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
+          then send new AadlEvent() via begin_infusion;
+          then done;
+        }
+        then UC1_15_continue_basal;
+
+      transition UC1_16 : DispatchTransition  // stop button
+        first UC1_15_continue_basal
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then send new AadlEvent() via halt_infusion;
+          then done;
+        }
+        then UC1_16_stop_button_pressed;
+
+      transition UC7 : DispatchTransition  // resume after stop
+        first UC1_16_stop_button_pressed
+        if Arrived(start_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via start_button_pressed {
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
+          then send new AadlEvent() via begin_infusion;
+          then done;
+        }
+        then UC1_15_continue_basal;
+
+      transition UC1_17a : DispatchTransition  // stop pressed again:  end the infusion
+        first UC1_16_stop_button_pressed
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition UC1_17 : Transition  // remove needle
+        first UC1_17_display_remove_needle
+        do action {
+          first start;
+          then assign display_message.itm.value := iPCA_Types::Message::Remove_Needle_Then_Press_Stop;
+          then send display_message.itm via display_message;
+          then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence;
+          then send sound_type.itm via sound_type;
+          then done;
+        }
+        then UC1_17_remove_needle;
+
+      transition UC1_18 : DispatchTransition  // needle removed:  remove vial
+        first UC1_17_remove_needle
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Remove_Vial_Then_Press_Stop;
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then UC1_18_display_remove_vial;
+
+      transition UC1_19 : DispatchTransition  // vial removed:  turn off
+        first UC1_18_display_remove_vial
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::turn_off;
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then UC1_19_display_turn_off_pump;
+
+      transition UC1_19a : DispatchTransition  // turned off
+        first UC1_19_display_turn_off_pump
+        if Arrived(turn_off)
+        do action {
+          first start;
+          then accept AadlEvent via turn_off {
+            @Assert{k=AssertKind::post; f="<< turn_off@now >>";} }
+          then done;
+        }
+        then Power_Down;
+    }
+    //annex EMV2 (error model, 9 lines) omitted:  AADL++ has no error model annex
+    //end of EMV2
+  }
+}

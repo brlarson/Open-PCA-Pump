@@ -1,0 +1,1416 @@
+//iPCA_Operation_Threads.sysml
+//converted from
+//artifact-open-pca-aadl/AADL-workspace/Functional_PCA/packages/iPCA_Operation_Threads.aadl
+package iPCA_Operation_Threads {
+  doc
+  /*
+   * iPCA_Operation_Threads.aadl
+   * holds threads for PCA_Operation::Operation_Thread_Group.i
+   */
+  private import AADLpp::*;
+  private import ScalarValues::*;
+  private import iPCA_Assertions::*;  // its labelled assertions, which this package's call
+  private import Assert::*;
+  private import AssertKinds::*;
+  private import Domain::*;
+  //flag renames data BLESS_Types::Boolean;
+
+  //  Base_Types,
+  //  iPCA_Security,
+  //  iPCA_Feature_Groups,
+  //detects when the maximum drug allowed per hour is reached
+  //contained by PCA_Operation::Operation_Thread_Group
+  #blackbox part def Max_Drug_Per_Hour_Watcher :> Thread {
+    port Near_Max_Drug_Per_Hour : BLESS_Types::BooleanEventPort {
+      doc /* near maximum drug infused in any hour */
+      @Assert{k=AssertKind::guaranty; f="<< PATIENT_NEAR_MAX_DRUG_PER_HOUR() >>";}
+    }
+    port at_max_drug_per_hour : BLESS_Types::BooleanEventPort {
+      doc /* at maximum drug infused in any hour */
+      @Assert{k=AssertKind::guaranty; f="<< PATIENT_AT_MAX_DRUG_PER_HOUR() >>";}
+    }
+    port infusion_flow_rate : iPCA_Types::'~FlowRatePort' {
+      doc /* rate to pump */
+      @Assert{k=AssertKind::value; f="<< infusion_flow_rateValue : := PUMP_RATE() >>";}
+    }
+    port max_drug_per_hour : iPCA_Types::'~DrugVolumePort' {
+      doc /* prescribed maximum hourly limit on drug infusion */
+      @Assert{k=AssertKind::value; f="<< max_drug_per_hourValue : := "+
+        "realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>";}
+    }
+    //maximum drug infused in any hour
+    //both event and period dispatches
+    attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Hybrid);
+    attribute :>> Period = iPCA_Properties::Service_Thread_Period;
+    attribute period_s : Domain::DurationInSeconds = iPCA_Properties::Service_Thread_Period_s {
+      doc /* Period, in seconds */ }  //update outputs every 1s
+  }
+
+  #whitebox part def 'Max_Drug_Per_Hour_Watcher.i' :> Max_Drug_Per_Hour_Watcher {
+    //annex EMV2 (error model, 27 lines) omitted:  AADL++ has no error model annex
+    //end of EMV2
+  }
+
+  //rate control is the most important function, and the trickiest to specify
+  //contained by PCA_Operation::Operation_Thread_Group
+  #blackbox part def Rate_Controller :> Thread {
+    doc
+    /*
+     * The rate controller sets the infusion flow rate:  0 after the safety architecture's
+     * stop, the stop button or the end of priming;  the KVO rate on command, for some alarms or
+     * when the maximum drug per hour is exceeded;  the patient bolus rate during a patient
+     * button bolus;  the square bolus rate during a clinician-commanded bolus;  the prime rate
+     * while priming;  otherwise the basal rate (iPCA_Assertions' PUMP_RATE).
+     *
+     * Changes from Rate_Controller.i's BLESS annex:
+     *   - the state machine is in the implementation, where the AADL has the annex (2026-12-18),
+     *     its variables the thread type's attributes;  BLESS's assertions HALT, KVO_RATE, ...
+     *     (iPCA_Assertions, over the ghost LAST_ACTION_A) are stated over the variable la itself,
+     *     which AXIOM_LA (la = LAST_ACTION_A) made the same;  PATIENT_BOLUS_RATE,
+     *     SQUARE_BOLUS_RATE, BASAL_RATE and PRESCRIBED_VTBI are #Ghost attributes bound to the in
+     *     ports' values;  RxOKAY is iPCA_Assertions' ghost;
+     *   - pb_duration and square_duration are Real seconds:  BLESS's units made vtbi / rate
+     *     (ml / mlph) a time;  here it is 3600 * vtbi / rate;
+     *   - a transition from several states (alarm_halt, alarm_kvo) is one transition from each,
+     *     named <name>_<state>;  a dispatch on "p or q" (prd, alarm_halt) is one transition for
+     *     each, named <name>_<p>, as each takes its own event (accept via p);  a dispatch on an
+     *     event port takes the event first, accept AadlEvent via p;
+     *   - "on dispatch p" is Arrived(p), "timeout (p) d" is Timeout(p, d), d in seconds;
+     *   - an output to a data port (infusion_flow_rate!(e)) assigns its item's value, then
+     *     sends it, send infusion_flow_rate.itm via infusion_flow_rate (2026-12-08:  the port's
+     *     value and guaranties are checked at the send, ReduceAtomic's SendDataPort);
+     *   - initial state PowerOn is powerOn, as SFS names an initial state;  tla (time of last
+     *     action) is kept, though the annex never assigns it;
+     *   - the outlines keep what the next state's assertion needs:  AXIOM_LA() is the
+     *     variable itself, and PATIENT_REQUEST_NOT_TOO_SOON(now), the port's assumption, is
+     *     left out of patient_button's and pb_square's;
+     *   - the ports' BLESS assertions and values call iPCA_Assertions' (global, as BLESS's
+     *     are):  PATIENT_REQUEST_NOT_TOO_SOON(now), PATIENT_AT_MAX_DRUG_PER_HOUR().
+     * A formula writes an enumeration literal as SysML names it, LastAction::StartPriming (or
+     * iPCA_Types::LastAction::StartPriming;  Lean SFS.enumItem).
+     */
+    @Assert{n="HALT"; f="<< HALT : : I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump or "+
+      "I[[Rate_Controller::la,now]] = LastAction::StopButton or I[[Rate_Controller::la,now]] = "+
+        "LastAction::EndPriming >>";
+      doc /* pump at 0 if stop button, or safety architecture says, or done priming */}
+    @Assert{n="KVO_RATE"; f="<< KVO_RATE : : I[[Rate_Controller::la,now]] = LastAction::KVOcommand or "+
+      "I[[Rate_Controller::la,now]] = LastAction::KVOalarm or I[[Rate_Controller::la,now]] = "+
+        "LastAction::TooMuchJuice >>";
+      doc /* pump at KVO rate when commanded, some alarms, or exceeded hourly limit */}
+    @Assert{n="PB_RATE"; f="<< PB_RATE : : I[[Rate_Controller::la,now]] = LastAction::PatientButton >>";
+      doc /* patient button pressed, and allowed */}
+    @Assert{n="CCB_RATE"; f="<< CCB_RATE : : I[[Rate_Controller::la,now]] = LastAction::StartSquareBolus or "+
+      "I[[Rate_Controller::la,now]] = LastAction::ResumeSquareBolus >>";
+      doc /* clinician-commanded bolus start or resumption after patient bolus */}
+    @Assert{n="PRIME_RATE"; f="<< PRIME_RATE : : I[[Rate_Controller::la,now]] = LastAction::StartPriming >>";
+      doc /* priming pump */}
+    @Assert{n="BASAL_RATE_A"; f="<< BASAL_RATE_A : : I[[Rate_Controller::la,now]] = LastAction::StartButton or "+
+      "I[[Rate_Controller::la,now]] = LastAction::ResumeBasal or I[[Rate_Controller::la,now]] = "+
+        "LastAction::SquareBolusDone >>";
+      doc /* regular infusion */}
+    @Assert{k=AssertKind::value; n="PUMP_RATE"; f="<< PUMP_RATE : returns Real := "+
+      "if HALT() then 0 else if KVO_RATE() then realOf(I[[iPCA_Properties::KVO_Rate,now]]) "+
+      "else if PB_RATE() then realOf(I[[Rate_Controller::PATIENT_BOLUS_RATE,now]]) "+
+      "else if CCB_RATE() then realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) "+
+      "else if PRIME_RATE() then realOf(I[[iPCA_Properties::Prime_Rate,now]]) "+
+      "else realOf(I[[Rate_Controller::BASAL_RATE,now]]) >>";
+      doc /* the infusion flow rate the last action calls for (iPCA_Assertions' PUMP_RATE);
+        * BLESS's last case, BASAL_RATE_A(), is the else */}
+    @Assert{n="RATE_OUT"; f="<< RATE_OUT : : realOf(I[[infusion_flow_rate::itm::value,now]]) = "+
+      "PUMP_RATE() >>";
+      doc /* the infusion flow rate put out is the one the last action calls for (2026-12-08):
+        * what each assignment to infusion_flow_rate establishes, and its send puts out */}
+    @Assert{n="RxOKAY"; f="<< RxOKAY : : I[[iPCA_Assertions::RxOKAY,now]] = true >>";
+      doc /* the prescription was approved (iPCA_Assertions' ghost RxOKAY) */}
+    @Assert{n="PB_DURATION_A"; f="<< PB_DURATION_A : : realOf(I[[Rate_Controller::pb_duration,now]]) = "+
+      "3600 * realOf(I[[Rate_Controller::PRESCRIBED_VTBI,now]]) / "+
+        "realOf(I[[Rate_Controller::PATIENT_BOLUS_RATE,now]]) >>";
+      doc /* patient button duration = vtbi / patient_bolus_rate, in seconds */}
+    @Assert{n="SQUARE_DURATION_A"; f="<< SQUARE_DURATION_A : : "+
+      "realOf(I[[Rate_Controller::square_duration,now]]) = "+
+      "3600 * realOf(I[[Rate_Controller::PRESCRIBED_VTBI,now]]) / "+
+        "realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) >>";
+      doc /* square bolus duration = vtbi / square_bolus_rate, in seconds */}
+    @Assert{n="DURATIONS"; f="<< DURATIONS : : PB_DURATION_A() and SQUARE_DURATION_A() >>";
+      doc /* BLESS annex assert DURATIONS */}
+
+    //pump control
+    port infusion_flow_rate : iPCA_Types::FlowRatePort {
+      doc /* rate to pump */
+      @Assert{k=AssertKind::value; f="<< infusion_flow_rateValue : := PUMP_RATE() >>";}
+    }
+    //pump mode
+    port Pumping_Mode : iPCA_Types::PumpingModePort;
+    //status (what rate being pumped)
+    port system_status : iPCA_Types::StatusTypeEventPort;
+    //from boss thread
+    port begin_infusion : '~EventPort' {
+      doc /* the prescription approved for infusion */
+      @Assert{k=AssertKind::'assume'; f="<< RxOKAY() >>";}
+    }
+    port begin_priming : '~EventPort' { doc /* clinician pressed "prime" button */ }
+    port end_priming : '~EventPort' { doc /* clinician pressed "off" button */ }
+    port halt_infusion : '~EventPort' { doc /* clinician pressed "stop" button */ }
+    //from prescription checker
+    port square_bolus_rate : iPCA_Types::'~FlowRatePort' {
+      @Assert{k=AssertKind::value; f="<< square_bolus_rateValue : := "+
+        "realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>";}
+    }
+    port patient_bolus_rate : iPCA_Types::'~FlowRatePort' {
+      @Assert{k=AssertKind::value; f="<< patient_bolus_rateValue : := "+
+        "realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>";}
+    }
+    port basal_rate : iPCA_Types::'~FlowRatePort' {
+      @Assert{k=AssertKind::value; f="<< basal_rateValue : := "+
+        "realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>";}
+    }
+    port vtbi : iPCA_Types::'~DrugVolumePort' {
+      @Assert{k=AssertKind::value; f="<< vtbiValue : := "+
+        "realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>";}
+    }
+    //from safety
+    port hw_detected_failure : '~EventPort';
+    port stop_pumping_completely : '~EventPort' { doc /* stop the pump */ }
+    port pump_at_KVO_rate : '~EventPort' { doc /* keep vein open */ }
+    port alarm : iPCA_Types::'~AlarmTypeEventPort' { doc /* alarm indication */ }
+    port warning : iPCA_Types::'~WarningTypeEventPort' { doc /* warning indication */ }
+    //actions
+    port patient_request_not_too_soon : '~EventPort' {
+      doc /* patient pressed bolus button not too soon */
+      @Assert{k=AssertKind::'assume';
+        f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) >>";}
+    }
+    //reservoir
+    port door_open : BLESS_Types::'~BooleanPort';
+    //control panel
+    port pause_infusion : '~EventPort';
+    port resume_infusion : '~EventPort';
+    port cp_clinician_request_bolus : '~EventPort' {
+      doc /* square bolus request from control panel */
+    }
+    port cp_bolus_duration : Physical_Types::'~MinuteEventPort' {
+      doc /* set square bolus time from control panel */
+    }
+    //from Max_Drug_Per_Hour_Watcher
+    //    Near_Max_Drug_Per_Hour: in event port  --near maximum drug infused in any hour
+    //      {BLESS::Assertion => "<<PATIENT_NEAR_MAX_DRUG_PER_HOUR()>>";};
+    port at_max_drug_per_hour : '~EventPort' {
+      doc /* at maximum drug infused in any hour */
+      @Assert{k=AssertKind::'assume'; f="<< PATIENT_AT_MAX_DRUG_PER_HOUR() >>";}
+    }
+    //from Network:  danger detected-stop pumping
+    port network_stop_pump : '~EventPort';
+    attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Sporadic);
+
+    // BLESS ghost variables
+    #Ghost attribute PATIENT_BOLUS_RATE : iPCA_Types::FlowRate = patient_bolus_rate.itm.value;
+    #Ghost attribute SQUARE_BOLUS_RATE : iPCA_Types::FlowRate = square_bolus_rate.itm.value;
+    #Ghost attribute BASAL_RATE : iPCA_Types::FlowRate = basal_rate.itm.value;
+    #Ghost attribute PRESCRIBED_VTBI : iPCA_Types::DrugVolume = vtbi.itm.value;
+
+    // BLESS variables
+    attribute tla : Domain::TimeInSeconds := 0.0 as Domain::TimeInSeconds {
+      doc /* time of last action, seconds since start-of-operation (BLESS 0.0 ms) */ }
+    @Assert{k=AssertKind::'assume'; f="<< I[[Rate_Controller::la,now]] = "+
+      "I[[iPCA_Assertions::LAST_ACTION_A,now]] >>";
+      doc /* BLESS's AXIOM_LA:  the ghost last action is la (2026-12-08, for the system's
+        * composition:  the pump's rate is stated over LAST_ACTION_A) */}
+    attribute la : iPCA_Types::LastAction {
+      doc /* last action (BLESS AXIOM_LA:  la = LAST_ACTION_A) */ }
+    attribute pb_duration : Real {
+      doc /* patient button duration = vtbi / patient_bolus_rate, seconds (PB_DURATION_A) */ }
+    attribute square_duration : Real {
+      doc /* square bolus duration = vtbi / square_bolus_rate, seconds (SQUARE_DURATION_A) */ }
+  }
+
+  #whitebox part def 'Rate_Controller.i' :> Rate_Controller {
+    state Rate_Controller_States : StateMachine {
+      state powerOn : InitialState;  /* power-on (BLESS PowerOn) */
+      state WaitForRx : CompleteState;  /* wait for valid prescription */
+      state CheckPBR : ExecutionState {  /* check patient_bolus_rate is positive */
+        @Assert{k=AssertKind::stateAssertion; f="<< RxOKAY() >>";} }
+      state RxApproved : CompleteState {  /* prescription verified */
+        @Assert{k=AssertKind::stateAssertion; f="<< RxOKAY() and DURATIONS() >>";} }
+      state Priming : CompleteState {  /* priming the pump, 1 ml in 6 sec */
+        @Assert{k=AssertKind::stateAssertion; f="<< PRIME_RATE() and DURATIONS() >>";} }
+      state WaitForStart : CompleteState {  /* wait for clinician to press 'start' button */
+        @Assert{k=AssertKind::stateAssertion; f="<< HALT() and DURATIONS() >>";} }
+      state PumpBasalRate : CompleteState {  /* pumping at basal rate */
+        @Assert{k=AssertKind::stateAssertion; f="<< BASAL_RATE_A() and DURATIONS() >>";} }
+      state PumpPatientButtonVTBI : CompleteState {  /* pumping patient-requested bolus */
+        @Assert{k=AssertKind::stateAssertion; f="<< PB_RATE() and DURATIONS() >>";} }
+      state PumpCCBRate : CompleteState {  /* pumping at clinician-commanded bolus rate */
+        @Assert{k=AssertKind::stateAssertion; f="<< CCB_RATE() and DURATIONS() >>";} }
+      state ButtonDuringSquare : CompleteState {  /* patient button during square bolus */
+        @Assert{k=AssertKind::stateAssertion; f="<< PB_RATE() and DURATIONS() >>";} }
+      state PumpKVORate : CompleteState {  /* pumping at keep-vein-open rate */
+        @Assert{k=AssertKind::stateAssertion; f="<< KVO_RATE() and DURATIONS() >>";} }
+      state PumpingSuspended : CompleteState {  /* pump halted */
+        @Assert{k=AssertKind::stateAssertion; f="<< HALT() >>";} }
+      state Crash : FinalState;  /* abnormal termination */
+      state Done : FinalState {  /* normal termination */
+        @Assert{k=AssertKind::stateAssertion; f="<< HALT() >>";} }
+
+      entry; then powerOn;
+
+      transition go : Transition  // wait for valid prescription
+        first powerOn
+        then WaitForRx;
+
+      transition rxo : DispatchTransition  // prescription validated
+        first WaitForRx
+        if Arrived(begin_infusion)
+        do action {
+          first start;
+          then accept AadlEvent via begin_infusion {
+            @Assert{k=AssertKind::post; f="<< begin_infusion@now >>";} }
+          then done;
+        }
+        then CheckPBR;
+
+      transition pbr0 : Transition  // bad patient_bolus_rate
+        first CheckPBR
+        if patient_bolus_rate.itm.value <= 0.0 or square_bolus_rate.itm.value <= 0.0
+        then Crash;
+
+      transition pbrok : Transition  // calculate the bolus durations
+        first CheckPBR
+        if patient_bolus_rate.itm.value > 0.0 and square_bolus_rate.itm.value > 0.0
+        do action {
+          first start;
+          then assign pb_duration := 3600.0 * vtbi.itm.value / patient_bolus_rate.itm.value {
+            @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() and "+
+              "realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) > 0 >>";} }
+          then assign square_duration := 3600.0 * vtbi.itm.value / square_bolus_rate.itm.value {
+            @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() and "+
+              "SQUARE_DURATION_A() >>";} }
+          then done;
+        }
+        then RxApproved;
+
+      transition rxpri : DispatchTransition  // clinician press 'prime' button
+        first RxApproved
+        if Arrived(begin_priming)
+        do action {
+          first start;
+          then accept AadlEvent via begin_priming {
+            @Assert{k=AssertKind::post; f="<< RxOKAY() and DURATIONS() and begin_priming@now >>";} }
+          then assign la := iPCA_Types::LastAction::StartPriming {
+            @Assert{k=AssertKind::post; f="<< begin_priming@now and RxOKAY() and "+
+              "I[[Rate_Controller::la,now]] = LastAction::StartPriming and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< RxOKAY() and DURATIONS() and PRIME_RATE() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then Priming;
+
+      transition prd_end_priming : DispatchTransition  // priming done, wait for start (BLESS prd:  on dispatch end_priming or timeout (begin_priming) Prime_Time)
+        first Priming
+        if Arrived(end_priming)
+        do action {
+          first start;
+          then accept AadlEvent via end_priming {
+            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and DURATIONS() and end_priming@now "+
+              ">>";} }
+          then assign la := iPCA_Types::LastAction::EndPriming {
+            @Assert{k=AssertKind::post; f="<< DURATIONS() and I[[Rate_Controller::la,now]] = "+
+              "LastAction::EndPriming >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then WaitForStart;
+
+      transition prd_timeout : DispatchTransition  // priming done, wait for start (BLESS prd:  on dispatch end_priming or timeout (begin_priming) Prime_Time)
+        first Priming
+        if Timeout(begin_priming, iPCA_Properties::Prime_Time_s)
+        do action {
+          first start;
+          then assign la := iPCA_Types::LastAction::EndPriming {
+            @Assert{k=AssertKind::post; f="<< DURATIONS() and I[[Rate_Controller::la,now]] = "+
+              "LastAction::EndPriming >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then WaitForStart;
+
+      transition pri : DispatchTransition  // prime again
+        first WaitForStart
+        if Arrived(begin_priming)
+        do action {
+          first start;
+          then accept AadlEvent via begin_priming {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and begin_priming@now >>";} }
+          then assign la := iPCA_Types::LastAction::StartPriming {
+            @Assert{k=AssertKind::post; f="<< begin_priming@now and DURATIONS() and "+
+              "I[[Rate_Controller::la,now]] = LastAction::StartPriming >>";} }
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then Priming;
+
+      transition sap : DispatchTransition  // clinician press 'start' button after priming
+        first WaitForStart
+        if Arrived(begin_infusion)
+        do action {
+          first start;
+          then accept AadlEvent via begin_infusion {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and begin_infusion@now >>";} }
+          then assign la := iPCA_Types::LastAction::StartButton {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::StartButton and RxOKAY() and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := basal_rate.itm.value {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpBasalRate;
+
+      transition patient_button : DispatchTransition  // patient button request
+        first PumpBasalRate
+        if Arrived(patient_request_not_too_soon)
+        do action {
+          first start;
+          then accept AadlEvent via patient_request_not_too_soon {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
+              "patient_request_not_too_soon@now >>";} }
+          then assign la := iPCA_Types::LastAction::PatientButton {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::PatientButton and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := patient_bolus_rate.itm.value {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpPatientButtonVTBI;
+
+      transition vtbi_delivered : DispatchTransition  // vtbi delivered
+        first PumpPatientButtonVTBI
+        if Timeout(patient_request_not_too_soon, pb_duration)
+        do action {
+          first start;
+          then assign la := iPCA_Types::LastAction::ResumeBasal {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::ResumeBasal and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := basal_rate.itm.value {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpBasalRate;
+
+      transition square_bolus : DispatchTransition  // clinician-requested (square) bolus requested
+        first PumpBasalRate
+        if Arrived(cp_clinician_request_bolus)
+        do action {
+          first start;
+          then accept AadlEvent via cp_clinician_request_bolus {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
+              "cp_clinician_request_bolus@now >>";} }
+          then assign la := iPCA_Types::LastAction::StartSquareBolus {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::StartSquareBolus and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := square_bolus_rate.itm.value {
+            @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpCCBRate;
+
+      transition square_delivered : DispatchTransition  // end clinician-requested bolus
+        first PumpCCBRate
+        if Timeout(cp_clinician_request_bolus, square_duration)
+        do action {
+          first start;
+          then assign la := iPCA_Types::LastAction::ResumeBasal {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::ResumeBasal and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := basal_rate.itm.value {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpBasalRate;
+
+      transition pb_square : DispatchTransition  // patient button during square bolus
+        first PumpCCBRate
+        if Arrived(patient_request_not_too_soon)
+        do action {
+          first start;
+          then accept AadlEvent via patient_request_not_too_soon {
+            @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
+              "patient_request_not_too_soon@now >>";} }
+          then assign la := iPCA_Types::LastAction::PatientButton {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::PatientButton and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := patient_bolus_rate.itm.value {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then ButtonDuringSquare;
+
+      transition pb_square_delivered : DispatchTransition  // resume square bolus after vtbi
+        first ButtonDuringSquare
+        if Timeout(patient_request_not_too_soon, pb_duration)
+        do action {
+          first start;
+          then assign la := iPCA_Types::LastAction::ResumeSquareBolus {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::ResumeSquareBolus and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := square_bolus_rate.itm.value {
+            @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpCCBRate;
+
+      transition alarm_halt_ButtonDuringSquare_hw_detected_failure : DispatchTransition  // stop pumping completely due to alarm (BLESS alarm_halt)
+        first ButtonDuringSquare
+        if Arrived(hw_detected_failure)
+        do action {
+          first start;
+          then accept AadlEvent via hw_detected_failure {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
+              "hw_detected_failure@now >>";} }
+          then assign la := iPCA_Types::LastAction::SafetyStopPump {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::SafetyStopPump and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpingSuspended;
+
+      transition alarm_halt_ButtonDuringSquare_stop_pumping_completely : DispatchTransition  // stop pumping completely due to alarm (BLESS alarm_halt)
+        first ButtonDuringSquare
+        if Arrived(stop_pumping_completely)
+        do action {
+          first start;
+          then accept AadlEvent via stop_pumping_completely {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
+              "stop_pumping_completely@now >>";} }
+          then assign la := iPCA_Types::LastAction::SafetyStopPump {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::SafetyStopPump and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpingSuspended;
+
+      transition alarm_halt_PumpCCBRate_hw_detected_failure : DispatchTransition  // stop pumping completely due to alarm (BLESS alarm_halt)
+        first PumpCCBRate
+        if Arrived(hw_detected_failure)
+        do action {
+          first start;
+          then accept AadlEvent via hw_detected_failure {
+            @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
+              "hw_detected_failure@now >>";} }
+          then assign la := iPCA_Types::LastAction::SafetyStopPump {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::SafetyStopPump and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpingSuspended;
+
+      transition alarm_halt_PumpCCBRate_stop_pumping_completely : DispatchTransition  // stop pumping completely due to alarm (BLESS alarm_halt)
+        first PumpCCBRate
+        if Arrived(stop_pumping_completely)
+        do action {
+          first start;
+          then accept AadlEvent via stop_pumping_completely {
+            @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
+              "stop_pumping_completely@now >>";} }
+          then assign la := iPCA_Types::LastAction::SafetyStopPump {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::SafetyStopPump and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpingSuspended;
+
+      transition alarm_halt_PumpBasalRate_hw_detected_failure : DispatchTransition  // stop pumping completely due to alarm (BLESS alarm_halt)
+        first PumpBasalRate
+        if Arrived(hw_detected_failure)
+        do action {
+          first start;
+          then accept AadlEvent via hw_detected_failure {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
+              "hw_detected_failure@now >>";} }
+          then assign la := iPCA_Types::LastAction::SafetyStopPump {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::SafetyStopPump and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpingSuspended;
+
+      transition alarm_halt_PumpBasalRate_stop_pumping_completely : DispatchTransition  // stop pumping completely due to alarm (BLESS alarm_halt)
+        first PumpBasalRate
+        if Arrived(stop_pumping_completely)
+        do action {
+          first start;
+          then accept AadlEvent via stop_pumping_completely {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
+              "stop_pumping_completely@now >>";} }
+          then assign la := iPCA_Types::LastAction::SafetyStopPump {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::SafetyStopPump and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpingSuspended;
+
+      transition alarm_halt_PumpPatientButtonVTBI_hw_detected_failure : DispatchTransition  // stop pumping completely due to alarm (BLESS alarm_halt)
+        first PumpPatientButtonVTBI
+        if Arrived(hw_detected_failure)
+        do action {
+          first start;
+          then accept AadlEvent via hw_detected_failure {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
+              "hw_detected_failure@now >>";} }
+          then assign la := iPCA_Types::LastAction::SafetyStopPump {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::SafetyStopPump and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpingSuspended;
+
+      transition alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely : DispatchTransition  // stop pumping completely due to alarm (BLESS alarm_halt)
+        first PumpPatientButtonVTBI
+        if Arrived(stop_pumping_completely)
+        do action {
+          first start;
+          then accept AadlEvent via stop_pumping_completely {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
+              "stop_pumping_completely@now >>";} }
+          then assign la := iPCA_Types::LastAction::SafetyStopPump {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::SafetyStopPump and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpingSuspended;
+
+      transition alarm_kvo_ButtonDuringSquare : DispatchTransition  // pump at KVO rate from alarm or warning (BLESS alarm_kvo)
+        first ButtonDuringSquare
+        if Arrived(pump_at_KVO_rate)
+        do action {
+          first start;
+          then accept AadlEvent via pump_at_KVO_rate {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
+              "pump_at_KVO_rate@now >>";} }
+          then assign la := iPCA_Types::LastAction::KVOalarm {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
+              "and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpKVORate;
+
+      transition alarm_kvo_PumpCCBRate : DispatchTransition  // pump at KVO rate from alarm or warning (BLESS alarm_kvo)
+        first PumpCCBRate
+        if Arrived(pump_at_KVO_rate)
+        do action {
+          first start;
+          then accept AadlEvent via pump_at_KVO_rate {
+            @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
+              "pump_at_KVO_rate@now >>";} }
+          then assign la := iPCA_Types::LastAction::KVOalarm {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
+              "and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpKVORate;
+
+      transition alarm_kvo_PumpBasalRate : DispatchTransition  // pump at KVO rate from alarm or warning (BLESS alarm_kvo)
+        first PumpBasalRate
+        if Arrived(pump_at_KVO_rate)
+        do action {
+          first start;
+          then accept AadlEvent via pump_at_KVO_rate {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
+              "pump_at_KVO_rate@now >>";} }
+          then assign la := iPCA_Types::LastAction::KVOalarm {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
+              "and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpKVORate;
+
+      transition alarm_kvo_PumpPatientButtonVTBI : DispatchTransition  // pump at KVO rate from alarm or warning (BLESS alarm_kvo)
+        first PumpPatientButtonVTBI
+        if Arrived(pump_at_KVO_rate)
+        do action {
+          first start;
+          then accept AadlEvent via pump_at_KVO_rate {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
+              "pump_at_KVO_rate@now >>";} }
+          then assign la := iPCA_Types::LastAction::KVOalarm {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
+              "and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpKVORate;
+    }
+    //annex EMV2 (error model, 13 lines) omitted:  AADL++ has no error model annex
+  }
+
+  //checks prescriptions for hard and soft limits
+  //contained by PCA_Operation::Operation_Thread_Group
+  #blackbox part def Prescription_Checker :> Thread {
+    doc
+    /*
+     * Changes from Prescription_Checker.i's BLESS annex:
+     *   - the state machine is in the implementation, where the AADL has the annex (2026-12-18),
+     *     its variables the thread type's attributes;  its assertions read the variables' fields,
+     *     I[[Prescription_Checker::myRx::vtbi,now]] (BLESS myRx.vtbi);  RxOKAY,
+     *     CLINICIAN_APPROVED_SOFT_LIMIT, DRUG_CODE, DRUG_LIBRARY and the prescribed rates are
+     *     iPCA_Assertions' ghosts;  "iff" is two implications;
+     *   - BLESS's NDF(k:DLS()) is NDF over the drug library's size, iPCA_Assertions'
+     *     DRUG_LIBRARY's records, the code at position j + 1 (BLESS DRUG_LIBRARY[j].code);
+     *   - "on dispatch p" is Arrived(p), the effect taking the event (accept via p);  reading
+     *     an event data port (the_drug_record?(myDrugRecord)) assigns its item's value;
+     *     sending one (get_drug_record!(myRx.code)) assigns its item's value, then sends it;
+     *     an output to a data port assigns its item's value;  BLESS's concurrent outputs (&)
+     *     are sequential;
+     *   - quit, from five states, is one transition from each, quit_<state>;  initial state
+     *     Start is powerOn.
+     */
+    @Assert{n="Rx_VALID"; f="<< Rx_VALID : : I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]] and "+
+      "I[[Prescription_Checker::myRx::drug_name,now]] = "+
+        "I[[Prescription_Checker::myDrugRecord::name,now]] and "+
+      "I[[Prescription_Checker::myRx::concentration,now]] = "+
+        "I[[Prescription_Checker::myDrugRecord::concentration,now]] >>";
+      doc /* valid prescription:  drug code, name and concentration match the library's */}
+    @Assert{n="HARD_LIMIT_VIOLATED"; f="<< HARD_LIMIT_VIOLATED : : not ("+
+      "realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >= "+
+        "realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]) and "+
+        "realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <= "+
+        "realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]]) and "+
+      "realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >= "+
+        "realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]]) and "+
+        "realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <= "+
+        "realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])) >>";
+      doc /* vtbi or basal rate outside the drug library's hard limits */}
+    @Assert{n="SOFT_LIMIT_VIOLATED"; f="<< SOFT_LIMIT_VIOLATED : : not ("+
+      "realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >= "+
+        "realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]) and "+
+        "realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <= "+
+        "realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]]) and "+
+      "realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >= "+
+        "realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]]) and "+
+        "realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <= "+
+        "realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])) >>";
+      doc /* vtbi or basal rate outside the drug library's soft limits */}
+    @Assert{n="Rx_APPROVED"; f="<< Rx_APPROVED : : Rx_VALID() and not HARD_LIMIT_VIOLATED() and "+
+      "(I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true or not "+
+        "SOFT_LIMIT_VIOLATED()) >>";
+      doc /* valid, no hard limit violations, and either no soft limits or clinician approved */}
+    @Assert{n="AXIOM_Rx_EQUIV"; f="<< AXIOM_Rx_EQUIV : : "+
+      "(I[[iPCA_Assertions::RxOKAY,now]] = true implies Rx_APPROVED()) and "+
+      "(Rx_APPROVED() implies I[[iPCA_Assertions::RxOKAY,now]] = true) >>";
+      doc /* equivalence of the Boolean ghost RxOKAY:  RxOKAY iff Rx_APPROVED() */}
+    @Assert{n="AXIOM_Rx_IS_INTENDED_PRESCRIPTION"; f="<< AXIOM_Rx_IS_INTENDED_PRESCRIPTION : : "+
+      "I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] = "+
+        "I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]] and "+
+      "I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = "+
+        "I[[Prescription_Checker::myRx::patient_bolus_rate,now]] and "+
+      "I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] = "+
+        "I[[Prescription_Checker::myRx::max_drug_per_hour,now]] and "+
+      "I[[iPCA_Assertions::BASAL_RATE,now]] = "+
+        "I[[Prescription_Checker::myRx::basal_flow_rate,now]] and "+
+      "I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] = I[[Prescription_Checker::myRx::vtbi,now]] and "+
+      "I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] = "+
+        "I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]] >>";
+      doc /* the ghost prescribed values are myRx's and myDrugRecord's;  MINIMUM_TIME_BETWEEN_BOLUS
+        * too (2026-12-08), which Prescription_Checker now puts out */}
+    @Assert{k=AssertKind::'assume'; f="<< AXIOM_Rx_EQUIV() >>";
+      doc /* BLESS's axiom:  the ghost RxOKAY is Rx_APPROVED(), at every instant */}
+    @Assert{k=AssertKind::'assume'; f="<< AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>";
+      doc /* BLESS's axiom:  the ghost prescribed values are myRx's and myDrugRecord's, at every
+        * instant */}
+    @Assert{n="AXIOM_Rx_DRUG_CODE"; f="<< AXIOM_Rx_DRUG_CODE : : "+
+      "I[[Prescription_Checker::myRx::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>";}
+    @Assert{n="NDF"; f="<< NDF : k~Nat : not (exists j~Nat that j < k and "+
+      "I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = "+
+        "I[[iPCA_Assertions::DRUG_CODE,now]]) >>";
+      doc /* there is NO entry in the first k of the drug library having the drug code */}
+    @Assert{n="DRUG_RECORD_HAS_CODE"; f="<< DRUG_RECORD_HAS_CODE : : "+
+      "I[[Prescription_Checker::myDrugRecord::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>";
+      doc /* the drug record has the drug code (iPCA_Assertions' DRUG_RECORD_HAS_CODE, of
+        * myDrugRecord and DRUG_CODE) */}
+
+    port check_prescription : '~EventPort' { doc /* from boss thread */ }
+    port prescription : iPCA_Types::'~PrescriptionPort' {
+      doc /* prescription read from bar code or RFID */
+      @Assert{k=AssertKind::value; f="<< prescriptionValue : := "+
+        "I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>";}
+      @Assert{k=AssertKind::'assume'; f="<< I[[prescription::itm::value::code,now]] = "+
+        "I[[iPCA_Assertions::DRUG_CODE,now]] >>";
+        doc /* DRUG_CODE is the code of the prescription read:  BLESS's axiom
+          * AXIOM_Rx_DRUG_CODE (myRx.code = DRUG_CODE), of the value myRx is assigned */}
+    }
+    port prescription_okay : EventPort {
+      doc /* the prescription approved for infusion */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";}
+    }
+    //to rate controller
+    port vtbi : iPCA_Types::DrugVolumePort {
+      doc /* volume to be infused */
+      @Assert{k=AssertKind::value; f="<< vtbiValue : := "+
+        "realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>";}
+    }
+    port square_bolus_rate : iPCA_Types::FlowRatePort {
+      doc /* clinician-commanded bolus rate */
+      @Assert{k=AssertKind::value;
+        f="<< square_bolus_rateValue : := realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>";}
+    }
+    port patient_bolus_rate : iPCA_Types::FlowRatePort {
+      doc /* patient-requested bolus rate */
+      @Assert{k=AssertKind::value;
+        f="<< patient_bolus_rateValue : := realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>";}
+    }
+    port basal_rate : iPCA_Types::FlowRatePort {
+      doc /* basal flow rate */
+      @Assert{k=AssertKind::value; f="<< basal_rateValue : := "+
+        "realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>";}
+    }
+    //to patient bolus checker
+    port minimum_time_between_bolus : Physical_Types::MinutePort {
+      @Assert{k=AssertKind::value;
+        f="<< minimum_time_between_bolusValue : := realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>";}
+    }
+    //to max drug per hour checker
+    port max_drug_per_hour : iPCA_Types::DrugVolumePort {
+      doc /* maximum drug infused in any hour */
+      @Assert{k=AssertKind::value;
+        f="<< max_drug_per_hourValue : := realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>";}
+    }
+    //    CP_Max_Drug_Per_Hour_Exceeded: in event port;   --display that maximum drug per hour would
+    //be exceeded by more drug
+    //drug library
+    port get_drug_record : iPCA_Types::DrugCodeEventPort {
+      doc /* request drug record from library */
+      @Assert{k=AssertKind::value; f="<< get_drug_recordValue : := "+
+        "I[[iPCA_Assertions::DRUG_CODE,now]] >>";}
+    }
+    port the_drug_record : iPCA_Types::'~DrugRecordEventPort' {
+      doc /* returned drug record, may be null value if drug code not in library */
+      @Assert{k=AssertKind::'assume'; f="<< I[[the_drug_record::itm::value::code,now]] = "+
+        "I[[iPCA_Assertions::DRUG_CODE,now]] >>";
+        doc /* BLESS DRUG_RECORD_HAS_CODE(drugRecord:the_drug_record, drugCode:DRUG_CODE) */}
+    }
+    port drug_not_in_library : '~EventPort' {
+      doc /* no drug found having the given drug code */
+      @Assert{k=AssertKind::'assume';
+        f="<< NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) >>";
+        doc /* BLESS NDF(k:DLS()) */}
+    }
+    //control panel
+    //    Rx_Mismatch: out event port  --mismatch between prescription and drug library
+    //      {BLESS::Assertion => "<<not Rx_VALID()>>";};
+    port confirm_soft_limit_exception : '~EventPort' {
+      doc /* clinician approved soft limit;  clinician confirmed prescription */
+      @Assert{k=AssertKind::'assume'; f="<< "+
+        "I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true >>";}
+    }
+    port reject_soft_limit_exception : '~EventPort' {
+      doc /* clinician disapprove soft limit;  clinician rejected prescription */
+      @Assert{k=AssertKind::'assume'; f="<< "+
+        "I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false >>";}
+    }
+    port soft_limit_warning : EventPort {
+      doc /* prescription exceeds soft limit in drug library */
+      @Assert{k=AssertKind::guaranty; f="<< SOFT_LIMIT_VIOLATED() >>";}
+    }
+    //    Rx_Confirmed: out event port;  --prescription matches, limits acceptable
+    //to safety
+    port hard_limit_violated : EventPort {
+      doc /* prescription exceeds hard limit in drug library */
+      @Assert{k=AssertKind::guaranty; f="<< HARD_LIMIT_VIOLATED() >>";}
+    }
+    //    Hard_Limit_Okay: out event port  --prescription exceeds hard limit in drug library
+    //      {BLESS::Assertion => "<<not HARD_LIMIT_VIOLATED()>>";};
+    port quit : '~EventPort' { doc /* replace "stop" for parent halting of thread */ }
+    attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Sporadic);
+
+    // BLESS variables
+    attribute myRx : iPCA_Types::Prescription { doc /* holds prescription */ }
+    attribute myDrugRecord : iPCA_Types::DrugRecord { doc /* holds drug record */ }
+  }
+
+  #whitebox part def 'Prescription_Checker.i' :> Prescription_Checker {
+    state Prescription_Checker_States : StateMachine {
+      state powerOn : InitialState;  /* power on (BLESS Start) */
+      state WaitForRx : CompleteState;  /* waiting for prescription */
+      state GettingDrugRecord : CompleteState;  /* ask drug library for drug record */
+      state CheckRx : ExecutionState;  /* check prescription */
+      state RxValid : ExecutionState {  /* the prescription matches library, now check limits */
+        @Assert{k=AssertKind::stateAssertion; f="<< Rx_VALID() >>";} }
+      state HardLimitsMet : ExecutionState {  /* the prescription satisfies hard limits */
+        @Assert{k=AssertKind::stateAssertion; f="<< Rx_VALID() and not HARD_LIMIT_VIOLATED() and "+
+          "AXIOM_Rx_EQUIV() and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>";} }
+      state OutputRx : CompleteState {  /* putting out good prescription */
+        @Assert{k=AssertKind::stateAssertion; f="<< Rx_APPROVED() >>";} }
+      state SoftLimit : CompleteState {  /* soft limit exceeded, get clinician confirmations */
+        @Assert{k=AssertKind::stateAssertion; f="<< SOFT_LIMIT_VIOLATED() and Rx_VALID() and "+
+          "AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED() and "+
+          "AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>";} }
+      state BadRx : CompleteState {  /* bad Rx waiting for power down (stop) */
+        @Assert{k=AssertKind::stateAssertion; f="<< "+
+          "NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID() or "+
+          "HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED() and "+
+          "I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>";} }
+      state Done : FinalState;
+
+      entry; then powerOn;
+
+      transition go : Transition
+        first powerOn
+        then WaitForRx;
+
+      transition getrx : DispatchTransition  // get prescription, ask drug library for its record
+        first WaitForRx
+        if Arrived(check_prescription)
+        do action {
+          first start;
+          then accept AadlEvent via check_prescription {
+            @Assert{k=AssertKind::post; f="<< check_prescription@now >>";} }
+          then assign myRx := prescription.itm.value {
+            @Assert{k=AssertKind::post; f="<< AXIOM_Rx_DRUG_CODE() >>";} }
+          then assign get_drug_record.itm.value := myRx.code {
+            @Assert{k=AssertKind::post; f="<< AXIOM_Rx_DRUG_CODE() and "+
+              "I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>";} }
+          then send get_drug_record.itm via get_drug_record;
+          then done;
+        }
+        then GettingDrugRecord;
+
+      transition getdr : DispatchTransition  // the drug record
+        first GettingDrugRecord
+        if Arrived(the_drug_record)
+        do action {
+          first start;
+          then accept AadlEvent via the_drug_record {
+            @Assert{k=AssertKind::post; f="<< the_drug_record@now >>";} }
+          then assign myDrugRecord := the_drug_record.itm.value {
+            @Assert{k=AssertKind::post; f="<< DRUG_RECORD_HAS_CODE() >>";} }
+          then done;
+        }
+        then CheckRx;
+
+      transition dnil : DispatchTransition  // drug not in library
+        first GettingDrugRecord
+        if Arrived(drug_not_in_library)
+        do action {
+          first start;
+          then accept AadlEvent via drug_not_in_library {
+            @Assert{k=AssertKind::post; f="<< drug_not_in_library@now >>";} }
+          then done;
+        }
+        then BadRx;
+
+      transition check : Transition  // check prescription against library
+        first CheckRx
+        if myRx.code == myDrugRecord.code and myRx.drug_name == myDrugRecord.name and
+          myRx.concentration == myDrugRecord.concentration
+        then RxValid;
+
+      transition badrx : Transition  // Rx/library mismatch
+        first CheckRx
+        if not (myRx.code == myDrugRecord.code and myRx.drug_name == myDrugRecord.name and
+          myRx.concentration == myDrugRecord.concentration)
+        then BadRx;
+
+      transition okhard : Transition
+        first RxValid
+        if myRx.vtbi >= myDrugRecord.vtbi_lower_hard and myRx.vtbi <= myDrugRecord.vtbi_upper_hard and
+          myRx.basal_flow_rate >= myDrugRecord.basal_rate_lower_hard and myRx.basal_flow_rate <= myDrugRecord.basal_rate_upper_hard
+        then HardLimitsMet;
+
+      transition badhard : Transition
+        first RxValid
+        if not (myRx.vtbi >= myDrugRecord.vtbi_lower_hard and myRx.vtbi <= myDrugRecord.vtbi_upper_hard and
+          myRx.basal_flow_rate >= myDrugRecord.basal_rate_lower_hard and myRx.basal_flow_rate <= myDrugRecord.basal_rate_upper_hard)
+        do action {
+          first start;
+          then send new AadlEvent() via hard_limit_violated {
+            @Assert{k=AssertKind::pre; f="<< HARD_LIMIT_VIOLATED() >>";} }
+          then done;
+        }
+        then BadRx;
+
+      transition oksoft : Transition  // prescription okay, may begin infusion, put out Rx parameters (BLESS:  and AXIOM_Rx_EQUIV())
+        first HardLimitsMet
+        if myRx.vtbi >= myDrugRecord.vtbi_lower_soft and myRx.vtbi <= myDrugRecord.vtbi_upper_soft and
+          myRx.basal_flow_rate >= myDrugRecord.basal_rate_lower_soft and myRx.basal_flow_rate <= myDrugRecord.basal_rate_upper_soft
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then fork concurrently;
+            then okay;
+            then vtbi_out;
+            then square_bolus_rate_out;
+            then max_drug_per_hour_out;
+            then patient_bolus_rate_out;
+            then basal_rate_out;
+            then minimum_time_between_bolus_out;
+          action okay {
+            first start;
+            then send new AadlEvent() via prescription_okay;
+            then done;
+          }
+          action vtbi_out {
+            @Assert{k=AssertKind::post; f="<< I[[vtbi::itm::value,now]] = "+
+              "I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>";}
+            first start;
+            then assign vtbi.itm.value := myRx.vtbi {
+              @Assert{k=AssertKind::post; f="<< I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>";} }
+            then send vtbi.itm via vtbi;
+            then done;
+          }
+          action square_bolus_rate_out {
+            @Assert{k=AssertKind::post; f="<< I[[square_bolus_rate::itm::value,now]] = "+
+              "I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>";}
+            first start;
+            then assign square_bolus_rate.itm.value := myDrugRecord.square_bolus_rate_typical {
+              @Assert{k=AssertKind::post; f="<< I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>";} }
+            then send square_bolus_rate.itm via square_bolus_rate;
+            then done;
+          }
+          action max_drug_per_hour_out {
+            @Assert{k=AssertKind::post; f="<< I[[max_drug_per_hour::itm::value,now]] = "+
+              "I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>";}
+            first start;
+            then assign max_drug_per_hour.itm.value := myRx.max_drug_per_hour {
+              @Assert{k=AssertKind::post; f="<< I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>";} }
+            then send max_drug_per_hour.itm via max_drug_per_hour;
+            then done;
+          }
+          action patient_bolus_rate_out {
+            @Assert{k=AssertKind::post; f="<< I[[patient_bolus_rate::itm::value,now]] = "+
+              "I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] >>";}
+            first start;
+            then assign patient_bolus_rate.itm.value := myRx.patient_bolus_rate {
+              @Assert{k=AssertKind::post; f="<< I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] >>";} }
+            then send patient_bolus_rate.itm via patient_bolus_rate;
+            then done;
+          }
+          action basal_rate_out {
+            @Assert{k=AssertKind::post; f="<< I[[basal_rate::itm::value,now]] = "+
+              "I[[iPCA_Assertions::BASAL_RATE,now]] >>";}
+            first start;
+            then assign basal_rate.itm.value := myRx.basal_flow_rate {
+              @Assert{k=AssertKind::post; f="<< I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>";} }
+            then send basal_rate.itm via basal_rate;
+            then done;
+          }
+          action minimum_time_between_bolus_out {
+            @Assert{k=AssertKind::post; f="<< realOf(I[[minimum_time_between_bolus::itm::value,now]]) = "+
+              "realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>";}
+            first start;
+            then assign minimum_time_between_bolus.itm.value := myRx.minimum_time_between_bolus {
+              @Assert{k=AssertKind::post; f="<< realOf(I[[minimum_time_between_bolus::itm::value,now]]) = "+
+                "realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>";} }
+            then send minimum_time_between_bolus.itm via minimum_time_between_bolus;
+            then done;
+          }
+          first okay then joined;
+          first vtbi_out then joined;
+          first square_bolus_rate_out then joined;
+          first max_drug_per_hour_out then joined;
+          first patient_bolus_rate_out then joined;
+          first basal_rate_out then joined;
+          first minimum_time_between_bolus_out then joined;
+          join joined;
+          then done;
+        }
+        then OutputRx;
+
+      transition badsoft : Transition
+        first HardLimitsMet
+        if not (myRx.vtbi >= myDrugRecord.vtbi_lower_soft and myRx.vtbi <= myDrugRecord.vtbi_upper_soft and
+          myRx.basal_flow_rate >= myDrugRecord.basal_rate_lower_soft and myRx.basal_flow_rate <= myDrugRecord.basal_rate_upper_soft)
+        do action {
+          first start;
+          then send new AadlEvent() via soft_limit_warning {
+            @Assert{k=AssertKind::pre; f="<< SOFT_LIMIT_VIOLATED() and Rx_VALID() and "+
+              "AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED() and "+
+              "AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>";} }
+          then done;
+        }
+        then SoftLimit;
+
+      transition yessoft : DispatchTransition  // soft limit violation approved, may begin infusion, put out Rx parameters
+        first SoftLimit
+        if Arrived(confirm_soft_limit_exception)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via confirm_soft_limit_exception {
+            @Assert{k=AssertKind::post; f="<< SOFT_LIMIT_VIOLATED() and Rx_VALID() and "+
+              "AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED() and "+
+              "AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then okay;
+              then vtbi_out;
+              then square_bolus_rate_out;
+              then max_drug_per_hour_out;
+              then patient_bolus_rate_out;
+              then basal_rate_out;
+              then minimum_time_between_bolus_out;
+            action okay {
+              first start;
+              then send new AadlEvent() via prescription_okay;
+              then done;
+            }
+            action vtbi_out {
+              @Assert{k=AssertKind::post; f="<< I[[vtbi::itm::value,now]] = "+
+                "I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>";}
+              first start;
+              then assign vtbi.itm.value := myRx.vtbi {
+                @Assert{k=AssertKind::post; f="<< I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>";} }
+              then send vtbi.itm via vtbi;
+              then done;
+            }
+            action square_bolus_rate_out {
+              @Assert{k=AssertKind::post; f="<< I[[square_bolus_rate::itm::value,now]] = "+
+                "I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>";}
+              first start;
+              then assign square_bolus_rate.itm.value := myDrugRecord.square_bolus_rate_typical {
+                @Assert{k=AssertKind::post; f="<< I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>";} }
+              then send square_bolus_rate.itm via square_bolus_rate;
+              then done;
+            }
+            action max_drug_per_hour_out {
+              @Assert{k=AssertKind::post; f="<< I[[max_drug_per_hour::itm::value,now]] = "+
+                "I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>";}
+              first start;
+              then assign max_drug_per_hour.itm.value := myRx.max_drug_per_hour {
+                @Assert{k=AssertKind::post; f="<< I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>";} }
+              then send max_drug_per_hour.itm via max_drug_per_hour;
+              then done;
+            }
+            action patient_bolus_rate_out {
+              @Assert{k=AssertKind::post; f="<< I[[patient_bolus_rate::itm::value,now]] = "+
+                "I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] >>";}
+              first start;
+              then assign patient_bolus_rate.itm.value := myRx.patient_bolus_rate {
+                @Assert{k=AssertKind::post; f="<< I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] >>";} }
+              then send patient_bolus_rate.itm via patient_bolus_rate;
+              then done;
+            }
+            action basal_rate_out {
+              @Assert{k=AssertKind::post; f="<< I[[basal_rate::itm::value,now]] = "+
+                "I[[iPCA_Assertions::BASAL_RATE,now]] >>";}
+              first start;
+              then assign basal_rate.itm.value := myRx.basal_flow_rate {
+                @Assert{k=AssertKind::post; f="<< I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>";} }
+              then send basal_rate.itm via basal_rate;
+              then done;
+            }
+            action minimum_time_between_bolus_out {
+              @Assert{k=AssertKind::post; f="<< realOf(I[[minimum_time_between_bolus::itm::value,now]]) = "+
+                "realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>";}
+              first start;
+              then assign minimum_time_between_bolus.itm.value := myRx.minimum_time_between_bolus {
+                @Assert{k=AssertKind::post; f="<< realOf(I[[minimum_time_between_bolus::itm::value,now]]) = "+
+                  "realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>";} }
+              then send minimum_time_between_bolus.itm via minimum_time_between_bolus;
+              then done;
+            }
+            first okay then joined;
+            first vtbi_out then joined;
+            first square_bolus_rate_out then joined;
+            first max_drug_per_hour_out then joined;
+            first patient_bolus_rate_out then joined;
+            first basal_rate_out then joined;
+            first minimum_time_between_bolus_out then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then OutputRx;
+
+      transition nosoft : DispatchTransition  // rejected, wait for new Rx
+        first SoftLimit
+        if Arrived(reject_soft_limit_exception)
+        do action {
+          first start;
+          then accept AadlEvent via reject_soft_limit_exception {
+            @Assert{k=AssertKind::post; f="<< SOFT_LIMIT_VIOLATED() and Rx_VALID() and "+
+              "AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED() and "+
+              "AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and reject_soft_limit_exception@now >>";} }
+          then done;
+        }
+        then WaitForRx;
+
+      transition quit_WaitForRx : DispatchTransition  // cancel Rx when stopped
+        first WaitForRx
+        if Arrived(quit)
+        do action {
+          first start;
+          then accept AadlEvent via quit {
+            @Assert{k=AssertKind::post; f="<< quit@now >>";} }
+          then done;
+        }
+        then Done;
+
+      transition quit_GettingDrugRecord : DispatchTransition  // cancel Rx when stopped
+        first GettingDrugRecord
+        if Arrived(quit)
+        do action {
+          first start;
+          then accept AadlEvent via quit {
+            @Assert{k=AssertKind::post; f="<< quit@now >>";} }
+          then done;
+        }
+        then Done;
+
+      transition quit_OutputRx : DispatchTransition  // cancel Rx when stopped
+        first OutputRx
+        if Arrived(quit)
+        do action {
+          first start;
+          then accept AadlEvent via quit {
+            @Assert{k=AssertKind::post; f="<< Rx_APPROVED() and quit@now >>";} }
+          then done;
+        }
+        then Done;
+
+      transition quit_SoftLimit : DispatchTransition  // cancel Rx when stopped
+        first SoftLimit
+        if Arrived(quit)
+        do action {
+          first start;
+          then accept AadlEvent via quit {
+            @Assert{k=AssertKind::post; f="<< SOFT_LIMIT_VIOLATED() and Rx_VALID() and "+
+              "AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED() and "+
+              "AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and quit@now >>";} }
+          then done;
+        }
+        then Done;
+
+      transition quit_BadRx : DispatchTransition  // cancel Rx when stopped
+        first BadRx
+        if Arrived(quit)
+        do action {
+          first start;
+          then accept AadlEvent via quit {
+            @Assert{k=AssertKind::post; f="<< "+
+              "(NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID() or "+
+              "HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED() and "+
+              "I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false)) and quit@now >>";} }
+          then done;
+        }
+        then Done;
+    }
+    //annex EMV2 (error model, 25 lines) omitted:  AADL++ has no error model annex
+  }
+
+  //R4.2.0(3): minimum time between patient-requested bolus
+  #blackbox part def Patient_Bolus_Checker :> Thread {
+    doc
+    /*
+     * Changes from Patient_Bolus_Checker.i's BLESS annex:
+     *   - the state machine is in the implementation, where the AADL has the annex (2026-12-18),
+     *     its variables the thread type's attributes;  MINIMUM_TIME_BETWEEN_BOLUS (minutes) is a
+     *     #Ghost attribute bound to its port's value, 60 * its value in seconds;  BLESS's ghost
+     *     PATIENT_BUTTON_REQUEST is an event at patient_button_request, patient_button_request@x;
+     *     last_patient_bolus is an Instant, which AXIOM_LPB made BLESS's LAST_PATIENT_BOLUS;
+     *   - PATIENT_REQUEST_NOT_TOO_SOON calls itself, so it states a primitive (as BLESS's
+     *     recursive definition does), not expanded;  BLESS's open interval (x - MIN),,x is
+     *     strictly between those seconds;
+     *   - the guards' now - minimum_time_between_bolus? > last_patient_bolus is in seconds,
+     *     localClock.currentTime being now;
+     *   - initial state start is powerOn, as start is the action's start;  its assertion
+     *     last_patient_bolus = 0.0 ms and now = 0.0 s and LPB() is now = start;  transition
+     *     quit is quit_run, as the port it dispatches on is named quit;
+     *   - no bolus yet (2026-12-07):  BLESS's start assumed LPB(), which needs
+     *     PATIENT_REQUEST_NOT_TOO_SOON(0), a button press at power-on, and so go was proved
+     *     from an assertion that is false;  and a first press in the minimum time after power-on
+     *     was too soon by the guards (last_patient_bolus = 0), though not by
+     *     PATIENT_REQUEST_NOT_TOO_SOON.  Variable bolus_allowed, false from go, says whether a
+     *     request has been allowed since power-on;  LPB() is the last one's, when there is one,
+     *     else that none before now was;  nottoosoon is taken, and toosoon not, when there is
+     *     none.
+     */
+    @Assert{n="PATIENT_REQUEST_NOT_TOO_SOON"; f="<< PATIENT_REQUEST_NOT_TOO_SOON : x~Instant : "+
+      "patient_button_request@x and not (exists t~Instant that "+
+      "seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < "+
+        "seconds(t) and "+
+      "seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)) >>";
+      doc /* the patient pressed the button at x, and no allowed request in the minimum time
+        * between boluses before it (iPCA_Assertions' PATIENT_REQUEST_NOT_TOO_SOON) */}
+    @Assert{n="PATIENT_REQUEST_TOO_SOON"; f="<< PATIENT_REQUEST_TOO_SOON : x~Instant : "+
+      "patient_button_request@x and "+
+      "PATIENT_REQUEST_NOT_TOO_SOON(I[[Patient_Bolus_Checker::last_patient_bolus,x]]) and "+
+      "seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <= "+
+        "seconds(I[[Patient_Bolus_Checker::last_patient_bolus,x]]) >>";
+      doc /* iPCA_Assertions' PATIENT_REQUEST_TOO_SOON */}
+    @Assert{k=AssertKind::invariant; n="LPB"; f="<< LPB : : "+
+      "(I[[Patient_Bolus_Checker::bolus_allowed,now]] = true implies "+
+        "(PATIENT_REQUEST_NOT_TOO_SOON(I[[Patient_Bolus_Checker::last_patient_bolus,now]]) and "+
+        "not (exists t~Instant that "+
+        "seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]) < seconds(t) and "+
+        "seconds(t) < seconds(now) and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and "+
+      "(I[[Patient_Bolus_Checker::bolus_allowed,now]] = false implies "+
+        "not (exists t~Instant that seconds(t) < seconds(now) and "+
+        "PATIENT_REQUEST_NOT_TOO_SOON(t))) >>";
+      doc /* the last patient bolus was allowed, and none since;  or there has been none */}
+
+    port minimum_time_between_bolus : Physical_Types::'~MinutePort' {
+      @Assert{k=AssertKind::value; f="<< minimum_time_between_bolusValue : := "+
+        "realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>";}
+    }
+    port patient_button_request : '~EventPort' {
+      @Assert{k=AssertKind::'assume';
+        f="<< I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>";}
+    }
+    port patient_request_not_too_soon : EventPort {
+      @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) >>";}
+    }
+    port patient_request_too_soon : EventPort {
+      @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_TOO_SOON(now) >>";}
+    }
+    port quit : '~EventPort' { doc /* replace "stop" for parent halting of thread */ }
+    attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Sporadic);
+
+    // BLESS ghost variables
+    #Ghost attribute MINIMUM_TIME_BETWEEN_BOLUS : Physical_Types::Minute =
+      minimum_time_between_bolus.itm.value;
+
+    // BLESS variables
+    @Assert{k=AssertKind::'assume'; f="<< I[[Patient_Bolus_Checker::last_patient_bolus,now]] = "+
+      "I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]] >>";
+      doc /* BLESS's AXIOM_LPB:  the ghost last patient bolus is last_patient_bolus (2026-12-08,
+        * for the system's composition:  the GUI's assumption is stated over LAST_PATIENT_BOLUS) */}
+    attribute last_patient_bolus : Instant {
+      doc /* holds ghost value LAST_PATIENT_BOLUS (BLESS AXIOM_LPB), when bolus_allowed */ }
+    attribute bolus_allowed : ScalarValues::Boolean {
+      doc /* a patient request has been allowed since power-on (not in BLESS) */ }
+  }
+
+  #whitebox part def 'Patient_Bolus_Checker.i' :> Patient_Bolus_Checker {
+    state Patient_Bolus_Checker_States : StateMachine {
+      state powerOn : InitialState {  /* BLESS start */
+        @Assert{k=AssertKind::stateAssertion; f="<< now = start >>";} }
+      state run : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< LPB() >>";} }
+      state check_last_bolus_time : ExecutionState {
+        @Assert{k=AssertKind::stateAssertion; f="<< LPB() and patient_button_request@now >>";} }
+      state done_ : FinalState;  /* BLESS done */
+
+      entry; then powerOn;
+
+      transition go : Transition
+        first powerOn
+        do action {
+          first start;
+          then assign bolus_allowed := false;
+          then done;
+        }
+        then run;
+
+      transition button : DispatchTransition
+        first run
+        if Arrived(patient_button_request)
+        do action {
+          first start;
+          then accept AadlEvent via patient_button_request {
+            @Assert{k=AssertKind::post; f="<< LPB() and patient_button_request@now >>";} }
+          then done;
+        }
+        then check_last_bolus_time;
+
+      transition nottoosoon : Transition
+        first check_last_bolus_time
+        if not bolus_allowed or
+          seconds(localClock.currentTime) - 60 * minimum_time_between_bolus.itm.value >
+          seconds(last_patient_bolus)
+        do action {
+          first start;
+          then send new AadlEvent() via patient_request_not_too_soon {
+            @Assert{k=AssertKind::pre; f="<< LPB() and patient_button_request@now and "+
+              "(I[[Patient_Bolus_Checker::bolus_allowed,now]] = false or "+
+              "seconds(now) - 60 * "+
+              "realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) > "+
+              "seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])) >>";}
+            @Assert{k=AssertKind::post; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) >>";} }
+          then assign last_patient_bolus := localClock.currentTime {
+            @Assert{k=AssertKind::post; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) and "+
+              "I[[Patient_Bolus_Checker::last_patient_bolus,now]] = now >>";} }
+          then assign bolus_allowed := true {
+            @Assert{k=AssertKind::post; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) and "+
+              "I[[Patient_Bolus_Checker::last_patient_bolus,now]] = now and "+
+              "I[[Patient_Bolus_Checker::bolus_allowed,now]] = true >>";} }
+          then done;
+        }
+        then run;
+
+      transition toosoon : Transition
+        first check_last_bolus_time
+        if bolus_allowed and
+          seconds(localClock.currentTime) - 60 * minimum_time_between_bolus.itm.value <=
+          seconds(last_patient_bolus)
+        do action {
+          first start;
+          then send new AadlEvent() via patient_request_too_soon;
+          then done;
+        }
+        then run;
+
+      transition quit_run : DispatchTransition  // BLESS quit:  named as the port it dispatches on
+        first run
+        if Arrived(quit)
+        do action {
+          first start;
+          then accept AadlEvent via quit {
+            @Assert{k=AssertKind::post; f="<< LPB() and quit@now >>";} }
+          then done;
+        }
+        then done_;
+    }
+    //annex EMV2 (error model, 8 lines) omitted:  AADL++ has no error model annex
+  }
+
+  #whitebox part def 'Patient_Bolus_Checker.no_mitigation' :> Patient_Bolus_Checker {
+    //annex EMV2 (error model, 10 lines) omitted:  AADL++ has no error model annex
+  }
+}

@@ -1,0 +1,181 @@
+-- ReduceComposite: PWC_0.po with successions reduced
+
+Occurrences Power_Control.i : Battery_Voltage, Battery_Current, low_battery_warning,
+                              Defective_Battery, voltage_oor, Power_Voltage, Using_Battery_Power,
+                              Remaining_Battery_Time, p_bus, powerOn, run, done_
+EventPort Power_Control.i::low_battery_warning [149] << LOW_BATTERY() >>
+EventPort Power_Control.i::Defective_Battery [154] << BTTY_FAIL() >>
+EventPort Power_Control.i::voltage_oor [159] << VOLTAGE_OOR() >>
+DataPort Power_Control.i::Using_Battery_Power [170] << (I[[Using_Battery_Power::itm::value,now]] =
+                                                           true
+                                                           implies
+                                                   realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]])
+                                                           > 0)
+                                                           and
+                                                  (realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]])
+                                                           > 0
+                                                           implies
+                                                           I[[Using_Battery_Power::itm::value,now]]
+                                                           = true) >>
+DataPort Power_Control.i::Remaining_Battery_Time [179] << realOf(I[[Remaining_Battery_Time::itm::value,now]])
+                                                              = realOf(I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]])
+                                                              >>
+DataPort Power_Control.i::p_bus [None]
+Assume Power_Control.i [190] << AXIOM_RBT() >>
+Assume Power_Control.i [137] << realOf(I[[Battery_Voltage::itm::value,now]]) =
+                                    realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) >>
+Assume Power_Control.i [142] << realOf(I[[Battery_Current::itm::value,now]]) =
+                                    realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) >>
+Assume Power_Control.i [163] << realOf(I[[Power_Voltage::itm::value,now]]) =
+                                    realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >>
+Assume Power_Control.i [41] << realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]) = 0.5 >>
+Assume Power_Control.i [37] << realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]]) = 1.5 >>
+Assume Power_Control.i [46] << realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]]) = 4.0 >>
+Assume Power_Control.i [44] << realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]) = 6.0 >>
+
+-- Power_Control.i: the branches of the fork in bbc1, defective, low, out_of_range, on_battery,
+--   remaining, are disjoint:  none
+--   writes what another reads or writes (ForkJoin's carries)
+
+-- Power_Control.i: <<P and B>> S <<Q>> for if in bbc1.1.1
+Theorem Power_Control.i::bbc1.1.1.1
+From: Power_Control.i::bbc1.1.1
+By: reduce if
+P [221] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+               and (forall u~Instant in birth(run) ., now are
+                      not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
+           and (realOf(I[[Battery_Voltage::itm::value,now]]) < 0.5) >>
+S [235] send new AadlEvent() via Defective_Battery
+Q [233] << true >>
+
+-- Power_Control.i: <<P and not B>> -> <<Q>> for if (IfThen) in bbc1.1.1
+--   trivially true:  Q is true
+
+-- Power_Control.i: <<P and B>> S <<Q>> for if in bbc1.2.1
+Theorem Power_Control.i::bbc1.2.1.1
+From: Power_Control.i::bbc1.2.1
+By: reduce if
+P [221] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+               and (forall u~Instant in birth(run) ., now are
+                      not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
+           and (realOf(I[[Battery_Voltage::itm::value,now]]) < 1.5) >>
+S [242] send new AadlEvent() via low_battery_warning
+Q [240] << true >>
+
+-- Power_Control.i: <<P and not B>> -> <<Q>> for if (IfThen) in bbc1.2.1
+--   trivially true:  Q is true
+
+-- Power_Control.i: <<P and B>> S <<Q>> for if in bbc1.3.1
+Theorem Power_Control.i::bbc1.3.1.1
+From: Power_Control.i::bbc1.3.1
+By: reduce if
+P [221] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+               and (forall u~Instant in birth(run) ., now are
+                      not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
+           and ((realOf(I[[Power_Voltage::itm::value,now]]) < 4.0)
+               or (realOf(I[[Power_Voltage::itm::value,now]]) > 6.0)) >>
+S [250] send new AadlEvent() via voltage_oor
+Q [247] << true >>
+
+-- Power_Control.i: <<P and not B>> -> <<Q>> for if (IfThen) in bbc1.3.1
+--   trivially true:  Q is true
+
+-- Power_Control.i: <<P and B>> S <<Q>> for if in bbc1.4.1
+Theorem Power_Control.i::bbc1.4.1.1
+From: Power_Control.i::bbc1.4.1
+By: reduce if
+P [221] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+               and (forall u~Instant in birth(run) ., now are
+                      not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
+           and (realOf(I[[Battery_Current::itm::value,now]]) > 0.0) >>
+S [257] assign Using_Battery_Power.itm.value := true
+Q [262] << (I[[Using_Battery_Power::itm::value,now]] = true
+               implies realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0)
+               and (realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0
+               implies I[[Using_Battery_Power::itm::value,now]] = true) >>
+
+-- Power_Control.i: <<P and not B>> S <<Q>> for if in bbc1.4.1
+Theorem Power_Control.i::bbc1.4.1.2
+From: Power_Control.i::bbc1.4.1
+By: reduce if
+P [221] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+               and (forall u~Instant in birth(run) ., now are
+                      not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
+           and (not (realOf(I[[Battery_Current::itm::value,now]]) > 0.0)) >>
+S [259] assign Using_Battery_Power.itm.value := false
+Q [262] << (I[[Using_Battery_Power::itm::value,now]] = true
+               implies realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0)
+               and (realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0
+               implies I[[Using_Battery_Power::itm::value,now]] = true) >>
+
+-- Power_Control.i: <<P2>> S2 <<Q>> in sequential composition for bbc1.4
+Theorem Power_Control.i::bbc1.4.2
+From: Power_Control.i::bbc1.4
+By: reduce succession
+P [262] << (I[[Using_Battery_Power::itm::value,now]] = true
+               implies realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0)
+               and (realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0
+               implies I[[Using_Battery_Power::itm::value,now]] = true) >>
+S [261] send Using_Battery_Power.itm via Using_Battery_Power
+Q [255] << true >>
+
+-- Power_Control.i: <<P>> -> <<Premaining>> for fork (ForkJoin) in bbc1
+Theorem Power_Control.i::bbc1.5
+From: Power_Control.i::bbc1
+By: reduce fork
+P [221] << ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+           and (forall u~Instant in birth(run) ., now are
+                  not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)) >>
+S [268] ->
+Q [269] << AXIOM_RBT() >>
+
+-- Power_Control.i: <<P>> S1 <<Q1>> in sequential composition for bbc1.6
+Theorem Power_Control.i::bbc1.6.1
+From: Power_Control.i::bbc1.6
+By: reduce succession
+P [269] << AXIOM_RBT() >>
+S [271] assign Remaining_Battery_Time.itm.value := remaining_btty_time
+Q [272] << realOf(I[[Remaining_Battery_Time::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]]) >>
+
+-- Power_Control.i: <<Q1>> S2 <<Q>> in sequential composition for bbc1.6
+Theorem Power_Control.i::bbc1.6.2
+From: Power_Control.i::bbc1.6
+By: reduce succession
+P [272] << realOf(I[[Remaining_Battery_Time::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]]) >>
+S [274] send Remaining_Battery_Time.itm via Remaining_Battery_Time
+Q [268] << true >>
+
+-- Labelled assertions
+
+-- AXIOM_RBT:  on Power_Control, for Power_Control.i
+[188] << AXIOM_RBT : : I[[Power_Control::remaining_btty_time,now]] =
+             I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]] >>
+
+-- Battery_VoltageValue:  on Power_Control::Battery_Voltage, for Power_Control.i, value
+[137] << Battery_VoltageValue : := realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) >>
+
+-- Battery_CurrentValue:  on Power_Control::Battery_Current, for Power_Control.i, value
+[142] << Battery_CurrentValue : := realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) >>
+
+-- Power_VoltageValue:  on Power_Control::Power_Voltage, for Power_Control.i, value
+[163] << Power_VoltageValue : := realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >>
+
+-- Remaining_Battery_TimeValue:  on Power_Control::Remaining_Battery_Time, for Power_Control.i, value
+[179] << Remaining_Battery_TimeValue : := realOf(I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]])
+             >>
+
+-- LOW_BATTERY:  on iPCA_Assertions, for Power_Control.i
+[268] << LOW_BATTERY : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+             realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]]) >>
+
+-- BTTY_FAIL:  on iPCA_Assertions, for Power_Control.i
+[270] << BTTY_FAIL : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+             realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]) >>
+
+-- VOLTAGE_OOR:  on iPCA_Assertions, for Power_Control.i
+[272] << VOLTAGE_OOR : : realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
+             realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]])
+             or realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >
+             realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]) >>

@@ -1,0 +1,322 @@
+import PO
+import PCA
+import PBC
+import PC
+import AT
+import DL
+import EL
+import FL
+import PWC
+import SYS
+import StopPump
+import InfusionRate
+import Values
+open SFS PO
+-- Port events and arrivals are hypotheses (`SFS.PortEventFn`, `SFS.ArrivalFn`):  every theorem
+-- takes them, and holds in every model of their laws.
+variable [PortEventFn] [ArrivalFn]
+set_option linter.unusedSectionVars false
+
+/-!
+# WholeSystem:  the Open PCA Pump is correct, as far as its model's behavior goes
+
+The Open PCA Pump (`iPCA_*.sysml`, from the Open PCA Pump's AADL and BLESS), as BLESS's
+compositional verification has it:  each thread with behavior is correct, each component with
+subcomponents is correct, and a STOP_PUMP condition reaches the pump's `halt`.  This file puts
+together what the other files prove:
+
+- **the threads** (`PCA.lean`, `PBC.lean`, `PC.lean`, `AT.lean`, `DL.lean`, `EL.lean`, `FL.lean`,
+  `PWC.lean`, written by the SFS Proof Assistant's Correct.py):  every run of each that starts in
+  `powerOn` with its assertion true is correct (`PO.Correct`:  each state's assertion holds when it
+  is dispatched or left, the invariant at each entry to a complete state, and an execution state is
+  never left without an enabled transition);
+- **the components with subcomponents** (`SYS.lean`, written by Composite.py):  at every instant,
+  what each connection's source end asserts, its target end may rely on
+  (`PO.Composite.Correct`);
+- **the infusion rate to the patient** (`InfusionRate.lean`):  whenever Rate_Controller sets
+  the rate, what the pump's `rate` assumes of it holds when it is sent, and, with the pump's
+  contract, what the patient's `infused_drug` assumes of the drug infused, the rate it was sent;
+- **the prescription's values and the rate to their receivers** (`Values.lean`):  whenever
+  Prescription_Checker sends a rate or limit, or Rate_Controller the infusion rate, what its
+  receiver in `Operation_Thread_Group.i` assumes of it holds when it is sent;
+- **STOP_PUMP to the pump's `halt`** (`StopPump.lean`):  whenever Alarm_Thread finds one (its
+  transitions `er`, `ph`, `d`), what the pump's `halt` assumes holds when it sends, and the event
+  arrives there;  likewise the Error_Detector's `halt`, on its contract.
+
+`Model` is the system as the proofs see it:  each part's features (its `Env`, with its
+assumptions), how Alarm_Thread's are wired to `PCA_Function.i`'s, and the `halt` events' paths.
+
+## What it relies on, not proved
+
+- **Boss_Thread** has no proof (DO_NOT_PROVE; its use cases are to be checked first).  Its two
+  outputs with VCs are proved as composed, from what Boss_Thread's ports state:
+  `Operation_Process.i`'s `le` (its value), from `log_event`'s value, the new event record
+  (2026-12-16:  it holds of every send via `log_event`, there being none), and `begin_infusion`
+  (`Operation_Thread_Group.i`'s `bi`), from its guaranty, which no proof of Boss_Thread backs.
+- **The devices' contracts.**  Seven guaranties and values of parts with no behavior in the model
+  ("Not in BLESS", 2026-12-08) are the source ends of connections:  what the components'
+  correctness gives at their targets holds when they do.  The Error_Detector's `halt`
+  (`PCA_Function.i`'s `ha_2`) and `illuminate` (`Safety.i`'s and `iPCA_Safety.i`'s `i`); the patient
+  button's `request_bolus` (`sa_o_3`); the GUI's `confirm_soft_limit_exception` and
+  `reject_soft_limit_exception` (`g_o_8`, `g_o_10`); the drug library load's value (`mc_f_o_3_value`,
+  in `Generic_Medical_Function.i` and `PCA_Function.i`); the pump's `drug_outlet` value
+  (`Open_PCA_Context.i`'s `infusion_set_value`).  And the pump's own (Mechanical_Pump_func's
+  guaranty, 2026-12-08):  it infuses at the rate it is given (`Model.pump`, with that the value
+  at its `rate` is the one sent:  the connections there are plain connections, whose data the
+  model gives no semantics).  So are the parts the AADL gives no BLESS:
+  Flow_Rate_Checker (`PCA_Alarm_Process.i`'s `baso` .. `sbu`), Max_Drug_Per_Hour_Watcher, and the
+  battery and power supply (`Power.i`'s values).  Their evidence is elsewhere:  device
+  specifications, the EMV2 analysis, the assurance case (PREMIS GSN 307).
+- **The infusion rate** reaches the patient (`InfusionRate.lean`) on the pump's contract,
+  which idealizes BLESS's "within tolerance of commanded and measured rates" to none.
+- **The threads' other outputs:**  each is proved sent with its port's guaranty or value
+  (Correct.py's `«sends:...»`, in each thread's file);  chained here through their connections
+  are Alarm_Thread's `stop_pumping_completely`, Rate_Controller's `infusion_flow_rate` and
+  Prescription_Checker's rates and limits, `minimum_time_between_bolus` among them (2026-12-09).
+- **`PATIENT_REQUEST_NOT_TOO_SOON`** is no longer relied on:  its defining equation, a hypothesis in
+  the assumptions of Rate_Controller, Patient_Bolus_Checker and the composites that read it, has
+  exactly one solution (`NotTooSoon.lean`, 2026-12-09), so those assumptions do not make the
+  theorems vacuous, and each part's predicate is that solution.
+- **The alarms to the GUI.**  The GUI's alarm ports assume nothing, and the connections to them are
+  not IPI's event connections:  nothing is proved of them but that Alarm_Thread sends
+  (`AT.«sends:...»`).
+-/
+
+namespace WholeSystem
+
+/-- The Open PCA Pump as the proofs see it:  the features each part's VCs read and its
+assumptions (`Env`), Alarm_Thread's features those `PCA_Function.i` reads (`StopPump.Wiring`), the
+`halt` events' paths as IPI's event connections. -/
+structure Model where
+  /-- the threads with behavior -/
+  pca : PCA.Env
+  pbc : PBC.Env
+  pc : PC.Env
+  alarm : AT.Env
+  dl : DL.Env
+  el : EL.Env
+  fl : FL.Env
+  pwc : PWC.Env
+  /-- the components with subcomponents -/
+  genericMedicalFunction : SYS.Generic_Medical_Function_i.Env
+  safety : SYS.Safety_i.Env
+  context : SYS.Open_PCA_Context_i.Env
+  pcaFunction : SYS.PCA_Function_i.Env
+  operationProcess : SYS.Operation_Process_i.Env
+  operationThreadGroup : SYS.Operation_Thread_Group_i.Env
+  power : SYS.Power_i.Env
+  ipcaSafety : SYS.iPCA_Safety_i.Env
+  alarmProcess : SYS.PCA_Alarm_Process_i.Env
+  /-- Alarm_Thread's features are those `PCA_Function.i`'s `ha_1` reads -/
+  stopWiring : StopPump.Wiring alarm pcaFunction
+  /-- Alarm_Thread's `stop_pumping_completely` to the pump's `halt` -/
+  stopPath : StopPump.Path alarm.stop_pumping_completely
+  /-- the Error_Detector's `halt`, and `Safety.i`'s delegation out `stop` to the safety
+  subsystem's `halt` -/
+  errorDetect : Occurrence
+  errorStop : EventConnectionOutSemantics errorDetect stopPath.ss
+  /-- Rate_Controller's features are those `PCA_Function.i`'s `o_sa_1_value` reads, and the
+  ghost `INFUSION_RATE` is `Open_PCA_Context.i`'s -/
+  rateWiring : InfusionRate.Wiring pca pcaFunction
+  contextWiring : InfusionRate.ContextWiring pcaFunction context
+  /-- the pump:  the rate at its `rate` is the one Rate_Controller sends, and its contract (not in
+  BLESS):  it infuses at that rate -/
+  pump : InfusionRate.Pump pca pcaFunction
+  /-- the features `Operation_Thread_Group.i`'s connections from Prescription_Checker and
+  Rate_Controller read are theirs -/
+  pcWiring : Values.PCWiring pc operationThreadGroup
+  rcWiring : Values.RCWiring pca operationThreadGroup
+
+/-- What it is for the Open PCA Pump to be correct. -/
+structure Correct (M : Model) : Prop where
+  /-- `Rate_Controller`:  every run starting in `powerOn` with its assertion true -/
+  pca : ∀ {n} (r : Run (PCA.machine M.pca) n),
+    (0 < n → r.state 0 = PCA.State.powerOn ∧ PCA.assertion M.pca .powerOn (birth (r.perf 0))) →
+      PO.Correct (PCA.machine M.pca) r
+  /-- `Patient_Bolus_Checker`:  every run starting in `powerOn` with its assertion true -/
+  pbc : ∀ {n} (r : Run (PBC.machine M.pbc) n),
+    (0 < n → r.state 0 = PBC.State.powerOn ∧ PBC.assertion M.pbc .powerOn (birth (r.perf 0))) →
+      PO.Correct (PBC.machine M.pbc) r
+  /-- `Prescription_Checker`:  every run starting in `powerOn` with its assertion true -/
+  pc : ∀ {n} (r : Run (PC.machine M.pc) n),
+    (0 < n → r.state 0 = PC.State.powerOn ∧ PC.assertion M.pc .powerOn (birth (r.perf 0))) →
+      PO.Correct (PC.machine M.pc) r
+  /-- `Alarm_Thread`:  every run starting in `powerOn` with its assertion true -/
+  alarm : ∀ {n} (r : Run (AT.machine M.alarm) n),
+    (0 < n → r.state 0 = AT.State.powerOn ∧ AT.assertion M.alarm .powerOn (birth (r.perf 0))) →
+      PO.Correct (AT.machine M.alarm) r
+  /-- `Drug_Library_Thread`:  every run starting in `powerOn` with its assertion true -/
+  dl : ∀ {n} (r : Run (DL.machine M.dl) n),
+    (0 < n → r.state 0 = DL.State.powerOn ∧ DL.assertion M.dl .powerOn (birth (r.perf 0))) →
+      PO.Correct (DL.machine M.dl) r
+  /-- `Event_Logger_Thread`:  every run starting in `powerOn` with its assertion true -/
+  el : ∀ {n} (r : Run (EL.machine M.el) n),
+    (0 < n → r.state 0 = EL.State.powerOn ∧ EL.assertion M.el .powerOn (birth (r.perf 0))) →
+      PO.Correct (EL.machine M.el) r
+  /-- `Failure_LED`:  every run starting in `powerOn` with its assertion true -/
+  fl : ∀ {n} (r : Run (FL.machine M.fl) n),
+    (0 < n → r.state 0 = FL.State.powerOn ∧ FL.assertion M.fl .powerOn (birth (r.perf 0))) →
+      PO.Correct (FL.machine M.fl) r
+  /-- `Power_Control`:  every run starting in `powerOn` with its assertion true -/
+  pwc : ∀ {n} (r : Run (PWC.machine M.pwc) n),
+    (0 < n → r.state 0 = PWC.State.powerOn ∧ PWC.assertion M.pwc .powerOn (birth (r.perf 0))) →
+      PO.Correct (PWC.machine M.pwc) r
+  /-- `Generic_Medical_Function.i` -/
+  genericMedicalFunction : (SYS.Generic_Medical_Function_i.composite M.genericMedicalFunction).Correct
+  /-- `Safety.i` -/
+  safety : (SYS.Safety_i.composite M.safety).Correct
+  /-- `Open_PCA_Context.i` -/
+  context : (SYS.Open_PCA_Context_i.composite M.context).Correct
+  /-- `PCA_Function.i` -/
+  pcaFunction : (SYS.PCA_Function_i.composite M.pcaFunction).Correct
+  /-- `Operation_Process.i` -/
+  operationProcess : (SYS.Operation_Process_i.composite M.operationProcess).Correct
+  /-- `Operation_Thread_Group.i` -/
+  operationThreadGroup : (SYS.Operation_Thread_Group_i.composite M.operationThreadGroup).Correct
+  /-- `Power.i` -/
+  power : (SYS.Power_i.composite M.power).Correct
+  /-- `iPCA_Safety.i` -/
+  ipcaSafety : (SYS.iPCA_Safety_i.composite M.ipcaSafety).Correct
+  /-- `PCA_Alarm_Process.i` -/
+  alarmProcess : (SYS.PCA_Alarm_Process_i.composite M.alarmProcess).Correct
+  /-- a STOP_PUMP condition Alarm_Thread finds reaches the pump's `halt` -/
+  alarmThreadHalts : ∀ {n} (r : Run (AT.machine M.alarm) n),
+    (0 < n → r.state 0 = AT.State.powerOn ∧ AT.assertion M.alarm .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = AT.Trans.er ∨ r.step i = AT.Trans.ph ∨ r.step i = AT.Trans.d) →
+    ∃ snd : Occurrence, SYS.PCA_Function_i.target M.pcaFunction .ha_1 () (birth snd) ∧
+      ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.stopPath.toPump.pump u
+  /-- the infusion rate Rate_Controller sets reaches the pump and, on its contract, the patient -/
+  rateReachesPatient : ∀ {n} (r : Run (PCA.machine M.pca) n),
+    (0 < n → r.state 0 = PCA.State.powerOn ∧ PCA.assertion M.pca .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = PCA.Trans.rxpri ∨
+      r.step i = PCA.Trans.prd_end_priming ∨
+      r.step i = PCA.Trans.prd_timeout ∨
+      r.step i = PCA.Trans.pri ∨
+      r.step i = PCA.Trans.sap ∨
+      r.step i = PCA.Trans.patient_button ∨
+      r.step i = PCA.Trans.vtbi_delivered ∨
+      r.step i = PCA.Trans.square_bolus ∨
+      r.step i = PCA.Trans.square_delivered ∨
+      r.step i = PCA.Trans.pb_square ∨
+      r.step i = PCA.Trans.pb_square_delivered ∨
+      r.step i = PCA.Trans.alarm_halt_ButtonDuringSquare_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_ButtonDuringSquare_stop_pumping_completely ∨
+      r.step i = PCA.Trans.alarm_halt_PumpCCBRate_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_PumpCCBRate_stop_pumping_completely ∨
+      r.step i = PCA.Trans.alarm_halt_PumpBasalRate_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_PumpBasalRate_stop_pumping_completely ∨
+      r.step i = PCA.Trans.alarm_halt_PumpPatientButtonVTBI_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely ∨
+      r.step i = PCA.Trans.alarm_kvo_ButtonDuringSquare ∨
+      r.step i = PCA.Trans.alarm_kvo_PumpCCBRate ∨
+      r.step i = PCA.Trans.alarm_kvo_PumpBasalRate ∨
+      r.step i = PCA.Trans.alarm_kvo_PumpPatientButtonVTBI) →
+    ∃ snd : Occurrence,
+      SYS.PCA_Function_i.target M.pcaFunction .o_sa_1_value
+          (realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value (birth snd))) (birth snd) ∧
+        SYS.Open_PCA_Context_i.target M.context .infusion_set_value
+          (realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value (birth snd))) (birth snd)
+  /-- PC's value sent across `pbr_value` reaches its receiver -/
+  pbrValue : ∀ {n} (r : Run (PC.machine M.pc) n),
+    (0 < n → r.state 0 = PC.State.powerOn ∧ PC.assertion M.pc .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = PC.Trans.oksoft ∨
+      r.step i = PC.Trans.yessoft) →
+    ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target M.operationThreadGroup .pbr_value (realOf (GetIn M.pc.patient_bolus_rate M.pc.itm M.pc.value (birth snd))) (birth snd)
+  /-- PC's value sent across `sbr_value` reaches its receiver -/
+  sbrValue : ∀ {n} (r : Run (PC.machine M.pc) n),
+    (0 < n → r.state 0 = PC.State.powerOn ∧ PC.assertion M.pc .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = PC.Trans.oksoft ∨
+      r.step i = PC.Trans.yessoft) →
+    ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target M.operationThreadGroup .sbr_value (realOf (GetIn M.pc.square_bolus_rate M.pc.itm M.pc.value (birth snd))) (birth snd)
+  /-- PC's value sent across `bar_value` reaches its receiver -/
+  barValue : ∀ {n} (r : Run (PC.machine M.pc) n),
+    (0 < n → r.state 0 = PC.State.powerOn ∧ PC.assertion M.pc .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = PC.Trans.oksoft ∨
+      r.step i = PC.Trans.yessoft) →
+    ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target M.operationThreadGroup .bar_value (realOf (GetIn M.pc.basal_rate M.pc.itm M.pc.value (birth snd))) (birth snd)
+  /-- PC's value sent across `vtb_value` reaches its receiver -/
+  vtbValue : ∀ {n} (r : Run (PC.machine M.pc) n),
+    (0 < n → r.state 0 = PC.State.powerOn ∧ PC.assertion M.pc .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = PC.Trans.oksoft ∨
+      r.step i = PC.Trans.yessoft) →
+    ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target M.operationThreadGroup .vtb_value (realOf (GetIn M.pc.vtbi M.pc.itm M.pc.value (birth snd))) (birth snd)
+  /-- PC's value sent across `mdh_value` reaches its receiver -/
+  mdhValue : ∀ {n} (r : Run (PC.machine M.pc) n),
+    (0 < n → r.state 0 = PC.State.powerOn ∧ PC.assertion M.pc .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = PC.Trans.oksoft ∨
+      r.step i = PC.Trans.yessoft) →
+    ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target M.operationThreadGroup .mdh_value (realOf (GetIn M.pc.max_drug_per_hour M.pc.itm M.pc.value (birth snd))) (birth snd)
+  /-- PCA's value sent across `ifl_value` reaches its receiver -/
+  iflValue : ∀ {n} (r : Run (PCA.machine M.pca) n),
+    (0 < n → r.state 0 = PCA.State.powerOn ∧ PCA.assertion M.pca .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = PCA.Trans.rxpri ∨
+      r.step i = PCA.Trans.prd_end_priming ∨
+      r.step i = PCA.Trans.prd_timeout ∨
+      r.step i = PCA.Trans.pri ∨
+      r.step i = PCA.Trans.sap ∨
+      r.step i = PCA.Trans.patient_button ∨
+      r.step i = PCA.Trans.vtbi_delivered ∨
+      r.step i = PCA.Trans.square_bolus ∨
+      r.step i = PCA.Trans.square_delivered ∨
+      r.step i = PCA.Trans.pb_square ∨
+      r.step i = PCA.Trans.pb_square_delivered ∨
+      r.step i = PCA.Trans.alarm_halt_ButtonDuringSquare_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_ButtonDuringSquare_stop_pumping_completely ∨
+      r.step i = PCA.Trans.alarm_halt_PumpCCBRate_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_PumpCCBRate_stop_pumping_completely ∨
+      r.step i = PCA.Trans.alarm_halt_PumpBasalRate_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_PumpBasalRate_stop_pumping_completely ∨
+      r.step i = PCA.Trans.alarm_halt_PumpPatientButtonVTBI_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely ∨
+      r.step i = PCA.Trans.alarm_kvo_ButtonDuringSquare ∨
+      r.step i = PCA.Trans.alarm_kvo_PumpCCBRate ∨
+      r.step i = PCA.Trans.alarm_kvo_PumpBasalRate ∨
+      r.step i = PCA.Trans.alarm_kvo_PumpPatientButtonVTBI) →
+    ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target M.operationThreadGroup .ifl_value (realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value (birth snd))) (birth snd)
+  /-- PC's value sent across `mtbb_value` reaches its receiver -/
+  mtbbValue : ∀ {n} (r : Run (PC.machine M.pc) n),
+    (0 < n → r.state 0 = PC.State.powerOn ∧ PC.assertion M.pc .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = PC.Trans.oksoft ∨
+      r.step i = PC.Trans.yessoft) →
+    ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target M.operationThreadGroup .mtbb_value (realOf (GetIn M.pc.minimum_time_between_bolus M.pc.itm M.pc.value (birth snd))) (birth snd)
+  /-- a failure the Error_Detector finds (on its contract) reaches the pump's `halt` -/
+  errorDetectorHalts : ∀ {t}, Occurs M.errorDetect t →
+    SYS.PCA_Function_i.source M.pcaFunction .ha_2 () t →
+    SYS.PCA_Function_i.target M.pcaFunction .ha_2 () t ∧
+      ∃ u : Time, t ≤ u ∧ Arrives M.stopPath.toPump.pump u
+
+/-- **The Open PCA Pump is correct** (as its model's behavior goes:  see above for what it relies
+on).  Its threads with behavior are correct, its components with subcomponents are correct, the rate
+it sets reaches the patient, and a STOP_PUMP condition reaches the pump's `halt`, with what the pump assumes of it true when it is
+sent. -/
+theorem OpenPCA_correct (M : Model) : Correct M where
+  pca r hinit := PCA.PCA_correct M.pca r hinit
+  pbc r hinit := PBC.PBC_correct M.pbc r hinit
+  pc r hinit := PC.PC_correct M.pc r hinit
+  alarm r hinit := AT.AT_correct M.alarm r hinit
+  dl r hinit := DL.DL_correct M.dl r hinit
+  el r hinit := EL.EL_correct M.el r hinit
+  fl r hinit := FL.FL_correct M.fl r hinit
+  pwc r hinit := PWC.PWC_correct M.pwc r hinit
+  genericMedicalFunction := SYS.Generic_Medical_Function_i.Generic_Medical_Function_i_correct M.genericMedicalFunction
+  safety := SYS.Safety_i.Safety_i_correct M.safety
+  context := SYS.Open_PCA_Context_i.Open_PCA_Context_i_correct M.context
+  pcaFunction := SYS.PCA_Function_i.PCA_Function_i_correct M.pcaFunction
+  operationProcess := SYS.Operation_Process_i.Operation_Process_i_correct M.operationProcess
+  operationThreadGroup := SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct M.operationThreadGroup
+  power := SYS.Power_i.Power_i_correct M.power
+  ipcaSafety := SYS.iPCA_Safety_i.iPCA_Safety_i_correct M.ipcaSafety
+  alarmProcess := SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct M.alarmProcess
+  alarmThreadHalts r hinit _ hi h := StopPump.alarm_thread_halts M.stopWiring M.stopPath r hinit hi h
+  rateReachesPatient r hinit _ hi h :=
+    InfusionRate.rate_reaches_patient M.rateWiring M.contextWiring M.pump r hinit hi h
+  pbrValue r hinit _ hi h := Values.pbr_value_reaches M.pcWiring r hinit hi h
+  sbrValue r hinit _ hi h := Values.sbr_value_reaches M.pcWiring r hinit hi h
+  barValue r hinit _ hi h := Values.bar_value_reaches M.pcWiring r hinit hi h
+  vtbValue r hinit _ hi h := Values.vtb_value_reaches M.pcWiring r hinit hi h
+  mdhValue r hinit _ hi h := Values.mdh_value_reaches M.pcWiring r hinit hi h
+  iflValue r hinit _ hi h := Values.ifl_value_reaches M.rcWiring r hinit hi h
+  mtbbValue r hinit _ hi h := Values.mtbb_value_reaches M.pcWiring r hinit hi h
+  errorDetectorHalts hev hG := StopPump.error_detector_halts M.errorStop M.stopPath.toPump hev hG
+
+end WholeSystem

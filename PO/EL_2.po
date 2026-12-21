@@ -1,0 +1,233 @@
+-- ReduceAtomic: EL_1.po with atomic actions reduced
+
+Occurrences Event_Logger_Thread.i : get_event_log, log_event, the_event_log, powerOn, run, done_
+EventPort Event_Logger_Thread.i::the_event_log [1065]
+Assume Event_Logger_Thread.i [1080] << AXIOM_LOG() >>
+Assume Event_Logger_Thread.i [1082] << AXIOM_NER() >>
+Assume Event_Logger_Thread.i [1090] << 0 <= I[[Event_Logger_Thread::event_count,now]] >>
+Assume Event_Logger_Thread.i [1061] << log_event@now
+                                           implies
+                                           (I[[log_event::itm::value,now]] =
+                                           I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]) >>
+
+-- Event_Logger_Thread.i: <<M(run)>> -> <<I>> from invariant I when complete state run has Assertion
+--   <<M(run)>> in its definition.
+Theorem Event_Logger_Thread.i::run_invariant
+P [1112] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+S [1111] ->
+Q [1084] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) >>
+
+-- Event_Logger_Thread.i: <<M(powerOn) and x>> -> <<M(run)>> for elt0: powerOn-[x]->run{}
+Theorem Event_Logger_Thread.i::elt0
+P [1108] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+S [1119] ->
+Q [1112] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+
+-- Event_Logger_Thread.i: <<P>> -> <<Q>> for input on port log_event (Accept) in elt1.1
+Theorem Event_Logger_Thread.i::elt1.1.1
+From: Event_Logger_Thread.i::elt1.1
+By: Accept
+P [1112] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]))
+            and (log_event@now and (exists v~Item that
+                                      v in I[[log_event::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(run) ., now are
+                   not ((log_event@u and (exists v~Item that
+                                            v in I[[log_event::incomingBuffer::elements,u]]))
+                                                or (get_event_log@u and (exists v~Item that
+                                                      v in
+                                                  I[[get_event_log::incomingBuffer::elements,u]]))))
+                                                          >>
+S [1128] ->
+Q [1129] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and log_event@now
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]))
+            and (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])) >>
+
+-- Event_Logger_Thread.i: <<P>> -> <<Q[an_event := log_event.itm.value]>> for assignment
+--   (Assignment, wp) in elt1.2
+Theorem Event_Logger_Thread.i::elt1.2.1
+From: Event_Logger_Thread.i::elt1.2
+By: Assignment
+P [1129] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and log_event@now
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]))
+            and (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])) >>
+S [1132] ->
+Q [1136] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+
+-- Event_Logger_Thread.i: <<P>> -> <<Q[event_count := event_count + 1]>> for assignment
+--   (Assignment, wp) in elt1.3
+Theorem Event_Logger_Thread.i::elt1.3.1
+From: Event_Logger_Thread.i::elt1.3
+By: Assignment
+P [1136] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and I[[Event_Logger_Thread::an_event,now]] =
+                I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+S [1141] ->
+Q [1142] << (forall k~Nat in 1 .. (valNat((I[[Event_Logger_Thread::event_count,now]] + 1)) - 1) are
+               I[[Event_Logger_Thread::log,now]]#(k) =
+                   I[[iPCA_Assertions::EVENT_LOG::records,now]]#(k))
+                   and I[[Event_Logger_Thread::an_event,now]] =
+                   I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]
+                   and size(I[[Event_Logger_Thread::log,now]]) =
+                   valNat((I[[Event_Logger_Thread::event_count,now]] + 1)) - 1
+                   and 1 <= valNat((I[[Event_Logger_Thread::event_count,now]] + 1)) >>
+
+-- Event_Logger_Thread.i: <<P>> -> <<Q[log := (log, an_event)]>> for assignment (Assignment, wp) in
+--   elt1.4
+Theorem Event_Logger_Thread.i::elt1.4.1
+From: Event_Logger_Thread.i::elt1.4
+By: Assignment
+P [1142] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) - 1)
+                and I[[Event_Logger_Thread::an_event,now]] =
+                I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]) - 1
+                and 1 <= valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+S [1148] ->
+Q [1149] << (if (valNat(I[[Event_Logger_Thread::event_count,now]])) =
+                size(I[[Event_Logger_Thread::log,now]]) + 1
+                then I[[Event_Logger_Thread::an_event,now]]
+                else
+              I[[Event_Logger_Thread::log,now]]#(valNat(I[[Event_Logger_Thread::event_count,now]])))
+                = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] and AXIOM_NER()
+                and (forall k~Nat in 1 .. (valNat(I[[Event_Logger_Thread::event_count,now]]) - 1)
+                are
+                       (if (k) = size(I[[Event_Logger_Thread::log,now]]) + 1
+                           then I[[Event_Logger_Thread::an_event,now]]
+                           else I[[Event_Logger_Thread::log,now]]#(k)) =
+                           I[[iPCA_Assertions::EVENT_LOG::records,now]]#(k))
+                           and (size(I[[Event_Logger_Thread::log,now]]) + 1) =
+                           valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+
+-- Event_Logger_Thread.i: <<Q4>> -> <<Q>> in sequential composition for elt1
+Theorem Event_Logger_Thread.i::elt1.5
+From: Event_Logger_Thread.i::elt1
+By: reduce succession
+P [1149] << I[[Event_Logger_Thread::log,now]]#(valNat(I[[Event_Logger_Thread::event_count,now]])) =
+                I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] and AXIOM_NER()
+                and ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) - 1)
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+S [1154] ->
+Q [1112] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+
+-- Event_Logger_Thread.i: <<P>> -> <<Q>> for input on port get_event_log (Accept) in elt2.1
+Theorem Event_Logger_Thread.i::elt2.1.1
+From: Event_Logger_Thread.i::elt2.1
+By: Accept
+P [1112] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]))
+            and (get_event_log@now and (exists v~Item that
+                                          v in I[[get_event_log::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(run) ., now are
+                   not ((log_event@u and (exists v~Item that
+                                            v in I[[log_event::incomingBuffer::elements,u]]))
+                                                or (get_event_log@u and (exists v~Item that
+                                                      v in
+                                                  I[[get_event_log::incomingBuffer::elements,u]]))))
+                                                          >>
+S [1163] ->
+Q [1164] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and get_event_log@now
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]))
+            and (AXIOM_LOG() and ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])) >>
+
+-- Event_Logger_Thread.i: <<P>> -> <<Q[the_event_log.itm.value.records := log]>> for assignment
+--   (Assignment, wp) in elt2.2
+Theorem Event_Logger_Thread.i::elt2.2.1
+From: Event_Logger_Thread.i::elt2.2
+By: Assignment
+P [1164] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and get_event_log@now
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]))
+            and (AXIOM_LOG() and ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])) >>
+S [1167] ->
+Q [1171] << AXIOM_LOG() and ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and I[[Event_Logger_Thread::log,now]] = I[[iPCA_Assertions::EVENT_LOG::records,now]]
+                >>
+
+-- Event_Logger_Thread.i: <<P>> -> <<M(the_event_log)>> for output on event port the_event_log
+--   (SendEventPort) in elt2.3
+--   trivially true:  port the_event_log has no assertion:  M(the_event_log) is true
+
+-- Event_Logger_Thread.i: <<P and the_event_log@now
+--   and Occurs(the_event_log,now)>> -> <<Q>> for output on event port the_event_log (SendEventPort)
+--   in elt2.3
+Theorem Event_Logger_Thread.i::elt2.3.1
+From: Event_Logger_Thread.i::elt2.3
+By: SendEventPort
+P [1171] << (AXIOM_LOG() and ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and I[[the_event_log::itm::value::records,now]] =
+                I[[iPCA_Assertions::EVENT_LOG::records,now]])
+            and the_event_log@now
+            and Occurs(the_event_log,now) >>
+S [1176] ->
+Q [1177] << AXIOM_LOG() and ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+
+-- Event_Logger_Thread.i: <<Q3>> -> <<Q>> in sequential composition for elt2
+Theorem Event_Logger_Thread.i::elt2.4
+From: Event_Logger_Thread.i::elt2
+By: reduce succession
+P [1177] << AXIOM_LOG() and ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+S [1180] ->
+Q [1112] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+
+-- Labelled assertions
+
+-- AXIOM_LOG:  on Event_Logger_Thread, for Event_Logger_Thread.i
+[1072] << AXIOM_LOG : : I[[Event_Logger_Thread::log,now]] =
+              I[[iPCA_Assertions::EVENT_LOG::records,now]] >>
+
+-- AXIOM_NER:  on Event_Logger_Thread, for Event_Logger_Thread.i
+[1073] << AXIOM_NER : :
+    I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::event_count,now]]))
+              = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
+
+-- ELT:  on Event_Logger_Thread, for Event_Logger_Thread.i
+[1077] << ELT : c~Nat : forall k~Nat in 1 .. c are
+                          I[[Event_Logger_Thread::log,now]]#(k) =
+                              I[[iPCA_Assertions::EVENT_LOG::records,now]]#(k) >>
+
+-- INV_ELT:  on Event_Logger_Thread, for Event_Logger_Thread.i, invariant
+[1084] << INV_ELT : : ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) >>
+
+-- log_eventValue:  on Event_Logger_Thread::log_event, for Event_Logger_Thread.i, value
+[1061] << log_eventValue : := I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
+
+-- the_event_logValue:  on Event_Logger_Thread::the_event_log, for Event_Logger_Thread.i, value
+[1067] << the_event_logValue : := I[[iPCA_Assertions::EVENT_LOG,now]] >>

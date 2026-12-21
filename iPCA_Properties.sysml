@@ -1,0 +1,153 @@
+//iPCA_Properties.sysml
+//converted from artifact-open-pca-aadl/AADL-workspace/Functional_PCA/property
+//sets/iPCA_Properties.aadl
+
+package iPCA_Properties {
+  doc
+  /*
+   * Properties of the PCA pump.  A time is an AADL Time, a DurationValue, to set AADL properties
+   * (a thread's Period), and also a Domain::DurationInSeconds, a Real number of seconds (_s), as
+   * SFS formulas and FlatStates triggers read time.  A flow rate is a Real in ml per hour, a
+   * volume in ml, a voltage in V (Physical_Types), as BLESS's quantities are read (realOf).
+   *
+   * Changes from iPCA_Properties.aadl:
+   *   - a property that applies to components (Battery_Measurement_Period to
+   *     iPCA_Power::Power_Control, Commanded_Drug_Flow_Rate_Tolerance to
+   *     iPCA_Peripherals::Mechanical_Pump_func, ...) is an attribute with the value AADL gives
+   *     it, its doc naming what it applies to;
+   *   - Max_Rate and Patient_Button_Rate_Constant, 10 mlPerMinute, are 600 ml per hour;
+   *   - the risk-assessment properties, EMV2::DistributionSpecifications (all Poisson), are
+   *     their ProbabilityValues:  AADL++ has no error model annex.
+   */
+  private import ScalarValues::*;
+  private import ISQBase::DurationValue;
+
+  // 6.3 Power Supply
+
+  attribute Battery_Measurement_Period : DurationValue = 1 [SI::min] {
+    doc /* applies to iPCA_Power::Power_Control */ }
+  attribute Battery_Measurement_Period_s : Domain::DurationInSeconds = 60.0 as Domain::DurationInSeconds;
+  attribute Battery_Power_Duration : DurationValue = 10 [SI::min] {
+    doc /* R6.3.0(1) The PCA pump shall continue to infuse for 10 minutes during interruption of
+      * mains electricity supply, either continuously or spread over an hour.  Applies to
+      * iPCA_Power::Power_Control */ }
+  attribute Full_Battery_Voltage : Real = 5.0 {
+    doc /* V:  fully-charged battery voltage chosen arbitrarily;  applies to
+      * iPCA_Power::Power_Control */ }
+  attribute Low_Battery_Voltage : Real = 1.5 {
+    doc /* V (AADL 1500mV):  R6.3.0(4) If the estimated battery life remaining is less than
+      * 3 minutes, the pump shall issue a low-battery warning;  (3 min/10 min) * 5V = 1.5V;
+      * applies to iPCA_Power::Power_Control */ }
+  attribute Defective_Battery_Voltage : Real = 0.5 {
+    doc /* V (AADL 500mV):  R6.3.0(5) battery failure alarm;  applies to
+      * iPCA_Power::Power_Control */ }
+  attribute Maximum_Power_Voltage : Real = 6.0 {
+    doc /* V:  R6.3.0(6) voltage out-of-range warning;  applies to iPCA_Power::Power_Control */ }
+  attribute Minimum_Power_Voltage : Real = 4.0 {
+    doc /* V;  applies to iPCA_Power::Power_Control */ }
+
+  // drug flow
+
+  attribute Commanded_Drug_Flow_Rate_Tolerance : Real = 1.0 {
+    doc /* the pump must move fluid within this tolerance;  applies to
+      * iPCA_Peripherals::Mechanical_Pump_func */ }
+  attribute Measured_Drug_Flow_Rate_Tolerance : Real = 1.0 {
+    doc /* the flow sensors must be accurate to within this tolerance;  applies to
+      * iPCA_Peripherals::Upstream_Monitor_func, iPCA_Peripherals::Downstream_Monitor_func */ }
+  attribute Maximum_Drug_Per_Hour_Tolerance : Real = 3.0 {
+    doc /* buffer volume for max drug per hour to drop to KVO rate before exceeding;  applies to
+      * iPCA_Operation_Threads::Max_Drug_Per_Hour_Watcher */ }
+
+  attribute Drug_Library_Size : Natural = 500;
+  attribute Fault_Log_Size : Natural = 150 { doc /* maximum number of fault log records */ }
+  attribute Event_Log_Size : Natural = 1500 { doc /* maximum number of event log records */ }
+
+  attribute KVO_Rate_Constant : Real = 1.0 { doc /* keep-vein-open rate */ }
+  attribute KVO_Rate : Real = KVO_Rate_Constant { doc /* applies to all */ }
+  attribute PCA_Period : DurationValue = 0.005 [SI::s];
+  attribute PCA_Period_s : Domain::DurationInSeconds = 0.005 as Domain::DurationInSeconds;
+  attribute Stepper_Period : DurationValue = 0.063 [SI::s] {
+    doc /* period of control to stepper motor */ }
+  attribute Stepper_Period_s : Domain::DurationInSeconds = 0.063 as Domain::DurationInSeconds;
+  attribute Max_Rate : Real = 600.0 {
+    doc /* max rate of infusion (AADL 10 mlPerMinute) */ }
+  attribute Prime_Rate : Real = Max_Rate {
+    doc /* rate of infusion during pump priming;  applies to all */ }
+  attribute Prime_Time_Constant : DurationValue = 6 [SI::s];
+  attribute Prime_Time : DurationValue = Prime_Time_Constant {
+    doc /* duration of priming;  applies to all */ }
+  attribute Prime_Time_s : Domain::DurationInSeconds = 6.0 as Domain::DurationInSeconds;
+  attribute Priming_Volume_Constant : Real = 1.0;
+  attribute Priming_Volume : Real = Priming_Volume_Constant {
+    doc /* volume pumped to prime (= rate * time);  applies to all */ }
+  attribute Patient_Button_Rate_Constant : Real = 600.0 {
+    doc /* AADL 10 mlPerMinute */ }
+  attribute Patient_Button_Rate : Real = Patient_Button_Rate_Constant {
+    doc /* patient button rate, effectively max rate;  applies to all */ }
+  attribute Service_Thread_Period : DurationValue = 1 [SI::s] {
+    doc /* background thread dispatch period */ }
+  attribute Service_Thread_Period_s : Domain::DurationInSeconds = 1.0 as Domain::DurationInSeconds;
+
+  attribute Samples_Per_Hour : Natural = 3600;
+  attribute Near_Max_Drug_Per_Hour_Factor : Real = 0.95 {
+    doc /* "near" when at least 95% of max drug per hour limit */ }
+
+  // risk-assessment properties:  failure rates for error sources and the likelihood that a
+  // failure will be undetected (EMV2::DistributionSpecification, Poisson;  ProbabilityValues
+  // chosen arbitrarily)
+
+  attribute POSTfailureRate : Real = 1.2E-7 { doc /* rate at which POST fails */ }
+  attribute POSTfailureToDetectRate : Real = 1.3E-10 { doc /* error rate of detection of POST
+      * failure */ }
+  attribute RAMfailureRate : Real = 1.4E-9 { doc /* rate at which RAM fails */ }
+  attribute RAMseuRate : Real = 1.5E-5 { doc /* error rate of RAM single-event upsets */ }
+  attribute ROMfailureRate : Real = 1.4E-7 { doc /* rate at which ROM fails */ }
+  attribute ROMfailureToDetectRate : Real = 1.5E-10 {
+    doc /* error rate of detection of ROM failure */ }
+  attribute CPUfailureRate : Real = 1.4E-7 { doc /* rate at which CPU fails */ }
+  attribute CPUfailureToDetectRate : Real = 1.5E-10 {
+    doc /* error rate of detection of CPU failure */ }
+  attribute ThreadFailureRate : Real = 1.4E-7 { doc /* rate at which Thread fails */ }
+  attribute ThreadFailureToDetectRate : Real = 1.5E-10 { doc /* error rate of detection of Thread
+      * failure */ }
+  attribute HWfailureRate : Real = 1.6E-7 { doc /* rate at which HW fails */ }
+  attribute HWfailureToDetectRate : Real = 1.7E-10 {
+    doc /* error rate of detection of HW failure */ }
+  attribute LEDfailureRate : Real = 1.8E-7 { doc /* rate at which LED fails */ }
+  attribute FaultLogFailureRate : Real = 1.9E-7 { doc /* rate at which fault log fails */ }
+  attribute AlarmThreadFailureRate : Real = 2.0E-8 { doc /* rate at which alarm thread fails */ }
+  attribute TouchScreenFailureRate : Real = 2.0E-9 { doc /* rate at which control panel touch screen
+      * fails */ }
+  attribute SpeakerFailureRate : Real = 2.0E-10 {
+    doc /* rate at which control panel speaker fails */ }
+  attribute DrugLibraryFailureRate : Real = 2.1E-10 { doc /* rate at which drug library fails */ }
+  attribute ThirdPartyButtonRate : Real = 2.3E-1 { doc /* rate at which third-parties press the
+      * patient button */ }
+  attribute TooSoonButtonRate : Real = 0.1 { doc /* rate at which patients press the patient button
+      * before another bolus is allowed */ }
+  attribute OperatorErrorRate : Real = 2.4E-3 {
+    doc /* rate that clinicians make operator errors */ }
+  attribute PatientButtonFailureRate : Real = 2.5E-8 { doc /* rate that patient's button fails */ }
+  attribute ReservoirOcclusionRate : Real = 2.6E-6 { doc /* rate of reservoir occlusion */ }
+  attribute ReservoirFailureRate : Real = 2.6E-9 { doc /* rate at which drug reservoir fails */ }
+  attribute ReservoirFalsePositiveRate : Real = 2.7E-10 { doc /* rate at which drug reservoir
+      * falsely indicates low or empty reservoir, or door open */ }
+  attribute FalsePositiveRate : Real = 2.8E-8 { doc /* rate faults are mistakenly detected */ }
+  attribute PumpFailureRate : Real = 2.9E-8 { doc /* rate of mechanical pump failure */ }
+  attribute PumpEmbolismRate : Real = 1.9E-8 { doc /* rate mechanical pump introduces air-in-line
+      * embolism */ }
+  attribute UpstreamMonitorFailureRate : Real = 3.0E-8 {
+    doc /* rate of upstream monitor failure */ }
+  attribute DownstreamMonitorFailureRate : Real = 3.1E-8 {
+    doc /* rate of downstream monitor failure */ }
+  attribute ScannerFailureRate : Real = 3.2E-8 { doc /* rate of scanner failure */ }
+  attribute BadDataRate : Real = 3.0E-5 { doc /* rate of general value errors */ }
+  attribute BusAdapterFailureRate : Real = 3.3E-8 { doc /* rate of ice bus adapter failure */ }
+  attribute MaintenanceControllerFailureRate : Real = 3.4E-8 { doc /* rate of maintenance controller
+      * failure */ }
+  attribute ThreadControllerFailureRate : Real = 0.0 { doc /* rate of thread failure */ }
+  attribute TPMFailureRate : Real = 3.5E-9 { doc /* rate of TPM failure */ }
+  attribute BatteryFailureRate : Real = 3.6E-6 { doc /* rate of battery failure */ }
+  attribute FaultManagerFailureRate : Real = 3.6E-6 { doc /* rate of fault manager failure */ }
+  attribute WrongDrugKindRate : Real = 1.2E-3;
+}

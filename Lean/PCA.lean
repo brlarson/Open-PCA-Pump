@@ -1,0 +1,3475 @@
+import PO
+import PCA_2
+open SFS PO
+-- Port events and arrivals are hypotheses (`SFS.PortEventFn`, `SFS.ArrivalFn`):  every theorem
+-- takes them, and holds in every model of their laws.
+variable [PortEventFn] [ArrivalFn]
+set_option linter.unusedSectionVars false
+
+set_option linter.unusedVariables false
+set_option linter.unusedTactic false
+set_option linter.unnecessarySeqFocus false
+
+/-!
+# PCA:  Rate_Controller.i is correct
+
+Written by the SFS Proof Assistant's `Correct.py` from `PCA_0.po` .. `PCA_2.po`, its obligations
+proved in `PCA_2.lean`:  regenerate it, rather than edit it, when they change.
+
+- `machine`:  Rate_Controller.i's state machine as `PO.Machine` sees it:  13 states, 10 of them complete,
+  and 27 transitions;
+- `vc_transition`:  each transition's VC from its obligations, each rule of its reduction one of
+  `PO`'s or `SFS`'s soundness lemmas, the semantics of each action of its effect what the
+  transition's performance does (`performs`);  what its precondition gives is taken at the
+  dispatch, where its `NoneSince` holds, and only that is carried into the effect;
+- `vcs`:  with each complete state's invariant VC and each Serban's theorem;
+- `PCA_correct`:  every run of it that starts in `powerOn` is correct (`PO.machine_correct`).
+
+Each condition is the term `cond%` elaborates its formula to, read back from Lean, so that
+`po_apply` unifies it with the obligations' theorems.
+-/
+
+namespace PCA
+
+-- `cond%` reads the formula language's `if` with `Classical.propDecidable`
+attribute [local instance 10000] Classical.propDecidable
+
+/-- Rate_Controller.i's features, as its obligations bind them, and its assumptions (VCgen's, every
+obligation's `A`), which hold at every instant. -/
+structure Env where
+  PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
+  begin_infusion : Occurrence
+  patient_request_not_too_soon : Occurrence
+  at_max_drug_per_hour : Occurrence
+  PATIENT_BUTTON_REQUEST : KerML.Root.Element
+  iPCA_Assertions : Occurrence
+  MINIMUM_TIME_BETWEEN_BOLUS : KerML.Root.Element
+  la : KerML.Root.Element
+  Rate_Controller : Occurrence
+  LAST_ACTION_A : KerML.Root.Element
+  RxOKAY : KerML.Root.Element
+  Samples_Per_Hour : KerML.Root.Element
+  iPCA_Properties : Occurrence
+  Period : ℝ
+  INFUSION_RATE : KerML.Root.Element
+  MAX_DRUG_PER_HOUR : KerML.Root.Element
+  PATIENT_BOLUS_RATE : KerML.Root.Element
+  itm : KerML.Root.Element
+  value : KerML.Root.Element
+  patient_bolus_rate : Occurrence
+  SQUARE_BOLUS_RATE : KerML.Root.Element
+  square_bolus_rate : Occurrence
+  BASAL_RATE : KerML.Root.Element
+  basal_rate : Occurrence
+  PRESCRIBED_VTBI : KerML.Root.Element
+  vtbi : Occurrence
+  Prime_Rate : KerML.Root.Element
+  KVO_Rate : KerML.Root.Element
+  pb_duration : KerML.Root.Element
+  square_duration : KerML.Root.Element
+  incomingBuffer : KerML.Root.Element
+  elements : KerML.Root.Element
+  begin_priming : Occurrence
+  end_priming : Occurrence
+  hw_detected_failure : Occurrence
+  stop_pumping_completely : Occurrence
+  pump_at_KVO_rate : Occurrence
+  cp_clinician_request_bolus : Occurrence
+  infusion_flow_rate : Occurrence
+  assume : ∀ condNow : Time,
+    Assert.DSLAnd.conj (∀ (x : Time), Assert.DSLAnd.conj (PATIENT_REQUEST_NOT_TOO_SOON x →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get iPCA_Assertions PATIENT_BUTTON_REQUEST x) trueItem)
+    (Assert.DSLNot.neg (∃ (t : Time), Assert.DSLAnd.conj (Assert.DSLLt.lt (seconds x - (60 : ℝ) *
+    realOf (Get iPCA_Assertions MINIMUM_TIME_BETWEEN_BOLUS x)) (seconds t)) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (seconds t) (seconds x)) (PATIENT_REQUEST_NOT_TOO_SOON t)))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get iPCA_Assertions PATIENT_BUTTON_REQUEST x) trueItem)
+    (Assert.DSLNot.neg (∃ (t : Time), Assert.DSLAnd.conj (Assert.DSLLt.lt (seconds x - (60 : ℝ) *
+    realOf (Get iPCA_Assertions MINIMUM_TIME_BETWEEN_BOLUS x)) (seconds t)) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (seconds t) (seconds x)) (PATIENT_REQUEST_NOT_TOO_SOON t)))) →
+    PATIENT_REQUEST_NOT_TOO_SOON x)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Rate_Controller la
+    condNow) (Get iPCA_Assertions LAST_ACTION_A condNow)) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond begin_infusion) condNow → Assert.DSLEq.eq (Get iPCA_Assertions RxOKAY
+    condNow) trueItem) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    patient_request_not_too_soon) condNow → PATIENT_REQUEST_NOT_TOO_SOON condNow)
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond at_max_drug_per_hour) condNow →
+    Assert.DSLLe.le (realOf (Get iPCA_Assertions MAX_DRUG_PER_HOUR condNow)) ((∑' (i : ℕ), {i : ℕ |
+    i ∈ Set.Icc (1 : ℕ) (valNat (Get iPCA_Properties Samples_Per_Hour condNow))}.indicator (fun
+    (i : ℕ) => (fun (condNow : Time) => realOf (Get iPCA_Assertions INFUSION_RATE condNow)) (ago
+    Period condNow i)) i) / (3600 : ℝ))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Rate_Controller
+    PATIENT_BOLUS_RATE condNow) (GetIn patient_bolus_rate itm value condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get Rate_Controller SQUARE_BOLUS_RATE condNow) (GetIn square_bolus_rate itm
+    value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Rate_Controller BASAL_RATE condNow)
+    (GetIn basal_rate itm value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Rate_Controller
+    PRESCRIBED_VTBI condNow) (GetIn vtbi itm value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get Rate_Controller PATIENT_BOLUS_RATE condNow) (Get Rate_Controller PATIENT_BOLUS_RATE
+    (instant (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Rate_Controller
+    SQUARE_BOLUS_RATE condNow) (Get Rate_Controller SQUARE_BOLUS_RATE (instant (seconds condNow))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Rate_Controller BASAL_RATE condNow) (Get
+    Rate_Controller BASAL_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get Rate_Controller PRESCRIBED_VTBI condNow) (Get Rate_Controller PRESCRIBED_VTBI (instant
+    (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn square_bolus_rate itm
+    value condNow)) (realOf (Get iPCA_Assertions SQUARE_BOLUS_RATE condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn patient_bolus_rate itm value condNow)) (realOf (Get
+    iPCA_Assertions PATIENT_BOLUS_RATE condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf
+    (GetIn basal_rate itm value condNow)) (realOf (Get iPCA_Assertions BASAL_RATE condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn vtbi itm value condNow)) (realOf (Get
+    iPCA_Assertions PRESCRIBED_VTBI condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    iPCA_Properties Prime_Rate condNow)) (600.0 : ℝ)) (Assert.DSLEq.eq (realOf (Get iPCA_Properties
+    KVO_Rate condNow)) (1.0 : ℝ)))))))))))))))))))
+
+/-! ## Its conditions, as `cond%` elaborates them -/
+
+/-- `M_CheckPBR`:  << RxOKAY() >> -/
+def M_CheckPBR (e : Env) : Condition := fun condNow =>
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem
+
+/-- `M_RxApproved`:  << RxOKAY() and DURATIONS() >> -/
+def M_RxApproved (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem)
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `M_Priming`:  << PRIME_RATE() and DURATIONS() >> -/
+def M_Priming (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartPriming")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `M_WaitForStart`:  << HALT() and DURATIONS() >> -/
+def M_WaitForStart (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming")))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `M_PumpBasalRate`:  << BASAL_RATE_A() and DURATIONS() >> -/
+def M_PumpBasalRate (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StartButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeBasal")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "SquareBolusDone")))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `M_PumpPatientButtonVTBI`:  << PB_RATE() and DURATIONS() >> -/
+def M_PumpPatientButtonVTBI (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "PatientButton")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `M_PumpCCBRate`:  << CCB_RATE() and DURATIONS() >> -/
+def M_PumpCCBRate (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "ResumeSquareBolus"))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (realOf (Get e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get
+    e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `M_PumpingSuspended`:  << HALT() >> -/
+def M_PumpingSuspended (e : Env) : Condition := fun condNow =>
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "EndPriming")))
+
+/-- `M_PumpKVORate`:  << KVO_RATE() and DURATIONS() >> -/
+def M_PumpKVORate (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "TooMuchJuice")))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf
+    (Get e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow)))
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `pbr0`s guard. -/
+def X_pbr0 (e : Env) : Condition := fun condNow =>
+    Assert.DSLOr.disj (Assert.DSLLe.le (realOf (GetIn e.patient_bolus_rate e.itm e.value condNow))
+    (0.0 : ℝ)) (Assert.DSLLe.le (realOf (GetIn e.square_bolus_rate e.itm e.value condNow))
+    (0.0 : ℝ))
+
+/-- `pbrok`s guard. -/
+def X_pbrok (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLLt.lt (0.0 : ℝ) (realOf (GetIn e.patient_bolus_rate e.itm e.value
+    condNow))) (Assert.DSLLt.lt (0.0 : ℝ) (realOf (GetIn e.square_bolus_rate e.itm e.value
+    condNow)))
+
+/-- `rxo`'s condition (its source's occurrence `o`). -/
+def X_rxo (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_infusion)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.begin_infusion e.incomingBuffer e.elements
+    condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.begin_infusion) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.begin_infusion e.incomingBuffer e.elements u))))
+
+/-- `rxpri`'s condition (its source's occurrence `o`). -/
+def X_rxpri (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_priming)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.begin_priming e.incomingBuffer e.elements
+    condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.begin_priming) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.begin_priming e.incomingBuffer e.elements u))))
+
+/-- `prd_end_priming`'s condition (its source's occurrence `o`). -/
+def X_prd_end_priming (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.end_priming) condNow)
+    (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.end_priming e.incomingBuffer e.elements condNow)))
+    (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.end_priming) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.end_priming e.incomingBuffer e.elements u))) (TimedOut {e.begin_priming} (6.0 : ℝ) u)))
+
+/-- `prd_timeout`'s condition (its source's occurrence `o`). -/
+def X_prd_timeout (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (TimedOut {e.begin_priming} (6.0 : ℝ) condNow) (∀ u ∈ Set.Ico (birth o)
+    condNow, Assert.DSLNot.neg (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.end_priming) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.end_priming
+    e.incomingBuffer e.elements u))) (TimedOut {e.begin_priming} (6.0 : ℝ) u)))
+
+/-- `pri`'s condition (its source's occurrence `o`). -/
+def X_pri (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_priming)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.begin_priming e.incomingBuffer e.elements
+    condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_priming) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.begin_priming e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.begin_infusion) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.begin_infusion e.incomingBuffer e.elements u)))))
+
+/-- `sap`'s condition (its source's occurrence `o`). -/
+def X_sap (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_infusion)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.begin_infusion e.incomingBuffer e.elements
+    condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_priming) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.begin_priming e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.begin_infusion) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.begin_infusion e.incomingBuffer e.elements u)))))
+
+/-- `patient_button`'s condition (its source's occurrence `o`). -/
+def X_patient_button (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.patient_request_not_too_soon) condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.patient_request_not_too_soon e.incomingBuffer e.elements condNow))) (∀ u ∈ Set.Ico (birth o)
+    condNow, Assert.DSLNot.neg (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.patient_request_not_too_soon) u) (∃ (v : Item), Assert.DSLMem.mem v
+    (GetIn e.patient_request_not_too_soon e.incomingBuffer e.elements u))) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.cp_clinician_request_bolus) u) (∃ (v :
+    Item), Assert.DSLMem.mem v (GetIn e.cp_clinician_request_bolus e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure)
+    u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer e.elements
+    u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u))))))))
+
+/-- `vtbi_delivered`'s condition (its source's occurrence `o`). -/
+def X_vtbi_delivered (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (TimedOut {e.patient_request_not_too_soon} (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) condNow) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg
+    (Assert.DSLOr.disj (TimedOut {e.patient_request_not_too_soon} (realOf (Get e.Rate_Controller
+    e.pb_duration u)) u) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.hw_detected_failure) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.hw_detected_failure
+    e.incomingBuffer e.elements u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u)))))))
+
+/-- `square_bolus`'s condition (its source's occurrence `o`). -/
+def X_square_bolus (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.cp_clinician_request_bolus) condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.cp_clinician_request_bolus e.incomingBuffer e.elements condNow))) (∀ u ∈ Set.Ico (birth o)
+    condNow, Assert.DSLNot.neg (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.patient_request_not_too_soon) u) (∃ (v : Item), Assert.DSLMem.mem v
+    (GetIn e.patient_request_not_too_soon e.incomingBuffer e.elements u))) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.cp_clinician_request_bolus) u) (∃ (v :
+    Item), Assert.DSLMem.mem v (GetIn e.cp_clinician_request_bolus e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure)
+    u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer e.elements
+    u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u))))))))
+
+/-- `square_delivered`'s condition (its source's occurrence `o`). -/
+def X_square_delivered (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (TimedOut {e.cp_clinician_request_bolus} (realOf (Get e.Rate_Controller
+    e.square_duration condNow)) condNow) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg
+    (Assert.DSLOr.disj (TimedOut {e.cp_clinician_request_bolus} (realOf (Get e.Rate_Controller
+    e.square_duration u)) u) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.patient_request_not_too_soon) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.patient_request_not_too_soon e.incomingBuffer e.elements u))) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u))))))))
+
+/-- `pb_square`'s condition (its source's occurrence `o`). -/
+def X_pb_square (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.patient_request_not_too_soon) condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.patient_request_not_too_soon e.incomingBuffer e.elements condNow))) (∀ u ∈ Set.Ico (birth o)
+    condNow, Assert.DSLNot.neg (Assert.DSLOr.disj (TimedOut {e.cp_clinician_request_bolus} (realOf
+    (Get e.Rate_Controller e.square_duration u)) u) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.patient_request_not_too_soon) u) (∃ (v : Item), Assert.DSLMem.mem v
+    (GetIn e.patient_request_not_too_soon e.incomingBuffer e.elements u))) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u))))))))
+
+/-- `pb_square_delivered`'s condition (its source's occurrence `o`). -/
+def X_pb_square_delivered (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (TimedOut {e.patient_request_not_too_soon} (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) condNow) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg
+    (Assert.DSLOr.disj (TimedOut {e.patient_request_not_too_soon} (realOf (Get e.Rate_Controller
+    e.pb_duration u)) u) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.hw_detected_failure) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.hw_detected_failure
+    e.incomingBuffer e.elements u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u)))))))
+
+/-- `alarm_halt_ButtonDuringSquare_hw_detected_failure`'s condition (its source's occurrence `o`). -/
+def X_alarm_halt_ButtonDuringSquare_hw_detected_failure (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer
+    e.elements condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (TimedOut {e.patient_request_not_too_soon} (realOf (Get e.Rate_Controller e.pb_duration u)) u)
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure)
+    u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer e.elements
+    u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u)))))))
+
+/-- `alarm_halt_ButtonDuringSquare_stop_pumping_completely`'s condition (its source's occurrence `o`). -/
+def X_alarm_halt_ButtonDuringSquare_stop_pumping_completely (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements condNow))) (∀ u ∈ Set.Ico (birth o)
+    condNow, Assert.DSLNot.neg (Assert.DSLOr.disj (TimedOut {e.patient_request_not_too_soon} (realOf
+    (Get e.Rate_Controller e.pb_duration u)) u) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.hw_detected_failure) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.hw_detected_failure e.incomingBuffer e.elements u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem
+    v (GetIn e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v
+    (GetIn e.pump_at_KVO_rate e.incomingBuffer e.elements u)))))))
+
+/-- `alarm_halt_PumpCCBRate_hw_detected_failure`'s condition (its source's occurrence `o`). -/
+def X_alarm_halt_PumpCCBRate_hw_detected_failure (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer
+    e.elements condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (TimedOut {e.cp_clinician_request_bolus} (realOf (Get e.Rate_Controller e.square_duration u)) u)
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.patient_request_not_too_soon) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.patient_request_not_too_soon e.incomingBuffer e.elements u))) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u))))))))
+
+/-- `alarm_halt_PumpCCBRate_stop_pumping_completely`'s condition (its source's occurrence `o`). -/
+def X_alarm_halt_PumpCCBRate_stop_pumping_completely (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements condNow))) (∀ u ∈ Set.Ico (birth o)
+    condNow, Assert.DSLNot.neg (Assert.DSLOr.disj (TimedOut {e.cp_clinician_request_bolus} (realOf
+    (Get e.Rate_Controller e.square_duration u)) u) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.patient_request_not_too_soon) u) (∃ (v : Item), Assert.DSLMem.mem v
+    (GetIn e.patient_request_not_too_soon e.incomingBuffer e.elements u))) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u))))))))
+
+/-- `alarm_halt_PumpBasalRate_hw_detected_failure`'s condition (its source's occurrence `o`). -/
+def X_alarm_halt_PumpBasalRate_hw_detected_failure (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer
+    e.elements condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.patient_request_not_too_soon) u) (∃ (v :
+    Item), Assert.DSLMem.mem v (GetIn e.patient_request_not_too_soon e.incomingBuffer e.elements
+    u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.cp_clinician_request_bolus) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.cp_clinician_request_bolus e.incomingBuffer e.elements u))) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u))))))))
+
+/-- `alarm_halt_PumpBasalRate_stop_pumping_completely`'s condition (its source's occurrence `o`). -/
+def X_alarm_halt_PumpBasalRate_stop_pumping_completely (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements condNow))) (∀ u ∈ Set.Ico (birth o)
+    condNow, Assert.DSLNot.neg (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.patient_request_not_too_soon) u) (∃ (v : Item), Assert.DSLMem.mem v
+    (GetIn e.patient_request_not_too_soon e.incomingBuffer e.elements u))) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.cp_clinician_request_bolus) u) (∃ (v :
+    Item), Assert.DSLMem.mem v (GetIn e.cp_clinician_request_bolus e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure)
+    u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer e.elements
+    u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u))))))))
+
+/-- `alarm_halt_PumpPatientButtonVTBI_hw_detected_failure`'s condition (its source's occurrence `o`). -/
+def X_alarm_halt_PumpPatientButtonVTBI_hw_detected_failure (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer
+    e.elements condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (TimedOut {e.patient_request_not_too_soon} (realOf (Get e.Rate_Controller e.pb_duration u)) u)
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure)
+    u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer e.elements
+    u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u)))))))
+
+/-- `alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely`'s condition (its source's occurrence `o`). -/
+def X_alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements condNow))) (∀ u ∈ Set.Ico (birth o)
+    condNow, Assert.DSLNot.neg (Assert.DSLOr.disj (TimedOut {e.patient_request_not_too_soon} (realOf
+    (Get e.Rate_Controller e.pb_duration u)) u) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.hw_detected_failure) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.hw_detected_failure e.incomingBuffer e.elements u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem
+    v (GetIn e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v
+    (GetIn e.pump_at_KVO_rate e.incomingBuffer e.elements u)))))))
+
+/-- `alarm_kvo_ButtonDuringSquare`'s condition (its source's occurrence `o`). -/
+def X_alarm_kvo_ButtonDuringSquare (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.pump_at_KVO_rate)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.pump_at_KVO_rate e.incomingBuffer
+    e.elements condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (TimedOut {e.patient_request_not_too_soon} (realOf (Get e.Rate_Controller e.pb_duration u)) u)
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure)
+    u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer e.elements
+    u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u)))))))
+
+/-- `alarm_kvo_PumpCCBRate`'s condition (its source's occurrence `o`). -/
+def X_alarm_kvo_PumpCCBRate (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.pump_at_KVO_rate)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.pump_at_KVO_rate e.incomingBuffer
+    e.elements condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (TimedOut {e.cp_clinician_request_bolus} (realOf (Get e.Rate_Controller e.square_duration u)) u)
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.patient_request_not_too_soon) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.patient_request_not_too_soon e.incomingBuffer e.elements u))) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u))))))))
+
+/-- `alarm_kvo_PumpBasalRate`'s condition (its source's occurrence `o`). -/
+def X_alarm_kvo_PumpBasalRate (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.pump_at_KVO_rate)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.pump_at_KVO_rate e.incomingBuffer
+    e.elements condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.patient_request_not_too_soon) u) (∃ (v :
+    Item), Assert.DSLMem.mem v (GetIn e.patient_request_not_too_soon e.incomingBuffer e.elements
+    u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.cp_clinician_request_bolus) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.cp_clinician_request_bolus e.incomingBuffer e.elements u))) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u))))))))
+
+/-- `alarm_kvo_PumpPatientButtonVTBI`'s condition (its source's occurrence `o`). -/
+def X_alarm_kvo_PumpPatientButtonVTBI (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.pump_at_KVO_rate)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.pump_at_KVO_rate e.incomingBuffer
+    e.elements condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (TimedOut {e.patient_request_not_too_soon} (realOf (Get e.Rate_Controller e.pb_duration u)) u)
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.hw_detected_failure)
+    u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.hw_detected_failure e.incomingBuffer e.elements
+    u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.stop_pumping_completely) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.stop_pumping_completely e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.pump_at_KVO_rate e.incomingBuffer e.elements u)))))))
+
+/-- `CheckPBR/serban`:  << ((realOf(I[[patient_bolus_rate::itm::value,now]]) <= 0.0) or (realOf(I[[square_bolus_rate::itm::value,now]]) <= 0.0)) or ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0.0) and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0.0)) >> -/
+def «CheckPBR/serban» (e : Env) : Condition := fun condNow =>
+    Assert.DSLOr.disj (Assert.DSLOr.disj (Assert.DSLLe.le (realOf (GetIn e.patient_bolus_rate e.itm
+    e.value condNow)) (0.0 : ℝ)) (Assert.DSLLe.le (realOf (GetIn e.square_bolus_rate e.itm e.value
+    condNow)) (0.0 : ℝ))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (0.0 : ℝ) (realOf (GetIn
+    e.patient_bolus_rate e.itm e.value condNow))) (Assert.DSLLt.lt (0.0 : ℝ) (realOf (GetIn
+    e.square_bolus_rate e.itm e.value condNow))))
+
+/-- `rxo.1/Q`:  << begin_infusion@now >> -/
+def «rxo.1/Q» (e : Env) : Condition := fun condNow =>
+    interpAt (Assert.DSLCond.toCond e.begin_infusion) condNow
+
+/-- `pbrok/P`:  << RxOKAY() and ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0.0) and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0.0)) >> -/
+def «pbrok/P» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem)
+    (Assert.DSLAnd.conj (Assert.DSLLt.lt (0.0 : ℝ) (realOf (GetIn e.patient_bolus_rate e.itm e.value
+    condNow))) (Assert.DSLLt.lt (0.0 : ℝ) (realOf (GetIn e.square_bolus_rate e.itm e.value
+    condNow))))
+
+/-- `pbrok.1/Q`:  << RxOKAY() and PB_DURATION_A() and realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) > 0 >> -/
+def «pbrok.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem)
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLLt.lt (0 : ℕ) (realOf (Get
+    e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `pbrok.1/W`:  << RxOKAY() and (((3600.0 * realOf(I[[vtbi::itm::value,now]])) / realOf(I[[patient_bolus_rate::itm::value,now]])) = 3600 * realOf(I[[Rate_Controller::PRESCRIBED_VTBI,now]]) / realOf(I[[Rate_Controller::PATIENT_BOLUS_RATE,now]])) and realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) > 0 >> -/
+def «pbrok.1/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem)
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq ((3600.0 : ℝ) * realOf (GetIn e.vtbi e.itm e.value condNow)
+    / realOf (GetIn e.patient_bolus_rate e.itm e.value condNow)) ((3600 : ℝ) * realOf (Get
+    e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLLt.lt (0 : ℕ) (realOf (Get e.Rate_Controller
+    e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `pbrok.2/Q`:  << RxOKAY() and PB_DURATION_A() and SQUARE_DURATION_A() >> -/
+def «pbrok.2/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem)
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `pbrok.2/W`:  << RxOKAY() and PB_DURATION_A() and (((3600.0 * realOf(I[[vtbi::itm::value,now]])) / realOf(I[[square_bolus_rate::itm::value,now]])) = 3600 * realOf(I[[Rate_Controller::PRESCRIBED_VTBI,now]]) / realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]])) >> -/
+def «pbrok.2/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem)
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq ((3600.0 : ℝ) * realOf (GetIn
+    e.vtbi e.itm e.value condNow) / realOf (GetIn e.square_bolus_rate e.itm e.value condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `rxpri.1/Q`:  << RxOKAY() and DURATIONS() and begin_priming@now >> -/
+def «rxpri.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem)
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (interpAt (Assert.DSLCond.toCond e.begin_priming) condNow))
+
+/-- `rxpri.2/Q`:  << begin_priming@now and RxOKAY() and I[[Rate_Controller::la,now]] = LastAction::StartPriming and DURATIONS() >> -/
+def «rxpri.2/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_priming) condNow)
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem)
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartPriming")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))))
+
+/-- `rxpri.2/W`:  << begin_priming@now and RxOKAY() and (LastAction::StartPriming) = LastAction::StartPriming and DURATIONS() >> -/
+def «rxpri.2/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_priming) condNow)
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem)
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (enumItem "LastAction" "StartPriming") (enumItem
+    "LastAction" "StartPriming")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow)))
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.SQUARE_BOLUS_RATE condNow))))))
+
+/-- `rxpri.3/Q`:  << RxOKAY() and DURATIONS() and PRIME_RATE() and RATE_OUT() >> -/
+def «rxpri.3/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem)
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartPriming")) (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow))
+    (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem
+    "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOcommand"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "KVOalarm")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq
+    (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "PatientButton") then realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq
+    (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf
+    (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get
+    e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get e.Rate_Controller e.BASAL_RATE
+    condNow)))))
+
+/-- `rxpri.3/W`:  << RxOKAY() and DURATIONS() and PRIME_RATE() and (600.0 = PUMP_RATE()) >> -/
+def «rxpri.3/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem)
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartPriming")) (Assert.DSLEq.eq (600.0 : ℝ) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "StopButton"))
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming")))
+    then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate
+    condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "PatientButton") then realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem
+    "LastAction" "ResumeSquareBolus")) then realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE
+    condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.Rate_Controller e.BASAL_RATE condNow)))))
+
+/-- `infusion_flow_rate/V`:  << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >> -/
+def «infusion_flow_rate/V» (e : Env) : Condition := fun condNow =>
+    Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)) (if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq
+    (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOalarm"))
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "TooMuchJuice")))
+    then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "PatientButton") then realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq
+    (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf
+    (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get
+    e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get e.Rate_Controller e.BASAL_RATE
+    condNow))
+
+/-- `prd_end_priming.1/Q`:  << PRIME_RATE() and DURATIONS() and end_priming@now >> -/
+def «prd_end_priming.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartPriming")) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow)))
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.SQUARE_BOLUS_RATE condNow)))) (interpAt (Assert.DSLCond.toCond e.end_priming) condNow))
+
+/-- `prd_end_priming.2/Q`:  << DURATIONS() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >> -/
+def «prd_end_priming.2/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming"))
+
+/-- `prd_end_priming.2/W`:  << DURATIONS() and (LastAction::EndPriming) = LastAction::EndPriming >> -/
+def «prd_end_priming.2/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (Assert.DSLEq.eq (enumItem "LastAction" "EndPriming") (enumItem "LastAction" "EndPriming"))
+
+/-- `prd_end_priming.3/Q`:  << HALT() and DURATIONS() and RATE_OUT() >> -/
+def «prd_end_priming.3/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming")))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)) (if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq
+    (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOalarm"))
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "TooMuchJuice")))
+    then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "PatientButton") then realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq
+    (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf
+    (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get
+    e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get e.Rate_Controller e.BASAL_RATE
+    condNow))))
+
+/-- `prd_end_priming.3/W`:  << HALT() and DURATIONS() and (0.0 = PUMP_RATE()) >> -/
+def «prd_end_priming.3/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming")))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (Assert.DSLEq.eq (0.0 : ℝ) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "PatientButton") then realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem
+    "LastAction" "ResumeSquareBolus")) then realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE
+    condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.Rate_Controller e.BASAL_RATE condNow))))
+
+/-- `pri.1/Q`:  << HALT() and DURATIONS() and begin_priming@now >> -/
+def «pri.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming")))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (interpAt (Assert.DSLCond.toCond e.begin_priming) condNow))
+
+/-- `pri.2/Q`:  << begin_priming@now and DURATIONS() and I[[Rate_Controller::la,now]] = LastAction::StartPriming >> -/
+def «pri.2/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_priming) condNow)
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "StartPriming")))
+
+/-- `pri.2/W`:  << begin_priming@now and DURATIONS() and (LastAction::StartPriming) = LastAction::StartPriming >> -/
+def «pri.2/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_priming) condNow)
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (Assert.DSLEq.eq (enumItem "LastAction" "StartPriming") (enumItem "LastAction" "StartPriming")))
+
+/-- `pri.3/Q`:  << PRIME_RATE() and DURATIONS() and RATE_OUT() >> -/
+def «pri.3/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartPriming")) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow)))
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.SQUARE_BOLUS_RATE condNow)))) (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm
+    e.value condNow)) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "PatientButton") then realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem
+    "LastAction" "ResumeSquareBolus")) then realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE
+    condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.Rate_Controller e.BASAL_RATE condNow))))
+
+/-- `pri.3/W`:  << PRIME_RATE() and DURATIONS() and (600.0 = PUMP_RATE()) >> -/
+def «pri.3/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartPriming")) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow)))
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.SQUARE_BOLUS_RATE condNow)))) (Assert.DSLEq.eq (600.0 : ℝ) (if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "SafetyStopPump"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StopButton")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get
+    e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "PatientButton") then realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get
+    e.Rate_Controller e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties
+    e.Prime_Rate condNow) else realOf (Get e.Rate_Controller e.BASAL_RATE condNow))))
+
+/-- `sap.1/Q`:  << HALT() and DURATIONS() and begin_infusion@now >> -/
+def «sap.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming")))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (interpAt (Assert.DSLCond.toCond e.begin_infusion) condNow))
+
+/-- `sap.2/Q`:  << I[[Rate_Controller::la,now]] = LastAction::StartButton and RxOKAY() and DURATIONS() >> -/
+def «sap.2/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartButton")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow)
+    trueItem) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration
+    condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow)))))
+
+/-- `sap.2/W`:  << (LastAction::StartButton) = LastAction::StartButton and RxOKAY() and DURATIONS() >> -/
+def «sap.2/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (enumItem "LastAction" "StartButton") (enumItem "LastAction"
+    "StartButton")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow)
+    trueItem) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration
+    condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow)))))
+
+/-- `sap.3/Q`:  << BASAL_RATE_A() and DURATIONS() and RATE_OUT() >> -/
+def «sap.3/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StartButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeBasal")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "SquareBolusDone")))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)) (if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq
+    (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOalarm"))
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "TooMuchJuice")))
+    then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "PatientButton") then realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq
+    (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf
+    (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get
+    e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get e.Rate_Controller e.BASAL_RATE
+    condNow))))
+
+/-- `sap.3/W`:  << BASAL_RATE_A() and DURATIONS() and (realOf(I[[basal_rate::itm::value,now]]) = PUMP_RATE()) >> -/
+def «sap.3/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StartButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeBasal")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "SquareBolusDone")))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (Assert.DSLEq.eq (realOf (GetIn e.basal_rate e.itm e.value condNow)) (if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "SafetyStopPump"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StopButton")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get
+    e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "PatientButton") then realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get
+    e.Rate_Controller e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties
+    e.Prime_Rate condNow) else realOf (Get e.Rate_Controller e.BASAL_RATE condNow))))
+
+/-- `patient_button.1/Q`:  << BASAL_RATE_A() and DURATIONS() and patient_request_not_too_soon@now >> -/
+def «patient_button.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StartButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeBasal")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "SquareBolusDone")))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (interpAt (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow))
+
+/-- `patient_button.2/Q`:  << I[[Rate_Controller::la,now]] = LastAction::PatientButton and DURATIONS() >> -/
+def «patient_button.2/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "PatientButton")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `patient_button.2/W`:  << (LastAction::PatientButton) = LastAction::PatientButton and DURATIONS() >> -/
+def «patient_button.2/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (enumItem "LastAction" "PatientButton") (enumItem
+    "LastAction" "PatientButton")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow)))
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `patient_button.3/Q`:  << PB_RATE() and DURATIONS() and RATE_OUT() >> -/
+def «patient_button.3/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "PatientButton")) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow)))
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.SQUARE_BOLUS_RATE condNow)))) (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm
+    e.value condNow)) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "PatientButton") then realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem
+    "LastAction" "ResumeSquareBolus")) then realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE
+    condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.Rate_Controller e.BASAL_RATE condNow))))
+
+/-- `patient_button.3/W`:  << PB_RATE() and DURATIONS() and (realOf(I[[patient_bolus_rate::itm::value,now]]) = PUMP_RATE()) >> -/
+def «patient_button.3/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "PatientButton")) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow)))
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.SQUARE_BOLUS_RATE condNow)))) (Assert.DSLEq.eq (realOf (GetIn e.patient_bolus_rate e.itm
+    e.value condNow)) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "PatientButton") then realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem
+    "LastAction" "ResumeSquareBolus")) then realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE
+    condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.Rate_Controller e.BASAL_RATE condNow))))
+
+/-- `vtbi_delivered.1/W`:  << (LastAction::ResumeBasal) = LastAction::ResumeBasal and DURATIONS() >> -/
+def «vtbi_delivered.1/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (enumItem "LastAction" "ResumeBasal") (enumItem "LastAction"
+    "ResumeBasal")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `vtbi_delivered.1/Q`:  << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and DURATIONS() >> -/
+def «vtbi_delivered.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "ResumeBasal")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `square_bolus.1/Q`:  << BASAL_RATE_A() and DURATIONS() and cp_clinician_request_bolus@now >> -/
+def «square_bolus.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StartButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeBasal")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "SquareBolusDone")))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (interpAt (Assert.DSLCond.toCond e.cp_clinician_request_bolus) condNow))
+
+/-- `square_bolus.2/Q`:  << I[[Rate_Controller::la,now]] = LastAction::StartSquareBolus and DURATIONS() >> -/
+def «square_bolus.2/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartSquareBolus")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `square_bolus.2/W`:  << (LastAction::StartSquareBolus) = LastAction::StartSquareBolus and DURATIONS() >> -/
+def «square_bolus.2/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (enumItem "LastAction" "StartSquareBolus") (enumItem
+    "LastAction" "StartSquareBolus")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow)))
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `square_bolus.3/Q`:  << CCB_RATE() and DURATIONS() and RATE_OUT() >> -/
+def «square_bolus.3/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "ResumeSquareBolus"))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow)))) (Assert.DSLEq.eq
+    (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)) (if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "SafetyStopPump"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StopButton")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get
+    e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "PatientButton") then realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get
+    e.Rate_Controller e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties
+    e.Prime_Rate condNow) else realOf (Get e.Rate_Controller e.BASAL_RATE condNow))))
+
+/-- `square_bolus.3/W`:  << CCB_RATE() and DURATIONS() and (realOf(I[[square_bolus_rate::itm::value,now]]) = PUMP_RATE()) >> -/
+def «square_bolus.3/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "ResumeSquareBolus"))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow)))) (Assert.DSLEq.eq
+    (realOf (GetIn e.square_bolus_rate e.itm e.value condNow)) (if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "SafetyStopPump"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StopButton")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get
+    e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "PatientButton") then realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get
+    e.Rate_Controller e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties
+    e.Prime_Rate condNow) else realOf (Get e.Rate_Controller e.BASAL_RATE condNow))))
+
+/-- `pb_square.1/Q`:  << CCB_RATE() and DURATIONS() and patient_request_not_too_soon@now >> -/
+def «pb_square.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "ResumeSquareBolus"))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow)))) (interpAt
+    (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow))
+
+/-- `pb_square_delivered.1/W`:  << (LastAction::ResumeSquareBolus) = LastAction::ResumeSquareBolus and DURATIONS() >> -/
+def «pb_square_delivered.1/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (enumItem "LastAction" "ResumeSquareBolus") (enumItem
+    "LastAction" "ResumeSquareBolus")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow)))
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `pb_square_delivered.1/Q`:  << I[[Rate_Controller::la,now]] = LastAction::ResumeSquareBolus and DURATIONS() >> -/
+def «pb_square_delivered.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "ResumeSquareBolus")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q`:  << PB_RATE() and DURATIONS() and hw_detected_failure@now >> -/
+def «alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "PatientButton")) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow)))
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.SQUARE_BOLUS_RATE condNow)))) (interpAt (Assert.DSLCond.toCond e.hw_detected_failure)
+    condNow))
+
+/-- `alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q`:  << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >> -/
+def «alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "SafetyStopPump")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) /
+    realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `alarm_halt_ButtonDuringSquare_hw_detected_failure.2/W`:  << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and DURATIONS() >> -/
+def «alarm_halt_ButtonDuringSquare_hw_detected_failure.2/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (enumItem "LastAction" "SafetyStopPump") (enumItem
+    "LastAction" "SafetyStopPump")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow)))
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q`:  << PB_RATE() and DURATIONS() and stop_pumping_completely@now >> -/
+def «alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "PatientButton")) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow)))
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.SQUARE_BOLUS_RATE condNow)))) (interpAt (Assert.DSLCond.toCond e.stop_pumping_completely)
+    condNow))
+
+/-- `alarm_halt_PumpCCBRate_hw_detected_failure.1/Q`:  << CCB_RATE() and DURATIONS() and hw_detected_failure@now >> -/
+def «alarm_halt_PumpCCBRate_hw_detected_failure.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "ResumeSquareBolus"))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow)))) (interpAt
+    (Assert.DSLCond.toCond e.hw_detected_failure) condNow))
+
+/-- `alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q`:  << CCB_RATE() and DURATIONS() and stop_pumping_completely@now >> -/
+def «alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "ResumeSquareBolus"))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow)))) (interpAt
+    (Assert.DSLCond.toCond e.stop_pumping_completely) condNow))
+
+/-- `alarm_halt_PumpBasalRate_hw_detected_failure.1/Q`:  << BASAL_RATE_A() and DURATIONS() and hw_detected_failure@now >> -/
+def «alarm_halt_PumpBasalRate_hw_detected_failure.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StartButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeBasal")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "SquareBolusDone")))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (interpAt (Assert.DSLCond.toCond e.hw_detected_failure) condNow))
+
+/-- `alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q`:  << BASAL_RATE_A() and DURATIONS() and stop_pumping_completely@now >> -/
+def «alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StartButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeBasal")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "SquareBolusDone")))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (interpAt (Assert.DSLCond.toCond e.stop_pumping_completely) condNow))
+
+/-- `alarm_kvo_ButtonDuringSquare.1/Q`:  << PB_RATE() and DURATIONS() and pump_at_KVO_rate@now >> -/
+def «alarm_kvo_ButtonDuringSquare.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "PatientButton")) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow)))
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.SQUARE_BOLUS_RATE condNow)))) (interpAt (Assert.DSLCond.toCond e.pump_at_KVO_rate) condNow))
+
+/-- `alarm_kvo_ButtonDuringSquare.2/Q`:  << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and DURATIONS() >> -/
+def «alarm_kvo_ButtonDuringSquare.2/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "KVOalarm")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration
+    condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `alarm_kvo_ButtonDuringSquare.2/W`:  << (LastAction::KVOalarm) = LastAction::KVOalarm and DURATIONS() >> -/
+def «alarm_kvo_ButtonDuringSquare.2/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (enumItem "LastAction" "KVOalarm") (enumItem "LastAction"
+    "KVOalarm")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration
+    condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+
+/-- `alarm_kvo_ButtonDuringSquare.3/Q`:  << KVO_RATE() and DURATIONS() and RATE_OUT() >> -/
+def «alarm_kvo_ButtonDuringSquare.3/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "TooMuchJuice")))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow)))) (Assert.DSLEq.eq
+    (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)) (if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "SafetyStopPump"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StopButton")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get
+    e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "PatientButton") then realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get
+    e.Rate_Controller e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties
+    e.Prime_Rate condNow) else realOf (Get e.Rate_Controller e.BASAL_RATE condNow))))
+
+/-- `alarm_kvo_ButtonDuringSquare.3/W`:  << KVO_RATE() and DURATIONS() and (1.0 = PUMP_RATE()) >> -/
+def «alarm_kvo_ButtonDuringSquare.3/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "TooMuchJuice")))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow)))) (Assert.DSLEq.eq
+    (1.0 : ℝ) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem
+    "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOcommand"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "KVOalarm")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq
+    (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "PatientButton") then realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq
+    (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf
+    (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get
+    e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get e.Rate_Controller e.BASAL_RATE
+    condNow))))
+
+/-- `alarm_kvo_PumpCCBRate.1/Q`:  << CCB_RATE() and DURATIONS() and pump_at_KVO_rate@now >> -/
+def «alarm_kvo_PumpCCBRate.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "ResumeSquareBolus"))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow)) ((3600 : ℝ) * realOf
+    (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller
+    e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get e.Rate_Controller
+    e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow)))) (interpAt
+    (Assert.DSLCond.toCond e.pump_at_KVO_rate) condNow))
+
+/-- `alarm_kvo_PumpBasalRate.1/Q`:  << BASAL_RATE_A() and DURATIONS() and pump_at_KVO_rate@now >> -/
+def «alarm_kvo_PumpBasalRate.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "StartButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "ResumeBasal")) (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "SquareBolusDone")))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.Rate_Controller e.pb_duration condNow))
+    ((3600 : ℝ) * realOf (Get e.Rate_Controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.Rate_Controller e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLEq.eq (realOf (Get
+    e.Rate_Controller e.square_duration condNow)) ((3600 : ℝ) * realOf (Get e.Rate_Controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.Rate_Controller e.SQUARE_BOLUS_RATE condNow))))
+    (interpAt (Assert.DSLCond.toCond e.pump_at_KVO_rate) condNow))
+
+/-! ## What each action of each transition's effect does, and its triple -/
+
+/-- What a performance `a` of `rxo.1`:  `accept AadlEvent via begin_infusion` does. -/
+def «sem:rxo.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«rxo.1/Q» e) (birth a) → («rxo.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `rxo`:  `first start; then accept AadlEvent via begin_infusion { @Assert{k=AssertKind::po` does. -/
+def «sem:rxo» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 : Occurrence,
+    CarryStart («rxo.1/Q» e) a a1 ∧ CarryDone («rxo.1/Q» e) a1 a ∧
+    «sem:rxo.1» e a1
+
+/-- What a performance `a` of `pbrok.1`:  `assign pb_duration := 3600.0 * vtbi.itm.value / patient_bolus_rate.itm.value` does. -/
+def «sem:pbrok.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«pbrok.1/W» e) (birth a) → («pbrok.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `pbrok.2`:  `assign square_duration := 3600.0 * vtbi.itm.value / square_bolus_rate.itm.value` does. -/
+def «sem:pbrok.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«pbrok.2/W» e) (birth a) → («pbrok.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `pbrok`:  `first start; then assign pb_duration := 3600.0 * vtbi.itm.value / patient_bolus_` does. -/
+def «sem:pbrok» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 : Occurrence,
+    CarryStart («pbrok/P» e) a a1 ∧ Carry («pbrok.1/Q» e) a1 a2 ∧ CarryDone («pbrok.2/Q» e) a2 a ∧
+    «sem:pbrok.1» e a1 ∧ «sem:pbrok.2» e a2
+
+/-- What a performance `a` of `rxpri.1`:  `accept AadlEvent via begin_priming` does. -/
+def «sem:rxpri.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«rxpri.1/Q» e) (birth a) → («rxpri.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `rxpri.2`:  `assign la := iPCA_Types::LastAction::StartPriming` does. -/
+def «sem:rxpri.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«rxpri.2/W» e) (birth a) → («rxpri.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `rxpri.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate as iPCA_Types` does. -/
+def «sem:rxpri.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«rxpri.3/W» e) (birth a) → («rxpri.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `rxpri.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:rxpri.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«rxpri.3/Q» e) (birth a) → («rxpri.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `rxpri`:  `first start; then accept AadlEvent via begin_priming { @Assert{k=AssertKind::pos` does. -/
+def «sem:rxpri» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («rxpri.1/Q» e) a a1 ∧ Carry («rxpri.1/Q» e) a1 a2 ∧ Carry («rxpri.2/Q» e) a2 a3 ∧ Carry («rxpri.3/Q» e) a3 a4 ∧ CarryDone (M_Priming e) a4 a ∧
+    «sem:rxpri.1» e a1 ∧ «sem:rxpri.2» e a2 ∧ «sem:rxpri.3» e a3 ∧ «sem:rxpri.4» e a4
+
+/-- What a performance `a` of `prd_end_priming.1`:  `accept AadlEvent via end_priming` does. -/
+def «sem:prd_end_priming.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.1/Q» e) (birth a) → («prd_end_priming.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `prd_end_priming.2`:  `assign la := iPCA_Types::LastAction::EndPriming` does. -/
+def «sem:prd_end_priming.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.2/W» e) (birth a) → («prd_end_priming.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `prd_end_priming.3`:  `assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate` does. -/
+def «sem:prd_end_priming.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/W» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `prd_end_priming.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:prd_end_priming.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/Q» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `prd_end_priming`:  `first start; then accept AadlEvent via end_priming { @Assert{k=AssertKind::post;` does. -/
+def «sem:prd_end_priming» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («prd_end_priming.1/Q» e) a a1 ∧ Carry («prd_end_priming.1/Q» e) a1 a2 ∧ Carry («prd_end_priming.2/Q» e) a2 a3 ∧ Carry («prd_end_priming.3/Q» e) a3 a4 ∧ CarryDone (M_WaitForStart e) a4 a ∧
+    «sem:prd_end_priming.1» e a1 ∧ «sem:prd_end_priming.2» e a2 ∧ «sem:prd_end_priming.3» e a3 ∧ «sem:prd_end_priming.4» e a4
+
+/-- What a performance `a` of `prd_timeout.1`:  `assign la := iPCA_Types::LastAction::EndPriming` does. -/
+def «sem:prd_timeout.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.2/W» e) (birth a) → («prd_end_priming.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `prd_timeout.2`:  `assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate` does. -/
+def «sem:prd_timeout.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/W» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `prd_timeout.3`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:prd_timeout.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/Q» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `prd_timeout`:  `first start; then assign la := iPCA_Types::LastAction::EndPriming { @Assert{k=As` does. -/
+def «sem:prd_timeout» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 : Occurrence,
+    CarryStart («prd_end_priming.2/W» e) a a1 ∧ Carry («prd_end_priming.2/Q» e) a1 a2 ∧ Carry («prd_end_priming.3/Q» e) a2 a3 ∧ CarryDone (M_WaitForStart e) a3 a ∧
+    «sem:prd_timeout.1» e a1 ∧ «sem:prd_timeout.2» e a2 ∧ «sem:prd_timeout.3» e a3
+
+/-- What a performance `a` of `pri.1`:  `accept AadlEvent via begin_priming` does. -/
+def «sem:pri.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«pri.1/Q» e) (birth a) → («pri.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `pri.2`:  `assign la := iPCA_Types::LastAction::StartPriming` does. -/
+def «sem:pri.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«pri.2/W» e) (birth a) → («pri.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `pri.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate as iPCA_Types` does. -/
+def «sem:pri.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«pri.3/W» e) (birth a) → («pri.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `pri.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:pri.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«pri.3/Q» e) (birth a) → («pri.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `pri`:  `first start; then accept AadlEvent via begin_priming { @Assert{k=AssertKind::pos` does. -/
+def «sem:pri» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («pri.1/Q» e) a a1 ∧ Carry («pri.1/Q» e) a1 a2 ∧ Carry («pri.2/Q» e) a2 a3 ∧ Carry («pri.3/Q» e) a3 a4 ∧ CarryDone (M_Priming e) a4 a ∧
+    «sem:pri.1» e a1 ∧ «sem:pri.2» e a2 ∧ «sem:pri.3» e a3 ∧ «sem:pri.4» e a4
+
+/-- What a performance `a` of `sap.1`:  `accept AadlEvent via begin_infusion` does. -/
+def «sem:sap.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«sap.1/Q» e) (birth a) → («sap.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `sap.2`:  `assign la := iPCA_Types::LastAction::StartButton` does. -/
+def «sem:sap.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«sap.2/W» e) (birth a) → («sap.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `sap.3`:  `assign infusion_flow_rate.itm.value := basal_rate.itm.value` does. -/
+def «sem:sap.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«sap.3/W» e) (birth a) → («sap.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `sap.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:sap.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«sap.3/Q» e) (birth a) → («sap.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `sap`:  `first start; then accept AadlEvent via begin_infusion { @Assert{k=AssertKind::po` does. -/
+def «sem:sap» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («sap.1/Q» e) a a1 ∧ Carry («sap.1/Q» e) a1 a2 ∧ Carry («sap.2/Q» e) a2 a3 ∧ Carry («sap.3/Q» e) a3 a4 ∧ CarryDone (M_PumpBasalRate e) a4 a ∧
+    «sem:sap.1» e a1 ∧ «sem:sap.2» e a2 ∧ «sem:sap.3» e a3 ∧ «sem:sap.4» e a4
+
+/-- What a performance `a` of `patient_button.1`:  `accept AadlEvent via patient_request_not_too_soon` does. -/
+def «sem:patient_button.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«patient_button.1/Q» e) (birth a) → («patient_button.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `patient_button.2`:  `assign la := iPCA_Types::LastAction::PatientButton` does. -/
+def «sem:patient_button.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«patient_button.2/W» e) (birth a) → («patient_button.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `patient_button.3`:  `assign infusion_flow_rate.itm.value := patient_bolus_rate.itm.value` does. -/
+def «sem:patient_button.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«patient_button.3/W» e) (birth a) → («patient_button.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `patient_button.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:patient_button.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«patient_button.3/Q» e) (birth a) → («patient_button.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `patient_button`:  `first start; then accept AadlEvent via patient_request_not_too_soon { @Assert{k=` does. -/
+def «sem:patient_button» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («patient_button.1/Q» e) a a1 ∧ Carry («patient_button.1/Q» e) a1 a2 ∧ Carry («patient_button.2/Q» e) a2 a3 ∧ Carry («patient_button.3/Q» e) a3 a4 ∧ CarryDone (M_PumpPatientButtonVTBI e) a4 a ∧
+    «sem:patient_button.1» e a1 ∧ «sem:patient_button.2» e a2 ∧ «sem:patient_button.3» e a3 ∧ «sem:patient_button.4» e a4
+
+/-- What a performance `a` of `vtbi_delivered.1`:  `assign la := iPCA_Types::LastAction::ResumeBasal` does. -/
+def «sem:vtbi_delivered.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«vtbi_delivered.1/W» e) (birth a) → («vtbi_delivered.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `vtbi_delivered.2`:  `assign infusion_flow_rate.itm.value := basal_rate.itm.value` does. -/
+def «sem:vtbi_delivered.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«sap.3/W» e) (birth a) → («sap.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `vtbi_delivered.3`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:vtbi_delivered.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«sap.3/Q» e) (birth a) → («sap.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `vtbi_delivered`:  `first start; then assign la := iPCA_Types::LastAction::ResumeBasal { @Assert{k=A` does. -/
+def «sem:vtbi_delivered» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 : Occurrence,
+    CarryStart («vtbi_delivered.1/W» e) a a1 ∧ Carry («vtbi_delivered.1/Q» e) a1 a2 ∧ Carry («sap.3/Q» e) a2 a3 ∧ CarryDone (M_PumpBasalRate e) a3 a ∧
+    «sem:vtbi_delivered.1» e a1 ∧ «sem:vtbi_delivered.2» e a2 ∧ «sem:vtbi_delivered.3» e a3
+
+/-- What a performance `a` of `square_bolus.1`:  `accept AadlEvent via cp_clinician_request_bolus` does. -/
+def «sem:square_bolus.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«square_bolus.1/Q» e) (birth a) → («square_bolus.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `square_bolus.2`:  `assign la := iPCA_Types::LastAction::StartSquareBolus` does. -/
+def «sem:square_bolus.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«square_bolus.2/W» e) (birth a) → («square_bolus.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `square_bolus.3`:  `assign infusion_flow_rate.itm.value := square_bolus_rate.itm.value` does. -/
+def «sem:square_bolus.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«square_bolus.3/W» e) (birth a) → («square_bolus.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `square_bolus.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:square_bolus.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«square_bolus.3/Q» e) (birth a) → («square_bolus.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `square_bolus`:  `first start; then accept AadlEvent via cp_clinician_request_bolus { @Assert{k=As` does. -/
+def «sem:square_bolus» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («square_bolus.1/Q» e) a a1 ∧ Carry («square_bolus.1/Q» e) a1 a2 ∧ Carry («square_bolus.2/Q» e) a2 a3 ∧ Carry («square_bolus.3/Q» e) a3 a4 ∧ CarryDone (M_PumpCCBRate e) a4 a ∧
+    «sem:square_bolus.1» e a1 ∧ «sem:square_bolus.2» e a2 ∧ «sem:square_bolus.3» e a3 ∧ «sem:square_bolus.4» e a4
+
+/-- What a performance `a` of `square_delivered.1`:  `assign la := iPCA_Types::LastAction::ResumeBasal` does. -/
+def «sem:square_delivered.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«vtbi_delivered.1/W» e) (birth a) → («vtbi_delivered.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `square_delivered.2`:  `assign infusion_flow_rate.itm.value := basal_rate.itm.value` does. -/
+def «sem:square_delivered.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«sap.3/W» e) (birth a) → («sap.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `square_delivered.3`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:square_delivered.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«sap.3/Q» e) (birth a) → («sap.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `square_delivered`:  `first start; then assign la := iPCA_Types::LastAction::ResumeBasal { @Assert{k=A` does. -/
+def «sem:square_delivered» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 : Occurrence,
+    CarryStart («vtbi_delivered.1/W» e) a a1 ∧ Carry («vtbi_delivered.1/Q» e) a1 a2 ∧ Carry («sap.3/Q» e) a2 a3 ∧ CarryDone (M_PumpBasalRate e) a3 a ∧
+    «sem:square_delivered.1» e a1 ∧ «sem:square_delivered.2» e a2 ∧ «sem:square_delivered.3» e a3
+
+/-- What a performance `a` of `pb_square.1`:  `accept AadlEvent via patient_request_not_too_soon` does. -/
+def «sem:pb_square.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«pb_square.1/Q» e) (birth a) → («pb_square.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `pb_square.2`:  `assign la := iPCA_Types::LastAction::PatientButton` does. -/
+def «sem:pb_square.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«patient_button.2/W» e) (birth a) → («patient_button.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `pb_square.3`:  `assign infusion_flow_rate.itm.value := patient_bolus_rate.itm.value` does. -/
+def «sem:pb_square.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«patient_button.3/W» e) (birth a) → («patient_button.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `pb_square.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:pb_square.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«patient_button.3/Q» e) (birth a) → («patient_button.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `pb_square`:  `first start; then accept AadlEvent via patient_request_not_too_soon { @Assert{k=` does. -/
+def «sem:pb_square» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («pb_square.1/Q» e) a a1 ∧ Carry («pb_square.1/Q» e) a1 a2 ∧ Carry («patient_button.2/Q» e) a2 a3 ∧ Carry («patient_button.3/Q» e) a3 a4 ∧ CarryDone (M_PumpPatientButtonVTBI e) a4 a ∧
+    «sem:pb_square.1» e a1 ∧ «sem:pb_square.2» e a2 ∧ «sem:pb_square.3» e a3 ∧ «sem:pb_square.4» e a4
+
+/-- What a performance `a` of `pb_square_delivered.1`:  `assign la := iPCA_Types::LastAction::ResumeSquareBolus` does. -/
+def «sem:pb_square_delivered.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«pb_square_delivered.1/W» e) (birth a) → («pb_square_delivered.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `pb_square_delivered.2`:  `assign infusion_flow_rate.itm.value := square_bolus_rate.itm.value` does. -/
+def «sem:pb_square_delivered.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«square_bolus.3/W» e) (birth a) → («square_bolus.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `pb_square_delivered.3`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:pb_square_delivered.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«square_bolus.3/Q» e) (birth a) → («square_bolus.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `pb_square_delivered`:  `first start; then assign la := iPCA_Types::LastAction::ResumeSquareBolus { @Asse` does. -/
+def «sem:pb_square_delivered» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 : Occurrence,
+    CarryStart («pb_square_delivered.1/W» e) a a1 ∧ Carry («pb_square_delivered.1/Q» e) a1 a2 ∧ Carry («square_bolus.3/Q» e) a2 a3 ∧ CarryDone (M_PumpCCBRate e) a3 a ∧
+    «sem:pb_square_delivered.1» e a1 ∧ «sem:pb_square_delivered.2» e a2 ∧ «sem:pb_square_delivered.3» e a3
+
+/-- What a performance `a` of `alarm_halt_ButtonDuringSquare_hw_detected_failure.1`:  `accept AadlEvent via hw_detected_failure` does. -/
+def «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) (birth a) → («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_ButtonDuringSquare_hw_detected_failure.2`:  `assign la := iPCA_Types::LastAction::SafetyStopPump` does. -/
+def «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_ButtonDuringSquare_hw_detected_failure.2/W» e) (birth a) → («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_ButtonDuringSquare_hw_detected_failure.3`:  `assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate` does. -/
+def «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/W» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_ButtonDuringSquare_hw_detected_failure.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/Q» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_ButtonDuringSquare_hw_detected_failure`:  `first start; then accept AadlEvent via hw_detected_failure { @Assert{k=AssertKin` does. -/
+def «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) a a1 ∧ Carry («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) a1 a2 ∧ Carry («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a2 a3 ∧ Carry («prd_end_priming.3/Q» e) a3 a4 ∧ CarryDone (M_PumpingSuspended e) a4 a ∧
+    «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure.1» e a1 ∧ «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure.2» e a2 ∧ «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure.3» e a3 ∧ «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure.4» e a4
+
+/-- What a performance `a` of `alarm_halt_ButtonDuringSquare_stop_pumping_completely.1`:  `accept AadlEvent via stop_pumping_completely` does. -/
+def «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) (birth a) → («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_ButtonDuringSquare_stop_pumping_completely.2`:  `assign la := iPCA_Types::LastAction::SafetyStopPump` does. -/
+def «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_ButtonDuringSquare_hw_detected_failure.2/W» e) (birth a) → («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_ButtonDuringSquare_stop_pumping_completely.3`:  `assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate` does. -/
+def «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/W» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_ButtonDuringSquare_stop_pumping_completely.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/Q» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_ButtonDuringSquare_stop_pumping_completely`:  `first start; then accept AadlEvent via stop_pumping_completely { @Assert{k=Asser` does. -/
+def «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) a a1 ∧ Carry («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) a1 a2 ∧ Carry («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a2 a3 ∧ Carry («prd_end_priming.3/Q» e) a3 a4 ∧ CarryDone (M_PumpingSuspended e) a4 a ∧
+    «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely.1» e a1 ∧ «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely.2» e a2 ∧ «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely.3» e a3 ∧ «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely.4» e a4
+
+/-- What a performance `a` of `alarm_halt_PumpCCBRate_hw_detected_failure.1`:  `accept AadlEvent via hw_detected_failure` does. -/
+def «sem:alarm_halt_PumpCCBRate_hw_detected_failure.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_PumpCCBRate_hw_detected_failure.1/Q» e) (birth a) → («alarm_halt_PumpCCBRate_hw_detected_failure.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpCCBRate_hw_detected_failure.2`:  `assign la := iPCA_Types::LastAction::SafetyStopPump` does. -/
+def «sem:alarm_halt_PumpCCBRate_hw_detected_failure.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_ButtonDuringSquare_hw_detected_failure.2/W» e) (birth a) → («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpCCBRate_hw_detected_failure.3`:  `assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate` does. -/
+def «sem:alarm_halt_PumpCCBRate_hw_detected_failure.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/W» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpCCBRate_hw_detected_failure.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:alarm_halt_PumpCCBRate_hw_detected_failure.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/Q» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpCCBRate_hw_detected_failure`:  `first start; then accept AadlEvent via hw_detected_failure { @Assert{k=AssertKin` does. -/
+def «sem:alarm_halt_PumpCCBRate_hw_detected_failure» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («alarm_halt_PumpCCBRate_hw_detected_failure.1/Q» e) a a1 ∧ Carry («alarm_halt_PumpCCBRate_hw_detected_failure.1/Q» e) a1 a2 ∧ Carry («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a2 a3 ∧ Carry («prd_end_priming.3/Q» e) a3 a4 ∧ CarryDone (M_PumpingSuspended e) a4 a ∧
+    «sem:alarm_halt_PumpCCBRate_hw_detected_failure.1» e a1 ∧ «sem:alarm_halt_PumpCCBRate_hw_detected_failure.2» e a2 ∧ «sem:alarm_halt_PumpCCBRate_hw_detected_failure.3» e a3 ∧ «sem:alarm_halt_PumpCCBRate_hw_detected_failure.4» e a4
+
+/-- What a performance `a` of `alarm_halt_PumpCCBRate_stop_pumping_completely.1`:  `accept AadlEvent via stop_pumping_completely` does. -/
+def «sem:alarm_halt_PumpCCBRate_stop_pumping_completely.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q» e) (birth a) → («alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpCCBRate_stop_pumping_completely.2`:  `assign la := iPCA_Types::LastAction::SafetyStopPump` does. -/
+def «sem:alarm_halt_PumpCCBRate_stop_pumping_completely.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_ButtonDuringSquare_hw_detected_failure.2/W» e) (birth a) → («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpCCBRate_stop_pumping_completely.3`:  `assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate` does. -/
+def «sem:alarm_halt_PumpCCBRate_stop_pumping_completely.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/W» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpCCBRate_stop_pumping_completely.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:alarm_halt_PumpCCBRate_stop_pumping_completely.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/Q» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpCCBRate_stop_pumping_completely`:  `first start; then accept AadlEvent via stop_pumping_completely { @Assert{k=Asser` does. -/
+def «sem:alarm_halt_PumpCCBRate_stop_pumping_completely» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q» e) a a1 ∧ Carry («alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q» e) a1 a2 ∧ Carry («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a2 a3 ∧ Carry («prd_end_priming.3/Q» e) a3 a4 ∧ CarryDone (M_PumpingSuspended e) a4 a ∧
+    «sem:alarm_halt_PumpCCBRate_stop_pumping_completely.1» e a1 ∧ «sem:alarm_halt_PumpCCBRate_stop_pumping_completely.2» e a2 ∧ «sem:alarm_halt_PumpCCBRate_stop_pumping_completely.3» e a3 ∧ «sem:alarm_halt_PumpCCBRate_stop_pumping_completely.4» e a4
+
+/-- What a performance `a` of `alarm_halt_PumpBasalRate_hw_detected_failure.1`:  `accept AadlEvent via hw_detected_failure` does. -/
+def «sem:alarm_halt_PumpBasalRate_hw_detected_failure.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_PumpBasalRate_hw_detected_failure.1/Q» e) (birth a) → («alarm_halt_PumpBasalRate_hw_detected_failure.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpBasalRate_hw_detected_failure.2`:  `assign la := iPCA_Types::LastAction::SafetyStopPump` does. -/
+def «sem:alarm_halt_PumpBasalRate_hw_detected_failure.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_ButtonDuringSquare_hw_detected_failure.2/W» e) (birth a) → («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpBasalRate_hw_detected_failure.3`:  `assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate` does. -/
+def «sem:alarm_halt_PumpBasalRate_hw_detected_failure.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/W» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpBasalRate_hw_detected_failure.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:alarm_halt_PumpBasalRate_hw_detected_failure.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/Q» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpBasalRate_hw_detected_failure`:  `first start; then accept AadlEvent via hw_detected_failure { @Assert{k=AssertKin` does. -/
+def «sem:alarm_halt_PumpBasalRate_hw_detected_failure» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («alarm_halt_PumpBasalRate_hw_detected_failure.1/Q» e) a a1 ∧ Carry («alarm_halt_PumpBasalRate_hw_detected_failure.1/Q» e) a1 a2 ∧ Carry («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a2 a3 ∧ Carry («prd_end_priming.3/Q» e) a3 a4 ∧ CarryDone (M_PumpingSuspended e) a4 a ∧
+    «sem:alarm_halt_PumpBasalRate_hw_detected_failure.1» e a1 ∧ «sem:alarm_halt_PumpBasalRate_hw_detected_failure.2» e a2 ∧ «sem:alarm_halt_PumpBasalRate_hw_detected_failure.3» e a3 ∧ «sem:alarm_halt_PumpBasalRate_hw_detected_failure.4» e a4
+
+/-- What a performance `a` of `alarm_halt_PumpBasalRate_stop_pumping_completely.1`:  `accept AadlEvent via stop_pumping_completely` does. -/
+def «sem:alarm_halt_PumpBasalRate_stop_pumping_completely.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q» e) (birth a) → («alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpBasalRate_stop_pumping_completely.2`:  `assign la := iPCA_Types::LastAction::SafetyStopPump` does. -/
+def «sem:alarm_halt_PumpBasalRate_stop_pumping_completely.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_ButtonDuringSquare_hw_detected_failure.2/W» e) (birth a) → («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpBasalRate_stop_pumping_completely.3`:  `assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate` does. -/
+def «sem:alarm_halt_PumpBasalRate_stop_pumping_completely.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/W» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpBasalRate_stop_pumping_completely.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:alarm_halt_PumpBasalRate_stop_pumping_completely.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/Q» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpBasalRate_stop_pumping_completely`:  `first start; then accept AadlEvent via stop_pumping_completely { @Assert{k=Asser` does. -/
+def «sem:alarm_halt_PumpBasalRate_stop_pumping_completely» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q» e) a a1 ∧ Carry («alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q» e) a1 a2 ∧ Carry («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a2 a3 ∧ Carry («prd_end_priming.3/Q» e) a3 a4 ∧ CarryDone (M_PumpingSuspended e) a4 a ∧
+    «sem:alarm_halt_PumpBasalRate_stop_pumping_completely.1» e a1 ∧ «sem:alarm_halt_PumpBasalRate_stop_pumping_completely.2» e a2 ∧ «sem:alarm_halt_PumpBasalRate_stop_pumping_completely.3» e a3 ∧ «sem:alarm_halt_PumpBasalRate_stop_pumping_completely.4» e a4
+
+/-- What a performance `a` of `alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1`:  `accept AadlEvent via hw_detected_failure` does. -/
+def «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) (birth a) → («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.2`:  `assign la := iPCA_Types::LastAction::SafetyStopPump` does. -/
+def «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_ButtonDuringSquare_hw_detected_failure.2/W» e) (birth a) → («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.3`:  `assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate` does. -/
+def «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/W» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/Q» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpPatientButtonVTBI_hw_detected_failure`:  `first start; then accept AadlEvent via hw_detected_failure { @Assert{k=AssertKin` does. -/
+def «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) a a1 ∧ Carry («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) a1 a2 ∧ Carry («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a2 a3 ∧ Carry («prd_end_priming.3/Q» e) a3 a4 ∧ CarryDone (M_PumpingSuspended e) a4 a ∧
+    «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1» e a1 ∧ «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.2» e a2 ∧ «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.3» e a3 ∧ «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4» e a4
+
+/-- What a performance `a` of `alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1`:  `accept AadlEvent via stop_pumping_completely` does. -/
+def «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) (birth a) → («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.2`:  `assign la := iPCA_Types::LastAction::SafetyStopPump` does. -/
+def «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_halt_ButtonDuringSquare_hw_detected_failure.2/W» e) (birth a) → («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.3`:  `assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate` does. -/
+def «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/W» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«prd_end_priming.3/Q» e) (birth a) → («prd_end_priming.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely`:  `first start; then accept AadlEvent via stop_pumping_completely { @Assert{k=Asser` does. -/
+def «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) a a1 ∧ Carry («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) a1 a2 ∧ Carry («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a2 a3 ∧ Carry («prd_end_priming.3/Q» e) a3 a4 ∧ CarryDone (M_PumpingSuspended e) a4 a ∧
+    «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1» e a1 ∧ «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.2» e a2 ∧ «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.3» e a3 ∧ «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4» e a4
+
+/-- What a performance `a` of `alarm_kvo_ButtonDuringSquare.1`:  `accept AadlEvent via pump_at_KVO_rate` does. -/
+def «sem:alarm_kvo_ButtonDuringSquare.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_ButtonDuringSquare.1/Q» e) (birth a) → («alarm_kvo_ButtonDuringSquare.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_ButtonDuringSquare.2`:  `assign la := iPCA_Types::LastAction::KVOalarm` does. -/
+def «sem:alarm_kvo_ButtonDuringSquare.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_ButtonDuringSquare.2/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_ButtonDuringSquare.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::` does. -/
+def «sem:alarm_kvo_ButtonDuringSquare.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_ButtonDuringSquare.3/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_ButtonDuringSquare.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:alarm_kvo_ButtonDuringSquare.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_ButtonDuringSquare.3/Q» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_ButtonDuringSquare`:  `first start; then accept AadlEvent via pump_at_KVO_rate { @Assert{k=AssertKind::` does. -/
+def «sem:alarm_kvo_ButtonDuringSquare» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («alarm_kvo_ButtonDuringSquare.1/Q» e) a a1 ∧ Carry («alarm_kvo_ButtonDuringSquare.1/Q» e) a1 a2 ∧ Carry («alarm_kvo_ButtonDuringSquare.2/Q» e) a2 a3 ∧ Carry («alarm_kvo_ButtonDuringSquare.3/Q» e) a3 a4 ∧ CarryDone (M_PumpKVORate e) a4 a ∧
+    «sem:alarm_kvo_ButtonDuringSquare.1» e a1 ∧ «sem:alarm_kvo_ButtonDuringSquare.2» e a2 ∧ «sem:alarm_kvo_ButtonDuringSquare.3» e a3 ∧ «sem:alarm_kvo_ButtonDuringSquare.4» e a4
+
+/-- What a performance `a` of `alarm_kvo_PumpCCBRate.1`:  `accept AadlEvent via pump_at_KVO_rate` does. -/
+def «sem:alarm_kvo_PumpCCBRate.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_PumpCCBRate.1/Q» e) (birth a) → («alarm_kvo_PumpCCBRate.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_PumpCCBRate.2`:  `assign la := iPCA_Types::LastAction::KVOalarm` does. -/
+def «sem:alarm_kvo_PumpCCBRate.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_ButtonDuringSquare.2/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_PumpCCBRate.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::` does. -/
+def «sem:alarm_kvo_PumpCCBRate.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_ButtonDuringSquare.3/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_PumpCCBRate.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:alarm_kvo_PumpCCBRate.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_ButtonDuringSquare.3/Q» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_PumpCCBRate`:  `first start; then accept AadlEvent via pump_at_KVO_rate { @Assert{k=AssertKind::` does. -/
+def «sem:alarm_kvo_PumpCCBRate» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («alarm_kvo_PumpCCBRate.1/Q» e) a a1 ∧ Carry («alarm_kvo_PumpCCBRate.1/Q» e) a1 a2 ∧ Carry («alarm_kvo_ButtonDuringSquare.2/Q» e) a2 a3 ∧ Carry («alarm_kvo_ButtonDuringSquare.3/Q» e) a3 a4 ∧ CarryDone (M_PumpKVORate e) a4 a ∧
+    «sem:alarm_kvo_PumpCCBRate.1» e a1 ∧ «sem:alarm_kvo_PumpCCBRate.2» e a2 ∧ «sem:alarm_kvo_PumpCCBRate.3» e a3 ∧ «sem:alarm_kvo_PumpCCBRate.4» e a4
+
+/-- What a performance `a` of `alarm_kvo_PumpBasalRate.1`:  `accept AadlEvent via pump_at_KVO_rate` does. -/
+def «sem:alarm_kvo_PumpBasalRate.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_PumpBasalRate.1/Q» e) (birth a) → («alarm_kvo_PumpBasalRate.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_PumpBasalRate.2`:  `assign la := iPCA_Types::LastAction::KVOalarm` does. -/
+def «sem:alarm_kvo_PumpBasalRate.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_ButtonDuringSquare.2/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_PumpBasalRate.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::` does. -/
+def «sem:alarm_kvo_PumpBasalRate.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_ButtonDuringSquare.3/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_PumpBasalRate.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:alarm_kvo_PumpBasalRate.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_ButtonDuringSquare.3/Q» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_PumpBasalRate`:  `first start; then accept AadlEvent via pump_at_KVO_rate { @Assert{k=AssertKind::` does. -/
+def «sem:alarm_kvo_PumpBasalRate» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («alarm_kvo_PumpBasalRate.1/Q» e) a a1 ∧ Carry («alarm_kvo_PumpBasalRate.1/Q» e) a1 a2 ∧ Carry («alarm_kvo_ButtonDuringSquare.2/Q» e) a2 a3 ∧ Carry («alarm_kvo_ButtonDuringSquare.3/Q» e) a3 a4 ∧ CarryDone (M_PumpKVORate e) a4 a ∧
+    «sem:alarm_kvo_PumpBasalRate.1» e a1 ∧ «sem:alarm_kvo_PumpBasalRate.2» e a2 ∧ «sem:alarm_kvo_PumpBasalRate.3» e a3 ∧ «sem:alarm_kvo_PumpBasalRate.4» e a4
+
+/-- What a performance `a` of `alarm_kvo_PumpPatientButtonVTBI.1`:  `accept AadlEvent via pump_at_KVO_rate` does. -/
+def «sem:alarm_kvo_PumpPatientButtonVTBI.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_ButtonDuringSquare.1/Q» e) (birth a) → («alarm_kvo_ButtonDuringSquare.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_PumpPatientButtonVTBI.2`:  `assign la := iPCA_Types::LastAction::KVOalarm` does. -/
+def «sem:alarm_kvo_PumpPatientButtonVTBI.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_ButtonDuringSquare.2/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_PumpPatientButtonVTBI.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::` does. -/
+def «sem:alarm_kvo_PumpPatientButtonVTBI.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_ButtonDuringSquare.3/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_PumpPatientButtonVTBI.4`:  `send infusion_flow_rate.itm via infusion_flow_rate` does. -/
+def «sem:alarm_kvo_PumpPatientButtonVTBI.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«alarm_kvo_ButtonDuringSquare.3/Q» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `alarm_kvo_PumpPatientButtonVTBI`:  `first start; then accept AadlEvent via pump_at_KVO_rate { @Assert{k=AssertKind::` does. -/
+def «sem:alarm_kvo_PumpPatientButtonVTBI» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («alarm_kvo_ButtonDuringSquare.1/Q» e) a a1 ∧ Carry («alarm_kvo_ButtonDuringSquare.1/Q» e) a1 a2 ∧ Carry («alarm_kvo_ButtonDuringSquare.2/Q» e) a2 a3 ∧ Carry («alarm_kvo_ButtonDuringSquare.3/Q» e) a3 a4 ∧ CarryDone (M_PumpKVORate e) a4 a ∧
+    «sem:alarm_kvo_PumpPatientButtonVTBI.1» e a1 ∧ «sem:alarm_kvo_PumpPatientButtonVTBI.2» e a2 ∧ «sem:alarm_kvo_PumpPatientButtonVTBI.3» e a3 ∧ «sem:alarm_kvo_PumpPatientButtonVTBI.4» e a4
+
+open PCA_2.Rate_Controller.i in
+section
+theorem «tri:rxo.1» (e : Env) (a : Occurrence) (h : «sem:rxo.1» e a) :
+    Triple («rxo.1/Q» e) a («rxo.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:rxo» (e : Env) (a : Occurrence) (h : «sem:rxo» e a) :
+    Triple («rxo.1/Q» e) a (M_CheckPBR e) :=
+  by obtain ⟨a1, hst, hd, hs1⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_one («tri:rxo.1» e a1 hs1))
+       hd (fun t h => («rxo.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:pbrok.1» (e : Env) (a : Occurrence) (h : «sem:pbrok.1» e a) :
+    Triple («pbrok/P» e) a («pbrok.1/Q» e) :=
+  reduce_assignment h (fun t h => («pbrok.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:pbrok.2» (e : Env) (a : Occurrence) (h : «sem:pbrok.2» e a) :
+    Triple («pbrok.1/Q» e) a («pbrok.2/Q» e) :=
+  reduce_assignment h (fun t h => («pbrok.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:pbrok» (e : Env) (a : Occurrence) (h : «sem:pbrok» e a) :
+    Triple («pbrok/P» e) a (M_RxApproved e) :=
+  by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_one («tri:pbrok.1» e a1 hs1)) hc1 («tri:pbrok.2» e a2 hs2))
+       hd (fun t h => («pbrok.3» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:rxpri.1» (e : Env) (a : Occurrence) (h : «sem:rxpri.1» e a) :
+    Triple («rxpri.1/Q» e) a («rxpri.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:rxpri.2» (e : Env) (a : Occurrence) (h : «sem:rxpri.2» e a) :
+    Triple («rxpri.1/Q» e) a («rxpri.2/Q» e) :=
+  reduce_assignment h (fun t h => («rxpri.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:rxpri.3» (e : Env) (a : Occurrence) (h : «sem:rxpri.3» e a) :
+    Triple («rxpri.2/Q» e) a («rxpri.3/Q» e) :=
+  reduce_assignment h (fun t h => («rxpri.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:rxpri.4» (e : Env) (a : Occurrence) (h : «sem:rxpri.4» e a) :
+    Triple («rxpri.3/Q» e) a (M_Priming e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («rxpri.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:rxpri» (e : Env) (a : Occurrence) (h : «sem:rxpri» e a) :
+    Triple («rxpri.1/Q» e) a (M_Priming e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:rxpri.1» e a1 hs1)) hc1 («tri:rxpri.2» e a2 hs2)) hc2 («tri:rxpri.3» e a3 hs3)) hc3 («tri:rxpri.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:prd_end_priming.1» (e : Env) (a : Occurrence) (h : «sem:prd_end_priming.1» e a) :
+    Triple («prd_end_priming.1/Q» e) a («prd_end_priming.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:prd_end_priming.2» (e : Env) (a : Occurrence) (h : «sem:prd_end_priming.2» e a) :
+    Triple («prd_end_priming.1/Q» e) a («prd_end_priming.2/Q» e) :=
+  reduce_assignment h (fun t h => («prd_end_priming.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:prd_end_priming.3» (e : Env) (a : Occurrence) (h : «sem:prd_end_priming.3» e a) :
+    Triple («prd_end_priming.2/Q» e) a («prd_end_priming.3/Q» e) :=
+  reduce_assignment h (fun t h => («prd_end_priming.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:prd_end_priming.4» (e : Env) (a : Occurrence) (h : «sem:prd_end_priming.4» e a) :
+    Triple («prd_end_priming.3/Q» e) a (M_WaitForStart e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («prd_end_priming.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:prd_end_priming» (e : Env) (a : Occurrence) (h : «sem:prd_end_priming» e a) :
+    Triple («prd_end_priming.1/Q» e) a (M_WaitForStart e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:prd_end_priming.1» e a1 hs1)) hc1 («tri:prd_end_priming.2» e a2 hs2)) hc2 («tri:prd_end_priming.3» e a3 hs3)) hc3 («tri:prd_end_priming.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:prd_timeout.1» (e : Env) (a : Occurrence) (h : «sem:prd_timeout.1» e a) :
+    Triple («prd_end_priming.2/W» e) a («prd_end_priming.2/Q» e) :=
+  reduce_assignment h (fun _ h => h)
+
+theorem «tri:prd_timeout.2» (e : Env) (a : Occurrence) (h : «sem:prd_timeout.2» e a) :
+    Triple («prd_end_priming.2/Q» e) a («prd_end_priming.3/Q» e) :=
+  reduce_assignment h (fun t h => («prd_timeout.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:prd_timeout.3» (e : Env) (a : Occurrence) (h : «sem:prd_timeout.3» e a) :
+    Triple («prd_end_priming.3/Q» e) a (M_WaitForStart e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («prd_timeout.3.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:prd_timeout» (e : Env) (a : Occurrence) (h : «sem:prd_timeout» e a) :
+    Triple («prd_end_priming.2/W» e) a (M_WaitForStart e) :=
+  by obtain ⟨a1, a2, a3, hst, hc1, hc2, hd, hs1, hs2, hs3⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_one («tri:prd_timeout.1» e a1 hs1)) hc1 («tri:prd_timeout.2» e a2 hs2)) hc2 («tri:prd_timeout.3» e a3 hs3))
+       hd (fun _ h => h)
+
+theorem «tri:pri.1» (e : Env) (a : Occurrence) (h : «sem:pri.1» e a) :
+    Triple («pri.1/Q» e) a («pri.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:pri.2» (e : Env) (a : Occurrence) (h : «sem:pri.2» e a) :
+    Triple («pri.1/Q» e) a («pri.2/Q» e) :=
+  reduce_assignment h (fun t h => («pri.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:pri.3» (e : Env) (a : Occurrence) (h : «sem:pri.3» e a) :
+    Triple («pri.2/Q» e) a («pri.3/Q» e) :=
+  reduce_assignment h (fun t h => («pri.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:pri.4» (e : Env) (a : Occurrence) (h : «sem:pri.4» e a) :
+    Triple («pri.3/Q» e) a (M_Priming e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («pri.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:pri» (e : Env) (a : Occurrence) (h : «sem:pri» e a) :
+    Triple («pri.1/Q» e) a (M_Priming e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:pri.1» e a1 hs1)) hc1 («tri:pri.2» e a2 hs2)) hc2 («tri:pri.3» e a3 hs3)) hc3 («tri:pri.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:sap.1» (e : Env) (a : Occurrence) (h : «sem:sap.1» e a) :
+    Triple («sap.1/Q» e) a («sap.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:sap.2» (e : Env) (a : Occurrence) (h : «sem:sap.2» e a) :
+    Triple («sap.1/Q» e) a («sap.2/Q» e) :=
+  reduce_assignment h (fun t h => («sap.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:sap.3» (e : Env) (a : Occurrence) (h : «sem:sap.3» e a) :
+    Triple («sap.2/Q» e) a («sap.3/Q» e) :=
+  reduce_assignment h (fun t h => («sap.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:sap.4» (e : Env) (a : Occurrence) (h : «sem:sap.4» e a) :
+    Triple («sap.3/Q» e) a (M_PumpBasalRate e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («sap.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:sap» (e : Env) (a : Occurrence) (h : «sem:sap» e a) :
+    Triple («sap.1/Q» e) a (M_PumpBasalRate e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:sap.1» e a1 hs1)) hc1 («tri:sap.2» e a2 hs2)) hc2 («tri:sap.3» e a3 hs3)) hc3 («tri:sap.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:patient_button.1» (e : Env) (a : Occurrence) (h : «sem:patient_button.1» e a) :
+    Triple («patient_button.1/Q» e) a («patient_button.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:patient_button.2» (e : Env) (a : Occurrence) (h : «sem:patient_button.2» e a) :
+    Triple («patient_button.1/Q» e) a («patient_button.2/Q» e) :=
+  reduce_assignment h (fun t h => («patient_button.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:patient_button.3» (e : Env) (a : Occurrence) (h : «sem:patient_button.3» e a) :
+    Triple («patient_button.2/Q» e) a («patient_button.3/Q» e) :=
+  reduce_assignment h (fun t h => («patient_button.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:patient_button.4» (e : Env) (a : Occurrence) (h : «sem:patient_button.4» e a) :
+    Triple («patient_button.3/Q» e) a (M_PumpPatientButtonVTBI e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («patient_button.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:patient_button» (e : Env) (a : Occurrence) (h : «sem:patient_button» e a) :
+    Triple («patient_button.1/Q» e) a (M_PumpPatientButtonVTBI e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:patient_button.1» e a1 hs1)) hc1 («tri:patient_button.2» e a2 hs2)) hc2 («tri:patient_button.3» e a3 hs3)) hc3 («tri:patient_button.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:vtbi_delivered.1» (e : Env) (a : Occurrence) (h : «sem:vtbi_delivered.1» e a) :
+    Triple («vtbi_delivered.1/W» e) a («vtbi_delivered.1/Q» e) :=
+  reduce_assignment h (fun _ h => h)
+
+theorem «tri:vtbi_delivered.2» (e : Env) (a : Occurrence) (h : «sem:vtbi_delivered.2» e a) :
+    Triple («vtbi_delivered.1/Q» e) a («sap.3/Q» e) :=
+  reduce_assignment h (fun t h => («vtbi_delivered.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:vtbi_delivered.3» (e : Env) (a : Occurrence) (h : «sem:vtbi_delivered.3» e a) :
+    Triple («sap.3/Q» e) a (M_PumpBasalRate e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («vtbi_delivered.3.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:vtbi_delivered» (e : Env) (a : Occurrence) (h : «sem:vtbi_delivered» e a) :
+    Triple («vtbi_delivered.1/W» e) a (M_PumpBasalRate e) :=
+  by obtain ⟨a1, a2, a3, hst, hc1, hc2, hd, hs1, hs2, hs3⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_one («tri:vtbi_delivered.1» e a1 hs1)) hc1 («tri:vtbi_delivered.2» e a2 hs2)) hc2 («tri:vtbi_delivered.3» e a3 hs3))
+       hd (fun _ h => h)
+
+theorem «tri:square_bolus.1» (e : Env) (a : Occurrence) (h : «sem:square_bolus.1» e a) :
+    Triple («square_bolus.1/Q» e) a («square_bolus.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:square_bolus.2» (e : Env) (a : Occurrence) (h : «sem:square_bolus.2» e a) :
+    Triple («square_bolus.1/Q» e) a («square_bolus.2/Q» e) :=
+  reduce_assignment h (fun t h => («square_bolus.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:square_bolus.3» (e : Env) (a : Occurrence) (h : «sem:square_bolus.3» e a) :
+    Triple («square_bolus.2/Q» e) a («square_bolus.3/Q» e) :=
+  reduce_assignment h (fun t h => («square_bolus.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:square_bolus.4» (e : Env) (a : Occurrence) (h : «sem:square_bolus.4» e a) :
+    Triple («square_bolus.3/Q» e) a (M_PumpCCBRate e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («square_bolus.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:square_bolus» (e : Env) (a : Occurrence) (h : «sem:square_bolus» e a) :
+    Triple («square_bolus.1/Q» e) a (M_PumpCCBRate e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:square_bolus.1» e a1 hs1)) hc1 («tri:square_bolus.2» e a2 hs2)) hc2 («tri:square_bolus.3» e a3 hs3)) hc3 («tri:square_bolus.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:square_delivered.1» (e : Env) (a : Occurrence) (h : «sem:square_delivered.1» e a) :
+    Triple («vtbi_delivered.1/W» e) a («vtbi_delivered.1/Q» e) :=
+  reduce_assignment h (fun _ h => h)
+
+theorem «tri:square_delivered.2» (e : Env) (a : Occurrence) (h : «sem:square_delivered.2» e a) :
+    Triple («vtbi_delivered.1/Q» e) a («sap.3/Q» e) :=
+  reduce_assignment h (fun t h => («square_delivered.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:square_delivered.3» (e : Env) (a : Occurrence) (h : «sem:square_delivered.3» e a) :
+    Triple («sap.3/Q» e) a (M_PumpBasalRate e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («square_delivered.3.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:square_delivered» (e : Env) (a : Occurrence) (h : «sem:square_delivered» e a) :
+    Triple («vtbi_delivered.1/W» e) a (M_PumpBasalRate e) :=
+  by obtain ⟨a1, a2, a3, hst, hc1, hc2, hd, hs1, hs2, hs3⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_one («tri:square_delivered.1» e a1 hs1)) hc1 («tri:square_delivered.2» e a2 hs2)) hc2 («tri:square_delivered.3» e a3 hs3))
+       hd (fun _ h => h)
+
+theorem «tri:pb_square.1» (e : Env) (a : Occurrence) (h : «sem:pb_square.1» e a) :
+    Triple («pb_square.1/Q» e) a («pb_square.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:pb_square.2» (e : Env) (a : Occurrence) (h : «sem:pb_square.2» e a) :
+    Triple («pb_square.1/Q» e) a («patient_button.2/Q» e) :=
+  reduce_assignment h (fun t h => («pb_square.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:pb_square.3» (e : Env) (a : Occurrence) (h : «sem:pb_square.3» e a) :
+    Triple («patient_button.2/Q» e) a («patient_button.3/Q» e) :=
+  reduce_assignment h (fun t h => («pb_square.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:pb_square.4» (e : Env) (a : Occurrence) (h : «sem:pb_square.4» e a) :
+    Triple («patient_button.3/Q» e) a (M_PumpPatientButtonVTBI e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («pb_square.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:pb_square» (e : Env) (a : Occurrence) (h : «sem:pb_square» e a) :
+    Triple («pb_square.1/Q» e) a (M_PumpPatientButtonVTBI e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:pb_square.1» e a1 hs1)) hc1 («tri:pb_square.2» e a2 hs2)) hc2 («tri:pb_square.3» e a3 hs3)) hc3 («tri:pb_square.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:pb_square_delivered.1» (e : Env) (a : Occurrence) (h : «sem:pb_square_delivered.1» e a) :
+    Triple («pb_square_delivered.1/W» e) a («pb_square_delivered.1/Q» e) :=
+  reduce_assignment h (fun _ h => h)
+
+theorem «tri:pb_square_delivered.2» (e : Env) (a : Occurrence) (h : «sem:pb_square_delivered.2» e a) :
+    Triple («pb_square_delivered.1/Q» e) a («square_bolus.3/Q» e) :=
+  reduce_assignment h (fun t h => («pb_square_delivered.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:pb_square_delivered.3» (e : Env) (a : Occurrence) (h : «sem:pb_square_delivered.3» e a) :
+    Triple («square_bolus.3/Q» e) a (M_PumpCCBRate e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («pb_square_delivered.3.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:pb_square_delivered» (e : Env) (a : Occurrence) (h : «sem:pb_square_delivered» e a) :
+    Triple («pb_square_delivered.1/W» e) a (M_PumpCCBRate e) :=
+  by obtain ⟨a1, a2, a3, hst, hc1, hc2, hd, hs1, hs2, hs3⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_one («tri:pb_square_delivered.1» e a1 hs1)) hc1 («tri:pb_square_delivered.2» e a2 hs2)) hc2 («tri:pb_square_delivered.3» e a3 hs3))
+       hd (fun _ h => h)
+
+theorem «tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.1» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure.1» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) a («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.2» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure.2» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) a («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_ButtonDuringSquare_hw_detected_failure.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.3» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure.3» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a («prd_end_priming.3/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_ButtonDuringSquare_hw_detected_failure.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure.4» e a) :
+    Triple («prd_end_priming.3/Q» e) a (M_PumpingSuspended e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («alarm_halt_ButtonDuringSquare_hw_detected_failure.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:alarm_halt_ButtonDuringSquare_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) a (M_PumpingSuspended e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.1» e a1 hs1)) hc1 («tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.2» e a2 hs2)) hc2 («tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.3» e a3 hs3)) hc3 («tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.1» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely.1» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) a («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.2» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely.2» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) a («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_ButtonDuringSquare_stop_pumping_completely.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.3» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely.3» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a («prd_end_priming.3/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_ButtonDuringSquare_stop_pumping_completely.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely.4» e a) :
+    Triple («prd_end_priming.3/Q» e) a (M_PumpingSuspended e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («alarm_halt_ButtonDuringSquare_stop_pumping_completely.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) a (M_PumpingSuspended e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.1» e a1 hs1)) hc1 («tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.2» e a2 hs2)) hc2 («tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.3» e a3 hs3)) hc3 («tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:alarm_halt_PumpCCBRate_hw_detected_failure.1» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_hw_detected_failure.1» e a) :
+    Triple («alarm_halt_PumpCCBRate_hw_detected_failure.1/Q» e) a («alarm_halt_PumpCCBRate_hw_detected_failure.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:alarm_halt_PumpCCBRate_hw_detected_failure.2» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_hw_detected_failure.2» e a) :
+    Triple («alarm_halt_PumpCCBRate_hw_detected_failure.1/Q» e) a («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_PumpCCBRate_hw_detected_failure.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_PumpCCBRate_hw_detected_failure.3» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_hw_detected_failure.3» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a («prd_end_priming.3/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_PumpCCBRate_hw_detected_failure.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_PumpCCBRate_hw_detected_failure.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_hw_detected_failure.4» e a) :
+    Triple («prd_end_priming.3/Q» e) a (M_PumpingSuspended e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («alarm_halt_PumpCCBRate_hw_detected_failure.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:alarm_halt_PumpCCBRate_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_hw_detected_failure» e a) :
+    Triple («alarm_halt_PumpCCBRate_hw_detected_failure.1/Q» e) a (M_PumpingSuspended e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:alarm_halt_PumpCCBRate_hw_detected_failure.1» e a1 hs1)) hc1 («tri:alarm_halt_PumpCCBRate_hw_detected_failure.2» e a2 hs2)) hc2 («tri:alarm_halt_PumpCCBRate_hw_detected_failure.3» e a3 hs3)) hc3 («tri:alarm_halt_PumpCCBRate_hw_detected_failure.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:alarm_halt_PumpCCBRate_stop_pumping_completely.1» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_stop_pumping_completely.1» e a) :
+    Triple («alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q» e) a («alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:alarm_halt_PumpCCBRate_stop_pumping_completely.2» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_stop_pumping_completely.2» e a) :
+    Triple («alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q» e) a («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_PumpCCBRate_stop_pumping_completely.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_PumpCCBRate_stop_pumping_completely.3» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_stop_pumping_completely.3» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a («prd_end_priming.3/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_PumpCCBRate_stop_pumping_completely.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_PumpCCBRate_stop_pumping_completely.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_stop_pumping_completely.4» e a) :
+    Triple («prd_end_priming.3/Q» e) a (M_PumpingSuspended e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («alarm_halt_PumpCCBRate_stop_pumping_completely.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:alarm_halt_PumpCCBRate_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_stop_pumping_completely» e a) :
+    Triple («alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q» e) a (M_PumpingSuspended e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:alarm_halt_PumpCCBRate_stop_pumping_completely.1» e a1 hs1)) hc1 («tri:alarm_halt_PumpCCBRate_stop_pumping_completely.2» e a2 hs2)) hc2 («tri:alarm_halt_PumpCCBRate_stop_pumping_completely.3» e a3 hs3)) hc3 («tri:alarm_halt_PumpCCBRate_stop_pumping_completely.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:alarm_halt_PumpBasalRate_hw_detected_failure.1» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_hw_detected_failure.1» e a) :
+    Triple («alarm_halt_PumpBasalRate_hw_detected_failure.1/Q» e) a («alarm_halt_PumpBasalRate_hw_detected_failure.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:alarm_halt_PumpBasalRate_hw_detected_failure.2» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_hw_detected_failure.2» e a) :
+    Triple («alarm_halt_PumpBasalRate_hw_detected_failure.1/Q» e) a («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_PumpBasalRate_hw_detected_failure.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_PumpBasalRate_hw_detected_failure.3» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_hw_detected_failure.3» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a («prd_end_priming.3/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_PumpBasalRate_hw_detected_failure.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_PumpBasalRate_hw_detected_failure.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_hw_detected_failure.4» e a) :
+    Triple («prd_end_priming.3/Q» e) a (M_PumpingSuspended e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («alarm_halt_PumpBasalRate_hw_detected_failure.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:alarm_halt_PumpBasalRate_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_hw_detected_failure» e a) :
+    Triple («alarm_halt_PumpBasalRate_hw_detected_failure.1/Q» e) a (M_PumpingSuspended e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:alarm_halt_PumpBasalRate_hw_detected_failure.1» e a1 hs1)) hc1 («tri:alarm_halt_PumpBasalRate_hw_detected_failure.2» e a2 hs2)) hc2 («tri:alarm_halt_PumpBasalRate_hw_detected_failure.3» e a3 hs3)) hc3 («tri:alarm_halt_PumpBasalRate_hw_detected_failure.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:alarm_halt_PumpBasalRate_stop_pumping_completely.1» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_stop_pumping_completely.1» e a) :
+    Triple («alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q» e) a («alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:alarm_halt_PumpBasalRate_stop_pumping_completely.2» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_stop_pumping_completely.2» e a) :
+    Triple («alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q» e) a («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_PumpBasalRate_stop_pumping_completely.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_PumpBasalRate_stop_pumping_completely.3» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_stop_pumping_completely.3» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a («prd_end_priming.3/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_PumpBasalRate_stop_pumping_completely.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_PumpBasalRate_stop_pumping_completely.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_stop_pumping_completely.4» e a) :
+    Triple («prd_end_priming.3/Q» e) a (M_PumpingSuspended e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («alarm_halt_PumpBasalRate_stop_pumping_completely.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:alarm_halt_PumpBasalRate_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_stop_pumping_completely» e a) :
+    Triple («alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q» e) a (M_PumpingSuspended e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:alarm_halt_PumpBasalRate_stop_pumping_completely.1» e a1 hs1)) hc1 («tri:alarm_halt_PumpBasalRate_stop_pumping_completely.2» e a2 hs2)) hc2 («tri:alarm_halt_PumpBasalRate_stop_pumping_completely.3» e a3 hs3)) hc3 («tri:alarm_halt_PumpBasalRate_stop_pumping_completely.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) a («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.2» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.2» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) a («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.3» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.3» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a («prd_end_priming.3/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4» e a) :
+    Triple («prd_end_priming.3/Q» e) a (M_PumpingSuspended e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) a (M_PumpingSuspended e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1» e a1 hs1)) hc1 («tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.2» e a2 hs2)) hc2 («tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.3» e a3 hs3)) hc3 («tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) a («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.2» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.2» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) a («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.3» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.3» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_hw_detected_failure.2/Q» e) a («prd_end_priming.3/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4» e a) :
+    Triple («prd_end_priming.3/Q» e) a (M_PumpingSuspended e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely» e a) :
+    Triple («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) a (M_PumpingSuspended e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1» e a1 hs1)) hc1 («tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.2» e a2 hs2)) hc2 («tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.3» e a3 hs3)) hc3 («tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:alarm_kvo_ButtonDuringSquare.1» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_ButtonDuringSquare.1» e a) :
+    Triple («alarm_kvo_ButtonDuringSquare.1/Q» e) a («alarm_kvo_ButtonDuringSquare.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:alarm_kvo_ButtonDuringSquare.2» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_ButtonDuringSquare.2» e a) :
+    Triple («alarm_kvo_ButtonDuringSquare.1/Q» e) a («alarm_kvo_ButtonDuringSquare.2/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_kvo_ButtonDuringSquare.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_kvo_ButtonDuringSquare.3» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_ButtonDuringSquare.3» e a) :
+    Triple («alarm_kvo_ButtonDuringSquare.2/Q» e) a («alarm_kvo_ButtonDuringSquare.3/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_kvo_ButtonDuringSquare.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_kvo_ButtonDuringSquare.4» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_ButtonDuringSquare.4» e a) :
+    Triple («alarm_kvo_ButtonDuringSquare.3/Q» e) a (M_PumpKVORate e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («alarm_kvo_ButtonDuringSquare.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:alarm_kvo_ButtonDuringSquare» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_ButtonDuringSquare» e a) :
+    Triple («alarm_kvo_ButtonDuringSquare.1/Q» e) a (M_PumpKVORate e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:alarm_kvo_ButtonDuringSquare.1» e a1 hs1)) hc1 («tri:alarm_kvo_ButtonDuringSquare.2» e a2 hs2)) hc2 («tri:alarm_kvo_ButtonDuringSquare.3» e a3 hs3)) hc3 («tri:alarm_kvo_ButtonDuringSquare.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:alarm_kvo_PumpCCBRate.1» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpCCBRate.1» e a) :
+    Triple («alarm_kvo_PumpCCBRate.1/Q» e) a («alarm_kvo_PumpCCBRate.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:alarm_kvo_PumpCCBRate.2» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpCCBRate.2» e a) :
+    Triple («alarm_kvo_PumpCCBRate.1/Q» e) a («alarm_kvo_ButtonDuringSquare.2/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_kvo_PumpCCBRate.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_kvo_PumpCCBRate.3» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpCCBRate.3» e a) :
+    Triple («alarm_kvo_ButtonDuringSquare.2/Q» e) a («alarm_kvo_ButtonDuringSquare.3/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_kvo_PumpCCBRate.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_kvo_PumpCCBRate.4» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpCCBRate.4» e a) :
+    Triple («alarm_kvo_ButtonDuringSquare.3/Q» e) a (M_PumpKVORate e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («alarm_kvo_PumpCCBRate.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:alarm_kvo_PumpCCBRate» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpCCBRate» e a) :
+    Triple («alarm_kvo_PumpCCBRate.1/Q» e) a (M_PumpKVORate e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:alarm_kvo_PumpCCBRate.1» e a1 hs1)) hc1 («tri:alarm_kvo_PumpCCBRate.2» e a2 hs2)) hc2 («tri:alarm_kvo_PumpCCBRate.3» e a3 hs3)) hc3 («tri:alarm_kvo_PumpCCBRate.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:alarm_kvo_PumpBasalRate.1» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpBasalRate.1» e a) :
+    Triple («alarm_kvo_PumpBasalRate.1/Q» e) a («alarm_kvo_PumpBasalRate.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:alarm_kvo_PumpBasalRate.2» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpBasalRate.2» e a) :
+    Triple («alarm_kvo_PumpBasalRate.1/Q» e) a («alarm_kvo_ButtonDuringSquare.2/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_kvo_PumpBasalRate.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_kvo_PumpBasalRate.3» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpBasalRate.3» e a) :
+    Triple («alarm_kvo_ButtonDuringSquare.2/Q» e) a («alarm_kvo_ButtonDuringSquare.3/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_kvo_PumpBasalRate.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_kvo_PumpBasalRate.4» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpBasalRate.4» e a) :
+    Triple («alarm_kvo_ButtonDuringSquare.3/Q» e) a (M_PumpKVORate e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («alarm_kvo_PumpBasalRate.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:alarm_kvo_PumpBasalRate» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpBasalRate» e a) :
+    Triple («alarm_kvo_PumpBasalRate.1/Q» e) a (M_PumpKVORate e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:alarm_kvo_PumpBasalRate.1» e a1 hs1)) hc1 («tri:alarm_kvo_PumpBasalRate.2» e a2 hs2)) hc2 («tri:alarm_kvo_PumpBasalRate.3» e a3 hs3)) hc3 («tri:alarm_kvo_PumpBasalRate.4» e a4 hs4))
+       hd (fun _ h => h)
+
+theorem «tri:alarm_kvo_PumpPatientButtonVTBI.1» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpPatientButtonVTBI.1» e a) :
+    Triple («alarm_kvo_ButtonDuringSquare.1/Q» e) a («alarm_kvo_ButtonDuringSquare.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:alarm_kvo_PumpPatientButtonVTBI.2» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpPatientButtonVTBI.2» e a) :
+    Triple («alarm_kvo_ButtonDuringSquare.1/Q» e) a («alarm_kvo_ButtonDuringSquare.2/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_kvo_PumpPatientButtonVTBI.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_kvo_PumpPatientButtonVTBI.3» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpPatientButtonVTBI.3» e a) :
+    Triple («alarm_kvo_ButtonDuringSquare.2/Q» e) a («alarm_kvo_ButtonDuringSquare.3/Q» e) :=
+  reduce_assignment h (fun t h => («alarm_kvo_PumpPatientButtonVTBI.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:alarm_kvo_PumpPatientButtonVTBI.4» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpPatientButtonVTBI.4» e a) :
+    Triple («alarm_kvo_ButtonDuringSquare.3/Q» e) a (M_PumpKVORate e) :=
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («alarm_kvo_PumpPatientButtonVTBI.4.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:alarm_kvo_PumpPatientButtonVTBI» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpPatientButtonVTBI» e a) :
+    Triple («alarm_kvo_ButtonDuringSquare.1/Q» e) a (M_PumpKVORate e) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     exact reduce_succession (fun _ h => h) hst
+       (span_step (span_step (span_step (span_one («tri:alarm_kvo_PumpPatientButtonVTBI.1» e a1 hs1)) hc1 («tri:alarm_kvo_PumpPatientButtonVTBI.2» e a2 hs2)) hc2 («tri:alarm_kvo_PumpPatientButtonVTBI.3» e a3 hs3)) hc3 («tri:alarm_kvo_PumpPatientButtonVTBI.4» e a4 hs4))
+       hd (fun _ h => h)
+
+/-! ### Reaching each send:  a performance of each node above it, its P true when it starts,
+sends, with the port's guaranty true when the send starts -/
+
+theorem «out:rxpri.4@rxpri.4» (e : Env) (a : Occurrence) (h : «sem:rxpri.4» e a) (hP : («rxpri.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («rxpri.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:rxpri.4@rxpri» (e : Env) (a : Occurrence) (h : «sem:rxpri» e a) (hP : («rxpri.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:rxpri.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:rxpri.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:rxpri.3» e a3 hs3 p3)
+     exact «out:rxpri.4@rxpri.4» e a4 hs4 p4
+
+theorem «out:prd_end_priming.4@prd_end_priming.4» (e : Env) (a : Occurrence) (h : «sem:prd_end_priming.4» e a) (hP : («prd_end_priming.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («prd_end_priming.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:prd_end_priming.4@prd_end_priming» (e : Env) (a : Occurrence) (h : «sem:prd_end_priming» e a) (hP : («prd_end_priming.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:prd_end_priming.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:prd_end_priming.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:prd_end_priming.3» e a3 hs3 p3)
+     exact «out:prd_end_priming.4@prd_end_priming.4» e a4 hs4 p4
+
+theorem «out:prd_timeout.3@prd_timeout.3» (e : Env) (a : Occurrence) (h : «sem:prd_timeout.3» e a) (hP : («prd_end_priming.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («prd_timeout.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:prd_timeout.3@prd_timeout» (e : Env) (a : Occurrence) (h : «sem:prd_timeout» e a) (hP : («prd_end_priming.2/W» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, hst, hc1, hc2, hd, hs1, hs2, hs3⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:prd_timeout.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:prd_timeout.2» e a2 hs2 p2)
+     exact «out:prd_timeout.3@prd_timeout.3» e a3 hs3 p3
+
+theorem «out:pri.4@pri.4» (e : Env) (a : Occurrence) (h : «sem:pri.4» e a) (hP : («pri.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («pri.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:pri.4@pri» (e : Env) (a : Occurrence) (h : «sem:pri» e a) (hP : («pri.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:pri.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:pri.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:pri.3» e a3 hs3 p3)
+     exact «out:pri.4@pri.4» e a4 hs4 p4
+
+theorem «out:sap.4@sap.4» (e : Env) (a : Occurrence) (h : «sem:sap.4» e a) (hP : («sap.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («sap.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:sap.4@sap» (e : Env) (a : Occurrence) (h : «sem:sap» e a) (hP : («sap.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:sap.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:sap.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:sap.3» e a3 hs3 p3)
+     exact «out:sap.4@sap.4» e a4 hs4 p4
+
+theorem «out:patient_button.4@patient_button.4» (e : Env) (a : Occurrence) (h : «sem:patient_button.4» e a) (hP : («patient_button.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («patient_button.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:patient_button.4@patient_button» (e : Env) (a : Occurrence) (h : «sem:patient_button» e a) (hP : («patient_button.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:patient_button.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:patient_button.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:patient_button.3» e a3 hs3 p3)
+     exact «out:patient_button.4@patient_button.4» e a4 hs4 p4
+
+theorem «out:vtbi_delivered.3@vtbi_delivered.3» (e : Env) (a : Occurrence) (h : «sem:vtbi_delivered.3» e a) (hP : («sap.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («vtbi_delivered.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:vtbi_delivered.3@vtbi_delivered» (e : Env) (a : Occurrence) (h : «sem:vtbi_delivered» e a) (hP : («vtbi_delivered.1/W» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, hst, hc1, hc2, hd, hs1, hs2, hs3⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:vtbi_delivered.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:vtbi_delivered.2» e a2 hs2 p2)
+     exact «out:vtbi_delivered.3@vtbi_delivered.3» e a3 hs3 p3
+
+theorem «out:square_bolus.4@square_bolus.4» (e : Env) (a : Occurrence) (h : «sem:square_bolus.4» e a) (hP : («square_bolus.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («square_bolus.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:square_bolus.4@square_bolus» (e : Env) (a : Occurrence) (h : «sem:square_bolus» e a) (hP : («square_bolus.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:square_bolus.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:square_bolus.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:square_bolus.3» e a3 hs3 p3)
+     exact «out:square_bolus.4@square_bolus.4» e a4 hs4 p4
+
+theorem «out:square_delivered.3@square_delivered.3» (e : Env) (a : Occurrence) (h : «sem:square_delivered.3» e a) (hP : («sap.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («square_delivered.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:square_delivered.3@square_delivered» (e : Env) (a : Occurrence) (h : «sem:square_delivered» e a) (hP : («vtbi_delivered.1/W» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, hst, hc1, hc2, hd, hs1, hs2, hs3⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:square_delivered.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:square_delivered.2» e a2 hs2 p2)
+     exact «out:square_delivered.3@square_delivered.3» e a3 hs3 p3
+
+theorem «out:pb_square.4@pb_square.4» (e : Env) (a : Occurrence) (h : «sem:pb_square.4» e a) (hP : («patient_button.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («pb_square.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:pb_square.4@pb_square» (e : Env) (a : Occurrence) (h : «sem:pb_square» e a) (hP : («pb_square.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:pb_square.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:pb_square.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:pb_square.3» e a3 hs3 p3)
+     exact «out:pb_square.4@pb_square.4» e a4 hs4 p4
+
+theorem «out:pb_square_delivered.3@pb_square_delivered.3» (e : Env) (a : Occurrence) (h : «sem:pb_square_delivered.3» e a) (hP : («square_bolus.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («pb_square_delivered.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:pb_square_delivered.3@pb_square_delivered» (e : Env) (a : Occurrence) (h : «sem:pb_square_delivered» e a) (hP : («pb_square_delivered.1/W» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, hst, hc1, hc2, hd, hs1, hs2, hs3⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:pb_square_delivered.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:pb_square_delivered.2» e a2 hs2 p2)
+     exact «out:pb_square_delivered.3@pb_square_delivered.3» e a3 hs3 p3
+
+theorem «out:alarm_halt_ButtonDuringSquare_hw_detected_failure.4@alarm_halt_ButtonDuringSquare_hw_detected_failure.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure.4» e a) (hP : («prd_end_priming.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («alarm_halt_ButtonDuringSquare_hw_detected_failure.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:alarm_halt_ButtonDuringSquare_hw_detected_failure.4@alarm_halt_ButtonDuringSquare_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure» e a) (hP : («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.3» e a3 hs3 p3)
+     exact «out:alarm_halt_ButtonDuringSquare_hw_detected_failure.4@alarm_halt_ButtonDuringSquare_hw_detected_failure.4» e a4 hs4 p4
+
+theorem «out:alarm_halt_ButtonDuringSquare_stop_pumping_completely.4@alarm_halt_ButtonDuringSquare_stop_pumping_completely.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely.4» e a) (hP : («prd_end_priming.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («alarm_halt_ButtonDuringSquare_stop_pumping_completely.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:alarm_halt_ButtonDuringSquare_stop_pumping_completely.4@alarm_halt_ButtonDuringSquare_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely» e a) (hP : («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.3» e a3 hs3 p3)
+     exact «out:alarm_halt_ButtonDuringSquare_stop_pumping_completely.4@alarm_halt_ButtonDuringSquare_stop_pumping_completely.4» e a4 hs4 p4
+
+theorem «out:alarm_halt_PumpCCBRate_hw_detected_failure.4@alarm_halt_PumpCCBRate_hw_detected_failure.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_hw_detected_failure.4» e a) (hP : («prd_end_priming.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («alarm_halt_PumpCCBRate_hw_detected_failure.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:alarm_halt_PumpCCBRate_hw_detected_failure.4@alarm_halt_PumpCCBRate_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_hw_detected_failure» e a) (hP : («alarm_halt_PumpCCBRate_hw_detected_failure.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:alarm_halt_PumpCCBRate_hw_detected_failure.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:alarm_halt_PumpCCBRate_hw_detected_failure.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:alarm_halt_PumpCCBRate_hw_detected_failure.3» e a3 hs3 p3)
+     exact «out:alarm_halt_PumpCCBRate_hw_detected_failure.4@alarm_halt_PumpCCBRate_hw_detected_failure.4» e a4 hs4 p4
+
+theorem «out:alarm_halt_PumpCCBRate_stop_pumping_completely.4@alarm_halt_PumpCCBRate_stop_pumping_completely.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_stop_pumping_completely.4» e a) (hP : («prd_end_priming.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («alarm_halt_PumpCCBRate_stop_pumping_completely.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:alarm_halt_PumpCCBRate_stop_pumping_completely.4@alarm_halt_PumpCCBRate_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_stop_pumping_completely» e a) (hP : («alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:alarm_halt_PumpCCBRate_stop_pumping_completely.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:alarm_halt_PumpCCBRate_stop_pumping_completely.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:alarm_halt_PumpCCBRate_stop_pumping_completely.3» e a3 hs3 p3)
+     exact «out:alarm_halt_PumpCCBRate_stop_pumping_completely.4@alarm_halt_PumpCCBRate_stop_pumping_completely.4» e a4 hs4 p4
+
+theorem «out:alarm_halt_PumpBasalRate_hw_detected_failure.4@alarm_halt_PumpBasalRate_hw_detected_failure.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_hw_detected_failure.4» e a) (hP : («prd_end_priming.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («alarm_halt_PumpBasalRate_hw_detected_failure.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:alarm_halt_PumpBasalRate_hw_detected_failure.4@alarm_halt_PumpBasalRate_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_hw_detected_failure» e a) (hP : («alarm_halt_PumpBasalRate_hw_detected_failure.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:alarm_halt_PumpBasalRate_hw_detected_failure.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:alarm_halt_PumpBasalRate_hw_detected_failure.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:alarm_halt_PumpBasalRate_hw_detected_failure.3» e a3 hs3 p3)
+     exact «out:alarm_halt_PumpBasalRate_hw_detected_failure.4@alarm_halt_PumpBasalRate_hw_detected_failure.4» e a4 hs4 p4
+
+theorem «out:alarm_halt_PumpBasalRate_stop_pumping_completely.4@alarm_halt_PumpBasalRate_stop_pumping_completely.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_stop_pumping_completely.4» e a) (hP : («prd_end_priming.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («alarm_halt_PumpBasalRate_stop_pumping_completely.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:alarm_halt_PumpBasalRate_stop_pumping_completely.4@alarm_halt_PumpBasalRate_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_stop_pumping_completely» e a) (hP : («alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:alarm_halt_PumpBasalRate_stop_pumping_completely.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:alarm_halt_PumpBasalRate_stop_pumping_completely.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:alarm_halt_PumpBasalRate_stop_pumping_completely.3» e a3 hs3 p3)
+     exact «out:alarm_halt_PumpBasalRate_stop_pumping_completely.4@alarm_halt_PumpBasalRate_stop_pumping_completely.4» e a4 hs4 p4
+
+theorem «out:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4@alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4» e a) (hP : («prd_end_priming.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4@alarm_halt_PumpPatientButtonVTBI_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure» e a) (hP : («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.3» e a3 hs3 p3)
+     exact «out:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4@alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4» e a4 hs4 p4
+
+theorem «out:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4@alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4» e a) (hP : («prd_end_priming.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4@alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely» e a) (hP : («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.3» e a3 hs3 p3)
+     exact «out:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4@alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4» e a4 hs4 p4
+
+theorem «out:alarm_kvo_ButtonDuringSquare.4@alarm_kvo_ButtonDuringSquare.4» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_ButtonDuringSquare.4» e a) (hP : («alarm_kvo_ButtonDuringSquare.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («alarm_kvo_ButtonDuringSquare.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:alarm_kvo_ButtonDuringSquare.4@alarm_kvo_ButtonDuringSquare» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_ButtonDuringSquare» e a) (hP : («alarm_kvo_ButtonDuringSquare.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:alarm_kvo_ButtonDuringSquare.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:alarm_kvo_ButtonDuringSquare.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:alarm_kvo_ButtonDuringSquare.3» e a3 hs3 p3)
+     exact «out:alarm_kvo_ButtonDuringSquare.4@alarm_kvo_ButtonDuringSquare.4» e a4 hs4 p4
+
+theorem «out:alarm_kvo_PumpCCBRate.4@alarm_kvo_PumpCCBRate.4» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpCCBRate.4» e a) (hP : («alarm_kvo_ButtonDuringSquare.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («alarm_kvo_PumpCCBRate.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:alarm_kvo_PumpCCBRate.4@alarm_kvo_PumpCCBRate» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpCCBRate» e a) (hP : («alarm_kvo_PumpCCBRate.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:alarm_kvo_PumpCCBRate.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:alarm_kvo_PumpCCBRate.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:alarm_kvo_PumpCCBRate.3» e a3 hs3 p3)
+     exact «out:alarm_kvo_PumpCCBRate.4@alarm_kvo_PumpCCBRate.4» e a4 hs4 p4
+
+theorem «out:alarm_kvo_PumpBasalRate.4@alarm_kvo_PumpBasalRate.4» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpBasalRate.4» e a) (hP : («alarm_kvo_ButtonDuringSquare.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («alarm_kvo_PumpBasalRate.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:alarm_kvo_PumpBasalRate.4@alarm_kvo_PumpBasalRate» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpBasalRate» e a) (hP : («alarm_kvo_PumpBasalRate.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:alarm_kvo_PumpBasalRate.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:alarm_kvo_PumpBasalRate.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:alarm_kvo_PumpBasalRate.3» e a3 hs3 p3)
+     exact «out:alarm_kvo_PumpBasalRate.4@alarm_kvo_PumpBasalRate.4» e a4 hs4 p4
+
+theorem «out:alarm_kvo_PumpPatientButtonVTBI.4@alarm_kvo_PumpPatientButtonVTBI.4» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpPatientButtonVTBI.4» e a) (hP : («alarm_kvo_ButtonDuringSquare.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  ⟨a, («alarm_kvo_PumpPatientButtonVTBI.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+
+theorem «out:alarm_kvo_PumpPatientButtonVTBI.4@alarm_kvo_PumpPatientButtonVTBI» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpPatientButtonVTBI» e a) (hP : («alarm_kvo_ButtonDuringSquare.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst ((fun _ h => h) _ hP)
+     have p2 := hc1 («tri:alarm_kvo_PumpPatientButtonVTBI.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:alarm_kvo_PumpPatientButtonVTBI.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:alarm_kvo_PumpPatientButtonVTBI.3» e a3 hs3 p3)
+     exact «out:alarm_kvo_PumpPatientButtonVTBI.4@alarm_kvo_PumpPatientButtonVTBI.4» e a4 hs4 p4
+
+end
+
+/-! ## Its state machine -/
+
+inductive State | powerOn | WaitForRx | CheckPBR | Crash | RxApproved | Priming | WaitForStart | PumpBasalRate | PumpPatientButtonVTBI | PumpCCBRate | ButtonDuringSquare | PumpingSuspended | PumpKVORate
+
+inductive Trans
+  | go
+  | rxo
+  | pbr0
+  | pbrok
+  | rxpri
+  | prd_end_priming
+  | prd_timeout
+  | pri
+  | sap
+  | patient_button
+  | vtbi_delivered
+  | square_bolus
+  | square_delivered
+  | pb_square
+  | pb_square_delivered
+  | alarm_halt_ButtonDuringSquare_hw_detected_failure
+  | alarm_halt_ButtonDuringSquare_stop_pumping_completely
+  | alarm_halt_PumpCCBRate_hw_detected_failure
+  | alarm_halt_PumpCCBRate_stop_pumping_completely
+  | alarm_halt_PumpBasalRate_hw_detected_failure
+  | alarm_halt_PumpBasalRate_stop_pumping_completely
+  | alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
+  | alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
+  | alarm_kvo_ButtonDuringSquare
+  | alarm_kvo_PumpCCBRate
+  | alarm_kvo_PumpBasalRate
+  | alarm_kvo_PumpPatientButtonVTBI
+
+def assertion (e : Env) : State → Condition
+  | .powerOn => (fun _ => True)
+  | .WaitForRx => (fun _ => True)
+  | .CheckPBR => (M_CheckPBR e)
+  | .Crash => (fun _ => True)
+  | .RxApproved => (M_RxApproved e)
+  | .Priming => (M_Priming e)
+  | .WaitForStart => (M_WaitForStart e)
+  | .PumpBasalRate => (M_PumpBasalRate e)
+  | .PumpPatientButtonVTBI => (M_PumpPatientButtonVTBI e)
+  | .PumpCCBRate => (M_PumpCCBRate e)
+  | .ButtonDuringSquare => (M_PumpPatientButtonVTBI e)
+  | .PumpingSuspended => (M_PumpingSuspended e)
+  | .PumpKVORate => (M_PumpKVORate e)
+
+def source : Trans → State
+  | .go => .powerOn
+  | .rxo => .WaitForRx
+  | .pbr0 => .CheckPBR
+  | .pbrok => .CheckPBR
+  | .rxpri => .RxApproved
+  | .prd_end_priming => .Priming
+  | .prd_timeout => .Priming
+  | .pri => .WaitForStart
+  | .sap => .WaitForStart
+  | .patient_button => .PumpBasalRate
+  | .vtbi_delivered => .PumpPatientButtonVTBI
+  | .square_bolus => .PumpBasalRate
+  | .square_delivered => .PumpCCBRate
+  | .pb_square => .PumpCCBRate
+  | .pb_square_delivered => .ButtonDuringSquare
+  | .alarm_halt_ButtonDuringSquare_hw_detected_failure => .ButtonDuringSquare
+  | .alarm_halt_ButtonDuringSquare_stop_pumping_completely => .ButtonDuringSquare
+  | .alarm_halt_PumpCCBRate_hw_detected_failure => .PumpCCBRate
+  | .alarm_halt_PumpCCBRate_stop_pumping_completely => .PumpCCBRate
+  | .alarm_halt_PumpBasalRate_hw_detected_failure => .PumpBasalRate
+  | .alarm_halt_PumpBasalRate_stop_pumping_completely => .PumpBasalRate
+  | .alarm_halt_PumpPatientButtonVTBI_hw_detected_failure => .PumpPatientButtonVTBI
+  | .alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely => .PumpPatientButtonVTBI
+  | .alarm_kvo_ButtonDuringSquare => .ButtonDuringSquare
+  | .alarm_kvo_PumpCCBRate => .PumpCCBRate
+  | .alarm_kvo_PumpBasalRate => .PumpBasalRate
+  | .alarm_kvo_PumpPatientButtonVTBI => .PumpPatientButtonVTBI
+
+def target : Trans → State
+  | .go => .WaitForRx
+  | .rxo => .CheckPBR
+  | .pbr0 => .Crash
+  | .pbrok => .RxApproved
+  | .rxpri => .Priming
+  | .prd_end_priming => .WaitForStart
+  | .prd_timeout => .WaitForStart
+  | .pri => .Priming
+  | .sap => .PumpBasalRate
+  | .patient_button => .PumpPatientButtonVTBI
+  | .vtbi_delivered => .PumpBasalRate
+  | .square_bolus => .PumpCCBRate
+  | .square_delivered => .PumpBasalRate
+  | .pb_square => .ButtonDuringSquare
+  | .pb_square_delivered => .PumpCCBRate
+  | .alarm_halt_ButtonDuringSquare_hw_detected_failure => .PumpingSuspended
+  | .alarm_halt_ButtonDuringSquare_stop_pumping_completely => .PumpingSuspended
+  | .alarm_halt_PumpCCBRate_hw_detected_failure => .PumpingSuspended
+  | .alarm_halt_PumpCCBRate_stop_pumping_completely => .PumpingSuspended
+  | .alarm_halt_PumpBasalRate_hw_detected_failure => .PumpingSuspended
+  | .alarm_halt_PumpBasalRate_stop_pumping_completely => .PumpingSuspended
+  | .alarm_halt_PumpPatientButtonVTBI_hw_detected_failure => .PumpingSuspended
+  | .alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely => .PumpingSuspended
+  | .alarm_kvo_ButtonDuringSquare => .PumpKVORate
+  | .alarm_kvo_PumpCCBRate => .PumpKVORate
+  | .alarm_kvo_PumpBasalRate => .PumpKVORate
+  | .alarm_kvo_PumpPatientButtonVTBI => .PumpKVORate
+
+def condition (e : Env) : Trans → Occurrence → Condition
+  | .go, _ => (fun _ => True)
+  | .rxo, o => (X_rxo e o)
+  | .pbr0, _ => (X_pbr0 e)
+  | .pbrok, _ => (X_pbrok e)
+  | .rxpri, o => (X_rxpri e o)
+  | .prd_end_priming, o => (X_prd_end_priming e o)
+  | .prd_timeout, o => (X_prd_timeout e o)
+  | .pri, o => (X_pri e o)
+  | .sap, o => (X_sap e o)
+  | .patient_button, o => (X_patient_button e o)
+  | .vtbi_delivered, o => (X_vtbi_delivered e o)
+  | .square_bolus, o => (X_square_bolus e o)
+  | .square_delivered, o => (X_square_delivered e o)
+  | .pb_square, o => (X_pb_square e o)
+  | .pb_square_delivered, o => (X_pb_square_delivered e o)
+  | .alarm_halt_ButtonDuringSquare_hw_detected_failure, o => (X_alarm_halt_ButtonDuringSquare_hw_detected_failure e o)
+  | .alarm_halt_ButtonDuringSquare_stop_pumping_completely, o => (X_alarm_halt_ButtonDuringSquare_stop_pumping_completely e o)
+  | .alarm_halt_PumpCCBRate_hw_detected_failure, o => (X_alarm_halt_PumpCCBRate_hw_detected_failure e o)
+  | .alarm_halt_PumpCCBRate_stop_pumping_completely, o => (X_alarm_halt_PumpCCBRate_stop_pumping_completely e o)
+  | .alarm_halt_PumpBasalRate_hw_detected_failure, o => (X_alarm_halt_PumpBasalRate_hw_detected_failure e o)
+  | .alarm_halt_PumpBasalRate_stop_pumping_completely, o => (X_alarm_halt_PumpBasalRate_stop_pumping_completely e o)
+  | .alarm_halt_PumpPatientButtonVTBI_hw_detected_failure, o => (X_alarm_halt_PumpPatientButtonVTBI_hw_detected_failure e o)
+  | .alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely, o => (X_alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely e o)
+  | .alarm_kvo_ButtonDuringSquare, o => (X_alarm_kvo_ButtonDuringSquare e o)
+  | .alarm_kvo_PumpCCBRate, o => (X_alarm_kvo_PumpCCBRate e o)
+  | .alarm_kvo_PumpBasalRate, o => (X_alarm_kvo_PumpBasalRate e o)
+  | .alarm_kvo_PumpPatientButtonVTBI, o => (X_alarm_kvo_PumpPatientButtonVTBI e o)
+
+def complete : State → Prop
+  | .powerOn => False
+  | .WaitForRx => True
+  | .CheckPBR => False
+  | .Crash => False
+  | .RxApproved => True
+  | .Priming => True
+  | .WaitForStart => True
+  | .PumpBasalRate => True
+  | .PumpPatientButtonVTBI => True
+  | .PumpCCBRate => True
+  | .ButtonDuringSquare => True
+  | .PumpingSuspended => True
+  | .PumpKVORate => True
+
+def execution : State → Prop
+  | .powerOn => True
+  | .WaitForRx => False
+  | .CheckPBR => True
+  | .Crash => False
+  | .RxApproved => False
+  | .Priming => False
+  | .WaitForStart => False
+  | .PumpBasalRate => False
+  | .PumpPatientButtonVTBI => False
+  | .PumpCCBRate => False
+  | .ButtonDuringSquare => False
+  | .PumpingSuspended => False
+  | .PumpKVORate => False
+
+/-- What a performance `a` of each transition does:  its effect `eff`, what its precondition
+gives at the dispatch carried to `eff`'s start, and what each of `eff`'s actions does. -/
+def performs (e : Env) : Trans → Occurrence → Occurrence → Prop
+  | .go, _, _ => True
+  | .rxo, _, a => ∃ eff : Occurrence, CarryTest («rxo.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:rxo» e eff
+  | .pbr0, _, _ => True
+  | .pbrok, _, a => ∃ eff : Occurrence, CarryTest («pbrok/P» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:pbrok» e eff
+  | .rxpri, _, a => ∃ eff : Occurrence, CarryTest («rxpri.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:rxpri» e eff
+  | .prd_end_priming, _, a => ∃ eff : Occurrence, CarryTest («prd_end_priming.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:prd_end_priming» e eff
+  | .prd_timeout, _, a => ∃ eff : Occurrence, CarryTest («prd_end_priming.2/W» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:prd_timeout» e eff
+  | .pri, _, a => ∃ eff : Occurrence, CarryTest («pri.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:pri» e eff
+  | .sap, _, a => ∃ eff : Occurrence, CarryTest («sap.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:sap» e eff
+  | .patient_button, _, a => ∃ eff : Occurrence, CarryTest («patient_button.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:patient_button» e eff
+  | .vtbi_delivered, _, a => ∃ eff : Occurrence, CarryTest («vtbi_delivered.1/W» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:vtbi_delivered» e eff
+  | .square_bolus, _, a => ∃ eff : Occurrence, CarryTest («square_bolus.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:square_bolus» e eff
+  | .square_delivered, _, a => ∃ eff : Occurrence, CarryTest («vtbi_delivered.1/W» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:square_delivered» e eff
+  | .pb_square, _, a => ∃ eff : Occurrence, CarryTest («pb_square.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:pb_square» e eff
+  | .pb_square_delivered, _, a => ∃ eff : Occurrence, CarryTest («pb_square_delivered.1/W» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:pb_square_delivered» e eff
+  | .alarm_halt_ButtonDuringSquare_hw_detected_failure, _, a => ∃ eff : Occurrence, CarryTest («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure» e eff
+  | .alarm_halt_ButtonDuringSquare_stop_pumping_completely, _, a => ∃ eff : Occurrence, CarryTest («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely» e eff
+  | .alarm_halt_PumpCCBRate_hw_detected_failure, _, a => ∃ eff : Occurrence, CarryTest («alarm_halt_PumpCCBRate_hw_detected_failure.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:alarm_halt_PumpCCBRate_hw_detected_failure» e eff
+  | .alarm_halt_PumpCCBRate_stop_pumping_completely, _, a => ∃ eff : Occurrence, CarryTest («alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:alarm_halt_PumpCCBRate_stop_pumping_completely» e eff
+  | .alarm_halt_PumpBasalRate_hw_detected_failure, _, a => ∃ eff : Occurrence, CarryTest («alarm_halt_PumpBasalRate_hw_detected_failure.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:alarm_halt_PumpBasalRate_hw_detected_failure» e eff
+  | .alarm_halt_PumpBasalRate_stop_pumping_completely, _, a => ∃ eff : Occurrence, CarryTest («alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:alarm_halt_PumpBasalRate_stop_pumping_completely» e eff
+  | .alarm_halt_PumpPatientButtonVTBI_hw_detected_failure, _, a => ∃ eff : Occurrence, CarryTest («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure» e eff
+  | .alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely, _, a => ∃ eff : Occurrence, CarryTest («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely» e eff
+  | .alarm_kvo_ButtonDuringSquare, _, a => ∃ eff : Occurrence, CarryTest («alarm_kvo_ButtonDuringSquare.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:alarm_kvo_ButtonDuringSquare» e eff
+  | .alarm_kvo_PumpCCBRate, _, a => ∃ eff : Occurrence, CarryTest («alarm_kvo_PumpCCBRate.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:alarm_kvo_PumpCCBRate» e eff
+  | .alarm_kvo_PumpBasalRate, _, a => ∃ eff : Occurrence, CarryTest («alarm_kvo_PumpBasalRate.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:alarm_kvo_PumpBasalRate» e eff
+  | .alarm_kvo_PumpPatientButtonVTBI, _, a => ∃ eff : Occurrence, CarryTest («alarm_kvo_ButtonDuringSquare.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:alarm_kvo_PumpPatientButtonVTBI» e eff
+
+/-- Rate_Controller.i's state machine as `PO.Machine` sees it. -/
+def machine (e : Env) : Machine where
+  State := State
+  Trans := Trans
+  assertion := assertion e
+  dispatch := assertion e
+  invariant := (fun _ => True)
+  complete := complete
+  execution := execution
+  source := source
+  target := target
+  condition := condition e
+  performs := performs e
+
+/-! ## Its VCs, from its obligations -/
+
+open PCA_2.Rate_Controller.i in
+theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e τ o a) :
+    Triple ((machine e).pre τ o) a (assertion e (target τ)) := by
+  cases τ
+  · -- go:  powerOn -> WaitForRx
+    exact triple_no_effect (fun _ => trivial) (fun _ _ => trivial)
+  · -- rxo:  WaitForRx -> CheckPBR
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.rxo o t → («rxo.1/Q» e) t := fun t h => («rxo.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    exact fun hP => he ▸ «tri:rxo» e eff hs (hc (hpre _ hP))
+  · -- pbr0:  CheckPBR -> Crash
+    exact triple_no_effect (fun _ => trivial) (fun _ _ => trivial)
+  · -- pbrok:  CheckPBR -> RxApproved
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.pbrok o t → («pbrok/P» e) t := fun t h => h
+    exact fun hP => he ▸ «tri:pbrok» e eff hs (hc (hpre _ hP))
+  · -- rxpri:  RxApproved -> Priming
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.rxpri o t → («rxpri.1/Q» e) t := fun t h => («rxpri.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:rxpri» e eff hs (hc (hpre _ hP))
+  · -- prd_end_priming:  Priming -> WaitForStart
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.prd_end_priming o t → («prd_end_priming.1/Q» e) t := fun t h => («prd_end_priming.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:prd_end_priming» e eff hs (hc (hpre _ hP))
+  · -- prd_timeout:  Priming -> WaitForStart
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.prd_timeout o t → («prd_end_priming.2/W» e) t := fun t h => («prd_timeout.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:prd_timeout» e eff hs (hc (hpre _ hP))
+  · -- pri:  WaitForStart -> Priming
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.pri o t → («pri.1/Q» e) t := fun t h => («pri.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:pri» e eff hs (hc (hpre _ hP))
+  · -- sap:  WaitForStart -> PumpBasalRate
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.sap o t → («sap.1/Q» e) t := fun t h => («sap.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:sap» e eff hs (hc (hpre _ hP))
+  · -- patient_button:  PumpBasalRate -> PumpPatientButtonVTBI
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.patient_button o t → («patient_button.1/Q» e) t := fun t h => («patient_button.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:patient_button» e eff hs (hc (hpre _ hP))
+  · -- vtbi_delivered:  PumpPatientButtonVTBI -> PumpBasalRate
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.vtbi_delivered o t → («vtbi_delivered.1/W» e) t := fun t h => («vtbi_delivered.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:vtbi_delivered» e eff hs (hc (hpre _ hP))
+  · -- square_bolus:  PumpBasalRate -> PumpCCBRate
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.square_bolus o t → («square_bolus.1/Q» e) t := fun t h => («square_bolus.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:square_bolus» e eff hs (hc (hpre _ hP))
+  · -- square_delivered:  PumpCCBRate -> PumpBasalRate
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.square_delivered o t → («vtbi_delivered.1/W» e) t := fun t h => («square_delivered.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:square_delivered» e eff hs (hc (hpre _ hP))
+  · -- pb_square:  PumpCCBRate -> ButtonDuringSquare
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.pb_square o t → («pb_square.1/Q» e) t := fun t h => («pb_square.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:pb_square» e eff hs (hc (hpre _ hP))
+  · -- pb_square_delivered:  ButtonDuringSquare -> PumpCCBRate
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.pb_square_delivered o t → («pb_square_delivered.1/W» e) t := fun t h => («pb_square_delivered.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:pb_square_delivered» e eff hs (hc (hpre _ hP))
+  · -- alarm_halt_ButtonDuringSquare_hw_detected_failure:  ButtonDuringSquare -> PumpingSuspended
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.alarm_halt_ButtonDuringSquare_hw_detected_failure o t → («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) t := fun t h => («alarm_halt_ButtonDuringSquare_hw_detected_failure.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:alarm_halt_ButtonDuringSquare_hw_detected_failure» e eff hs (hc (hpre _ hP))
+  · -- alarm_halt_ButtonDuringSquare_stop_pumping_completely:  ButtonDuringSquare -> PumpingSuspended
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.alarm_halt_ButtonDuringSquare_stop_pumping_completely o t → («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) t := fun t h => («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely» e eff hs (hc (hpre _ hP))
+  · -- alarm_halt_PumpCCBRate_hw_detected_failure:  PumpCCBRate -> PumpingSuspended
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.alarm_halt_PumpCCBRate_hw_detected_failure o t → («alarm_halt_PumpCCBRate_hw_detected_failure.1/Q» e) t := fun t h => («alarm_halt_PumpCCBRate_hw_detected_failure.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:alarm_halt_PumpCCBRate_hw_detected_failure» e eff hs (hc (hpre _ hP))
+  · -- alarm_halt_PumpCCBRate_stop_pumping_completely:  PumpCCBRate -> PumpingSuspended
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.alarm_halt_PumpCCBRate_stop_pumping_completely o t → («alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q» e) t := fun t h => («alarm_halt_PumpCCBRate_stop_pumping_completely.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:alarm_halt_PumpCCBRate_stop_pumping_completely» e eff hs (hc (hpre _ hP))
+  · -- alarm_halt_PumpBasalRate_hw_detected_failure:  PumpBasalRate -> PumpingSuspended
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.alarm_halt_PumpBasalRate_hw_detected_failure o t → («alarm_halt_PumpBasalRate_hw_detected_failure.1/Q» e) t := fun t h => («alarm_halt_PumpBasalRate_hw_detected_failure.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:alarm_halt_PumpBasalRate_hw_detected_failure» e eff hs (hc (hpre _ hP))
+  · -- alarm_halt_PumpBasalRate_stop_pumping_completely:  PumpBasalRate -> PumpingSuspended
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.alarm_halt_PumpBasalRate_stop_pumping_completely o t → («alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q» e) t := fun t h => («alarm_halt_PumpBasalRate_stop_pumping_completely.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:alarm_halt_PumpBasalRate_stop_pumping_completely» e eff hs (hc (hpre _ hP))
+  · -- alarm_halt_PumpPatientButtonVTBI_hw_detected_failure:  PumpPatientButtonVTBI -> PumpingSuspended
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.alarm_halt_PumpPatientButtonVTBI_hw_detected_failure o t → («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) t := fun t h => («alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure» e eff hs (hc (hpre _ hP))
+  · -- alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely:  PumpPatientButtonVTBI -> PumpingSuspended
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely o t → («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) t := fun t h => («alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely» e eff hs (hc (hpre _ hP))
+  · -- alarm_kvo_ButtonDuringSquare:  ButtonDuringSquare -> PumpKVORate
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.alarm_kvo_ButtonDuringSquare o t → («alarm_kvo_ButtonDuringSquare.1/Q» e) t := fun t h => («alarm_kvo_ButtonDuringSquare.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:alarm_kvo_ButtonDuringSquare» e eff hs (hc (hpre _ hP))
+  · -- alarm_kvo_PumpCCBRate:  PumpCCBRate -> PumpKVORate
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.alarm_kvo_PumpCCBRate o t → («alarm_kvo_PumpCCBRate.1/Q» e) t := fun t h => («alarm_kvo_PumpCCBRate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:alarm_kvo_PumpCCBRate» e eff hs (hc (hpre _ hP))
+  · -- alarm_kvo_PumpBasalRate:  PumpBasalRate -> PumpKVORate
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.alarm_kvo_PumpBasalRate o t → («alarm_kvo_PumpBasalRate.1/Q» e) t := fun t h => («alarm_kvo_PumpBasalRate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:alarm_kvo_PumpBasalRate» e eff hs (hc (hpre _ hP))
+  · -- alarm_kvo_PumpPatientButtonVTBI:  PumpPatientButtonVTBI -> PumpKVORate
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.alarm_kvo_PumpPatientButtonVTBI o t → («alarm_kvo_ButtonDuringSquare.1/Q» e) t := fun t h => («alarm_kvo_PumpPatientButtonVTBI.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:alarm_kvo_PumpPatientButtonVTBI» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Rate_Controller.i's verification conditions hold. -/
+theorem vcs (e : Env) : VCs (machine e) where
+  transition τ o a hp := vc_transition e τ o a hp
+  invariant s hs t hM := by
+    cases s
+    · exact hs.elim
+    · trivial
+    · exact hs.elim
+    · exact hs.elim
+    · trivial
+    · trivial
+    · trivial
+    · trivial
+    · trivial
+    · trivial
+    · trivial
+    · trivial
+    · trivial
+  serban s hs t hM := by
+    cases s
+    · exact ⟨.go, rfl, fun _ => trivial⟩
+    · exact hs.elim
+    · have h : («CheckPBR/serban» e) t := (CheckPBR_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+      rcases h with h | h
+      · exact ⟨.pbr0, rfl, fun _ => h⟩
+      · exact ⟨.pbrok, rfl, fun _ => h⟩
+    · exact hs.elim
+    · exact hs.elim
+    · exact hs.elim
+    · exact hs.elim
+    · exact hs.elim
+    · exact hs.elim
+    · exact hs.elim
+    · exact hs.elim
+    · exact hs.elim
+    · exact hs.elim
+
+/-- **Rate_Controller.i is correct.**  Every run of its state machine (`PO.Run`) that starts in `powerOn`
+with its assertion true is correct (`PO.Correct`). -/
+theorem PCA_correct (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0))) :
+    Correct (machine e) r :=
+  machine_correct _ (vcs e) r fun h0 => by
+    obtain ⟨hs, ha⟩ := hinit h0
+    show assertion e (r.state 0) _
+    rw [hs]
+    exact ha
+
+/-! ## Its sends
+
+Whenever a transition is taken in a run as above, each send in its effect (by succession and
+fork) is performed:  via an event port, its event, with the port's guaranty, if it has one,
+true when it starts;  via a data port, with the port's guaranties and value true when it
+starts.  What a receiver connected to the port may assume (`PO.Composite`).
+-/
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `rxpri` is taken, its send `rxpri.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:rxpri.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.rxpri) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.rxpri (r.stateOcc i) t → («rxpri.1/Q» e) t := fun t h => («rxpri.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:rxpri.4@rxpri» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `prd_end_priming` is taken, its send `prd_end_priming.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:prd_end_priming.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.prd_end_priming) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.prd_end_priming (r.stateOcc i) t → («prd_end_priming.1/Q» e) t := fun t h => («prd_end_priming.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:prd_end_priming.4@prd_end_priming» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `prd_timeout` is taken, its send `prd_timeout.3` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:prd_timeout.3» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.prd_timeout) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.prd_timeout (r.stateOcc i) t → («prd_end_priming.2/W» e) t := fun t h => («prd_timeout.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:prd_timeout.3@prd_timeout» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `pri` is taken, its send `pri.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:pri.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.pri) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.pri (r.stateOcc i) t → («pri.1/Q» e) t := fun t h => («pri.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:pri.4@pri» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `sap` is taken, its send `sap.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:sap.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.sap) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.sap (r.stateOcc i) t → («sap.1/Q» e) t := fun t h => («sap.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:sap.4@sap» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `patient_button` is taken, its send `patient_button.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:patient_button.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.patient_button) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.patient_button (r.stateOcc i) t → («patient_button.1/Q» e) t := fun t h => («patient_button.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:patient_button.4@patient_button» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `vtbi_delivered` is taken, its send `vtbi_delivered.3` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:vtbi_delivered.3» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.vtbi_delivered) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.vtbi_delivered (r.stateOcc i) t → («vtbi_delivered.1/W» e) t := fun t h => («vtbi_delivered.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:vtbi_delivered.3@vtbi_delivered» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `square_bolus` is taken, its send `square_bolus.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:square_bolus.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.square_bolus) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.square_bolus (r.stateOcc i) t → («square_bolus.1/Q» e) t := fun t h => («square_bolus.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:square_bolus.4@square_bolus» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `square_delivered` is taken, its send `square_delivered.3` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:square_delivered.3» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.square_delivered) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.square_delivered (r.stateOcc i) t → («vtbi_delivered.1/W» e) t := fun t h => («square_delivered.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:square_delivered.3@square_delivered» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `pb_square` is taken, its send `pb_square.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:pb_square.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.pb_square) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.pb_square (r.stateOcc i) t → («pb_square.1/Q» e) t := fun t h => («pb_square.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:pb_square.4@pb_square» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `pb_square_delivered` is taken, its send `pb_square_delivered.3` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:pb_square_delivered.3» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.pb_square_delivered) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.pb_square_delivered (r.stateOcc i) t → («pb_square_delivered.1/W» e) t := fun t h => («pb_square_delivered.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:pb_square_delivered.3@pb_square_delivered» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `alarm_halt_ButtonDuringSquare_hw_detected_failure` is taken, its send `alarm_halt_ButtonDuringSquare_hw_detected_failure.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:alarm_halt_ButtonDuringSquare_hw_detected_failure.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.alarm_halt_ButtonDuringSquare_hw_detected_failure) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.alarm_halt_ButtonDuringSquare_hw_detected_failure (r.stateOcc i) t → («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) t := fun t h => («alarm_halt_ButtonDuringSquare_hw_detected_failure.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:alarm_halt_ButtonDuringSquare_hw_detected_failure.4@alarm_halt_ButtonDuringSquare_hw_detected_failure» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `alarm_halt_ButtonDuringSquare_stop_pumping_completely` is taken, its send `alarm_halt_ButtonDuringSquare_stop_pumping_completely.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:alarm_halt_ButtonDuringSquare_stop_pumping_completely.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.alarm_halt_ButtonDuringSquare_stop_pumping_completely) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.alarm_halt_ButtonDuringSquare_stop_pumping_completely (r.stateOcc i) t → («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) t := fun t h => («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:alarm_halt_ButtonDuringSquare_stop_pumping_completely.4@alarm_halt_ButtonDuringSquare_stop_pumping_completely» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `alarm_halt_PumpCCBRate_hw_detected_failure` is taken, its send `alarm_halt_PumpCCBRate_hw_detected_failure.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:alarm_halt_PumpCCBRate_hw_detected_failure.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.alarm_halt_PumpCCBRate_hw_detected_failure) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.alarm_halt_PumpCCBRate_hw_detected_failure (r.stateOcc i) t → («alarm_halt_PumpCCBRate_hw_detected_failure.1/Q» e) t := fun t h => («alarm_halt_PumpCCBRate_hw_detected_failure.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:alarm_halt_PumpCCBRate_hw_detected_failure.4@alarm_halt_PumpCCBRate_hw_detected_failure» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `alarm_halt_PumpCCBRate_stop_pumping_completely` is taken, its send `alarm_halt_PumpCCBRate_stop_pumping_completely.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:alarm_halt_PumpCCBRate_stop_pumping_completely.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.alarm_halt_PumpCCBRate_stop_pumping_completely) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.alarm_halt_PumpCCBRate_stop_pumping_completely (r.stateOcc i) t → («alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q» e) t := fun t h => («alarm_halt_PumpCCBRate_stop_pumping_completely.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:alarm_halt_PumpCCBRate_stop_pumping_completely.4@alarm_halt_PumpCCBRate_stop_pumping_completely» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `alarm_halt_PumpBasalRate_hw_detected_failure` is taken, its send `alarm_halt_PumpBasalRate_hw_detected_failure.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:alarm_halt_PumpBasalRate_hw_detected_failure.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.alarm_halt_PumpBasalRate_hw_detected_failure) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.alarm_halt_PumpBasalRate_hw_detected_failure (r.stateOcc i) t → («alarm_halt_PumpBasalRate_hw_detected_failure.1/Q» e) t := fun t h => («alarm_halt_PumpBasalRate_hw_detected_failure.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:alarm_halt_PumpBasalRate_hw_detected_failure.4@alarm_halt_PumpBasalRate_hw_detected_failure» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `alarm_halt_PumpBasalRate_stop_pumping_completely` is taken, its send `alarm_halt_PumpBasalRate_stop_pumping_completely.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:alarm_halt_PumpBasalRate_stop_pumping_completely.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.alarm_halt_PumpBasalRate_stop_pumping_completely) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.alarm_halt_PumpBasalRate_stop_pumping_completely (r.stateOcc i) t → («alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q» e) t := fun t h => («alarm_halt_PumpBasalRate_stop_pumping_completely.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:alarm_halt_PumpBasalRate_stop_pumping_completely.4@alarm_halt_PumpBasalRate_stop_pumping_completely» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `alarm_halt_PumpPatientButtonVTBI_hw_detected_failure` is taken, its send `alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.alarm_halt_PumpPatientButtonVTBI_hw_detected_failure) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.alarm_halt_PumpPatientButtonVTBI_hw_detected_failure (r.stateOcc i) t → («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) t := fun t h => («alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4@alarm_halt_PumpPatientButtonVTBI_hw_detected_failure» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely` is taken, its send `alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely (r.stateOcc i) t → («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) t := fun t h => («alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4@alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `alarm_kvo_ButtonDuringSquare` is taken, its send `alarm_kvo_ButtonDuringSquare.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:alarm_kvo_ButtonDuringSquare.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.alarm_kvo_ButtonDuringSquare) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.alarm_kvo_ButtonDuringSquare (r.stateOcc i) t → («alarm_kvo_ButtonDuringSquare.1/Q» e) t := fun t h => («alarm_kvo_ButtonDuringSquare.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:alarm_kvo_ButtonDuringSquare.4@alarm_kvo_ButtonDuringSquare» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `alarm_kvo_PumpCCBRate` is taken, its send `alarm_kvo_PumpCCBRate.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:alarm_kvo_PumpCCBRate.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.alarm_kvo_PumpCCBRate) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.alarm_kvo_PumpCCBRate (r.stateOcc i) t → («alarm_kvo_PumpCCBRate.1/Q» e) t := fun t h => («alarm_kvo_PumpCCBRate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:alarm_kvo_PumpCCBRate.4@alarm_kvo_PumpCCBRate» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `alarm_kvo_PumpBasalRate` is taken, its send `alarm_kvo_PumpBasalRate.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:alarm_kvo_PumpBasalRate.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.alarm_kvo_PumpBasalRate) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.alarm_kvo_PumpBasalRate (r.stateOcc i) t → («alarm_kvo_PumpBasalRate.1/Q» e) t := fun t h => («alarm_kvo_PumpBasalRate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:alarm_kvo_PumpBasalRate.4@alarm_kvo_PumpBasalRate» e eff hs (hc (hpre _ hP))
+
+open PCA_2.Rate_Controller.i in
+/-- Whenever `alarm_kvo_PumpPatientButtonVTBI` is taken, its send `alarm_kvo_PumpPatientButtonVTBI.4` via `infusion_flow_rate` is performed, with `infusion_flow_rate`'s guaranties and value true when it starts. -/
+theorem «sends:alarm_kvo_PumpPatientButtonVTBI.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.alarm_kvo_PumpPatientButtonVTBI) :
+    ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.alarm_kvo_PumpPatientButtonVTBI (r.stateOcc i) t → («alarm_kvo_ButtonDuringSquare.1/Q» e) t := fun t h => («alarm_kvo_PumpPatientButtonVTBI.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:alarm_kvo_PumpPatientButtonVTBI.4@alarm_kvo_PumpPatientButtonVTBI» e eff hs (hc (hpre _ hP))
+
+end PCA

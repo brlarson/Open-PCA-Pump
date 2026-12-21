@@ -1,0 +1,11 @@
+#:schema https://docs.sensmetry.com/schemas/latest/syside.schema.json
+
+# The SFS library replaces the standard library; the AADL-Library and AADL++ are added to it.
+# The paths assume SFS-library and AADL-Library are cloned beside this repository (see README.md).
+std = "../SFS-library/sysml.library"
+include = ["../AADL-Library/aadl.library", "../SFS-library/AADLpp"]
+
+[format]
+line-width = 100
+tab-width = 2
+tabs = false

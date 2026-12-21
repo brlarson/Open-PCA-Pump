@@ -1,0 +1,1272 @@
+-- ReduceComposite: PCA_0.po with successions reduced
+
+Occurrences Rate_Controller.i : infusion_flow_rate, Pumping_Mode, system_status, begin_infusion,
+                                begin_priming, end_priming, halt_infusion, square_bolus_rate,
+                                patient_bolus_rate, basal_rate, vtbi, hw_detected_failure,
+                                stop_pumping_completely, pump_at_KVO_rate, alarm, warning,
+                                patient_request_not_too_soon, door_open, pause_infusion,
+                                resume_infusion, cp_clinician_request_bolus, cp_bolus_duration,
+                                at_max_drug_per_hour, network_stop_pump, powerOn, WaitForRx,
+                                CheckPBR, RxApproved, Priming, WaitForStart, PumpBasalRate,
+                                PumpPatientButtonVTBI, PumpCCBRate, ButtonDuringSquare, PumpKVORate,
+                                PumpingSuspended, Crash, Done
+EventPort Rate_Controller.i::system_status [145]
+DataPort Rate_Controller.i::infusion_flow_rate [140] << realOf(I[[infusion_flow_rate::itm::value,now]])
+                                                            = PUMP_RATE() >>
+DataPort Rate_Controller.i::Pumping_Mode [None]
+Assume Rate_Controller.i [214] << I[[Rate_Controller::la,now]] =
+                                      I[[iPCA_Assertions::LAST_ACTION_A,now]] >>
+Assume Rate_Controller.i [149] << begin_infusion@now implies (RxOKAY()) >>
+Assume Rate_Controller.i [180] << patient_request_not_too_soon@now
+                                      implies (PATIENT_REQUEST_NOT_TOO_SOON(now)) >>
+Assume Rate_Controller.i [199] << at_max_drug_per_hour@now
+                                      implies (PATIENT_AT_MAX_DRUG_PER_HOUR()) >>
+Assume Rate_Controller.i [206] << I[[Rate_Controller::PATIENT_BOLUS_RATE,now]] =
+                                      I[[patient_bolus_rate::itm::value,now]] >>
+Assume Rate_Controller.i [207] << I[[Rate_Controller::SQUARE_BOLUS_RATE,now]] =
+                                      I[[square_bolus_rate::itm::value,now]] >>
+Assume Rate_Controller.i [208] << I[[Rate_Controller::BASAL_RATE,now]] =
+                                      I[[basal_rate::itm::value,now]] >>
+Assume Rate_Controller.i [209] << I[[Rate_Controller::PRESCRIBED_VTBI,now]] =
+                                      I[[vtbi::itm::value,now]] >>
+Assume Rate_Controller.i [206] << I[[Rate_Controller::PATIENT_BOLUS_RATE,now]] =
+                                      I[[Rate_Controller::PATIENT_BOLUS_RATE,instant(seconds(now))]]
+                                      >>
+Assume Rate_Controller.i [207] << I[[Rate_Controller::SQUARE_BOLUS_RATE,now]] =
+                                      I[[Rate_Controller::SQUARE_BOLUS_RATE,instant(seconds(now))]]
+                                      >>
+Assume Rate_Controller.i [208] << I[[Rate_Controller::BASAL_RATE,now]] =
+                                      I[[Rate_Controller::BASAL_RATE,instant(seconds(now))]] >>
+Assume Rate_Controller.i [209] << I[[Rate_Controller::PRESCRIBED_VTBI,now]] =
+                                      I[[Rate_Controller::PRESCRIBED_VTBI,instant(seconds(now))]] >>
+Assume Rate_Controller.i [156] << realOf(I[[square_bolus_rate::itm::value,now]]) =
+                                      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
+Assume Rate_Controller.i [160] << realOf(I[[patient_bolus_rate::itm::value,now]]) =
+                                      realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
+Assume Rate_Controller.i [164] << realOf(I[[basal_rate::itm::value,now]]) =
+                                      realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
+Assume Rate_Controller.i [168] << realOf(I[[vtbi::itm::value,now]]) =
+                                      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+Assume Rate_Controller.i [74] << realOf(I[[iPCA_Properties::Prime_Rate,now]]) = 600.0 >>
+Assume Rate_Controller.i [66] << realOf(I[[iPCA_Properties::KVO_Rate,now]]) = 1.0 >>
+
+-- Rate_Controller.i: Serban's Theorem:  disjunction of execute conditions leaving state CheckPBR,
+--   <<M(CheckPBR)>> -> <<e1 or e2 or . . . en>>
+Theorem Rate_Controller.i::CheckPBR_serban
+P [231] << RxOKAY() >>
+S [230] ->
+Q [271] << ((realOf(I[[patient_bolus_rate::itm::value,now]]) <= 0.0)
+               or (realOf(I[[square_bolus_rate::itm::value,now]]) <= 0.0))
+           or ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0.0)
+               and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0.0)) >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for rxo
+Theorem Rate_Controller.i::rxo.1
+From: Rate_Controller.i::rxo
+By: reduce succession
+P [260] << (begin_infusion@now and (exists v~Item that
+                                      v in I[[begin_infusion::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(WaitForRx) ., now are
+                  not (begin_infusion@u and (exists v~Item that
+                                               v in
+                                                  I[[begin_infusion::incomingBuffer::elements,u]])))
+                                                   >>
+S [265] accept AadlEvent via begin_infusion
+Q [266] << begin_infusion@now >>
+
+-- Rate_Controller.i: <<Q1>> -> <<Q>> in sequential composition for rxo
+Theorem Rate_Controller.i::rxo.2
+From: Rate_Controller.i::rxo
+By: reduce succession
+P [266] << begin_infusion@now >>
+S [267] ->
+Q [231] << RxOKAY() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for pbrok
+Theorem Rate_Controller.i::pbrok.1
+From: Rate_Controller.i::pbrok
+By: reduce succession
+P [231] << RxOKAY()
+           and ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0.0)
+               and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0.0)) >>
+S [281] assign pb_duration := 3600.0 * vtbi.itm.value / patient_bolus_rate.itm.value
+Q [282] << RxOKAY() and PB_DURATION_A() and realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) > 0
+               >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for pbrok
+Theorem Rate_Controller.i::pbrok.2
+From: Rate_Controller.i::pbrok
+By: reduce succession
+P [282] << RxOKAY() and PB_DURATION_A() and realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) > 0
+               >>
+S [284] assign square_duration := 3600.0 * vtbi.itm.value / square_bolus_rate.itm.value
+Q [285] << RxOKAY() and PB_DURATION_A() and SQUARE_DURATION_A() >>
+
+-- Rate_Controller.i: <<Q2>> -> <<Q>> in sequential composition for pbrok
+Theorem Rate_Controller.i::pbrok.3
+From: Rate_Controller.i::pbrok
+By: reduce succession
+P [285] << RxOKAY() and PB_DURATION_A() and SQUARE_DURATION_A() >>
+S [287] ->
+Q [233] << RxOKAY() and DURATIONS() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for rxpri
+Theorem Rate_Controller.i::rxpri.1
+From: Rate_Controller.i::rxpri
+By: reduce succession
+P [233] << (RxOKAY() and DURATIONS())
+           and (begin_priming@now and (exists v~Item that
+                                         v in I[[begin_priming::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(RxApproved) ., now are
+                  not (begin_priming@u and (exists v~Item that
+                                              v in I[[begin_priming::incomingBuffer::elements,u]])))
+                                                  >>
+S [296] accept AadlEvent via begin_priming
+Q [297] << RxOKAY() and DURATIONS() and begin_priming@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for rxpri
+Theorem Rate_Controller.i::rxpri.2
+From: Rate_Controller.i::rxpri
+By: reduce succession
+P [297] << RxOKAY() and DURATIONS() and begin_priming@now >>
+S [298] assign la := iPCA_Types::LastAction::StartPriming
+Q [299] << begin_priming@now and RxOKAY() and I[[Rate_Controller::la,now]] =
+               LastAction::StartPriming and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for rxpri
+Theorem Rate_Controller.i::rxpri.3
+From: Rate_Controller.i::rxpri
+By: reduce succession
+P [299] << begin_priming@now and RxOKAY() and I[[Rate_Controller::la,now]] =
+               LastAction::StartPriming and DURATIONS() >>
+S [301] assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate as iPCA_Types::FlowRate
+Q [302] << RxOKAY() and DURATIONS() and PRIME_RATE() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for rxpri
+Theorem Rate_Controller.i::rxpri.4
+From: Rate_Controller.i::rxpri
+By: reduce succession
+P [302] << RxOKAY() and DURATIONS() and PRIME_RATE() and RATE_OUT() >>
+S [303] send infusion_flow_rate.itm via infusion_flow_rate
+Q [235] << PRIME_RATE() and DURATIONS() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for prd_end_priming
+Theorem Rate_Controller.i::prd_end_priming.1
+From: Rate_Controller.i::prd_end_priming
+By: reduce succession
+P [235] << (PRIME_RATE() and DURATIONS())
+           and (end_priming@now and (exists v~Item that
+                                       v in I[[end_priming::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(Priming) ., now are
+                  not ((end_priming@u and (exists v~Item that
+                                             v in I[[end_priming::incomingBuffer::elements,u]]))
+                                                 or TimedOut({begin_priming},6.0,u))) >>
+S [313] accept AadlEvent via end_priming
+Q [314] << PRIME_RATE() and DURATIONS() and end_priming@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for prd_end_priming
+Theorem Rate_Controller.i::prd_end_priming.2
+From: Rate_Controller.i::prd_end_priming
+By: reduce succession
+P [314] << PRIME_RATE() and DURATIONS() and end_priming@now >>
+S [316] assign la := iPCA_Types::LastAction::EndPriming
+Q [317] << DURATIONS() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for prd_end_priming
+Theorem Rate_Controller.i::prd_end_priming.3
+From: Rate_Controller.i::prd_end_priming
+By: reduce succession
+P [317] << DURATIONS() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
+S [319] assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate
+Q [320] << HALT() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for prd_end_priming
+Theorem Rate_Controller.i::prd_end_priming.4
+From: Rate_Controller.i::prd_end_priming
+By: reduce succession
+P [320] << HALT() and DURATIONS() and RATE_OUT() >>
+S [321] send infusion_flow_rate.itm via infusion_flow_rate
+Q [237] << HALT() and DURATIONS() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for prd_timeout
+Theorem Rate_Controller.i::prd_timeout.1
+From: Rate_Controller.i::prd_timeout
+By: reduce succession
+P [235] << (PRIME_RATE() and DURATIONS())
+           and TimedOut({begin_priming},6.0,now)
+           and (forall u~Instant in birth(Priming) ., now are
+                  not ((end_priming@u and (exists v~Item that
+                                             v in I[[end_priming::incomingBuffer::elements,u]]))
+                                                 or TimedOut({begin_priming},6.0,u))) >>
+S [331] assign la := iPCA_Types::LastAction::EndPriming
+Q [332] << DURATIONS() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for prd_timeout
+Theorem Rate_Controller.i::prd_timeout.2
+From: Rate_Controller.i::prd_timeout
+By: reduce succession
+P [332] << DURATIONS() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
+S [334] assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate
+Q [335] << HALT() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q>> in sequential composition for prd_timeout
+Theorem Rate_Controller.i::prd_timeout.3
+From: Rate_Controller.i::prd_timeout
+By: reduce succession
+P [335] << HALT() and DURATIONS() and RATE_OUT() >>
+S [336] send infusion_flow_rate.itm via infusion_flow_rate
+Q [237] << HALT() and DURATIONS() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for pri
+Theorem Rate_Controller.i::pri.1
+From: Rate_Controller.i::pri
+By: reduce succession
+P [237] << (HALT() and DURATIONS())
+           and (begin_priming@now and (exists v~Item that
+                                         v in I[[begin_priming::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(WaitForStart) ., now are
+                  not ((begin_priming@u and (exists v~Item that
+                                               v in I[[begin_priming::incomingBuffer::elements,u]]))
+                                                   or (begin_infusion@u and (exists v~Item that
+                                                         v in
+                                                 I[[begin_infusion::incomingBuffer::elements,u]]))))
+                                                             >>
+S [346] accept AadlEvent via begin_priming
+Q [347] << HALT() and DURATIONS() and begin_priming@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for pri
+Theorem Rate_Controller.i::pri.2
+From: Rate_Controller.i::pri
+By: reduce succession
+P [347] << HALT() and DURATIONS() and begin_priming@now >>
+S [348] assign la := iPCA_Types::LastAction::StartPriming
+Q [349] << begin_priming@now and DURATIONS() and I[[Rate_Controller::la,now]] =
+               LastAction::StartPriming >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for pri
+Theorem Rate_Controller.i::pri.3
+From: Rate_Controller.i::pri
+By: reduce succession
+P [349] << begin_priming@now and DURATIONS() and I[[Rate_Controller::la,now]] =
+               LastAction::StartPriming >>
+S [351] assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate as iPCA_Types::FlowRate
+Q [352] << PRIME_RATE() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for pri
+Theorem Rate_Controller.i::pri.4
+From: Rate_Controller.i::pri
+By: reduce succession
+P [352] << PRIME_RATE() and DURATIONS() and RATE_OUT() >>
+S [353] send infusion_flow_rate.itm via infusion_flow_rate
+Q [235] << PRIME_RATE() and DURATIONS() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for sap
+Theorem Rate_Controller.i::sap.1
+From: Rate_Controller.i::sap
+By: reduce succession
+P [237] << (HALT() and DURATIONS())
+           and (begin_infusion@now and (exists v~Item that
+                                          v in I[[begin_infusion::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(WaitForStart) ., now are
+                  not ((begin_priming@u and (exists v~Item that
+                                               v in I[[begin_priming::incomingBuffer::elements,u]]))
+                                                   or (begin_infusion@u and (exists v~Item that
+                                                         v in
+                                                 I[[begin_infusion::incomingBuffer::elements,u]]))))
+                                                             >>
+S [363] accept AadlEvent via begin_infusion
+Q [364] << HALT() and DURATIONS() and begin_infusion@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for sap
+Theorem Rate_Controller.i::sap.2
+From: Rate_Controller.i::sap
+By: reduce succession
+P [364] << HALT() and DURATIONS() and begin_infusion@now >>
+S [365] assign la := iPCA_Types::LastAction::StartButton
+Q [366] << I[[Rate_Controller::la,now]] = LastAction::StartButton and RxOKAY() and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for sap
+Theorem Rate_Controller.i::sap.3
+From: Rate_Controller.i::sap
+By: reduce succession
+P [366] << I[[Rate_Controller::la,now]] = LastAction::StartButton and RxOKAY() and DURATIONS() >>
+S [368] assign infusion_flow_rate.itm.value := basal_rate.itm.value
+Q [369] << BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for sap
+Theorem Rate_Controller.i::sap.4
+From: Rate_Controller.i::sap
+By: reduce succession
+P [369] << BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>
+S [370] send infusion_flow_rate.itm via infusion_flow_rate
+Q [239] << BASAL_RATE_A() and DURATIONS() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for patient_button
+Theorem Rate_Controller.i::patient_button.1
+From: Rate_Controller.i::patient_button
+By: reduce succession
+P [239] << (BASAL_RATE_A() and DURATIONS())
+           and (patient_request_not_too_soon@now and (exists v~Item that
+                 v in I[[patient_request_not_too_soon::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(PumpBasalRate) ., now are
+                  not ((patient_request_not_too_soon@u and (exists v~Item that
+                        v in I[[patient_request_not_too_soon::incomingBuffer::elements,u]]))
+                            or (cp_clinician_request_bolus@u and (exists v~Item that
+                                  v in I[[cp_clinician_request_bolus::incomingBuffer::elements,u]]))
+                                      or (hw_detected_failure@u and (exists v~Item that
+                                            v in
+                                              I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                                or
+                                                (stop_pumping_completely@u and (exists v~Item that
+                                                      v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                                          or
+                                                          (pump_at_KVO_rate@u
+                                                          and (exists v~Item that
+                                                                v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                                    >>
+S [380] accept AadlEvent via patient_request_not_too_soon
+Q [381] << BASAL_RATE_A() and DURATIONS() and patient_request_not_too_soon@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for patient_button
+Theorem Rate_Controller.i::patient_button.2
+From: Rate_Controller.i::patient_button
+By: reduce succession
+P [381] << BASAL_RATE_A() and DURATIONS() and patient_request_not_too_soon@now >>
+S [383] assign la := iPCA_Types::LastAction::PatientButton
+Q [384] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for patient_button
+Theorem Rate_Controller.i::patient_button.3
+From: Rate_Controller.i::patient_button
+By: reduce succession
+P [384] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and DURATIONS() >>
+S [386] assign infusion_flow_rate.itm.value := patient_bolus_rate.itm.value
+Q [387] << PB_RATE() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for patient_button
+Theorem Rate_Controller.i::patient_button.4
+From: Rate_Controller.i::patient_button
+By: reduce succession
+P [387] << PB_RATE() and DURATIONS() and RATE_OUT() >>
+S [388] send infusion_flow_rate.itm via infusion_flow_rate
+Q [241] << PB_RATE() and DURATIONS() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for vtbi_delivered
+Theorem Rate_Controller.i::vtbi_delivered.1
+From: Rate_Controller.i::vtbi_delivered
+By: reduce succession
+P [241] << (PB_RATE() and DURATIONS())
+           and
+          TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,now]]),now)
+           and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
+                  not
+             (TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,u]]),u)
+                      or (hw_detected_failure@u and (exists v~Item that
+                            v in I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                or (stop_pumping_completely@u and (exists v~Item that
+                                      v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                          or (pump_at_KVO_rate@u and (exists v~Item that
+                                                v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                    >>
+S [398] assign la := iPCA_Types::LastAction::ResumeBasal
+Q [399] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for vtbi_delivered
+Theorem Rate_Controller.i::vtbi_delivered.2
+From: Rate_Controller.i::vtbi_delivered
+By: reduce succession
+P [399] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and DURATIONS() >>
+S [401] assign infusion_flow_rate.itm.value := basal_rate.itm.value
+Q [402] << BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q>> in sequential composition for vtbi_delivered
+Theorem Rate_Controller.i::vtbi_delivered.3
+From: Rate_Controller.i::vtbi_delivered
+By: reduce succession
+P [402] << BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>
+S [403] send infusion_flow_rate.itm via infusion_flow_rate
+Q [239] << BASAL_RATE_A() and DURATIONS() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for square_bolus
+Theorem Rate_Controller.i::square_bolus.1
+From: Rate_Controller.i::square_bolus
+By: reduce succession
+P [239] << (BASAL_RATE_A() and DURATIONS())
+           and (cp_clinician_request_bolus@now and (exists v~Item that
+                 v in I[[cp_clinician_request_bolus::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(PumpBasalRate) ., now are
+                  not ((patient_request_not_too_soon@u and (exists v~Item that
+                        v in I[[patient_request_not_too_soon::incomingBuffer::elements,u]]))
+                            or (cp_clinician_request_bolus@u and (exists v~Item that
+                                  v in I[[cp_clinician_request_bolus::incomingBuffer::elements,u]]))
+                                      or (hw_detected_failure@u and (exists v~Item that
+                                            v in
+                                              I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                                or
+                                                (stop_pumping_completely@u and (exists v~Item that
+                                                      v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                                          or
+                                                          (pump_at_KVO_rate@u
+                                                          and (exists v~Item that
+                                                                v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                                    >>
+S [413] accept AadlEvent via cp_clinician_request_bolus
+Q [414] << BASAL_RATE_A() and DURATIONS() and cp_clinician_request_bolus@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for square_bolus
+Theorem Rate_Controller.i::square_bolus.2
+From: Rate_Controller.i::square_bolus
+By: reduce succession
+P [414] << BASAL_RATE_A() and DURATIONS() and cp_clinician_request_bolus@now >>
+S [416] assign la := iPCA_Types::LastAction::StartSquareBolus
+Q [417] << I[[Rate_Controller::la,now]] = LastAction::StartSquareBolus and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for square_bolus
+Theorem Rate_Controller.i::square_bolus.3
+From: Rate_Controller.i::square_bolus
+By: reduce succession
+P [417] << I[[Rate_Controller::la,now]] = LastAction::StartSquareBolus and DURATIONS() >>
+S [419] assign infusion_flow_rate.itm.value := square_bolus_rate.itm.value
+Q [420] << CCB_RATE() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for square_bolus
+Theorem Rate_Controller.i::square_bolus.4
+From: Rate_Controller.i::square_bolus
+By: reduce succession
+P [420] << CCB_RATE() and DURATIONS() and RATE_OUT() >>
+S [421] send infusion_flow_rate.itm via infusion_flow_rate
+Q [243] << CCB_RATE() and DURATIONS() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for square_delivered
+Theorem Rate_Controller.i::square_delivered.1
+From: Rate_Controller.i::square_delivered
+By: reduce succession
+P [243] << (CCB_RATE() and DURATIONS())
+           and
+        TimedOut({cp_clinician_request_bolus},realOf(I[[Rate_Controller::square_duration,now]]),now)
+           and (forall u~Instant in birth(PumpCCBRate) ., now are
+                  not
+           (TimedOut({cp_clinician_request_bolus},realOf(I[[Rate_Controller::square_duration,u]]),u)
+                      or (patient_request_not_too_soon@u and (exists v~Item that
+                            v in I[[patient_request_not_too_soon::incomingBuffer::elements,u]]))
+                                or (hw_detected_failure@u and (exists v~Item that
+                                      v in I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                          or (stop_pumping_completely@u and (exists v~Item that
+                                                v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                                    or (pump_at_KVO_rate@u and (exists v~Item that
+                                                          v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                              >>
+S [431] assign la := iPCA_Types::LastAction::ResumeBasal
+Q [432] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for square_delivered
+Theorem Rate_Controller.i::square_delivered.2
+From: Rate_Controller.i::square_delivered
+By: reduce succession
+P [432] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and DURATIONS() >>
+S [434] assign infusion_flow_rate.itm.value := basal_rate.itm.value
+Q [435] << BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q>> in sequential composition for square_delivered
+Theorem Rate_Controller.i::square_delivered.3
+From: Rate_Controller.i::square_delivered
+By: reduce succession
+P [435] << BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>
+S [436] send infusion_flow_rate.itm via infusion_flow_rate
+Q [239] << BASAL_RATE_A() and DURATIONS() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for pb_square
+Theorem Rate_Controller.i::pb_square.1
+From: Rate_Controller.i::pb_square
+By: reduce succession
+P [243] << (CCB_RATE() and DURATIONS())
+           and (patient_request_not_too_soon@now and (exists v~Item that
+                 v in I[[patient_request_not_too_soon::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(PumpCCBRate) ., now are
+                  not
+           (TimedOut({cp_clinician_request_bolus},realOf(I[[Rate_Controller::square_duration,u]]),u)
+                      or (patient_request_not_too_soon@u and (exists v~Item that
+                            v in I[[patient_request_not_too_soon::incomingBuffer::elements,u]]))
+                                or (hw_detected_failure@u and (exists v~Item that
+                                      v in I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                          or (stop_pumping_completely@u and (exists v~Item that
+                                                v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                                    or (pump_at_KVO_rate@u and (exists v~Item that
+                                                          v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                              >>
+S [446] accept AadlEvent via patient_request_not_too_soon
+Q [447] << CCB_RATE() and DURATIONS() and patient_request_not_too_soon@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for pb_square
+Theorem Rate_Controller.i::pb_square.2
+From: Rate_Controller.i::pb_square
+By: reduce succession
+P [447] << CCB_RATE() and DURATIONS() and patient_request_not_too_soon@now >>
+S [449] assign la := iPCA_Types::LastAction::PatientButton
+Q [450] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for pb_square
+Theorem Rate_Controller.i::pb_square.3
+From: Rate_Controller.i::pb_square
+By: reduce succession
+P [450] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and DURATIONS() >>
+S [452] assign infusion_flow_rate.itm.value := patient_bolus_rate.itm.value
+Q [453] << PB_RATE() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for pb_square
+Theorem Rate_Controller.i::pb_square.4
+From: Rate_Controller.i::pb_square
+By: reduce succession
+P [453] << PB_RATE() and DURATIONS() and RATE_OUT() >>
+S [454] send infusion_flow_rate.itm via infusion_flow_rate
+Q [245] << PB_RATE() and DURATIONS() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for pb_square_delivered
+Theorem Rate_Controller.i::pb_square_delivered.1
+From: Rate_Controller.i::pb_square_delivered
+By: reduce succession
+P [245] << (PB_RATE() and DURATIONS())
+           and
+          TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,now]]),now)
+           and (forall u~Instant in birth(ButtonDuringSquare) ., now are
+                  not
+             (TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,u]]),u)
+                      or (hw_detected_failure@u and (exists v~Item that
+                            v in I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                or (stop_pumping_completely@u and (exists v~Item that
+                                      v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                          or (pump_at_KVO_rate@u and (exists v~Item that
+                                                v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                    >>
+S [464] assign la := iPCA_Types::LastAction::ResumeSquareBolus
+Q [465] << I[[Rate_Controller::la,now]] = LastAction::ResumeSquareBolus and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for pb_square_delivered
+Theorem Rate_Controller.i::pb_square_delivered.2
+From: Rate_Controller.i::pb_square_delivered
+By: reduce succession
+P [465] << I[[Rate_Controller::la,now]] = LastAction::ResumeSquareBolus and DURATIONS() >>
+S [467] assign infusion_flow_rate.itm.value := square_bolus_rate.itm.value
+Q [468] << CCB_RATE() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q>> in sequential composition for pb_square_delivered
+Theorem Rate_Controller.i::pb_square_delivered.3
+From: Rate_Controller.i::pb_square_delivered
+By: reduce succession
+P [468] << CCB_RATE() and DURATIONS() and RATE_OUT() >>
+S [469] send infusion_flow_rate.itm via infusion_flow_rate
+Q [243] << CCB_RATE() and DURATIONS() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for
+--   alarm_halt_ButtonDuringSquare_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.1
+From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure
+By: reduce succession
+P [245] << (PB_RATE() and DURATIONS())
+           and (hw_detected_failure@now and (exists v~Item that
+                                               v in
+                                            I[[hw_detected_failure::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(ButtonDuringSquare) ., now are
+                  not
+             (TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,u]]),u)
+                      or (hw_detected_failure@u and (exists v~Item that
+                            v in I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                or (stop_pumping_completely@u and (exists v~Item that
+                                      v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                          or (pump_at_KVO_rate@u and (exists v~Item that
+                                                v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                    >>
+S [479] accept AadlEvent via hw_detected_failure
+Q [480] << PB_RATE() and DURATIONS() and hw_detected_failure@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for
+--   alarm_halt_ButtonDuringSquare_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.2
+From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure
+By: reduce succession
+P [480] << PB_RATE() and DURATIONS() and hw_detected_failure@now >>
+S [482] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [483] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for
+--   alarm_halt_ButtonDuringSquare_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.3
+From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure
+By: reduce succession
+P [483] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+S [485] assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate
+Q [486] << HALT() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for
+--   alarm_halt_ButtonDuringSquare_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.4
+From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure
+By: reduce succession
+P [486] << HALT() and DURATIONS() and RATE_OUT() >>
+S [487] send infusion_flow_rate.itm via infusion_flow_rate
+Q [249] << HALT() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for
+--   alarm_halt_ButtonDuringSquare_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.1
+From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely
+By: reduce succession
+P [245] << (PB_RATE() and DURATIONS())
+           and (stop_pumping_completely@now and (exists v~Item that
+                 v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(ButtonDuringSquare) ., now are
+                  not
+             (TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,u]]),u)
+                      or (hw_detected_failure@u and (exists v~Item that
+                            v in I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                or (stop_pumping_completely@u and (exists v~Item that
+                                      v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                          or (pump_at_KVO_rate@u and (exists v~Item that
+                                                v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                    >>
+S [497] accept AadlEvent via stop_pumping_completely
+Q [498] << PB_RATE() and DURATIONS() and stop_pumping_completely@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for
+--   alarm_halt_ButtonDuringSquare_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.2
+From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely
+By: reduce succession
+P [498] << PB_RATE() and DURATIONS() and stop_pumping_completely@now >>
+S [500] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [501] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for
+--   alarm_halt_ButtonDuringSquare_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.3
+From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely
+By: reduce succession
+P [501] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+S [503] assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate
+Q [504] << HALT() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for
+--   alarm_halt_ButtonDuringSquare_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.4
+From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely
+By: reduce succession
+P [504] << HALT() and DURATIONS() and RATE_OUT() >>
+S [505] send infusion_flow_rate.itm via infusion_flow_rate
+Q [249] << HALT() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for
+--   alarm_halt_PumpCCBRate_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.1
+From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure
+By: reduce succession
+P [243] << (CCB_RATE() and DURATIONS())
+           and (hw_detected_failure@now and (exists v~Item that
+                                               v in
+                                            I[[hw_detected_failure::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(PumpCCBRate) ., now are
+                  not
+           (TimedOut({cp_clinician_request_bolus},realOf(I[[Rate_Controller::square_duration,u]]),u)
+                      or (patient_request_not_too_soon@u and (exists v~Item that
+                            v in I[[patient_request_not_too_soon::incomingBuffer::elements,u]]))
+                                or (hw_detected_failure@u and (exists v~Item that
+                                      v in I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                          or (stop_pumping_completely@u and (exists v~Item that
+                                                v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                                    or (pump_at_KVO_rate@u and (exists v~Item that
+                                                          v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                              >>
+S [515] accept AadlEvent via hw_detected_failure
+Q [516] << CCB_RATE() and DURATIONS() and hw_detected_failure@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for
+--   alarm_halt_PumpCCBRate_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.2
+From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure
+By: reduce succession
+P [516] << CCB_RATE() and DURATIONS() and hw_detected_failure@now >>
+S [518] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [519] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for
+--   alarm_halt_PumpCCBRate_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.3
+From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure
+By: reduce succession
+P [519] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+S [521] assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate
+Q [522] << HALT() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for
+--   alarm_halt_PumpCCBRate_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.4
+From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure
+By: reduce succession
+P [522] << HALT() and DURATIONS() and RATE_OUT() >>
+S [523] send infusion_flow_rate.itm via infusion_flow_rate
+Q [249] << HALT() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for
+--   alarm_halt_PumpCCBRate_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.1
+From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely
+By: reduce succession
+P [243] << (CCB_RATE() and DURATIONS())
+           and (stop_pumping_completely@now and (exists v~Item that
+                 v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(PumpCCBRate) ., now are
+                  not
+           (TimedOut({cp_clinician_request_bolus},realOf(I[[Rate_Controller::square_duration,u]]),u)
+                      or (patient_request_not_too_soon@u and (exists v~Item that
+                            v in I[[patient_request_not_too_soon::incomingBuffer::elements,u]]))
+                                or (hw_detected_failure@u and (exists v~Item that
+                                      v in I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                          or (stop_pumping_completely@u and (exists v~Item that
+                                                v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                                    or (pump_at_KVO_rate@u and (exists v~Item that
+                                                          v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                              >>
+S [533] accept AadlEvent via stop_pumping_completely
+Q [534] << CCB_RATE() and DURATIONS() and stop_pumping_completely@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for
+--   alarm_halt_PumpCCBRate_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.2
+From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely
+By: reduce succession
+P [534] << CCB_RATE() and DURATIONS() and stop_pumping_completely@now >>
+S [536] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [537] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for
+--   alarm_halt_PumpCCBRate_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.3
+From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely
+By: reduce succession
+P [537] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+S [539] assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate
+Q [540] << HALT() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for
+--   alarm_halt_PumpCCBRate_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.4
+From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely
+By: reduce succession
+P [540] << HALT() and DURATIONS() and RATE_OUT() >>
+S [541] send infusion_flow_rate.itm via infusion_flow_rate
+Q [249] << HALT() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for
+--   alarm_halt_PumpBasalRate_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.1
+From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure
+By: reduce succession
+P [239] << (BASAL_RATE_A() and DURATIONS())
+           and (hw_detected_failure@now and (exists v~Item that
+                                               v in
+                                            I[[hw_detected_failure::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(PumpBasalRate) ., now are
+                  not ((patient_request_not_too_soon@u and (exists v~Item that
+                        v in I[[patient_request_not_too_soon::incomingBuffer::elements,u]]))
+                            or (cp_clinician_request_bolus@u and (exists v~Item that
+                                  v in I[[cp_clinician_request_bolus::incomingBuffer::elements,u]]))
+                                      or (hw_detected_failure@u and (exists v~Item that
+                                            v in
+                                              I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                                or
+                                                (stop_pumping_completely@u and (exists v~Item that
+                                                      v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                                          or
+                                                          (pump_at_KVO_rate@u
+                                                          and (exists v~Item that
+                                                                v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                                    >>
+S [551] accept AadlEvent via hw_detected_failure
+Q [552] << BASAL_RATE_A() and DURATIONS() and hw_detected_failure@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for
+--   alarm_halt_PumpBasalRate_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.2
+From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure
+By: reduce succession
+P [552] << BASAL_RATE_A() and DURATIONS() and hw_detected_failure@now >>
+S [554] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [555] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for
+--   alarm_halt_PumpBasalRate_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.3
+From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure
+By: reduce succession
+P [555] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+S [557] assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate
+Q [558] << HALT() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for
+--   alarm_halt_PumpBasalRate_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.4
+From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure
+By: reduce succession
+P [558] << HALT() and DURATIONS() and RATE_OUT() >>
+S [559] send infusion_flow_rate.itm via infusion_flow_rate
+Q [249] << HALT() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for
+--   alarm_halt_PumpBasalRate_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.1
+From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely
+By: reduce succession
+P [239] << (BASAL_RATE_A() and DURATIONS())
+           and (stop_pumping_completely@now and (exists v~Item that
+                 v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(PumpBasalRate) ., now are
+                  not ((patient_request_not_too_soon@u and (exists v~Item that
+                        v in I[[patient_request_not_too_soon::incomingBuffer::elements,u]]))
+                            or (cp_clinician_request_bolus@u and (exists v~Item that
+                                  v in I[[cp_clinician_request_bolus::incomingBuffer::elements,u]]))
+                                      or (hw_detected_failure@u and (exists v~Item that
+                                            v in
+                                              I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                                or
+                                                (stop_pumping_completely@u and (exists v~Item that
+                                                      v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                                          or
+                                                          (pump_at_KVO_rate@u
+                                                          and (exists v~Item that
+                                                                v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                                    >>
+S [569] accept AadlEvent via stop_pumping_completely
+Q [570] << BASAL_RATE_A() and DURATIONS() and stop_pumping_completely@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for
+--   alarm_halt_PumpBasalRate_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.2
+From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely
+By: reduce succession
+P [570] << BASAL_RATE_A() and DURATIONS() and stop_pumping_completely@now >>
+S [572] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [573] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for
+--   alarm_halt_PumpBasalRate_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.3
+From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely
+By: reduce succession
+P [573] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+S [575] assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate
+Q [576] << HALT() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for
+--   alarm_halt_PumpBasalRate_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.4
+From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely
+By: reduce succession
+P [576] << HALT() and DURATIONS() and RATE_OUT() >>
+S [577] send infusion_flow_rate.itm via infusion_flow_rate
+Q [249] << HALT() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for
+--   alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1
+From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
+By: reduce succession
+P [241] << (PB_RATE() and DURATIONS())
+           and (hw_detected_failure@now and (exists v~Item that
+                                               v in
+                                            I[[hw_detected_failure::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
+                  not
+             (TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,u]]),u)
+                      or (hw_detected_failure@u and (exists v~Item that
+                            v in I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                or (stop_pumping_completely@u and (exists v~Item that
+                                      v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                          or (pump_at_KVO_rate@u and (exists v~Item that
+                                                v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                    >>
+S [587] accept AadlEvent via hw_detected_failure
+Q [588] << PB_RATE() and DURATIONS() and hw_detected_failure@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for
+--   alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.2
+From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
+By: reduce succession
+P [588] << PB_RATE() and DURATIONS() and hw_detected_failure@now >>
+S [590] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [591] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for
+--   alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.3
+From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
+By: reduce succession
+P [591] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+S [593] assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate
+Q [594] << HALT() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for
+--   alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
+Theorem Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4
+From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
+By: reduce succession
+P [594] << HALT() and DURATIONS() and RATE_OUT() >>
+S [595] send infusion_flow_rate.itm via infusion_flow_rate
+Q [249] << HALT() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for
+--   alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1
+From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
+By: reduce succession
+P [241] << (PB_RATE() and DURATIONS())
+           and (stop_pumping_completely@now and (exists v~Item that
+                 v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
+                  not
+             (TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,u]]),u)
+                      or (hw_detected_failure@u and (exists v~Item that
+                            v in I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                or (stop_pumping_completely@u and (exists v~Item that
+                                      v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                          or (pump_at_KVO_rate@u and (exists v~Item that
+                                                v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                    >>
+S [605] accept AadlEvent via stop_pumping_completely
+Q [606] << PB_RATE() and DURATIONS() and stop_pumping_completely@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for
+--   alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.2
+From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
+By: reduce succession
+P [606] << PB_RATE() and DURATIONS() and stop_pumping_completely@now >>
+S [608] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [609] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for
+--   alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.3
+From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
+By: reduce succession
+P [609] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and DURATIONS() >>
+S [611] assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate
+Q [612] << HALT() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for
+--   alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
+Theorem Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4
+From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
+By: reduce succession
+P [612] << HALT() and DURATIONS() and RATE_OUT() >>
+S [613] send infusion_flow_rate.itm via infusion_flow_rate
+Q [249] << HALT() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for alarm_kvo_ButtonDuringSquare
+Theorem Rate_Controller.i::alarm_kvo_ButtonDuringSquare.1
+From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare
+By: reduce succession
+P [245] << (PB_RATE() and DURATIONS())
+           and (pump_at_KVO_rate@now and (exists v~Item that
+                                            v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(ButtonDuringSquare) ., now are
+                  not
+             (TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,u]]),u)
+                      or (hw_detected_failure@u and (exists v~Item that
+                            v in I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                or (stop_pumping_completely@u and (exists v~Item that
+                                      v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                          or (pump_at_KVO_rate@u and (exists v~Item that
+                                                v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                    >>
+S [623] accept AadlEvent via pump_at_KVO_rate
+Q [624] << PB_RATE() and DURATIONS() and pump_at_KVO_rate@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for alarm_kvo_ButtonDuringSquare
+Theorem Rate_Controller.i::alarm_kvo_ButtonDuringSquare.2
+From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare
+By: reduce succession
+P [624] << PB_RATE() and DURATIONS() and pump_at_KVO_rate@now >>
+S [626] assign la := iPCA_Types::LastAction::KVOalarm
+Q [627] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for alarm_kvo_ButtonDuringSquare
+Theorem Rate_Controller.i::alarm_kvo_ButtonDuringSquare.3
+From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare
+By: reduce succession
+P [627] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and DURATIONS() >>
+S [629] assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate
+Q [630] << KVO_RATE() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for alarm_kvo_ButtonDuringSquare
+Theorem Rate_Controller.i::alarm_kvo_ButtonDuringSquare.4
+From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare
+By: reduce succession
+P [630] << KVO_RATE() and DURATIONS() and RATE_OUT() >>
+S [631] send infusion_flow_rate.itm via infusion_flow_rate
+Q [247] << KVO_RATE() and DURATIONS() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for alarm_kvo_PumpCCBRate
+Theorem Rate_Controller.i::alarm_kvo_PumpCCBRate.1
+From: Rate_Controller.i::alarm_kvo_PumpCCBRate
+By: reduce succession
+P [243] << (CCB_RATE() and DURATIONS())
+           and (pump_at_KVO_rate@now and (exists v~Item that
+                                            v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(PumpCCBRate) ., now are
+                  not
+           (TimedOut({cp_clinician_request_bolus},realOf(I[[Rate_Controller::square_duration,u]]),u)
+                      or (patient_request_not_too_soon@u and (exists v~Item that
+                            v in I[[patient_request_not_too_soon::incomingBuffer::elements,u]]))
+                                or (hw_detected_failure@u and (exists v~Item that
+                                      v in I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                          or (stop_pumping_completely@u and (exists v~Item that
+                                                v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                                    or (pump_at_KVO_rate@u and (exists v~Item that
+                                                          v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                              >>
+S [641] accept AadlEvent via pump_at_KVO_rate
+Q [642] << CCB_RATE() and DURATIONS() and pump_at_KVO_rate@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for alarm_kvo_PumpCCBRate
+Theorem Rate_Controller.i::alarm_kvo_PumpCCBRate.2
+From: Rate_Controller.i::alarm_kvo_PumpCCBRate
+By: reduce succession
+P [642] << CCB_RATE() and DURATIONS() and pump_at_KVO_rate@now >>
+S [644] assign la := iPCA_Types::LastAction::KVOalarm
+Q [645] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for alarm_kvo_PumpCCBRate
+Theorem Rate_Controller.i::alarm_kvo_PumpCCBRate.3
+From: Rate_Controller.i::alarm_kvo_PumpCCBRate
+By: reduce succession
+P [645] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and DURATIONS() >>
+S [647] assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate
+Q [648] << KVO_RATE() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for alarm_kvo_PumpCCBRate
+Theorem Rate_Controller.i::alarm_kvo_PumpCCBRate.4
+From: Rate_Controller.i::alarm_kvo_PumpCCBRate
+By: reduce succession
+P [648] << KVO_RATE() and DURATIONS() and RATE_OUT() >>
+S [649] send infusion_flow_rate.itm via infusion_flow_rate
+Q [247] << KVO_RATE() and DURATIONS() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for alarm_kvo_PumpBasalRate
+Theorem Rate_Controller.i::alarm_kvo_PumpBasalRate.1
+From: Rate_Controller.i::alarm_kvo_PumpBasalRate
+By: reduce succession
+P [239] << (BASAL_RATE_A() and DURATIONS())
+           and (pump_at_KVO_rate@now and (exists v~Item that
+                                            v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(PumpBasalRate) ., now are
+                  not ((patient_request_not_too_soon@u and (exists v~Item that
+                        v in I[[patient_request_not_too_soon::incomingBuffer::elements,u]]))
+                            or (cp_clinician_request_bolus@u and (exists v~Item that
+                                  v in I[[cp_clinician_request_bolus::incomingBuffer::elements,u]]))
+                                      or (hw_detected_failure@u and (exists v~Item that
+                                            v in
+                                              I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                                or
+                                                (stop_pumping_completely@u and (exists v~Item that
+                                                      v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                                          or
+                                                          (pump_at_KVO_rate@u
+                                                          and (exists v~Item that
+                                                                v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                                    >>
+S [659] accept AadlEvent via pump_at_KVO_rate
+Q [660] << BASAL_RATE_A() and DURATIONS() and pump_at_KVO_rate@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for alarm_kvo_PumpBasalRate
+Theorem Rate_Controller.i::alarm_kvo_PumpBasalRate.2
+From: Rate_Controller.i::alarm_kvo_PumpBasalRate
+By: reduce succession
+P [660] << BASAL_RATE_A() and DURATIONS() and pump_at_KVO_rate@now >>
+S [662] assign la := iPCA_Types::LastAction::KVOalarm
+Q [663] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for alarm_kvo_PumpBasalRate
+Theorem Rate_Controller.i::alarm_kvo_PumpBasalRate.3
+From: Rate_Controller.i::alarm_kvo_PumpBasalRate
+By: reduce succession
+P [663] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and DURATIONS() >>
+S [665] assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate
+Q [666] << KVO_RATE() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for alarm_kvo_PumpBasalRate
+Theorem Rate_Controller.i::alarm_kvo_PumpBasalRate.4
+From: Rate_Controller.i::alarm_kvo_PumpBasalRate
+By: reduce succession
+P [666] << KVO_RATE() and DURATIONS() and RATE_OUT() >>
+S [667] send infusion_flow_rate.itm via infusion_flow_rate
+Q [247] << KVO_RATE() and DURATIONS() >>
+
+-- Rate_Controller.i: <<P>> S1 <<Q1>> in sequential composition for alarm_kvo_PumpPatientButtonVTBI
+Theorem Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.1
+From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI
+By: reduce succession
+P [241] << (PB_RATE() and DURATIONS())
+           and (pump_at_KVO_rate@now and (exists v~Item that
+                                            v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
+                  not
+             (TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,u]]),u)
+                      or (hw_detected_failure@u and (exists v~Item that
+                            v in I[[hw_detected_failure::incomingBuffer::elements,u]]))
+                                or (stop_pumping_completely@u and (exists v~Item that
+                                      v in
+                                          I[[stop_pumping_completely::incomingBuffer::elements,u]]))
+                                          or (pump_at_KVO_rate@u and (exists v~Item that
+                                                v in
+                                               I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
+                                                    >>
+S [677] accept AadlEvent via pump_at_KVO_rate
+Q [678] << PB_RATE() and DURATIONS() and pump_at_KVO_rate@now >>
+
+-- Rate_Controller.i: <<Q1>> S2 <<Q2>> in sequential composition for alarm_kvo_PumpPatientButtonVTBI
+Theorem Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.2
+From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI
+By: reduce succession
+P [678] << PB_RATE() and DURATIONS() and pump_at_KVO_rate@now >>
+S [680] assign la := iPCA_Types::LastAction::KVOalarm
+Q [681] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and DURATIONS() >>
+
+-- Rate_Controller.i: <<Q2>> S3 <<Q3>> in sequential composition for alarm_kvo_PumpPatientButtonVTBI
+Theorem Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.3
+From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI
+By: reduce succession
+P [681] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and DURATIONS() >>
+S [683] assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate
+Q [684] << KVO_RATE() and DURATIONS() and RATE_OUT() >>
+
+-- Rate_Controller.i: <<Q3>> S4 <<Q>> in sequential composition for alarm_kvo_PumpPatientButtonVTBI
+Theorem Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.4
+From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI
+By: reduce succession
+P [684] << KVO_RATE() and DURATIONS() and RATE_OUT() >>
+S [685] send infusion_flow_rate.itm via infusion_flow_rate
+Q [247] << KVO_RATE() and DURATIONS() >>
+
+-- Labelled assertions
+
+-- HALT:  on Rate_Controller, for Rate_Controller.i
+[92] << HALT : : I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump
+            or I[[Rate_Controller::la,now]] = LastAction::StopButton
+            or I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
+
+-- KVO_RATE:  on Rate_Controller, for Rate_Controller.i
+[96] << KVO_RATE : : I[[Rate_Controller::la,now]] = LastAction::KVOcommand
+            or I[[Rate_Controller::la,now]] = LastAction::KVOalarm
+            or I[[Rate_Controller::la,now]] = LastAction::TooMuchJuice >>
+
+-- PB_RATE:  on Rate_Controller, for Rate_Controller.i
+[100] << PB_RATE : : I[[Rate_Controller::la,now]] = LastAction::PatientButton >>
+
+-- CCB_RATE:  on Rate_Controller, for Rate_Controller.i
+[102] << CCB_RATE : : I[[Rate_Controller::la,now]] = LastAction::StartSquareBolus
+             or I[[Rate_Controller::la,now]] = LastAction::ResumeSquareBolus >>
+
+-- PRIME_RATE:  on Rate_Controller, for Rate_Controller.i
+[105] << PRIME_RATE : : I[[Rate_Controller::la,now]] = LastAction::StartPriming >>
+
+-- BASAL_RATE_A:  on Rate_Controller, for Rate_Controller.i
+[107] << BASAL_RATE_A : : I[[Rate_Controller::la,now]] = LastAction::StartButton
+             or I[[Rate_Controller::la,now]] = LastAction::ResumeBasal
+             or I[[Rate_Controller::la,now]] = LastAction::SquareBolusDone >>
+
+-- PUMP_RATE:  on Rate_Controller, for Rate_Controller.i, value
+[111] << PUMP_RATE : returns Real := if HALT() then 0 else if KVO_RATE()
+             then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if PB_RATE()
+             then realOf(I[[Rate_Controller::PATIENT_BOLUS_RATE,now]]) else if CCB_RATE()
+             then realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) else if PRIME_RATE()
+             then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+             else realOf(I[[Rate_Controller::BASAL_RATE,now]]) >>
+
+-- RATE_OUT:  on Rate_Controller, for Rate_Controller.i
+[119] << RATE_OUT : : realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+
+-- RxOKAY:  on Rate_Controller, for Rate_Controller.i
+[123] << RxOKAY : : I[[iPCA_Assertions::RxOKAY,now]] = true >>
+
+-- PB_DURATION_A:  on Rate_Controller, for Rate_Controller.i
+[125] << PB_DURATION_A : : realOf(I[[Rate_Controller::pb_duration,now]]) = 3600 *
+             realOf(I[[Rate_Controller::PRESCRIBED_VTBI,now]]) /
+             realOf(I[[Rate_Controller::PATIENT_BOLUS_RATE,now]]) >>
+
+-- SQUARE_DURATION_A:  on Rate_Controller, for Rate_Controller.i
+[129] << SQUARE_DURATION_A : : realOf(I[[Rate_Controller::square_duration,now]]) = 3600 *
+             realOf(I[[Rate_Controller::PRESCRIBED_VTBI,now]]) /
+             realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) >>
+
+-- DURATIONS:  on Rate_Controller, for Rate_Controller.i
+[134] << DURATIONS : : PB_DURATION_A() and SQUARE_DURATION_A() >>
+
+-- infusion_flow_rateValue:  on Rate_Controller::infusion_flow_rate, for Rate_Controller.i, value
+[140] << infusion_flow_rateValue : := PUMP_RATE() >>
+
+-- square_bolus_rateValue:  on Rate_Controller::square_bolus_rate, for Rate_Controller.i, value
+[156] << square_bolus_rateValue : := realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
+
+-- patient_bolus_rateValue:  on Rate_Controller::patient_bolus_rate, for Rate_Controller.i, value
+[160] << patient_bolus_rateValue : := realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
+
+-- basal_rateValue:  on Rate_Controller::basal_rate, for Rate_Controller.i, value
+[164] << basal_rateValue : := realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
+
+-- vtbiValue:  on Rate_Controller::vtbi, for Rate_Controller.i, value
+[168] << vtbiValue : := realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+
+-- PATIENT_REQUEST_NOT_TOO_SOON:  on iPCA_Assertions, for Rate_Controller.i
+[219] << PATIENT_REQUEST_NOT_TOO_SOON : x~Instant : I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] =
+             true and not (exists t~Instant that
+                             seconds(x) - 60 *
+                                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+                                 seconds(t) and seconds(t) < seconds(x)
+                                 and PATIENT_REQUEST_NOT_TOO_SOON(t)) >>
+
+-- PATIENT_AT_MAX_DRUG_PER_HOUR:  on iPCA_Assertions, for Rate_Controller.i
+[277] << PATIENT_AT_MAX_DRUG_PER_HOUR : : TOTAL_DRUG_IN_LAST_HOUR() >=
+             realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
+
+-- TOTAL_DRUG_IN_LAST_HOUR:  on iPCA_Assertions, for Rate_Controller.i, value
+[284] << TOTAL_DRUG_IN_LAST_HOUR : returns Real :=
+             (sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+             (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i)) / 3600 >>

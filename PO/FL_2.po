@@ -1,0 +1,57 @@
+-- ReduceAtomic: FL_1.po with atomic actions reduced
+
+Occurrences Failure_LED.i : illuminate, light, stop, powerOn, run, done_
+DataPort Failure_LED.i::light [117] << (I[[light::itm::value,now]] = true implies HW_FAILED())
+                                           and (HW_FAILED()
+                                           implies I[[light::itm::value,now]] = true) >>
+Assume Failure_LED.i [110] << (I[[illuminate::itm::value,now]] = true implies HW_FAILED())
+                                  and (HW_FAILED() implies I[[illuminate::itm::value,now]] = true)
+                                  >>
+
+-- Failure_LED.i: <<P>> -> <<Q[light.itm.value := illuminate.itm.value { // BLESS light!(true) }]>>
+--   for assignment (Assignment, wp) in led1.1
+Theorem Failure_LED.i::led1.1.1
+From: Failure_LED.i::led1.1
+By: Assignment
+P [144] << (illuminate@now and (exists v~Item that
+                                  v in I[[illuminate::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(run) ., now are
+                  not ((illuminate@u and (exists v~Item that
+                                            v in I[[illuminate::incomingBuffer::elements,u]]))
+                                                or (stop@u and (exists v~Item that
+                                                      v in I[[stop::incomingBuffer::elements,u]]))))
+                                                          >>
+S [149] ->
+Q [150] << (I[[illuminate::itm::value,now]] = true implies HW_FAILED())
+               and (HW_FAILED() implies I[[illuminate::itm::value,now]] = true) >>
+
+-- Failure_LED.i: <<P>> -> <<V(light)>> for output on data port light (SendDataPort) in led1.2
+--   trivially true:  P is V(light)
+
+-- Failure_LED.i: <<P>> -> <<Q>> for output on data port light (SendDataPort) in led1.2
+--   trivially true:  Q is true
+
+-- Failure_LED.i: <<P>> -> <<Q>> for input on port stop (Accept) in led2.1
+Theorem Failure_LED.i::led2.1.1
+From: Failure_LED.i::led2.1
+By: Accept
+P [157] << (stop@now and (exists v~Item that
+                            v in I[[stop::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(run) ., now are
+                  not ((illuminate@u and (exists v~Item that
+                                            v in I[[illuminate::incomingBuffer::elements,u]]))
+                                                or (stop@u and (exists v~Item that
+                                                      v in I[[stop::incomingBuffer::elements,u]]))))
+                                                          >>
+S [162] ->
+Q [163] << stop@now >>
+
+-- Labelled assertions
+
+-- HW_FAILED:  on Safety, for Failure_LED.i
+[96] << HW_FAILED : : exists t~Instant that
+                        t <= now and (I[[iPCA_Assertions::POST_FAIL,t]] = true
+                            or I[[iPCA_Assertions::RAM_FAIL,t]] = true
+                            or I[[iPCA_Assertions::ROM_FAIL,t]] = true
+                            or I[[iPCA_Assertions::CPU_FAIL,t]] = true
+                            or I[[iPCA_Assertions::TM_FAIL,t]] = true) >>

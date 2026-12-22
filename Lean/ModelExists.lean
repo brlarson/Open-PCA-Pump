@@ -29,7 +29,8 @@ of them holds.  The other ports (`no`) have none, and what is assumed on their e
 true for that reason only.
 
 **What it does not show:**  that the parts' state machines have runs of any length in it (`Correct`
-is about every run of each).
+is about every run of each).  `PrimeTimeout.lean` gives `Rate_Controller` one, in this model with
+another `Story`:  no assumption constrains what a `Story` has, so there is a `Model` for each.
 -/
 
 namespace ModelExists
@@ -100,7 +101,24 @@ theorem access_obj (l : List (String × Occurrence)) (s : String) :
 noncomputable def port (event value : Occurrence) : Occurrence :=
   obj h [("event", event), ("itm", obj h [("value", value)])]
 
+/-- A port whose event at the start is dispatched on:  `queue` is what is in its buffer. -/
+noncomputable def dispatchPort (queue : Occurrence) : Occurrence :=
+  obj h [("event", yes), ("itm", obj h [("value", no)]),
+    ("incomingBuffer", obj h [("elements", queue)])]
+
 /-! ## The values -/
+
+/-- What may change as the pump runs:  Rate_Controller's last action, the infusion rate it
+commands, the durations it computes, and what waits in the buffers of `begin_infusion` and
+`begin_priming`.  No assumption constrains them, so there is a `Model` for each `Story`
+(`model h S`);  the other values are constant. -/
+structure Story where
+  lastAction : Occurrence
+  rate : Occurrence
+  pbDuration : Occurrence
+  squareDuration : Occurrence
+  infusing : Occurrence
+  priming : Occurrence
 
 noncomputable def basal : Occurrence := real 2
 noncomputable def pbr : Occurrence := real 60
@@ -109,7 +127,17 @@ noncomputable def vtb : Occurrence := real 1
 noncomputable def mdh : Occurrence := real 10
 noncomputable def mtbb : Occurrence := int 15
 noncomputable def drugCode : Occurrence := int 42
-noncomputable def lastAction : Occurrence := const (enumItem "LastAction" "ResumeBasal")
+
+/-- The story in which nothing changes:  infusing at the basal rate. -/
+noncomputable def steady : Story where
+  lastAction := const (enumItem "LastAction" "ResumeBasal")
+  rate := basal
+  pbDuration := real 60
+  squareDuration := real 120
+  infusing := Occurrence.const ∅
+  priming := Occurrence.const ∅
+
+variable (S : Story)
 
 /-- The prescription. -/
 noncomputable def rx : Occurrence :=
@@ -134,9 +162,9 @@ noncomputable def newEvent : Occurrence :=
 /-- `iPCA_Assertions`' ghosts. -/
 noncomputable def ghosts : Occurrence :=
   obj h [("RxOKAY", yes), ("PATIENT_BUTTON_REQUEST", yes), ("PUMP_OVERHEATED", yes),
-    ("MINIMUM_TIME_BETWEEN_BOLUS", mtbb), ("LAST_ACTION_A", lastAction),
+    ("MINIMUM_TIME_BETWEEN_BOLUS", mtbb), ("LAST_ACTION_A", S.lastAction),
     ("MAX_DRUG_PER_HOUR", mdh), ("PATIENT_BOLUS_RATE", pbr), ("SQUARE_BOLUS_RATE", sbr),
-    ("BASAL_RATE", basal), ("PRESCRIBED_VTBI", vtb), ("INFUSION_RATE", basal),
+    ("BASAL_RATE", basal), ("PRESCRIBED_VTBI", vtb), ("INFUSION_RATE", S.rate),
     ("DRUG_LIBRARY", library h), ("DRUG_CODE", drugCode), ("PATIENT_PRESCRIPTION", rx h),
     ("EVENT_LOG", eventLog h), ("NEW_EVENT_RECORD", newEvent),
     ("BATTERY_VOLTAGE", real 3.7), ("BATTERY_CURRENT", real 0.2), ("POWER_VOLTAGE", real 5)]
@@ -149,7 +177,8 @@ noncomputable def properties : Occurrence :=
     ("Maximum_Power_Voltage", real 6)]
 
 noncomputable def rateController : Occurrence :=
-  obj h [("la", lastAction), ("PATIENT_BOLUS_RATE", pbr), ("SQUARE_BOLUS_RATE", sbr),
+  obj h [("la", S.lastAction), ("pb_duration", S.pbDuration),
+    ("square_duration", S.squareDuration), ("PATIENT_BOLUS_RATE", pbr), ("SQUARE_BOLUS_RATE", sbr),
     ("BASAL_RATE", basal), ("PRESCRIBED_VTBI", vtb)]
 noncomputable def bolusChecker : Occurrence :=
   obj h [("MINIMUM_TIME_BETWEEN_BOLUS", mtbb), ("bolus_allowed", yes)]
@@ -202,6 +231,10 @@ theorem event_no (v : Occurrence) (t : Time) :
     interpAt (Assert.DSLCond.toCond (port h no v)) t ↔ False :=
   ⟨fun e => not_fires_no h v e.1, False.elim⟩
 
+theorem event_dispatch (q : Occurrence) (t : Time) :
+    interpAt (Assert.DSLCond.toCond (dispatchPort h q)) t ↔ seconds t = 0 :=
+  ⟨fun e => e.2, fun e => ⟨by simp [Fires, dispatchPort, access_obj, look], e⟩⟩
+
 theorem conj_iff (a b : Prop) : Assert.DSLAnd.conj a b = (a ∧ b) := rfl
 theorem disj_iff (a b : Prop) : Assert.DSLOr.disj a b = (a ∨ b) := rfl
 theorem neg_iff (a : Prop) : Assert.DSLNot.neg a = ¬ a := rfl
@@ -221,18 +254,18 @@ theorem getIn_eq (l : List (String × Occurrence)) (f g : String) (t : Time) :
 
 /-- The solution of its defining equation, for the ghosts' request and minimum time. -/
 def NotTooSoonP : Time → Prop :=
-  (NotTooSoon.unique_of_features (ghosts h) (ghosts h) (el "PATIENT_BUTTON_REQUEST")
+  (NotTooSoon.unique_of_features (ghosts h S) (ghosts h S) (el "PATIENT_BUTTON_REQUEST")
     (el "MINIMUM_TIME_BETWEEN_BOLUS")).choose
 
 theorem equation : NotTooSoon.Equation
-    (fun x => Assert.DSLEq.eq (Get (ghosts h) (el "PATIENT_BUTTON_REQUEST") x) trueItem)
-    (fun x => realOf (Get (ghosts h) (el "MINIMUM_TIME_BETWEEN_BOLUS") x)) (NotTooSoonP h) :=
+    (fun x => Assert.DSLEq.eq (Get (ghosts h S) (el "PATIENT_BUTTON_REQUEST") x) trueItem)
+    (fun x => realOf (Get (ghosts h S) (el "MINIMUM_TIME_BETWEEN_BOLUS") x)) (NotTooSoonP h S) :=
   (NotTooSoon.unique_of_features _ _ _ _).choose_spec.1
 
 /-- The request at the start is not too soon. -/
-theorem notTooSoon_start {t : Time} (ht : seconds t = 0) : NotTooSoonP h t := by
-  refine (equation h t).2 ⟨?_, ?_⟩
-  · show Get (ghosts h) (el "PATIENT_BUTTON_REQUEST") t = trueItem
+theorem notTooSoon_start {t : Time} (ht : seconds t = 0) : NotTooSoonP h S t := by
+  refine (equation h S t).2 ⟨?_, ?_⟩
+  · show Get (ghosts h S) (el "PATIENT_BUTTON_REQUEST") t = trueItem
     rw [ghosts, get_eq]
     rfl
   · rintro ⟨u, -, hu, -⟩
@@ -253,22 +286,22 @@ theorem bolusChecker_equation : NotTooSoon.Equation
 /-- Each assumption is computed:  the connectives, the events, then the features' values. -/
 macro "assumption_holds" : tactic => `(tactic|
   (simp only [conj_iff, disj_iff, eq_iff, neg_iff, lt_iff, le_iff, le_int, event_yes, event_no,
-     false_implies, true_and, and_true]
-   simp [Get, GetIn, GetSeqIn, interpValAt, access_obj, look, port, ghosts, properties,
+     event_dispatch,      false_implies, true_and, and_true]
+   simp [Get, GetIn, GetSeqIn, interpValAt, access_obj, look, port, dispatchPort, ghosts, properties,
      rateController, bolusChecker, prescriptionChecker, libraryThread, loggerThread, powerControl,
      rx, record, library, eventLog, newEvent, yes, no, real, int, const, const_apply, basal, pbr, sbr, vtb, mdh,
-     mtbb, drugCode, lastAction, realOf_ofReal, valNat_ofInt, intLe_ofInt,
+     mtbb, drugCode, realOf_ofReal, valNat_ofInt, intLe_ofInt,
      trueItem_ne_falseItem.symm]))
 
 /-! ## Each part -/
 
 /-- `Rate_Controller`'s features and assumptions. -/
 noncomputable def rateControllerEnv : PCA.Env :=
-  { PATIENT_REQUEST_NOT_TOO_SOON := NotTooSoonP h, begin_infusion := port h yes no,
+  { PATIENT_REQUEST_NOT_TOO_SOON := NotTooSoonP h S, begin_infusion := dispatchPort h S.infusing,
     patient_request_not_too_soon := port h yes no, at_max_drug_per_hour := port h no no,
-    PATIENT_BUTTON_REQUEST := el "PATIENT_BUTTON_REQUEST", iPCA_Assertions := ghosts h,
+    PATIENT_BUTTON_REQUEST := el "PATIENT_BUTTON_REQUEST", iPCA_Assertions := ghosts h S,
     MINIMUM_TIME_BETWEEN_BOLUS := el "MINIMUM_TIME_BETWEEN_BOLUS", la := el "la",
-    Rate_Controller := rateController h, LAST_ACTION_A := el "LAST_ACTION_A",
+    Rate_Controller := rateController h S, LAST_ACTION_A := el "LAST_ACTION_A",
     RxOKAY := el "RxOKAY", Samples_Per_Hour := el "Samples_Per_Hour",
     iPCA_Properties := properties h, Period := 1, INFUSION_RATE := el "INFUSION_RATE",
     MAX_DRUG_PER_HOUR := el "MAX_DRUG_PER_HOUR", PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE",
@@ -278,21 +311,21 @@ noncomputable def rateControllerEnv : PCA.Env :=
     PRESCRIBED_VTBI := el "PRESCRIBED_VTBI", vtbi := port h no vtb, Prime_Rate := el "Prime_Rate",
     KVO_Rate := el "KVO_Rate", pb_duration := el "pb_duration",
     square_duration := el "square_duration", incomingBuffer := el "incomingBuffer",
-    elements := el "elements", begin_priming := port h no no, end_priming := port h no no,
+    elements := el "elements", begin_priming := dispatchPort h S.priming, end_priming := port h no no,
     hw_detected_failure := port h no no, stop_pumping_completely := port h yes no,
     pump_at_KVO_rate := port h no no, cp_clinician_request_bolus := port h no no,
-    infusion_flow_rate := port h no basal,
+    infusion_flow_rate := port h no S.rate,
     assume := fun t => by
-      refine ⟨equation h, ?_⟩
+      refine ⟨equation h S, ?_⟩
       assumption_holds
-      exact ⟨notTooSoon_start h, by norm_num, by norm_num⟩ }
+      exact ⟨notTooSoon_start h S, by norm_num, by norm_num⟩ }
 
 /-- `Patient_Bolus_Checker`'s features and assumptions. -/
 noncomputable def bolusCheckerEnv : PBC.Env :=
   { PATIENT_REQUEST_NOT_TOO_SOON := NotTooSoonQ h, patient_button_request := port h yes no,
     MINIMUM_TIME_BETWEEN_BOLUS := el "MINIMUM_TIME_BETWEEN_BOLUS",
     Patient_Bolus_Checker := bolusChecker h, last_patient_bolus := el "last_patient_bolus",
-    LAST_PATIENT_BOLUS := el "LAST_PATIENT_BOLUS", iPCA_Assertions := ghosts h,
+    LAST_PATIENT_BOLUS := el "LAST_PATIENT_BOLUS", iPCA_Assertions := ghosts h S,
     PATIENT_BUTTON_REQUEST := el "PATIENT_BUTTON_REQUEST", itm := el "itm", value := el "value",
     minimum_time_between_bolus := port h no mtbb, bolus_allowed := el "bolus_allowed",
     quit := port h no no, incomingBuffer := el "incomingBuffer", elements := el "elements",
@@ -305,7 +338,7 @@ noncomputable def bolusCheckerEnv : PBC.Env :=
 noncomputable def prescriptionCheckerEnv : PC.Env :=
   { the_drug_record := port h no (record h), drug_not_in_library := port h no no,
     confirm_soft_limit_exception := port h no no, reject_soft_limit_exception := port h no no,
-    RxOKAY := el "RxOKAY", iPCA_Assertions := ghosts h, myRx := el "myRx", code := el "code",
+    RxOKAY := el "RxOKAY", iPCA_Assertions := ghosts h S, myRx := el "myRx", code := el "code",
     Prescription_Checker := prescriptionChecker h, myDrugRecord := el "myDrugRecord",
     drug_name := el "drug_name", name := el "name", concentration := el "concentration",
     vtbi_feature := el "vtbi_feature", vtbi_lower_hard := el "vtbi_lower_hard",
@@ -350,7 +383,7 @@ noncomputable def alarmEnv : AT.Env :=
     basal_overinfusion := port h no no, bolus_overinfusion := port h no no,
     square_bolus_overinfusion := port h no no, basal_underinfusion := port h no no,
     bolus_underinfusion := port h no no, square_bolus_underinfusion := port h no no,
-    MAX_DOSE_INFUSED := el "MAX_DOSE_INFUSED", iPCA_Assertions := ghosts h,
+    MAX_DOSE_INFUSED := el "MAX_DOSE_INFUSED", iPCA_Assertions := ghosts h S,
     HARD_LIMIT_VIOLATED := el "HARD_LIMIT_VIOLATED", EMPTY_RESERVOIR := el "EMPTY_RESERVOIR",
     LOW_RESERVOIR := el "LOW_RESERVOIR", PUMP_OVERHEATED := el "PUMP_OVERHEATED",
     UPSTREAM_OCCLUSION := el "UPSTREAM_OCCLUSION",
@@ -380,7 +413,7 @@ noncomputable def alarmEnv : AT.Env :=
 noncomputable def libraryEnv : DL.Env :=
   { load_drug_library := port h yes (library h), get_drug_record := port h yes drugCode,
     dl := el "dl", Drug_Library_Thread := libraryThread h, DRUG_LIBRARY := el "DRUG_LIBRARY",
-    iPCA_Assertions := ghosts h, records := el "records", code := el "code", dc := el "dc",
+    iPCA_Assertions := ghosts h S, records := el "records", code := el "code", dc := el "dc",
     k := el "k", itm := el "itm", value := el "value", DRUG_CODE := el "DRUG_CODE",
     Drug_Library_Size := el "Drug_Library_Size", iPCA_Properties := properties h,
     incomingBuffer := el "incomingBuffer", elements := el "elements", quit := port h no no,
@@ -392,7 +425,7 @@ noncomputable def libraryEnv : DL.Env :=
 /-- `Event_Logger_Thread`'s features and assumptions. -/
 noncomputable def loggerEnv : EL.Env :=
   { log_event := port h yes newEvent, log := el "log", Event_Logger_Thread := loggerThread h,
-    EVENT_LOG := el "EVENT_LOG", records := el "records", iPCA_Assertions := ghosts h,
+    EVENT_LOG := el "EVENT_LOG", records := el "records", iPCA_Assertions := ghosts h S,
     event_count := el "event_count", NEW_EVENT_RECORD := el "NEW_EVENT_RECORD", itm := el "itm",
     value := el "value", get_event_log := port h no no, incomingBuffer := el "incomingBuffer",
     elements := el "elements", an_event := el "an_event", the_event_log := port h no no,
@@ -403,7 +436,7 @@ noncomputable def loggerEnv : EL.Env :=
 /-- `Failure_LED`'s features and assumptions. -/
 noncomputable def ledEnv : FL.Env :=
   { illuminate := port h yes no, stop := port h no no, itm := el "itm", value := el "value",
-    POST_FAIL := el "POST_FAIL", iPCA_Assertions := ghosts h, RAM_FAIL := el "RAM_FAIL",
+    POST_FAIL := el "POST_FAIL", iPCA_Assertions := ghosts h S, RAM_FAIL := el "RAM_FAIL",
     ROM_FAIL := el "ROM_FAIL", CPU_FAIL := el "CPU_FAIL", TM_FAIL := el "TM_FAIL",
     incomingBuffer := el "incomingBuffer", elements := el "elements", light := port h no no,
     assume := fun t => by
@@ -412,7 +445,7 @@ noncomputable def ledEnv : FL.Env :=
 /-- `Power_Control`'s features and assumptions. -/
 noncomputable def powerEnv : PWC.Env :=
   { remaining_btty_time := el "remaining_btty_time", Power_Control := powerControl h,
-    REMAINING_BATTERY_TIME := el "REMAINING_BATTERY_TIME", iPCA_Assertions := ghosts h,
+    REMAINING_BATTERY_TIME := el "REMAINING_BATTERY_TIME", iPCA_Assertions := ghosts h S,
     itm := el "itm", value := el "value", Battery_Voltage := port h no (real 3.7),
     BATTERY_VOLTAGE := el "BATTERY_VOLTAGE", Battery_Current := port h no (real 0.2),
     BATTERY_CURRENT := el "BATTERY_CURRENT", Power_Voltage := port h no (real 5),
@@ -431,9 +464,9 @@ noncomputable def powerEnv : PWC.Env :=
 /-- `PCA_Function.i`'s features and assumptions. -/
 noncomputable def pcaFunctionEnv : SYS.PCA_Function_i.Env :=
   { itm := el "itm", value := el "value", code := el "code", cryp_o_sec := port h no no,
-    DRUG_CODE := el "DRUG_CODE", iPCA_Assertions := ghosts h,
+    DRUG_CODE := el "DRUG_CODE", iPCA_Assertions := ghosts h S,
     PATIENT_PRESCRIPTION := el "PATIENT_PRESCRIPTION", DRUG_LIBRARY := el "DRUG_LIBRARY",
-    PATIENT_REQUEST_NOT_TOO_SOON := NotTooSoonP h, patient_button_request := port h yes no,
+    PATIENT_REQUEST_NOT_TOO_SOON := NotTooSoonP h S, patient_button_request := port h yes no,
     PATIENT_BUTTON_REQUEST := el "PATIENT_BUTTON_REQUEST",
     MINIMUM_TIME_BETWEEN_BOLUS := el "MINIMUM_TIME_BETWEEN_BOLUS",
     last_patient_bolus := el "last_patient_bolus", patient_bolus_checker := bolusChecker h,
@@ -441,8 +474,8 @@ noncomputable def pcaFunctionEnv : SYS.PCA_Function_i.Env :=
     bolus_allowed := el "bolus_allowed", patient_request_not_too_soon := port h yes no,
     patient_request_too_soon := port h no no, prescription := port h no (rx h),
     CLINICIAN_APPROVED_SOFT_LIMIT := el "CLINICIAN_APPROVED_SOFT_LIMIT",
-    at_max_drug_per_hour := port h no no, begin_infusion := port h yes no, la := el "la",
-    rate_controller := rateController h, LAST_ACTION_A := el "LAST_ACTION_A",
+    at_max_drug_per_hour := port h no no, begin_infusion := dispatchPort h S.infusing, la := el "la",
+    rate_controller := rateController h S, LAST_ACTION_A := el "LAST_ACTION_A",
     RxOKAY := el "RxOKAY", Samples_Per_Hour := el "Samples_Per_Hour",
     iPCA_Properties := properties h, Period := 1, INFUSION_RATE := el "INFUSION_RATE",
     MAX_DRUG_PER_HOUR := el "MAX_DRUG_PER_HOUR", PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE",
@@ -478,24 +511,24 @@ noncomputable def pcaFunctionEnv : SYS.PCA_Function_i.Env :=
     square_bolus_overinfusion := port h no no, square_bolus_underinfusion := port h no no,
     upstream_occlusion := port h no no, voltage_oor := port h no no, NO_ALARM := el "NO_ALARM",
     NO_WARNING := el "NO_WARNING", door_open := port h no no,
-    assume := fun _ => equation h }
+    assume := fun _ => equation h S }
 
 /-- `Operation_Thread_Group.i`'s features and assumptions. -/
 noncomputable def threadGroupEnv : SYS.Operation_Thread_Group_i.Env :=
-  { prescription_okay := port h no no, RxOKAY := el "RxOKAY", iPCA_Assertions := ghosts h,
-    PATIENT_REQUEST_NOT_TOO_SOON := NotTooSoonP h, patient_button_request := port h yes no,
+  { prescription_okay := port h no no, RxOKAY := el "RxOKAY", iPCA_Assertions := ghosts h S,
+    PATIENT_REQUEST_NOT_TOO_SOON := NotTooSoonP h S, patient_button_request := port h yes no,
     PATIENT_BUTTON_REQUEST := el "PATIENT_BUTTON_REQUEST",
     MINIMUM_TIME_BETWEEN_BOLUS := el "MINIMUM_TIME_BETWEEN_BOLUS",
     last_patient_bolus := el "last_patient_bolus", patient_bolus_checker := bolusChecker h,
     LAST_PATIENT_BOLUS := el "LAST_PATIENT_BOLUS", itm := el "itm", value := el "value",
     minimum_time_between_bolus := port h no mtbb, bolus_allowed := el "bolus_allowed",
-    infusion_flow_rate := port h no basal, la := el "la", rate_controller := rateController h,
+    infusion_flow_rate := port h no S.rate, la := el "la", rate_controller := rateController h S,
     KVO_Rate := el "KVO_Rate", iPCA_Properties := properties h,
     PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE", SQUARE_BOLUS_RATE := el "SQUARE_BOLUS_RATE",
     Prime_Rate := el "Prime_Rate", BASAL_RATE := el "BASAL_RATE",
     max_drug_per_hour := port h no mdh, MAX_DRUG_PER_HOUR := el "MAX_DRUG_PER_HOUR",
     Samples_Per_Hour := el "Samples_Per_Hour", Period := 1, INFUSION_RATE := el "INFUSION_RATE",
-    at_max_drug_per_hour := port h no no, begin_infusion := port h yes no,
+    at_max_drug_per_hour := port h no no, begin_infusion := dispatchPort h S.infusing,
     patient_request_not_too_soon := port h yes no, LAST_ACTION_A := el "LAST_ACTION_A",
     patient_bolus_rate := port h no pbr, square_bolus_rate := port h no sbr,
     basal_rate := port h no basal, PRESCRIBED_VTBI := el "PRESCRIBED_VTBI", vtbi := port h no vtb,
@@ -518,27 +551,27 @@ noncomputable def threadGroupEnv : SYS.Operation_Thread_Group_i.Env :=
     prescription := port h no (rx h), DRUG_CODE := el "DRUG_CODE",
     Drug_Library_Size := el "Drug_Library_Size", DRUG_LIBRARY := el "DRUG_LIBRARY",
     records := el "records", PATIENT_PRESCRIPTION := el "PATIENT_PRESCRIPTION",
-    assume := fun _ => equation h }
+    assume := fun _ => equation h S }
 
 /-- `Generic_Medical_Function.i`'s features and assumptions. -/
 noncomputable def gmfEnv : SYS.Generic_Medical_Function_i.Env :=
-  { DRUG_LIBRARY := el "DRUG_LIBRARY", iPCA_Assertions := ghosts h }
+  { DRUG_LIBRARY := el "DRUG_LIBRARY", iPCA_Assertions := ghosts h S }
 
 /-- `Safety.i`'s features and assumptions. -/
 noncomputable def safetyEnv : SYS.Safety_i.Env :=
   { itm := el "itm", value := el "value", i := port h no no, POST_FAIL := el "POST_FAIL",
-    iPCA_Assertions := ghosts h, RAM_FAIL := el "RAM_FAIL", ROM_FAIL := el "ROM_FAIL",
+    iPCA_Assertions := ghosts h S, RAM_FAIL := el "RAM_FAIL", ROM_FAIL := el "ROM_FAIL",
     CPU_FAIL := el "CPU_FAIL", TM_FAIL := el "TM_FAIL" }
 
 /-- `Open_PCA_Context.i`'s features and assumptions. -/
 noncomputable def contextEnv : SYS.Open_PCA_Context_i.Env :=
-  { INFUSION_RATE := el "INFUSION_RATE", iPCA_Assertions := ghosts h }
+  { INFUSION_RATE := el "INFUSION_RATE", iPCA_Assertions := ghosts h S }
 
 /-- `Operation_Process.i`'s features and assumptions. -/
 noncomputable def operationProcessEnv : SYS.Operation_Process_i.Env :=
   { confirm_soft_limit_exception := port h no no, drug_not_in_library := port h no no,
     reject_soft_limit_exception := port h no no, the_drug_record := port h no (record h),
-    RxOKAY := el "RxOKAY", iPCA_Assertions := ghosts h, myRx := el "myRx", code := el "code",
+    RxOKAY := el "RxOKAY", iPCA_Assertions := ghosts h S, myRx := el "myRx", code := el "code",
     prescription_checker := prescriptionChecker h, myDrugRecord := el "myDrugRecord",
     drug_name := el "drug_name", name := el "name", concentration := el "concentration",
     vtbi := el "vtbi", vtbi_lower_hard := el "vtbi_lower_hard",
@@ -567,18 +600,18 @@ noncomputable def operationProcessEnv : SYS.Operation_Process_i.Env :=
 
 /-- `Power.i`'s features and assumptions. -/
 noncomputable def powerSubsystemEnv : SYS.Power_i.Env :=
-  { BATTERY_VOLTAGE := el "BATTERY_VOLTAGE", iPCA_Assertions := ghosts h,
+  { BATTERY_VOLTAGE := el "BATTERY_VOLTAGE", iPCA_Assertions := ghosts h S,
     BATTERY_CURRENT := el "BATTERY_CURRENT", POWER_VOLTAGE := el "POWER_VOLTAGE" }
 
 /-- `iPCA_Safety.i`'s features and assumptions. -/
 noncomputable def ipcaSafetyEnv : SYS.iPCA_Safety_i.Env :=
   { itm := el "itm", value := el "value", i := port h no no, POST_FAIL := el "POST_FAIL",
-    iPCA_Assertions := ghosts h, RAM_FAIL := el "RAM_FAIL", ROM_FAIL := el "ROM_FAIL",
+    iPCA_Assertions := ghosts h S, RAM_FAIL := el "RAM_FAIL", ROM_FAIL := el "ROM_FAIL",
     CPU_FAIL := el "CPU_FAIL", TM_FAIL := el "TM_FAIL" }
 
 /-- `PCA_Alarm_Process.i`'s features and assumptions. -/
 noncomputable def alarmProcessEnv : SYS.PCA_Alarm_Process_i.Env :=
-  { BASAL_OVER_INFUSION := el "BASAL_OVER_INFUSION", iPCA_Assertions := ghosts h,
+  { BASAL_OVER_INFUSION := el "BASAL_OVER_INFUSION", iPCA_Assertions := ghosts h S,
     BOLUS_OVER_INFUSION := el "BOLUS_OVER_INFUSION",
     SQUARE_OVER_INFUSION := el "SQUARE_OVER_INFUSION",
     BASAL_UNDER_INFUSION := el "BASAL_UNDER_INFUSION",
@@ -597,23 +630,23 @@ theorem connected (v w : Occurrence) :
 
 /-- **The Open PCA Pump, as the proofs see it.** -/
 noncomputable def model : WholeSystem.Model where
-  pca := rateControllerEnv h
-  pbc := bolusCheckerEnv h
-  pc := prescriptionCheckerEnv h
-  alarm := alarmEnv h
-  dl := libraryEnv h
-  el := loggerEnv h
-  fl := ledEnv h
-  pwc := powerEnv h
-  genericMedicalFunction := gmfEnv h
-  safety := safetyEnv h
-  context := contextEnv h
-  pcaFunction := pcaFunctionEnv h
-  operationProcess := operationProcessEnv h
-  operationThreadGroup := threadGroupEnv h
-  power := powerSubsystemEnv h
-  ipcaSafety := ipcaSafetyEnv h
-  alarmProcess := alarmProcessEnv h
+  pca := rateControllerEnv h S
+  pbc := bolusCheckerEnv h S
+  pc := prescriptionCheckerEnv h S
+  alarm := alarmEnv h S
+  dl := libraryEnv h S
+  el := loggerEnv h S
+  fl := ledEnv h S
+  pwc := powerEnv h S
+  genericMedicalFunction := gmfEnv h S
+  safety := safetyEnv h S
+  context := contextEnv h S
+  pcaFunction := pcaFunctionEnv h S
+  operationProcess := operationProcessEnv h S
+  operationThreadGroup := threadGroupEnv h S
+  power := powerSubsystemEnv h S
+  ipcaSafety := ipcaSafetyEnv h S
+  alarmProcess := alarmProcessEnv h S
   stopWiring := by constructor <;> rfl
   stopPath :=
     { ap := port h yes no
@@ -630,13 +663,11 @@ noncomputable def model : WholeSystem.Model where
   rateWiring := by constructor <;> rfl
   contextWiring := by constructor <;> rfl
   pump :=
-    { rate := fun _ => 2
+    { rate := fun t => realOf (S.rate t)
       delivered := fun t => by
-        simp [rateControllerEnv, GetIn, interpValAt, port, access_obj, look, basal, real, const, const_apply,
-          realOf_ofReal]
+        simp [rateControllerEnv, GetIn, interpValAt, port, access_obj, look]
       contract := fun t => by
-        simp [pcaFunctionEnv, ghosts, Get, interpValAt, access_obj, look, basal, real, const, const_apply,
-          realOf_ofReal] }
+        simp [pcaFunctionEnv, ghosts, Get, interpValAt, access_obj, look] }
   pcWiring := by constructor <;> rfl
   rcWiring := by constructor <;> rfl
 
@@ -644,11 +675,11 @@ include h in
 /-- **A `Model` exists**, for some port events and arrivals, whenever feature access is rich:
 `WholeSystem.OpenPCA_correct` is not vacuous. -/
 theorem model_exists : ∃ (_ : PortEventFn) (_ : ArrivalFn), Nonempty WholeSystem.Model :=
-  ⟨events, arrivals, ⟨model h⟩⟩
+  ⟨events, arrivals, ⟨model h steady⟩⟩
 
 /-- Its parts read the same ghosts. -/
 theorem model_shares :
-    let M := model h
+    let M := model h S
     ∀ o ∈ [M.pbc.iPCA_Assertions, M.pc.iPCA_Assertions, M.alarm.iPCA_Assertions,
       M.dl.iPCA_Assertions, M.el.iPCA_Assertions, M.fl.iPCA_Assertions, M.pwc.iPCA_Assertions,
       M.genericMedicalFunction.iPCA_Assertions, M.safety.iPCA_Assertions,
@@ -662,8 +693,8 @@ theorem model_shares :
 
 /-- In it Alarm_Thread sends `stop_pumping_completely`, and it arrives at the pump's `halt`. -/
 theorem model_stops :
-    Occurs (model h).alarm.stop_pumping_completely start ∧
-      Arrives (model h).stopPath.toPump.pump start :=
+    Occurs (model h S).alarm.stop_pumping_completely start ∧
+      Arrives (model h S).stopPath.toPump.pump start :=
   ⟨⟨fires_yes h no, rfl⟩, ⟨fires_yes h no, rfl⟩⟩
 
 /-- Were every feature always without a value, there would be no `Model`:  some hypothesis on

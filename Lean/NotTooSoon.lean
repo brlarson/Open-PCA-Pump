@@ -25,19 +25,22 @@ Patient_Bolus_Checker's `PBC.Env.assume`, the composites' in `SYS.lean`).  That 
 equation has a solution, and owed once for the assertion.
 
 `PATIENT_REQUEST_NOT_TOO_SOON_unique` discharges it:  for every button request `B` and minimum time
-between boluses `m`, the equation (`Equation B m`) has exactly one solution.  The parts state it
+between boluses `m` that change only as an occurrence or a port's events do, the equation (`Equation B m`) has exactly one solution.  The parts state it
 with their own `B` and `m` -- Rate_Controller and the composites read the request as
 `I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true`, Patient_Bolus_Checker as an event at its
 port, `patient_button_request@x`, and its own `MINIMUM_TIME_BETWEEN_BOLUS` -- and each part's
 copy is read out of its assumptions below (`PCA_equation`, ...):  so each is an instance of this
 one theorem, and each part's predicate is the unique solution (`PCA_determined`, ...).
 
-The body reads the predicate only at instants strictly earlier in seconds than `x`, and `Time` is
-finite (`SFS.isTick_of`:
-`finitePartition` makes every instant a tick), so the predicate is defined by well-founded
-recursion on seconds (`SFS.existsUnique_seconds_rec`).  No assumption about the button is needed;
-and since the solution is unique, the hypothesis does not merely admit the predicate, it determines
-it.
+Time is dense, so this is no recursion on the instant before (2026-12-22;  until then
+`finitePartition` made `Time` finite, and `now = 0`).  It is one on earlier windows
+(`SFS.existsUnique_window_rec`):  `m` has finitely many values, so its positive ones have a least,
+and the predicate is determined a step of that length at a time, by the first request in it that no
+earlier accepted one is too soon before.  There is a first because a request starts at an instant:
+the ghost `PATIENT_BUTTON_REQUEST` is a feature, which changes only at ticks, and a port has events
+at finitely many.  Were the button pressed at exactly the instants after some `s`, there would be
+no first, and no solution.  Since the solution is unique, the hypothesis does not merely admit the
+predicate, it determines it.
 -/
 
 namespace NotTooSoon
@@ -57,15 +60,29 @@ def Equation (B : Time → Prop) (m : Time → ℝ) (R : Time → Prop) : Prop :
 def Body (B : Time → Prop) (m : Time → ℝ) (R : Time → Prop) (x : Time) : Prop :=
   B x ∧ ¬ ∃ t : Time, seconds x - (60 : ℝ) * m x < seconds t ∧ seconds t < seconds x ∧ R t
 
-/-- **`PATIENT_REQUEST_NOT_TOO_SOON` is well defined:**  for every request `B` and minimum time
-between boluses `m`, its defining equation has exactly one solution. -/
-theorem PATIENT_REQUEST_NOT_TOO_SOON_unique (B : Time → Prop) (m : Time → ℝ) :
-    ∃! R : Time → Prop, Equation B m R := by
-  obtain ⟨R, hR, huniq⟩ := existsUnique_seconds_rec (Body B m)
-    fun R R' x h => and_congr_right fun _ => not_congr <| exists_congr fun t =>
-      and_congr_right fun _ => and_congr_right fun ht => h t ht
+/-- **`PATIENT_REQUEST_NOT_TOO_SOON` is well defined:**  for every minimum time between boluses
+`m` that changes only at ticks, and request `B` that starts at an instant (`FromRight`), its
+defining equation has exactly one solution. -/
+theorem PATIENT_REQUEST_NOT_TOO_SOON_unique {B : Time → Prop} {m : Time → ℝ} (hm : Discrete m)
+    (hB : FromRight B fun x => 60 * m x) : ∃! R : Time → Prop, Equation B m R := by
+  obtain ⟨R, hR, huniq⟩ := existsUnique_window_rec (hm.map (60 * ·)).finite_range hB
   exact ⟨R, fun x => ⟨(hR x).1, (hR x).2⟩,
     fun R' hR' => huniq R' fun x => ⟨(hR' x).1, (hR' x).2⟩⟩
+
+/-- For a request and a minimum time that are features' values. -/
+theorem unique_of_features (d d' : Occurrence) (f f' : KerML.Root.Element) :
+    ∃! R : Time → Prop, Equation (fun x => Assert.DSLEq.eq (Get d f x) trueItem)
+      (fun x => realOf (Get d' f' x)) R :=
+  have hm := (get_discrete d' f').map realOf
+  PATIENT_REQUEST_NOT_TOO_SOON_unique hm
+    (fromRight_of_discrete ((get_discrete d f).map (· = trueItem)) (hm.map (60 * ·)))
+
+/-- For a request that is an event at a port, and a minimum time that is a feature's value. -/
+theorem unique_of_events (p d' : Occurrence) (f' : KerML.Root.Element) :
+    ∃! R : Time → Prop, Equation (fun x => interpAt (Assert.DSLCond.toCond p) x)
+      (fun x => realOf (Get d' f' x)) R :=
+  PATIENT_REQUEST_NOT_TOO_SOON_unique ((get_discrete d' f').map realOf)
+    (fromRight_of_finite _ (portEvent_finite p))
 
 /-! ## Each part's copy
 
@@ -107,13 +124,13 @@ theorem PCA_determined (e : PCA.Env) (R : Time → Prop)
     (hR : Equation (fun x => Assert.DSLEq.eq (Get e.iPCA_Assertions e.PATIENT_BUTTON_REQUEST x)
       trueItem) (fun x => realOf (Get e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS x)) R) :
     R = e.PATIENT_REQUEST_NOT_TOO_SOON :=
-  (PATIENT_REQUEST_NOT_TOO_SOON_unique _ _).unique hR (PCA_equation e)
+  (unique_of_features _ _ _ _).unique hR (PCA_equation e)
 
 /-- Patient_Bolus_Checker's predicate is the equation's unique solution. -/
 theorem PBC_determined (e : PBC.Env) (R : Time → Prop)
     (hR : Equation (fun x => interpAt (Assert.DSLCond.toCond e.patient_button_request) x)
       (fun x => realOf (Get e.Patient_Bolus_Checker e.MINIMUM_TIME_BETWEEN_BOLUS x)) R) :
     R = e.PATIENT_REQUEST_NOT_TOO_SOON :=
-  (PATIENT_REQUEST_NOT_TOO_SOON_unique _ _).unique hR (PBC_equation e)
+  (unique_of_events _ _ _).unique hR (PBC_equation e)
 
 end NotTooSoon

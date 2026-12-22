@@ -13,4 +13,4 @@ subDir = "Lean4SFS"
 
 [[lean_lib]]
 name = "OpenPCA"
-globs = ["PCA_0", "PCA_1", "PCA_2", "PBC_0", "PBC_1", "PBC_2", "PC_0", "PC_1", "PC_2", "AT_0", "AT_1", "AT_2", "DL_0", "DL_1", "DL_2", "EL_0", "EL_1", "EL_2", "PWC_0", "PWC_1", "PWC_2", "FL_0", "FL_1", "FL_2", "SYS_0", "PCA", "PBC", "PC", "AT", "DL", "EL", "FL", "PWC", "SYS", "StopPump", "InfusionRate", "Values", "WholeSystem", "NotTooSoon"]
+globs = ["PCA_0", "PCA_1", "PCA_2", "PBC_0", "PBC_1", "PBC_2", "PC_0", "PC_1", "PC_2", "AT_0", "AT_1", "AT_2", "DL_0", "DL_1", "DL_2", "EL_0", "EL_1", "EL_2", "PWC_0", "PWC_1", "PWC_2", "FL_0", "FL_1", "FL_2", "SYS_0", "PCA", "PBC", "PC", "AT", "DL", "EL", "FL", "PWC", "SYS", "StopPump", "InfusionRate", "Values", "WholeSystem", "NotTooSoon", "ModelExists"]

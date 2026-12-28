@@ -7,6 +7,7 @@ import DL
 import EL
 import FL
 import PWC
+import MDW
 import SYS
 import StopPump
 import InfusionRate
@@ -26,7 +27,7 @@ subcomponents is correct, and a STOP_PUMP condition reaches the pump's `halt`.  
 together what the other files prove:
 
 - **the threads** (`PCA.lean`, `PBC.lean`, `PC.lean`, `AT.lean`, `DL.lean`, `EL.lean`, `FL.lean`,
-  `PWC.lean`, written by the SFS Proof Assistant's Correct.py):  every run of each that starts in
+  `PWC.lean`, `MDW.lean`, written by the SFS Proof Assistant's Correct.py):  every run of each that starts in
   `powerOn` with its assertion true is correct (`PO.Correct`:  each state's assertion holds when it
   is dispatched or left, the invariant at each entry to a complete state, and an execution state is
   never left without an enabled transition);
@@ -39,6 +40,10 @@ together what the other files prove:
 - **the prescription's values and the rate to their receivers** (`Values.lean`):  whenever
   Prescription_Checker sends a rate or limit, or Rate_Controller the infusion rate, what its
   receiver in `Operation_Thread_Group.i` assumes of it holds when it is sent;
+- **the hourly limit to Rate_Controller** (`Values.pom_reaches`, 2026-12-28):  whenever
+  Max_Drug_Per_Hour_Watcher finds that the drug infused in the last hour has reached
+  `MAX_DRUG_PER_HOUR`, what Rate_Controller's `at_max_drug_per_hour` assumes holds when it sends,
+  and the event arrives there;
 - **STOP_PUMP to the pump's `halt`** (`StopPump.lean`):  whenever Alarm_Thread finds one (its
   transitions `StopPump.stopping`), what the pump's `halt` assumes holds when it sends, and the
   event arrives there;  likewise the Error_Detector's `halt`, on its contract.
@@ -64,9 +69,13 @@ assumptions), how Alarm_Thread's are wired to `PCA_Function.i`'s, and the `halt`
   guaranty, 2026-12-08):  it infuses at the rate it is given (`Model.pump`, with that the value
   at its `rate` is the one sent:  the connections there are plain connections, whose data the
   model gives no semantics).  So are the parts the AADL gives no BLESS:
-  Flow_Rate_Checker (`PCA_Alarm_Process.i`'s `baso` .. `sbu`), Max_Drug_Per_Hour_Watcher, and the
+  Flow_Rate_Checker (`PCA_Alarm_Process.i`'s `baso` .. `sbu`), and the
   battery and power supply (`Power.i`'s values).  Their evidence is elsewhere:  device
   specifications, the EMV2 analysis, the assurance case (PREMIS GSN 307).
+- **What Max_Drug_Per_Hour_Watcher samples.**  Its assumptions (`MDW.Env.assume`) say that the rate
+  at its `infusion_flow_rate`, frozen at each dispatch, is the pump's `INFUSION_RATE` then, and that
+  `MAX_DRUG_PER_HOUR` does not change between dispatches;  its `powerOn`, that nothing was infused
+  before operation.  The drug it totals is 3600 samples, one a second, not an integral.
 - **The infusion rate** reaches the patient (`InfusionRate.lean`) on the pump's contract,
   which idealizes BLESS's "within tolerance of commanded and measured rates" to none.
 - **The threads' other outputs:**  each is proved sent with its port's guaranty or value
@@ -97,6 +106,7 @@ structure Model where
   el : EL.Env
   fl : FL.Env
   pwc : PWC.Env
+  mdw : MDW.Env
   /-- the components with subcomponents -/
   genericMedicalFunction : SYS.Generic_Medical_Function_i.Env
   safety : SYS.Safety_i.Env
@@ -126,6 +136,10 @@ structure Model where
   Rate_Controller read are theirs -/
   pcWiring : Values.PCWiring pc operationThreadGroup
   rcWiring : Values.RCWiring pca operationThreadGroup
+  /-- so are those `pom` reads Max_Drug_Per_Hour_Watcher's, and `pom` is an event connection from
+  it to Rate_Controller -/
+  mdwWiring : Values.MDWWiring mdw operationThreadGroup
+  maxPath : EventConnectionSemantics mdw.at_max_drug_per_hour pca.at_max_drug_per_hour
 
 /-- What it is for the Open PCA Pump to be correct. -/
 structure Correct (M : Model) : Prop where
@@ -161,6 +175,10 @@ structure Correct (M : Model) : Prop where
   pwc : ∀ {n} (r : Run (PWC.machine M.pwc) n),
     (0 < n → r.state 0 = PWC.State.powerOn ∧ PWC.assertion M.pwc .powerOn (birth (r.perf 0))) →
       PO.Correct (PWC.machine M.pwc) r
+  /-- `Max_Drug_Per_Hour_Watcher`:  every run starting in `powerOn` with its assertion true -/
+  mdw : ∀ {n} (r : Run (MDW.machine M.mdw) n),
+    (0 < n → r.state 0 = MDW.State.powerOn ∧ MDW.assertion M.mdw .powerOn (birth (r.perf 0))) →
+      PO.Correct (MDW.machine M.mdw) r
   /-- `Generic_Medical_Function.i` -/
   genericMedicalFunction : (SYS.Generic_Medical_Function_i.composite M.genericMedicalFunction).Correct
   /-- `Safety.i` -/
@@ -185,6 +203,12 @@ structure Correct (M : Model) : Prop where
     ∀ {i}, i < n → r.step i ∈ StopPump.stopping →
     ∃ snd : Occurrence, SYS.PCA_Function_i.target M.pcaFunction .ha_1 () (birth snd) ∧
       ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.stopPath.toPump.pump u
+  /-- the hourly limit, when Max_Drug_Per_Hour_Watcher finds it reached, reaches Rate_Controller -/
+  maxDrugReaches : ∀ {n} (r : Run (MDW.machine M.mdw) n),
+    (0 < n → r.state 0 = MDW.State.powerOn ∧ MDW.assertion M.mdw .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → r.step i = MDW.Trans.at_max →
+    ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target M.operationThreadGroup .pom () (birth snd) ∧
+      ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.pca.at_max_drug_per_hour u
   /-- the infusion rate Rate_Controller sets reaches the pump and, on its contract, the patient -/
   rateReachesPatient : ∀ {n} (r : Run (PCA.machine M.pca) n),
     (0 < n → r.state 0 = PCA.State.powerOn ∧ PCA.assertion M.pca .powerOn (birth (r.perf 0))) →
@@ -298,6 +322,7 @@ theorem OpenPCA_correct (M : Model) : Correct M where
   el r hinit := EL.EL_correct M.el r hinit
   fl r hinit := FL.FL_correct M.fl r hinit
   pwc r hinit := PWC.PWC_correct M.pwc r hinit
+  mdw r hinit := MDW.MDW_correct M.mdw r hinit
   genericMedicalFunction := SYS.Generic_Medical_Function_i.Generic_Medical_Function_i_correct M.genericMedicalFunction
   safety := SYS.Safety_i.Safety_i_correct M.safety
   context := SYS.Open_PCA_Context_i.Open_PCA_Context_i_correct M.context
@@ -308,6 +333,7 @@ theorem OpenPCA_correct (M : Model) : Correct M where
   ipcaSafety := SYS.iPCA_Safety_i.iPCA_Safety_i_correct M.ipcaSafety
   alarmProcess := SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct M.alarmProcess
   alarmThreadHalts r hinit _ hi h := StopPump.alarm_thread_halts M.stopWiring M.stopPath r hinit hi h
+  maxDrugReaches r hinit _ hi h := Values.pom_reaches M.mdwWiring M.maxPath r hinit hi h
   rateReachesPatient r hinit _ hi h :=
     InfusionRate.rate_reaches_patient M.rateWiring M.contextWiring M.pump r hinit hi h
   pbrValue r hinit _ hi h := Values.pbr_value_reaches M.pcWiring r hinit hi h

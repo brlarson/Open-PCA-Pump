@@ -21,8 +21,8 @@ components carries what its receiver assumes.
 | `Lean/` | Their Lean 4 theorems and proofs: `<thread>_<n>.lean` from each `.po`; `<thread>.lean`, each thread correct; `SYS.lean`, the components' connections; `WholeSystem.lean`, `StopPump.lean`, `InfusionRate.lean`, `Values.lean` and `NotTooSoon.lean`, properties of the whole pump; `ModelExists.lean`, that its assumptions can all hold; `PrimeTimeout.lean` and `Timeouts.lean`, runs that take each of its timeouts (`Timeline.lean`, what those runs are made of). |
 
 The threads are `PCA` (rate controller), `PBC` (patient bolus checker), `PC` (prescription
-checker), `AT` (alarm), `DL` (drug library), `EL` (event log), `FL` (failure LED) and `PWC`
-(power control).
+checker), `AT` (alarm), `DL` (drug library), `EL` (event log), `FL` (failure LED), `PWC` (power
+control) and `MDW` (maximum drug per hour watcher).
 
 ## Installing
 

@@ -29,7 +29,7 @@ The patient's requests are events that `PATIENT_REQUEST_NOT_TOO_SOON` holds of, 
 Rate_Controller assumes:  its button is pressed at them and at no time in the 15 minutes before.
 
 It assumes what `PrimeTimeout.lean` does, for longer:  `Function.Surjective featureAccess`, and
-that time is recorded to 1120 s, with ticks at the microsteps at which something changes (`Ticks`,
+that time is recorded to 1121 s, with ticks at the microsteps at which something changes (`Ticks`,
 satisfiable by `Timeline.ticks_possible`).
 
 **Not here:**  Boss_Thread, whose twelve timeouts are in `iPCA_Boss.sysml`.  It has no state
@@ -40,7 +40,8 @@ namespace Timeouts
 open ModelExists Timeline
 
 /-- The seconds at which something happens. -/
-noncomputable abbrev when_ : Finset ℝ := {0, 6, 10, 20, 21, 60, 80, 120, 1000, 1010, 1011, 1070, 1120}
+noncomputable abbrev when_ : Finset ℝ := {0, 1, 6, 7, 10, 11, 20, 21, 60, 80, 81, 120, 1000, 1001,
+  1010, 1011, 1070, 1071, 1120, 1121}
 
 variable (T : Ticks when_ 21)
 
@@ -112,20 +113,45 @@ noncomputable def story : Story where
   pbDuration := change (moment 0 8) nothing (real 60)
   squareDuration := change (moment 0 10) nothing (real 120)
   lastAction :=
-    change (moment 0 16) nothing (change (moment 6 3) (action "StartPriming")
+    change (moment 0 16) (action "StopButton") (change (moment 6 3) (action "StartPriming")
     (change (moment 10 4) (action "EndPriming") (change (moment 20 4) (action "StartButton")
     (change (moment 80 3) (action "PatientButton") (change (moment 1000 4) (action "ResumeBasal")
     (change (moment 1010 4) (action "StartSquareBolus")
     (change (moment 1070 3) (action "PatientButton")
     (change (moment 1120 3) (action "ResumeSquareBolus") (action "ResumeBasal")))))))))
   rate :=
-    change (moment 0 18) nothing (change (moment 6 5) (real 600)
+    change (moment 0 18) (real 0) (change (moment 6 5) (real 600)
     (change (moment 10 6) (real 0) (change (moment 20 6) (real 2)
     (change (moment 80 5) (real 60) (change (moment 1000 6) (real 2)
     (change (moment 1010 6) (real 30) (change (moment 1070 5) (real 60)
     (change (moment 1120 5) (real 30) (real 2)))))))))
   request_ok := button_request T
   alarm_ok := fun _ ht => ht.elim
+  rate_sampled := by
+    refine sampled_change T 0 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
+      (discrete_const (ofReal 0)) ?_
+    refine sampled_change T 6 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
+      (discrete_const (ofReal 600)) ?_
+    refine sampled_change T 10 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
+      (discrete_const (ofReal 0)) ?_
+    refine sampled_change T 20 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
+      (discrete_const (ofReal 2)) ?_
+    refine sampled_change T 80 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
+      (discrete_const (ofReal 60)) ?_
+    refine sampled_change T 1000 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
+      (discrete_const (ofReal 2)) ?_
+    refine sampled_change T 1010 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
+      (discrete_const (ofReal 30)) ?_
+    refine sampled_change T 1070 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
+      (discrete_const (ofReal 60)) ?_
+    refine sampled_change T 1120 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
+      (discrete_const (ofReal 30)) ?_
+    exact discrete_const (ofReal 2)
+  rate_ok := fun t ht => by
+    iterate 9
+      refine rate_change T (by simp) (by simp) (by simp) (by simp) (by simp) ht
+        (by simp [rateFor, action_iff, real, const, const_apply, realOf_ofReal]) ?_
+    simp [rateFor, action_iff, real, const, const_apply, realOf_ofReal]
 
 variable (h : Function.Surjective
   (featureAccess : Occurrence → KerML.Root.Element → Occurrence))
@@ -170,12 +196,14 @@ theorem does_vtbi_delivered : PCA.«sem:vtbi_delivered» (env T h) (during 80 1 
     intro _ <;> holds_at T story [PCA.«vtbi_delivered.1/W», PCA.«vtbi_delivered.1/Q»,
       PCA.«sap.3/Q», PCA.M_PumpBasalRate]
 
+set_option maxHeartbeats 800000 in
 theorem does_square_bolus : PCA.«sem:square_bolus» (env T h) (during 1000 1 1000 8) := by
   refine ⟨during 1000 2 1000 2, during 1000 3 1000 4, during 1000 5 1000 6, during 1000 7 1000 7,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
     holds_at T story [PCA.«square_bolus.1/Q», PCA.«square_bolus.2/Q», PCA.«square_bolus.3/Q»,
       PCA.M_PumpCCBRate]
 
+set_option maxHeartbeats 800000 in
 theorem does_pb_square : PCA.«sem:pb_square» (env T h) (during 1010 1 1010 8) := by
   refine ⟨during 1010 2 1010 2, during 1010 3 1010 4, during 1010 5 1010 6, during 1010 7 1010 7,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
@@ -374,6 +402,7 @@ theorem eff_end {i : ℕ} (hi : i < 12) {k : ℕ} (hk : k ≤ last i) :
   rw [perfs_end T layout hi, during_end T (layout.mem i hi) (by omega) (layout.mem i hi) hr
     (.inr ⟨rfl, hk⟩)]
 
+set_option maxHeartbeats 1600000 in
 /-- **The run.** -/
 noncomputable def run : Run (PCA.machine (env T h)) 12 where
   state := states

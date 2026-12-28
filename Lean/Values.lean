@@ -1,6 +1,7 @@
 import PO
 import PC
 import PCA
+import MDW
 import SYS
 open SFS PO
 -- Port events and arrivals are hypotheses (`SFS.PortEventFn`, `SFS.ArrivalFn`):  every theorem
@@ -33,11 +34,16 @@ Each:  whenever the sender takes a transition sending the value, what the receiv
 holds when the send starts.  The components' VCs are proved apart, each over its
 own `Env`:  `PCWiring` and `RCWiring` state that the features the connections' ends read are the
 sender's (its usage in the thread group its own occurrence) and the package's ghosts.
+
+Max_Drug_Per_Hour_Watcher (`MDW.lean`, 2026-12-28) sends an event, `at_max_drug_per_hour`, not a
+value, across `pom` to Rate_Controller's `at_max_drug_per_hour` (`pom_reaches`):  whenever it takes
+`at_max`, what Rate_Controller's port assumes, that the drug infused in the last hour has reached
+`MAX_DRUG_PER_HOUR`, holds when the send starts, and the event arrives there, no earlier.
 -/
 
 namespace Values
 
-variable {ep : PC.Env} {er : PCA.Env} {eg : SYS.Operation_Thread_Group_i.Env}
+variable {ep : PC.Env} {er : PCA.Env} {em : MDW.Env} {eg : SYS.Operation_Thread_Group_i.Env}
 
 -- `cond%` reads the formula language's `if` with `Classical.propDecidable`
 attribute [local instance 10000] Classical.propDecidable
@@ -400,5 +406,32 @@ theorem ifl_value_reaches (w : RCWiring er eg) {n : ℕ} (r : Run (PCA.machine e
     · exact PCA.«sends:alarm_kvo_PumpBasalRate.4» er r hinit hi h
     · exact PCA.«sends:alarm_kvo_PumpPatientButtonVTBI.4» er r hinit hi h
   exact ⟨snd, SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct eg .ifl_value _ _ (ifl_value_source w hV)⟩
+
+/-- The features `pom`'s target end reads, of the package's ghosts and properties, are
+Max_Drug_Per_Hour_Watcher's. -/
+structure MDWWiring (em : MDW.Env) (eg : SYS.Operation_Thread_Group_i.Env) : Prop where
+  iPCA_Assertions : eg.iPCA_Assertions = em.iPCA_Assertions
+  iPCA_Properties : eg.iPCA_Properties = em.iPCA_Properties
+  MAX_DRUG_PER_HOUR : eg.MAX_DRUG_PER_HOUR = em.MAX_DRUG_PER_HOUR
+  Samples_Per_Hour : eg.Samples_Per_Hour = em.Samples_Per_Hour
+  INFUSION_RATE : eg.INFUSION_RATE = em.INFUSION_RATE
+  Period : eg.Period = em.Period
+
+/-- **Max_Drug_Per_Hour_Watcher's `at_max_drug_per_hour` reaches Rate_Controller's.**  In every run
+of the watcher that starts in `powerOn` with its assertion true, whenever it takes `at_max`, it
+sends at `at_max_drug_per_hour`;  when the send starts what Rate_Controller's port assumes holds
+(`pom`'s target end:  the watcher's guaranty is that assumption);  and the event arrives there. -/
+theorem pom_reaches (w : MDWWiring em eg)
+    (c : EventConnectionSemantics em.at_max_drug_per_hour er.at_max_drug_per_hour)
+    {n : ℕ} (r : Run (MDW.machine em) n)
+    (hinit : 0 < n → r.state 0 = MDW.State.powerOn ∧ MDW.assertion em .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = MDW.Trans.at_max) :
+    ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target eg .pom () (birth snd) ∧
+      ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives er.at_max_drug_per_hour u := by
+  obtain ⟨snd, ho, hM⟩ := MDW.«sends:at_max.2» em r hinit hi hτ
+  refine ⟨snd, ?_, c _ ho⟩
+  simp only [SYS.Operation_Thread_Group_i.target, w.iPCA_Assertions, w.iPCA_Properties,
+    w.MAX_DRUG_PER_HOUR, w.Samples_Per_Hour, w.INFUSION_RATE, w.Period]
+  exact hM
 
 end Values

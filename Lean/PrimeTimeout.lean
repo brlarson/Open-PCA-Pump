@@ -25,9 +25,9 @@ when the assignments to them are done.
 ## What it assumes
 
 - `Function.Surjective featureAccess`, as `ModelExists.model_exists` does.
-- `Ticks {0, 6} 21`:  recorded time goes past 6 seconds, and the ticks, the finitely many instants
+- `Ticks {0, 1, 6, 7} 21`:  recorded time goes past 7 seconds, and the ticks, the finitely many instants
   at which an occurrence may change, include the first microsteps at 0 s and at 6 s, at which this
-  run's do.  `now` and the ticks are opaque, so this cannot be proved of them, but it can be of
+  run's do, and at 1 s and 7 s, when Max_Drug_Per_Hour_Watcher first samples a new rate.  `now` and the ticks are opaque, so this cannot be proved of them, but it can be of
   some ticks whenever enough time is recorded (`Timeline.ticks_possible`):  the hypothesis is
   satisfiable.
 
@@ -41,9 +41,12 @@ namespace PrimeTimeout
 open ModelExists Timeline
 
 /-- The seconds at which something happens. -/
-noncomputable abbrev when_ : Finset ℝ := {0, 6}
+noncomputable abbrev when_ : Finset ℝ := {0, 1, 6, 7}
 
-/-- What happens, and when:  nothing has a value until it is assigned. -/
+variable (T : Ticks when_ 21)
+
+/-- What happens, and when:  nothing has a value until it is assigned, but the last action and the
+rate, those of a stopped pump. -/
 noncomputable def story : Story where
   infusingAt := {0}
   primingAt := {0}
@@ -58,46 +61,57 @@ noncomputable def story : Story where
   overheated := no
   pbDuration := change (moment 0 8) nothing (real 60)
   squareDuration := change (moment 0 10) nothing (real 120)
-  lastAction := change (moment 0 16) nothing (change (moment 6 3)
+  lastAction := change (moment 0 16) (.const (enumItem "LastAction" "StopButton")) (change (moment 6 3)
     (.const (enumItem "LastAction" "StartPriming")) (.const (enumItem "LastAction" "EndPriming")))
-  rate := change (moment 0 18) nothing (change (moment 6 5) (real 600) (real 0))
+  rate := change (moment 0 18) (real 0) (change (moment 6 5) (real 600) (real 0))
   request_ok := fun _ ht => ht.elim
   alarm_ok := fun _ ht => ht.elim
+  rate_sampled := by
+    refine sampled_change T 0 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
+      (discrete_const (ofReal 0)) ?_
+    refine sampled_change T 6 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
+      (discrete_const (ofReal 600)) ?_
+    exact discrete_const (ofReal 0)
+  rate_ok := fun t ht => by
+    iterate 2
+      refine rate_change T (by simp) (by simp) (by simp) (by simp) (by simp) ht
+        (by simp [rateFor, action_iff, real, const, const_apply, realOf_ofReal]) ?_
+    simp [rateFor, action_iff, real, const, const_apply, realOf_ofReal]
 
-variable (T : Ticks when_ 21) (h : Function.Surjective
+variable (h : Function.Surjective
   (featureAccess : Occurrence → KerML.Root.Element → Occurrence))
 
 attribute [local instance] ModelExists.events ModelExists.arrivals
 
 /-- Rate_Controller's features in it. -/
-noncomputable abbrev env : PCA.Env := rateControllerEnv h story
+noncomputable abbrev env : PCA.Env := rateControllerEnv h (story T)
 
 /-! ## The transitions -/
 
 include T in
-theorem does_rxo : PCA.«sem:rxo» (env h) (during 0 2 0 4) := by
+theorem does_rxo : PCA.«sem:rxo» (env T h) (during 0 2 0 4) := by
   refine ⟨during 0 3 0 3, ?_, ?_, ?_⟩ <;> intro _ <;> holds_at T story [PCA.«rxo.1/Q»]
 
 include T in
-theorem does_pbrok : PCA.«sem:pbrok» (env h) (during 0 6 0 11) := by
+theorem does_pbrok : PCA.«sem:pbrok» (env T h) (during 0 6 0 11) := by
   refine ⟨during 0 7 0 8, during 0 9 0 10, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
     holds_at T story [PCA.«pbrok/P», PCA.«pbrok.1/Q», PCA.«pbrok.2/Q»]
 
 include T in
-theorem does_rxpri : PCA.«sem:rxpri» (env h) (during 0 13 0 20) := by
+theorem does_rxpri : PCA.«sem:rxpri» (env T h) (during 0 13 0 20) := by
   refine ⟨during 0 14 0 14, during 0 15 0 16, during 0 17 0 18, during 0 19 0 19,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
     holds_at T story [PCA.«rxpri.1/Q», PCA.«rxpri.2/Q», PCA.«rxpri.3/Q», PCA.M_Priming]
 
 include T in
-theorem does_prd_timeout : PCA.«sem:prd_timeout» (env h) (during 6 1 6 7) := by
+theorem does_prd_timeout : PCA.«sem:prd_timeout» (env T h) (during 6 1 6 7) := by
   refine ⟨during 6 2 6 3, during 6 4 6 5, during 6 6 6 6, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     intro _ <;> holds_at T story [PCA.«prd_end_priming.2/W», PCA.«prd_end_priming.2/Q»,
       PCA.«prd_end_priming.3/Q», PCA.M_WaitForStart]
 
 include T in
 theorem times_out {o : Occurrence} (ho : birth o = moment 0 21) :
-    PCA.X_prd_timeout (env h) o (moment 6 0) := by
+    PCA.X_prd_timeout (env T h) o (moment 6 0) := by
   have h6 : (6.0 : ℝ) = 6 := by norm_num
   rw [PCA.X_prd_timeout, h6]
   refine ⟨timedOut T h (s0 := 0) (by simp) (by simp) (by norm_num) (by simp [story])
@@ -145,7 +159,7 @@ theorem eff_end {i : ℕ} (hi : i < 5) {k : ℕ} (hk : k ≤ last i) :
     (.inr ⟨rfl, hk⟩)]
 
 /-- **The run.** -/
-noncomputable def run : Run (PCA.machine (env h)) 5 where
+noncomputable def run : Run (PCA.machine (env T h)) 5 where
   state := states
   stateOcc := stateOccs at_ first last
   step := steps
@@ -170,14 +184,14 @@ noncomputable def run : Run (PCA.machine (env h)) 5 where
       fun {j} hj => by subst hj; exact stateOccs_birth T layout hi
     interval_cases i
     · trivial
-    · show PCA.X_rxo (env h) _ (moment 0 1)
+    · show PCA.X_rxo (env T h) _ (moment 0 1)
       have ho := hb (j := 0) rfl
       rw [PCA.X_rxo, ho]
       simp only [at_, last, Nat.zero_add, Set.Ico_self]
       holds_at T story [conj_iff]
-    · show PCA.X_pbrok (env h) (moment 0 5)
+    · show PCA.X_pbrok (env T h) (moment 0 5)
       holds_at T story [PCA.X_pbrok]
-    · show PCA.X_rxpri (env h) _ (moment 0 12)
+    · show PCA.X_rxpri (env T h) _ (moment 0 12)
       have ho := hb (j := 2) rfl
       rw [PCA.X_rxpri, ho]
       simp only [at_, last, Nat.reduceAdd, Set.Ico_self]
@@ -188,11 +202,11 @@ noncomputable def run : Run (PCA.machine (env h)) 5 where
     have hi : i < 4 := by omega
     interval_cases i
     · trivial
-    · show PCA.M_CheckPBR (env h) (moment 0 5)
+    · show PCA.M_CheckPBR (env T h) (moment 0 5)
       holds_at T story [PCA.M_CheckPBR]
-    · show PCA.M_RxApproved (env h) (moment 0 12)
+    · show PCA.M_RxApproved (env T h) (moment 0 12)
       holds_at T story [PCA.M_RxApproved]
-    · show PCA.M_Priming (env h) (moment 6 0)
+    · show PCA.M_Priming (env T h) (moment 6 0)
       holds_at T story [PCA.M_Priming]
 
 include T h in
@@ -216,11 +230,11 @@ theorem takes_prd_timeout :
   have e4 : effectiveEnd ((run T h).perf 4) = moment 6 7 := perfs_end T layout (by decide)
   have s4 : birth ((run T h).stateOcc 4) = moment 0 21 :=
     stateOccs_birth T layout (i := 3) (by decide)
-  have hr : ∀ t, GetIn (env h).infusion_flow_rate (env h).itm (env h).value t = story.rate t :=
+  have hr : ∀ t, GetIn (env T h).infusion_flow_rate (env T h).itm (env T h).value t = (story T).rate t :=
     fun t => by simp [GetIn, interpValAt, rateControllerEnv, port, access_obj, look]
-  refine ⟨events, arrivals, ModelExists.model h story, run T h, rfl, b0, rfl, ?_, rfl, ?_, rfl,
+  refine ⟨events, arrivals, ModelExists.model h (story T), run T h, rfl, b0, rfl, ?_, rfl, ?_, rfl,
     inOrder_of_layout T layout _ rfl rfl,
-    PCA.PCA_correct (env h) (run T h) fun _ => ⟨rfl, trivial⟩, fun t ht => ?_, ?_⟩
+    PCA.PCA_correct (env T h) (run T h) fun _ => ⟨rfl, trivial⟩, fun t ht => ?_, ?_⟩
   · rw [s4, moment_seconds T (by simp) (by simp)]
   · rw [b4, moment_seconds T (by simp) (by simp)]
   · rw [s4, b4] at ht

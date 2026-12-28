@@ -139,6 +139,69 @@ theorem change_after {τ : Time} {A B : Occurrence} {t : Time} (hτ : isTick τ)
   rw [dite_eq_left hτ]
   exact ite_eq_right h
 
+include T in
+/-- At microstep 0, as at a dispatch, what changes at a later microstep of `s` seconds has not
+changed until after `s` seconds. -/
+theorem change_dispatch {s : ℝ} {k : ℕ} (hs : s ∈ S) (h0 : 0 < k) (hk : k ≤ K) {A B : Occurrence}
+    {t : Time} (ht : microstep t = 0) :
+    (change (moment s k) A B) t = open Classical in if seconds t ≤ s then A t else B t := by
+  have hiff : t < moment s k ↔ seconds t ≤ s := by
+    rw [← Subtype.coe_lt_coe, moment_val T hs hk, Prod.Lex.lt_iff, le_iff_lt_or_eq]
+    refine or_congr Iff.rfl (and_iff_left ?_)
+    show microstep t < k
+    omega
+  by_cases h : t < moment s k
+  · rw [change_before h, ite_eq_left (hiff.mp h)]
+  · rw [change_after (tick T hs hk) h, ite_eq_right (mt hiff.mpr h)]
+
+include T in
+/-- A rate that is the one for the last action at each dispatch still is, if both change during the
+same second. -/
+theorem rate_change {s : ℝ} {k k' : ℕ} (hs : s ∈ S) (h0 : 0 < k) (hk : k ≤ K) (h0' : 0 < k')
+    (hk' : k' ≤ K) {A B A' B' : Occurrence} {t : Time} (ht : microstep t = 0)
+    (hA : realOf (A t) = ModelExists.rateFor (A' t)) (hB : realOf (B t) = ModelExists.rateFor (B' t)) :
+    realOf ((change (moment s k) A B) t) =
+      ModelExists.rateFor ((change (moment s k') A' B') t) := by
+  classical
+  rw [change_dispatch T hs h0 hk ht, change_dispatch T hs h0' hk' ht]
+  split_ifs
+  · exact hA
+  · exact hB
+
+/-- The seconds of the last whole second. -/
+theorem seconds_ago (t : Time) : seconds (ago 1 t 0) = ⌊seconds t⌋ := by
+  have e : (((⌊seconds t / 1⌋ - (0 : ℕ) : ℤ) : ℝ) * 1) = (⌊seconds t⌋ : ℝ) := by simp
+  rw [ago, e]
+  exact seconds_instant (by exact_mod_cast Int.floor_nonneg.mpr (seconds_nonneg t))
+    ((Int.floor_le _).trans (seconds_le_now t))
+
+include T in
+/-- What is sampled each second changes at whole seconds:  a change during second `n`, after its
+sample is taken, is in the next one. -/
+theorem sampled_change {s : ℝ} (n : ℕ) {k : ℕ} (hn : s = n) (hs : s ∈ S) (hs' : s + 1 ∈ S)
+    (h0 : 0 < k) (hk : k ≤ K) {A B : Occurrence} (hA : Discrete fun t => A (ago 1 t 0))
+    (hB : Discrete fun t => B (ago 1 t 0)) :
+    Discrete fun t => (change (moment s k) A B) (ago 1 t 0) := by
+  classical
+  subst hn
+  have key : (fun t => (change (moment n k) A B) (ago 1 t 0)) =
+      (change (moment ((n : ℝ) + 1) 0) ⟨_, hA⟩ ⟨_, hB⟩).valueAt := by
+    funext t
+    rw [change_dispatch T hs h0 hk (microstep_ago 1 t 0), seconds_ago]
+    have hiff : t < moment ((n : ℝ) + 1) 0 ↔ (⌊seconds t⌋ : ℝ) ≤ n := by
+      rw [← Subtype.coe_lt_coe, moment_val T hs' (Nat.zero_le _), Prod.Lex.lt_iff]
+      have h1 : (⌊seconds t⌋ : ℝ) ≤ n ↔ seconds t < (n : ℝ) + 1 := by
+        rw [show ((n : ℝ)) = ((n : ℤ) : ℝ) by simp, Int.cast_le, ← Int.lt_add_one_iff, Int.floor_lt]
+        push_cast; rfl
+      rw [h1]
+      exact or_iff_left fun h => Nat.not_lt_zero _ h.2
+    by_cases h : t < moment ((n : ℝ) + 1) 0
+    · rw [ite_eq_left (hiff.mp h)]; exact (change_before (A := ⟨_, hA⟩) (B := ⟨_, hB⟩) h).symm
+    · rw [ite_eq_right (mt hiff.mpr h)]
+      exact (change_after (A := ⟨_, hA⟩) (B := ⟨_, hB⟩) (tick T hs' (Nat.zero_le _)) h).symm
+  rw [key]
+  exact (change _ _ _).discrete
+
 /-- Something, whatever it is. -/
 noncomputable def there : Occurrence := .const Set.univ
 /-- Nothing. -/

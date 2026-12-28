@@ -117,7 +117,7 @@ namespace SYS_0.PCA_Function.i
 ```
 P [668] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 S [123] ->
-Q [783] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+Q [946] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem cryp_o_sec_7 : holds (cond% << cryp_o_sec_7 :  :
     (I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
@@ -133,7 +133,7 @@ theorem cryp_o_sec_7 : holds (cond% << cryp_o_sec_7 :  :
 Values: cryp_o_sec
 P [666] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 S [123] ->
-Q [781] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+Q [944] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 ``` -/
 theorem cryp_o_sec_7_value : holds (cond% << cryp_o_sec_7_value :  :
     (cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
@@ -148,7 +148,7 @@ theorem cryp_o_sec_7_value : holds (cond% << cryp_o_sec_7_value :  :
 ```
 P [668] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 S [123] ->
-Q [783] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+Q [946] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem cryp_o_sec_8 : holds (cond% << cryp_o_sec_8 :  :
     (I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
@@ -164,7 +164,7 @@ theorem cryp_o_sec_8 : holds (cond% << cryp_o_sec_8 :  :
 Values: cryp_o_sec
 P [666] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 S [123] ->
-Q [781] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+Q [944] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 ``` -/
 theorem cryp_o_sec_8_value : holds (cond% << cryp_o_sec_8_value :  :
     (cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
@@ -193,7 +193,7 @@ theorem mo_t_c_1_value : holds (cond% << mo_t_c_1_value :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1307] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [1470] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
@@ -241,7 +241,7 @@ theorem o_g_7 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) : holds (cond% << o
 `P implies Q` at every instant `now`.
 
 ```
-P [1310] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [1473] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
@@ -319,7 +319,7 @@ P [54] << (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOO
           and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
           and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true) >>
 S [127] ->
-Q [849] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true >>
+Q [1012] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true >>
 ``` -/
 theorem o_g_17 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << o_g_17 : patient_request_not_too_soon,patient_request_too_soon~Occurrence :
@@ -357,7 +357,7 @@ P [63] << (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOO
           and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
           and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 S [127] ->
-Q [854] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false >>
+Q [1017] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false >>
 ``` -/
 theorem o_g_19 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << o_g_19 : patient_request_not_too_soon,patient_request_too_soon~Occurrence :
@@ -387,7 +387,7 @@ theorem o_g_19 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 
 ```
 Values: o_sa
-P [140] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [303] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
            and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
            and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 ..
@@ -518,7 +518,7 @@ theorem o_sa_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 P [166] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 S [131] ->
-Q [1303] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
+Q [1466] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 ``` -/
 theorem o_sa_5 : holds (cond% << o_sa_5 :  :
     (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true)
@@ -883,7 +883,7 @@ namespace SYS_0.Operation_Process.i
 
 ```
 Values: gdr
-P [829] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [992] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                implies ((I[[prescription_checker::myRx::code,now]] =
                I[[prescription_checker::myDrugRecord::code,now]]
                and I[[prescription_checker::myRx::drug_name,now]] =
@@ -1042,7 +1042,7 @@ P [89] << ((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
           and (I[[iPCA_Properties::Drug_Library_Size,now]] = 500)
           and (I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
 S [479] ->
-Q [834] << I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+Q [997] << I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem tdr : holds (cond% << tdr : get_drug_record,load_drug_library~Occurrence :
     (((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
@@ -1078,10 +1078,10 @@ P [95] << ((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
                           and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
                           I[[iPCA_Assertions::DRUG_CODE,now]])) >>
 S [481] ->
-Q [840] << (not (exists j~Nat that
-                   j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
-                       and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
-                       I[[iPCA_Assertions::DRUG_CODE,now]])) >>
+Q [1003] << (not (exists j~Nat that
+                    j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+                        and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
+                        I[[iPCA_Assertions::DRUG_CODE,now]])) >>
 ``` -/
 theorem ndf_2 : holds (cond% << ndf_2 : get_drug_record,load_drug_library~Occurrence :
     (((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
@@ -1129,7 +1129,7 @@ namespace SYS_0.Operation_Thread_Group.i
 P [58] << (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
           and (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
 S [782] ->
-Q [149] << (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
+Q [312] << (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
 ``` -/
 theorem bi : holds (cond% << bi : prescription_okay~Occurrence :
     ((prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
@@ -1143,7 +1143,7 @@ theorem bi : holds (cond% << bi : prescription_okay~Occurrence :
 `P implies Q` at every instant `now`.
 
 ```
-P [1307] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [1470] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
@@ -1159,7 +1159,7 @@ P [1307] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
             and PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 S [793] ->
-Q [180] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
+Q [343] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 ``` -/
 theorem rcprnts (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << rcprnts : patient_button_request~Occurrence :
@@ -1192,8 +1192,13 @@ theorem rcprnts (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 `P implies Q` at every instant `now`.
 
 ```
-P [30] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
-              (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
+P [31] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
+              (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^0)
+          and (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) =
+              (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0)
+          and (0 <= I[[max_drug_watcher::num_samples,now]])
+          and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
+              ((if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
               or I[[rate_controller::la,now]] = LastAction::StopButton
               or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
               else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
@@ -1207,19 +1212,25 @@ P [30] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
               then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]])
               else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
               then realOf(I[[iPCA_Properties::Prime_Rate,now]])
-              else realOf(I[[rate_controller::BASAL_RATE,now]])))
+              else realOf(I[[rate_controller::BASAL_RATE,now]])))^0)
           and (realOf(I[[max_drug_per_hour::itm::value,now]]) =
-              realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))
+              (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0)
+          and (realOf(I[[iPCA_Properties::Near_Max_Drug_Per_Hour_Factor,now]]) = 0.95)
+          and (I[[iPCA_Properties::Samples_Per_Hour,now]] = 3600)
           and (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
               (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i)) / 3600) >=
               realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 S [822] ->
-Q [199] << (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+Q [362] << (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
                (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i)) / 3600) >=
                realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 ``` -/
 theorem pom : holds (cond% << pom :  :
-    ((realOf(I[[infusion_flow_rate::itm::value,now]]) = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
+    ((realOf(I[[infusion_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^0)
+      and (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) =
+      (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0) and (0 <= I[[max_drug_watcher::num_samples,now]])
+      and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
+      (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
       or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
       then 0 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
@@ -1229,10 +1240,13 @@ theorem pom : holds (cond% << pom :  :
       or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
       then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]]) else if
       (I[[rate_controller::la,now]] = LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
-      else realOf(I[[rate_controller::BASAL_RATE,now]]))) and (realOf(I[[max_drug_per_hour::itm::value,now]]) =
-      realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) and (((sumof i~Nat in 1 ..
-      valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i)) /
-      3600) >= realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])))
+      else realOf(I[[rate_controller::BASAL_RATE,now]])))^0) and
+      (realOf(I[[max_drug_per_hour::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0)
+      and (realOf(I[[iPCA_Properties::Near_Max_Drug_Per_Hour_Factor,now]]) = 0.95)
+      and (I[[iPCA_Properties::Samples_Per_Hour,now]] = 3600) and
+      (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+      (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i)) / 3600) >=
+      realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])))
     implies
     ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
       (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i)) / 3600) >=
@@ -1245,7 +1259,7 @@ theorem pom : holds (cond% << pom :  :
 
 ```
 Values: ifl
-P [140] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [303] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
            and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
            and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 ..
@@ -1292,7 +1306,7 @@ P [140] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                else realOf(I[[rate_controller::BASAL_RATE,now]]))) >>
 S [829] ->
-Q [34] << ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
+Q [35] << ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
               or I[[rate_controller::la,now]] = LastAction::StopButton
               or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
               else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
@@ -1370,7 +1384,7 @@ theorem ifl_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 
 ```
 Values: mdh
-P [821] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [984] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                implies ((I[[prescription_checker::myRx::code,now]] =
                I[[prescription_checker::myDrugRecord::code,now]]
                and I[[prescription_checker::myRx::drug_name,now]] =
@@ -1444,7 +1458,7 @@ P [821] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
            and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
            and (mdh = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 S [831] ->
-Q [38] << mdh = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
+Q [39] << mdh = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 ``` -/
 theorem mdh_value :
     holds (cond% << mdh_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -1517,7 +1531,7 @@ theorem mdh_value :
 
 ```
 Values: pbr
-P [805] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [968] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                implies ((I[[prescription_checker::myRx::code,now]] =
                I[[prescription_checker::myDrugRecord::code,now]]
                and I[[prescription_checker::myRx::drug_name,now]] =
@@ -1591,7 +1605,7 @@ P [805] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
            and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
            and (pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])) >>
 S [835] ->
-Q [160] << pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
+Q [323] << pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
 ``` -/
 theorem pbr_value :
     holds (cond% << pbr_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -1664,7 +1678,7 @@ theorem pbr_value :
 
 ```
 Values: sbr
-P [800] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [963] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                implies ((I[[prescription_checker::myRx::code,now]] =
                I[[prescription_checker::myDrugRecord::code,now]]
                and I[[prescription_checker::myRx::drug_name,now]] =
@@ -1738,7 +1752,7 @@ P [800] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
            and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
            and (sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])) >>
 S [837] ->
-Q [156] << sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
+Q [319] << sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
 ``` -/
 theorem sbr_value :
     holds (cond% << sbr_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -1811,7 +1825,7 @@ theorem sbr_value :
 
 ```
 Values: bar
-P [810] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [973] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                implies ((I[[prescription_checker::myRx::code,now]] =
                I[[prescription_checker::myDrugRecord::code,now]]
                and I[[prescription_checker::myRx::drug_name,now]] =
@@ -1885,7 +1899,7 @@ P [810] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
            and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
            and (bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]])) >>
 S [839] ->
-Q [164] << bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
+Q [327] << bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
 ``` -/
 theorem bar_value :
     holds (cond% << bar_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -1958,7 +1972,7 @@ theorem bar_value :
 
 ```
 Values: vtb
-P [795] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [958] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                implies ((I[[prescription_checker::myRx::code,now]] =
                I[[prescription_checker::myDrugRecord::code,now]]
                and I[[prescription_checker::myRx::drug_name,now]] =
@@ -2032,7 +2046,7 @@ P [795] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
            and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
            and (vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])) >>
 S [841] ->
-Q [168] << vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+Q [331] << vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 ``` -/
 theorem vtb_value :
     holds (cond% << vtb_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -2105,7 +2119,7 @@ theorem vtb_value :
 
 ```
 Values: mtbb
-P [815] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [978] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                implies ((I[[prescription_checker::myRx::code,now]] =
                I[[prescription_checker::myDrugRecord::code,now]]
                and I[[prescription_checker::myRx::drug_name,now]] =
@@ -2179,7 +2193,7 @@ P [815] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
            and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
            and (mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
 S [843] ->
-Q [1299] << mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
+Q [1462] << mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 ``` -/
 theorem mtbb_value :
     holds (cond% << mtbb_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -2251,7 +2265,7 @@ theorem mtbb_value :
 `P implies Q` at every instant `now`.
 
 ```
-P [790] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [953] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                implies ((I[[prescription_checker::myRx::code,now]] =
                I[[prescription_checker::myDrugRecord::code,now]]
                and I[[prescription_checker::myRx::drug_name,now]] =

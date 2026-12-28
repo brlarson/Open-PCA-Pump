@@ -32,7 +32,7 @@ package PCASpecifications {
    * SendDataPort), and each transition, which must keep the invariant.  A specification with no
    * proof is of a part with no behavior the Proof Assistant proves:  a blackbox device
    * (Mechanical_Pump_func, the error detector, the patient button), a thread with no BLESS
-   * annex (UI_Thread, Max_Drug_Per_Hour_Watcher, Flow_Rate_Checker), the security subsystem, or
+   * annex (UI_Thread, Flow_Rate_Checker), the security subsystem, or
    * Boss_Thread, checked for conformance to the use cases instead (BossConformance):  the
    * proofs rely on it, unproved.
    *
@@ -294,12 +294,21 @@ package PCASpecifications {
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 
+  requirement Max_Drug_Per_Hour_Watcher_LAST_HOUR : Specification {
+    @Assert{k=AssertKind::invariant; n="LAST_HOUR"; f="<< LAST_HOUR : : WINDOW(0) >>";}
+    // iPCA_Operation_Threads.sysml:  the samples kept are the last hour's
+    subject design = iPCA_Operation_Threads::'Max_Drug_Per_Hour_Watcher.i' meta KerML::Element;
+    ref requirement :>> nlRequirement = PCARequirements::patient_bolus_max_dose_warning;
+    attribute :>> proof = "MDW.MDW_correct";
+  }
+
   requirement Max_Drug_Per_Hour_Watcher_Near_Max_Drug_Per_Hour : Specification {
     @Assert{k=AssertKind::guaranty; f="<< PATIENT_NEAR_MAX_DRUG_PER_HOUR() >>";}
     // iPCA_Operation_Threads.sysml
     subject design = iPCA_Operation_Threads::Max_Drug_Per_Hour_Watcher::near_max_drug_per_hour
       meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::patient_bolus_max_dose_warning;
+    attribute :>> proof = "MDW.MDW_correct";
   }
 
   requirement Max_Drug_Per_Hour_Watcher_at_max_drug_per_hour : Specification {
@@ -308,8 +317,9 @@ package PCASpecifications {
     subject design = iPCA_Operation_Threads::Max_Drug_Per_Hour_Watcher::at_max_drug_per_hour
       meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::patient_bolus_max_dose_warning;
+    attribute :>> proof = "MDW.MDW_correct";
     attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.pom",
-        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct");
+        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct", "Values.pom_reaches");
   }
 
   // The control panel and security

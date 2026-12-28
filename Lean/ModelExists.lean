@@ -116,12 +116,31 @@ noncomputable def dispatchPort (E : Set ℝ) (queue : Occurrence) : Occurrence :
 
 /-! ## The values -/
 
+open Classical in
+/-- The infusion rate for a last action, with this pump's prescription. -/
+noncomputable def rateFor (a : Set Item) : ℝ :=
+  if a = enumItem "LastAction" "SafetyStopPump" ∨ a = enumItem "LastAction" "StopButton" ∨
+    a = enumItem "LastAction" "EndPriming" then 0
+  else if a = enumItem "LastAction" "KVOcommand" ∨ a = enumItem "LastAction" "KVOalarm" ∨
+    a = enumItem "LastAction" "TooMuchJuice" then 1
+  else if a = enumItem "LastAction" "PatientButton" then 60
+  else if a = enumItem "LastAction" "StartSquareBolus" ∨
+    a = enumItem "LastAction" "ResumeSquareBolus" then 30
+  else if a = enumItem "LastAction" "StartPriming" then 600
+  else 2
+
+/-- Two last actions are the same if their names are. -/
+theorem action_iff (a b : String) :
+    enumItem "LastAction" a = enumItem "LastAction" b ↔ a = b :=
+  ⟨fun e => (enumItem_injective _ _ _ _ e).2, fun e => e ▸ rfl⟩
+
 /-- What may differ from one use of the pump to another, or change in one:  when the ports
 Rate_Controller dispatches on have events (`...At`, in seconds), and what waits in their buffers;
 when the pump overheats, so that Alarm_Thread stops it;  the patient's button;  and what
 Rate_Controller computes:  its last action, the infusion rate it commands and the durations of a
-bolus.  The assumptions constrain only the button and the overheating.  There is a `Model` for
-each `Story` (`model h S`);  the other values are constant. -/
+bolus.  The assumptions constrain the button and the overheating, and, at each whole second, when
+Max_Drug_Per_Hour_Watcher samples it, the rate:  it is the one for the last action.  There is a
+`Model` for each `Story` (`model h S`);  the other values are constant. -/
 structure Story where
   infusingAt : Set ℝ
   primingAt : Set ℝ
@@ -144,6 +163,9 @@ structure Story where
   request_ok : ∀ t : Time, seconds t ∈ requestAt → button t = trueItem ∧
     ∀ u : Time, seconds t - 900 < seconds u → seconds u < seconds t → button u ≠ trueItem
   alarm_ok : ∀ t : Time, seconds t ∈ alarmAt → overheated t = trueItem
+  /-- the rate at the last whole second, frozen at the watcher's port, changes only at ticks -/
+  rate_sampled : Discrete fun t => rate (ago 1 t 0)
+  rate_ok : ∀ t : Time, microstep t = 0 → realOf (rate t) = rateFor (lastAction t)
 
 noncomputable def basal : Occurrence := real 2
 noncomputable def pbr : Occurrence := real 60
@@ -175,6 +197,10 @@ noncomputable def steady : Story where
     have ht : seconds t = 0 := ht
     linarith [seconds_nonneg u]⟩
   alarm_ok := fun _ _ => rfl
+  rate_sampled := discrete_const _
+  rate_ok := fun t _ => (realOf_ofReal 2).trans (by
+    show (2 : ℝ) = rateFor (enumItem "LastAction" "ResumeBasal")
+    simp [rateFor, action_iff])
 
 variable (S : Story)
 
@@ -211,6 +237,7 @@ noncomputable def ghosts : Occurrence :=
 /-- `iPCA_Properties`. -/
 noncomputable def properties : Occurrence :=
   obj h [("Prime_Rate", real 600), ("KVO_Rate", real 1), ("Samples_Per_Hour", int 3600),
+    ("Near_Max_Drug_Per_Hour_Factor", real 0.95),
     ("Drug_Library_Size", int 500), ("Defective_Battery_Voltage", real 0.5),
     ("Low_Battery_Voltage", real 1.5), ("Minimum_Power_Voltage", real 4),
     ("Maximum_Power_Voltage", real 6)]
@@ -228,6 +255,12 @@ noncomputable def libraryThread : Occurrence :=
 noncomputable def loggerThread : Occurrence :=
   obj h [("log", int 7), ("event_count", int 1)]
 noncomputable def powerControl : Occurrence := obj h [("period_s", real 60)]
+noncomputable def watcher : Occurrence :=
+  obj h [("num_samples", int 0), ("total", real 0), ("period_s", real 1)]
+
+/-- The rate as Max_Drug_Per_Hour_Watcher's `infusion_flow_rate` has it:  frozen at its dispatch,
+each whole second. -/
+noncomputable def sampled : Occurrence := ⟨fun t => S.rate (ago 1 t 0), S.rate_sampled⟩
 
 /-! ## Events and arrivals -/
 
@@ -535,6 +568,31 @@ noncomputable def powerEnv : PWC.Env :=
       assumption_holds
       norm_num }
 
+/-- `Max_Drug_Per_Hour_Watcher`'s features and assumptions. -/
+noncomputable def watcherEnv : MDW.Env :=
+  { itm := el "itm", value := el "value", infusion_flow_rate := port h never (sampled S),
+    Period := 1, INFUSION_RATE := el "INFUSION_RATE", iPCA_Assertions := ghosts h S,
+    MAX_DRUG_PER_HOUR := el "MAX_DRUG_PER_HOUR", num_samples := el "num_samples",
+    Max_Drug_Per_Hour_Watcher := watcher h, LAST_ACTION_A := el "LAST_ACTION_A",
+    KVO_Rate := el "KVO_Rate", iPCA_Properties := properties h,
+    PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE", SQUARE_BOLUS_RATE := el "SQUARE_BOLUS_RATE",
+    Prime_Rate := el "Prime_Rate", BASAL_RATE := el "BASAL_RATE",
+    max_drug_per_hour := port h never mdh,
+    Near_Max_Drug_Per_Hour_Factor := el "Near_Max_Drug_Per_Hour_Factor",
+    Samples_Per_Hour := el "Samples_Per_Hour", samples := el "samples", total := el "total",
+    period_s := el "period_s", at_max_drug_per_hour := port h never no,
+    near_max_drug_per_hour := port h never no,
+    assume := fun t => by
+      have hr := S.rate_ok (ago 1 t 0) (microstep_ago 1 t 0)
+      have hs : ∀ u, (sampled S) u = S.rate (ago 1 u 0) := fun _ => rfl
+      assumption_holds
+      simp only [hs]
+      refine ⟨trivial, ?_, hr.trans ?_, rfl⟩
+      · simp [watcher, access_obj, look, int, const, const_apply]
+        exact intLe_ofInt.mpr le_rfl
+      unfold rateFor
+      split_ifs <;> rfl }
+
 /-- `PCA_Function.i`'s features and assumptions. -/
 noncomputable def pcaFunctionEnv : SYS.PCA_Function_i.Env :=
   { itm := el "itm", value := el "value", code := el "code", cryp_o_sec := port h never no,
@@ -597,7 +655,9 @@ noncomputable def threadGroupEnv : SYS.Operation_Thread_Group_i.Env :=
     last_patient_bolus := el "last_patient_bolus", patient_bolus_checker := bolusChecker h,
     LAST_PATIENT_BOLUS := el "LAST_PATIENT_BOLUS", itm := el "itm", value := el "value",
     minimum_time_between_bolus := port h never mtbb, bolus_allowed := el "bolus_allowed",
-    infusion_flow_rate := port h never S.rate, la := el "la", rate_controller := rateController h S,
+    infusion_flow_rate := port h never (sampled S), la := el "la", rate_controller := rateController h S,
+    num_samples := el "num_samples", max_drug_watcher := watcher h,
+    Near_Max_Drug_Per_Hour_Factor := el "Near_Max_Drug_Per_Hour_Factor",
     KVO_Rate := el "KVO_Rate", iPCA_Properties := properties h,
     PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE", SQUARE_BOLUS_RATE := el "SQUARE_BOLUS_RATE",
     Prime_Rate := el "Prime_Rate", BASAL_RATE := el "BASAL_RATE",
@@ -714,6 +774,7 @@ noncomputable def model : WholeSystem.Model where
   el := loggerEnv h S
   fl := ledEnv h S
   pwc := powerEnv h S
+  mdw := watcherEnv h S
   genericMedicalFunction := gmfEnv h S
   safety := safetyEnv h S
   context := contextEnv h S
@@ -749,6 +810,8 @@ noncomputable def model : WholeSystem.Model where
         simp [pcaFunctionEnv, ghosts, Get, interpValAt, access_obj, look] }
   pcWiring := by constructor <;> rfl
   rcWiring := by constructor <;> rfl
+  mdwWiring := by constructor <;> rfl
+  maxPath := (connected h never no no).1
 
 include h in
 /-- **A `Model` exists**, for some port events and arrivals, whenever feature access is rich:
@@ -761,6 +824,7 @@ theorem model_shares :
     let M := model h S
     ∀ o ∈ [M.pbc.iPCA_Assertions, M.pc.iPCA_Assertions, M.alarm.iPCA_Assertions,
       M.dl.iPCA_Assertions, M.el.iPCA_Assertions, M.fl.iPCA_Assertions, M.pwc.iPCA_Assertions,
+      M.mdw.iPCA_Assertions,
       M.genericMedicalFunction.iPCA_Assertions, M.safety.iPCA_Assertions,
       M.context.iPCA_Assertions, M.pcaFunction.iPCA_Assertions,
       M.operationProcess.iPCA_Assertions, M.operationThreadGroup.iPCA_Assertions,
@@ -768,7 +832,7 @@ theorem model_shares :
       o = M.pca.iPCA_Assertions := by
   intro M o ho
   simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-  rcases ho with e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e <;> exact e
+  rcases ho with e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e <;> exact e
 
 /-- In the `steady` one Alarm_Thread sends `stop_pumping_completely`, and it arrives at the pump's
 `halt`. -/

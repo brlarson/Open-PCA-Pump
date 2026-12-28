@@ -9,6 +9,7 @@ package iPCA_Operation_Threads {
    */
   private import AADLpp::*;
   private import ScalarValues::*;
+  private import SequenceFunctions::*;
   private import iPCA_Assertions::*;  // its labelled assertions, which this package's call
   private import Assert::*;
   private import AssertKinds::*;
@@ -39,16 +40,178 @@ package iPCA_Operation_Threads {
         "realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>";}
     }
     //maximum drug infused in any hour
-    //both event and period dispatches
-    attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Hybrid);
+    attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Periodic);
     attribute :>> Period = iPCA_Properties::Service_Thread_Period;
     attribute period_s : Domain::DurationInSeconds = iPCA_Properties::Service_Thread_Period_s {
       doc /* Period, in seconds */ }  //update outputs every 1s
   }
 
   #whitebox part def 'Max_Drug_Per_Hour_Watcher.i' :> Max_Drug_Per_Hour_Watcher {
+    doc
+    /*
+     * The watcher keeps the infusion rate at each second of the last hour, and their total.  Each
+     * second it tells the rate controller and the alarm thread when the drug infused in the last
+     * hour is at its limit (iPCA_Assertions' PATIENT_AT_MAX_DRUG_PER_HOUR), and when it is near
+     * it.
+     *
+     * The AADL has no BLESS annex for it (an exercise for the reader);  this one is SFS's
+     * (2026-12-28), after PO-SA's SpO2 moving average:
+     *   - it is dispatched each second (Period), and watches from the first:  nothing is infused
+     *     before operation starts, so an hour not yet over is one whose earlier rates were 0
+     *     (NONE_BEFORE), and it need not wait for its window to fill;
+     *   - at a dispatch it first compares, then adds the rate now:  TOTAL_DRUG_IN_LAST_HOUR's
+     *     samples are those 1 to 3600 periods ago;
+     *   - it sends at each second the limit is reached, not only when it is first reached:  a
+     *     receiver may take it up at any of them.  It never sends false:  the ports' guaranties
+     *     are of every event, and a receiver on an event port (Rate_Controller) sees no value;
+     *   - AADL's Hybrid dispatch protocol is Periodic here:  it has no in event port, so its
+     *     period is its only dispatch, and its inputs are frozen at it.
+     * d in its assertions is how many periods ago the latest sample was taken:  1 from the
+     * dispatch until this second's is added, 0 after.
+     */
     //annex EMV2 (error model, 27 lines) omitted:  AADL++ has no error model annex
     //end of EMV2
+
+    @Assert{n="HOLD"; f="<< HOLD : n,d~Nat : forall s~Nat are s < n implies "+
+      "realOf(I[[Max_Drug_Per_Hour_Watcher::samples,now]]#(s + 1)) = "+
+      "(realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-(s + d)) >>";
+      doc /* the n latest samples are kept, the latest first */}
+    @Assert{n="NONE_BEFORE"; f="<< NONE_BEFORE : n,d~Nat : "+
+      "n < valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) implies "+
+      "(forall s~Nat are n <= s implies "+
+      "(realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-(s + d)) = 0) >>";
+      doc /* until there are samples of a whole hour, nothing was infused before the first */}
+    @Assert{n="TOTAL"; f="<< TOTAL : d~Nat : realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) = "+
+      "(sumof s~Nat in 0 .. (valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) - 1) that "+
+      "(realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-(s + d))) >>";
+      doc /* the total is that of the last hour's samples */}
+    @Assert{n="WINDOW"; f="<< WINDOW : d~Nat : "+
+      "HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), d) and "+
+      "NONE_BEFORE(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), d) and TOTAL(d) and "+
+      "valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) <= "+
+      "valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) >>";
+      doc /* the last hour's samples, the latest d periods ago */}
+    @Assert{k=AssertKind::invariant; n="LAST_HOUR"; f="<< LAST_HOUR : : WINDOW(0) >>";
+      doc /* between dispatches, the samples are the last hour's up to the last dispatch */}
+    @Assert{k=AssertKind::'assume'; n="SAMPLED"; f="<< SAMPLED : : "+
+      "realOf(I[[infusion_flow_rate::itm::value,now]]) = "+
+      "(realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^0 >>";
+      doc /* the rate it reads, frozen at its dispatch, is the rate infused then:  the mechanical
+        * pump's contract, that it infuses at the rate it is given */}
+    @Assert{k=AssertKind::'assume'; n="STEADY_LIMIT"; f="<< STEADY_LIMIT : : "+
+      "realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) = "+
+      "(realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0 >>";
+      doc /* the prescribed limit does not change between a dispatch and what it sends */}
+
+    attribute samples : iPCA_Types::FlowRate[0..3600] ordered nonunique {
+      doc /* the infusion rate at each second of the last hour, the latest first */ }
+    attribute num_samples : Natural := 0 { doc /* how many, until there are an hour's */ }
+    attribute total : Real := 0.0 {
+      doc /* their sum:  3600 times the drug infused in the last hour, in ml */ }
+
+    state Max_Drug_Per_Hour_WatcherStates : StateMachine {
+      state powerOn : InitialState {
+        @Assert{k=AssertKind::stateAssertion;
+          f="<< I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] = 0 and "+
+            "realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) = 0 and "+
+            "(forall s~Nat are (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-s) = 0) >>";
+          doc /* nothing is infused before operation starts */} }
+      state watching : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< LAST_HOUR() >>";} }
+      state check_max : ExecutionState {
+        @Assert{k=AssertKind::stateAssertion; f="<< WINDOW(1) >>";} }
+      state check_near : ExecutionState {
+        @Assert{k=AssertKind::stateAssertion; f="<< WINDOW(1) >>";} }
+      state sample : ExecutionState {
+        @Assert{k=AssertKind::stateAssertion; f="<< WINDOW(1) >>";} }
+
+      entry; then powerOn;
+
+      transition begin : Transition
+        first powerOn
+        then watching;
+
+      transition each_second : DispatchTransition
+        first watching
+        if Elapsed(transitionLinkSource, period_s)
+        then check_max;
+
+      transition at_max : Transition  // too much juice
+        first check_max
+        if total / 3600.0 >= max_drug_per_hour.itm.value
+        do action {
+          first start;
+          then assign at_max_drug_per_hour.itm.value := true {
+            @Assert{k=AssertKind::post;
+              f="<< WINDOW(1) and PATIENT_AT_MAX_DRUG_PER_HOUR() >>";} }
+          then send at_max_drug_per_hour.itm via at_max_drug_per_hour;
+          then done;
+        }
+        then check_near;
+
+      transition below_max : Transition
+        first check_max
+        if total / 3600.0 < max_drug_per_hour.itm.value
+        then check_near;
+
+      transition near_max : Transition
+        first check_near
+        if total / 3600.0 >=
+          max_drug_per_hour.itm.value * iPCA_Properties::Near_Max_Drug_Per_Hour_Factor
+        do action {
+          first start;
+          then assign near_max_drug_per_hour.itm.value := true {
+            @Assert{k=AssertKind::post;
+              f="<< WINDOW(1) and PATIENT_NEAR_MAX_DRUG_PER_HOUR() >>";} }
+          then send near_max_drug_per_hour.itm via near_max_drug_per_hour;
+          then done;
+        }
+        then sample;
+
+      transition below_near : Transition
+        first check_near
+        if total / 3600.0 <
+          max_drug_per_hour.itm.value * iPCA_Properties::Near_Max_Drug_Per_Hour_Factor
+        then sample;
+
+      transition fill : Transition  // not yet an hour of samples:  add this second's
+        first sample
+        if num_samples < iPCA_Properties::Samples_Per_Hour
+        do action {
+          first start;
+          then assign total := total + infusion_flow_rate.itm.value {
+            @Assert{k=AssertKind::post;
+              f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
+                "NONE_BEFORE(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
+                "TOTAL(0) and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) < "+
+                "valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) >>";} }
+          then assign samples := (infusion_flow_rate.itm.value, samples) {
+            @Assert{k=AssertKind::post;
+              f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) + 1, 0) and "+
+                "NONE_BEFORE(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
+                "TOTAL(0) and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) < "+
+                "valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) >>";} }
+          then assign num_samples := num_samples + 1;
+          then done;
+        }
+        then watching;
+
+      transition slide : Transition  // an hour of samples:  this second's in, the oldest out
+        first sample
+        if num_samples == iPCA_Properties::Samples_Per_Hour
+        do action {
+          first start;
+          then assign total := total + infusion_flow_rate.itm.value - samples#(num_samples) {
+            @Assert{k=AssertKind::post;
+              f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
+                "TOTAL(0) and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) = "+
+                "valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) >>";} }
+          then assign samples := (infusion_flow_rate.itm.value,
+            subsequence(samples, 1, (num_samples - 1) as Positive));
+          then done;
+        }
+        then watching;
+    }
   }
 
   //rate control is the most important function, and the trickiest to specify

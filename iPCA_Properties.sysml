@@ -7,16 +7,16 @@ package iPCA_Properties {
   /*
    * Properties of the PCA pump.  A time is an AADL Time, a DurationValue, to set AADL properties
    * (a thread's Period), and also a Domain::DurationInSeconds, a Real number of seconds (_s), as
-   * SFS formulas and FlatStates triggers read time.  A voltage is an ISQ quantity
-   * (Physical_Types).  A flow rate is a Real in ml per hour, a volume in ml (iPCA_Types), as
-   * BLESS's quantities are read (realOf).
+   * SFS formulas and FlatStates triggers read time.  A voltage, a flow rate or a
+   * volume is an ISQ quantity (Physical_Types, iPCA_Types), its literal's unit the one the pump's
+   * users know.  Formulas read it in SI's units (realOf).
    *
    * Changes from iPCA_Properties.aadl:
    *   - a property that applies to components (Battery_Measurement_Period to
    *     iPCA_Power::Power_Control, Commanded_Drug_Flow_Rate_Tolerance to
    *     iPCA_Peripherals::Mechanical_Pump_func, ...) is an attribute with the value AADL gives
    *     it, its doc naming what it applies to;
-   *   - Max_Rate and Patient_Button_Rate_Constant, 10 mlPerMinute, are 600 ml per hour;
+   *   - Max_Rate and Patient_Button_Rate_Constant, 10 mlPerMinute, are 600 mL/h;
    *   - the risk-assessment properties, EMV2::DistributionSpecifications (all Poisson), are
    *     their ProbabilityValues:  AADL++ has no error model annex.
    */
@@ -49,13 +49,13 @@ package iPCA_Properties {
 
   // drug flow
 
-  attribute Commanded_Drug_Flow_Rate_Tolerance : Real = 1.0 {
+  attribute Commanded_Drug_Flow_Rate_Tolerance : iPCA_Types::FlowRate = 1.0 [SI::mL/SI::h] {
     doc /* the pump must move fluid within this tolerance;  applies to
       * iPCA_Peripherals::Mechanical_Pump_func */ }
-  attribute Measured_Drug_Flow_Rate_Tolerance : Real = 1.0 {
+  attribute Measured_Drug_Flow_Rate_Tolerance : iPCA_Types::FlowRate = 1.0 [SI::mL/SI::h] {
     doc /* the flow sensors must be accurate to within this tolerance;  applies to
       * iPCA_Peripherals::Upstream_Monitor_func, iPCA_Peripherals::Downstream_Monitor_func */ }
-  attribute Maximum_Drug_Per_Hour_Tolerance : Real = 3.0 {
+  attribute Maximum_Drug_Per_Hour_Tolerance : iPCA_Types::DrugVolume = 3.0 [SI::mL] {
     doc /* buffer volume for max drug per hour to drop to KVO rate before exceeding;  applies to
       * iPCA_Operation_Threads::Max_Drug_Per_Hour_Watcher */ }
 
@@ -63,27 +63,27 @@ package iPCA_Properties {
   attribute Fault_Log_Size : Natural = 150 { doc /* maximum number of fault log records */ }
   attribute Event_Log_Size : Natural = 1500 { doc /* maximum number of event log records */ }
 
-  attribute KVO_Rate_Constant : Real = 1.0 { doc /* keep-vein-open rate */ }
-  attribute KVO_Rate : Real = KVO_Rate_Constant { doc /* applies to all */ }
+  attribute KVO_Rate_Constant : iPCA_Types::FlowRate = 1.0 [SI::mL/SI::h] { doc /* keep-vein-open rate */ }
+  attribute KVO_Rate : iPCA_Types::FlowRate = KVO_Rate_Constant { doc /* applies to all */ }
   attribute PCA_Period : DurationValue = 0.005 [SI::s];
   attribute PCA_Period_s : Domain::DurationInSeconds = 0.005 as Domain::DurationInSeconds;
   attribute Stepper_Period : DurationValue = 0.063 [SI::s] {
     doc /* period of control to stepper motor */ }
   attribute Stepper_Period_s : Domain::DurationInSeconds = 0.063 as Domain::DurationInSeconds;
-  attribute Max_Rate : Real = 600.0 {
+  attribute Max_Rate : iPCA_Types::FlowRate = 600.0 [SI::mL/SI::h] {
     doc /* max rate of infusion (AADL 10 mlPerMinute) */ }
-  attribute Prime_Rate : Real = Max_Rate {
+  attribute Prime_Rate : iPCA_Types::FlowRate = Max_Rate {
     doc /* rate of infusion during pump priming;  applies to all */ }
   attribute Prime_Time_Constant : DurationValue = 6 [SI::s];
   attribute Prime_Time : DurationValue = Prime_Time_Constant {
     doc /* duration of priming;  applies to all */ }
   attribute Prime_Time_s : Domain::DurationInSeconds = 6.0 as Domain::DurationInSeconds;
-  attribute Priming_Volume_Constant : Real = 1.0;
-  attribute Priming_Volume : Real = Priming_Volume_Constant {
+  attribute Priming_Volume_Constant : iPCA_Types::DrugVolume = 1.0 [SI::mL];
+  attribute Priming_Volume : iPCA_Types::DrugVolume = Priming_Volume_Constant {
     doc /* volume pumped to prime (= rate * time);  applies to all */ }
-  attribute Patient_Button_Rate_Constant : Real = 600.0 {
+  attribute Patient_Button_Rate_Constant : iPCA_Types::FlowRate = 600.0 [SI::mL/SI::h] {
     doc /* AADL 10 mlPerMinute */ }
-  attribute Patient_Button_Rate : Real = Patient_Button_Rate_Constant {
+  attribute Patient_Button_Rate : iPCA_Types::FlowRate = Patient_Button_Rate_Constant {
     doc /* patient button rate, effectively max rate;  applies to all */ }
   attribute Service_Thread_Period : DurationValue = 1 [SI::s] {
     doc /* background thread dispatch period */ }

@@ -154,22 +154,22 @@ def Inv (e : Env) : Condition := fun condNow =>
 /-- `at_max`s guard. -/
 def X_at_max (e : Env) : Condition := fun condNow =>
     Assert.DSLLe.le (realOf (GetIn e.max_drug_per_hour e.itm e.value condNow)) (realOf (Get
-    e.Max_Drug_Per_Hour_Watcher e.total condNow) / (3600.0 : ℝ))
+    e.Max_Drug_Per_Hour_Watcher e.total condNow))
 
 /-- `below_max`s guard. -/
 def X_below_max (e : Env) : Condition := fun condNow =>
-    Assert.DSLLt.lt (realOf (Get e.Max_Drug_Per_Hour_Watcher e.total condNow) / (3600.0 : ℝ))
-    (realOf (GetIn e.max_drug_per_hour e.itm e.value condNow))
+    Assert.DSLLt.lt (realOf (Get e.Max_Drug_Per_Hour_Watcher e.total condNow)) (realOf (GetIn
+    e.max_drug_per_hour e.itm e.value condNow))
 
 /-- `near_max`s guard. -/
 def X_near_max (e : Env) : Condition := fun condNow =>
     Assert.DSLLe.le (realOf (GetIn e.max_drug_per_hour e.itm e.value condNow) * (0.95 : ℝ)) (realOf
-    (Get e.Max_Drug_Per_Hour_Watcher e.total condNow) / (3600.0 : ℝ))
+    (Get e.Max_Drug_Per_Hour_Watcher e.total condNow))
 
 /-- `below_near`s guard. -/
 def X_below_near (e : Env) : Condition := fun condNow =>
-    Assert.DSLLt.lt (realOf (Get e.Max_Drug_Per_Hour_Watcher e.total condNow) / (3600.0 : ℝ))
-    (realOf (GetIn e.max_drug_per_hour e.itm e.value condNow) * (0.95 : ℝ))
+    Assert.DSLLt.lt (realOf (Get e.Max_Drug_Per_Hour_Watcher e.total condNow)) (realOf (GetIn
+    e.max_drug_per_hour e.itm e.value condNow) * (0.95 : ℝ))
 
 /-- `fill`s guard. -/
 def X_fill (e : Env) : Condition := fun condNow =>
@@ -202,19 +202,19 @@ def X_each_second (e : Env) (o : Occurrence) : Condition := fun condNow =>
     condNow) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (ElapsedSince o (realOf (Get
     e.Max_Drug_Per_Hour_Watcher e.period_s u)) u))
 
-/-- `check_max/serban`:  << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 >= realOf(I[[max_drug_per_hour::itm::value,now]])) or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 < realOf(I[[max_drug_per_hour::itm::value,now]])) >> -/
+/-- `check_max/serban`:  << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >= realOf(I[[max_drug_per_hour::itm::value,now]])) or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) < realOf(I[[max_drug_per_hour::itm::value,now]])) >> -/
 def «check_max/serban» (e : Env) : Condition := fun condNow =>
     Assert.DSLOr.disj (Assert.DSLLe.le (realOf (GetIn e.max_drug_per_hour e.itm e.value condNow))
-    (realOf (Get e.Max_Drug_Per_Hour_Watcher e.total condNow) / (3600.0 : ℝ))) (Assert.DSLLt.lt
-    (realOf (Get e.Max_Drug_Per_Hour_Watcher e.total condNow) / (3600.0 : ℝ)) (realOf (GetIn
-    e.max_drug_per_hour e.itm e.value condNow)))
+    (realOf (Get e.Max_Drug_Per_Hour_Watcher e.total condNow))) (Assert.DSLLt.lt (realOf (Get
+    e.Max_Drug_Per_Hour_Watcher e.total condNow)) (realOf (GetIn e.max_drug_per_hour e.itm e.value
+    condNow)))
 
-/-- `check_near/serban`:  << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 >= realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95) or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 < realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95) >> -/
+/-- `check_near/serban`:  << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >= realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95) or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) < realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95) >> -/
 def «check_near/serban» (e : Env) : Condition := fun condNow =>
     Assert.DSLOr.disj (Assert.DSLLe.le (realOf (GetIn e.max_drug_per_hour e.itm e.value condNow) *
-    (0.95 : ℝ)) (realOf (Get e.Max_Drug_Per_Hour_Watcher e.total condNow) / (3600.0 : ℝ)))
-    (Assert.DSLLt.lt (realOf (Get e.Max_Drug_Per_Hour_Watcher e.total condNow) / (3600.0 : ℝ))
-    (realOf (GetIn e.max_drug_per_hour e.itm e.value condNow) * (0.95 : ℝ)))
+    (0.95 : ℝ)) (realOf (Get e.Max_Drug_Per_Hour_Watcher e.total condNow))) (Assert.DSLLt.lt (realOf
+    (Get e.Max_Drug_Per_Hour_Watcher e.total condNow)) (realOf (GetIn e.max_drug_per_hour e.itm
+    e.value condNow) * (0.95 : ℝ)))
 
 /-- `sample/serban`:  << (I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] < 3600) or (I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] = 3600) >> -/
 def «sample/serban» (e : Env) : Condition := fun condNow =>
@@ -222,7 +222,7 @@ def «sample/serban» (e : Env) : Condition := fun condNow =>
     : Set Item)) (Assert.DSLEq.eq (Get e.Max_Drug_Per_Hour_Watcher e.num_samples condNow) (3600 :
     Set Item))
 
-/-- `at_max/P`:  << WINDOW(1) and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 >= realOf(I[[max_drug_per_hour::itm::value,now]])) >> -/
+/-- `at_max/P`:  << WINDOW(1) and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >= realOf(I[[max_drug_per_hour::itm::value,now]])) >> -/
 def «at_max/P» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Max_Drug_Per_Hour_Watcher e.num_samples condNow)) → Assert.DSLEq.eq (realOf (seqIndex (GetSeq
@@ -239,7 +239,7 @@ def «at_max/P» (e : Env) : Condition := fun condNow =>
     e.Period condNow (s + (1 : ℕ)))) s)) (Assert.DSLLe.le (valNat (Get e.Max_Drug_Per_Hour_Watcher
     e.num_samples condNow)) (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))))))
     (Assert.DSLLe.le (realOf (GetIn e.max_drug_per_hour e.itm e.value condNow)) (realOf (Get
-    e.Max_Drug_Per_Hour_Watcher e.total condNow) / (3600.0 : ℝ)))
+    e.Max_Drug_Per_Hour_Watcher e.total condNow)))
 
 /-- `at_max.1/Q`:  << WINDOW(1) and PATIENT_AT_MAX_DRUG_PER_HOUR() >> -/
 def «at_max.1/Q» (e : Env) : Condition := fun condNow =>
@@ -257,19 +257,19 @@ def «at_max.1/Q» (e : Env) : Condition := fun condNow =>
     (s : ℕ) => (fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow)) (ago
     e.Period condNow (s + (1 : ℕ)))) s)) (Assert.DSLLe.le (valNat (Get e.Max_Drug_Per_Hour_Watcher
     e.num_samples condNow)) (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))))))
-    (Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) ((∑' (i : ℕ), {i :
+    (Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (∑' (i : ℕ), {i :
     ℕ | i ∈ Set.Icc (1 : ℕ) (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator
     (fun (i : ℕ) => (fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow))
-    (ago e.Period condNow i)) i) / (3600 : ℝ)))
+    (ago e.Period condNow i)) i))
 
 /-- `at_max_drug_per_hour/M`:  << PATIENT_AT_MAX_DRUG_PER_HOUR() >> -/
 def «at_max_drug_per_hour/M» (e : Env) : Condition := fun condNow =>
-    Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) ((∑' (i : ℕ), {i :
-    ℕ | i ∈ Set.Icc (1 : ℕ) (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator
+    Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (∑' (i : ℕ), {i : ℕ
+    | i ∈ Set.Icc (1 : ℕ) (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator
     (fun (i : ℕ) => (fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow))
-    (ago e.Period condNow i)) i) / (3600 : ℝ))
+    (ago e.Period condNow i)) i)
 
-/-- `near_max/P`:  << WINDOW(1) and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 >= realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95) >> -/
+/-- `near_max/P`:  << WINDOW(1) and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >= realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95) >> -/
 def «near_max/P» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Max_Drug_Per_Hour_Watcher e.num_samples condNow)) → Assert.DSLEq.eq (realOf (seqIndex (GetSeq
@@ -286,7 +286,7 @@ def «near_max/P» (e : Env) : Condition := fun condNow =>
     e.Period condNow (s + (1 : ℕ)))) s)) (Assert.DSLLe.le (valNat (Get e.Max_Drug_Per_Hour_Watcher
     e.num_samples condNow)) (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))))))
     (Assert.DSLLe.le (realOf (GetIn e.max_drug_per_hour e.itm e.value condNow) * (0.95 : ℝ)) (realOf
-    (Get e.Max_Drug_Per_Hour_Watcher e.total condNow) / (3600.0 : ℝ)))
+    (Get e.Max_Drug_Per_Hour_Watcher e.total condNow)))
 
 /-- `near_max.1/Q`:  << WINDOW(1) and PATIENT_NEAR_MAX_DRUG_PER_HOUR() >> -/
 def «near_max.1/Q» (e : Env) : Condition := fun condNow =>
@@ -305,18 +305,18 @@ def «near_max.1/Q» (e : Env) : Condition := fun condNow =>
     e.Period condNow (s + (1 : ℕ)))) s)) (Assert.DSLLe.le (valNat (Get e.Max_Drug_Per_Hour_Watcher
     e.num_samples condNow)) (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))))))
     (Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow) * realOf (Get
-    e.iPCA_Properties e.Near_Max_Drug_Per_Hour_Factor condNow)) ((∑' (i : ℕ), {i : ℕ | i ∈ Set.Icc
+    e.iPCA_Properties e.Near_Max_Drug_Per_Hour_Factor condNow)) (∑' (i : ℕ), {i : ℕ | i ∈ Set.Icc
     (1 : ℕ) (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator (fun (i : ℕ) =>
     (fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow)) (ago e.Period
-    condNow i)) i) / (3600 : ℝ)))
+    condNow i)) i))
 
 /-- `near_max_drug_per_hour/M`:  << PATIENT_NEAR_MAX_DRUG_PER_HOUR() >> -/
 def «near_max_drug_per_hour/M» (e : Env) : Condition := fun condNow =>
     Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow) * realOf (Get
-    e.iPCA_Properties e.Near_Max_Drug_Per_Hour_Factor condNow)) ((∑' (i : ℕ), {i : ℕ | i ∈ Set.Icc
+    e.iPCA_Properties e.Near_Max_Drug_Per_Hour_Factor condNow)) (∑' (i : ℕ), {i : ℕ | i ∈ Set.Icc
     (1 : ℕ) (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator (fun (i : ℕ) =>
     (fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow)) (ago e.Period
-    condNow i)) i) / (3600 : ℝ))
+    condNow i)) i)
 
 /-- `fill/P`:  << WINDOW(1) and (I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] < 3600) >> -/
 def «fill/P» (e : Env) : Condition := fun condNow =>
@@ -521,7 +521,7 @@ def «sem:near_max» (e : Env) (a : Occurrence) : Prop :=
     CarryStart («near_max/P» e) a a1 ∧ Carry («near_max.1/Q» e) a1 a2 ∧ CarryDone (M_check_max e) a2 a ∧
     «sem:near_max.1» e a1 ∧ «sem:near_max.2» e a2
 
-/-- What a performance `a` of `fill.1`:  `assign total := total + infusion_flow_rate.itm.value` does. -/
+/-- What a performance `a` of `fill.1`:  `assign total := total + infusion_flow_rate.itm.value * 1 [SI::s]` does. -/
 def «sem:fill.1» (e : Env) (a : Occurrence) : Prop :=
   ((«fill.1/W» e) (birth a) → («fill.1/Q» e) (effectiveEnd a))
 
@@ -533,13 +533,13 @@ def «sem:fill.2» (e : Env) (a : Occurrence) : Prop :=
 def «sem:fill.3» (e : Env) (a : Occurrence) : Prop :=
   ((«fill.3/W» e) (birth a) → (M_watching e) (effectiveEnd a))
 
-/-- What a performance `a` of `fill`:  `first start; then assign total := total + infusion_flow_rate.itm.value { @Assert` does. -/
+/-- What a performance `a` of `fill`:  `first start; then assign total := total + infusion_flow_rate.itm.value * 1 [SI::` does. -/
 def «sem:fill» (e : Env) (a : Occurrence) : Prop :=
   ∃ a1 a2 a3 : Occurrence,
     CarryStart («fill/P» e) a a1 ∧ Carry («fill.1/Q» e) a1 a2 ∧ Carry («fill.2/Q» e) a2 a3 ∧ CarryDone (M_watching e) a3 a ∧
     «sem:fill.1» e a1 ∧ «sem:fill.2» e a2 ∧ «sem:fill.3» e a3
 
-/-- What a performance `a` of `slide.1`:  `assign total := total + infusion_flow_rate.itm.value - samples#(num_samples)` does. -/
+/-- What a performance `a` of `slide.1`:  `assign total := total + infusion_flow_rate.itm.value * 1 [SI::s] - samples#(num_` does. -/
 def «sem:slide.1» (e : Env) (a : Occurrence) : Prop :=
   ((«slide.1/W» e) (birth a) → («slide.1/Q» e) (effectiveEnd a))
 
@@ -547,7 +547,7 @@ def «sem:slide.1» (e : Env) (a : Occurrence) : Prop :=
 def «sem:slide.2» (e : Env) (a : Occurrence) : Prop :=
   ((«slide.2/W» e) (birth a) → (M_watching e) (effectiveEnd a))
 
-/-- What a performance `a` of `slide`:  `first start; then assign total := total + infusion_flow_rate.itm.value - samples` does. -/
+/-- What a performance `a` of `slide`:  `first start; then assign total := total + infusion_flow_rate.itm.value * 1 [SI::` does. -/
 def «sem:slide» (e : Env) (a : Occurrence) : Prop :=
   ∃ a1 a2 : Occurrence,
     CarryStart («slide/P» e) a a1 ∧ Carry («slide.1/Q» e) a1 a2 ∧ CarryDone (M_watching e) a2 a ∧

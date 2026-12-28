@@ -63,14 +63,14 @@ noncomputable def story : Story where
   squareDuration := change (moment 0 10) nothing (real 120)
   lastAction := change (moment 0 16) (.const (enumItem "LastAction" "StopButton")) (change (moment 6 3)
     (.const (enumItem "LastAction" "StartPriming")) (.const (enumItem "LastAction" "EndPriming")))
-  rate := change (moment 0 18) (real 0) (change (moment 6 5) (real 600) (real 0))
+  rate := change (moment 0 18) (real 0) (change (moment 6 5) (real (mlph 600)) (real 0))
   request_ok := fun _ ht => ht.elim
   alarm_ok := fun _ ht => ht.elim
   rate_sampled := by
     refine sampled_change T 0 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
       (discrete_const (ofReal 0)) ?_
     refine sampled_change T 6 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
-      (discrete_const (ofReal 600)) ?_
+      (discrete_const (ofReal (mlph 600))) ?_
     exact discrete_const (ofReal 0)
   rate_ok := fun t ht => by
     iterate 2
@@ -213,7 +213,7 @@ include T h in
 /-- **The pump has a run that takes `prd_timeout`:**  for some port events and arrivals, there is a
 `WholeSystem.Model` whose `Rate_Controller` has a run, from `powerOn` at the start, in order and
 correct, whose fifth transition is `prd_timeout`, taken at 6 seconds.  It commands the priming
-rate, 600, when `Priming` is entered and until the timeout, and 0 when `prd_timeout` is done. -/
+rate, 600 ml per hour, when `Priming` is entered and until the timeout, and 0 when `prd_timeout` is done. -/
 theorem takes_prd_timeout :
     ∃ (_ : PortEventFn) (_ : ArrivalFn) (M : WholeSystem.Model) (r : Run (PCA.machine M.pca) 5),
       r.state 0 = PCA.State.powerOn ∧ birth (r.perf 0) = start ∧
@@ -222,7 +222,7 @@ theorem takes_prd_timeout :
       r.state 5 = PCA.State.WaitForStart ∧
       InOrder r ∧ PO.Correct (PCA.machine M.pca) r ∧
       (∀ t ∈ Set.Icc (birth (r.stateOcc 4)) (birth (r.perf 4)),
-        realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value t) = 600) ∧
+        realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value t) = mlph 600) ∧
       realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value (effectiveEnd (r.perf 4))) = 0 := by
   have b0 : birth ((run T h).perf 0) = start :=
     (perfs_birth T layout (by decide)).trans moment_start
@@ -244,7 +244,7 @@ theorem takes_prd_timeout :
       ((moment_lt T (by simp) (by simp) (by simp) (by simp)).mpr (.inr ⟨rfl, by simp⟩))
     refine (congrArg realOf (hr t)).trans ?_
     rw [story, change_after (tick T (by simp) (by simp)) h1, change_before h2]
-    exact realOf_ofReal 600
+    exact realOf_ofReal (mlph 600)
   · rw [e4]
     refine (congrArg realOf (hr _)).trans ?_
     norm_num [story, change_after, tick T, moment_lt T, real, const, const_apply, realOf_ofReal]

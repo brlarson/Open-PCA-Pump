@@ -11,7 +11,7 @@ threads dispatched on time passing are Rate_Controller's `vtbi_delivered`, `squa
 (`ElapsedSince`, a timeout with no ports).  Here one use of the pump takes them all
 (`takes_timeouts`):
 
-| at | Rate_Controller | it then infuses at |
+| at | Rate_Controller | it then infuses at, ml per hour |
 |---|---|---|
 | 0 s | `go`, `rxo`, `pbrok`, `rxpri`:  the prescription is checked and priming starts | 600 |
 | 6 s | **`prd_timeout`**:  priming has lasted 6 s | 0 |
@@ -120,33 +120,33 @@ noncomputable def story : Story where
     (change (moment 1070 3) (action "PatientButton")
     (change (moment 1120 3) (action "ResumeSquareBolus") (action "ResumeBasal")))))))))
   rate :=
-    change (moment 0 18) (real 0) (change (moment 6 5) (real 600)
-    (change (moment 10 6) (real 0) (change (moment 20 6) (real 2)
-    (change (moment 80 5) (real 60) (change (moment 1000 6) (real 2)
-    (change (moment 1010 6) (real 30) (change (moment 1070 5) (real 60)
-    (change (moment 1120 5) (real 30) (real 2)))))))))
+    change (moment 0 18) (real 0) (change (moment 6 5) (real (mlph 600))
+    (change (moment 10 6) (real 0) (change (moment 20 6) (real (mlph 2))
+    (change (moment 80 5) (real (mlph 60)) (change (moment 1000 6) (real (mlph 2))
+    (change (moment 1010 6) (real (mlph 30)) (change (moment 1070 5) (real (mlph 60))
+    (change (moment 1120 5) (real (mlph 30)) (real (mlph 2))))))))))
   request_ok := button_request T
   alarm_ok := fun _ ht => ht.elim
   rate_sampled := by
     refine sampled_change T 0 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
       (discrete_const (ofReal 0)) ?_
     refine sampled_change T 6 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
-      (discrete_const (ofReal 600)) ?_
+      (discrete_const (ofReal (mlph 600))) ?_
     refine sampled_change T 10 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
       (discrete_const (ofReal 0)) ?_
     refine sampled_change T 20 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
-      (discrete_const (ofReal 2)) ?_
+      (discrete_const (ofReal (mlph 2))) ?_
     refine sampled_change T 80 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
-      (discrete_const (ofReal 60)) ?_
+      (discrete_const (ofReal (mlph 60))) ?_
     refine sampled_change T 1000 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
-      (discrete_const (ofReal 2)) ?_
+      (discrete_const (ofReal (mlph 2))) ?_
     refine sampled_change T 1010 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
-      (discrete_const (ofReal 30)) ?_
+      (discrete_const (ofReal (mlph 30))) ?_
     refine sampled_change T 1070 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
-      (discrete_const (ofReal 60)) ?_
+      (discrete_const (ofReal (mlph 60))) ?_
     refine sampled_change T 1120 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
-      (discrete_const (ofReal 30)) ?_
-    exact discrete_const (ofReal 2)
+      (discrete_const (ofReal (mlph 30))) ?_
+    exact discrete_const (ofReal (mlph 2))
   rate_ok := fun t ht => by
     iterate 9
       refine rate_change T (by simp) (by simp) (by simp) (by simp) (by simp) ht
@@ -563,7 +563,7 @@ theorem rate_at {i : ℕ} (hi : i < 12) {ρ : ℝ}
     (hρ : (i, ρ) ∈ [(3, (600 : ℝ)), (4, 0), (5, 2), (6, 60), (7, 2), (8, 30), (9, 60), (10, 30),
       (11, 2)]) :
     realOf (GetIn (env T h).infusion_flow_rate (env T h).itm (env T h).value
-      (effectiveEnd (perfs at_ first last i))) = ρ := by
+      (effectiveEnd (perfs at_ first last i))) = mlph ρ := by
   have hr : ∀ t, GetIn (env T h).infusion_flow_rate (env T h).itm (env T h).value t =
       (story T).rate t := fun t => by
     simp [GetIn, interpValAt, rateControllerEnv, port, access_obj, look]
@@ -571,7 +571,7 @@ theorem rate_at {i : ℕ} (hi : i < 12) {ρ : ℝ}
   simp only [List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hρ
   rcases hρ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
     ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-    norm_num [at_, last, story, change_before, change_after, tick T, moment_lt T, real, const,
+    norm_num [mlph, at_, last, story, change_before, change_after, tick T, moment_lt T, real, const,
       const_apply, realOf_ofReal]
 
 include T h in
@@ -580,7 +580,7 @@ is a `WholeSystem.Model` in which
 
 - `Rate_Controller` has a run from `powerOn` at the start, in order and correct, that takes
   `prd_timeout` at 6 s, `vtbi_delivered` at 80 s, `pb_square_delivered` at 1070 s and
-  `square_delivered` at 1120 s, commanding the rate of each state it enters;
+  `square_delivered` at 1120 s, commanding the rate of each state it enters (`ρ` ml per hour, `mlph ρ` m³/s);
 - `Power_Control` has one, in order and correct, that is dispatched at 60 s and at 120 s. -/
 theorem takes_timeouts :
     ∃ (_ : PortEventFn) (_ : ArrivalFn) (M : WholeSystem.Model),
@@ -594,7 +594,7 @@ theorem takes_timeouts :
         ∀ i < 12, ∀ ρ : ℝ, (i, ρ) ∈ [(3, (600 : ℝ)), (4, 0), (5, 2), (6, 60), (7, 2), (8, 30),
             (9, 60), (10, 30), (11, 2)] →
           realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value
-            (effectiveEnd (r.perf i))) = ρ) ∧
+            (effectiveEnd (r.perf i))) = mlph ρ) ∧
       ∃ r : Run (PWC.machine M.pwc) 3,
         r.state 0 = PWC.State.powerOn ∧ birth (r.perf 0) = start ∧
         InOrder r ∧ PO.Correct (PWC.machine M.pwc) r ∧

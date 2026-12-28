@@ -27,10 +27,8 @@ chains the proofs on to the patient:
    2026-12-08):  it infuses at the rate it is given, `INFUSION_RATE`;
 4. **to the patient** (`SYS.Open_PCA_Context_i`, `infusion_set_value`):  the pump system's
    `drug_outlet` puts the drug out at `INFUSION_RATE` (a contract, not in BLESS), what the
-   patient's `infused_drug` may assume.  The rates to here are ml per hour (`iPCA_Types::FlowRate`,
-   a Real);  the drug at `drug_outlet` and `infused_drug` is a volume flow rate
-   (`Physical_Types::FluidFlow`), read in m³/s, so its value is the rate / 3 600 000 000
-   (2026-12-28).
+   patient's `infused_drug` may assume.  All of them are volume flow rates
+   (`iPCA_Types::FlowRate`, `Physical_Types::FluidFlow`), read in m³/s (2026-12-28).
 
 So whenever Rate_Controller sets the rate, what the pump assumes of it and what the patient
 assumes of the drug infused both hold, the rate the patient receives the rate it sent
@@ -112,19 +110,18 @@ theorem o_sa_source (w : Wiring er es) {t : Time} (hV : PCA.«infusion_flow_rate
 instant `t` when the value at `infusion_flow_rate` is what its value assertion says, what the
 pump's `rate` assumes of it holds (`o_sa_1_value`'s target end:  `PUMP_RATE()` over the ghost
 `LAST_ACTION_A`), and with the pump's contract, what the patient's `infused_drug` assumes of the
-drug infused holds of that same rate, in m³/s (`infusion_set_value`'s target end:  it is
-`INFUSION_RATE / 3600000000`). -/
+drug infused holds of that same value (`infusion_set_value`'s target end:  it is
+`INFUSION_RATE`). -/
 theorem rate_reaches_patient_at (w : Wiring er es) (wc : ContextWiring es ec) (p : Pump er es)
     {t : Time} (hV : PCA.«infusion_flow_rate/V» er t) :
     SYS.PCA_Function_i.target es .o_sa_1_value
         (realOf (GetIn er.infusion_flow_rate er.itm er.value t)) t ∧
       SYS.Open_PCA_Context_i.target ec .infusion_set_value
-        (realOf (GetIn er.infusion_flow_rate er.itm er.value t) / 3600000000) t := by
+        (realOf (GetIn er.infusion_flow_rate er.itm er.value t)) t := by
   have hs : SYS.Open_PCA_Context_i.source ec .infusion_set_value
-      (realOf (GetIn er.infusion_flow_rate er.itm er.value t) / 3600000000) t := by
-    simp only [SYS.Open_PCA_Context_i.source, wc.iPCA_Assertions, wc.INFUSION_RATE]
+      (realOf (GetIn er.infusion_flow_rate er.itm er.value t)) t := by
+    simp only [SYS.Open_PCA_Context_i.source, wc.iPCA_Assertions, wc.INFUSION_RATE, PO.dsl_eq]
     rw [p.contract t, p.delivered t]
-    exact (rfl : _ = _)
   exact ⟨SYS.PCA_Function_i.PCA_Function_i_correct es .o_sa_1_value _ _ (o_sa_source w hV),
     SYS.Open_PCA_Context_i.Open_PCA_Context_i_correct ec .infusion_set_value _ _ hs⟩
 
@@ -164,8 +161,7 @@ theorem rate_reaches_patient (w : Wiring er es) (wc : ContextWiring es ec) (p : 
       SYS.PCA_Function_i.target es .o_sa_1_value
           (realOf (GetIn er.infusion_flow_rate er.itm er.value (birth snd))) (birth snd) ∧
         SYS.Open_PCA_Context_i.target ec .infusion_set_value
-          (realOf (GetIn er.infusion_flow_rate er.itm er.value (birth snd)) / 3600000000)
-          (birth snd) := by
+          (realOf (GetIn er.infusion_flow_rate er.itm er.value (birth snd))) (birth snd) := by
   obtain ⟨snd, hV⟩ : ∃ snd : Occurrence, PCA.«infusion_flow_rate/V» er (birth snd) := by
     rcases hτ with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
     · exact PCA.«sends:rxpri.4» er r hinit hi h

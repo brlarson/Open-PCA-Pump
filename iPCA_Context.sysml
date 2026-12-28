@@ -129,8 +129,7 @@ package iPCA_Context {
     //drug infused into patient
     port infused_drug : Physical_Types::'~FluidFlowPort' {
       @Assert{k=AssertKind::value; f="<< infused_drugValue : := "+
-        "realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]) / 3600000000 >>";
-        doc /* the infusion rate, ml per hour, as a FluidFlow, m^3/s */}
+        "realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]) >>";}
     }
     //infusion rate into patient is value of infused_drug port
     port button_press : EventPort { doc /* physically depressing the button */ }

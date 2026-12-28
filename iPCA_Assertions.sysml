@@ -11,8 +11,8 @@ package iPCA_Assertions {
    * threads do;  the ports' assertions call these.
    *
    * Changes from iPCA_Assertions.aadl:
-   *   - the ghost variables are package-level #Ghost attributes;  BLESS's mlph and ml are Reals
-   *     in those units (iPCA_Types), min, V and uA ISQ quantities (Physical_Types), time an Instant,
+   *   - the ghost variables are package-level #Ghost attributes;  BLESS's quantities (mlph, ml,
+   *     min, V, uA) are ISQ quantities (iPCA_Types, Physical_Types), time an Instant,
    *     quantity whole a Natural;  the assertions are package-level @Asserts over them;
    *   - a Boolean ghost used as a condition is G = true;  BLESS's B@x is I[[...B,x]] = true;
    *     #iPCA_Properties::P (a property's value) is I[[iPCA_Properties::P,now]];  BLESS's
@@ -86,7 +86,7 @@ package iPCA_Assertions {
     doc /* intended rate for keep-vein-open infusion (quantity mlph) */ }
   #Ghost attribute PRESCRIBED_VTBI : iPCA_Types::DrugVolume {
     doc /* intended volume to be infused, myRx.vtbi in Prescription_Checker (quantity ml) */ }
-  #Ghost attribute SQUARE_BOLUS_DURATION : Real {
+  #Ghost attribute SQUARE_BOLUS_DURATION : Physical_Types::Minute {
     doc /* time for infusion of clinician-requested bolus (quantity min) */ }
   #Ghost attribute XXXX : Boolean { doc /* dummy placeholder */ }
   #Ghost attribute BATTERY_VOLTAGE : Physical_Types::Voltage {
@@ -283,9 +283,9 @@ package iPCA_Assertions {
     doc /* the total drug in previous hour is at least 95% of its limit */}
   @Assert{k=AssertKind::value; n="TOTAL_DRUG_IN_LAST_HOUR"; f="<< TOTAL_DRUG_IN_LAST_HOUR : returns Real := (sumof i~Nat in 1 .. "+
     "valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that "+
-    "(realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i)) / 3600 >>";
-    doc /* sum of delivered infusion rate for each second in previous hour, in ml:  this assumes
+    "(realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i)) >>";
+    doc /* sum of delivered infusion rate for each second in previous hour, a volume:  this assumes
       * that the Period of the thread is 1 s, so there are 3600 samples in an hour; INFUSION_RATE is
-      * in ml per hour, so each second's is INFUSION_RATE / 3600 ml (BLESS's units made
-      * INFUSION_RATE^(-i) * 1.0 s ml) */}
+      * read in m^3/s, so each second's is INFUSION_RATE * 1 s, that many m^3 (BLESS's
+      * INFUSION_RATE^(-i) * 1.0 s) */}
 }

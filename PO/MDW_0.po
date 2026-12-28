@@ -52,9 +52,9 @@ Q [94] << WINDOW(0) >>
 Theorem Max_Drug_Per_Hour_Watcher.i::check_max_serban
 P [122] << WINDOW(1) >>
 S [121] ->
-Q [139] << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 >=
+Q [139] << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >=
                realOf(I[[max_drug_per_hour::itm::value,now]]))
-           or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 <
+           or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) <
                realOf(I[[max_drug_per_hour::itm::value,now]])) >>
 
 -- Max_Drug_Per_Hour_Watcher.i: Serban's Theorem:  disjunction of execute conditions leaving state
@@ -62,9 +62,9 @@ Q [139] << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 >=
 Theorem Max_Drug_Per_Hour_Watcher.i::check_near_serban
 P [124] << WINDOW(1) >>
 S [123] ->
-Q [157] << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 >=
+Q [157] << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >=
                realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95)
-           or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 <
+           or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) <
                realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95) >>
 
 -- Max_Drug_Per_Hour_Watcher.i: Serban's Theorem:  disjunction of execute conditions leaving state
@@ -112,7 +112,7 @@ Q [122] << WINDOW(1) >>
 --   check_max-[x]->check_near{A}
 Theorem Max_Drug_Per_Hour_Watcher.i::at_max
 P [122] << WINDOW(1)
-           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 >=
+           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >=
                realOf(I[[max_drug_per_hour::itm::value,now]])) >>
 S [143] first start;
         then assign at_max_drug_per_hour.itm.value := true {
@@ -126,7 +126,7 @@ Q [124] << WINDOW(1) >>
 --   check_max-[x]->check_near{}
 Theorem Max_Drug_Per_Hour_Watcher.i::below_max
 P [122] << WINDOW(1)
-           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 <
+           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) <
                realOf(I[[max_drug_per_hour::itm::value,now]])) >>
 S [152] ->
 Q [124] << WINDOW(1) >>
@@ -135,7 +135,7 @@ Q [124] << WINDOW(1) >>
 --   check_near-[x]->sample{A}
 Theorem Max_Drug_Per_Hour_Watcher.i::near_max
 P [124] << WINDOW(1)
-           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 >=
+           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >=
                realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95) >>
 S [162] first start;
         then assign near_max_drug_per_hour.itm.value := true {
@@ -149,7 +149,7 @@ Q [126] << WINDOW(1) >>
 --   check_near-[x]->sample{}
 Theorem Max_Drug_Per_Hour_Watcher.i::below_near
 P [124] << WINDOW(1)
-           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 <
+           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) <
                realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95) >>
 S [171] ->
 Q [126] << WINDOW(1) >>
@@ -160,7 +160,7 @@ Theorem Max_Drug_Per_Hour_Watcher.i::fill
 P [126] << WINDOW(1)
            and (I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] < 3600) >>
 S [181] first start;
-        then assign total := total + infusion_flow_rate.itm.value {
+        then assign total := total + infusion_flow_rate.itm.value * 1 [SI::s] {
           @Assert{k=AssertKind::post;
             f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
               "NONE_BEFORE(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
@@ -182,7 +182,7 @@ Theorem Max_Drug_Per_Hour_Watcher.i::slide
 P [126] << WINDOW(1)
            and (I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] = 3600) >>
 S [203] first start;
-        then assign total := total + infusion_flow_rate.itm.value - samples#(num_samples) {
+        then assign total := total + infusion_flow_rate.itm.value * 1 [SI::s] - samples#(num_samples) * 1 [SI::s] {
           @Assert{k=AssertKind::post;
             f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
               "TOTAL(0) and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) = "+
@@ -273,5 +273,5 @@ Q [120] << LAST_HOUR() >>
 -- TOTAL_DRUG_IN_LAST_HOUR:  on iPCA_Assertions, for Max_Drug_Per_Hour_Watcher.i, value
 [284] << TOTAL_DRUG_IN_LAST_HOUR : returns Real :=
              (sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
-             (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i)) / 3600 >>
+             (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i)) >>
 

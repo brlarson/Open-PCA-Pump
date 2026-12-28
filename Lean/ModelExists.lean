@@ -14,7 +14,7 @@ This file builds one, so those assumptions do not contradict each other.
 **What it needs.**  A `Model`'s assumptions are about features' values, `I[[d::f,t]]`, which read
 `SFS.featureAccess`:  one fixed function, opaque (`SFS.featureAccessModel`), of which SFS.lean says
 only that its values change at ticks.  So whether a `Model` exists cannot be settled from SFS.lean alone:  were every feature
-always without a value, `KVO_Rate = 1.0` would be false, and there would be none (`no_model`).
+always without a value, `KVO_Rate = 1 / 3600000000` would be false, and there would be none (`no_model`).
 `model_exists` takes as its hypothesis that feature access is *rich* -- whatever values are given to
 the features, some occurrence has them (`Function.Surjective featureAccess`) -- and `rich_exists`
 proves that some function is.  Together:  the assumptions are consistent.
@@ -116,18 +116,23 @@ noncomputable def dispatchPort (E : Set ℝ) (queue : Occurrence) : Occurrence :
 
 /-! ## The values -/
 
+/-- `x` ml per hour, in m³/s, as formulas read a `FlowRate`. -/
+noncomputable def mlph (x : ℝ) : ℝ := x / 3600000000
+/-- `x` ml, in m³, as formulas read a `DrugVolume`. -/
+noncomputable def ml (x : ℝ) : ℝ := x / 1000000
+
 open Classical in
 /-- The infusion rate for a last action, with this pump's prescription. -/
 noncomputable def rateFor (a : Set Item) : ℝ :=
   if a = enumItem "LastAction" "SafetyStopPump" ∨ a = enumItem "LastAction" "StopButton" ∨
     a = enumItem "LastAction" "EndPriming" then 0
   else if a = enumItem "LastAction" "KVOcommand" ∨ a = enumItem "LastAction" "KVOalarm" ∨
-    a = enumItem "LastAction" "TooMuchJuice" then 1
-  else if a = enumItem "LastAction" "PatientButton" then 60
+    a = enumItem "LastAction" "TooMuchJuice" then mlph 1
+  else if a = enumItem "LastAction" "PatientButton" then mlph 60
   else if a = enumItem "LastAction" "StartSquareBolus" ∨
-    a = enumItem "LastAction" "ResumeSquareBolus" then 30
-  else if a = enumItem "LastAction" "StartPriming" then 600
-  else 2
+    a = enumItem "LastAction" "ResumeSquareBolus" then mlph 30
+  else if a = enumItem "LastAction" "StartPriming" then mlph 600
+  else mlph 2
 
 /-- Two last actions are the same if their names are. -/
 theorem action_iff (a b : String) :
@@ -167,11 +172,11 @@ structure Story where
   rate_sampled : Discrete fun t => rate (ago 1 t 0)
   rate_ok : ∀ t : Time, microstep t = 0 → realOf (rate t) = rateFor (lastAction t)
 
-noncomputable def basal : Occurrence := real 2
-noncomputable def pbr : Occurrence := real 60
-noncomputable def sbr : Occurrence := real 30
-noncomputable def vtb : Occurrence := real 1
-noncomputable def mdh : Occurrence := real 10
+noncomputable def basal : Occurrence := real (mlph 2)
+noncomputable def pbr : Occurrence := real (mlph 60)
+noncomputable def sbr : Occurrence := real (mlph 30)
+noncomputable def vtb : Occurrence := real (ml 1)
+noncomputable def mdh : Occurrence := real (ml 10)
 noncomputable def mtbb : Occurrence := real 900
 noncomputable def drugCode : Occurrence := int 42
 
@@ -198,8 +203,8 @@ noncomputable def steady : Story where
     linarith [seconds_nonneg u]⟩
   alarm_ok := fun _ _ => rfl
   rate_sampled := discrete_const _
-  rate_ok := fun t _ => (realOf_ofReal 2).trans (by
-    show (2 : ℝ) = rateFor (enumItem "LastAction" "ResumeBasal")
+  rate_ok := fun t _ => (realOf_ofReal (mlph 2)).trans (by
+    show mlph 2 = rateFor (enumItem "LastAction" "ResumeBasal")
     simp [rateFor, action_iff])
 
 variable (S : Story)
@@ -213,10 +218,10 @@ noncomputable def rx : Occurrence :=
 /-- The drug's record, within whose limits the prescription is. -/
 noncomputable def record : Occurrence :=
   obj h [("code", drugCode), ("square_bolus_rate_typical", sbr),
-    ("vtbi_lower_hard", real 0), ("vtbi_lower_soft", real 0.5),
-    ("vtbi_upper_soft", real 2), ("vtbi_upper_hard", real 5),
-    ("basal_rate_lower_hard", real 0), ("basal_rate_lower_soft", real 1),
-    ("basal_rate_upper_soft", real 5), ("basal_rate_upper_hard", real 10)]
+    ("vtbi_lower_hard", real 0), ("vtbi_lower_soft", real (ml 0.5)),
+    ("vtbi_upper_soft", real (ml 2)), ("vtbi_upper_hard", real (ml 5)),
+    ("basal_rate_lower_hard", real 0), ("basal_rate_lower_soft", real (mlph 1)),
+    ("basal_rate_upper_soft", real (mlph 5)), ("basal_rate_upper_hard", real (mlph 10))]
 
 noncomputable def library : Occurrence := obj h [("records", obj h [("code", drugCode)])]
 noncomputable def eventLog : Occurrence := obj h [("records", int 7)]
@@ -236,7 +241,7 @@ noncomputable def ghosts : Occurrence :=
 
 /-- `iPCA_Properties`. -/
 noncomputable def properties : Occurrence :=
-  obj h [("Prime_Rate", real 600), ("KVO_Rate", real 1), ("Samples_Per_Hour", int 3600),
+  obj h [("Prime_Rate", real (mlph 600)), ("KVO_Rate", real (mlph 1)), ("Samples_Per_Hour", int 3600),
     ("Near_Max_Drug_Per_Hour_Factor", real 0.95),
     ("Drug_Library_Size", int 500), ("Defective_Battery_Voltage", real 0.5),
     ("Low_Battery_Voltage", real 1.5), ("Minimum_Power_Voltage", real 4),
@@ -423,7 +428,7 @@ noncomputable def rateControllerEnv : PCA.Env :=
     assume := fun t => by
       refine ⟨equation h S, ?_⟩
       assumption_holds
-      exact ⟨fun ht _ => notTooSoon_of_request h S ht, by norm_num, by norm_num⟩ }
+      exact ⟨fun ht _ => notTooSoon_of_request h S ht, by norm_num [mlph], by norm_num [mlph]⟩ }
 
 /-- `Patient_Bolus_Checker`'s features and assumptions. -/
 noncomputable def bolusCheckerEnv : PBC.Env :=
@@ -476,7 +481,7 @@ noncomputable def prescriptionCheckerEnv : PC.Env :=
     prescription_okay := port h never no, soft_limit_warning := port h never no,
     assume := fun t => by
       assumption_holds
-      norm_num }
+      norm_num [mlph, ml] }
 
 /-- `Alarm_Thread`'s features and assumptions. -/
 noncomputable def alarmEnv : AT.Env :=

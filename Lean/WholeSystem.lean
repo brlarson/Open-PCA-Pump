@@ -239,8 +239,7 @@ structure Correct (M : Model) : Prop where
       SYS.PCA_Function_i.target M.pcaFunction .o_sa_1_value
           (realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value (birth snd))) (birth snd) ∧
         SYS.Open_PCA_Context_i.target M.context .infusion_set_value
-          (realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value (birth snd)) / 3600000000)
-          (birth snd)
+          (realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value (birth snd))) (birth snd)
   /-- PC's value sent across `pbr_value` reaches its receiver -/
   pbrValue : ∀ {n} (r : Run (PC.machine M.pc) n),
     (0 < n → r.state 0 = PC.State.powerOn ∧ PC.assertion M.pc .powerOn (birth (r.perf 0))) →

@@ -106,8 +106,8 @@ package iPCA_Operation_Threads {
     attribute samples : iPCA_Types::FlowRate[0..3600] ordered nonunique {
       doc /* the infusion rate at each second of the last hour, the latest first */ }
     attribute num_samples : Natural := 0 { doc /* how many, until there are an hour's */ }
-    attribute total : Real := 0.0 {
-      doc /* their sum:  3600 times the drug infused in the last hour, in ml */ }
+    attribute total : iPCA_Types::DrugVolume := 0.0 [SI::mL] {
+      doc /* the drug infused in the last hour:  each second's rate, for 1 s */ }
 
     state Max_Drug_Per_Hour_WatcherStates : StateMachine {
       state powerOn : InitialState {
@@ -138,7 +138,7 @@ package iPCA_Operation_Threads {
 
       transition at_max : Transition  // too much juice
         first check_max
-        if total / 3600.0 >= max_drug_per_hour.itm.value
+        if total >= max_drug_per_hour.itm.value
         do action {
           first start;
           then assign at_max_drug_per_hour.itm.value := true {
@@ -151,12 +151,12 @@ package iPCA_Operation_Threads {
 
       transition below_max : Transition
         first check_max
-        if total / 3600.0 < max_drug_per_hour.itm.value
+        if total < max_drug_per_hour.itm.value
         then check_near;
 
       transition near_max : Transition
         first check_near
-        if total / 3600.0 >=
+        if total >=
           max_drug_per_hour.itm.value * iPCA_Properties::Near_Max_Drug_Per_Hour_Factor
         do action {
           first start;
@@ -170,7 +170,7 @@ package iPCA_Operation_Threads {
 
       transition below_near : Transition
         first check_near
-        if total / 3600.0 <
+        if total <
           max_drug_per_hour.itm.value * iPCA_Properties::Near_Max_Drug_Per_Hour_Factor
         then sample;
 
@@ -179,7 +179,7 @@ package iPCA_Operation_Threads {
         if num_samples < iPCA_Properties::Samples_Per_Hour
         do action {
           first start;
-          then assign total := total + infusion_flow_rate.itm.value {
+          then assign total := total + infusion_flow_rate.itm.value * 1 [SI::s] {
             @Assert{k=AssertKind::post;
               f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
                 "NONE_BEFORE(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
@@ -201,7 +201,7 @@ package iPCA_Operation_Threads {
         if num_samples == iPCA_Properties::Samples_Per_Hour
         do action {
           first start;
-          then assign total := total + infusion_flow_rate.itm.value - samples#(num_samples) {
+          then assign total := total + infusion_flow_rate.itm.value * 1 [SI::s] - samples#(num_samples) * 1 [SI::s] {
             @Assert{k=AssertKind::post;
               f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
                 "TOTAL(0) and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) = "+
@@ -232,8 +232,8 @@ package iPCA_Operation_Threads {
      *     which AXIOM_LA (la = LAST_ACTION_A) made the same;  PATIENT_BOLUS_RATE,
      *     SQUARE_BOLUS_RATE, BASAL_RATE and PRESCRIBED_VTBI are #Ghost attributes bound to the in
      *     ports' values;  RxOKAY is iPCA_Assertions' ghost;
-     *   - pb_duration and square_duration are Real seconds:  BLESS's units made vtbi / rate
-     *     (ml / mlph) a time;  here it is 3600 * vtbi / rate;
+     *   - pb_duration and square_duration are durations, vtbi / rate, as BLESS's units made it
+     *     (ml / mlph);
      *   - a transition from several states (alarm_halt, alarm_kvo) is one transition from each,
      *     named <name>_<state>;  a dispatch on "p or q" (prd, alarm_halt) is one transition for
      *     each, named <name>_<p>, as each takes its own event (accept via p);  a dispatch on an
@@ -286,12 +286,12 @@ package iPCA_Operation_Threads {
     @Assert{n="RxOKAY"; f="<< RxOKAY : : I[[iPCA_Assertions::RxOKAY,now]] = true >>";
       doc /* the prescription was approved (iPCA_Assertions' ghost RxOKAY) */}
     @Assert{n="PB_DURATION_A"; f="<< PB_DURATION_A : : realOf(I[[Rate_Controller::pb_duration,now]]) = "+
-      "3600 * realOf(I[[Rate_Controller::PRESCRIBED_VTBI,now]]) / "+
+      "realOf(I[[Rate_Controller::PRESCRIBED_VTBI,now]]) / "+
         "realOf(I[[Rate_Controller::PATIENT_BOLUS_RATE,now]]) >>";
       doc /* patient button duration = vtbi / patient_bolus_rate, in seconds */}
     @Assert{n="SQUARE_DURATION_A"; f="<< SQUARE_DURATION_A : : "+
       "realOf(I[[Rate_Controller::square_duration,now]]) = "+
-      "3600 * realOf(I[[Rate_Controller::PRESCRIBED_VTBI,now]]) / "+
+      "realOf(I[[Rate_Controller::PRESCRIBED_VTBI,now]]) / "+
         "realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) >>";
       doc /* square bolus duration = vtbi / square_bolus_rate, in seconds */}
     @Assert{n="DURATIONS"; f="<< DURATIONS : : PB_DURATION_A() and SQUARE_DURATION_A() >>";
@@ -380,10 +380,10 @@ package iPCA_Operation_Threads {
         * composition:  the pump's rate is stated over LAST_ACTION_A) */}
     attribute la : iPCA_Types::LastAction {
       doc /* last action (BLESS AXIOM_LA:  la = LAST_ACTION_A) */ }
-    attribute pb_duration : Real {
-      doc /* patient button duration = vtbi / patient_bolus_rate, seconds (PB_DURATION_A) */ }
-    attribute square_duration : Real {
-      doc /* square bolus duration = vtbi / square_bolus_rate, seconds (SQUARE_DURATION_A) */ }
+    attribute pb_duration : ISQBase::DurationValue {
+      doc /* patient button duration = vtbi / patient_bolus_rate (PB_DURATION_A) */ }
+    attribute square_duration : ISQBase::DurationValue {
+      doc /* square bolus duration = vtbi / square_bolus_rate (SQUARE_DURATION_A) */ }
   }
 
   #whitebox part def 'Rate_Controller.i' :> Rate_Controller {
@@ -433,18 +433,20 @@ package iPCA_Operation_Threads {
 
       transition pbr0 : Transition  // bad patient_bolus_rate
         first CheckPBR
-        if patient_bolus_rate.itm.value <= 0.0 or square_bolus_rate.itm.value <= 0.0
+        if patient_bolus_rate.itm.value <= 0.0 [SI::mL/SI::h] or
+          square_bolus_rate.itm.value <= 0.0 [SI::mL/SI::h]
         then Crash;
 
       transition pbrok : Transition  // calculate the bolus durations
         first CheckPBR
-        if patient_bolus_rate.itm.value > 0.0 and square_bolus_rate.itm.value > 0.0
+        if patient_bolus_rate.itm.value > 0.0 [SI::mL/SI::h] and
+          square_bolus_rate.itm.value > 0.0 [SI::mL/SI::h]
         do action {
           first start;
-          then assign pb_duration := 3600.0 * vtbi.itm.value / patient_bolus_rate.itm.value {
+          then assign pb_duration := vtbi.itm.value / patient_bolus_rate.itm.value {
             @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() and "+
               "realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) > 0 >>";} }
-          then assign square_duration := 3600.0 * vtbi.itm.value / square_bolus_rate.itm.value {
+          then assign square_duration := vtbi.itm.value / square_bolus_rate.itm.value {
             @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() and "+
               "SQUARE_DURATION_A() >>";} }
           then done;
@@ -461,7 +463,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::StartPriming {
             @Assert{k=AssertKind::post; f="<< begin_priming@now and RxOKAY() and "+
               "I[[Rate_Controller::la,now]] = LastAction::StartPriming and DURATIONS() >>";} }
-          then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate {
             @Assert{k=AssertKind::post; f="<< RxOKAY() and DURATIONS() and PRIME_RATE() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;
@@ -479,7 +481,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::EndPriming {
             @Assert{k=AssertKind::post; f="<< DURATIONS() and I[[Rate_Controller::la,now]] = "+
               "LastAction::EndPriming >>";} }
-          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;
@@ -494,7 +496,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::EndPriming {
             @Assert{k=AssertKind::post; f="<< DURATIONS() and I[[Rate_Controller::la,now]] = "+
               "LastAction::EndPriming >>";} }
-          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;
@@ -511,7 +513,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::StartPriming {
             @Assert{k=AssertKind::post; f="<< begin_priming@now and DURATIONS() and "+
               "I[[Rate_Controller::la,now]] = LastAction::StartPriming >>";} }
-          then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate {
             @Assert{k=AssertKind::post; f="<< PRIME_RATE() and DURATIONS() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;
@@ -555,7 +557,7 @@ package iPCA_Operation_Threads {
 
       transition vtbi_delivered : DispatchTransition  // vtbi delivered
         first PumpPatientButtonVTBI
-        if Timeout(patient_request_not_too_soon, pb_duration)
+        if Timeout(patient_request_not_too_soon, pb_duration / 1 [SI::s])
         do action {
           first start;
           then assign la := iPCA_Types::LastAction::ResumeBasal {
@@ -588,7 +590,7 @@ package iPCA_Operation_Threads {
 
       transition square_delivered : DispatchTransition  // end clinician-requested bolus
         first PumpCCBRate
-        if Timeout(cp_clinician_request_bolus, square_duration)
+        if Timeout(cp_clinician_request_bolus, square_duration / 1 [SI::s])
         do action {
           first start;
           then assign la := iPCA_Types::LastAction::ResumeBasal {
@@ -621,7 +623,7 @@ package iPCA_Operation_Threads {
 
       transition pb_square_delivered : DispatchTransition  // resume square bolus after vtbi
         first ButtonDuringSquare
-        if Timeout(patient_request_not_too_soon, pb_duration)
+        if Timeout(patient_request_not_too_soon, pb_duration / 1 [SI::s])
         do action {
           first start;
           then assign la := iPCA_Types::LastAction::ResumeSquareBolus {
@@ -645,7 +647,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::SafetyStopPump {
             @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
-          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;
@@ -663,7 +665,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::SafetyStopPump {
             @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
-          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;
@@ -681,7 +683,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::SafetyStopPump {
             @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
-          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;
@@ -699,7 +701,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::SafetyStopPump {
             @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
-          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;
@@ -717,7 +719,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::SafetyStopPump {
             @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
-          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;
@@ -735,7 +737,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::SafetyStopPump {
             @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
-          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;
@@ -753,7 +755,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::SafetyStopPump {
             @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
-          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;
@@ -771,7 +773,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::SafetyStopPump {
             @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
-          then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;
@@ -789,7 +791,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::KVOalarm {
             @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
               "and DURATIONS() >>";} }
-          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
             @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;
@@ -807,7 +809,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::KVOalarm {
             @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
               "and DURATIONS() >>";} }
-          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
             @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;
@@ -825,7 +827,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::KVOalarm {
             @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
               "and DURATIONS() >>";} }
-          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
             @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;
@@ -843,7 +845,7 @@ package iPCA_Operation_Threads {
           then assign la := iPCA_Types::LastAction::KVOalarm {
             @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
               "and DURATIONS() >>";} }
-          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate {
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
             @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
           then send infusion_flow_rate.itm via infusion_flow_rate;
           then done;

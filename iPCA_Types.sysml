@@ -12,8 +12,8 @@ package iPCA_Types {
    *   - the BLESS Typedef annex's enumerations are enum defs, named as the data components that
    *     use them (alarms is AlarmType, Alarm_Type's BLESS::Typed), CamelCase;  its records are
    *     attribute defs, its arrays ordered sequences bounded by iPCA_Properties' sizes;
-   *   - a BLESS quantity (mlph, ml, mg, mgpl, min) is a Real in that unit, with no unit, as SFS
-   *     formulas read it (realOf);  quantity whole is Natural;  time is seconds (Domain::TimeInSeconds);
+   *   - a BLESS quantity (mlph, ml, mg, mgpl, min) is an ISQ quantity (2026-12-28), read by SFS
+   *     formulas in SI's units (realOf);  quantity whole is Natural;  time is seconds (Domain::TimeInSeconds);
    *   - the data components with Data_Model properties (Flow_Rate's Integer_16, ...) are the
    *     attribute defs of their BLESS::Typed types;  Data_Model properties are not kept;
    *   - Event_Record's union of Start_Patient_Bolus_Event and Stop_Patient_Bolus_Event is the
@@ -152,13 +152,13 @@ package iPCA_Types {
 
   // quantities
 
-  attribute def FlowRate :> Real {
-    doc /* dose rate, ml per hour (BLESS flow_rate, quantity mlph;  Flow_Rate) */ }
-  attribute def DrugVolume :> Real {
-    doc /* volume of vtbi, ml (BLESS drug_volume, quantity ml;  Drug_Volume) */ }
-  attribute def DrugWeight :> Real { doc /* mg (BLESS quantity mg;  Drug_Weight) */ }
-  attribute def DrugConcentration :> Real {
-    doc /* mg per liter (BLESS quantity mgpl;  Drug_Concentration) */ }
+  attribute def FlowRate :> ISQMechanics::VolumeFlowRateValue {
+    doc /* dose rate, read by realOf in m^3/s (BLESS flow_rate, quantity mlph;  Flow_Rate) */ }
+  attribute def DrugVolume :> ISQSpaceTime::VolumeValue {
+    doc /* volume of vtbi, read by realOf in m^3 (BLESS drug_volume, quantity ml;  Drug_Volume) */ }
+  attribute def DrugWeight :> ISQBase::MassValue { doc /* a mass (BLESS quantity mg;  Drug_Weight) */ }
+  attribute def DrugConcentration :> ISQChemistryMolecular::MassConcentrationValue {
+    doc /* mass of drug in a volume (BLESS quantity mgpl;  Drug_Concentration) */ }
   attribute def DrugCode :> Natural {
     doc /* what drug, concentration and volume is in the reservoir (BLESS drug_code, quantity
       * whole;  Drug_Code) */ }

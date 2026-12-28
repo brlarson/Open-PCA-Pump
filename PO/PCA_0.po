@@ -60,8 +60,8 @@ Assume Rate_Controller.i [327] << realOf(I[[basal_rate::itm::value,now]]) =
                                       realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
 Assume Rate_Controller.i [331] << realOf(I[[vtbi::itm::value,now]]) =
                                       realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
-Assume Rate_Controller.i [75] << realOf(I[[iPCA_Properties::Prime_Rate,now]]) = 600.0 >>
-Assume Rate_Controller.i [67] << realOf(I[[iPCA_Properties::KVO_Rate,now]]) = 1.0 >>
+Assume Rate_Controller.i [75] << realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000) >>
+Assume Rate_Controller.i [67] << realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000) >>
 
 -- Rate_Controller.i: <<M(WaitForRx)>> -> <<I>> from invariant I when complete state WaitForRx has
 --   Assertion <<M(WaitForRx)>> in its definition.
@@ -112,10 +112,10 @@ Assume Rate_Controller.i [67] << realOf(I[[iPCA_Properties::KVO_Rate,now]]) = 1.
 Theorem Rate_Controller.i::CheckPBR_serban
 P [394] << RxOKAY() >>
 S [393] ->
-Q [434] << ((realOf(I[[patient_bolus_rate::itm::value,now]]) <= 0.0)
-               or (realOf(I[[square_bolus_rate::itm::value,now]]) <= 0.0))
-           or ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0.0)
-               and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0.0)) >>
+Q [434] << ((realOf(I[[patient_bolus_rate::itm::value,now]]) <= 0)
+               or (realOf(I[[square_bolus_rate::itm::value,now]]) <= 0))
+           or ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0)
+               and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0)) >>
 
 -- Rate_Controller.i: <<M(powerOn) and x>> -> <<M(WaitForRx)>> for go: powerOn-[x]->WaitForRx{}
 --   trivially true:  M(WaitForRx) is true
@@ -142,13 +142,13 @@ Q [394] << RxOKAY() >>
 --   CheckPBR-[x]->RxApproved{A}
 Theorem Rate_Controller.i::pbrok
 P [394] << RxOKAY()
-           and ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0.0)
-               and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0.0)) >>
-S [443] first start;
-        then assign pb_duration := 3600.0 * vtbi.itm.value / patient_bolus_rate.itm.value {
+           and ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0)
+               and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0)) >>
+S [445] first start;
+        then assign pb_duration := vtbi.itm.value / patient_bolus_rate.itm.value {
           @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() and "+
             "realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) > 0 >>";} }
-        then assign square_duration := 3600.0 * vtbi.itm.value / square_bolus_rate.itm.value {
+        then assign square_duration := vtbi.itm.value / square_bolus_rate.itm.value {
           @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() and "+
             "SQUARE_DURATION_A() >>";} }
         then done;
@@ -163,13 +163,13 @@ P [396] << (RxOKAY() and DURATIONS())
                   not (begin_priming@u and (exists v~Item that
                                               v in I[[begin_priming::incomingBuffer::elements,u]])))
                                                   >>
-S [458] first start;
+S [460] first start;
         then accept AadlEvent via begin_priming {
           @Assert{k=AssertKind::post; f="<< RxOKAY() and DURATIONS() and begin_priming@now >>";} }
         then assign la := iPCA_Types::LastAction::StartPriming {
           @Assert{k=AssertKind::post; f="<< begin_priming@now and RxOKAY() and "+
             "I[[Rate_Controller::la,now]] = LastAction::StartPriming and DURATIONS() >>";} }
-        then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate {
           @Assert{k=AssertKind::post; f="<< RxOKAY() and DURATIONS() and PRIME_RATE() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -185,14 +185,14 @@ P [398] << (PRIME_RATE() and DURATIONS())
                   not ((end_priming@u and (exists v~Item that
                                              v in I[[end_priming::incomingBuffer::elements,u]]))
                                                  or TimedOut({begin_priming},6.0,u))) >>
-S [475] first start;
+S [477] first start;
         then accept AadlEvent via end_priming {
           @Assert{k=AssertKind::post; f="<< PRIME_RATE() and DURATIONS() and end_priming@now "+
             ">>";} }
         then assign la := iPCA_Types::LastAction::EndPriming {
           @Assert{k=AssertKind::post; f="<< DURATIONS() and I[[Rate_Controller::la,now]] = "+
             "LastAction::EndPriming >>";} }
-        then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -207,11 +207,11 @@ P [398] << (PRIME_RATE() and DURATIONS())
                   not ((end_priming@u and (exists v~Item that
                                              v in I[[end_priming::incomingBuffer::elements,u]]))
                                                  or TimedOut({begin_priming},6.0,u))) >>
-S [493] first start;
+S [495] first start;
         then assign la := iPCA_Types::LastAction::EndPriming {
           @Assert{k=AssertKind::post; f="<< DURATIONS() and I[[Rate_Controller::la,now]] = "+
             "LastAction::EndPriming >>";} }
-        then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -230,13 +230,13 @@ P [400] << (HALT() and DURATIONS())
                                                          v in
                                                  I[[begin_infusion::incomingBuffer::elements,u]]))))
                                                              >>
-S [508] first start;
+S [510] first start;
         then accept AadlEvent via begin_priming {
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and begin_priming@now >>";} }
         then assign la := iPCA_Types::LastAction::StartPriming {
           @Assert{k=AssertKind::post; f="<< begin_priming@now and DURATIONS() and "+
             "I[[Rate_Controller::la,now]] = LastAction::StartPriming >>";} }
-        then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate {
           @Assert{k=AssertKind::post; f="<< PRIME_RATE() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -255,7 +255,7 @@ P [400] << (HALT() and DURATIONS())
                                                          v in
                                                  I[[begin_infusion::incomingBuffer::elements,u]]))))
                                                              >>
-S [525] first start;
+S [527] first start;
         then accept AadlEvent via begin_infusion {
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and begin_infusion@now >>";} }
         then assign la := iPCA_Types::LastAction::StartButton {
@@ -291,7 +291,7 @@ P [402] << (BASAL_RATE_A() and DURATIONS())
                                                                 v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                     >>
-S [542] first start;
+S [544] first start;
         then accept AadlEvent via patient_request_not_too_soon {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
             "patient_request_not_too_soon@now >>";} }
@@ -322,7 +322,7 @@ P [404] << (PB_RATE() and DURATIONS())
                                                 v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                     >>
-S [560] first start;
+S [562] first start;
         then assign la := iPCA_Types::LastAction::ResumeBasal {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::ResumeBasal and DURATIONS() >>";} }
@@ -356,7 +356,7 @@ P [402] << (BASAL_RATE_A() and DURATIONS())
                                                                 v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                     >>
-S [575] first start;
+S [577] first start;
         then accept AadlEvent via cp_clinician_request_bolus {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
             "cp_clinician_request_bolus@now >>";} }
@@ -389,7 +389,7 @@ P [406] << (CCB_RATE() and DURATIONS())
                                                           v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                               >>
-S [593] first start;
+S [595] first start;
         then assign la := iPCA_Types::LastAction::ResumeBasal {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::ResumeBasal and DURATIONS() >>";} }
@@ -419,7 +419,7 @@ P [406] << (CCB_RATE() and DURATIONS())
                                                           v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                               >>
-S [608] first start;
+S [610] first start;
         then accept AadlEvent via patient_request_not_too_soon {
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
             "patient_request_not_too_soon@now >>";} }
@@ -450,7 +450,7 @@ P [408] << (PB_RATE() and DURATIONS())
                                                 v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                     >>
-S [626] first start;
+S [628] first start;
         then assign la := iPCA_Types::LastAction::ResumeSquareBolus {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::ResumeSquareBolus and DURATIONS() >>";} }
@@ -479,14 +479,14 @@ P [408] << (PB_RATE() and DURATIONS())
                                                 v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                     >>
-S [641] first start;
+S [643] first start;
         then accept AadlEvent via hw_detected_failure {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
             "hw_detected_failure@now >>";} }
         then assign la := iPCA_Types::LastAction::SafetyStopPump {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::SafetyStopPump and DURATIONS() >>";} }
-        then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -511,14 +511,14 @@ P [408] << (PB_RATE() and DURATIONS())
                                                 v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                     >>
-S [659] first start;
+S [661] first start;
         then accept AadlEvent via stop_pumping_completely {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
             "stop_pumping_completely@now >>";} }
         then assign la := iPCA_Types::LastAction::SafetyStopPump {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::SafetyStopPump and DURATIONS() >>";} }
-        then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -545,14 +545,14 @@ P [406] << (CCB_RATE() and DURATIONS())
                                                           v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                               >>
-S [677] first start;
+S [679] first start;
         then accept AadlEvent via hw_detected_failure {
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
             "hw_detected_failure@now >>";} }
         then assign la := iPCA_Types::LastAction::SafetyStopPump {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::SafetyStopPump and DURATIONS() >>";} }
-        then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -578,14 +578,14 @@ P [406] << (CCB_RATE() and DURATIONS())
                                                           v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                               >>
-S [695] first start;
+S [697] first start;
         then accept AadlEvent via stop_pumping_completely {
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
             "stop_pumping_completely@now >>";} }
         then assign la := iPCA_Types::LastAction::SafetyStopPump {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::SafetyStopPump and DURATIONS() >>";} }
-        then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -616,14 +616,14 @@ P [402] << (BASAL_RATE_A() and DURATIONS())
                                                                 v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                     >>
-S [713] first start;
+S [715] first start;
         then accept AadlEvent via hw_detected_failure {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
             "hw_detected_failure@now >>";} }
         then assign la := iPCA_Types::LastAction::SafetyStopPump {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::SafetyStopPump and DURATIONS() >>";} }
-        then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -653,14 +653,14 @@ P [402] << (BASAL_RATE_A() and DURATIONS())
                                                                 v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                     >>
-S [731] first start;
+S [733] first start;
         then accept AadlEvent via stop_pumping_completely {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
             "stop_pumping_completely@now >>";} }
         then assign la := iPCA_Types::LastAction::SafetyStopPump {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::SafetyStopPump and DURATIONS() >>";} }
-        then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -686,14 +686,14 @@ P [404] << (PB_RATE() and DURATIONS())
                                                 v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                     >>
-S [749] first start;
+S [751] first start;
         then accept AadlEvent via hw_detected_failure {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
             "hw_detected_failure@now >>";} }
         then assign la := iPCA_Types::LastAction::SafetyStopPump {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::SafetyStopPump and DURATIONS() >>";} }
-        then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -718,14 +718,14 @@ P [404] << (PB_RATE() and DURATIONS())
                                                 v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                     >>
-S [767] first start;
+S [769] first start;
         then accept AadlEvent via stop_pumping_completely {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
             "stop_pumping_completely@now >>";} }
         then assign la := iPCA_Types::LastAction::SafetyStopPump {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::SafetyStopPump and DURATIONS() >>";} }
-        then assign infusion_flow_rate.itm.value := 0.0 as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -750,14 +750,14 @@ P [408] << (PB_RATE() and DURATIONS())
                                                 v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                     >>
-S [785] first start;
+S [787] first start;
         then accept AadlEvent via pump_at_KVO_rate {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
             "pump_at_KVO_rate@now >>";} }
         then assign la := iPCA_Types::LastAction::KVOalarm {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
             "and DURATIONS() >>";} }
-        then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
           @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -784,14 +784,14 @@ P [406] << (CCB_RATE() and DURATIONS())
                                                           v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                               >>
-S [803] first start;
+S [805] first start;
         then accept AadlEvent via pump_at_KVO_rate {
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
             "pump_at_KVO_rate@now >>";} }
         then assign la := iPCA_Types::LastAction::KVOalarm {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
             "and DURATIONS() >>";} }
-        then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
           @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -822,14 +822,14 @@ P [402] << (BASAL_RATE_A() and DURATIONS())
                                                                 v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                     >>
-S [821] first start;
+S [823] first start;
         then accept AadlEvent via pump_at_KVO_rate {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
             "pump_at_KVO_rate@now >>";} }
         then assign la := iPCA_Types::LastAction::KVOalarm {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
             "and DURATIONS() >>";} }
-        then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
           @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -854,14 +854,14 @@ P [404] << (PB_RATE() and DURATIONS())
                                                 v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                     >>
-S [839] first start;
+S [841] first start;
         then accept AadlEvent via pump_at_KVO_rate {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
             "pump_at_KVO_rate@now >>";} }
         then assign la := iPCA_Types::LastAction::KVOalarm {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
             "and DURATIONS() >>";} }
-        then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate as iPCA_Types::FlowRate {
+        then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
           @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
@@ -909,12 +909,12 @@ Q [410] << KVO_RATE() and DURATIONS() >>
 [286] << RxOKAY : : I[[iPCA_Assertions::RxOKAY,now]] = true >>
 
 -- PB_DURATION_A:  on Rate_Controller, for Rate_Controller.i
-[288] << PB_DURATION_A : : realOf(I[[Rate_Controller::pb_duration,now]]) = 3600 *
+[288] << PB_DURATION_A : : realOf(I[[Rate_Controller::pb_duration,now]]) =
              realOf(I[[Rate_Controller::PRESCRIBED_VTBI,now]]) /
              realOf(I[[Rate_Controller::PATIENT_BOLUS_RATE,now]]) >>
 
 -- SQUARE_DURATION_A:  on Rate_Controller, for Rate_Controller.i
-[292] << SQUARE_DURATION_A : : realOf(I[[Rate_Controller::square_duration,now]]) = 3600 *
+[292] << SQUARE_DURATION_A : : realOf(I[[Rate_Controller::square_duration,now]]) =
              realOf(I[[Rate_Controller::PRESCRIBED_VTBI,now]]) /
              realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) >>
 
@@ -950,5 +950,5 @@ Q [410] << KVO_RATE() and DURATIONS() >>
 -- TOTAL_DRUG_IN_LAST_HOUR:  on iPCA_Assertions, for Rate_Controller.i, value
 [284] << TOTAL_DRUG_IN_LAST_HOUR : returns Real :=
              (sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
-             (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i)) / 3600 >>
+             (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i)) >>
 

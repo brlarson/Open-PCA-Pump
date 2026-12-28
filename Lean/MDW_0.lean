@@ -81,9 +81,9 @@ theorem watching_invariant : holds (cond% << watching_invariant :  :
 ```
 P [122] << WINDOW(1) >>
 S [121] ->
-Q [139] << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 >=
+Q [139] << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >=
                realOf(I[[max_drug_per_hour::itm::value,now]]))
-           or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 <
+           or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) <
                realOf(I[[max_drug_per_hour::itm::value,now]])) >>
 ``` -/
 theorem check_max_serban : holds (cond% << check_max_serban :  :
@@ -120,8 +120,8 @@ theorem check_max_serban : holds (cond% << check_max_serban :  :
       and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) <=
       valNat(I[[iPCA_Properties::Samples_Per_Hour,now]])))
     implies
-    ((realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 >= realOf(I[[max_drug_per_hour::itm::value,now]]))
-      or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 < realOf(I[[max_drug_per_hour::itm::value,now]])))) >>) := by
+    ((realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >= realOf(I[[max_drug_per_hour::itm::value,now]]))
+      or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) < realOf(I[[max_drug_per_hour::itm::value,now]])))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   exact le_or_gt _ _
 
@@ -132,9 +132,9 @@ theorem check_max_serban : holds (cond% << check_max_serban :  :
 ```
 P [124] << WINDOW(1) >>
 S [123] ->
-Q [157] << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 >=
+Q [157] << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >=
                realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95)
-           or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 <
+           or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) <
                realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95) >>
 ``` -/
 theorem check_near_serban : holds (cond% << check_near_serban :  :
@@ -171,9 +171,8 @@ theorem check_near_serban : holds (cond% << check_near_serban :  :
       and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) <=
       valNat(I[[iPCA_Properties::Samples_Per_Hour,now]])))
     implies
-    ((realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 >= realOf(I[[max_drug_per_hour::itm::value,now]]) *
-      0.95) or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 <
-      realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95))) >>) := by
+    ((realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >= realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95)
+      or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) < realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   exact le_or_gt _ _
 
@@ -382,7 +381,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 
 ```
 P [122] << WINDOW(1)
-           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 >=
+           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >=
                realOf(I[[max_drug_per_hour::itm::value,now]])) >>
 S [143] first start;
         then assign at_max_drug_per_hour.itm.value := true {
@@ -404,7 +403,7 @@ effect by its action's rules from `MDW_1`'s obligations, as a proof of the part 
 
 ```
 P [122] << WINDOW(1)
-           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 <
+           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) <
                realOf(I[[max_drug_per_hour::itm::value,now]])) >>
 S [152] ->
 Q [124] << WINDOW(1) >>
@@ -441,7 +440,7 @@ theorem below_max : holds (cond% << below_max :  :
       (valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) - 1) that
       (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-(s + 1))))
       and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) <= valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]))
-      and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 < realOf(I[[max_drug_per_hour::itm::value,now]])))
+      and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) < realOf(I[[max_drug_per_hour::itm::value,now]])))
     implies
     (((forall s~Nat are s < valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]])
       implies realOf(I[[Max_Drug_Per_Hour_Watcher::samples,now]]#(s + 1)) =
@@ -465,7 +464,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 
 ```
 P [124] << WINDOW(1)
-           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 >=
+           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >=
                realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95) >>
 S [162] first start;
         then assign near_max_drug_per_hour.itm.value := true {
@@ -487,7 +486,7 @@ effect by its action's rules from `MDW_1`'s obligations, as a proof of the part 
 
 ```
 P [124] << WINDOW(1)
-           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 <
+           and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) <
                realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95) >>
 S [171] ->
 Q [126] << WINDOW(1) >>
@@ -524,8 +523,7 @@ theorem below_near : holds (cond% << below_near :  :
       (valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) - 1) that
       (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-(s + 1))))
       and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) <= valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]))
-      and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) / 3600.0 < realOf(I[[max_drug_per_hour::itm::value,now]]) *
-      0.95))
+      and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) < realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95))
     implies
     (((forall s~Nat are s < valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]])
       implies realOf(I[[Max_Drug_Per_Hour_Watcher::samples,now]]#(s + 1)) =
@@ -551,7 +549,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 P [126] << WINDOW(1)
            and (I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] < 3600) >>
 S [181] first start;
-        then assign total := total + infusion_flow_rate.itm.value {
+        then assign total := total + infusion_flow_rate.itm.value * 1 [SI::s] {
           @Assert{k=AssertKind::post;
             f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
               "NONE_BEFORE(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
@@ -583,7 +581,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 P [126] << WINDOW(1)
            and (I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] = 3600) >>
 S [203] first start;
-        then assign total := total + infusion_flow_rate.itm.value - samples#(num_samples) {
+        then assign total := total + infusion_flow_rate.itm.value * 1 [SI::s] - samples#(num_samples) * 1 [SI::s] {
           @Assert{k=AssertKind::post;
             f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
               "TOTAL(0) and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) = "+

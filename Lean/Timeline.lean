@@ -304,7 +304,7 @@ macro "holds_at " T:ident st:ident "[" ds:ident,* "]" : tactic => `(tactic|
    try simp [Get, GetIn, interpValAt, access_obj, look, port, dispatchPort, ghosts, properties,
      rateController, $st:ident, waiting, yes, no, real, int, const, const_apply, basal, pbr, sbr,
      vtb, realOf_ofReal]
-   try norm_num [change_before, change_after, tick $T, tick_instant $T, moment_lt $T,
+   try norm_num [mlph, ml, change_before, change_after, tick $T, tick_instant $T, moment_lt $T,
      moment_seconds $T, during_birth $T, during_end $T, enum_iff, const_apply, realOf_ofReal]
    try simp))
 

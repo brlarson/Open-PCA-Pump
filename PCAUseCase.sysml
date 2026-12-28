@@ -21,6 +21,12 @@ package PCAUseCase {
    *     and needle with drug, not flushes it (the needle is out of the patient for both);
    *   - UC3's step 4 names the exception case Inactivity Timeout, which is EC24.
    *
+   * Changed since (2026-12-28), and not in the Requirements or the maps:
+   *   - UC1 has the step uc1_9_ready, after the prescription is approved:  the pump gets ready to
+   *     infuse it, which UC9, priming, assumes;
+   *   - infusion is not resumed over the network:  in UC5.4 the clinician presses the start button.
+   *     It resumes at the basal rate, as after the stop button (UC7):  a bolus is abandoned.
+   *
    * The exception cases (Requirements 3.2, Exception Cases:  EC1 .. EC24) are use case defs too,
    * the same way, their exception success scenario their steps (EC22's are lettered b .. f, as
    * the Requirements letter them).  A step's sub-items are in its doc.  Each use case step that
@@ -252,9 +258,14 @@ package PCAUseCase {
       doc /* the EC2 soft limit stub's ends:  Rx okay (soft limits okay, or exceeded and
         * approved), to UC1.9's end Rx okay;  or Soft Limit Rejected:  Rx_ok, which EC2 sets */
     }
-      if vars.Rx_ok then uc1_10;
+      if vars.Rx_ok then uc1_9_ready;
       if not vars.Rx_ok then initialization_failure;
-    action uc1_10 { doc /* Clinician puts drug vial into the reservoir and closes and locks the
+    action uc1_9_ready { doc /* PCA pump gets ready to infuse the approved prescription, at its
+      * rates */
+      // no map's step (2026-12-28):  what priming (UC1.12) and infusing (UC1.14) need first
+      assign vars.Rx_ready := true;
+    }
+    then action uc1_10 { doc /* Clinician puts drug vial into the reservoir and closes and locks the
       * door */
       // initialize's UC1.10a insert vial and UC1.10b close door (door:=Closed)
       first start;
@@ -293,7 +304,7 @@ package PCAUseCase {
         doc /* when uc1_14 is done:  initialize's end point UC1.2-14 end, and operate's start point
           * initialize finished */
         vars.power_on and not vars.POSTfail and not vars.AudioFail and vars.Rx_ok and
-          vars.clinician_ok and vars.door_closed and vars.hard_ok and vars.needle_in_vein and
+          vars.Rx_ready and vars.clinician_ok and vars.door_closed and vars.hard_ok and vars.needle_in_vein and
           vars.patient_ok and vars.phase == Phase::Operating and vars.primed and
           vars.tube_attached and vars.vial_inserted and vars.pump_rate == PumpingMode::Basal
       }
@@ -613,11 +624,12 @@ package PCAUseCase {
       if not vars.safe_to_resume then finished;
     action uc5_3 { doc /* Clinician clears Control Application-generated alarm on Clinician
       * Console */ }
-    then action uc5_4 { doc /* Control Application signals PCA pump to resume prescribed
-      * infusion */ }
+    then action uc5_4 { doc /* Clinician presses Start button on PCA pump to resume prescribed
+      * infusion (the Requirements' and map's UC5.4 has the Control Application signal it, over
+      * the network:  removed 2026-12-28) */ }
     then action uc5_5 { doc /* PCA pump resumes prescribed infusion */
-      // UC4-5's U5.5 Resume Prescribed Infusion
-      assign vars.pump_rate := vars.prior_pump_rate;
+      // UC4-5's U5.5 Resume Prescribed Infusion, at the basal rate (the map's:  at prior_pump_rate)
+      assign vars.pump_rate := PumpingMode::Basal;
     }
     then action uc5_6 { doc /* PCA pump signals Control Application and Control Panel of
       * resumption */ }
@@ -771,6 +783,11 @@ package PCAUseCase {
       assume constraint Not_Infusing {
         doc /* Infusion not begun (the Requirements have UC8's, "Infusion Halted by Stop Button") */
         vars.pump_rate == PumpingMode::Off
+      }
+      assume constraint Rx_Ready {
+        doc /* Pump ready to infuse the approved prescription (2026-12-28;  not in the
+          * Requirements) */
+        vars.Rx_ready
       }
       assume constraint { doc /* Needle Removed From Patient */ }
       assume constraint Tube_Attached {

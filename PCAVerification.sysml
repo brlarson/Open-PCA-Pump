@@ -793,9 +793,7 @@ package PCAVerification {
       * flow at the drug outlet once the pump has halted.
       * Proved:  whenever Alarm_Thread takes a transition that must stop the pump, or the error
       * detector halts it, the event arrives at the pump's halt;  and Rate_Controller commands
-      * 0.
-      * Gap:  the stop button's halt_infusion is not among them:  Rate_Controller does not read
-      * it (see stop_infusion). */
+      * 0;  as it does on the stop button's halt_infusion (see stop_infusion). */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::halt_pumping; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
@@ -805,7 +803,8 @@ package PCAVerification {
     attribute :>> proof = ("StopPump.alarm_thread_halts",
         "StopPump.error_detector_halts",
         "AT.AT_correct",
-        "PCA.PCA_correct");
+        "PCA.PCA_correct",
+        "StopButton.stop_commands_zero");
     attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::er",
         "PO/AT_0.po Alarm_Thread.i::ph",
         "PO/AT_0.po Alarm_Thread.i::d",
@@ -820,6 +819,14 @@ package PCAVerification {
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely",
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure",
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely",
+        "PO/PCA_0.po Rate_Controller.i::stop_PumpBasalRate",
+        "PO/PCA_0.po Rate_Controller.i::stop_PumpPatientButtonVTBI",
+        "PO/PCA_0.po Rate_Controller.i::stop_PumpCCBRate",
+        "PO/PCA_0.po Rate_Controller.i::stop_ButtonDuringSquare",
+        "PO/PCA_0.po Rate_Controller.i::stop_PumpKVORate",
+        "PO/PCA_0.po Rate_Controller.i::stop_PumpNetworkKVORate",
         "PO/SYS_0.po PCA_Function.i::ha_1",
         "PO/SYS_0.po PCA_Function.i::ha_2");
   }
@@ -1385,7 +1392,11 @@ package PCAVerification {
   verification <'V5.5.0(3)'> verify_start_infusion : PCA_VCP {
     doc /* Press the start button after priming.  actualValue:  the flow at the drug outlet.
       * Proved:  on begin_infusion after priming, Rate_Controller commands the basal rate, with
-      * the prescription approved. */
+      * the prescription approved.
+      * Not proved:  that Boss_Thread, whose state machine has no obligations, sends begin_infusion
+      * when the prescription is approved, begin_priming, end_priming, then begin_infusion on the
+      * start button, the order in which Rate_Controller waits for them (as it does since
+      * 2026-12-28). */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::start_infusion; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
@@ -1419,15 +1430,25 @@ package PCAVerification {
   verification <'V5.5.0(6)'> verify_stop_infusion : PCA_VCP {
     doc /* Press the stop button during infusion.  actualValue:  the flow at the drug outlet once
       * the current stroke is complete.
-      * Gap:  Boss_Thread sends halt_infusion when the stop button is pressed, but no transition
-      * of Rate_Controller reads it, so the design goes on infusing and this case fails.  No
-      * theorem is cited:  the proofs do not say that stop stops. */
+      * Proved:  in each state that infuses, when Boss_Thread's halt_infusion, on the stop button,
+      * arrives, Rate_Controller may take a transition that commands 0 and halts (2026-12-28).
+      * Not proved:  that Boss_Thread sends it, its state machine having no obligations. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::stop_infusion; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
     }
+    attribute :>> proof = ("StopButton.stop_ready",
+        "StopButton.stop_commands_zero",
+        "StopButton.stop_then",
+        "PCA.PCA_correct");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::stop_PumpBasalRate",
+        "PO/PCA_0.po Rate_Controller.i::stop_PumpPatientButtonVTBI",
+        "PO/PCA_0.po Rate_Controller.i::stop_PumpCCBRate",
+        "PO/PCA_0.po Rate_Controller.i::stop_ButtonDuringSquare",
+        "PO/PCA_0.po Rate_Controller.i::stop_PumpKVORate",
+        "PO/PCA_0.po Rate_Controller.i::stop_PumpNetworkKVORate");
   }
 
   verification <'V5.5.0(7)'> verify_clinician_bolus_request : PCA_VCP {
@@ -1577,7 +1598,15 @@ package PCAVerification {
   verification <'V5.5.0(22)'> verify_resume_infusion : PCA_VCP {
     doc /* Stop the infusion, then press the start button.  actualValue:  the flow at the drug
       * outlet.
-      * Gap:  no transition of Rate_Controller reads resume_infusion. */
+      * Proved:  stopped while infusing at the basal or a bolus's rate, the pump waits for
+      * begin_infusion, which Boss_Thread sends on the start button (its UC7), and then
+      * Rate_Controller commands the basal rate.  Stopped at an alarm's or warning's KVO rate, or if
+      * an alarm that stops the pump comes while it is stopped, it stays suspended.
+      * At a KVO rate commanded over the network (UC5), start resumes the basal rate too;  at an
+      * alarm's or warning's KVO rate it does not, whichever came first.  To be tested as well.
+      * Gap:  an alarm or warning whose pump rate is KVO, or the network's KVO command, is missed
+      * when it comes while the pump is stopped, and start then resumes the basal rate.
+      * Not proved:  that Boss_Thread sends begin_infusion on the start button. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
     objective { verify PCARequirements::resume_infusion; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
@@ -1585,6 +1614,16 @@ package PCAVerification {
       attribute :>> nominal : iPCA_Types::FlowRate = prescription.basal_flow_rate;
       attribute :>> tolerance : iPCA_Types::FlowRate = 0.5 [SI::mL/SI::h];
     }
+    attribute :>> proof = ("StopButton.stop_then",
+        "StopButton.suspended_stays",
+        "NetworkKVO.resume_ready",
+        "NetworkKVO.resume_sends_basal",
+        "NetworkKVO.alarm_kvo_only_stops",
+        "PCA.PCA_correct");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::sap",
+        "PO/PCA_0.po Rate_Controller.i::resume_network_kvo",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely");
   }
 
   verification <'V5.5.0(23)'> verify_display_infusion_rate : PCA_VCP {
@@ -1734,7 +1773,7 @@ package PCAVerification {
       * the drug outlet.  1.5 ml/hr is the KVO rate, 1, and the basal tolerance, 0.5, the
       * Requirements giving KVO none of its own.
       * Proved:  from each state in which the pump infuses, Rate_Controller commands the KVO
-      * rate when pump_at_KVO_rate arrives, to which the network's command is connected. */
+      * rate when network_KVO_rate arrives, to which the network's command is connected. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::network_KVO_rate; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
@@ -1743,24 +1782,12 @@ package PCAVerification {
       attribute :>> upperBound : iPCA_Types::FlowRate = 1.5 [SI::mL/SI::h];
     }
     attribute :>> proof = ("PCA.PCA_correct",
+        "NetworkKVO.network_kvo_then",
         "InfusionRate.rate_reaches_patient");
-    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpBasalRate",
-        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI",
-        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpCCBRate",
-        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_ButtonDuringSquare");
-  }
-
-  verification <'V5.7.0(5)'> verify_network_resume_infusion : PCA_VCP {
-    doc /* Stop the infusion, then resume it through the network interface.  actualValue:  the flow
-      * at the drug outlet.
-      * Gap:  no transition of Rate_Controller reads resume_infusion. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::network_resume_infusion; }
-    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
-    constraint :>> criterion : ToleranceCriterion {
-      attribute :>> nominal : iPCA_Types::FlowRate = prescription.basal_flow_rate;
-      attribute :>> tolerance : iPCA_Types::FlowRate = 0.5 [SI::mL/SI::h];
-    }
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::network_kvo_PumpBasalRate",
+        "PO/PCA_0.po Rate_Controller.i::network_kvo_PumpPatientButtonVTBI",
+        "PO/PCA_0.po Rate_Controller.i::network_kvo_PumpCCBRate",
+        "PO/PCA_0.po Rate_Controller.i::network_kvo_ButtonDuringSquare");
   }
 
   verification <'V5.7.0(6)'> verify_stand_alone : PCA_VCP {

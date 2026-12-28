@@ -1,4 +1,8 @@
-"""Generate PCAAssurance.sysml from the PREMIS export's tree (json2tree.py's output)."""
+"""Generate an assurance case in SysML from the PREMIS export's tree (json2tree.py's output).
+
+It wrote the first version of PCAAssurance.sysml, which has been changed since and is now the source:
+it won't write over an existing file.
+"""
 import json, re, sys, textwrap, collections, urllib.parse
 
 TREE, PCAREQ, OUT = sys.argv[1:4]
@@ -401,7 +405,10 @@ package PCAAssurance {{
   private import AssurancePremis::*;
 '''
 text = hdr + '\n' + '\n'.join(case) + '\n}\n'
-open(OUT, 'w').write(text)
+try:
+    open(OUT, 'x').write(text)
+except FileExistsError:
+    sys.exit(f'{OUT} exists;  write to another file, and compare')
 print(dict(stats))
 print('unmapped requirement references', unmapped)
 print('renumbered', len(renumbered), sorted(set(renumbered))[:60])

@@ -284,18 +284,22 @@ theorem X_sap (ho : birth o = moment 6 8) : PCA.X_sap (env T h) o (moment 10 0) 
   refine ⟨arrives T h (by simp) (by simp [story]), fun u hu => ?_⟩
   rw [ho] at hu
   obtain ⟨h1, h2⟩ := seconds_window T (by simp) (by simp) (by simp) hu
-  rintro (a | a)
+  rintro (a | a | a | a)
   · exact no_event h (by not_then) a
   · exact no_event h (by not_then) a
+  · exact (event_no h no _).mp a.1
+  · exact (event_no h no _).mp a.1
 
 theorem X_patient_button (ho : birth o = moment 10 9) :
     PCA.X_patient_button (env T h) o (moment 20 0) := by
   refine ⟨arrives T h (by simp) (by simp [story]), fun u hu => ?_⟩
   rw [ho] at hu
   obtain ⟨h1, h2⟩ := seconds_window T (by simp) (by simp) (by simp) hu
-  rintro (a | a | a | a | a)
+  rintro (a | a | a | a | a | a | a)
   · exact no_event h (by not_then) a
   · exact no_event h (by not_then) a
+  · exact (event_no h no _).mp a.1
+  · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
@@ -307,8 +311,10 @@ theorem X_vtbi_delivered (ho : birth o = moment 20 9) :
     (by norm_num [story]), fun u hu => ?_⟩
   rw [ho] at hu
   obtain ⟨h1, h2⟩ := seconds_window T (by simp) (by simp) (by simp) hu
-  rintro (a | a | a | a)
+  rintro (a | a | a | a | a | a)
   · exact not_timedOut h (by not_then) (pb_lasts T h (u := u) (by linarith) ▸ a)
+  · exact (event_no h no _).mp a.1
+  · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
@@ -318,9 +324,11 @@ theorem X_square_bolus (ho : birth o = moment 80 8) :
   refine ⟨arrives T h (by simp) (by simp [story]), fun u hu => ?_⟩
   rw [ho] at hu
   obtain ⟨h1, h2⟩ := seconds_window T (by simp) (by simp) (by simp) hu
-  rintro (a | a | a | a | a)
+  rintro (a | a | a | a | a | a | a)
   · exact no_event h (by not_then) a
   · exact no_event h (by not_then) a
+  · exact (event_no h no _).mp a.1
+  · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
@@ -330,9 +338,11 @@ theorem X_pb_square (ho : birth o = moment 1000 9) :
   refine ⟨arrives T h (by simp) (by simp [story]), fun u hu => ?_⟩
   rw [ho] at hu
   obtain ⟨h1, h2⟩ := seconds_window T (by simp) (by simp) (by simp) hu
-  rintro (a | a | a | a | a)
+  rintro (a | a | a | a | a | a | a)
   · exact not_timedOut h (by not_then) (square_lasts T h (u := u) (by linarith) ▸ a)
   · exact no_event h (by not_then) a
+  · exact (event_no h no _).mp a.1
+  · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
@@ -344,8 +354,10 @@ theorem X_pb_square_delivered (ho : birth o = moment 1010 9) :
     (by norm_num [story]), fun u hu => ?_⟩
   rw [ho] at hu
   obtain ⟨h1, h2⟩ := seconds_window T (by simp) (by simp) (by simp) hu
-  rintro (a | a | a | a)
+  rintro (a | a | a | a | a | a)
   · exact not_timedOut h (by not_then) (pb_lasts T h (u := u) (by linarith) ▸ a)
+  · exact (event_no h no _).mp a.1
+  · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
@@ -357,9 +369,11 @@ theorem X_square_delivered (ho : birth o = moment 1070 8) :
     (by norm_num [story]), fun u hu => ?_⟩
   rw [ho] at hu
   obtain ⟨h1, h2⟩ := seconds_window T (by simp) (by simp) (by simp) hu
-  rintro (a | a | a | a | a)
+  rintro (a | a | a | a | a | a | a)
   · exact not_timedOut h (by not_then) (square_lasts T h (u := u) (by linarith) ▸ a)
   · exact no_event h (by not_then) a
+  · exact (event_no h no _).mp a.1
+  · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1

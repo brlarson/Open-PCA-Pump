@@ -44,7 +44,10 @@ package iPCA_Boss {
     port reject_soft_limit_exception : '~EventPort' {
       doc /* clinician did not accept soft limit violation */
     }
-    port confirm_soft_limit_exception : '~EventPort' { doc /* prescription confirmed */ }
+    port confirm_soft_limit_exception : '~EventPort' {
+      doc /* prescription confirmed:  not dispatched on (2026-12-28), as Prescription_Checker, which
+        * it also reaches, then sends prescription_okay */
+    }
     port prescription_okay : '~EventPort' {
       @Assert{k=AssertKind::'assume'; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";}
     }
@@ -54,7 +57,8 @@ package iPCA_Boss {
     port end_priming : EventPort { doc /* stop priming */ }
     port priming_failure : EventPort { doc /* priming not stopped in time */ }
     port begin_infusion : EventPort {
-      doc /* start infusion */
+      doc /* the prescription is approved for infusion (UC1_9c), then start infusion (UC1_15, UC7),
+        * or resume it after a KVO rate commanded over the network (UC5) */
       @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";}
     }
     port halt_infusion : EventPort { doc /* stop infusion */ }
@@ -87,6 +91,23 @@ package iPCA_Boss {
        * item's value, then sends it;  BLESS's concurrent outputs (&) are sequential;  a dispatch on "p or q" (or "p or timeout (q) d") is one transition for
        * each, named <name>_<p> (and <name>_timeout), as each takes its own event;  a timeout is in
        * seconds (BLESS 1.0 min is 60.0).
+       *
+       * Start-up is put in the order the other threads need (2026-12-28);  with the annex's, the
+       * pump never infused:
+       *   - UC1_6 sends do_scan, as UC1_3 and UC1_4 do, or the prescription is not scanned;
+       *   - UC1_9c sends begin_infusion when the prescription is approved.  Rate_Controller waits for
+       *     it (WaitForRx) before it will prime, then waits for a second, on the start button
+       *     (UC1_15);  the annex sent only that one, after priming;
+       *   - UC1_9c is dispatched on prescription_okay alone, not also on
+       *     confirm_soft_limit_exception:  when the clinician confirms, Prescription_Checker sends
+       *     prescription_okay and the prescribed rates, which Rate_Controller reads next.
+       *
+       * UC5, the start button while infusing (2026-12-28), sends begin_infusion, as UC7 does:
+       * Rate_Controller, at a KVO rate commanded over the network, then resumes infusion.  In any
+       * other state that infuses it does nothing, so 'start' does not get round an alarm.
+       *
+       * UC1_13, the stop button while priming, sends end_priming (2026-12-28), as EC6 does:  the
+       * annex only showed the next message, and priming went on until Rate_Controller's time-out.
        *
        * Changed to conform to PCAUseCase's Normal_Operation (UC1, 2026-12-10;  BossConformance says where each state and
        * transition is in UC1):  the states of UC2, UC3 and
@@ -314,6 +335,7 @@ package iPCA_Boss {
             @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
           then assign display_message.itm.value := iPCA_Types::Message::Scan_Rx;
           then send display_message.itm via display_message;
+          then send new AadlEvent() via do_scan;
           then done;
         }
         then UC1_7_display_scan_Rx;
@@ -487,20 +509,7 @@ package iPCA_Boss {
         if Timeout(reject_soft_limit_exception, 90.0)
         then UC1_17_display_remove_needle;
 
-      transition UC1_9c_confirm_soft_limit_exception : DispatchTransition  // hard and soft limits okay
-        first UC1_9_drug_check
-        if Arrived(confirm_soft_limit_exception)
-        do action {
-          first start;
-          then accept AadlEvent via confirm_soft_limit_exception {
-            @Assert{k=AssertKind::post; f="<< confirm_soft_limit_exception@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_and_Close_Door;
-          then send display_message.itm via display_message;
-          then done;
-        }
-        then UC1_10_display_insert_vial;
-
-      transition UC1_9c_prescription_okay : DispatchTransition  // hard and soft limits okay
+      transition UC1_9c : DispatchTransition  // prescription approved:  tell rate controller, which gets it ready
         first UC1_9_drug_check
         if Arrived(prescription_okay)
         do action {
@@ -509,6 +518,7 @@ package iPCA_Boss {
             @Assert{k=AssertKind::post; f="<< prescription_okay@now >>";} }
           then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_and_Close_Door;
           then send display_message.itm via display_message;
+          then send new AadlEvent() via begin_infusion;
           then done;
         }
         then UC1_10_display_insert_vial;
@@ -560,6 +570,7 @@ package iPCA_Boss {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then assign display_message.itm.value := iPCA_Types::Message::Insert_Needle_Then_Press_Start;
           then send display_message.itm via display_message;
+          then send new AadlEvent() via end_priming;
           then done;
         }
         then UC1_13_display_insert_needle;
@@ -618,6 +629,18 @@ package iPCA_Boss {
 
       transition UC7 : DispatchTransition  // resume after stop
         first UC1_16_stop_button_pressed
+        if Arrived(start_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via start_button_pressed {
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
+          then send new AadlEvent() via begin_infusion;
+          then done;
+        }
+        then UC1_15_continue_basal;
+
+      transition UC5 : DispatchTransition  // resume after the network's KVO rate;  otherwise rate controller does nothing
+        first UC1_15_continue_basal
         if Arrived(start_button_pressed)
         do action {
           first start;

@@ -178,6 +178,12 @@ package PCAScenarioVariables {
         * control panel */
     }
 
+    attribute Rx_ready : Boolean {
+      doc /* the pump is ready to infuse the approved prescription (added 2026-12-28;  no map has
+        * it):  Rate_Controller, told by Boss_Thread's begin_infusion on prescription_okay, past
+        * CheckPBR, in RxApproved, where it can be primed */
+    }
+
     // preparing the infusion (UC1.10 .. UC1.14;  EC6)
     attribute vial_inserted : Boolean {
       doc /* Boss_Thread past UC1_10_display_insert_vial (door_closed), until UC1_18_display_remove_vial */
@@ -204,8 +210,8 @@ package PCAScenarioVariables {
       doc /* UCM Infusion_Rate:  the value at Rate_Controller's Pumping_Mode */
     }
     attribute prior_pump_rate : PumpingMode {
-      doc /* the rate before KVO, resumed after:  Rate_Controller's last_action (LastAction's
-        * ResumeBasal, ResumeSquareBolus) */
+      doc /* the rate before a KVO rate commanded over the network (UC4.4).  The map resumes it;
+        * since 2026-12-28 the pump, and UC5.5, resume the basal rate */
     }
     attribute patient_bolus_request : Boolean = iPCA_Assertions::PATIENT_BUTTON_REQUEST {
       doc /* the event patient_button_request at Patient_Bolus_Checker (the patient button's
@@ -283,7 +289,8 @@ package PCAScenarioVariables {
         * between them, and a network failure, which has no alarm or warning type, last */
     }
     attribute safe_to_resume : Boolean {
-      doc /* none:  the clinician's judgment after an ICE stop, before resume_infusion */
+      doc /* the clinician's judgment, after a KVO rate commanded over the network:  safe, the event
+        * start_button_pressed at Boss_Thread in UC1_15_continue_basal */
     }
     attribute error_exists : Boolean = hazard != Hazard::No_Hazard {
       doc /* there is a hazard UC1 handles.  Not the faults EC5 handles (Error_Detector's), which

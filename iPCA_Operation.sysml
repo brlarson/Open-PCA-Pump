@@ -259,8 +259,9 @@ package iPCA_Operation {
       //AADL:  port from_comm.Halt -> operation_process.stop_pumping_completely
     }
     interface npkr : EventConnectionIn
-        connect to_comm.pump_at_KVO_rate to operation_process.pump_at_KVO_rate {
-      //AADL:  port from_comm.pump_at_KVO_rate -> operation_process.pump_at_KVO_rate
+        connect to_comm.pump_at_KVO_rate to operation_process.network_KVO_rate {
+      //AADL:  port from_comm.pump_at_KVO_rate -> operation_process.pump_at_KVO_rate, the alarms'
+      //(its own port since 2026-12-28:  'start' resumes infusion after it)
     }
     // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
     action forward_alarm_alarm : Forward { in :>> port_item = alarm.alarm.itm; }
@@ -408,6 +409,7 @@ package iPCA_Operation {
     port drug_not_in_library : EventPort;
     port stop_pumping_completely : '~EventPort';
     port pump_at_KVO_rate : '~EventPort';
+    port network_KVO_rate : '~EventPort' { doc /* keep vein open, commanded over the network */ }
     port hw_detected_failure : '~EventPort';
     port hard_limit_violated : EventPort;
     port soft_limit_warning : EventPort;
@@ -562,6 +564,7 @@ package iPCA_Operation {
     interface stp : EventConnectionIn
         connect stop_pumping_completely to operation_threads.stop_pumping_completely;
     interface pkr : EventConnectionIn connect pump_at_KVO_rate to operation_threads.pump_at_KVO_rate;
+    interface nkr : EventConnectionIn connect network_KVO_rate to operation_threads.network_KVO_rate;
     //scanner
     interface dos : EventConnectionOut connect operation_threads.do_scan to do_scan;
     interface sdo : EventConnectionIn connect scan_done to operation_threads.scan_done;
@@ -615,6 +618,7 @@ package iPCA_Operation {
     action forward_prescription : Forward { in :>> port_item = prescription.itm; }
     action forward_priming_failure : Forward { in :>> port_item = priming_failure.itm; }
     action forward_pump_at_KVO_rate : Forward { in :>> port_item = pump_at_KVO_rate.itm; }
+    action forward_network_KVO_rate : Forward { in :>> port_item = network_KVO_rate.itm; }
     action forward_pumping_mode : Forward { in :>> port_item = pumping_mode.itm; }
     action forward_reject_soft_limit_exception : Forward {
       in :>> port_item = reject_soft_limit_exception.itm;
@@ -652,6 +656,7 @@ package iPCA_Operation {
     port hw_detected_failure : '~EventPort';
     port stop_pumping_completely : '~EventPort' { doc /* stop the pump */ }
     port pump_at_KVO_rate : '~EventPort' { doc /* keep vein open */ }
+    port network_KVO_rate : '~EventPort' { doc /* keep vein open, commanded over the network */ }
     port hard_limit_violated : EventPort {
       doc /* prescription exceeds hard limit in drug library */
     }
@@ -800,6 +805,7 @@ package iPCA_Operation {
     interface spc : EventConnectionIn
         connect stop_pumping_completely to rate_controller.stop_pumping_completely;
     interface kvo : EventConnectionIn connect pump_at_KVO_rate to rate_controller.pump_at_KVO_rate;
+    interface nkvo : EventConnectionIn connect network_KVO_rate to rate_controller.network_KVO_rate;
     interface alm : EventDataConnectionIn connect alarm to rate_controller.alarm;
     interface war : EventDataConnectionIn connect warning to rate_controller.warning;
     interface dor : DataConnectionIn connect door_open to rate_controller.door_open;
@@ -1032,6 +1038,7 @@ package iPCA_Operation {
     action forward_prescription : Forward { in :>> port_item = prescription.itm; }
     action forward_priming_failure : Forward { in :>> port_item = priming_failure.itm; }
     action forward_pump_at_KVO_rate : Forward { in :>> port_item = pump_at_KVO_rate.itm; }
+    action forward_network_KVO_rate : Forward { in :>> port_item = network_KVO_rate.itm; }
     action forward_pumping_mode : Forward { in :>> port_item = pumping_mode.itm; }
     action forward_reject_soft_limit_exception : Forward {
       in :>> port_item = reject_soft_limit_exception.itm;

@@ -249,6 +249,19 @@ package iPCA_Operation_Threads {
      *     left out of patient_button's and pb_square's;
      *   - the ports' BLESS assertions and values call iPCA_Assertions' (global, as BLESS's
      *     are):  PATIENT_REQUEST_NOT_TOO_SOON(now), PATIENT_AT_MAX_DRUG_PER_HOUR().
+     *   - the stop button stops infusion (R5.5.0(6), 2026-12-28), which no transition of the annex
+     *     did:  Boss_Thread, which handles the button, sends halt_infusion, and stop_<state>, from
+     *     each state that infuses, halts.  From WaitForStart Boss_Thread's begin_infusion, on
+     *     'start', resumes at the basal rate (R5.5.0(22)), a bolus being abandoned;  but not from
+     *     PumpingSuspended, after a stop at the KVO rate, which was for an alarm or warning, or an
+     *     alarm that stops the pump, while stopped (alarm_halt_WaitForStart_<p>):  stop, then
+     *     start, does not get round it.
+     *   - a KVO rate commanded over the network (UC4) is told from an alarm's (2026-12-28), which
+     *     the annex took on the same port:  network_kvo_<state> leads to PumpNetworkKVORate, last
+     *     action KVOcommand, which the annex named but never set.  From there 'start' resumes at the
+     *     basal rate (resume_network_kvo, UC5), a bolus being abandoned, and stop waits for
+     *     'start';  an alarm or warning leads where it does from the states that infuse, to
+     *     PumpKVORate or PumpingSuspended, from which 'start' does not resume.
      * A formula writes an enumeration literal as SysML names it, LastAction::StartPriming (or
      * iPCA_Types::LastAction::StartPriming;  Lean SFS.enumItem).
      */
@@ -334,7 +347,7 @@ package iPCA_Operation_Threads {
     //from safety
     port hw_detected_failure : '~EventPort';
     port stop_pumping_completely : '~EventPort' { doc /* stop the pump */ }
-    port pump_at_KVO_rate : '~EventPort' { doc /* keep vein open */ }
+    port pump_at_KVO_rate : '~EventPort' { doc /* keep vein open, for an alarm or warning */ }
     port alarm : iPCA_Types::'~AlarmTypeEventPort' { doc /* alarm indication */ }
     port warning : iPCA_Types::'~WarningTypeEventPort' { doc /* warning indication */ }
     //actions
@@ -363,6 +376,10 @@ package iPCA_Operation_Threads {
     }
     //from Network:  danger detected-stop pumping
     port network_stop_pump : '~EventPort';
+    port network_KVO_rate : '~EventPort' {
+      doc /* keep vein open, commanded by a Control Application over the network (UC4;  2026-12-28:
+        * its own port, as 'start' resumes infusion after it, but not after an alarm's) */
+    }
     attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Sporadic);
 
     // BLESS ghost variables
@@ -396,7 +413,7 @@ package iPCA_Operation_Threads {
         @Assert{k=AssertKind::stateAssertion; f="<< RxOKAY() and DURATIONS() >>";} }
       state Priming : CompleteState {  /* priming the pump, 1 ml in 6 sec */
         @Assert{k=AssertKind::stateAssertion; f="<< PRIME_RATE() and DURATIONS() >>";} }
-      state WaitForStart : CompleteState {  /* wait for clinician to press 'start' button */
+      state WaitForStart : CompleteState {  /* primed, or stopped:  wait for 'start' button */
         @Assert{k=AssertKind::stateAssertion; f="<< HALT() and DURATIONS() >>";} }
       state PumpBasalRate : CompleteState {  /* pumping at basal rate */
         @Assert{k=AssertKind::stateAssertion; f="<< BASAL_RATE_A() and DURATIONS() >>";} }
@@ -406,7 +423,9 @@ package iPCA_Operation_Threads {
         @Assert{k=AssertKind::stateAssertion; f="<< CCB_RATE() and DURATIONS() >>";} }
       state ButtonDuringSquare : CompleteState {  /* patient button during square bolus */
         @Assert{k=AssertKind::stateAssertion; f="<< PB_RATE() and DURATIONS() >>";} }
-      state PumpKVORate : CompleteState {  /* pumping at keep-vein-open rate */
+      state PumpKVORate : CompleteState {  /* pumping at keep-vein-open rate, for an alarm or warning */
+        @Assert{k=AssertKind::stateAssertion; f="<< KVO_RATE() and DURATIONS() >>";} }
+      state PumpNetworkKVORate : CompleteState {  /* pumping at keep-vein-open rate, commanded over the network */
         @Assert{k=AssertKind::stateAssertion; f="<< KVO_RATE() and DURATIONS() >>";} }
       state PumpingSuspended : CompleteState {  /* pump halted */
         @Assert{k=AssertKind::stateAssertion; f="<< HALT() >>";} }
@@ -851,6 +870,293 @@ package iPCA_Operation_Threads {
           then done;
         }
         then PumpKVORate;
+
+      transition stop_PumpBasalRate : DispatchTransition  // clinician pressed 'stop':  halt, wait for 'start' (R5.5.0(6))
+        first PumpBasalRate
+        if Arrived(halt_infusion)
+        do action {
+          first start;
+          then accept AadlEvent via halt_infusion {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
+              "halt_infusion@now >>";} }
+          then assign la := iPCA_Types::LastAction::StopButton {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::StopButton and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then WaitForStart;
+
+      transition stop_PumpPatientButtonVTBI : DispatchTransition  // clinician pressed 'stop':  halt, wait for 'start' (R5.5.0(6))
+        first PumpPatientButtonVTBI
+        if Arrived(halt_infusion)
+        do action {
+          first start;
+          then accept AadlEvent via halt_infusion {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
+              "halt_infusion@now >>";} }
+          then assign la := iPCA_Types::LastAction::StopButton {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::StopButton and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then WaitForStart;
+
+      transition stop_PumpCCBRate : DispatchTransition  // clinician pressed 'stop':  halt, wait for 'start' (R5.5.0(6))
+        first PumpCCBRate
+        if Arrived(halt_infusion)
+        do action {
+          first start;
+          then accept AadlEvent via halt_infusion {
+            @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
+              "halt_infusion@now >>";} }
+          then assign la := iPCA_Types::LastAction::StopButton {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::StopButton and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then WaitForStart;
+
+      transition stop_ButtonDuringSquare : DispatchTransition  // clinician pressed 'stop':  halt, wait for 'start' (R5.5.0(6))
+        first ButtonDuringSquare
+        if Arrived(halt_infusion)
+        do action {
+          first start;
+          then accept AadlEvent via halt_infusion {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
+              "halt_infusion@now >>";} }
+          then assign la := iPCA_Types::LastAction::StopButton {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::StopButton and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then WaitForStart;
+
+      transition stop_PumpKVORate : DispatchTransition  // clinician pressed 'stop' at KVO rate:  halt;  'start' does not resume
+        first PumpKVORate
+        if Arrived(halt_infusion)
+        do action {
+          first start;
+          then accept AadlEvent via halt_infusion {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and "+
+              "halt_infusion@now >>";} }
+          then assign la := iPCA_Types::LastAction::StopButton {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::StopButton and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpingSuspended;
+
+      transition alarm_halt_WaitForStart_hw_detected_failure : DispatchTransition  // alarm while stopped:  'start' does not resume
+        first WaitForStart
+        if Arrived(hw_detected_failure)
+        do action {
+          first start;
+          then accept AadlEvent via hw_detected_failure {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and "+
+              "hw_detected_failure@now >>";} }
+          then assign la := iPCA_Types::LastAction::SafetyStopPump {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::SafetyStopPump and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpingSuspended;
+
+      transition alarm_halt_WaitForStart_stop_pumping_completely : DispatchTransition  // alarm while stopped:  'start' does not resume
+        first WaitForStart
+        if Arrived(stop_pumping_completely)
+        do action {
+          first start;
+          then accept AadlEvent via stop_pumping_completely {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and "+
+              "stop_pumping_completely@now >>";} }
+          then assign la := iPCA_Types::LastAction::SafetyStopPump {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::SafetyStopPump and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpingSuspended;
+
+      transition network_kvo_PumpBasalRate : DispatchTransition  // pump at KVO rate, commanded over the network (UC4)
+        first PumpBasalRate
+        if Arrived(network_KVO_rate)
+        do action {
+          first start;
+          then accept AadlEvent via network_KVO_rate {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
+              "network_KVO_rate@now >>";} }
+          then assign la := iPCA_Types::LastAction::KVOcommand {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOcommand "+
+              "and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpNetworkKVORate;
+
+      transition network_kvo_PumpPatientButtonVTBI : DispatchTransition  // pump at KVO rate, commanded over the network (UC4)
+        first PumpPatientButtonVTBI
+        if Arrived(network_KVO_rate)
+        do action {
+          first start;
+          then accept AadlEvent via network_KVO_rate {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
+              "network_KVO_rate@now >>";} }
+          then assign la := iPCA_Types::LastAction::KVOcommand {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOcommand "+
+              "and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpNetworkKVORate;
+
+      transition network_kvo_PumpCCBRate : DispatchTransition  // pump at KVO rate, commanded over the network (UC4)
+        first PumpCCBRate
+        if Arrived(network_KVO_rate)
+        do action {
+          first start;
+          then accept AadlEvent via network_KVO_rate {
+            @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
+              "network_KVO_rate@now >>";} }
+          then assign la := iPCA_Types::LastAction::KVOcommand {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOcommand "+
+              "and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpNetworkKVORate;
+
+      transition network_kvo_ButtonDuringSquare : DispatchTransition  // pump at KVO rate, commanded over the network (UC4)
+        first ButtonDuringSquare
+        if Arrived(network_KVO_rate)
+        do action {
+          first start;
+          then accept AadlEvent via network_KVO_rate {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
+              "network_KVO_rate@now >>";} }
+          then assign la := iPCA_Types::LastAction::KVOcommand {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOcommand "+
+              "and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpNetworkKVORate;
+
+      transition resume_network_kvo : DispatchTransition  // clinician pressed 'start':  resume after the network's KVO rate (UC5)
+        first PumpNetworkKVORate
+        if Arrived(begin_infusion)
+        do action {
+          first start;
+          then accept AadlEvent via begin_infusion {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and begin_infusion@now >>";} }
+          then assign la := iPCA_Types::LastAction::StartButton {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::StartButton and RxOKAY() and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := basal_rate.itm.value {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpBasalRate;
+
+      transition alarm_kvo_PumpNetworkKVORate : DispatchTransition  // pump at KVO rate from alarm or warning at the network's KVO rate:  'start' does not resume
+        first PumpNetworkKVORate
+        if Arrived(pump_at_KVO_rate)
+        do action {
+          first start;
+          then accept AadlEvent via pump_at_KVO_rate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and "+
+              "pump_at_KVO_rate@now >>";} }
+          then assign la := iPCA_Types::LastAction::KVOalarm {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
+              "and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpKVORate;
+
+      transition alarm_halt_PumpNetworkKVORate_hw_detected_failure : DispatchTransition  // stop pumping completely due to alarm at the network's KVO rate
+        first PumpNetworkKVORate
+        if Arrived(hw_detected_failure)
+        do action {
+          first start;
+          then accept AadlEvent via hw_detected_failure {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and "+
+              "hw_detected_failure@now >>";} }
+          then assign la := iPCA_Types::LastAction::SafetyStopPump {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::SafetyStopPump and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpingSuspended;
+
+      transition alarm_halt_PumpNetworkKVORate_stop_pumping_completely : DispatchTransition  // stop pumping completely due to alarm at the network's KVO rate
+        first PumpNetworkKVORate
+        if Arrived(stop_pumping_completely)
+        do action {
+          first start;
+          then accept AadlEvent via stop_pumping_completely {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and "+
+              "stop_pumping_completely@now >>";} }
+          then assign la := iPCA_Types::LastAction::SafetyStopPump {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::SafetyStopPump and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then PumpingSuspended;
+
+      transition stop_PumpNetworkKVORate : DispatchTransition  // clinician pressed 'stop':  halt, wait for 'start' (R5.5.0(6))
+        first PumpNetworkKVORate
+        if Arrived(halt_infusion)
+        do action {
+          first start;
+          then accept AadlEvent via halt_infusion {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and "+
+              "halt_infusion@now >>";} }
+          then assign la := iPCA_Types::LastAction::StopButton {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+              "LastAction::StopButton and DURATIONS() >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then done;
+        }
+        then WaitForStart;
     }
     //annex EMV2 (error model, 13 lines) omitted:  AADL++ has no error model annex
   }

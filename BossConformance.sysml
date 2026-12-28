@@ -150,17 +150,14 @@ package BossConformance {
       * initialization_failure through exception_case_join, a merge, to uc1_17, which UC1_18
       * carries out;  with no decision on the way, its dispatch needs no meaning */
   }
-  @Takes about Boss::UC1_9c_confirm_soft_limit_exception {
+  @Takes about Boss::UC1_9c {
+    doc /* prescription_okay, whether within the soft limits or approved by the clinician;  its
+      * begin_infusion gets Rate_Controller ready (uc1_9_ready) */
     steps = (UC1::uc1_9 meta SysML::Usage,
       UC1::ec3 meta SysML::Usage,
-      UC1::ec2 meta SysML::Usage);
-    means = "vars.drug_in_library and vars.hard_ok and vars.soft_limit and vars.approve_soft_limit and vars.Rx_ok";
-  }
-  @Takes about Boss::UC1_9c_prescription_okay {
-    steps = (UC1::uc1_9 meta SysML::Usage,
-      UC1::ec3 meta SysML::Usage,
-      UC1::ec2 meta SysML::Usage);
-    means = "vars.drug_in_library and vars.hard_ok and not vars.soft_limit and vars.Rx_ok";
+      UC1::ec2 meta SysML::Usage,
+      UC1::uc1_9_ready meta SysML::Usage);
+    means = "vars.drug_in_library and vars.hard_ok and vars.Rx_ok";
   }
   @Takes about Boss::UC1_10 { steps = UC1::uc1_10 meta SysML::Usage; }
   @Takes about Boss::UC1_11 { steps = UC1::uc1_11 meta SysML::Usage; }
@@ -188,6 +185,15 @@ package BossConformance {
     steps = (UC1::uc1_15 meta SysML::Usage,
       UC1::uc1_16 meta SysML::Usage);
     means = "vars.stop_button and not vars.error_detected";
+  }
+  @Takes about Boss::UC5 {
+    doc /* the start button while infusing, after a Control Application commanded the KVO rate,
+      * which Rate_Controller carries out (uc4).  Pressed otherwise, it is no step of UC1:
+      * Rate_Controller, not at the network's KVO rate, does nothing on begin_infusion */
+    steps = (UC1::uc1_15 meta SysML::Usage,
+      UC1::uc5 meta SysML::Usage);
+    passes = UC1::uc4 meta SysML::Usage;
+    means = "vars.error_detected and vars.hazard == Hazard::External and vars.safe_to_resume";
   }
   @Takes about Boss::UC7 {
     steps = (UC1::uc7 meta SysML::Usage,
@@ -275,19 +281,19 @@ package BossConformance {
     transitions = (Boss::UC1_9a meta SysML::Usage,
       Boss::EC3 meta SysML::Usage,
       Boss::EC2 meta SysML::Usage,
-      Boss::UC1_9c_confirm_soft_limit_exception meta SysML::Usage,
-      Boss::UC1_9c_prescription_okay meta SysML::Usage);
+      Boss::UC1_9c meta SysML::Usage);
   }
   @CarriedOutBy about UC1::ec3 {
     transitions = (Boss::EC3 meta SysML::Usage,
       Boss::EC2 meta SysML::Usage,
-      Boss::UC1_9c_confirm_soft_limit_exception meta SysML::Usage,
-      Boss::UC1_9c_prescription_okay meta SysML::Usage);
+      Boss::UC1_9c meta SysML::Usage);
   }
   @CarriedOutBy about UC1::ec2 {
     transitions = (Boss::EC2 meta SysML::Usage,
-      Boss::UC1_9c_confirm_soft_limit_exception meta SysML::Usage,
-      Boss::UC1_9c_prescription_okay meta SysML::Usage);
+      Boss::UC1_9c meta SysML::Usage);
+  }
+  @CarriedOutBy about UC1::uc1_9_ready {
+    transitions = Boss::UC1_9c meta SysML::Usage;
   }
   @CarriedOutBy about UC1::uc1_10 {
     states = Boss::UC1_10_display_insert_vial meta SysML::Usage;
@@ -320,8 +326,10 @@ package BossConformance {
   }
   @CarriedOutBy about UC1::uc1_15 {
     states = Boss::UC1_15_continue_basal meta SysML::Usage;
-    transitions = Boss::UC1_16 meta SysML::Usage;
+    transitions = (Boss::UC1_16 meta SysML::Usage,
+      Boss::UC5 meta SysML::Usage);
   }
+  @CarriedOutBy about UC1::uc5 { transitions = Boss::UC5 meta SysML::Usage; }
   @CarriedOutBy about UC1::uc1_16 { transitions = Boss::UC1_16 meta SysML::Usage; }
   @CarriedOutBy about UC1::resume_after_stop {
     states = Boss::UC1_16_stop_button_pressed meta SysML::Usage;

@@ -1,27 +1,37 @@
 //PCAAssurance.sysml
-//the Open PCA Pump's assurance case, from its PREMIS export
+//the Open PCA Pump's assurance case
 package PCAAssurance {
   doc
   /*
    * The Open PCA Pump's assurance case, in the TRUST-IT style, by SFS-library's AssurancePremis,
    * from the assurance case authored in Argevide's PREMIS ("Open PCA Pump Assurance Case (Brian
-   * Larson)", folder R&D / KSU, exported as JSON on 2026-12-08), element for element, each owned
-   * by its PREMIS parent:  each element's name is its PREMIS title (its label, then its name,
-   * where the label is not one PREMIS made), its doc its PREMIS description;  an element whose
-   * title begins with an identifier (Claim 2.2.A, Strategy 2.2.A, Rationale 2.2.A, #D2.2.1) has
-   * that as its short name (C2.2.A, S2.2.A, R2.2.A, D2.2.1).  A claim supported by evidence alone
-   * is a fact;  a claim with no support is one the argument has yet to support;  a counter-strategy
-   * has isCounter true.  The case's subject is the pump, 'PCA_Pump_System.i',
-   * in its context, 'Open_PCA_Context.i'.  PREMIS puts Claim 0 under the information "An
-   * argument that ...":  here it is the case's goal, beside that information.  A PREMIS link (a
-   * reference used again) is a ref bound to the reference it links.  Unless a reference says
-   * otherwise, its evidence is in the repository NOR-STA SVN PCAPAC.
+   * Larson)", folder R&D / KSU, exported as JSON on 2026-12-08).  It was generated from the export
+   * element for element, but since 2026-12-28 this file is the source, changed here and no longer
+   * matching the export.  Each element is owned by its PREMIS parent:  its name is its PREMIS
+   * title (its label, then its name, where the label is not one PREMIS made), its doc its PREMIS
+   * description;  an element whose title begins with an identifier (Claim 2.2.A, Strategy 2.2.A,
+   * Rationale 2.2.A, #D2.2.1) has that as its short name (C2.2.A, S2.2.A, R2.2.A, D2.2.1).  A
+   * claim supported by evidence alone is a fact;  a claim with no support is one the argument has
+   * yet to support;  a counter-strategy has isCounter true.  The case's subject is the pump,
+   * 'PCA_Pump_System.i', in its context, 'Open_PCA_Context.i'.  PREMIS puts Claim 0 under the
+   * information "An argument that ...":  here it is the case's goal, beside that information.  A
+   * PREMIS link (a reference used again) is a ref bound to the reference it links.  Unless a
+   * reference says otherwise, its evidence is in the repository NOR-STA SVN PCAPAC.
    *
-   * What the SysML adds, each with a comment beginning SFS, for the requirements and
+   * What the SysML adds, most with a comment beginning SFS, for the requirements and
    * architecture since the PREMIS case was written (Requirements Draft 0.11, the AADL model):
-   *   - a reference to a requirement has the requirement of PCARequirements as its artifact, now
-   *     numbered as the Open PCA Pump Requirements number it (ICE is now the network:  ICE alarms
-   *     is network_alarms);
+   *   - a reference to the Requirements document is now a reference to the equivalent requirement
+   *     of PCARequirements, its artifact, and has that requirement's number and name.  Its doc has
+   *     the reference to the document:  the number and title it was cited by, which are Draft
+   *     0.11's (where ICE is now the network:  ICE alarms is network_alarms), and where to find it;
+   *   - a fact's reference to a requirement also has, as artifacts, the verification cases of
+   *     PCAVerification that verify it, all of them;  a fact's reference to a test, or to proof,
+   *     has the cases that carry the test out, or that cite the theorems.  They say how the fact
+   *     is to be shown, not that it has been:  no test has been done, and where a case's doc has a
+   *     gap in the design, the design doesn't yet support the fact (Flow_Rate_Checker's
+   *     alarms, for example, which it can't yet raise);
+   *   - claim 2.2.E.3 has no command to resume infusion over the network, removed from the
+   *     requirements (2026-12-28);
    *   - a claim whose strategy rests on facts citing requirements requires them, so it holds
    *     when the pump meets them;  Claim 0 requires g0_safe_pain_relief, PCARequirements' root;
    *   - a reference to the AADL architecture has its counterpart in the SysML model as its
@@ -31,12 +41,14 @@ package PCAAssurance {
    *     metaobject, where the pump has no such part;  for a package, the iPCA package, by its
    *     metaobject;
    *   - the BLESS proofs are now the SFS Proof Assistant's (PO, Lean);
-   *   - where PREMIS has a placeholder (Reference to requirements for mitigation, to AADL
-   *     architecture component, Links to formal specification and proof), the reference cites
-   *     what the requirements and model now have, if anything:  free flow, for one, is now met
-   *     by the over-infusion alarms, not by the pump being incapable of it.
+   *   - where PREMIS had the placeholder Reference to requirements for mitigation, there is a
+   *     reference to each requirement of PCARequirements that has the mitigation, or to the
+   *     mechanical pump:  free flow, for one, is now met by the over-infusion alarms, not by the
+   *     pump being incapable of it;
+   *   - where PREMIS has another placeholder (Reference to AADL architecture component, Links to
+   *     formal specification and proof), the reference cites what the model now has, if anything.
    * The requirements a claim requires are those PREMIS cites for it, not all that bear on it.
-   * The PREMIS text, titles included, is as PREMIS has it, so that the two can be kept in step.
+   * Other PREMIS text, titles included, is still as PREMIS had it.
    */
 
   private import AssurancePremis::*;
@@ -89,16 +101,15 @@ package PCAAssurance {
          * Language.
          */
       }
-      item 'Requirements: Draft 1.0.0' : Reference :> evidence {
-        :>> location = "OpenPCArequirements.pdf";
-        ref :>> artifacts = PCARequirements meta KerML::Element;
-        comment
+      item 'Requirements: PCARequirements' : Reference :> evidence {
+        doc
         /*
-         * The most recent version of the requirements from KSU corresponding to the AADL version of the architecture
-         *
-         * SFS (2026-12-16):  the Requirements are now those of the Open PCA Pump Requirements
-         * (artifact-requirements), modeled in PCARequirements.
+         * Requirements document:  Draft 1.0.0, OpenPCArequirements.pdf.  The most recent version of
+         * the requirements from KSU corresponding to the AADL version of the architecture.
          */
+
+        :>> location = "PCARequirements.sysml";
+        ref :>> artifacts = PCARequirements meta KerML::Element;
       }
       item 'Background Information' : Information :> information {
         item 'TRUST-IT assurance case notation' : Reference :> evidence {
@@ -223,12 +234,42 @@ package PCAAssurance {
              * System feature test of basal rate infusion
              */
 
-            :>> location = "Basal Rate SFT.txt";
+            :>> location = "Basal Rate SFT.txt, PCAVerification.sysml";
+            ref :>> artifacts = (
+              PCAVerification::verify_basal_flow_rate,
+              PCAVerification::verify_basal_infusion_flow_range_low,
+              PCAVerification::verify_basal_infusion_flow_range_high,
+              PCAVerification::verify_basal_infusion_flow_tolerance);
           }
-          item 'Patient-Bolus Request SFT' : Reference :> evidence;
-          item 'Clinician-Requested Bolust SFT' : Reference :> evidence;
-          item 'Stop Infusion SFT' : Reference :> evidence;
-          item 'KVO or Stop on Warning or Alarm SFT' : Reference :> evidence;
+          item 'Patient-Bolus Request SFT' : Reference :> evidence {
+            :>> location = "PCAVerification.sysml";
+            ref :>> artifacts = (
+              PCAVerification::verify_patient_requested_bolus,
+              PCAVerification::verify_patient_requested_bolus_maximum,
+              PCAVerification::verify_patient_bolus_VTBI);
+          }
+          item 'Clinician-Requested Bolust SFT' : Reference :> evidence {
+            :>> location = "PCAVerification.sysml";
+            ref :>> artifacts = (
+              PCAVerification::verify_clinician_bolus_request,
+              PCAVerification::verify_clinician_requested_bolus,
+              PCAVerification::verify_clinician_requested_bolus_maximum,
+              PCAVerification::verify_square_bolus);
+          }
+          item 'Stop Infusion SFT' : Reference :> evidence {
+            :>> location = "PCAVerification.sysml";
+            ref :>> artifacts = PCAVerification::verify_stop_infusion;
+          }
+          item 'KVO or Stop on Warning or Alarm SFT' : Reference :> evidence {
+            :>> location = "PCAVerification.sysml";
+            ref :>> artifacts = (
+              PCAVerification::verify_alarm_pump_rate,
+              PCAVerification::verify_alarm_stops_basal_rate,
+              PCAVerification::verify_alarm_stops_patient_requested_bolus,
+              PCAVerification::verify_alarm_halts_clinician_requested_bolus,
+              PCAVerification::verify_minimum_KVO_flow_rate,
+              PCAVerification::verify_halt_pumping);
+          }
         }
         item 'Software Tests' : Information :> information;
         item 'Hardware Tests' : Information :> information;
@@ -508,7 +549,7 @@ package PCAAssurance {
                     requirement <'R1.1.1'> 'Rationale 1.1.1: Requirement define intended function, tracing behavior to requirements shows it\'s part of the intended function' : Rationale :> rationale;
                     requirement 'The Requirements define intended function' : Assumption :> premises;
                     item 'Requirements Reference' : Information :> information {
-                      ref item '(Requirements) Draft 1.0.0' :> evidence = 'An argument that Kansas State University\'s Open PCA Pump design is both acceptably safe and effective'.'Requirements: Draft 1.0.0';
+                      ref item 'Requirements: PCARequirements' :> evidence = 'An argument that Kansas State University\'s Open PCA Pump design is both acceptably safe and effective'.'Requirements: PCARequirements';
                     }
                   }
                 }
@@ -525,14 +566,17 @@ package PCAAssurance {
                   #Strategy <'S1.1.2'> 'Strategy 1.1.2: Trace to Requirement and System Feature Test' :> strategies {
                     requirement <'R1.1.2'> 'Rationale 1.1.2: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
                     requirement 'Basal Rate Required' : Fact :> premises {
-                      item 'Requirement: R4.1.0(1) Basal Flow Rate' : Reference :> evidence {
-                        :>> location = "ICE-PCA-Requirements.pdf#nameddest=basal%20flow%20rate";
-                        ref :>> artifacts = PCARequirements::basal_flow_rate;
-                        comment
+                      item 'Requirement R4.1.0(1): basal_flow_rate' : Reference :> evidence {
+                        doc
                         /*
-                         * SFS (2026-12-16):  the requirement is PCARequirements' basal_flow_rate,
-                         * R4.1.0(1).
+                         * Requirements document:  R4.1.0(1) Basal Flow Rate,
+                         * ICE-PCA-Requirements.pdf#nameddest=basal%20flow%20rate
                          */
+
+                        :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                        ref :>> artifacts = (
+                          PCARequirements::basal_flow_rate,
+                          PCAVerification::verify_basal_flow_rate);
                       }
                     }
                     requirement 'Basal Rate System Feature Test Report' : Fact :> premises {
@@ -552,14 +596,18 @@ package PCAAssurance {
                   #Strategy <'S1.1.3'> 'Strategy 1.1.3: Trace to Requirement and System Feature Test' :> strategies {
                     requirement <'R1.1.3'> 'Rationale 1.1.3: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
                     requirement 'Patient-Bolus Request Required' : Fact :> premises {
-                      item 'Requirement: R4.2.0(1) Patient-Requested Bolus' : Reference :> evidence {
-                        :>> location = "ICE-PCA-Rrequirements.pdf#nameddest=patient-requested%20bolus";
-                        ref :>> artifacts = PCARequirements::patient_requested_bolus;
-                        comment
+                      item 'Requirement R4.2.0(2): patient_requested_bolus' : Reference :> evidence {
+                        doc
                         /*
-                         * SFS (2026-12-16):  the requirement is PCARequirements'
-                         * patient_requested_bolus, R4.2.0(2) (R4.2.0(1) in Draft 0.11).
+                         * Requirements document:  R4.2.0(1) Patient-Requested Bolus,
+                         * ICE-PCA-Requirements.pdf#nameddest=patient-requested%20bolus
                          */
+
+                        :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                        ref :>> artifacts = (
+                          PCARequirements::patient_requested_bolus,
+                          PCAVerification::verify_patient_requested_bolus,
+                          PCAVerification::verify_patient_requested_bolus_maximum);
                       }
                     }
                     requirement 'Patient-Bolus Request System Feature Test Report' : Fact :> premises {
@@ -573,14 +621,18 @@ package PCAAssurance {
                   #Strategy <'S1.1.4'> 'Strategy 1.1.4: Trace to Requirement and System Feature Test' :> strategies {
                     requirement <'R1.1.4'> 'Rationale 1.1.4: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
                     requirement 'Clinician-Requested Bolus Required' : Fact :> premises {
-                      item 'Requirement: R4.3.0(2)' : Reference :> evidence {
-                        :>> location = "ICE-PCA-Requirements.pdf#nameddest=clinician-requested%20bolus";
-                        ref :>> artifacts = PCARequirements::clinician_requested_bolus;
-                        comment
+                      item 'Requirement R4.3.0(2): clinician_requested_bolus' : Reference :> evidence {
+                        doc
                         /*
-                         * SFS (2026-12-16):  the requirement is PCARequirements'
-                         * clinician_requested_bolus, R4.3.0(2).
+                         * Requirements document:  R4.3.0(2),
+                         * ICE-PCA-Requirements.pdf#nameddest=clinician-requested%20bolus
                          */
+
+                        :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                        ref :>> artifacts = (
+                          PCARequirements::clinician_requested_bolus,
+                          PCAVerification::verify_clinician_requested_bolus,
+                          PCAVerification::verify_clinician_requested_bolus_maximum);
                       }
                     }
                     requirement 'Clinician-Requested Bolus System Feature Test Report' : Fact :> premises {
@@ -594,14 +646,17 @@ package PCAAssurance {
                   #Strategy <'S1.1.5'> 'Strategy 1.1.5: Trace to Requirement and System Feature Test' :> strategies {
                     requirement <'R1.1.5'> 'Rationale 1.1.5: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
                     requirement 'Stop Button Halts Infusion Required' : Fact :> premises {
-                      item 'Requirement: R5.5.0(6) Stop Infusion' : Reference :> evidence {
-                        :>> location = "ICE-PCArequirements.pdf#nameddest=stop infusion";
-                        ref :>> artifacts = PCARequirements::stop_infusion;
-                        comment
+                      item 'Requirement R5.5.0(6): stop_infusion' : Reference :> evidence {
+                        doc
                         /*
-                         * SFS (2026-12-16):  the requirement is PCARequirements' stop_infusion,
-                         * R5.5.0(6).
+                         * Requirements document:  R5.5.0(6) Stop Infusion,
+                         * ICE-PCA-Requirements.pdf#nameddest=stop%20infusion
                          */
+
+                        :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                        ref :>> artifacts = (
+                          PCARequirements::stop_infusion,
+                          PCAVerification::verify_stop_infusion);
                       }
                     }
                     requirement 'Stop Infusion System Feature Test Report' : Fact :> premises {
@@ -622,32 +677,41 @@ package PCAAssurance {
                   #Strategy <'S1.1.6'> 'Strategy 1.1.6: Trace to Requirement and System Feature Test' :> strategies {
                     requirement <'R1.1.6'> 'Rationale 1.1.6: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
                     requirement 'Pump KVO upon minor hazard Required' : Fact :> premises {
-                      item 'Requirement: R4.2.0(6) Alarm Stops Patient-Reqested Bolus' : Reference :> evidence {
-                        :>> location = "ICE-PCA-Requirements.pdf#nameddest=alarm%20stops%20patient-requested%20bolus";
-                        ref :>> artifacts = PCARequirements::alarm_stops_patient_requested_bolus;
-                        comment
+                      item 'Requirement R4.2.0(6): alarm_stops_patient_requested_bolus' : Reference :> evidence {
+                        doc
                         /*
-                         * SFS (2026-12-16):  the requirement is PCARequirements'
-                         * alarm_stops_patient_requested_bolus, R4.2.0(6).
+                         * Requirements document:  R4.2.0(6) Alarm Stops Patient-Requested Bolus,
+                         * ICE-PCA-Requirements.pdf#nameddest=alarm%20stops%20patient-requested%20bolus
                          */
+
+                        :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                        ref :>> artifacts = (
+                          PCARequirements::alarm_stops_patient_requested_bolus,
+                          PCAVerification::verify_alarm_stops_patient_requested_bolus);
                       }
-                      item 'Requirement: R4.3.0(4) Alarm Halts Clinician-Reqested Bolus' : Reference :> evidence {
-                        :>> location = "ICE-PCA-Requirements.pdf#nameddest=alarm%20halts%20clinician-requested%20bolus";
-                        ref :>> artifacts = PCARequirements::alarm_halts_clinician_requested_bolus;
-                        comment
+                      item 'Requirement R4.3.0(4): alarm_halts_clinician_requested_bolus' : Reference :> evidence {
+                        doc
                         /*
-                         * SFS (2026-12-16):  the requirement is PCARequirements'
-                         * alarm_halts_clinician_requested_bolus, R4.3.0(4).
+                         * Requirements document:  R4.3.0(4) Alarm Halts Clinician-Requested Bolus,
+                         * ICE-PCA-Requirements.pdf#nameddest=alarm%20halts%20clinician-requested%20bolus
                          */
+
+                        :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                        ref :>> artifacts = (
+                          PCARequirements::alarm_halts_clinician_requested_bolus,
+                          PCAVerification::verify_alarm_halts_clinician_requested_bolus);
                       }
-                      item 'Requirement: R4.1.0(4) Alarm Stops Basal Rate' : Reference :> evidence {
-                        :>> location = "ICE-PCA-Requirements.pdf#nameddest=alarm%20stops%20basal%20rate";
-                        ref :>> artifacts = PCARequirements::alarm_stops_basal_rate;
-                        comment
+                      item 'Requirement R4.1.0(4): alarm_stops_basal_rate' : Reference :> evidence {
+                        doc
                         /*
-                         * SFS (2026-12-16):  the requirement is PCARequirements'
-                         * alarm_stops_basal_rate, R4.1.0(4).
+                         * Requirements document:  R4.1.0(4) Alarm Stops Basal Rate,
+                         * ICE-PCA-Requirements.pdf#nameddest=alarm%20stops%20basal%20rate
                          */
+
+                        :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                        ref :>> artifacts = (
+                          PCARequirements::alarm_stops_basal_rate,
+                          PCAVerification::verify_alarm_stops_basal_rate);
                       }
                     }
                     requirement 'KVO or Stop on Warning or Alarm System Feature Test Report' : Fact :> premises {
@@ -668,36 +732,45 @@ package PCAAssurance {
                   #Strategy <'S1.1.7'> 'Strategy 1.1.7: Trace to Requirement and System Feature Test' :> strategies {
                     requirement <'R1.1.7'> 'Rationale 1.1.7: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
                     requirement 'Stop on Critical Hazard Required' : Fact :> premises {
-                      item 'Requirement: R4.2.0(6) Alarm Stops Patient-Reqested Bolus' : Reference :> evidence {
-                        :>> location = "ICE-PCA-Requirements.pdf#nameddest=alarm%20stops%20patient-requested%20bolus";
-                        ref :>> artifacts = PCARequirements::alarm_stops_patient_requested_bolus;
-                        comment
+                      item 'Requirement R4.2.0(6): alarm_stops_patient_requested_bolus' : Reference :> evidence {
+                        doc
                         /*
-                         * SFS (2026-12-16):  the requirement is PCARequirements'
-                         * alarm_stops_patient_requested_bolus, R4.2.0(6).
+                         * Requirements document:  R4.2.0(6) Alarm Stops Patient-Requested Bolus,
+                         * ICE-PCA-Requirements.pdf#nameddest=alarm%20stops%20patient-requested%20bolus
                          */
+
+                        :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                        ref :>> artifacts = (
+                          PCARequirements::alarm_stops_patient_requested_bolus,
+                          PCAVerification::verify_alarm_stops_patient_requested_bolus);
                       }
-                      item 'Requirement: R4.3.0(4) Alarm Halts Clinician-Reqested Bolus' : Reference :> evidence {
-                        :>> location = "ICE-PCA-Requirements.pdf#nameddest=alarm%20halts%20clinician-requested%20bolus";
-                        ref :>> artifacts = PCARequirements::alarm_halts_clinician_requested_bolus;
-                        comment
+                      item 'Requirement R4.3.0(4): alarm_halts_clinician_requested_bolus' : Reference :> evidence {
+                        doc
                         /*
-                         * SFS (2026-12-16):  the requirement is PCARequirements'
-                         * alarm_halts_clinician_requested_bolus, R4.3.0(4).
+                         * Requirements document:  R4.3.0(4) Alarm Halts Clinician-Requested Bolus,
+                         * ICE-PCA-Requirements.pdf#nameddest=alarm%20halts%20clinician-requested%20bolus
                          */
+
+                        :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                        ref :>> artifacts = (
+                          PCARequirements::alarm_halts_clinician_requested_bolus,
+                          PCAVerification::verify_alarm_halts_clinician_requested_bolus);
                       }
-                      item 'Requirement: R4.1.0(4) Alarm Stops Basal Rate' : Reference :> evidence {
-                        :>> location = "ICE-PCA-Requirements.pdf#nameddest=alarm%20stops%20basal%20rate";
-                        ref :>> artifacts = PCARequirements::alarm_stops_basal_rate;
-                        comment
+                      item 'Requirement R4.1.0(4): alarm_stops_basal_rate' : Reference :> evidence {
+                        doc
                         /*
-                         * SFS (2026-12-16):  the requirement is PCARequirements'
-                         * alarm_stops_basal_rate, R4.1.0(4).
+                         * Requirements document:  R4.1.0(4) Alarm Stops Basal Rate,
+                         * ICE-PCA-Requirements.pdf#nameddest=alarm%20stops%20basal%20rate
                          */
+
+                        :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                        ref :>> artifacts = (
+                          PCARequirements::alarm_stops_basal_rate,
+                          PCAVerification::verify_alarm_stops_basal_rate);
                       }
                     }
                     requirement 'Patient-Bolus Request System Feature Test Report' : Fact :> premises {
-                      ref item 'Requirement: R4.1.0(4) Alarm Stops Basal Rate' :> evidence = 'Claim 0: PCA pump is effective in its medical function and is acceptably safe'.'Strategy 0: Argue for safety and effectiveness separately, but coordinated'.'Claim 1: PCA pump is effective'.'Strategy 1: PCA pump performs intended function which has been clinically verified'.'Claim 1.1: PCA pump performs intended function'.'Argue over all behaviors, that they are performed correctly, and their composition is the intended function'.'Claim 1.1.6: Upon detection of minor hazards, pump at KVO rate'.'Strategy 1.1.6: Trace to Requirement and System Feature Test'.'Pump KVO upon minor hazard Required'.'Requirement: R4.1.0(4) Alarm Stops Basal Rate';
+                      ref item 'Requirement R4.1.0(4): alarm_stops_basal_rate' :> evidence = 'Claim 0: PCA pump is effective in its medical function and is acceptably safe'.'Strategy 0: Argue for safety and effectiveness separately, but coordinated'.'Claim 1: PCA pump is effective'.'Strategy 1: PCA pump performs intended function which has been clinically verified'.'Claim 1.1: PCA pump performs intended function'.'Argue over all behaviors, that they are performed correctly, and their composition is the intended function'.'Claim 1.1.6: Upon detection of minor hazards, pump at KVO rate'.'Strategy 1.1.6: Trace to Requirement and System Feature Test'.'Pump KVO upon minor hazard Required'.'Requirement R4.1.0(4): alarm_stops_basal_rate';
                     }
                   }
                 }
@@ -865,14 +938,17 @@ package PCAAssurance {
                           #Strategy <'S2.2.A.1.1'> 'Strategy 2.2.A.1.1: Stopping pump prevents air in line from entering patient' :> strategies {
                             requirement 'Trace mitigation to requirements, architecture, and verification artifacts' : Rationale :> rationale;
                             requirement 'Trace mitigation to requirements' : Fact :> premises {
-                              item 'Reference to requirements for mitigation' : Reference :> evidence {
-                                :>> location = "ICE-PCA-Requirements.pdf#nameddest=detect%20air-in-line%20embolism";
-                                ref :>> artifacts = PCARequirements::detect_air_in_line_embolism;
-                                comment
+                              item 'Requirement R5.1.0(4): detect_air_in_line_embolism' : Reference :> evidence {
+                                doc
                                 /*
-                                 * SFS (2026-12-16):  the requirement is PCARequirements'
-                                 * detect_air_in_line_embolism, R5.1.0(4).
+                                 * Requirements document:  detect air-in-line embolism,
+                                 * ICE-PCA-Requirements.pdf#nameddest=detect%20air-in-line%20embolism
                                  */
+
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::detect_air_in_line_embolism,
+                                  PCAVerification::verify_detect_air_in_line_embolism);
                               }
                             }
                             requirement 'Trace mitigation to architecture' : Fact :> premises {
@@ -890,11 +966,20 @@ package PCAAssurance {
                               #Strategy 'Tests and Proof' :> strategies {
                                 requirement 'Each test adds some confidence; proof adds much confidence' : Rationale :> rationale;
                                 requirement 'Trace mitigation to testing' : Fact :> premises {
-                                  item 'Reference to test demonstrating mitigation' : Reference :> evidence;
-                                  item 'Reference to another test demonstrating mitigation' : Reference :> evidence;
+                                  item 'Reference to test demonstrating mitigation' : Reference :> evidence {
+                                    :>> location = "PCAVerification.sysml";
+                                    ref :>> artifacts = (
+                                      PCAVerification::verify_detect_air_in_line_embolism);
+                                  }
+                                  item 'Reference to another test demonstrating mitigation' : Reference :> evidence {
+                                    :>> location = "PCAVerification.sysml";
+                                    ref :>> artifacts = PCAVerification::verify_air_in_line_alarm;
+                                  }
                                 }
                                 requirement 'Trace mitigation to software correctness proof' : Fact :> premises {
                                   item 'Links to formal specification and proof' : Reference :> evidence {
+                                    :>> location = "PCAVerification.sysml";
+                                    ref :>> artifacts = PCAVerification::verify_air_in_line_alarm;
                                     comment
                                     /*
                                      * SFS (2026-12-16):  the formal specification is now the
@@ -936,13 +1021,17 @@ package PCAAssurance {
                           #Strategy 'Occluison is detected' :> strategies {
                             requirement 'Trace mitigation to requirements, architecture, and verification artifacts' : Rationale :> rationale;
                             requirement 'Trace mitigation to requirements' : Fact :> premises {
-                              item 'Reference to requirements for mitigation' : Reference :> evidence {
-                                ref :>> artifacts = (PCARequirements::detect_upstream_occlusion, PCARequirements::detect_downstream_occlusion);
-                                comment
-                                /*
-                                 * SFS (2026-12-16):  the requirements are PCARequirements' detect
-                                 * upstream occlusion and detect downstream occlusion.
-                                 */
+                              item 'Requirement R5.1.0(3): detect_upstream_occlusion' : Reference :> evidence {
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::detect_upstream_occlusion,
+                                  PCAVerification::verify_detect_upstream_occlusion);
+                              }
+                              item 'Requirement R5.1.0(2): detect_downstream_occlusion' : Reference :> evidence {
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::detect_downstream_occlusion,
+                                  PCAVerification::verify_detect_downstream_occlusion);
                               }
                             }
                             requirement 'Trace mitigation to architecture' : Fact :> premises {
@@ -960,8 +1049,16 @@ package PCAAssurance {
                               #Strategy 'Tests and Proof' :> strategies {
                                 requirement 'Each test adds some confidence; proof adds much confidence' : Rationale :> rationale;
                                 requirement 'Trace mitigation to testing' : Fact :> premises {
-                                  item 'Reference to test demonstrating mitigation' : Reference :> evidence;
-                                  item 'Reference to another test demonstrating mitigation' : Reference :> evidence;
+                                  item 'Reference to test demonstrating mitigation' : Reference :> evidence {
+                                    :>> location = "PCAVerification.sysml";
+                                    ref :>> artifacts = (
+                                      PCAVerification::verify_detect_upstream_occlusion);
+                                  }
+                                  item 'Reference to another test demonstrating mitigation' : Reference :> evidence {
+                                    :>> location = "PCAVerification.sysml";
+                                    ref :>> artifacts = (
+                                      PCAVerification::verify_detect_downstream_occlusion);
+                                  }
                                 }
                                 requirement 'Trace mitigation to software correctness proof' : Fact :> premises {
                                   item 'Links to formal specification and proof' : Reference :> evidence {
@@ -986,13 +1083,26 @@ package PCAAssurance {
                           #Strategy <'S2.2.A.2.2'> 'Strategy 2.2.A.2.2: Pump stops when commanded to do so' :> strategies {
                             requirement 'Trace mitigation to requirements, architecture, and verification artifacts' : Rationale :> rationale;
                             requirement 'Trace mitigation to requirements' : Fact :> premises {
-                              item 'Reference to requirements for mitigation' : Reference :> evidence {
-                                ref :>> artifacts = (PCARequirements::upstream_occlusion_alarm, PCARequirements::downstream_occlusion_alarm, PCARequirements::alarm_pump_rate);
+                              item 'Requirement R6.2.0(4): upstream_occlusion_alarm' : Reference :> evidence {
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::upstream_occlusion_alarm,
+                                  PCAVerification::verify_upstream_occlusion_alarm);
+                              }
+                              item 'Requirement R6.2.0(5): downstream_occlusion_alarm' : Reference :> evidence {
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::downstream_occlusion_alarm,
+                                  PCAVerification::verify_downstream_occlusion_alarm);
+                              }
+                              item 'Requirement R5.4.1(2): alarm_pump_rate' : Reference :> evidence {
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::alarm_pump_rate,
+                                  PCAVerification::verify_alarm_pump_rate);
                                 comment
                                 /*
-                                 * SFS (2026-12-16):  the requirements are PCARequirements'
-                                 * occlusion alarms, and alarm pump rate, by which an alarm stops
-                                 * the pump.
+                                 * SFS (2026-12-28):  by which an occlusion alarm stops the pump.
                                  */
                               }
                             }
@@ -1011,11 +1121,26 @@ package PCAAssurance {
                               #Strategy 'Tests and Proof' :> strategies {
                                 requirement 'Each test adds some confidence; proof adds much confidence' : Rationale :> rationale;
                                 requirement 'Trace mitigation to testing' : Fact :> premises {
-                                  item 'Reference to test demonstrating mitigation' : Reference :> evidence;
-                                  item 'Reference to another test demonstrating mitigation' : Reference :> evidence;
+                                  item 'Reference to test demonstrating mitigation' : Reference :> evidence {
+                                    :>> location = "PCAVerification.sysml";
+                                    ref :>> artifacts = (
+                                      PCAVerification::verify_upstream_occlusion_alarm,
+                                      PCAVerification::verify_downstream_occlusion_alarm);
+                                  }
+                                  item 'Reference to another test demonstrating mitigation' : Reference :> evidence {
+                                    :>> location = "PCAVerification.sysml";
+                                    ref :>> artifacts = (
+                                      PCAVerification::verify_occlusion_alarm,
+                                      PCAVerification::verify_halt_pumping);
+                                  }
                                 }
                                 requirement 'Trace mitigation to software correctness proof' : Fact :> premises {
                                   item 'Links to formal specification and proof' : Reference :> evidence {
+                                    :>> location = "PCAVerification.sysml";
+                                    ref :>> artifacts = (
+                                      PCAVerification::verify_upstream_occlusion_alarm,
+                                      PCAVerification::verify_downstream_occlusion_alarm,
+                                      PCAVerification::verify_halt_pumping);
                                     comment
                                     /*
                                      * SFS (2026-12-16):  the formal specification is now the
@@ -1045,23 +1170,42 @@ package PCAAssurance {
                       #Strategy <'S2.2.A.3'> 'Strategy 2.2.A.3: Show pump is incapable of free-flow' :> strategies {
                         requirement 'Rely on mechanical design of pumping mechanism' : Rationale :> rationale;
                         requirement 'Trace mitigation to requirements' : Fact :> premises {
-                          item 'Reference to requirements for mitigation' : Reference :> evidence {
-                            ref :>> artifacts = (PCARequirements::basal_over_infusion_alarm, PCARequirements::bolus_over_infusion_alarm, PCARequirements::square_bolus_over_infusion_alarm);
-                            comment
-                            /*
-                             * SFS (2026-12-16):  no requirement now says the pump is incapable of
-                             * free flow:  the over-infusion alarms are issued immediately if the
-                             * pump goes into free flow.
-                             */
+                          comment
+                          /*
+                           * SFS (2026-12-28):  no requirement now says the pump is incapable of
+                           * free flow:  the over-infusion alarms are issued immediately if the pump
+                           * goes into free flow.
+                           */
+                          item 'Requirement R5.4.0(2): basal_over_infusion_alarm' : Reference :> evidence {
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::basal_over_infusion_alarm,
+                              PCAVerification::verify_basal_over_infusion_alarm,
+                              PCAVerification::verify_basal_over_infusion_alarm_immediate);
+                          }
+                          item 'Requirement R5.4.0(4): bolus_over_infusion_alarm' : Reference :> evidence {
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::bolus_over_infusion_alarm,
+                              PCAVerification::verify_bolus_over_infusion_alarm,
+                              PCAVerification::verify_bolus_over_infusion_alarm_immediate);
+                          }
+                          item 'Requirement R5.4.0(6): square_bolus_over_infusion_alarm' : Reference :> evidence {
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::square_bolus_over_infusion_alarm,
+                              PCAVerification::verify_square_bolus_over_infusion_alarm,
+                              PCAVerification::verify_square_bolus_over_infusion_alarm_immediate);
                           }
                         }
                         requirement 'Trace mitigation to mechanical pump design' : Fact :> premises {
-                          item 'Reference to requirements for mitigation' : Reference :> evidence {
+                          item 'Architecture: mechanical pump' : Reference :> evidence {
                             :>> location = "iPCA_Peripherals.sysml, iPCA_Hardware.sysml";
                             ref :>> artifacts = (pump.func.sensors_actuators.pump, pump.board.pump);
                             comment
                             /*
-                             * SFS (2026-12-16):  the mechanical pump, in the SysML model.
+                             * SFS (2026-12-28):  the mechanical pump's function,
+                             * pump.func.sensors_actuators.pump, and its hardware, pump.board.pump.
                              */
                           }
                         }
@@ -1092,22 +1236,27 @@ package PCAAssurance {
                       #Strategy <'S2.2.A.4'> 'Strategy 2.2.A.4: Show pump is incapable of reverse flow' :> strategies {
                         requirement 'Rely on mechanical design of pumping mechanism' : Rationale :> rationale;
                         requirement 'Trace mitigation to requirements' : Fact :> premises {
-                          item 'Reference to requirements for mitigation' : Reference :> evidence {
-                            ref :>> artifacts = (PCARequirements::reverse_flow, PCARequirements::continuous_reverse_delivery);
-                            comment
-                            /*
-                             * SFS (2026-12-16):  the requirements are PCARequirements' reverse flow
-                             * and continuous reverse delivery.
-                             */
+                          item 'Requirement R5.2.0(3): reverse_flow' : Reference :> evidence {
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::reverse_flow,
+                              PCAVerification::verify_reverse_flow);
+                          }
+                          item 'Requirement R6.2.0(2): continuous_reverse_delivery' : Reference :> evidence {
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::continuous_reverse_delivery,
+                              PCAVerification::verify_continuous_reverse_delivery);
                           }
                         }
                         requirement 'Trace mitigation to mechanical pump design' : Fact :> premises {
-                          item 'Reference to requirements for mitigation' : Reference :> evidence {
+                          item 'Architecture: mechanical pump' : Reference :> evidence {
                             :>> location = "iPCA_Peripherals.sysml, iPCA_Hardware.sysml";
                             ref :>> artifacts = (pump.func.sensors_actuators.pump, pump.board.pump);
                             comment
                             /*
-                             * SFS (2026-12-16):  the mechanical pump, in the SysML model.
+                             * SFS (2026-12-28):  the mechanical pump's function,
+                             * pump.func.sensors_actuators.pump, and its hardware, pump.board.pump.
                              */
                           }
                         }
@@ -1122,7 +1271,12 @@ package PCAAssurance {
                                */
                             }
                             requirement 'No observed reverse flow' : Fact :> premises {
-                              item 'Attestation no reverse flow occurs' : Reference :> evidence;
+                              item 'Attestation no reverse flow occurs' : Reference :> evidence {
+                                :>> location = "PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCAVerification::verify_reverse_flow,
+                                  PCAVerification::verify_continuous_reverse_delivery);
+                              }
                             }
                             requirement 'Mechanical engineering analysis that reverse flow is impossible' : Fact :> premises {
                               item 'Mechanical analysis' : Reference :> evidence;
@@ -1137,14 +1291,18 @@ package PCAAssurance {
                       #Strategy <'S2.2.A.5'> 'Strategy 2.2.A.5: Show minimum time between patient-requested boluses' :> strategies {
                         requirement <'R2.2.A.5'> 'Rationale 2.2.A.5: Enforcing minimum time between boluses prevents too many user boluses' : Rationale :> rationale;
                         requirement 'Paitent bolus will not be delivered until minimum time between boluses has expired' : Fact :> premises {
-                          item 'Requirement R4.2.0(3): Minimum time between patient-requested bolus' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=minimum%20time%20between%20patient-requested%20bolus";
-                            ref :>> artifacts = PCARequirements::minimum_time_between_patient_requested_bolus;
-                            comment
+                          item 'Requirement R4.2.0(3): minimum_time_between_patient_requested_bolus' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * minimum_time_between_patient_requested_bolus, R4.2.0(3).
+                             * Requirements document:  R4.2.0(3) Minimum time between
+                             * patient-requested bolus,
+                             * ICE-PCA-Requirements.pdf#nameddest=minimum%20time%20between%20patient-requested%20bolus
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::minimum_time_between_patient_requested_bolus,
+                              PCAVerification::verify_minimum_time_between_patient_requested_bolus);
                           }
                           item 'Architecture: PCA_Operation_Threads::Patient_Bolus_Checker.imp' : Reference :> evidence {
                             :>> location = "iPCA_Operation_Threads.sysml";
@@ -1157,7 +1315,11 @@ package PCAAssurance {
                              * in SysML.
                              */
                           }
-                          item 'SFT: Attempt to press patient button before minimum time between boluses expires' : Reference :> evidence;
+                          item 'SFT: Attempt to press patient button before minimum time between boluses expires' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCAVerification::verify_minimum_time_between_patient_requested_bolus);
+                          }
                         }
                       }
                     }
@@ -1172,59 +1334,84 @@ package PCAAssurance {
                       #Strategy <'S2.2.A.6'> 'Strategy 2.2.A.6: Measure drug flow and alarm if measurement differs from intended pump rate by more than allowed tolerance' :> strategies {
                         requirement <'R2.2.A.6'> 'Rationale 2.2.A.6: Alarming when upon uneven delivery stops flow and hails clinician' : Rationale :> rationale;
                         requirement 'Uneven delivery detected and warning or alarm issued' : Fact :> premises {
-                          item 'Requirement R5.4.0(2) Basal Over-Infusion Alarm' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=basal%20over-infusion%20alarm";
-                            ref :>> artifacts = PCARequirements::basal_over_infusion_alarm;
-                            comment
+                          item 'Requirement R5.4.0(2): basal_over_infusion_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * basal_over_infusion_alarm, R5.4.0(2).
+                             * Requirements document:  R5.4.0(2) Basal Over-Infusion Alarm,
+                             * ICE-PCA-Requirements.pdf#nameddest=basal%20over-infusion%20alarm
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::basal_over_infusion_alarm,
+                              PCAVerification::verify_basal_over_infusion_alarm,
+                              PCAVerification::verify_basal_over_infusion_alarm_immediate);
                           }
-                          item 'Requirement R5.4.0(3) Basal Under-Infusion Warning' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=basal%20under-infusion%20warning";
-                            ref :>> artifacts = PCARequirements::basal_under_infusion_warning;
-                            comment
+                          item 'Requirement R5.4.0(3): basal_under_infusion_warning' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * basal_under_infusion_warning, R5.4.0(3).
+                             * Requirements document:  R5.4.0(3) Basal Under-Infusion Warning,
+                             * ICE-PCA-Requirements.pdf#nameddest=basal%20under-infusion%20warning
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::basal_under_infusion_warning,
+                              PCAVerification::verify_basal_under_infusion_warning,
+                              PCAVerification::verify_basal_under_infusion_warning_immediate);
                           }
-                          item 'Requirement R5.4.0(4) Bolus Over-Infusion Alarm' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=bolus%20over-infusion%20alarm";
-                            ref :>> artifacts = PCARequirements::bolus_over_infusion_alarm;
-                            comment
+                          item 'Requirement R5.4.0(4): bolus_over_infusion_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * bolus_over_infusion_alarm, R5.4.0(4).
+                             * Requirements document:  R5.4.0(4) Bolus Over-Infusion Alarm,
+                             * ICE-PCA-Requirements.pdf#nameddest=bolus%20over-infusion%20alarm
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::bolus_over_infusion_alarm,
+                              PCAVerification::verify_bolus_over_infusion_alarm,
+                              PCAVerification::verify_bolus_over_infusion_alarm_immediate);
                           }
-                          item 'Requirement R5.4.0(5): Bolus Under-Infusion Warning' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=bolus%20under-infusion%20warning";
-                            ref :>> artifacts = PCARequirements::bolus_under_infusion_warning;
-                            comment
+                          item 'Requirement R5.4.0(5): bolus_under_infusion_warning' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * bolus_under_infusion_warning, R5.4.0(5).
+                             * Requirements document:  R5.4.0(5) Bolus Under-Infusion Warning,
+                             * ICE-PCA-Requirements.pdf#nameddest=bolus%20under-infusion%20warning
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::bolus_under_infusion_warning,
+                              PCAVerification::verify_bolus_under_infusion_warning,
+                              PCAVerification::verify_bolus_under_infusion_warning_immediate);
                           }
-                          item 'Requirement R5.4.0(6): Square Bolus Over-Infusion Alarm' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20over-infusion%20alarm";
-                            ref :>> artifacts = PCARequirements::square_bolus_over_infusion_alarm;
-                            comment
+                          item 'Requirement R5.4.0(6): square_bolus_over_infusion_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * square_bolus_over_infusion_alarm, R5.4.0(6).
+                             * Requirements document:  R5.4.0(6) Square Bolus Over-Infusion Alarm,
+                             * ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20over-infusion%20alarm
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::square_bolus_over_infusion_alarm,
+                              PCAVerification::verify_square_bolus_over_infusion_alarm,
+                              PCAVerification::verify_square_bolus_over_infusion_alarm_immediate);
                           }
-                          item 'Requirement R5.4.0(7) Square Bolus Under-Infusion Warning' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20under-infusion%20warning";
-                            ref :>> artifacts = PCARequirements::square_bolus_under_infusion_warning;
-                            comment
+                          item 'Requirement R5.4.0(7): square_bolus_under_infusion_warning' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * square_bolus_under_infusion_warning, R5.4.0(7).
+                             * Requirements document:  R5.4.0(7) Square Bolus Under-Infusion
+                             * Warning,
+                             * ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20under-infusion%20warning
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::square_bolus_under_infusion_warning,
+                              PCAVerification::verify_square_bolus_under_infusion_warning,
+                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
                           }
                           item 'Architecture: PCA_Alarm::Flow_Rate_Checker.imp' : Reference :> evidence {
                             :>> location = "iPCA_Safety.sysml";
@@ -1236,7 +1423,22 @@ package PCAAssurance {
                              * pump.func.safety_subsystem.alarm_process.flow_rate in SysML.
                              */
                           }
-                          item 'SFT: Force variance of flow rate, check if appropriat alarm or warning is railed' : Reference :> evidence;
+                          item 'SFT: Force variance of flow rate, check if appropriat alarm or warning is railed' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCAVerification::verify_basal_over_infusion_alarm,
+                              PCAVerification::verify_basal_over_infusion_alarm_immediate,
+                              PCAVerification::verify_basal_under_infusion_warning,
+                              PCAVerification::verify_basal_under_infusion_warning_immediate,
+                              PCAVerification::verify_bolus_over_infusion_alarm,
+                              PCAVerification::verify_bolus_over_infusion_alarm_immediate,
+                              PCAVerification::verify_bolus_under_infusion_warning,
+                              PCAVerification::verify_bolus_under_infusion_warning_immediate,
+                              PCAVerification::verify_square_bolus_over_infusion_alarm,
+                              PCAVerification::verify_square_bolus_over_infusion_alarm_immediate,
+                              PCAVerification::verify_square_bolus_under_infusion_warning,
+                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
+                          }
                         }
                       }
                     }
@@ -1246,14 +1448,17 @@ package PCAAssurance {
                       #Strategy <'S2.2.A.7'> 'Strategy 2.2.A.7: Argue drug leakage minimized by competent mechanical engineering' :> strategies {
                         requirement <'R2.2.A.7'> 'Rationale 2.2.A.7: Mechanical engineers should be able to design pumps that don\'t leak by now' : Rationale :> rationale;
                         requirement 'Pump minimizes drug leakage' : Fact :> premises {
-                          item 'Requirement R6.7.0(1) Minimize Drug Leakage' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=minimize%20drug%20leakage";
-                            ref :>> artifacts = PCARequirements::minimize_drug_leakage;
-                            comment
+                          item 'Requirement R6.7.0(1): minimize_drug_leakage' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * minimize_drug_leakage, R6.7.0(1).
+                             * Requirements document:  R6.7.0(1) Minimize Drug Leakage,
+                             * ICE-PCA-Requirements.pdf#nameddest=minimize%20drug%20leakage
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::minimize_drug_leakage,
+                              PCAVerification::verify_minimize_drug_leakage);
                           }
                         }
                       }
@@ -1269,59 +1474,84 @@ package PCAAssurance {
                       #Strategy <'S2.2.A.8'> 'Strategy 2.2.A.8: Measure drug flow and alarm if measurement differs from intended pump rate by more than allowed tolerance' :> strategies {
                         requirement <'R2.2.A.8'> 'Rationale 2.2.A.8: Alarming when upon uneven delivery stops flow and hails clinician' : Rationale :> rationale;
                         requirement 'Uneven delivery detected and warning or alarm issued' : Fact :> premises {
-                          item 'Requirement R5.4.0(2) Basal Over-Infusion Alarm' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=basal%20over-infusion%20alarm";
-                            ref :>> artifacts = PCARequirements::basal_over_infusion_alarm;
-                            comment
+                          item 'Requirement R5.4.0(2): basal_over_infusion_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * basal_over_infusion_alarm, R5.4.0(2).
+                             * Requirements document:  R5.4.0(2) Basal Over-Infusion Alarm,
+                             * ICE-PCA-Requirements.pdf#nameddest=basal%20over-infusion%20alarm
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::basal_over_infusion_alarm,
+                              PCAVerification::verify_basal_over_infusion_alarm,
+                              PCAVerification::verify_basal_over_infusion_alarm_immediate);
                           }
-                          item 'Requirement R5.4.0(3) Basal Under-Infusion Warning' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=basal%20under-infusion%20warning";
-                            ref :>> artifacts = PCARequirements::basal_under_infusion_warning;
-                            comment
+                          item 'Requirement R5.4.0(3): basal_under_infusion_warning' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * basal_under_infusion_warning, R5.4.0(3).
+                             * Requirements document:  R5.4.0(3) Basal Under-Infusion Warning,
+                             * ICE-PCA-Requirements.pdf#nameddest=basal%20under-infusion%20warning
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::basal_under_infusion_warning,
+                              PCAVerification::verify_basal_under_infusion_warning,
+                              PCAVerification::verify_basal_under_infusion_warning_immediate);
                           }
-                          item 'Requirement R5.4.0(4) Bolus Over-Infusion Alarm' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=bolus%20over-infusion%20alarm";
-                            ref :>> artifacts = PCARequirements::bolus_over_infusion_alarm;
-                            comment
+                          item 'Requirement R5.4.0(4): bolus_over_infusion_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * bolus_over_infusion_alarm, R5.4.0(4).
+                             * Requirements document:  R5.4.0(4) Bolus Over-Infusion Alarm,
+                             * ICE-PCA-Requirements.pdf#nameddest=bolus%20over-infusion%20alarm
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::bolus_over_infusion_alarm,
+                              PCAVerification::verify_bolus_over_infusion_alarm,
+                              PCAVerification::verify_bolus_over_infusion_alarm_immediate);
                           }
-                          item 'Requirement R5.4.0(5): Bolus Under-Infusion Warning' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=bolus%20under-infusion%20warning";
-                            ref :>> artifacts = PCARequirements::bolus_under_infusion_warning;
-                            comment
+                          item 'Requirement R5.4.0(5): bolus_under_infusion_warning' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * bolus_under_infusion_warning, R5.4.0(5).
+                             * Requirements document:  R5.4.0(5) Bolus Under-Infusion Warning,
+                             * ICE-PCA-Requirements.pdf#nameddest=bolus%20under-infusion%20warning
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::bolus_under_infusion_warning,
+                              PCAVerification::verify_bolus_under_infusion_warning,
+                              PCAVerification::verify_bolus_under_infusion_warning_immediate);
                           }
-                          item 'Requirement R5.4.0(6): Square Bolus Over-Infusion Alarm' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20over-infusion%20alarm";
-                            ref :>> artifacts = PCARequirements::square_bolus_over_infusion_alarm;
-                            comment
+                          item 'Requirement R5.4.0(6): square_bolus_over_infusion_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * square_bolus_over_infusion_alarm, R5.4.0(6).
+                             * Requirements document:  R5.4.0(6) Square Bolus Over-Infusion Alarm,
+                             * ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20over-infusion%20alarm
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::square_bolus_over_infusion_alarm,
+                              PCAVerification::verify_square_bolus_over_infusion_alarm,
+                              PCAVerification::verify_square_bolus_over_infusion_alarm_immediate);
                           }
-                          item 'Requirement R5.4.0(7) Square Bolus Under-Infusion Warning' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20under-infusion%20warning";
-                            ref :>> artifacts = PCARequirements::square_bolus_under_infusion_warning;
-                            comment
+                          item 'Requirement R5.4.0(7): square_bolus_under_infusion_warning' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * square_bolus_under_infusion_warning, R5.4.0(7).
+                             * Requirements document:  R5.4.0(7) Square Bolus Under-Infusion
+                             * Warning,
+                             * ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20under-infusion%20warning
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::square_bolus_under_infusion_warning,
+                              PCAVerification::verify_square_bolus_under_infusion_warning,
+                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
                           }
                           item 'Architecture: PCA_Alarm::Flow_Rate_Checker.imp' : Reference :> evidence {
                             :>> location = "iPCA_Safety.sysml";
@@ -1333,7 +1563,22 @@ package PCAAssurance {
                              * pump.func.safety_subsystem.alarm_process.flow_rate in SysML.
                              */
                           }
-                          item 'SFT: Force variance of flow rate, check if appropriat alarm or warning is railed' : Reference :> evidence;
+                          item 'SFT: Force variance of flow rate, check if appropriat alarm or warning is railed' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCAVerification::verify_basal_over_infusion_alarm,
+                              PCAVerification::verify_basal_over_infusion_alarm_immediate,
+                              PCAVerification::verify_basal_under_infusion_warning,
+                              PCAVerification::verify_basal_under_infusion_warning_immediate,
+                              PCAVerification::verify_bolus_over_infusion_alarm,
+                              PCAVerification::verify_bolus_over_infusion_alarm_immediate,
+                              PCAVerification::verify_bolus_under_infusion_warning,
+                              PCAVerification::verify_bolus_under_infusion_warning_immediate,
+                              PCAVerification::verify_square_bolus_over_infusion_alarm,
+                              PCAVerification::verify_square_bolus_over_infusion_alarm_immediate,
+                              PCAVerification::verify_square_bolus_under_infusion_warning,
+                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
+                          }
                         }
                       }
                     }
@@ -1373,79 +1618,102 @@ package PCAAssurance {
                       #Strategy <'S2.2.B.1'> 'Strategy 2.2.B.1: Restrict operation to safe environments' :> strategies {
                         requirement <'R2.2.B.1'> 'Rationale 2.2.B.1: Restricting to environments for which the device was designed mitigates environmental effects' : Rationale :> rationale;
                         requirement 'Restricted temperature range' : Fact :> premises {
-                          item 'Requirement R2.4.0(1) Temperature Range' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=temperature%20range";
-                            ref :>> artifacts = PCARequirements::temperature_range;
-                            comment
+                          item 'Requirement R2.5.0(1): temperature_range' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * temperature_range, R2.5.0(1) (R2.4.0(1) in Draft 0.11).
+                             * Requirements document:  R2.4.0(1) Temperature Range,
+                             * ICE-PCA-Requirements.pdf#nameddest=temperature%20range
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::temperature_range,
+                              PCAVerification::verify_temperature_range_low,
+                              PCAVerification::verify_temperature_range_high);
                           }
-                          item 'Labeling' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=labeling";
-                            ref :>> artifacts = PCARequirements::labeling;
-                            comment
+                          item 'Requirement: labeling' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements' labeling.
+                             * Requirements document:  Labeling,
+                             * ICE-PCA-Requirements.pdf#nameddest=labeling
                              */
+
+                            :>> location = "PCARequirements.sysml";
+                            ref :>> artifacts = PCARequirements::labeling;
                           }
                         }
                         requirement 'Restricted Atmospheric Pressure' : Fact :> premises {
-                          item 'Requirement R2.4.0(2) Atmospheric Pressure' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=atmospheric%20pressure";
-                            ref :>> artifacts = PCARequirements::atmospheric_pressure;
-                            comment
+                          item 'Requirement R2.5.0(2): atmospheric_pressure' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * atmospheric_pressure, R2.5.0(2) (R2.4.0(2) in Draft 0.11).
+                             * Requirements document:  R2.4.0(2) Atmospheric Pressure,
+                             * ICE-PCA-Requirements.pdf#nameddest=atmospheric%20pressure
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::atmospheric_pressure,
+                              PCAVerification::verify_atmospheric_pressure_low,
+                              PCAVerification::verify_atmospheric_pressure_high);
                           }
-                          item 'Labeling' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=labeling";
-                            ref :>> artifacts = PCARequirements::labeling;
-                            comment
+                          item 'Requirement: labeling' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements' labeling.
+                             * Requirements document:  Labeling,
+                             * ICE-PCA-Requirements.pdf#nameddest=labeling
                              */
+
+                            :>> location = "PCARequirements.sysml";
+                            ref :>> artifacts = PCARequirements::labeling;
                           }
                         }
                         requirement 'Restricted Relative Humidity' : Fact :> premises {
-                          item 'Requirement R2.4.0(3) Relative Humidity' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=relative%20humidity";
-                            ref :>> artifacts = PCARequirements::relative_humidity;
-                            comment
+                          item 'Requirement R2.5.0(3): relative_humidity' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * relative_humidity, R2.5.0(3) (R2.4.0(3) in Draft 0.11).
+                             * Requirements document:  R2.4.0(3) Relative Humidity,
+                             * ICE-PCA-Requirements.pdf#nameddest=relative%20humidity
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::relative_humidity,
+                              PCAVerification::verify_relative_humidity_low,
+                              PCAVerification::verify_relative_humidity_high);
                           }
-                          item 'Labeling' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=labeling";
-                            ref :>> artifacts = PCARequirements::labeling;
-                            comment
+                          item 'Requirement: labeling' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements' labeling.
+                             * Requirements document:  Labeling,
+                             * ICE-PCA-Requirements.pdf#nameddest=labeling
                              */
+
+                            :>> location = "PCARequirements.sysml";
+                            ref :>> artifacts = PCARequirements::labeling;
                           }
                         }
                         requirement 'Splashing Resistance' : Fact :> premises {
-                          item 'Requirement R2.4.0(4) Splashing' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=splashing";
-                            ref :>> artifacts = PCARequirements::splashing;
-                            comment
+                          item 'Requirement R2.5.0(4): splashing' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements' splashing,
-                             * R2.5.0(4) (R2.4.0(4) in Draft 0.11).
+                             * Requirements document:  R2.4.0(4) Splashing,
+                             * ICE-PCA-Requirements.pdf#nameddest=splashing
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::splashing,
+                              PCAVerification::verify_splashing);
                           }
-                          item 'Labeling' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=labeling";
-                            ref :>> artifacts = PCARequirements::labeling;
-                            comment
+                          item 'Requirement: labeling' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements' labeling.
+                             * Requirements document:  Labeling,
+                             * ICE-PCA-Requirements.pdf#nameddest=labeling
                              */
+
+                            :>> location = "PCARequirements.sysml";
+                            ref :>> artifacts = PCARequirements::labeling;
                           }
                         }
                       }
@@ -1475,14 +1743,17 @@ package PCAAssurance {
                       #Strategy <'S2.2.B.2'> 'Strategy 2.2.B.2: Don\'t expose to hazardous subtances, limit battery leakage' :> strategies {
                         requirement <'R2.2.B.2'> 'Rationale 2.2.B.2: Prevent exposure and limiting battery leakage mitigates hazardous subtances' : Rationale :> rationale;
                         requirement 'Battery failure won\'t harm patient' : Fact :> premises {
-                          item 'Requirement R6.3.0(8) Component Failure' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=component%20failure";
-                            ref :>> artifacts = PCARequirements::component_failure;
-                            comment
+                          item 'Requirement R6.3.0(8): component_failure' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * component_failure, R6.3.0(8).
+                             * Requirements document:  R6.3.0(8) Component Failure,
+                             * ICE-PCA-Requirements.pdf#nameddest=component%20failure
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::component_failure,
+                              PCAVerification::verify_component_failure);
                           }
                         }
                         requirement 'Hospital procedures prevent contamination' : Fact :> premises {
@@ -1517,14 +1788,17 @@ package PCAAssurance {
                           #Strategy <'S2.2.B.3.1'> 'Strategy 2.2.B.3.1: Pump setting can only be read from authenticated prescription on drug container label' :> strategies {
                             requirement <'R2.2.B.3.1'> 'Rationale 2.2.B.3.1: Can\'t tamper what can\'t be changed' : Rationale :> rationale;
                             requirement 'Prescriptions are read from drug container and authenticated' : Fact :> premises {
-                              item 'Requirement R7.1.0(3): Prescription Authentication' : Reference :> evidence {
-                                :>> location = "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication";
-                                ref :>> artifacts = PCARequirements::prescription_authentication;
-                                comment
+                              item 'Requirement R7.1.0(3): prescription_authentication' : Reference :> evidence {
+                                doc
                                 /*
-                                 * SFS (2026-12-16):  the requirement is PCARequirements'
-                                 * prescription_authentication, R7.1.0(3).
+                                 * Requirements document:  R7.1.0(3) Prescription Authentication,
+                                 * ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication
                                  */
+
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::prescription_authentication,
+                                  PCAVerification::verify_prescription_authentication);
                               }
                               item 'Architecture: PCA_Security::Security' : Reference :> evidence {
                                 :>> location = "iPCA_Security.sysml";
@@ -1536,7 +1810,12 @@ package PCAAssurance {
                                  * SysML.
                                  */
                               }
-                              item 'Only authenticated prescription scanned from the drug container can be used' : Reference :> evidence;
+                              item 'Only authenticated prescription scanned from the drug container can be used' : Reference :> evidence {
+                                :>> location = "PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCAVerification::verify_prescription_authentication,
+                                  PCAVerification::verify_enter_prescription);
+                              }
                             }
                           }
                         }
@@ -1552,23 +1831,29 @@ package PCAAssurance {
                           #Strategy <'S2.2.B.3.2'> 'Strategy 2.2.B.3.2: Argue strong lock and case mitigates breakage' :> strategies {
                             requirement <'R2.2.B.3.2'> 'Rationale 2.2.B.3.2: Strong lock and case is hard to break' : Rationale :> rationale;
                             requirement 'PCA pump has strong lock and case' : Fact :> premises {
-                              item 'Requirement R6.5.0(1) Tamper-Resistant Door' : Reference :> evidence {
-                                :>> location = "ICE-PCA-Requirements.pdf#nameddest=tamper-resistant%20door";
-                                ref :>> artifacts = PCARequirements::tamper_resistant_door;
-                                comment
+                              item 'Requirement R6.5.0(1): tamper_resistant_door' : Reference :> evidence {
+                                doc
                                 /*
-                                 * SFS (2026-12-16):  the requirement is PCARequirements'
-                                 * tamper_resistant_door, R6.5.0(1).
+                                 * Requirements document:  R6.5.0(1) Tamper-Resistant Door,
+                                 * ICE-PCA-Requirements.pdf#nameddest=tamper-resistant%20door
                                  */
+
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::tamper_resistant_door,
+                                  PCAVerification::verify_tamper_resistant_door);
                               }
-                              item 'Requirement R6.5.0(4) Pump Case' : Reference :> evidence {
-                                :>> location = "ICE-PCA-Requirements.pdf#nameddest=pump%20case";
-                                ref :>> artifacts = PCARequirements::pump_case;
-                                comment
+                              item 'Requirement R6.5.0(4): pump_case' : Reference :> evidence {
+                                doc
                                 /*
-                                 * SFS (2026-12-16):  the requirement is PCARequirements' pump_case,
-                                 * R6.5.0(4).
+                                 * Requirements document:  R6.5.0(4) Pump Case,
+                                 * ICE-PCA-Requirements.pdf#nameddest=pump%20case
                                  */
+
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::pump_case,
+                                  PCAVerification::verify_pump_case);
                               }
                             }
                           }
@@ -1580,23 +1865,29 @@ package PCAAssurance {
                           #Strategy <'S2.2.B.3.3'> 'Strategy 2.2.B.3.3: Argue strong lock and case mitigates door opening' :> strategies {
                             requirement <'R2.2.B.3.3'> 'Rationale 2.2.B.3.3: Strong lock and case makes door hard to open inappropriately' : Rationale :> rationale;
                             requirement 'PCA pump has strong lock and case' : Fact :> premises {
-                              item 'Requirement R6.5.0(1) Tamper-Resistant Door' : Reference :> evidence {
-                                :>> location = "ICE-PCA-Requirements.pdf#nameddest=tamper-resistant%20door";
-                                ref :>> artifacts = PCARequirements::tamper_resistant_door;
-                                comment
+                              item 'Requirement R6.5.0(1): tamper_resistant_door' : Reference :> evidence {
+                                doc
                                 /*
-                                 * SFS (2026-12-16):  the requirement is PCARequirements'
-                                 * tamper_resistant_door, R6.5.0(1).
+                                 * Requirements document:  R6.5.0(1) Tamper-Resistant Door,
+                                 * ICE-PCA-Requirements.pdf#nameddest=tamper-resistant%20door
                                  */
+
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::tamper_resistant_door,
+                                  PCAVerification::verify_tamper_resistant_door);
                               }
-                              item 'Requirement R6.5.0(4) Pump Case' : Reference :> evidence {
-                                :>> location = "ICE-PCA-Requirements.pdf#nameddest=pump%20case";
-                                ref :>> artifacts = PCARequirements::pump_case;
-                                comment
+                              item 'Requirement R6.5.0(4): pump_case' : Reference :> evidence {
+                                doc
                                 /*
-                                 * SFS (2026-12-16):  the requirement is PCARequirements' pump_case,
-                                 * R6.5.0(4).
+                                 * Requirements document:  R6.5.0(4) Pump Case,
+                                 * ICE-PCA-Requirements.pdf#nameddest=pump%20case
                                  */
+
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::pump_case,
+                                  PCAVerification::verify_pump_case);
                               }
                             }
                           }
@@ -1613,25 +1904,31 @@ package PCAAssurance {
                           #Strategy <'S2.2.B.3.4'> 'Strategy 2.2.B.3.4: Argue that requiring the door to be closed makes tampering difficult' :> strategies {
                             requirement <'R2.2.B.3.4'> 'Rationale 2.2.B.3.4: Temperis is difficult when the door is closed' : Rationale :> rationale;
                             requirement 'Infusion can be started only when door is closed' : Fact :> premises {
-                              item 'Requirement R6.5.0(2) Door Closed and Locked' : Reference :> evidence {
-                                :>> location = "ICE-PCA-Requirements.pdf#nameddest=door%20closed%20and%20locked";
-                                ref :>> artifacts = PCARequirements::door_closed_and_locked;
-                                comment
+                              item 'Requirement R6.5.0(2): door_closed_and_locked' : Reference :> evidence {
+                                doc
                                 /*
-                                 * SFS (2026-12-16):  the requirement is PCARequirements'
-                                 * door_closed_and_locked, R6.5.0(2).
+                                 * Requirements document:  R6.5.0(2) Door Closed and Locked,
+                                 * ICE-PCA-Requirements.pdf#nameddest=door%20closed%20and%20locked
                                  */
+
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::door_closed_and_locked,
+                                  PCAVerification::verify_door_closed_and_locked);
                               }
                             }
                             requirement 'Opening the door when infusing raises alarm' : Fact :> premises {
-                              item 'Requirement R6.2.0(8) Open Door Alarm' : Reference :> evidence {
-                                :>> location = "ICE-PCA-Requirements.pdf#nameddest=open%20door%20alarm";
-                                ref :>> artifacts = PCARequirements::open_door_alarm;
-                                comment
+                              item 'Requirement R6.2.0(8): open_door_alarm' : Reference :> evidence {
+                                doc
                                 /*
-                                 * SFS (2026-12-16):  the requirement is PCARequirements'
-                                 * open_door_alarm, R6.2.0(8).
+                                 * Requirements document:  R6.2.0(8) Open Door Alarm,
+                                 * ICE-PCA-Requirements.pdf#nameddest=open%20door%20alarm
                                  */
+
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::open_door_alarm,
+                                  PCAVerification::verify_open_door_alarm);
                               }
                             }
                           }
@@ -1659,14 +1956,17 @@ package PCAAssurance {
                                * Requirements and Tests
                                */
 
-                              item 'Requirement R6.3.0(9) Electromagnetically Compatible' : Reference :> evidence {
-                                :>> location = "ICE-PCA-Requirements.pdf#nameddest=electromagnetically%20compatible";
-                                ref :>> artifacts = PCARequirements::electromagnetically_compatible;
-                                comment
+                              item 'Requirement R6.3.0(9): electromagnetically_compatible' : Reference :> evidence {
+                                doc
                                 /*
-                                 * SFS (2026-12-16):  the requirement is PCARequirements'
-                                 * electromagnetically_compatible, R6.3.0(9).
+                                 * Requirements document:  R6.3.0(9) Electromagnetically Compatible,
+                                 * ICE-PCA-Requirements.pdf#nameddest=electromagnetically%20compatible
                                  */
+
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::electromagnetically_compatible,
+                                  PCAVerification::verify_electromagnetically_compatible);
                               }
                             }
                           }
@@ -1677,14 +1977,17 @@ package PCAAssurance {
                           #Strategy <'S2.2.B.4.2'> 'Strategy 2.2.B.4.2: Argue reducing effects of electrostatic discharge mitigate interference' :> strategies {
                             requirement <'R2.2.B.4.2'> 'Rationale 2.2.B.4.2: Reducing effects of electrostatic discharge mitigate interference' : Rationale :> rationale;
                             requirement 'Effect of electrostatic discharge limited' : Fact :> premises {
-                              item 'Requirement R6.3.0(10): Electrostatic Discharge' : Reference :> evidence {
-                                :>> location = "ICE-PCA-Requirements.pdf#nameddest=electrostatic%20discharge";
-                                ref :>> artifacts = PCARequirements::electrostatic_discharge;
-                                comment
+                              item 'Requirement R6.3.0(10): electrostatic_discharge' : Reference :> evidence {
+                                doc
                                 /*
-                                 * SFS (2026-12-16):  the requirement is PCARequirements'
-                                 * electrostatic_discharge, R6.3.0(10).
+                                 * Requirements document:  R6.3.0(10) Electrostatic Discharge,
+                                 * ICE-PCA-Requirements.pdf#nameddest=electrostatic%20discharge
                                  */
+
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::electrostatic_discharge,
+                                  PCAVerification::verify_electrostatic_discharge);
                               }
                             }
                           }
@@ -1695,14 +1998,17 @@ package PCAAssurance {
                           #Strategy <'S2.2.B.4.3'> 'Strategy 2.2.B.4.3: Argue reducing interference from power mitigates interference' :> strategies {
                             requirement <'R2.2.B.4.3'> 'Rationale 2.2.B.4.3: Reducing interference from power mitigates interference' : Rationale :> rationale;
                             requirement 'Pwer interference limited by ferrite filter' : Fact :> premises {
-                              item 'Requirement R6.3.0(11): Filter Power Interference' : Reference :> evidence {
-                                :>> location = "ICE-PCA-Requirements.pdf#nameddest=filter%20power%20interference";
-                                ref :>> artifacts = PCARequirements::filter_power_interference;
-                                comment
+                              item 'Requirement R6.3.0(11): filter_power_interference' : Reference :> evidence {
+                                doc
                                 /*
-                                 * SFS (2026-12-16):  the requirement is PCARequirements'
-                                 * filter_power_interference, R6.3.0(11).
+                                 * Requirements document:  R6.3.0(11) Filter Power Interference,
+                                 * ICE-PCA-Requirements.pdf#nameddest=filter%20power%20interference
                                  */
+
+                                :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                                ref :>> artifacts = (
+                                  PCARequirements::filter_power_interference,
+                                  PCAVerification::verify_filter_power_interference);
                               }
                             }
                           }
@@ -1730,14 +2036,18 @@ package PCAAssurance {
                       #Strategy <'S2.2.C.1'> 'Strategy 2.2.C.1: No power supply overheating detection' :> strategies {
                         requirement <'R2.2.C.1'> 'Rationale 2.2.C.1: Let it fail and switch to battery backup' : Rationale :> rationale;
                         requirement 'Switch to battery backup upon power supply failure' : Fact :> premises {
-                          item 'Requirement R6.3.0(1) Battery Backup' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=battery%20backup";
-                            ref :>> artifacts = PCARequirements::battery_backup;
-                            comment
+                          item 'Requirement R6.3.0(1): battery_backup' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * battery_backup, R6.3.0(1).
+                             * Requirements document:  R6.3.0(1) Battery Backup,
+                             * ICE-PCA-Requirements.pdf#nameddest=battery%20backup
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::battery_backup,
+                              PCAVerification::verify_battery_backup,
+                              PCAVerification::verify_battery_backup_design);
                           }
                           item 'Architecture: PCA_Power::power_control.imp' : Reference :> evidence {
                             :>> location = "iPCA_Power.sysml";
@@ -1759,23 +2069,30 @@ package PCAAssurance {
                       #Strategy <'S2.2.C.2'> 'Strategy 2.2.C.2: Detect and report battery failure and low battery voltage' :> strategies {
                         requirement <'R2.2.C.2'> 'Rationale 2.2.C.2: Detecting and reporting battery problems mitigates their effect' : Rationale :> rationale;
                         requirement 'Battery problems are detected and reported' : Fact :> premises {
-                          item 'Requirement R6.3.0(4) Low-Battery Warning' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=low-battery%20warning";
-                            ref :>> artifacts = PCARequirements::low_battery_warning;
-                            comment
+                          item 'Requirement R6.3.0(4): low_battery_warning' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * low_battery_warning, R6.3.0(4).
+                             * Requirements document:  R6.3.0(4) Low-Battery Warning,
+                             * ICE-PCA-Requirements.pdf#nameddest=low-battery%20warning
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::low_battery_warning,
+                              PCAVerification::verify_low_battery_warning,
+                              PCAVerification::verify_low_battery_warning_design);
                           }
-                          item 'Requirement R6.3.0(5) Battery Failure Alarm' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=battery%20failure%20alarm";
-                            ref :>> artifacts = PCARequirements::battery_failure_alarm;
-                            comment
+                          item 'Requirement R6.3.0(5): battery_failure_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * battery_failure_alarm, R6.3.0(5).
+                             * Requirements document:  R6.3.0(5) Battery Failure Alarm,
+                             * ICE-PCA-Requirements.pdf#nameddest=battery%20failure%20alarm
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::battery_failure_alarm,
+                              PCAVerification::verify_battery_failure_alarm);
                           }
                           item 'Architecture: PCA_Power::power_control.imp' : Reference :> evidence {
                             :>> location = "iPCA_Power.sysml";
@@ -1796,14 +2113,17 @@ package PCAAssurance {
                       #Strategy <'S2.2.C.3'> 'Strategy 2.2.C.3: Detect and report power supply voltage out-of-range' :> strategies {
                         requirement <'R2.2.C.3'> 'Rationale 2.2.C.3: Detecting and reporting power supply voltage out-of-range mitigates their effect' : Rationale :> rationale;
                         requirement 'Battery problems are detected and reported' : Fact :> premises {
-                          item 'Requirement R6.3.0(6) Voltage Out-Of-Range Warning' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=voltage%20out-of-range%20warning";
-                            ref :>> artifacts = PCARequirements::voltage_out_of_range_warning;
-                            comment
+                          item 'Requirement R6.3.0(6): voltage_out_of_range_warning' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * voltage_out_of_range_warning, R6.3.0(6).
+                             * Requirements document:  R6.3.0(6) Voltage Out-Of-Range Warning,
+                             * ICE-PCA-Requirements.pdf#nameddest=voltage%20out-of-range%20warning
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::voltage_out_of_range_warning,
+                              PCAVerification::verify_voltage_out_of_range_warning);
                           }
                           item 'Architecture: PCA_Power::power_control.imp' : Reference :> evidence {
                             :>> location = "iPCA_Power.sysml";
@@ -1824,14 +2144,17 @@ package PCAAssurance {
                       #Strategy <'S2.2.C.4'> 'Strategy 2.2.C.4: Detect and report battery failure' :> strategies {
                         requirement <'R2.2.C.4'> 'Rationale 2.2.C.4: Detecting and reporting battery failures mitigates their effect' : Rationale :> rationale;
                         requirement 'Battery failures are detected and reported' : Fact :> premises {
-                          item 'Requirement R6.3.0(5) Battery Failure Alarm' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=battery%20failure%20alarm";
-                            ref :>> artifacts = PCARequirements::battery_failure_alarm;
-                            comment
+                          item 'Requirement R6.3.0(5): battery_failure_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * battery_failure_alarm, R6.3.0(5).
+                             * Requirements document:  R6.3.0(5) Battery Failure Alarm,
+                             * ICE-PCA-Requirements.pdf#nameddest=battery%20failure%20alarm
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::battery_failure_alarm,
+                              PCAVerification::verify_battery_failure_alarm);
                           }
                           item 'Architecture: PCA_Power::power_control.imp' : Reference :> evidence {
                             :>> location = "iPCA_Power.sysml";
@@ -1852,14 +2175,17 @@ package PCAAssurance {
                       #Strategy <'S2.2.C.5'> 'Strategy 2.2.C.5: Limit leakage current' :> strategies {
                         requirement <'R2.2.C.5'> 'Rationale 2.2.C.5: Limiting leakeage current mitigates its hazard' : Rationale :> rationale;
                         requirement 'Leakage current limited to 10 mA' : Fact :> premises {
-                          item 'Requirement R6.3.0(7) Leakage Current' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=leakage%20current";
-                            ref :>> artifacts = PCARequirements::leakage_current;
-                            comment
+                          item 'Requirement R6.3.0(7): leakage_current' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * leakage_current, R6.3.0(7).
+                             * Requirements document:  R6.3.0(7) Leakage Current,
+                             * ICE-PCA-Requirements.pdf#nameddest=leakage%20current
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::leakage_current,
+                              PCAVerification::verify_leakage_current);
                           }
                         }
                       }
@@ -1870,14 +2196,18 @@ package PCAAssurance {
                       #Strategy <'S2.2.C.6'> 'Strategy 2.2.C.6: No power supply circuit failure detection' :> strategies {
                         requirement <'R2.2.C.6'> 'Rationale 2.2.C.6: Let it fail and switch to battery backup' : Rationale :> rationale;
                         requirement 'Switch to battery backup upon power supply failure' : Fact :> premises {
-                          item 'Requirement R6.3.0(1) Battery Backup' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=battery%20backup";
-                            ref :>> artifacts = PCARequirements::battery_backup;
-                            comment
+                          item 'Requirement R6.3.0(1): battery_backup' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * battery_backup, R6.3.0(1).
+                             * Requirements document:  R6.3.0(1) Battery Backup,
+                             * ICE-PCA-Requirements.pdf#nameddest=battery%20backup
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::battery_backup,
+                              PCAVerification::verify_battery_backup,
+                              PCAVerification::verify_battery_backup_design);
                           }
                           item 'Architecture: PCA_Power::power_control.imp' : Reference :> evidence {
                             :>> location = "iPCA_Power.sysml";
@@ -1912,14 +2242,17 @@ package PCAAssurance {
                            * and Tests
                            */
 
-                          item 'Requirement R6.3.0(9) Electromagnetically Compatible' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=electromagnetically%20compatible";
-                            ref :>> artifacts = PCARequirements::electromagnetically_compatible;
-                            comment
+                          item 'Requirement R6.3.0(9): electromagnetically_compatible' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * electromagnetically_compatible, R6.3.0(9).
+                             * Requirements document:  R6.3.0(9) Electromagnetically Compatible,
+                             * ICE-PCA-Requirements.pdf#nameddest=electromagnetically%20compatible
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::electromagnetically_compatible,
+                              PCAVerification::verify_electromagnetically_compatible);
                           }
                         }
                       }
@@ -1959,14 +2292,17 @@ package PCAAssurance {
                       #Strategy <'S2.2.D.1'> 'Strategy 2.2.D.1: Argue that separate safety architecture detects and mitigates faults in operation' :> strategies {
                         requirement <'R2.2.D.1'> 'Rationale 2.2.D.1: Separate safety architecture detects and mitigates faults in operation' : Rationale :> rationale;
                         requirement 'PCA pump safety architecture mitigates system failure' : Fact :> premises {
-                          item 'Requirement R6.1.0(1) Safety Architecture' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=safety%20architecture";
-                            ref :>> artifacts = PCARequirements::safety_architecture;
-                            comment
+                          item 'Requirement R6.1.0(1): safety_architecture' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * safety_architecture, R6.1.0(1).
+                             * Requirements document:  R6.1.0(1) Safety Architecture,
+                             * ICE-PCA-Requirements.pdf#nameddest=safety%20architecture
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::safety_architecture,
+                              PCAVerification::verify_safety_architecture);
                           }
                           item 'Architecture: PCA_Safety::safety.imp' : Reference :> evidence {
                             :>> location = "iPCA_Safety.sysml";
@@ -1986,14 +2322,17 @@ package PCAAssurance {
                       #Strategy <'S2.2.D.2'> 'Strategy 2.2.D.2: Argue that witching from ICE to stand alone is always safe' :> strategies {
                         requirement <'R2.2.D.2'> 'Rationale 2.2.D.2: Switching from ICE to stand alone is always safe' : Rationale :> rationale;
                         requirement 'PCA pump act as stand-alone device when its ICE network connection fails' : Fact :> premises {
-                          item 'Requirement R7.5.0(6) Stand-Alone' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=stand-alone";
-                            ref :>> artifacts = PCARequirements::stand_alone;
-                            comment
+                          item 'Requirement R5.7.0(6): stand_alone' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements' stand_alone,
-                             * R5.7.0(6) (R7.5.0(6) in Draft 0.11).
+                             * Requirements document:  R7.5.0(6) Stand-Alone,
+                             * ICE-PCA-Requirements.pdf#nameddest=stand-alone
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::stand_alone,
+                              PCAVerification::verify_stand_alone);
                           }
                           item 'Architecture: PCA_Operation_Threads::ICE_thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Communication.sysml";
@@ -2017,41 +2356,53 @@ package PCAAssurance {
                       #Strategy <'S2.2.D.3'> 'Strategy 2.2.D.3: Argue that error correction masks some memory errors' :> strategies {
                         requirement <'R2.2.D.3'> 'Rationale 2.2.D.3: Error correction masks some memory errors' : Rationale :> rationale;
                         requirement 'Continuous fault detection and correction masks memory errors' : Fact :> premises {
-                          item 'Requirement: R6.4.0(3) Continuous Fault-Detection' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=continuous%20fault-detection";
-                            ref :>> artifacts = PCARequirements::continuous_fault_detection;
-                            comment
+                          item 'Requirement R6.4.0(3): continuous_fault_detection' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * continuous_fault_detection, R6.4.0(3).
+                             * Requirements document:  R6.4.0(3) Continuous Fault-Detection,
+                             * ICE-PCA-Requirements.pdf#nameddest=continuous%20fault-detection
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::continuous_fault_detection,
+                              PCAVerification::verify_continuous_fault_detection);
                           }
-                          item 'Requirement: R6.4.0(4) Single-Event Upsets' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=single-event%20upsets";
-                            ref :>> artifacts = PCARequirements::single_event_upsets;
-                            comment
+                          item 'Requirement R6.4.0(4): single_event_upsets' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * single_event_upsets, R6.4.0(4).
+                             * Requirements document:  R6.4.0(4) Single-Event Upsets,
+                             * ICE-PCA-Requirements.pdf#nameddest=single-event%20upsets
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::single_event_upsets,
+                              PCAVerification::verify_single_event_upsets);
                           }
-                          item 'Requirement: R6.4.0(5) Masked Faults' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=masked%20faults";
-                            ref :>> artifacts = PCARequirements::masked_faults;
-                            comment
+                          item 'Requirement R6.4.0(5): masked_faults' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements' masked_faults,
-                             * R6.4.0(5).
+                             * Requirements document:  R6.4.0(5) Masked Faults,
+                             * ICE-PCA-Requirements.pdf#nameddest=masked%20faults
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::masked_faults,
+                              PCAVerification::verify_masked_faults);
                           }
-                          item 'Requirement: R6.4.0(6) Hardware Detected Faults' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=hardware%20detected%20faults";
-                            ref :>> artifacts = PCARequirements::hardware_detected_faults;
-                            comment
+                          item 'Requirement R6.4.0(6): hardware_detected_faults' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * hardware_detected_faults, R6.4.0(6).
+                             * Requirements document:  R6.4.0(6) Hardware Detected Faults,
+                             * ICE-PCA-Requirements.pdf#nameddest=hardware%20detected%20faults
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::hardware_detected_faults,
+                              PCAVerification::verify_hardware_detected_faults);
                           }
                         }
                       }
@@ -2075,14 +2426,17 @@ package PCAAssurance {
                       #Strategy <'S2.2.D.5'> 'Strategy 2.2.D.5: Argue that separate safety architecture detects and mitigates sensor failure' :> strategies {
                         requirement <'R2.2.D.5'> 'Rationale 2.2.D.5: Separate safety architecture detects and mitigates sensor failure by continuously monitoring sensors and sounding alarm upon failure' : Rationale :> rationale;
                         requirement 'PCA pump safety architecture mitigates sensor failure by monitoring and alarm if failed' : Fact :> premises {
-                          item 'Requirement R6.1.0(1) Safety Architecture' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=safety%20architecture";
-                            ref :>> artifacts = PCARequirements::safety_architecture;
-                            comment
+                          item 'Requirement R6.1.0(1): safety_architecture' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * safety_architecture, R6.1.0(1).
+                             * Requirements document:  R6.1.0(1) Safety Architecture,
+                             * ICE-PCA-Requirements.pdf#nameddest=safety%20architecture
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::safety_architecture,
+                              PCAVerification::verify_safety_architecture);
                           }
                           item 'Architecture: PCA_Safety::safety.imp' : Reference :> evidence {
                             :>> location = "iPCA_Safety.sysml";
@@ -2093,88 +2447,110 @@ package PCAAssurance {
                              * is now pump.func.safety_subsystem in SysML.
                              */
                           }
-                          item 'Requirement R6.2.0(4) Upstream Occlusion Alarm' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=upstream%20occlusion%20alarm";
-                            ref :>> artifacts = PCARequirements::upstream_occlusion_alarm;
-                            comment
+                          item 'Requirement R6.2.0(4): upstream_occlusion_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * upstream_occlusion_alarm, R6.2.0(4).
+                             * Requirements document:  R6.2.0(4) Upstream Occlusion Alarm,
+                             * ICE-PCA-Requirements.pdf#nameddest=upstream%20occlusion%20alarm
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::upstream_occlusion_alarm,
+                              PCAVerification::verify_upstream_occlusion_alarm);
                           }
-                          item 'Requirement R6.2.0(5) Downstream Occlusion Alarm' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=downstream%20occlusion%20alarm";
-                            ref :>> artifacts = PCARequirements::downstream_occlusion_alarm;
-                            comment
+                          item 'Requirement R6.2.0(5): downstream_occlusion_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * downstream_occlusion_alarm, R6.2.0(5).
+                             * Requirements document:  R6.2.0(5) Downstream Occlusion Alarm,
+                             * ICE-PCA-Requirements.pdf#nameddest=downstream%20occlusion%20alarm
                              */
-                          }
-                          item 'Requirement R6.1.0(1) Safety Architecture (2)' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=safety%20architecture";
-                            ref :>> artifacts = PCARequirements::safety_architecture;
-                            comment
-                            /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * safety_architecture, R6.1.0(1).
-                             */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::downstream_occlusion_alarm,
+                              PCAVerification::verify_downstream_occlusion_alarm);
                           }
                         }
                         requirement 'Flow sensor failure detected and warning or alarm issued' : Fact :> premises {
-                          item 'Requirement R5.4.0(2) Basal Over-Infusion Alarm' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=basal%20over-infusion%20alarm";
-                            ref :>> artifacts = PCARequirements::basal_over_infusion_alarm;
-                            comment
+                          item 'Requirement R5.4.0(2): basal_over_infusion_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * basal_over_infusion_alarm, R5.4.0(2).
+                             * Requirements document:  R5.4.0(2) Basal Over-Infusion Alarm,
+                             * ICE-PCA-Requirements.pdf#nameddest=basal%20over-infusion%20alarm
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::basal_over_infusion_alarm,
+                              PCAVerification::verify_basal_over_infusion_alarm,
+                              PCAVerification::verify_basal_over_infusion_alarm_immediate);
                           }
-                          item 'Requirement R5.4.0(3) Basal Under-Infusion Warning' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=basal%20under-infusion%20warning";
-                            ref :>> artifacts = PCARequirements::basal_under_infusion_warning;
-                            comment
+                          item 'Requirement R5.4.0(3): basal_under_infusion_warning' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * basal_under_infusion_warning, R5.4.0(3).
+                             * Requirements document:  R5.4.0(3) Basal Under-Infusion Warning,
+                             * ICE-PCA-Requirements.pdf#nameddest=basal%20under-infusion%20warning
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::basal_under_infusion_warning,
+                              PCAVerification::verify_basal_under_infusion_warning,
+                              PCAVerification::verify_basal_under_infusion_warning_immediate);
                           }
-                          item 'Requirement R5.4.0(4) Bolus Over-Infusion Alarm' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=bolus%20over-infusion%20alarm";
-                            ref :>> artifacts = PCARequirements::bolus_over_infusion_alarm;
-                            comment
+                          item 'Requirement R5.4.0(4): bolus_over_infusion_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * bolus_over_infusion_alarm, R5.4.0(4).
+                             * Requirements document:  R5.4.0(4) Bolus Over-Infusion Alarm,
+                             * ICE-PCA-Requirements.pdf#nameddest=bolus%20over-infusion%20alarm
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::bolus_over_infusion_alarm,
+                              PCAVerification::verify_bolus_over_infusion_alarm,
+                              PCAVerification::verify_bolus_over_infusion_alarm_immediate);
                           }
-                          item 'Requirement R5.4.0(5): Bolus Under-Infusion Warning' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=bolus%20under-infusion%20warning";
-                            ref :>> artifacts = PCARequirements::bolus_under_infusion_warning;
-                            comment
+                          item 'Requirement R5.4.0(5): bolus_under_infusion_warning' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * bolus_under_infusion_warning, R5.4.0(5).
+                             * Requirements document:  R5.4.0(5) Bolus Under-Infusion Warning,
+                             * ICE-PCA-Requirements.pdf#nameddest=bolus%20under-infusion%20warning
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::bolus_under_infusion_warning,
+                              PCAVerification::verify_bolus_under_infusion_warning,
+                              PCAVerification::verify_bolus_under_infusion_warning_immediate);
                           }
-                          item 'Requirement R5.4.0(6): Square Bolus Over-Infusion Alarm' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20over-infusion%20alarm";
-                            ref :>> artifacts = PCARequirements::square_bolus_over_infusion_alarm;
-                            comment
+                          item 'Requirement R5.4.0(6): square_bolus_over_infusion_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * square_bolus_over_infusion_alarm, R5.4.0(6).
+                             * Requirements document:  R5.4.0(6) Square Bolus Over-Infusion Alarm,
+                             * ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20over-infusion%20alarm
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::square_bolus_over_infusion_alarm,
+                              PCAVerification::verify_square_bolus_over_infusion_alarm,
+                              PCAVerification::verify_square_bolus_over_infusion_alarm_immediate);
                           }
-                          item 'Requirement R5.4.0(7) Square Bolus Under-Infusion Warning' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20under-infusion%20warning";
-                            ref :>> artifacts = PCARequirements::square_bolus_under_infusion_warning;
-                            comment
+                          item 'Requirement R5.4.0(7): square_bolus_under_infusion_warning' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * square_bolus_under_infusion_warning, R5.4.0(7).
+                             * Requirements document:  R5.4.0(7) Square Bolus Under-Infusion
+                             * Warning,
+                             * ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20under-infusion%20warning
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::square_bolus_under_infusion_warning,
+                              PCAVerification::verify_square_bolus_under_infusion_warning,
+                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
                           }
                           item 'Architecture: PCA_Alarm::Flow_Rate_Checker.imp' : Reference :> evidence {
                             :>> location = "iPCA_Safety.sysml";
@@ -2186,7 +2562,22 @@ package PCAAssurance {
                              * pump.func.safety_subsystem.alarm_process.flow_rate in SysML.
                              */
                           }
-                          item 'SFT: Force variance of flow rate, check if appropriat alarm or warning is railed' : Reference :> evidence;
+                          item 'SFT: Force variance of flow rate, check if appropriat alarm or warning is railed' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCAVerification::verify_basal_over_infusion_alarm,
+                              PCAVerification::verify_basal_over_infusion_alarm_immediate,
+                              PCAVerification::verify_basal_under_infusion_warning,
+                              PCAVerification::verify_basal_under_infusion_warning_immediate,
+                              PCAVerification::verify_bolus_over_infusion_alarm,
+                              PCAVerification::verify_bolus_over_infusion_alarm_immediate,
+                              PCAVerification::verify_bolus_under_infusion_warning,
+                              PCAVerification::verify_bolus_under_infusion_warning_immediate,
+                              PCAVerification::verify_square_bolus_over_infusion_alarm,
+                              PCAVerification::verify_square_bolus_over_infusion_alarm_immediate,
+                              PCAVerification::verify_square_bolus_under_infusion_warning,
+                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
+                          }
                         }
                       }
                     }
@@ -2197,23 +2588,29 @@ package PCAAssurance {
                       #Strategy <'S2.2.D.6'> 'Strategy 2.2.D.6: Scanning and authenticating the prescription from the label on the drug container obviates many mechanical and use hazards' :> strategies {
                         requirement <'R2.2.D.6'> 'Rationale 2.2.D.6: Scanning prescription avoids entry errors; authentication mitigates hazard the label is mis-read' : Rationale :> rationale;
                         requirement 'Prescriptions are scanned from drug label' : Fact :> premises {
-                          item 'Requirement R7.1.0(3) Prescription Authentication' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication";
-                            ref :>> artifacts = PCARequirements::prescription_authentication;
-                            comment
+                          item 'Requirement R7.1.0(3): prescription_authentication' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * prescription_authentication, R7.1.0(3).
+                             * Requirements document:  R7.1.0(3) Prescription Authentication,
+                             * ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::prescription_authentication,
+                              PCAVerification::verify_prescription_authentication);
                           }
-                          item 'Requirement R5.1.0(3) Scan Drug\'s Package Label' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=drug's%20package%20label";
-                            ref :>> artifacts = PCARequirements::drugs_package_label;
-                            comment
+                          item 'Requirement R5.10.0(3): drugs_package_label' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * drugs_package_label, R5.10.0(3) (R5.1.0(3) in Draft 0.11).
+                             * Requirements document:  R5.1.0(3) Scan Drug's Package Label,
+                             * ICE-PCA-Requirements.pdf#nameddest=drug's%20package%20label
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::drugs_package_label,
+                              PCAVerification::verify_drugs_package_label);
                           }
                           item 'Architecture: PCA_Mechanical::scanner.imp' : Reference :> evidence {
                             :>> location = "iPCA_Operation.sysml";
@@ -2235,7 +2632,12 @@ package PCAAssurance {
                              * SysML.
                              */
                           }
-                          item 'SFT: read prescription from label, check authentication' : Reference :> evidence;
+                          item 'SFT: read prescription from label, check authentication' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCAVerification::verify_drugs_package_label,
+                              PCAVerification::verify_prescription_authentication);
+                          }
                         }
                       }
                     }
@@ -2264,41 +2666,53 @@ package PCAAssurance {
                       #Strategy <'S2.2.E.1'> 'Strategy 2.2.E.1: Argue fault masking and redundant recording mitigate data errors' :> strategies {
                         requirement <'R2.2.E.1'> 'Rationale 2.2.E.1: Memory error correction masks many data errors, sending event to ICE as they occur provides redundant backup' : Rationale :> rationale;
                         requirement 'Continuous fault detection and correction masks memory errors' : Fact :> premises {
-                          item 'Requirement: R6.4.0(3) Continuous Fault-Detection' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=continuous%20fault-detection";
-                            ref :>> artifacts = PCARequirements::continuous_fault_detection;
-                            comment
+                          item 'Requirement R6.4.0(3): continuous_fault_detection' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * continuous_fault_detection, R6.4.0(3).
+                             * Requirements document:  R6.4.0(3) Continuous Fault-Detection,
+                             * ICE-PCA-Requirements.pdf#nameddest=continuous%20fault-detection
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::continuous_fault_detection,
+                              PCAVerification::verify_continuous_fault_detection);
                           }
-                          item 'Requirement: R6.4.0(4) Single-Event Upsets' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=single-event%20upsets";
-                            ref :>> artifacts = PCARequirements::single_event_upsets;
-                            comment
+                          item 'Requirement R6.4.0(4): single_event_upsets' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * single_event_upsets, R6.4.0(4).
+                             * Requirements document:  R6.4.0(4) Single-Event Upsets,
+                             * ICE-PCA-Requirements.pdf#nameddest=single-event%20upsets
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::single_event_upsets,
+                              PCAVerification::verify_single_event_upsets);
                           }
-                          item 'Requirement: R6.4.0(5) Masked Faults' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=masked%20faults";
-                            ref :>> artifacts = PCARequirements::masked_faults;
-                            comment
+                          item 'Requirement R6.4.0(5): masked_faults' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements' masked_faults,
-                             * R6.4.0(5).
+                             * Requirements document:  R6.4.0(5) Masked Faults,
+                             * ICE-PCA-Requirements.pdf#nameddest=masked%20faults
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::masked_faults,
+                              PCAVerification::verify_masked_faults);
                           }
-                          item 'Requirement: R6.4.0(6) Hardware Detected Faults' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=hardware%20detected%20faults";
-                            ref :>> artifacts = PCARequirements::hardware_detected_faults;
-                            comment
+                          item 'Requirement R6.4.0(6): hardware_detected_faults' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * hardware_detected_faults, R6.4.0(6).
+                             * Requirements document:  R6.4.0(6) Hardware Detected Faults,
+                             * ICE-PCA-Requirements.pdf#nameddest=hardware%20detected%20faults
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::hardware_detected_faults,
+                              PCAVerification::verify_hardware_detected_faults);
                           }
                           item 'Architecture: PCA_Safety::error_detector.imp' : Reference :> evidence {
                             :>> location = "iPCA_Hardware.sysml";
@@ -2321,14 +2735,17 @@ package PCAAssurance {
                           }
                         }
                         requirement 'Sending events to ICE provides another copy of data if corrupted or lost in device' : Fact :> premises {
-                          item 'Requirement: R5.7.0(2) ICE Alarms' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=ICE%20alarms";
-                            ref :>> artifacts = PCARequirements::network_alarms;
-                            comment
+                          item 'Requirement R5.7.0(2): network_alarms' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * network_alarms, R5.7.0(2).
+                             * Requirements document:  R5.7.0(2) ICE Alarms,
+                             * ICE-PCA-Requirements.pdf#nameddest=ICE%20alarms
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::network_alarms,
+                              PCAVerification::verify_network_alarms);
                           }
                           item 'Architecture: PCA_System::ice_bus_adaptor.imp' : Reference :> evidence {
                             :>> location = "iPCA_Communication.sysml";
@@ -2375,38 +2792,34 @@ package PCAAssurance {
                     }
                     requirement <'C2.2.E.3'> 'Claim 2.2.E.3: Corrupted Infusion Commands mitigated by limiting their possible function' : Claim :> premises {
                       require PCARequirements::network_KVO_rate;
-                      require PCARequirements::network_resume_infusion;
                       require PCARequirements::network_inactivate_alarms;
 
                       #Strategy <'S2.2.E.3'> 'Strategy 2.2.E.3: Argue limiting ICE commands to safe operations precludes their corrruption' :> strategies {
-                        requirement <'R2.2.E.3'> 'Rationale 2.2.E.3: ICE can only suspend and resume infusion or inactivate alarms which cannot cause harm' : Rationale :> rationale;
-                        requirement 'ICE commands limited to suspend and resume infusion and alarm inactivation' : Fact :> premises {
-                          item 'Requirement: R5.7.0(4) ICE KVO Rate' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=cICE%20KVO%20rate";
-                            ref :>> artifacts = PCARequirements::network_KVO_rate;
-                            comment
+                        requirement <'R2.2.E.3'> 'Rationale 2.2.E.3: ICE can only suspend infusion or inactivate alarms which cannot cause harm' : Rationale :> rationale;
+                        requirement 'ICE commands limited to suspend infusion and alarm inactivation' : Fact :> premises {
+                          item 'Requirement R5.7.0(4): network_KVO_rate' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * network_KVO_rate, R5.7.0(4).
+                             * Requirements document:  R5.7.0(4) ICE KVO Rate,
+                             * ICE-PCA-Requirements.pdf#nameddest=cICE%20KVO%20rate
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::network_KVO_rate,
+                              PCAVerification::verify_network_KVO_rate);
                           }
-                          item 'Requirement: R5.7.0(5) ICE Resume Infusion' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=ICE%20resume%20infusion";
-                            ref :>> artifacts = PCARequirements::network_resume_infusion;
-                            comment
+                          item 'Requirement R5.7.0(7): network_inactivate_alarms' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * network_resume_infusion, R5.7.0(5).
+                             * Requirements document:  R5.7.0(7) ICE Inactivate Alarms,
+                             * ICE-PCA-Requirements.pdf#nameddest=ICE%20inactivate%20alarms
                              */
-                          }
-                          item 'Requirement: R5.7.0(7) ICE Inactivate Alarms' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=ICE%20inactivate%20alarms";
-                            ref :>> artifacts = PCARequirements::network_inactivate_alarms;
-                            comment
-                            /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * network_inactivate_alarms, R5.7.0(7).
-                             */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::network_inactivate_alarms,
+                              PCAVerification::verify_network_inactivate_alarms);
                           }
                         }
                       }
@@ -2428,14 +2841,17 @@ package PCAAssurance {
                       #Strategy <'S2.2.E.6'> 'Strategy 2.2.E.6: Argue that drug library authentication mitigates mistakes and deliberate forgery' :> strategies {
                         requirement <'R2.2.E.6'> 'Rationale 2.2.E.6: Drug library authentication makes it difficut to install an incorrent drug library' : Rationale :> rationale;
                         requirement 'Drug libraries are authenticated' : Fact :> premises {
-                          item 'Requirement: R7.1.0(4) Drug Library Authentication' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=drug%20library%20authentication";
-                            ref :>> artifacts = PCARequirements::drug_library_authentication;
-                            comment
+                          item 'Requirement R7.1.0(4): drug_library_authentication' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * drug_library_authentication, R7.1.0(4).
+                             * Requirements document:  R7.1.0(4) Drug Library Authentication,
+                             * ICE-PCA-Requirements.pdf#nameddest=drug%20library%20authentication
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::drug_library_authentication,
+                              PCAVerification::verify_drug_library_authentication);
                           }
                           item 'Architecture: PCA_Security::security.imp' : Reference :> evidence {
                             :>> location = "iPCA_Security.sysml";
@@ -2478,23 +2894,29 @@ package PCAAssurance {
                       #Strategy <'S2.2.F.1'> 'Strategy 2.2.F.1: Scanning and authenticating the prescription from the label on the drug container obviates many mechanical and use hazards' :> strategies {
                         requirement <'R2.2.F.1'> 'Rationale 2.2.F.1: Scanning prescription avoids entry errors; authentication mitigates hazard the label is mis-read' : Rationale :> rationale;
                         requirement 'Prescriptions are scanned from drug label' : Fact :> premises {
-                          item 'Requirement R7.1.0(3) Prescription Authentication' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication";
-                            ref :>> artifacts = PCARequirements::prescription_authentication;
-                            comment
+                          item 'Requirement R7.1.0(3): prescription_authentication' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * prescription_authentication, R7.1.0(3).
+                             * Requirements document:  R7.1.0(3) Prescription Authentication,
+                             * ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::prescription_authentication,
+                              PCAVerification::verify_prescription_authentication);
                           }
-                          item 'Requirement R5.1.0(3) Scan Drug\'s Package Label' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=drug's%20package%20label";
-                            ref :>> artifacts = PCARequirements::drugs_package_label;
-                            comment
+                          item 'Requirement R5.10.0(3): drugs_package_label' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * drugs_package_label, R5.10.0(3) (R5.1.0(3) in Draft 0.11).
+                             * Requirements document:  R5.1.0(3) Scan Drug's Package Label,
+                             * ICE-PCA-Requirements.pdf#nameddest=drug's%20package%20label
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::drugs_package_label,
+                              PCAVerification::verify_drugs_package_label);
                           }
                           item 'Architecture: PCA_Mechanical::scanner.imp' : Reference :> evidence {
                             :>> location = "iPCA_Operation.sysml";
@@ -2516,7 +2938,12 @@ package PCAAssurance {
                              * SysML.
                              */
                           }
-                          item 'SFT: read prescription from label, check authentication' : Reference :> evidence;
+                          item 'SFT: read prescription from label, check authentication' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCAVerification::verify_drugs_package_label,
+                              PCAVerification::verify_prescription_authentication);
+                          }
                         }
                       }
                     }
@@ -2527,25 +2954,31 @@ package PCAAssurance {
                       #Strategy 'Argue that audible test ensures speaker works when beginning infusion, and that alarms through ICE mitigate sound failure during operation' :> strategies {
                         requirement 'Audible test ensure initially working speaker; ICE alarm mitigates failure during operation' : Rationale :> rationale;
                         requirement 'Audible test ensures working speaker when starting infusion' : Fact :> premises {
-                          item 'Requirement R5.5.0(19) Confirm Sound of Audible Alarm' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=sound%20of%20audible%20alarm";
-                            ref :>> artifacts = PCARequirements::sound_of_audible_alarm;
-                            comment
+                          item 'Requirement R5.5.0(19): sound_of_audible_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * sound_of_audible_alarm, R5.5.0(19).
+                             * Requirements document:  R5.5.0(19) Confirm Sound of Audible Alarm,
+                             * ICE-PCA-Requirements.pdf#nameddest=sound%20of%20audible%20alarm
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::sound_of_audible_alarm,
+                              PCAVerification::verify_sound_of_audible_alarm);
                           }
                         }
                         requirement 'Redundant alarm when connected to ICE' : Fact :> premises {
-                          item 'Requirement R5.7.0(2): ICE alarms' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=ICE%20alarms";
-                            ref :>> artifacts = PCARequirements::network_alarms;
-                            comment
+                          item 'Requirement R5.7.0(2): network_alarms' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * network_alarms, R5.7.0(2).
+                             * Requirements document:  R5.7.0(2) ICE alarms,
+                             * ICE-PCA-Requirements.pdf#nameddest=ICE%20alarms
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::network_alarms,
+                              PCAVerification::verify_network_alarms);
                           }
                         }
                       }
@@ -2568,32 +3001,45 @@ package PCAAssurance {
                       #Strategy <'S2.2.F.5'> 'Strategy 2.2.F.5 Argue that alarm mitigates failure' :> strategies {
                         requirement <'R2.2.F.5'> 'Rationale 2.2.F.5 When notified of pump failure by alarm, clinician can substitute working pump' : Rationale :> rationale;
                         requirement 'Under-infusion warning when pump stops' : Fact :> premises {
-                          item 'Requirement R5.4.0(3) Basal Under-Infusion Warning' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=basal%20under-infusion%20warning";
-                            ref :>> artifacts = PCARequirements::basal_under_infusion_warning;
-                            comment
+                          item 'Requirement R5.4.0(3): basal_under_infusion_warning' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * basal_under_infusion_warning, R5.4.0(3).
+                             * Requirements document:  R5.4.0(3) Basal Under-Infusion Warning,
+                             * ICE-PCA-Requirements.pdf#nameddest=basal%20under-infusion%20warning
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::basal_under_infusion_warning,
+                              PCAVerification::verify_basal_under_infusion_warning,
+                              PCAVerification::verify_basal_under_infusion_warning_immediate);
                           }
-                          item 'Requirement R5.4.0(5): Bolus Under-Infusion Warning' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=bolus%20under-infusion%20warning";
-                            ref :>> artifacts = PCARequirements::bolus_under_infusion_warning;
-                            comment
+                          item 'Requirement R5.4.0(5): bolus_under_infusion_warning' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * bolus_under_infusion_warning, R5.4.0(5).
+                             * Requirements document:  R5.4.0(5) Bolus Under-Infusion Warning,
+                             * ICE-PCA-Requirements.pdf#nameddest=bolus%20under-infusion%20warning
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::bolus_under_infusion_warning,
+                              PCAVerification::verify_bolus_under_infusion_warning,
+                              PCAVerification::verify_bolus_under_infusion_warning_immediate);
                           }
-                          item 'Requirement R5.4.0(7) Square Bolus Under-Infusion Warning' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20under-infusion%20warning";
-                            ref :>> artifacts = PCARequirements::square_bolus_under_infusion_warning;
-                            comment
+                          item 'Requirement R5.4.0(7): square_bolus_under_infusion_warning' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * square_bolus_under_infusion_warning, R5.4.0(7).
+                             * Requirements document:  R5.4.0(7) Square Bolus Under-Infusion
+                             * Warning,
+                             * ICE-PCA-Requirements.pdf#nameddest=square%20bolus%20under-infusion%20warning
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::square_bolus_under_infusion_warning,
+                              PCAVerification::verify_square_bolus_under_infusion_warning,
+                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
                           }
                           item 'Architecture: PCA_Alarm::Flow_Rate_Checker.imp' : Reference :> evidence {
                             :>> location = "iPCA_Safety.sysml";
@@ -2605,7 +3051,13 @@ package PCAAssurance {
                              * pump.func.safety_subsystem.alarm_process.flow_rate in SysML.
                              */
                           }
-                          item 'SFT: artificially force pump stoppage, check for warning(s)' : Reference :> evidence;
+                          item 'SFT: artificially force pump stoppage, check for warning(s)' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCAVerification::verify_basal_under_infusion_warning_immediate,
+                              PCAVerification::verify_bolus_under_infusion_warning_immediate,
+                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
+                          }
                         }
                       }
                     }
@@ -2666,14 +3118,17 @@ package PCAAssurance {
                       #Strategy 'Mitigation 2.2.H.1: Clinician authentication and clinician training' :> strategies {
                         requirement <'R2.2.H.1'> 'Rationale 2.2.H.1: Authentication prevents use by untrained persons' : Rationale :> rationale;
                         requirement 'Clinicians are authenticated before use allowed' : Fact :> premises {
-                          item 'Requirement R7.1.0(1): Clinician Authentication' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=clinician%20authentication";
-                            ref :>> artifacts = PCARequirements::clinician_authentication;
-                            comment
+                          item 'Requirement R7.1.0(1): clinician_authentication' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * clinician_authentication, R7.1.0(1).
+                             * Requirements document:  R7.1.0(1) Clinician Authentication,
+                             * ICE-PCA-Requirements.pdf#nameddest=clinician%20authentication
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::clinician_authentication,
+                              PCAVerification::verify_clinician_authentication);
                           }
                           item 'Architecture: PCA_Security::Security' : Reference :> evidence {
                             :>> location = "iPCA_Security.sysml";
@@ -2684,16 +3139,22 @@ package PCAAssurance {
                              * PCA_Security::Security is now pump.func.security_subsystem in SysML.
                              */
                           }
-                          item 'System Feture Test: Pump can only be operated by authenticated clinician' : Reference :> evidence;
+                          item 'System Feture Test: Pump can only be operated by authenticated clinician' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = PCAVerification::verify_clinician_authentication;
+                          }
                         }
                         requirement 'Clinicians are properly trained' : Fact :> premises {
-                          item 'Labeling: Clinicians using the device must be trained; only trained clinicians may be authenticated.' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=labeling";
-                            ref :>> artifacts = PCARequirements::labeling;
-                            comment
+                          item 'Requirement: labeling' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements' labeling.
+                             * Requirements document:  Labeling: Clinicians using the device must be
+                             * trained; only trained clinicians may be authenticated.
+                             * ICE-PCA-Requirements.pdf#nameddest=labeling
                              */
+
+                            :>> location = "PCARequirements.sysml";
+                            ref :>> artifacts = PCARequirements::labeling;
                           }
                         }
                       }
@@ -2704,14 +3165,17 @@ package PCAAssurance {
                       #Strategy <'S2.2.H.2'> 'Strategy 2.2.H.2: Having prescription electronically read from drug container, and authenticated ensures the prescription from the pharmacy is used during operation' :> strategies {
                         requirement <'R2.2.H.2'> 'Rationale 2.2.H.2: Reading Rx from drug container precludes mistakes in entry, and authentication precludes deliberate mis-entry' : Rationale :> rationale;
                         requirement 'Prescriptions are read from drug container and authenticated' : Fact :> premises {
-                          item 'Requirement R7.1.0(3): Prescription Authentication' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication";
-                            ref :>> artifacts = PCARequirements::prescription_authentication;
-                            comment
+                          item 'Requirement R7.1.0(3): prescription_authentication' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * prescription_authentication, R7.1.0(3).
+                             * Requirements document:  R7.1.0(3) Prescription Authentication,
+                             * ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::prescription_authentication,
+                              PCAVerification::verify_prescription_authentication);
                           }
                           item 'Architecture: PCA_Security::Security' : Reference :> evidence {
                             :>> location = "iPCA_Security.sysml";
@@ -2722,7 +3186,12 @@ package PCAAssurance {
                              * PCA_Security::Security is now pump.func.security_subsystem in SysML.
                              */
                           }
-                          item 'SFT 2.2.H.2: Only authenticated prescription scanned from the drug container can be used' : Reference :> evidence;
+                          item 'SFT 2.2.H.2: Only authenticated prescription scanned from the drug container can be used' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCAVerification::verify_prescription_authentication,
+                              PCAVerification::verify_enter_prescription);
+                          }
                         }
                         requirement 'Physician prescribes correctly' : Fact :> premises {
                           item 'Physician education, experience, and judgement' : Reference :> evidence;
@@ -2742,23 +3211,29 @@ package PCAAssurance {
                       #Strategy <'S2.2.H.3'> 'Strategy 2.2.H.3: Anyone can press the Stop Button to halt infusion' :> strategies {
                         requirement <'R2.2.H.3'> 'Rationale 2.2.H.3: Necessity to allow halting of infusion when (possibly) unsafe make the risk that infusion is stopped prematurely unpreventable' : Rationale :> rationale;
                         requirement 'Stop button halts infusion' : Fact :> premises {
-                          item 'Requirement R5.5.0(6): Stop Button' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=stop%20button";
-                            ref :>> artifacts = PCARequirements::stop_button;
-                            comment
+                          item 'Requirement R5.5.0(5): stop_button' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements' stop_button,
-                             * R5.5.0(5) (R5.5.0(6) in Draft 0.11).
+                             * Requirements document:  R5.5.0(6) Stop Button,
+                             * ICE-PCA-Requirements.pdf#nameddest=stop%20button
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::stop_button,
+                              PCAVerification::verify_stop_button);
                           }
-                          item 'Requirement R5.5.0(7): Stop Infusion' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=stop%20infusion";
-                            ref :>> artifacts = PCARequirements::stop_infusion;
-                            comment
+                          item 'Requirement R5.5.0(6): stop_infusion' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements' stop_infusion,
-                             * R5.5.0(6) (R5.5.0(7) in Draft 0.11).
+                             * Requirements document:  R5.5.0(7) Stop Infusion,
+                             * ICE-PCA-Requirements.pdf#nameddest=stop%20infusion
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::stop_infusion,
+                              PCAVerification::verify_stop_infusion);
                           }
                           item 'PCA_Control_Panel::ui_thread' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -2772,23 +3247,29 @@ package PCAAssurance {
                           }
                         }
                         requirement 'Start button resumes infusion' : Fact :> premises {
-                          item 'Requirement R5.5.0(2): Start Button' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=start%20button";
-                            ref :>> artifacts = PCARequirements::start_button;
-                            comment
+                          item 'Requirement R5.5.0(2): start_button' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements' start_button,
-                             * R5.5.0(2).
+                             * Requirements document:  R5.5.0(2) Start Button,
+                             * ICE-PCA-Requirements.pdf#nameddest=start%20button
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::start_button,
+                              PCAVerification::verify_start_button);
                           }
-                          item 'Requirement R5.5.0(22): Resume Infusion' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=resume%20infusion";
-                            ref :>> artifacts = PCARequirements::resume_infusion;
-                            comment
+                          item 'Requirement R5.5.0(22): resume_infusion' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * resume_infusion, R5.5.0(22).
+                             * Requirements document:  R5.5.0(22) Resume Infusion,
+                             * ICE-PCA-Requirements.pdf#nameddest=resume%20infusion
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::resume_infusion,
+                              PCAVerification::verify_resume_infusion);
                           }
                           item 'PCA_Control_Panel::ui_thread' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -2821,14 +3302,17 @@ package PCAAssurance {
                           }
                         }
                         requirement 'Audio test ensures pump can sound alarms' : Fact :> premises {
-                          item 'Requirement R.5.5.0(19) Sound of Audible Alarm Test' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=sound%20of%20audible%20alarm";
-                            ref :>> artifacts = PCARequirements::sound_of_audible_alarm;
-                            comment
+                          item 'Requirement R5.5.0(19): sound_of_audible_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * sound_of_audible_alarm, R5.5.0(19).
+                             * Requirements document:  R5.5.0(19) Sound of Audible Alarm Test,
+                             * ICE-PCA-Requirements.pdf#nameddest=sound%20of%20audible%20alarm
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::sound_of_audible_alarm,
+                              PCAVerification::verify_sound_of_audible_alarm);
                           }
                           item 'Architecture: PCA_Control_Panel::pca_speaker' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -2853,25 +3337,31 @@ package PCAAssurance {
                           }
                         }
                         requirement 'Issues alarms and warnings' : Fact :> premises {
-                          item 'Requirement R5.4.0(1) Issue Alarms and Warnings' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=issue%20alarms%20and%20warnings";
-                            ref :>> artifacts = PCARequirements::issue_alarms_and_warnings;
-                            comment
+                          item 'Requirement R5.4.0(1): issue_alarms_and_warnings' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * issue_alarms_and_warnings, R5.4.0(1).
+                             * Requirements document:  R5.4.0(1) Issue Alarms and Warnings,
+                             * ICE-PCA-Requirements.pdf#nameddest=issue%20alarms%20and%20warnings
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::issue_alarms_and_warnings,
+                              PCAVerification::verify_issue_alarms_and_warnings);
                           }
                         }
                         requirement 'Audibly sounds alarms' : Fact :> premises {
-                          item 'Requirement R5.5.0(12) Sound Alarm' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=sound%20alarm";
-                            ref :>> artifacts = PCARequirements::sound_alarm;
-                            comment
+                          item 'Requirement R5.5.0(12): sound_alarm' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements' sound_alarm,
-                             * R5.5.0(12).
+                             * Requirements document:  R5.5.0(12) Sound Alarm,
+                             * ICE-PCA-Requirements.pdf#nameddest=sound%20alarm
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::sound_alarm,
+                              PCAVerification::verify_sound_alarm);
                           }
                           item 'Architecture: PCA_Control_Panel::pca_speaker' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -2890,25 +3380,31 @@ package PCAAssurance {
                            * Because alarms can be inactivated, they may not be heard.
                            */
 
-                          item 'Requirements: R4.4.0(14) Inactivate Audible Alarms Indefinitely' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=inactivate%20audible%20alarms%20indefinitely";
-                            ref :>> artifacts = PCARequirements::inactivate_audible_alarms_indefinitely;
-                            comment
+                          item 'Requirement R5.5.0(14): inactivate_audible_alarms_indefinitely' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * inactivate_audible_alarms_indefinitely, R5.5.0(14) (R4.4.0(14) in
-                             * Draft 0.11).
+                             * Requirements document:  R4.4.0(14) Inactivate Audible Alarms
+                             * Indefinitely,
+                             * ICE-PCA-Requirements.pdf#nameddest=inactivate%20audible%20alarms%20indefinitely
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::inactivate_audible_alarms_indefinitely,
+                              PCAVerification::verify_inactivate_audible_alarms_indefinitely);
                           }
-                          item 'Requirements: R4.4.0(15) Inactivate Audible Alarms Temporarily' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=inactivate%20audible%20alarms%20temporarily";
-                            ref :>> artifacts = PCARequirements::inactivate_audible_alarms_temporarily;
-                            comment
+                          item 'Requirement R5.5.0(15): inactivate_audible_alarms_temporarily' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * inactivate_audible_alarms_temporarily, R5.5.0(15) (R4.4.0(15) in
-                             * Draft 0.11).
+                             * Requirements document:  R4.4.0(15) Inactivate Audible Alarms
+                             * Temporarily,
+                             * ICE-PCA-Requirements.pdf#nameddest=inactivate%20audible%20alarms%20temporarily
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::inactivate_audible_alarms_temporarily,
+                              PCAVerification::verify_inactivate_audible_alarms_temporarily);
                           }
                         }
                         requirement <'C2.2.H.4.2'> 'Claim 2.2.H.4.2: Background noise will not cause user(s) to fail to detect notification(s)' : Claim :> premises {
@@ -2919,14 +3415,17 @@ package PCAAssurance {
                           }
                         }
                         requirement 'Alarms will be loud enough' : Fact :> premises {
-                          item 'Requirement R5.4.3(2) Auditory Volume' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=auditory%20volume";
-                            ref :>> artifacts = PCARequirements::auditory_volume;
-                            comment
+                          item 'Requirement R5.4.3(2): auditory_volume' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * auditory_volume, R5.4.3(2).
+                             * Requirements document:  R5.4.3(2) Auditory Volume,
+                             * ICE-PCA-Requirements.pdf#nameddest=auditory%20volume
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::auditory_volume,
+                              PCAVerification::verify_auditory_volume);
                           }
                           item 'Architecture: PCA_Control_Panel::pca_speaker' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -2958,37 +3457,47 @@ package PCAAssurance {
                           }
                         }
                         requirement 'Trace Mitigation to Test' : Fact :> premises {
-                          item 'Prescription Authentication Test' : Reference :> evidence;
+                          item 'Prescription Authentication Test' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = PCAVerification::verify_prescription_authentication;
+                          }
                         }
                         requirement 'Trace Mitigation to Requirements' : Fact :> premises {
-                          item 'Requirement 7.1.0(3) Prescription Authentication' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication";
-                            ref :>> artifacts = PCARequirements::prescription_authentication;
-                            comment
+                          item 'Requirement R7.1.0(3): prescription_authentication' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * prescription_authentication, R7.1.0(3).
+                             * Requirements document:  R7.1.0(3) Prescription Authentication,
+                             * ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::prescription_authentication,
+                              PCAVerification::verify_prescription_authentication);
                           }
                         }
                       }
                     }
                     requirement <'C2.2.H.6'> 'Claim 2.2.H.6: Physical set up is correct' : Claim :> premises {
                       require PCARequirements::clinician_authentication;
+                      require PCARequirements::labeling;
 
                       #Strategy 'Mitigation 2.2.H.6: Physical set up, such as routing of tubing or selection of appropriate tubing set cannot be assured' :> strategies {
                         :>> isCounter = true;
 
                         requirement <'R2.2.H.6'> 'Rationale 2.2.H.6: Clinicians administering PCA must do it right; nothing in pump design can help' : Rationale :> rationale;
                         requirement 'Clinicians are authenticated before use allowed' : Fact :> premises {
-                          item 'Clinician Authentication' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=clinician%20authentication";
-                            ref :>> artifacts = PCARequirements::clinician_authentication;
-                            comment
+                          item 'Requirement R7.1.0(1): clinician_authentication' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * clinician_authentication, R7.1.0(1).
+                             * Requirements document:  Clinician Authentication,
+                             * ICE-PCA-Requirements.pdf#nameddest=clinician%20authentication
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::clinician_authentication,
+                              PCAVerification::verify_clinician_authentication);
                           }
                           item 'PCA_Security::Security' : Reference :> evidence {
                             :>> location = "iPCA_Security.sysml";
@@ -2999,11 +3508,22 @@ package PCAAssurance {
                              * PCA_Security::Security is now pump.func.security_subsystem in SysML.
                              */
                           }
-                          item 'Pump can only be operated by authenticated clinician' : Reference :> evidence;
+                          item 'Pump can only be operated by authenticated clinician' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = PCAVerification::verify_clinician_authentication;
+                          }
                         }
                         requirement 'Clinicians are properly trained' : Fact :> premises {
-                          item 'Clinicians using the device must be trained; only trained clinicians may be authenticated.' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=labeling";
+                          item 'Requirement: labeling' : Reference :> evidence {
+                            doc
+                            /*
+                             * Requirements document:  Clinicians using the device must be trained;
+                             * only trained clinicians may be authenticated.
+                             * ICE-PCA-Requirements.pdf#nameddest=labeling
+                             */
+
+                            :>> location = "PCARequirements.sysml";
+                            ref :>> artifacts = PCARequirements::labeling;
                           }
                         }
                       }
@@ -3015,14 +3535,17 @@ package PCAAssurance {
                       #Strategy <'S2.2.H.7'> 'Strategy 2.2.H.7: Authenticated prescription and drug library hard/soft limits preclude work arounds' :> strategies {
                         requirement <'R2.2.H.7'> 'Rationale 2.2.H.7: PCA Pump features prevent anything other than correct prescription use' : Rationale :> rationale;
                         requirement 'Prescriptions are authenticated' : Fact :> premises {
-                          item 'Requirement R7.1.0(3): Prescription Authentication' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication";
-                            ref :>> artifacts = PCARequirements::prescription_authentication;
-                            comment
+                          item 'Requirement R7.1.0(3): prescription_authentication' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * prescription_authentication, R7.1.0(3).
+                             * Requirements document:  R7.1.0(3) Prescription Authentication,
+                             * ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::prescription_authentication,
+                              PCAVerification::verify_prescription_authentication);
                           }
                           item 'Architecture: PCA_Security::Security' : Reference :> evidence {
                             :>> location = "iPCA_Security.sysml";
@@ -3033,17 +3556,25 @@ package PCAAssurance {
                              * PCA_Security::Security is now pump.func.security_subsystem in SysML.
                              */
                           }
-                          item 'SFT: Only authenticated prescription scanned from the drug container can be used' : Reference :> evidence;
+                          item 'SFT: Only authenticated prescription scanned from the drug container can be used' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCAVerification::verify_prescription_authentication,
+                              PCAVerification::verify_enter_prescription);
+                          }
                         }
                         requirement 'Drug library enforces hard/soft limits' : Fact :> premises {
-                          item 'Requirement R5.9.0(3): Drug Library Checking' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=drug%20library%20checking";
-                            ref :>> artifacts = PCARequirements::drug_library_checking;
-                            comment
+                          item 'Requirement R5.9.0(3): drug_library_checking' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * drug_library_checking, R5.9.0(3).
+                             * Requirements document:  R5.9.0(3) Drug Library Checking,
+                             * ICE-PCA-Requirements.pdf#nameddest=drug%20library%20checking
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::drug_library_checking,
+                              PCAVerification::verify_drug_library_checking);
                           }
                           item 'Architecture: PCA_Drug_Library::drug_library_thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Drug_Library.sysml";
@@ -3067,7 +3598,14 @@ package PCAAssurance {
                              * in SysML.
                              */
                           }
-                          item 'SFT: Drug library is accessed for drug prescribed and hard/soft limits checked' : Reference :> evidence;
+                          item 'SFT: Drug library is accessed for drug prescribed and hard/soft limits checked' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCAVerification::verify_drug_in_library,
+                              PCAVerification::verify_drug_library_checking,
+                              PCAVerification::verify_soft_limit_confirmation,
+                              PCAVerification::verify_hard_limit);
+                          }
                         }
                       }
                     }
@@ -3080,32 +3618,41 @@ package PCAAssurance {
                       #Strategy <'S2.2.H.8'> 'Strategy 2.2.H.8: Make alarms/warnings loud, distinctive, and redundant' :> strategies {
                         requirement <'R2.2.H.8'> 'Rationale 2.2.H.8: Loud, distinctive alarms/warnings are hard to ignore, minimizing false alarms reduces alarm fatigue, rendundant alarms make it more likely that someone will hear/see them' : Rationale :> rationale;
                         requirement 'Fact 2.2.H.8.1: Alarm/warning tone and volume follow IEC 60601-1-8 1.3.1' : Fact :> premises {
-                          item 'Requirement R5.4.3(1) Audible Alarm Signals' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=audible%20alarms%20signals";
-                            ref :>> artifacts = PCARequirements::audible_alarms_signals;
-                            comment
+                          item 'Requirement R5.4.3(1): audible_alarms_signals' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * audible_alarms_signals, R5.4.3(1).
+                             * Requirements document:  R5.4.3(1) Audible Alarm Signals,
+                             * ICE-PCA-Requirements.pdf#nameddest=audible%20alarms%20signals
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::audible_alarms_signals,
+                              PCAVerification::verify_audible_alarms_signals);
                           }
-                          item 'Requirement R5.4.3(2) Auditory Volume' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=auditory%20volume";
-                            ref :>> artifacts = PCARequirements::auditory_volume;
-                            comment
+                          item 'Requirement R5.4.3(2): auditory_volume' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * auditory_volume, R5.4.3(2).
+                             * Requirements document:  R5.4.3(2) Auditory Volume,
+                             * ICE-PCA-Requirements.pdf#nameddest=auditory%20volume
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::auditory_volume,
+                              PCAVerification::verify_auditory_volume);
                           }
-                          item 'Requirement R5.4.3(1) Alarm Melody' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=alarm%20melody";
-                            ref :>> artifacts = PCARequirements::alarm_melody;
-                            comment
+                          item 'Requirement R5.4.3(3): alarm_melody' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements' alarm_melody,
-                             * R5.4.3(3) (R5.4.3(1) in Draft 0.11).
+                             * Requirements document:  R5.4.3(1) Alarm Melody,
+                             * ICE-PCA-Requirements.pdf#nameddest=alarm%20melody
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::alarm_melody,
+                              PCAVerification::verify_alarm_melody);
                           }
                           item 'Architecture: PCA_Control_Panel::pca_speaker.imp and PCA_Control_Panel.ui_thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -3119,7 +3666,14 @@ package PCAAssurance {
                              * pump.func.gui_subsystem.control_panel.ui_process.ui_thread in SysML.
                              */
                           }
-                          item 'SFT: Measure alarm/warning volume and tone' : Reference :> evidence;
+                          item 'SFT: Measure alarm/warning volume and tone' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCAVerification::verify_audible_alarms_signals,
+                              PCAVerification::verify_auditory_volume,
+                              PCAVerification::verify_alarm_melody,
+                              PCAVerification::verify_harmonic_components);
+                          }
                         }
                         requirement <'C2.2.H.8.1'> 'Claim 2.2.H.8.1: False alarms/warnings are minimized to reduce alarm fatigue' : Claim :> premises {
                           #Strategy <'S2.2.H.8.1'> 'Strategy 2.2.H.8.1: No way to verify that alarms/warnings are minimized, or that alarm fatigue is reduced.' :> strategies {
@@ -3129,14 +3683,17 @@ package PCAAssurance {
                           }
                         }
                         requirement 'Fact 2.2.H.8.2: Alarms/warnings sounded and displayed on control panel and ICE console' : Fact :> premises {
-                          item 'Requirement R5.7.0(2): ICE Alarms' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=ICE%20alarms";
-                            ref :>> artifacts = PCARequirements::network_alarms;
-                            comment
+                          item 'Requirement R5.7.0(2): network_alarms' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * network_alarms, R5.7.0(2).
+                             * Requirements document:  R5.7.0(2) ICE Alarms,
+                             * ICE-PCA-Requirements.pdf#nameddest=ICE%20alarms
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::network_alarms,
+                              PCAVerification::verify_network_alarms);
                           }
                           item 'Architecture: PCA_Operation_Threads::ICE_Thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Communication.sysml";
@@ -3158,7 +3715,10 @@ package PCAAssurance {
                              * pump.func.communication_subsystem.network_controller in SysML.
                              */
                           }
-                          item 'SFT: Alarms/warning relayed to ICE console' : Reference :> evidence;
+                          item 'SFT: Alarms/warning relayed to ICE console' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = PCAVerification::verify_network_alarms;
+                          }
                         }
                       }
                     }
@@ -3176,32 +3736,41 @@ package PCAAssurance {
                           }
                         }
                         requirement 'Fact 2.2.H.9.1: Alarm/warning tone and volume follow IEC 60601-1-8 1.3.1' : Fact :> premises {
-                          item 'Requirement R5.4.3(1) Audible Alarm Signals' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=audible%20alarms%20signals";
-                            ref :>> artifacts = PCARequirements::audible_alarms_signals;
-                            comment
+                          item 'Requirement R5.4.3(1): audible_alarms_signals' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * audible_alarms_signals, R5.4.3(1).
+                             * Requirements document:  R5.4.3(1) Audible Alarm Signals,
+                             * ICE-PCA-Requirements.pdf#nameddest=audible%20alarms%20signals
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::audible_alarms_signals,
+                              PCAVerification::verify_audible_alarms_signals);
                           }
-                          item 'Requirement R5.4.3(2) Auditory Volume' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=auditory%20volume";
-                            ref :>> artifacts = PCARequirements::auditory_volume;
-                            comment
+                          item 'Requirement R5.4.3(2): auditory_volume' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * auditory_volume, R5.4.3(2).
+                             * Requirements document:  R5.4.3(2) Auditory Volume,
+                             * ICE-PCA-Requirements.pdf#nameddest=auditory%20volume
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::auditory_volume,
+                              PCAVerification::verify_auditory_volume);
                           }
-                          item 'Requirement R5.4.3(1) Alarm Melody' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=alarm%20melody";
-                            ref :>> artifacts = PCARequirements::alarm_melody;
-                            comment
+                          item 'Requirement R5.4.3(3): alarm_melody' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements' alarm_melody,
-                             * R5.4.3(3) (R5.4.3(1) in Draft 0.11).
+                             * Requirements document:  R5.4.3(1) Alarm Melody,
+                             * ICE-PCA-Requirements.pdf#nameddest=alarm%20melody
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::alarm_melody,
+                              PCAVerification::verify_alarm_melody);
                           }
                           item 'Architecture: PCA_Control_Panel::pca_speaker.imp and PCA_Control_Panel.ui_thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -3215,7 +3784,14 @@ package PCAAssurance {
                              * pump.func.gui_subsystem.control_panel.ui_process.ui_thread in SysML.
                              */
                           }
-                          item 'SFT: Measure alarm/warning volume and tone' : Reference :> evidence;
+                          item 'SFT: Measure alarm/warning volume and tone' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCAVerification::verify_audible_alarms_signals,
+                              PCAVerification::verify_auditory_volume,
+                              PCAVerification::verify_alarm_melody,
+                              PCAVerification::verify_harmonic_components);
+                          }
                         }
                         requirement <'C2.2.H.9.2'> 'Claim 2.2.H.9.2: Messages are meaningful and unambiguous' : Claim :> premises {
                           #Strategy <'S2.2.H.9.2'> 'Strategy 2.2.H.9.2: Test focus group of clinicians for their understanding of messages' :> strategies {
@@ -3226,14 +3802,17 @@ package PCAAssurance {
                           }
                         }
                         requirement 'Fact 2.2.H.9.2: Control panel displays helpful messages' : Fact :> premises {
-                          item 'Requirement R5.5.0(4) Helpful messages' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=helpful%20messages";
-                            ref :>> artifacts = PCARequirements::helpful_messages;
-                            comment
+                          item 'Requirement R5.5.0(4): helpful_messages' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * helpful_messages, R5.5.0(4).
+                             * Requirements document:  R5.5.0(4) Helpful messages,
+                             * ICE-PCA-Requirements.pdf#nameddest=helpful%20messages
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::helpful_messages,
+                              PCAVerification::verify_helpful_messages);
                           }
                           item 'Architecture: PCA_Control_Panel.ui_thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -3245,7 +3824,10 @@ package PCAAssurance {
                              * pump.func.gui_subsystem.control_panel.ui_process.ui_thread in SysML.
                              */
                           }
-                          item 'SFT: Verify helpful messages' : Reference :> evidence;
+                          item 'SFT: Verify helpful messages' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = PCAVerification::verify_helpful_messages;
+                          }
                         }
                       }
                     }
@@ -3259,14 +3841,17 @@ package PCAAssurance {
                           item 'Focus group summary' : Reference :> evidence;
                         }
                         requirement 'Fact 2.2.H.10.2: Infusion rate displayed on control panel and ICE console' : Fact :> premises {
-                          item 'Requirement R5.5.0(23): Display Infusion Rate' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=display%20infusion%20rate";
-                            ref :>> artifacts = PCARequirements::display_infusion_rate;
-                            comment
+                          item 'Requirement R5.5.0(23): display_infusion_rate' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * display_infusion_rate, R5.5.0(23).
+                             * Requirements document:  R5.5.0(23) Display Infusion Rate,
+                             * ICE-PCA-Requirements.pdf#nameddest=display%20infusion%20rate
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::display_infusion_rate,
+                              PCAVerification::verify_display_infusion_rate);
                           }
                           item 'Architecture: PCA_Control_Panel::ui_thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -3278,14 +3863,17 @@ package PCAAssurance {
                              * pump.func.gui_subsystem.control_panel.ui_process.ui_thread in SysML.
                              */
                           }
-                          item 'Requirement R5.7.0(1): ICE Operating Status' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=ICE%20operating%20status";
-                            ref :>> artifacts = PCARequirements::network_operating_status;
-                            comment
+                          item 'Requirement R5.7.0(1): network_operating_status' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * network_operating_status, R5.7.0(1).
+                             * Requirements document:  R5.7.0(1) ICE Operating Status,
+                             * ICE-PCA-Requirements.pdf#nameddest=ICE%20operating%20status
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::network_operating_status,
+                              PCAVerification::verify_network_operating_status);
                           }
                           item 'Architecture: PCA_Operation_Threads::ICE_Thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Communication.sysml";
@@ -3297,7 +3885,12 @@ package PCAAssurance {
                              * pump.func.communication_subsystem.network_controller.nit in SysML.
                              */
                           }
-                          item 'SFT: Check that infusion rate/operating status displayed on control panel and ICE console' : Reference :> evidence;
+                          item 'SFT: Check that infusion rate/operating status displayed on control panel and ICE console' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCAVerification::verify_display_infusion_rate,
+                              PCAVerification::verify_network_operating_status);
+                          }
                         }
                       }
                     }
@@ -3313,14 +3906,18 @@ package PCAAssurance {
                       #Strategy 'Trace mitigation to requirements, architecture, SFT' :> strategies {
                         requirement 'Tracing is how the fact of mitigation is established' : Rationale :> rationale;
                         requirement 'Trace Mitigation to Requirements' : Fact :> premises {
-                          item 'Requirement R4.2.0(3): Minimum Time Between Patient-Requested Bolus' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=minimum%20time%20between%20patient-requested%20bolus";
-                            ref :>> artifacts = PCARequirements::minimum_time_between_patient_requested_bolus;
-                            comment
+                          item 'Requirement R4.2.0(3): minimum_time_between_patient_requested_bolus' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * minimum_time_between_patient_requested_bolus, R4.2.0(3).
+                             * Requirements document:  R4.2.0(3) Minimum Time Between
+                             * Patient-Requested Bolus,
+                             * ICE-PCA-Requirements.pdf#nameddest=minimum%20time%20between%20patient-requested%20bolus
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::minimum_time_between_patient_requested_bolus,
+                              PCAVerification::verify_minimum_time_between_patient_requested_bolus);
                           }
                         }
                         requirement 'Trace Mitigation to Architecture' : Fact :> premises {
@@ -3337,7 +3934,11 @@ package PCAAssurance {
                           }
                         }
                         requirement 'Trace Mitigation to Test' : Fact :> premises {
-                          item 'SFT: Show that no patient bolus delivered before minimum time between bolus' : Reference :> evidence;
+                          item 'SFT: Show that no patient bolus delivered before minimum time between bolus' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCAVerification::verify_minimum_time_between_patient_requested_bolus);
+                          }
                         }
                       }
                     }
@@ -3352,14 +3953,17 @@ package PCAAssurance {
                       #Strategy <'S2.2.H.14'> 'Strategy 2.2.H.14: Require patient authentication before operation' :> strategies {
                         requirement <'R2.2.H.14'> 'Rationale 2.2.H.14: Substantially reduce mistakes, and inhibit deliberate misuse' : Rationale :> rationale;
                         requirement 'Trace to Requirements' : Fact :> premises {
-                          item 'Requirement R7.1.0(2): Patient Authentication' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=patient%20authentication";
-                            ref :>> artifacts = PCARequirements::patient_authentication;
-                            comment
+                          item 'Requirement R7.1.0(2): patient_authentication' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * patient_authentication, R7.1.0(2).
+                             * Requirements document:  R7.1.0(2) Patient Authentication,
+                             * ICE-PCA-Requirements.pdf#nameddest=patient%20authentication
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::patient_authentication,
+                              PCAVerification::verify_patient_authentication);
                           }
                         }
                         requirement 'Trace to Architecture' : Fact :> premises {
@@ -3383,14 +3987,17 @@ package PCAAssurance {
                       #Strategy 'Trace mitigation to requirements, architecture, SFT' :> strategies {
                         requirement 'Tracing is how the fact of mitigation is established' : Rationale :> rationale;
                         requirement 'Requirement: R7.1.0(1) Clinician Authentication' : Fact :> premises {
-                          item 'Reference to requirements for clinician authentication' : Reference :> evidence {
-                            :>> location = "ICE-PCA-Requirements.pdf#nameddest=clinician%20authentication";
-                            ref :>> artifacts = PCARequirements::clinician_authentication;
-                            comment
+                          item 'Requirement R7.1.0(1): clinician_authentication' : Reference :> evidence {
+                            doc
                             /*
-                             * SFS (2026-12-16):  the requirement is PCARequirements'
-                             * clinician_authentication, R7.1.0(1).
+                             * Requirements document:  clinician authentication,
+                             * ICE-PCA-Requirements.pdf#nameddest=clinician%20authentication
                              */
+
+                            :>> location = "PCARequirements.sysml, PCAVerification.sysml";
+                            ref :>> artifacts = (
+                              PCARequirements::clinician_authentication,
+                              PCAVerification::verify_clinician_authentication);
                           }
                         }
                         requirement 'Architecture: PCA_Security::security.imp' : Fact :> premises {
@@ -3406,7 +4013,10 @@ package PCAAssurance {
                           }
                         }
                         requirement 'Trace Mitigation to Test' : Fact :> premises {
-                          item 'Reference to test demonstrating mitigation' : Reference :> evidence;
+                          item 'Reference to test demonstrating mitigation' : Reference :> evidence {
+                            :>> location = "PCAVerification.sysml";
+                            ref :>> artifacts = PCAVerification::verify_clinician_authentication;
+                          }
                         }
                       }
                     }

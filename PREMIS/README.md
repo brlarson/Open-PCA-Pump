@@ -1,15 +1,19 @@
 # PREMIS → SysML
 
-`../PCAAssurance.sysml` is generated from the Open PCA Pump assurance case authored in Argevide's
+`../PCAAssurance.sysml` was generated from the Open PCA Pump assurance case authored in Argevide's
 PREMIS, exported as JSON (`Open PCA Pump Assurance Case (Brian Larson).json`), in the TRUST-IT style
 of `AssurancePremis` (SFS-library's `PREMIS` folder), a looser form of the SFS library's `Assurance` that
 can hold an argument still being developed, as this one is.
+
+Since 2026-12-28 `PCAAssurance.sysml` is the source. It is edited itself, no longer matches the export,
+and is not to be regenerated. The export and these scripts are kept to show where it came from, and to
+compare with a new export.
 
 From this folder:
 
 ```bash
 python3 json2tree.py "Open PCA Pump Assurance Case (Brian Larson).json" tree.json
-python3 gen.py tree.json ../PCARequirements.sysml ../PCAAssurance.sysml
+python3 gen.py tree.json ../PCARequirements.sysml /tmp/from_premis.sysml
 rm tree.json
 ```
 
@@ -27,5 +31,6 @@ rm tree.json
   metaobject, and each location the SysML file that declares it. It also fills PREMIS's placeholders (`PH`). It prints what it mapped, and any
   requirement reference it couldn't.
 
-To bring in a new PREMIS export, replace the JSON, regenerate, and check the diff; then check with
-Syside and Conform.py, as for any change to the model.
+`gen.py` won't write over an existing file. Write outside this repository, or Syside will find two
+`PCAAssurance` packages. To bring in changes from a new PREMIS export, generate a file
+from the old export and one from the new, and make the differences between them in `PCAAssurance.sysml`.

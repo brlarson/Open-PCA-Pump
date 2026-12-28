@@ -15,6 +15,8 @@ package PCARequirements {
    *   - R4.2.0(1), R4.3.0(1), R5.4.3(5), R5.4.4(1) and R5.4.4(2) are numbered but not named:  named
    *     here (patient_bolus_VTBI, square_bolus, paused_alarms_reactivate, alarms_in_order,
    *     network_loss_reactivates_alarms);  R5.5.0(8) and R5.8.0(7) are "(removed)", and left out;
+   *     R5.7.0(5), resuming infusion over the network, the Requirements have, but was removed here
+   *     (2026-12-28):  infusion is resumed only at the pump, by the start button (R5.5.0(22));
    *   - two requirements are named max dose warning (R4.2.0(5), R4.3.0(7)), and two empty-reservoir
    *     alarm (R5.8.0(10), R6.2.0(7)):  named here for the bolus and for what each says.
    *
@@ -145,7 +147,6 @@ package PCARequirements {
     require device_parameters;
     require start_infusion;
     require resume_infusion;
-    require network_resume_infusion;
     require basal_under_infusion_warning;
     require bolus_under_infusion_warning;
     require square_bolus_under_infusion_warning;
@@ -1134,7 +1135,10 @@ package PCARequirements {
   requirement <'R5.5.0(22)'> resume_infusion : PCA_Requirement {
     doc /* The PCA pump shall resume prescribed infusion when the Start button is pressed. */
     // the Requirements cite UC7
-    @Satisfies { steps = (UC7::s1 meta SysML::Usage, UC7::s2 meta SysML::Usage); }
+    @Satisfies {
+      steps = (UC7::s1 meta SysML::Usage, UC7::s2 meta SysML::Usage,
+        UC5::uc5_4 meta SysML::Usage, UC5::uc5_5 meta SysML::Usage);
+    }
     require start_button;
   }
 
@@ -1243,12 +1247,7 @@ package PCARequirements {
     @Satisfies { steps = (UC4::uc4_3 meta SysML::Usage, UC4::uc4_4 meta SysML::Usage); }
   }
 
-  requirement <'R5.7.0(5)'> network_resume_infusion : PCA_Requirement {
-    doc /* The PCA pump shall resume prescribed infusion when commanded through its Network
-      * Interface. */
-    // the Requirements cite UC5.5
-    @Satisfies { steps = (UC5::uc5_4 meta SysML::Usage, UC5::uc5_5 meta SysML::Usage); }
-  }
+  // R5.7.0(5), network_resume_infusion, was removed 2026-12-28
 
   requirement <'R5.7.0(6)'> stand_alone : PCA_Requirement {
     doc /* When the PCA pump is not connected to a network, or the network connection fails, the
@@ -1921,7 +1920,6 @@ package PCARequirements {
     allocate network_alarms to pump.func.communication_subsystem.network_controller.nit;
     allocate network_bolus_duration to pump.func.communication_subsystem.network_controller.nit;
     allocate network_KVO_rate to pump.func.communication_subsystem.network_controller.nit;
-    allocate network_resume_infusion to pump.func.communication_subsystem.network_controller.nit;
     allocate stand_alone to pump.func.communication_subsystem.network_controller.nit;
     allocate network_inactivate_alarms to pump.func.communication_subsystem.network_controller.nit;
 
@@ -1931,7 +1929,6 @@ package PCARequirements {
     allocate network_alarms to pump.func.communication_subsystem.nic;
     allocate network_bolus_duration to pump.func.communication_subsystem.nic;
     allocate network_KVO_rate to pump.func.communication_subsystem.nic;
-    allocate network_resume_infusion to pump.func.communication_subsystem.nic;
     allocate provisioning_channel_disjointness to pump.func.communication_subsystem.nic;
 
     // maintenance processor

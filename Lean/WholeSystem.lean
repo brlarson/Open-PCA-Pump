@@ -234,7 +234,23 @@ structure Correct (M : Model) : Prop where
       r.step i = PCA.Trans.alarm_kvo_ButtonDuringSquare ∨
       r.step i = PCA.Trans.alarm_kvo_PumpCCBRate ∨
       r.step i = PCA.Trans.alarm_kvo_PumpBasalRate ∨
-      r.step i = PCA.Trans.alarm_kvo_PumpPatientButtonVTBI) →
+      r.step i = PCA.Trans.alarm_kvo_PumpPatientButtonVTBI ∨
+      r.step i = PCA.Trans.stop_PumpBasalRate ∨
+      r.step i = PCA.Trans.stop_PumpPatientButtonVTBI ∨
+      r.step i = PCA.Trans.stop_PumpCCBRate ∨
+      r.step i = PCA.Trans.stop_ButtonDuringSquare ∨
+      r.step i = PCA.Trans.stop_PumpKVORate ∨
+      r.step i = PCA.Trans.alarm_halt_WaitForStart_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_WaitForStart_stop_pumping_completely ∨
+      r.step i = PCA.Trans.network_kvo_PumpBasalRate ∨
+      r.step i = PCA.Trans.network_kvo_PumpPatientButtonVTBI ∨
+      r.step i = PCA.Trans.network_kvo_PumpCCBRate ∨
+      r.step i = PCA.Trans.network_kvo_ButtonDuringSquare ∨
+      r.step i = PCA.Trans.resume_network_kvo ∨
+      r.step i = PCA.Trans.alarm_kvo_PumpNetworkKVORate ∨
+      r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_stop_pumping_completely ∨
+      r.step i = PCA.Trans.stop_PumpNetworkKVORate) →
     ∃ snd : Occurrence,
       SYS.PCA_Function_i.target M.pcaFunction .o_sa_1_value
           (realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value (birth snd))) (birth snd) ∧
@@ -295,7 +311,23 @@ structure Correct (M : Model) : Prop where
       r.step i = PCA.Trans.alarm_kvo_ButtonDuringSquare ∨
       r.step i = PCA.Trans.alarm_kvo_PumpCCBRate ∨
       r.step i = PCA.Trans.alarm_kvo_PumpBasalRate ∨
-      r.step i = PCA.Trans.alarm_kvo_PumpPatientButtonVTBI) →
+      r.step i = PCA.Trans.alarm_kvo_PumpPatientButtonVTBI ∨
+      r.step i = PCA.Trans.stop_PumpBasalRate ∨
+      r.step i = PCA.Trans.stop_PumpPatientButtonVTBI ∨
+      r.step i = PCA.Trans.stop_PumpCCBRate ∨
+      r.step i = PCA.Trans.stop_ButtonDuringSquare ∨
+      r.step i = PCA.Trans.stop_PumpKVORate ∨
+      r.step i = PCA.Trans.alarm_halt_WaitForStart_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_WaitForStart_stop_pumping_completely ∨
+      r.step i = PCA.Trans.network_kvo_PumpBasalRate ∨
+      r.step i = PCA.Trans.network_kvo_PumpPatientButtonVTBI ∨
+      r.step i = PCA.Trans.network_kvo_PumpCCBRate ∨
+      r.step i = PCA.Trans.network_kvo_ButtonDuringSquare ∨
+      r.step i = PCA.Trans.resume_network_kvo ∨
+      r.step i = PCA.Trans.alarm_kvo_PumpNetworkKVORate ∨
+      r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_stop_pumping_completely ∨
+      r.step i = PCA.Trans.stop_PumpNetworkKVORate) →
     ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target M.operationThreadGroup .ifl_value (realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value (birth snd))) (birth snd)
   /-- PC's value sent across `mtbb_value` reaches its receiver -/
   mtbbValue : ∀ {n} (r : Run (PC.machine M.pc) n),

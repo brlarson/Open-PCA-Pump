@@ -14,7 +14,7 @@ components carries what its receiver assumes.
 | `Platform/` | The medical-device platform the pump refines. |
 | `PCARequirements.sysml`, `PCAStakeholder.sysml`, `PCAUseCase.sysml`, `PCAScenarioVariables.sysml` | The natural-language requirements, the stakeholders and their goals, and the use cases. |
 | `PCASpecifications.sysml` | Each formal specification (`@Assert`) with the requirement it expresses, the part or port that implements it, and the theorems that prove it. |
-| `PCAVerification.sysml` | How each numbered requirement is to be verified:  one or more cases of the SFS library's Verification Case Pattern (`VCP`), with the criterion that decides each, and the theorems and proof obligations that bear on it. The tests, inspections and demonstrations have not been done. |
+| `PCAVerification.sysml` | How each numbered requirement is to be verified:  one or more cases of the SFS library's Verification Capture Point (`VCP`), with the criterion that decides each, and the theorems and proof obligations that bear on it. The tests, inspections and demonstrations have not been done. |
 | `PCAAssurance.sysml`, `PREMIS/` | The assurance case, generated from Argevide's PREMIS (see `PREMIS/README.md`). |
 | `BossConformance.sysml` | How the Boss thread's state machine follows the Normal Operation use case. |
 | `UCM/pca.jucm` | The use case maps. |

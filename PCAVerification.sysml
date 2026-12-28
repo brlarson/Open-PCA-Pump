@@ -4,7 +4,7 @@ package PCAVerification {
   doc
   /*
    * How each numbered requirement of PCARequirements is to be verified.  Each case is a VCP (the
-   * SFS library's Verification Case Pattern):  its subject, the pump;  actualValue, what is found;
+   * SFS library's Verification Capture Point):  its subject, the pump;  actualValue, what is found;
    * criterion, what decides whether it passes;  and the verdict.  Its short name is the
    * requirement's number with V for R (V4.1.0(5) verifies R4.1.0(5)), and a suffix where a
    * requirement needs several.  Its doc gives the procedure.
@@ -22,13 +22,13 @@ package PCAVerification {
    *   - a value of the design (iPCA_Properties), in the cases named _design:  these have a verdict
    *     now, by analysis;  see their docs for the three that fail.
    *
-   * proof names the Lean theorems (Lean/, checked by "lake build") that bear on the requirement,
-   * and po the proof obligations they rest on, by file and name (PO/PCA_0.po
-   * Rate_Controller.i::sap).  They are evidence beside the test's, not the verdict:  a theorem is
-   * about the model, and only as good as what the model assumes of sensors, the mechanical pump and
-   * other hardware.  So after "Proved:", the doc says how much of the requirement they cover, and
-   * after "Gap:", where the design does not meet the requirement, or the requirement can't be
-   * judged as written.  A case with neither proof nor po has none.
+   * VCP's proof names the Lean theorems (Lean/, checked by "lake build") that bear on the
+   * requirement, in full, and its po the proof obligations they rest on, by file and name
+   * (PO/PCA_0.po Rate_Controller.i::sap).  They are evidence beside the test's, not the verdict:
+   * a theorem is about the model, and only as good as what the model assumes of sensors, the
+   * mechanical pump and other hardware.  So after "Proved:", the doc says how much of the
+   * requirement they cover, and after "Gap:", where the design does not meet the requirement, or
+   * the requirement can't be judged as written.  A case with neither proof nor po has none.
    *
    * The goals and other unnumbered requirements are verified by the cases of the requirements they
    * require.
@@ -108,10 +108,6 @@ package PCAVerification {
     attribute prescription : iPCA_Types::Prescription { doc /* the one the test infuses */ }
     attribute drugRecord : iPCA_Types::DrugRecord {
       doc /* the prescribed drug's, in the test's drug library */ }
-    attribute proof : String[0..*] {
-      doc /* the Lean theorems that bear on the requirement, by their full names */ }
-    attribute po : String[0..*] {
-      doc /* the proof obligations they rest on, by file and name */ }
   }
 
   // what a test sets, or measures to compare the pump with

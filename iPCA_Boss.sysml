@@ -88,7 +88,7 @@ package iPCA_Boss {
        * each, named <name>_<p> (and <name>_timeout), as each takes its own event;  a timeout is in
        * seconds (BLESS 1.0 min is 60.0).
        *
-       * Changed to conform to UseCase's Normal_Operation (UC1, 2026-12-10;  BossConformance says where each state and
+       * Changed to conform to PCAUseCase's Normal_Operation (UC1, 2026-12-10;  BossConformance says where each state and
        * transition is in UC1):  the states of UC2, UC3 and
        * EC1, carried out by Patient_Bolus_Checker and Rate_Controller, and Initialization_fail,
        * UC1_12_prime_stop, UC1_14_display_press_start and UC7_resume_infusion_after_stop, none of

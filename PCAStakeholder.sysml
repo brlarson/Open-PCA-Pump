@@ -1,7 +1,7 @@
-//Stakeholder.sysml
+//PCAStakeholder.sysml
 //the Open PCA Pump's stakeholders and their goals, from the Open PCA Pump Requirements
 //(artifact-requirements:  OpenPCArequirements.tex, tex/overview.tex)
-package Stakeholder {
+package PCAStakeholder {
   doc
   /*
    * The stakeholders of the Open PCA Pump and their goals, as concerns (SysML v2's concern def,

@@ -21,7 +21,7 @@ package PCARequirements {
    * Decomposition.  A requirement met by several lower-level requirements requires them
    * (require r;  a reference to a requirement usage declared at package level), so one
    * requirement may be required by several.  g0_safe_pain_relief is the root;  it requires the
-   * other system goals (Requirements 2.8), each framing its Stakeholder concern (G1 .. G8), and
+   * other system goals (Requirements 2.8), each framing its PCAStakeholder concern (G1 .. G8), and
    * every requirement here is reached from it.  The goals require the requirements that meet
    * them, read from the use cases and exception cases each requirement comes from (whose goals
    * the Requirements list).  Below the goals, the decomposition is the Requirements' own:
@@ -40,7 +40,7 @@ package PCARequirements {
    *     Diagnostics and Fail-Stop, 7 Security, and 8 Labeling's two paragraphs (labeling, and the
    *     electrical requirements "upheld by the design").
    *
-   * Use cases.  Each requirement refers to the use case steps (UseCase) it bears on, by the SFS
+   * Use cases.  Each requirement refers to the use case steps (PCAUseCase) it bears on, by the SFS
    * library's Assert metadata:
    *   - @Satisfies:  the steps that carry out what the requirement demands (clinician
    *     authentication:  UC1.4, UC3.2, EC14.1);
@@ -79,49 +79,49 @@ package PCARequirements {
   private import iPCA_Medical_Device::PCA_Pump_System;
   private import Assert::Satisfies;
   private import Assert::Upholds;
-  private alias UC1 for UseCase::Normal_Operation;
-  private alias UC2 for UseCase::Patient_Requested_Bolus;
-  private alias UC3 for UseCase::Clinician_Requested_Bolus;
-  private alias UC4 for UseCase::Externally_Detected_Hazard;
-  private alias UC5 for UseCase::Resume_After_Externally_Detected_Hazard;
-  private alias UC6 for UseCase::Audible_Alarm_Inactivation;
-  private alias UC7 for UseCase::Resume_Infusion;
-  private alias UC8 for UseCase::Flush_Pump;
-  private alias UC9 for UseCase::Prime_Pump;
-  private alias EC1 for UseCase::Bolus_Request_Too_Soon;
-  private alias EC2 for UseCase::Drug_Library_Soft_Limit;
-  private alias EC3 for UseCase::Drug_Library_Hard_Limit;
-  private alias EC4 for UseCase::Power_On_Self_Test_Failure;
-  private alias EC5 for UseCase::Internal_Electronic_Failure;
-  private alias EC6 for UseCase::Pump_Priming_Failure;
-  private alias EC7 for UseCase::Over_Flow_Rate_Alarm;
-  private alias EC8 for UseCase::Under_Flow_Rate_Warning;
-  private alias EC9 for UseCase::Pump_Overheating;
-  private alias EC10 for UseCase::Downstream_Occlusion;
-  private alias EC11 for UseCase::Upstream_Occlusion;
-  private alias EC12 for UseCase::Air_In_Line_Embolism;
-  private alias EC13 for UseCase::Maximum_Safe_Dose;
-  private alias EC14 for UseCase::Clinician_Authentication_Failure;
-  private alias EC15 for UseCase::Patient_Authentication_Failure;
-  private alias EC16 for UseCase::Prescription_Authentication_Failure;
-  private alias EC17 for UseCase::Sound_Failure;
-  private alias EC19 for UseCase::Drug_Library_Not_Present_Or_Corrupted;
-  private alias EC20 for UseCase::Reservoir_Low;
-  private alias EC21 for UseCase::Reservoir_Empty;
-  private alias EC22 for UseCase::Diagnostic_Detected_Hazards;
-  private alias EC23 for UseCase::Alert_Stop_Start_Sequence;
+  private alias UC1 for PCAUseCase::Normal_Operation;
+  private alias UC2 for PCAUseCase::Patient_Requested_Bolus;
+  private alias UC3 for PCAUseCase::Clinician_Requested_Bolus;
+  private alias UC4 for PCAUseCase::Externally_Detected_Hazard;
+  private alias UC5 for PCAUseCase::Resume_After_Externally_Detected_Hazard;
+  private alias UC6 for PCAUseCase::Audible_Alarm_Inactivation;
+  private alias UC7 for PCAUseCase::Resume_Infusion;
+  private alias UC8 for PCAUseCase::Flush_Pump;
+  private alias UC9 for PCAUseCase::Prime_Pump;
+  private alias EC1 for PCAUseCase::Bolus_Request_Too_Soon;
+  private alias EC2 for PCAUseCase::Drug_Library_Soft_Limit;
+  private alias EC3 for PCAUseCase::Drug_Library_Hard_Limit;
+  private alias EC4 for PCAUseCase::Power_On_Self_Test_Failure;
+  private alias EC5 for PCAUseCase::Internal_Electronic_Failure;
+  private alias EC6 for PCAUseCase::Pump_Priming_Failure;
+  private alias EC7 for PCAUseCase::Over_Flow_Rate_Alarm;
+  private alias EC8 for PCAUseCase::Under_Flow_Rate_Warning;
+  private alias EC9 for PCAUseCase::Pump_Overheating;
+  private alias EC10 for PCAUseCase::Downstream_Occlusion;
+  private alias EC11 for PCAUseCase::Upstream_Occlusion;
+  private alias EC12 for PCAUseCase::Air_In_Line_Embolism;
+  private alias EC13 for PCAUseCase::Maximum_Safe_Dose;
+  private alias EC14 for PCAUseCase::Clinician_Authentication_Failure;
+  private alias EC15 for PCAUseCase::Patient_Authentication_Failure;
+  private alias EC16 for PCAUseCase::Prescription_Authentication_Failure;
+  private alias EC17 for PCAUseCase::Sound_Failure;
+  private alias EC19 for PCAUseCase::Drug_Library_Not_Present_Or_Corrupted;
+  private alias EC20 for PCAUseCase::Reservoir_Low;
+  private alias EC21 for PCAUseCase::Reservoir_Empty;
+  private alias EC22 for PCAUseCase::Diagnostic_Detected_Hazards;
+  private alias EC23 for PCAUseCase::Alert_Stop_Start_Sequence;
 
   requirement def PCA_Requirement {
     doc /* a requirement of the Open PCA Pump */
     subject pump : PCA_Pump_System;
   }
 
-  // the system goals (Requirements 2.8), each framing its Stakeholder concern
+  // the system goals (Requirements 2.8), each framing its PCAStakeholder concern
 
   requirement g0_safe_pain_relief : PCA_Requirement {
     doc /* The pump will safely infuse drugs intravenously for pain relief:  met by the other
       * goals, the safety architecture, and what labeling and the design must uphold. */
-    frame concern : Stakeholder::Safe_Pain_Relief;
+    frame concern : PCAStakeholder::Safe_Pain_Relief;
     require g1_enough_drug;
     require g2_not_too_much_drug;
     require g3_hazards_notified;
@@ -139,7 +139,7 @@ package PCARequirements {
 
   requirement g1_enough_drug : PCA_Requirement {
     doc /* The patient should receive enough drug to reduce his pain. */
-    frame concern : Stakeholder::Enough_Drug;
+    frame concern : PCAStakeholder::Enough_Drug;
     require pca_pump_function;
     require device_parameters;
     require start_infusion;
@@ -155,7 +155,7 @@ package PCARequirements {
 
   requirement g2_not_too_much_drug : PCA_Requirement {
     doc /* The patient should not receive so much drug that makes him unaware, or is harmful. */
-    frame concern : Stakeholder::Not_Too_Much_Drug;
+    frame concern : PCAStakeholder::Not_Too_Much_Drug;
     require minimum_time_between_patient_requested_bolus;
     require maximum_VTBI;
     require patient_bolus_max_dose_warning;
@@ -173,7 +173,7 @@ package PCARequirements {
   requirement g3_hazards_notified : PCA_Requirement {
     doc /* Clinician(s) should be notified upon occurrence of hazardous conditions, unless alarms
       * have been inactivated. */
-    frame concern : Stakeholder::Hazards_Notified;
+    frame concern : PCAStakeholder::Hazards_Notified;
     require issue_alarms_and_warnings;
     require control_panel_confirms_operation;
     require stand_alone;
@@ -182,14 +182,14 @@ package PCARequirements {
   requirement g4_air_in_line_halts : PCA_Requirement {
     doc /* The PCA pump should detect the smallest-possible air-in-line embolism (bubble) and
       * halt the infusion drug. */
-    frame concern : Stakeholder::Air_In_Line_Halts;
+    frame concern : PCAStakeholder::Air_In_Line_Halts;
     require air_in_line_alarm;
     require halt_pumping;
   }
 
   requirement g5_safe_on_failure : PCA_Requirement {
     doc /* The PCA pump should infuse safely when failures occur or hazards are detected. */
-    frame concern : Stakeholder::Safe_On_Failure;
+    frame concern : PCAStakeholder::Safe_On_Failure;
     require alarm_pump_rate;
     require safety_architecture;
     require diagnostics_and_fail_stop;
@@ -208,7 +208,7 @@ package PCARequirements {
   requirement g6_as_prescribed : PCA_Requirement {
     doc /* Patients should receive the drug as prescribed by their physician, administered by
       * appropriate clinicians. */
-    frame concern : Stakeholder::As_Prescribed;
+    frame concern : PCAStakeholder::As_Prescribed;
     require device_parameters;
     require security;
     require drug_library_checking;
@@ -219,13 +219,13 @@ package PCARequirements {
   requirement g7_health_information_private : PCA_Requirement {
     doc /* Patient's health information should be available to those caring for the patient, and
       * only those. */
-    frame concern : Stakeholder::Health_Information_Private;
+    frame concern : PCAStakeholder::Health_Information_Private;
     require security;
   }
 
   requirement g8_status_visible : PCA_Requirement {
     doc /* PCA pump operational status should be visible. */
-    frame concern : Stakeholder::Status_Visible;
+    frame concern : PCAStakeholder::Status_Visible;
     require control_panel_display;
     require helpful_messages;
     require display_infusion_rate;

@@ -1,13 +1,13 @@
-//UseCase.sysml
+//PCAUseCase.sysml
 //the Open PCA Pump's use cases, from the Open PCA Pump Requirements
 //(artifact-requirements:  OpenPCArequirements.tex, tex/concepts.tex and uc/*.tex)
-package UseCase {
+package PCAUseCase {
   doc
   /*
    * The use cases of the Open PCA Pump (Requirements 3.1, Use Cases:  UC1 .. UC9), each a use
    * case def with its ID as its short name.  Its subject is the PCA pump system, its actor the
    * Requirements' primary actor (the context's Patient, Clinician or PCA_Control_App).  Its
-   * objective frames the system goals the use case relates to (Stakeholder's concerns G0 .. G8),
+   * objective frames the system goals the use case relates to (PCAStakeholder's concerns G0 .. G8),
    * assumes its preconditions and requires its postconditions, each a constraint whose doc is the
    * Requirements' text.  Its main success scenario is a succession of actions s1, s2, ..., in the
    * Requirements' order and numbering (other use cases refer to "steps 1 to 14 of Normal
@@ -38,8 +38,8 @@ package UseCase {
    *
    * The use case maps (UCM/pca.jucm) branch, loop and fork where the Requirements' scenarios are
    * sequences:  their decisions are the use cases' too.  A use case whose map branches reads the
-   * maps' scenario variables (vars : ScenarioVariables::Scenario_State;  UC1 has the only ones, and
-   * the others' vars, inherited from Scenario_Use_Case, is bound to them), and:
+   * maps' scenario variables (vars : PCAScenarioVariables::Scenario_State;  UC1 has the only ones,
+   * and the others' vars, inherited from Scenario_Use_Case, is bound to them), and:
    *   - each OR-fork is a decide node named after it (its doc names the map's fork), each branch a
    *     succession guarded by the map's condition (!x is not vars.x;  alarm_inactivation=
    *     suspended_sound is vars.alarm_inactivation == Audio_Paused);  a condition the map writes
@@ -79,8 +79,8 @@ package UseCase {
   private import iPCA_Context::Clinician;
   private import iPCA_Context::PCA_Control_App;
   private import iPCA_Medical_Device::PCA_Pump_System;
-  private import Stakeholder::*;
-  private import ScenarioVariables::*;
+  private import PCAStakeholder::*;
+  private import PCAScenarioVariables::*;
   private import iPCA_Types::AlarmInactivation;
   private import iPCA_Types::PumpingMode;
 

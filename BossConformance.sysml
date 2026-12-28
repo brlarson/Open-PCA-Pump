@@ -2,18 +2,18 @@
 package BossConformance {
   doc
   /*
-   * Where Boss_Thread (iPCA_Boss) is in Normal_Operation (UC1, UseCase):  each state's @At, the
+   * Where Boss_Thread (iPCA_Boss) is in Normal_Operation (UC1, PCAUseCase):  each state's @At, the
    * UC1 node it is at, and each transition's @Takes, the steps of UC1 it carries out and what its
    * dispatch condition means there (the SFS library's UseCaseConformance);  and back, each UC1
    * node's @CarriedOutBy, the states at it and the transitions that carry it out.  Kept apart from
-   * iPCA_Boss and UseCase, so neither the design nor the use cases depend on the other.  The SFS
+   * iPCA_Boss and PCAUseCase, so neither the design nor the use cases depend on the other.  The SFS
    * Proof Assistant's Conform.py checks it:
    *
    *     python3 -B Conform.py "SFS examples/Open PCA Pump" --machine "iPCA_Boss::'Boss_Thread.i'" \
-   *         --use-case UseCase::Normal_Operation
+   *         --use-case PCAUseCase::Normal_Operation
    */
   private import UseCaseConformance::*;
-  private alias UC1 for UseCase::Normal_Operation;
+  private alias UC1 for PCAUseCase::Normal_Operation;
   private alias Boss for iPCA_Boss::'Boss_Thread.i'::Boss_Thread_States;
 
   // the states:  the node each is at

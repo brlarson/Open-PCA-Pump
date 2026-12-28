@@ -12,7 +12,7 @@ components carries what its receiver assumes.
 |---|---|
 | `iPCA_*.sysml` | The pump: its context, hardware, power, safety, security, control panel, drug library, event log and operation threads, in AADL++ (SysML v2 with AADL's components). The threads' state machines carry the `@Assert` specifications. |
 | `Platform/` | The medical-device platform the pump refines. |
-| `PCARequirements.sysml`, `Stakeholder.sysml`, `UseCase.sysml`, `ScenarioVariables.sysml` | The natural-language requirements, the stakeholders and their goals, and the use cases. |
+| `PCARequirements.sysml`, `PCAStakeholder.sysml`, `PCAUseCase.sysml`, `PCAScenarioVariables.sysml` | The natural-language requirements, the stakeholders and their goals, and the use cases. |
 | `PCASpecifications.sysml` | Each formal specification (`@Assert`) with the requirement it expresses, the part or port that implements it, and the theorems that prove it. |
 | `PCAAssurance.sysml`, `PREMIS/` | The assurance case, generated from Argevide's PREMIS (see `PREMIS/README.md`). |
 | `BossConformance.sysml` | How the Boss thread's state machine follows the Normal Operation use case. |

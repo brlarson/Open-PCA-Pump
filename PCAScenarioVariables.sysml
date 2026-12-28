@@ -1,9 +1,9 @@
-//ScenarioVariables.sysml
-package ScenarioVariables {
+//PCAScenarioVariables.sysml
+package PCAScenarioVariables {
   doc
   /*
    * The variables of the Use Case Maps' scenarios (UCM/pca.jucm), with their equivalents in the
-   * design model:  the first step toward giving UseCase.sysml the use case maps' branches and
+   * design model:  the first step toward giving PCAUseCase.sysml the use case maps' branches and
    * loops, whose conditions read these variables and whose responsibilities set them.
    *
    * Each UCM variable is an attribute of Scenario_State, under its UCM name, so that the maps'

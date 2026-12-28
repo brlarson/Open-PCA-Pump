@@ -1,9 +1,10 @@
 #:schema https://docs.sensmetry.com/schemas/latest/syside.schema.json
 
-# The SFS library replaces the standard library; the AADL-Library and AADL++ are added to it.
+# The SFS library replaces the standard library; the AADL-Library and AADL++ are added to it, and
+# AssurancePremis (SFS-library's PREMIS folder), which PCAAssurance.sysml uses.
 # The paths assume SFS-library and AADL-Library are cloned beside this repository (see README.md).
 std = "../SFS-library/sysml.library"
-include = ["../AADL-Library/aadl.library", "../SFS-library/AADLpp"]
+include = ["../AADL-Library/aadl.library", "../SFS-library/AADLpp", "../SFS-library/PREMIS"]
 
 [format]
 line-width = 100

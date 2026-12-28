@@ -15,7 +15,7 @@ components carries what its receiver assumes.
 | `PCARequirements.sysml`, `PCAStakeholder.sysml`, `PCAUseCase.sysml`, `PCAScenarioVariables.sysml` | The natural-language requirements, the stakeholders and their goals, and the use cases. |
 | `PCASpecifications.sysml` | Each formal specification (`@Assert`) with the requirement it expresses, the part or port that implements it, and the theorems that prove it. |
 | `PCAVerification.sysml` | How each numbered requirement is to be verified:  one or more cases of the SFS library's Verification Capture Point (`VCP`), with the criterion that decides each, and the theorems and proof obligations that bear on it. The tests, inspections and demonstrations have not been done. |
-| `PCAAssurance.sysml`, `PREMIS/` | The assurance case, generated from Argevide's PREMIS (see `PREMIS/README.md`). |
+| `PCAAssurance.sysml`, `PREMIS/` | The assurance case, generated from Argevide's PREMIS (see `PREMIS/README.md`), using SFS-library's `AssurancePremis`. |
 | `BossConformance.sysml` | How the Boss thread's state machine follows the Normal Operation use case. |
 | `UCM/pca.jucm` | The use case maps. |
 | `PO/` | The proof obligations (`<thread>_<n>.po`), generated from the model by the SFS Proof Assistant. |

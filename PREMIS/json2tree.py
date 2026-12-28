@@ -47,7 +47,10 @@ def node(e):
         lt = tt if AUTO.match(tgt['label']) else '(' + tgt['label'] + ') ' + tt[len(tgt['label']) + 2:]
         return {'k': 'el', 'type': t, 'title': lt, 'target': e['label'], 'children': []}
     ch = [node(c) for c in kids[e['label']]]
-    if t == 'Claim' and not any(c['type'] == 'Strategy' for c in ch):
+    # a fact is a claim supported by evidence, or a link to it, and by nothing else;  a claim with no
+    # support is still a claim, one the argument has yet to support
+    kinds = {c['type'] for c in ch} - {'Information'}
+    if t == 'Claim' and kinds and kinds <= {'Reference', 'ReferenceLink'}:
         t = 'Fact'
     n = {'k': 'el', 'type': t, 'id': e['label'], 'title': title(e), 'paras': paras(e.get('description')),
          'location': e.get('address'), 'children': ch}
@@ -61,3 +64,17 @@ top = {'k': 'el', 'type': 'Information', 'title': 'Open PCA Pump Assurance Case'
        'paras': [], 'location': None, 'children': roots}
 json.dump(top, open(OUT, 'w'), indent=1)
 print(collections.Counter(e.get('type') for e in J), len(roots), 'root(s)')
+
+# what the argument still lacks (the Guide's rules, which AssurancePremis doesn't require)
+def lacking(n):
+    kinds = {c['type'] for c in n['children']}
+    if n['type'] == 'Claim' and not kinds - {'Information'}:
+        yield 'claim without support:  ' + n['title']
+    if n['type'] == 'Strategy' and not kinds & {'Claim', 'Fact', 'Assumption'}:
+        yield 'strategy without a premise:  ' + n['title']
+    if n['type'] == 'Strategy' and sum(c['type'] == 'Rationale' for c in n['children']) != 1:
+        yield 'strategy without exactly one rationale:  ' + n['title']
+    for c in n['children']:
+        yield from lacking(c)
+for x in lacking(top):
+    print(x)

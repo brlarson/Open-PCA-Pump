@@ -3,14 +3,15 @@
 package PCAAssurance {
   doc
   /*
-   * The Open PCA Pump's assurance case, in the TRUST-IT style of the SFS library's Assurance,
+   * The Open PCA Pump's assurance case, in the TRUST-IT style, by SFS-library's AssurancePremis,
    * from the assurance case authored in Argevide's PREMIS ("Open PCA Pump Assurance Case (Brian
    * Larson)", folder R&D / KSU, exported as JSON on 2026-12-08), element for element, each owned
    * by its PREMIS parent:  each element's name is its PREMIS title (its label, then its name,
    * where the label is not one PREMIS made), its doc its PREMIS description;  an element whose
    * title begins with an identifier (Claim 2.2.A, Strategy 2.2.A, Rationale 2.2.A, #D2.2.1) has
-   * that as its short name (C2.2.A, S2.2.A, R2.2.A, D2.2.1).  A claim with no strategy is a fact;
-   * a counter-strategy has isCounter true.  The case's subject is the pump, 'PCA_Pump_System.i',
+   * that as its short name (C2.2.A, S2.2.A, R2.2.A, D2.2.1).  A claim supported by evidence alone
+   * is a fact;  a claim with no support is one the argument has yet to support;  a counter-strategy
+   * has isCounter true.  The case's subject is the pump, 'PCA_Pump_System.i',
    * in its context, 'Open_PCA_Context.i'.  PREMIS puts Claim 0 under the information "An
    * argument that ...":  here it is the case's goal, beside that information.  A PREMIS link (a
    * reference used again) is a ref bound to the reference it links.  Unless a reference says
@@ -38,7 +39,7 @@ package PCAAssurance {
    * The PREMIS text, titles included, is as PREMIS has it, so that the two can be kept in step.
    */
 
-  private import Assurance::*;
+  private import AssurancePremis::*;
 
   case <OpenPCAPump> 'Open PCA Pump Assurance Case' : AssuranceCase {
     doc
@@ -171,7 +172,7 @@ package PCAAssurance {
         }
         requirement 'PCA Pump is Major Level of Concern as defined by FDA' : Claim :> claims {
           #Strategy 'Apply criteria in Tables 1 & 2 of FDA Guidance' :> strategies {
-            requirement '2. Is the Software Device intended to be used in combination with a drug or biologic? Yes.' :>> rationale {
+            requirement '2. Is the Software Device intended to be used in combination with a drug or biologic? Yes.' : Rationale :> rationale {
               doc
               /*
                * Second question of Table 1 in FDA Guidance
@@ -453,7 +454,7 @@ package PCAAssurance {
       require PCARequirements::g0_safe_pain_relief;
 
       #Strategy 'Strategy 0: Argue for safety and effectiveness separately, but coordinated' :> strategies {
-        requirement 'Rationale 0: No medical device can be completely safety; its benefit must justify its risk' :>> rationale {
+        requirement 'Rationale 0: No medical device can be completely safety; its benefit must justify its risk' : Rationale :> rationale {
           doc
           /*
            * If you had an ailment that kills 99% of those diagnosed within a year, a drug or device
@@ -471,11 +472,11 @@ package PCAAssurance {
         }
         requirement 'Claim 1: PCA pump is effective' : Claim :> premises {
           #Strategy 'Strategy 1: PCA pump performs intended function which has been clinically verified' :> strategies {
-            requirement 'Rationale 1: PCA pump must perform intended function; that function must be medically effective' :>> rationale;
+            requirement 'Rationale 1: PCA pump must perform intended function; that function must be medically effective' : Rationale :> rationale;
             requirement 'Intended function defined in requirements document' : Assumption :> premises;
             requirement <'C1.1'> 'Claim 1.1: PCA pump performs intended function' : Claim :> premises {
               #Strategy 'Argue over all behaviors, that they are performed correctly, and their composition is the intended function' :> strategies {
-                requirement 'Divide into individual behaviors, and then argue their composition has intended function' :>> rationale;
+                requirement 'Divide into individual behaviors, and then argue their composition has intended function' : Rationale :> rationale;
                 requirement 'Individual behaviors, and intended function, as defined in Requirements' : Assumption :> premises;
                 requirement <'C1.1.1'> 'Claim 1.1.1: Combination of individual behaviors is the intended function' : Claim :> premises {
                   doc
@@ -504,7 +505,7 @@ package PCAAssurance {
                      * function of the PCA pump
                      */
 
-                    requirement <'R1.1.1'> 'Rationale 1.1.1: Requirement define intended function, tracing behavior to requirements shows it\'s part of the intended function' :>> rationale;
+                    requirement <'R1.1.1'> 'Rationale 1.1.1: Requirement define intended function, tracing behavior to requirements shows it\'s part of the intended function' : Rationale :> rationale;
                     requirement 'The Requirements define intended function' : Assumption :> premises;
                     item 'Requirements Reference' : Information :> information {
                       ref item '(Requirements) Draft 1.0.0' :> evidence = 'An argument that Kansas State University\'s Open PCA Pump design is both acceptably safe and effective'.'Requirements: Draft 1.0.0';
@@ -522,7 +523,7 @@ package PCAAssurance {
                   require PCARequirements::basal_flow_rate;
 
                   #Strategy <'S1.1.2'> 'Strategy 1.1.2: Trace to Requirement and System Feature Test' :> strategies {
-                    requirement <'R1.1.2'> 'Rationale 1.1.2: SFT is direct confirmation of behavior defined in requirment' :>> rationale;
+                    requirement <'R1.1.2'> 'Rationale 1.1.2: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
                     requirement 'Basal Rate Required' : Fact :> premises {
                       item 'Requirement: R4.1.0(1) Basal Flow Rate' : Reference :> evidence {
                         :>> location = "ICE-PCA-Requirements.pdf#nameddest=basal%20flow%20rate";
@@ -549,7 +550,7 @@ package PCAAssurance {
                   require PCARequirements::patient_requested_bolus;
 
                   #Strategy <'S1.1.3'> 'Strategy 1.1.3: Trace to Requirement and System Feature Test' :> strategies {
-                    requirement <'R1.1.3'> 'Rationale 1.1.3: SFT is direct confirmation of behavior defined in requirment' :>> rationale;
+                    requirement <'R1.1.3'> 'Rationale 1.1.3: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
                     requirement 'Patient-Bolus Request Required' : Fact :> premises {
                       item 'Requirement: R4.2.0(1) Patient-Requested Bolus' : Reference :> evidence {
                         :>> location = "ICE-PCA-Rrequirements.pdf#nameddest=patient-requested%20bolus";
@@ -570,7 +571,7 @@ package PCAAssurance {
                   require PCARequirements::clinician_requested_bolus;
 
                   #Strategy <'S1.1.4'> 'Strategy 1.1.4: Trace to Requirement and System Feature Test' :> strategies {
-                    requirement <'R1.1.4'> 'Rationale 1.1.4: SFT is direct confirmation of behavior defined in requirment' :>> rationale;
+                    requirement <'R1.1.4'> 'Rationale 1.1.4: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
                     requirement 'Clinician-Requested Bolus Required' : Fact :> premises {
                       item 'Requirement: R4.3.0(2)' : Reference :> evidence {
                         :>> location = "ICE-PCA-Requirements.pdf#nameddest=clinician-requested%20bolus";
@@ -591,7 +592,7 @@ package PCAAssurance {
                   require PCARequirements::stop_infusion;
 
                   #Strategy <'S1.1.5'> 'Strategy 1.1.5: Trace to Requirement and System Feature Test' :> strategies {
-                    requirement <'R1.1.5'> 'Rationale 1.1.5: SFT is direct confirmation of behavior defined in requirment' :>> rationale;
+                    requirement <'R1.1.5'> 'Rationale 1.1.5: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
                     requirement 'Stop Button Halts Infusion Required' : Fact :> premises {
                       item 'Requirement: R5.5.0(6) Stop Infusion' : Reference :> evidence {
                         :>> location = "ICE-PCArequirements.pdf#nameddest=stop infusion";
@@ -619,7 +620,7 @@ package PCAAssurance {
                   require PCARequirements::alarm_stops_basal_rate;
 
                   #Strategy <'S1.1.6'> 'Strategy 1.1.6: Trace to Requirement and System Feature Test' :> strategies {
-                    requirement <'R1.1.6'> 'Rationale 1.1.6: SFT is direct confirmation of behavior defined in requirment' :>> rationale;
+                    requirement <'R1.1.6'> 'Rationale 1.1.6: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
                     requirement 'Pump KVO upon minor hazard Required' : Fact :> premises {
                       item 'Requirement: R4.2.0(6) Alarm Stops Patient-Reqested Bolus' : Reference :> evidence {
                         :>> location = "ICE-PCA-Requirements.pdf#nameddest=alarm%20stops%20patient-requested%20bolus";
@@ -665,7 +666,7 @@ package PCAAssurance {
                   require PCARequirements::alarm_stops_basal_rate;
 
                   #Strategy <'S1.1.7'> 'Strategy 1.1.7: Trace to Requirement and System Feature Test' :> strategies {
-                    requirement <'R1.1.7'> 'Rationale 1.1.7: SFT is direct confirmation of behavior defined in requirment' :>> rationale;
+                    requirement <'R1.1.7'> 'Rationale 1.1.7: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
                     requirement 'Stop on Critical Hazard Required' : Fact :> premises {
                       item 'Requirement: R4.2.0(6) Alarm Stops Patient-Reqested Bolus' : Reference :> evidence {
                         :>> location = "ICE-PCA-Requirements.pdf#nameddest=alarm%20stops%20patient-requested%20bolus";
@@ -705,7 +706,7 @@ package PCAAssurance {
             }
             requirement <'C1.2'> 'Claim 1.2: Effectiveness of intended function demonstrated in clinical trials' : Claim :> premises {
               #Strategy <'S1.2'> 'Strategy 1.2: Clinical trials must be well designed, well executed, the intended function performed, and results are acceptably safe' :> strategies {
-                requirement 'Rationale 4: Valid clinical trials must apply the intended function, and show it\'s acceptably safe' :>> rationale {
+                requirement 'Rationale 4: Valid clinical trials must apply the intended function, and show it\'s acceptably safe' : Rationale :> rationale {
                   ref item 'FDA clinical trials law, regulation, and guidance' :> evidence = 'An argument that Kansas State University\'s Open PCA Pump design is both acceptably safe and effective'.'Evidence'.'Clinical Trials'.'FDA clinical trials law, regulation, and guidance';
                 }
                 requirement 'Clinical trials are well designed' : Fact :> premises {
@@ -726,7 +727,7 @@ package PCAAssurance {
         }
         requirement 'Claim 2: PCA pump is acceptably safe' : Claim :> premises {
           #Strategy 'Strategy 2: Residule risk of potential hazards after mitigations is acceptable considering the theraputic value of its intended function' :> strategies {
-            requirement 'Theraputic value justifies risk' :>> rationale {
+            requirement 'Theraputic value justifies risk' : Rationale :> rationale {
               doc
               /*
                * This is the central value question to be answered:
@@ -786,7 +787,7 @@ package PCAAssurance {
                  * process records to show that good people tried to find all hazards.
                  */
 
-                requirement 'Diligent searching by competent professionals is the best that can be done' :>> rationale {
+                requirement 'Diligent searching by competent professionals is the best that can be done' : Rationale :> rationale {
                   doc
                   /*
                    * Of course, hazards can be missed, but that all hazards have been identified
@@ -823,7 +824,7 @@ package PCAAssurance {
                  * Grouping hazards makes the argument easier to understand
                  */
 
-                requirement <'R2.2'> 'Rationale 2.2: Mitigation of each hazard adds confidence of safety' :>> rationale {
+                requirement <'R2.2'> 'Rationale 2.2: Mitigation of each hazard adds confidence of safety' : Rationale :> rationale {
                   item <'D2.2.1'> '#D2.2.1: Incomplete list of hazards types (Claim 2.1 not satisfied)' : Information :> information;
                   item <'D2.2.2'> '#D2.2.2: Operational hazards have NOT been mitigated' : Information :> information;
                 }
@@ -834,7 +835,7 @@ package PCAAssurance {
                    */
 
                   #Strategy <'S2.2.A'> 'Strategy 2.2.A Induction over operational hazards' :> strategies {
-                    requirement <'R2.2.A'> 'Rationale 2.2.A: Mitigation of each hazard adds confidence to safety' :>> rationale {
+                    requirement <'R2.2.A'> 'Rationale 2.2.A: Mitigation of each hazard adds confidence to safety' : Rationale :> rationale {
                       item <'D2.2.A.1'> '#D2.2.A.1: Operational hazards not mitigated when all premises satisfied' : Information :> information;
                     }
                     item 'Table 1 – Operational Hazard Examples' : Information :> information {
@@ -844,7 +845,7 @@ package PCAAssurance {
                     }
                     requirement <'C2.2.A.1'> 'Claim 2.2.A.1: Air in Line hazard has been mitigated' : Claim :> premises {
                       #Strategy <'S2.2.A.1'> 'Strategy 2.2.A.1: Argue for mitigation of internal and external causes of air in line separately' :> strategies {
-                        requirement <'R2.2.A.1'> 'Rationale 2.2.A.1: Mitigations of external and internal hazards differ' :>> rationale {
+                        requirement <'R2.2.A.1'> 'Rationale 2.2.A.1: Mitigations of external and internal hazards differ' : Rationale :> rationale {
                           item <'D2.2.A.1.1'> '#D2.2.A.1.1: Claim not satisfied when premises satisfied: air not detected' : Information :> information {
                             doc
                             /*
@@ -862,7 +863,7 @@ package PCAAssurance {
                           require PCARequirements::detect_air_in_line_embolism;
 
                           #Strategy <'S2.2.A.1.1'> 'Strategy 2.2.A.1.1: Stopping pump prevents air in line from entering patient' :> strategies {
-                            requirement 'Trace mitigation to requirements, architecture, and verification artifacts' :>> rationale;
+                            requirement 'Trace mitigation to requirements, architecture, and verification artifacts' : Rationale :> rationale;
                             requirement 'Trace mitigation to requirements' : Fact :> premises {
                               item 'Reference to requirements for mitigation' : Reference :> evidence {
                                 :>> location = "ICE-PCA-Requirements.pdf#nameddest=detect%20air-in-line%20embolism";
@@ -887,7 +888,7 @@ package PCAAssurance {
                             }
                             requirement 'Verification of mitigation' : Claim :> premises {
                               #Strategy 'Tests and Proof' :> strategies {
-                                requirement 'Each test adds some confidence; proof adds much confidence' :>> rationale;
+                                requirement 'Each test adds some confidence; proof adds much confidence' : Rationale :> rationale;
                                 requirement 'Trace mitigation to testing' : Fact :> premises {
                                   item 'Reference to test demonstrating mitigation' : Reference :> evidence;
                                   item 'Reference to another test demonstrating mitigation' : Reference :> evidence;
@@ -914,7 +915,7 @@ package PCAAssurance {
                            */
 
                           #Strategy <'S2.2.A.1.2'> 'Strategy 2.2.A.1.2: Rely on training because pump cannot detect external air in line' :> strategies {
-                            requirement 'Training mitigates external sources of air in line' :>> rationale;
+                            requirement 'Training mitigates external sources of air in line' : Rationale :> rationale;
                             requirement 'Clinician manual and training ensures sealed delivery path' : Fact :> premises {
                               item 'Reference to clinician manual' : Reference :> evidence;
                             }
@@ -927,13 +928,13 @@ package PCAAssurance {
                     }
                     requirement <'C2.2.A.2'> 'Claim 2.2.A.2: Occlusion hazard has been mitigated' : Claim :> premises {
                       #Strategy <'S2.2.A.2'> 'Strategy 2.2.A.2: Detect occlusion; stop pump' :> strategies {
-                        requirement 'Stopping pump upon occlusion is safe' :>> rationale;
+                        requirement 'Stopping pump upon occlusion is safe' : Rationale :> rationale;
                         requirement <'C2.2.A.2.1'> 'Claim 2.2.A.2.1: Occlusion is detected by up- and down-stream monitors' : Claim :> premises {
                           require PCARequirements::detect_upstream_occlusion;
                           require PCARequirements::detect_downstream_occlusion;
 
                           #Strategy 'Occluison is detected' :> strategies {
-                            requirement 'Trace mitigation to requirements, architecture, and verification artifacts' :>> rationale;
+                            requirement 'Trace mitigation to requirements, architecture, and verification artifacts' : Rationale :> rationale;
                             requirement 'Trace mitigation to requirements' : Fact :> premises {
                               item 'Reference to requirements for mitigation' : Reference :> evidence {
                                 ref :>> artifacts = (PCARequirements::detect_upstream_occlusion, PCARequirements::detect_downstream_occlusion);
@@ -957,7 +958,7 @@ package PCAAssurance {
                             }
                             requirement 'Verification of mitigation' : Claim :> premises {
                               #Strategy 'Tests and Proof' :> strategies {
-                                requirement 'Each test adds some confidence; proof adds much confidence' :>> rationale;
+                                requirement 'Each test adds some confidence; proof adds much confidence' : Rationale :> rationale;
                                 requirement 'Trace mitigation to testing' : Fact :> premises {
                                   item 'Reference to test demonstrating mitigation' : Reference :> evidence;
                                   item 'Reference to another test demonstrating mitigation' : Reference :> evidence;
@@ -983,7 +984,7 @@ package PCAAssurance {
                           require PCARequirements::alarm_pump_rate;
 
                           #Strategy <'S2.2.A.2.2'> 'Strategy 2.2.A.2.2: Pump stops when commanded to do so' :> strategies {
-                            requirement 'Trace mitigation to requirements, architecture, and verification artifacts' :>> rationale;
+                            requirement 'Trace mitigation to requirements, architecture, and verification artifacts' : Rationale :> rationale;
                             requirement 'Trace mitigation to requirements' : Fact :> premises {
                               item 'Reference to requirements for mitigation' : Reference :> evidence {
                                 ref :>> artifacts = (PCARequirements::upstream_occlusion_alarm, PCARequirements::downstream_occlusion_alarm, PCARequirements::alarm_pump_rate);
@@ -1008,7 +1009,7 @@ package PCAAssurance {
                             }
                             requirement 'Verification of mitigation' : Claim :> premises {
                               #Strategy 'Tests and Proof' :> strategies {
-                                requirement 'Each test adds some confidence; proof adds much confidence' :>> rationale;
+                                requirement 'Each test adds some confidence; proof adds much confidence' : Rationale :> rationale;
                                 requirement 'Trace mitigation to testing' : Fact :> premises {
                                   item 'Reference to test demonstrating mitigation' : Reference :> evidence;
                                   item 'Reference to another test demonstrating mitigation' : Reference :> evidence;
@@ -1042,7 +1043,7 @@ package PCAAssurance {
                       require PCARequirements::square_bolus_over_infusion_alarm;
 
                       #Strategy <'S2.2.A.3'> 'Strategy 2.2.A.3: Show pump is incapable of free-flow' :> strategies {
-                        requirement 'Rely on mechanical design of pumping mechanism' :>> rationale;
+                        requirement 'Rely on mechanical design of pumping mechanism' : Rationale :> rationale;
                         requirement 'Trace mitigation to requirements' : Fact :> premises {
                           item 'Reference to requirements for mitigation' : Reference :> evidence {
                             ref :>> artifacts = (PCARequirements::basal_over_infusion_alarm, PCARequirements::bolus_over_infusion_alarm, PCARequirements::square_bolus_over_infusion_alarm);
@@ -1066,7 +1067,7 @@ package PCAAssurance {
                         }
                         requirement 'Verification of Mitigation' : Claim :> premises {
                           #Strategy 'Tests and mechanical analysis' :> strategies {
-                            requirement 'Both tests and analysis needed' :>> rationale {
+                            requirement 'Both tests and analysis needed' : Rationale :> rationale {
                               doc
                               /*
                                * Because it is impossible to prove a negative (no free flow),
@@ -1089,7 +1090,7 @@ package PCAAssurance {
                       require PCARequirements::continuous_reverse_delivery;
 
                       #Strategy <'S2.2.A.4'> 'Strategy 2.2.A.4: Show pump is incapable of reverse flow' :> strategies {
-                        requirement 'Rely on mechanical design of pumping mechanism' :>> rationale;
+                        requirement 'Rely on mechanical design of pumping mechanism' : Rationale :> rationale;
                         requirement 'Trace mitigation to requirements' : Fact :> premises {
                           item 'Reference to requirements for mitigation' : Reference :> evidence {
                             ref :>> artifacts = (PCARequirements::reverse_flow, PCARequirements::continuous_reverse_delivery);
@@ -1112,7 +1113,7 @@ package PCAAssurance {
                         }
                         requirement 'Verification of Mitigation' : Claim :> premises {
                           #Strategy 'Tests and mechanical analysis' :> strategies {
-                            requirement 'Both tests and analysis needed' :>> rationale {
+                            requirement 'Both tests and analysis needed' : Rationale :> rationale {
                               doc
                               /*
                                * Because it is impossible to prove a negative (no free flow),
@@ -1134,7 +1135,7 @@ package PCAAssurance {
                       require PCARequirements::minimum_time_between_patient_requested_bolus;
 
                       #Strategy <'S2.2.A.5'> 'Strategy 2.2.A.5: Show minimum time between patient-requested boluses' :> strategies {
-                        requirement <'R2.2.A.5'> 'Rationale 2.2.A.5: Enforcing minimum time between boluses prevents too many user boluses' :>> rationale;
+                        requirement <'R2.2.A.5'> 'Rationale 2.2.A.5: Enforcing minimum time between boluses prevents too many user boluses' : Rationale :> rationale;
                         requirement 'Paitent bolus will not be delivered until minimum time between boluses has expired' : Fact :> premises {
                           item 'Requirement R4.2.0(3): Minimum time between patient-requested bolus' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=minimum%20time%20between%20patient-requested%20bolus";
@@ -1169,7 +1170,7 @@ package PCAAssurance {
                       require PCARequirements::square_bolus_under_infusion_warning;
 
                       #Strategy <'S2.2.A.6'> 'Strategy 2.2.A.6: Measure drug flow and alarm if measurement differs from intended pump rate by more than allowed tolerance' :> strategies {
-                        requirement <'R2.2.A.6'> 'Rationale 2.2.A.6: Alarming when upon uneven delivery stops flow and hails clinician' :>> rationale;
+                        requirement <'R2.2.A.6'> 'Rationale 2.2.A.6: Alarming when upon uneven delivery stops flow and hails clinician' : Rationale :> rationale;
                         requirement 'Uneven delivery detected and warning or alarm issued' : Fact :> premises {
                           item 'Requirement R5.4.0(2) Basal Over-Infusion Alarm' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=basal%20over-infusion%20alarm";
@@ -1243,7 +1244,7 @@ package PCAAssurance {
                       require PCARequirements::minimize_drug_leakage;
 
                       #Strategy <'S2.2.A.7'> 'Strategy 2.2.A.7: Argue drug leakage minimized by competent mechanical engineering' :> strategies {
-                        requirement <'R2.2.A.7'> 'Rationale 2.2.A.7: Mechanical engineers should be able to design pumps that don\'t leak by now' :>> rationale;
+                        requirement <'R2.2.A.7'> 'Rationale 2.2.A.7: Mechanical engineers should be able to design pumps that don\'t leak by now' : Rationale :> rationale;
                         requirement 'Pump minimizes drug leakage' : Fact :> premises {
                           item 'Requirement R6.7.0(1) Minimize Drug Leakage' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=minimize%20drug%20leakage";
@@ -1266,7 +1267,7 @@ package PCAAssurance {
                       require PCARequirements::square_bolus_under_infusion_warning;
 
                       #Strategy <'S2.2.A.8'> 'Strategy 2.2.A.8: Measure drug flow and alarm if measurement differs from intended pump rate by more than allowed tolerance' :> strategies {
-                        requirement <'R2.2.A.8'> 'Rationale 2.2.A.8: Alarming when upon uneven delivery stops flow and hails clinician' :>> rationale;
+                        requirement <'R2.2.A.8'> 'Rationale 2.2.A.8: Alarming when upon uneven delivery stops flow and hails clinician' : Rationale :> rationale;
                         requirement 'Uneven delivery detected and warning or alarm issued' : Fact :> premises {
                           item 'Requirement R5.4.0(2) Basal Over-Infusion Alarm' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=basal%20over-infusion%20alarm";
@@ -1345,7 +1346,7 @@ package PCAAssurance {
                    */
 
                   #Strategy <'S2.2.B'> 'Strategy 2.2.B: Induction over environmental hazards' :> strategies {
-                    requirement <'R2.2.B'> 'Rationale 2.2.B: Mitigation of each environmental hazard adds confidence to safety' :>> rationale;
+                    requirement <'R2.2.B'> 'Rationale 2.2.B: Mitigation of each environmental hazard adds confidence to safety' : Rationale :> rationale;
                     item 'Table 2 – Environmental Hazard Examples' : Information :> information {
                       item 'Table 2 – Environmental Hazard Examples' : Reference :> evidence {
                         :>> location = "IPGeneraGuidance.pdf#page=14";
@@ -1370,7 +1371,7 @@ package PCAAssurance {
                       require PCARequirements::splashing;
 
                       #Strategy <'S2.2.B.1'> 'Strategy 2.2.B.1: Restrict operation to safe environments' :> strategies {
-                        requirement <'R2.2.B.1'> 'Rationale 2.2.B.1: Restricting to environments for which the device was designed mitigates environmental effects' :>> rationale;
+                        requirement <'R2.2.B.1'> 'Rationale 2.2.B.1: Restricting to environments for which the device was designed mitigates environmental effects' : Rationale :> rationale;
                         requirement 'Restricted temperature range' : Fact :> premises {
                           item 'Requirement R2.4.0(1) Temperature Range' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=temperature%20range";
@@ -1472,7 +1473,7 @@ package PCAAssurance {
                       require PCARequirements::component_failure;
 
                       #Strategy <'S2.2.B.2'> 'Strategy 2.2.B.2: Don\'t expose to hazardous subtances, limit battery leakage' :> strategies {
-                        requirement <'R2.2.B.2'> 'Rationale 2.2.B.2: Prevent exposure and limiting battery leakage mitigates hazardous subtances' :>> rationale;
+                        requirement <'R2.2.B.2'> 'Rationale 2.2.B.2: Prevent exposure and limiting battery leakage mitigates hazardous subtances' : Rationale :> rationale;
                         requirement 'Battery failure won\'t harm patient' : Fact :> premises {
                           item 'Requirement R6.3.0(8) Component Failure' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=component%20failure";
@@ -1500,7 +1501,7 @@ package PCAAssurance {
                        */
 
                       #Strategy <'S2.2.B.3'> 'Strategy 2.2.B.3: Show tampering mitigated by pump features' :> strategies {
-                        requirement <'R2.2.B.3'> 'Rationale 2.2.B.3: Must mitigate each different kind of tampering' :>> rationale;
+                        requirement <'R2.2.B.3'> 'Rationale 2.2.B.3: Must mitigate each different kind of tampering' : Rationale :> rationale;
                         requirement <'C2.2.B.3.1'> 'Claim 2.2.B.3.1: Unauthorized tampering of pump settings mitigated' : Claim :> premises {
                           doc
                           /*
@@ -1514,7 +1515,7 @@ package PCAAssurance {
                           require PCARequirements::prescription_authentication;
 
                           #Strategy <'S2.2.B.3.1'> 'Strategy 2.2.B.3.1: Pump setting can only be read from authenticated prescription on drug container label' :> strategies {
-                            requirement <'R2.2.B.3.1'> 'Rationale 2.2.B.3.1: Can\'t tamper what can\'t be changed' :>> rationale;
+                            requirement <'R2.2.B.3.1'> 'Rationale 2.2.B.3.1: Can\'t tamper what can\'t be changed' : Rationale :> rationale;
                             requirement 'Prescriptions are read from drug container and authenticated' : Fact :> premises {
                               item 'Requirement R7.1.0(3): Prescription Authentication' : Reference :> evidence {
                                 :>> location = "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication";
@@ -1549,7 +1550,7 @@ package PCAAssurance {
                           require PCARequirements::pump_case;
 
                           #Strategy <'S2.2.B.3.2'> 'Strategy 2.2.B.3.2: Argue strong lock and case mitigates breakage' :> strategies {
-                            requirement <'R2.2.B.3.2'> 'Rationale 2.2.B.3.2: Strong lock and case is hard to break' :>> rationale;
+                            requirement <'R2.2.B.3.2'> 'Rationale 2.2.B.3.2: Strong lock and case is hard to break' : Rationale :> rationale;
                             requirement 'PCA pump has strong lock and case' : Fact :> premises {
                               item 'Requirement R6.5.0(1) Tamper-Resistant Door' : Reference :> evidence {
                                 :>> location = "ICE-PCA-Requirements.pdf#nameddest=tamper-resistant%20door";
@@ -1577,7 +1578,7 @@ package PCAAssurance {
                           require PCARequirements::pump_case;
 
                           #Strategy <'S2.2.B.3.3'> 'Strategy 2.2.B.3.3: Argue strong lock and case mitigates door opening' :> strategies {
-                            requirement <'R2.2.B.3.3'> 'Rationale 2.2.B.3.3: Strong lock and case makes door hard to open inappropriately' :>> rationale;
+                            requirement <'R2.2.B.3.3'> 'Rationale 2.2.B.3.3: Strong lock and case makes door hard to open inappropriately' : Rationale :> rationale;
                             requirement 'PCA pump has strong lock and case' : Fact :> premises {
                               item 'Requirement R6.5.0(1) Tamper-Resistant Door' : Reference :> evidence {
                                 :>> location = "ICE-PCA-Requirements.pdf#nameddest=tamper-resistant%20door";
@@ -1610,7 +1611,7 @@ package PCAAssurance {
                           require PCARequirements::open_door_alarm;
 
                           #Strategy <'S2.2.B.3.4'> 'Strategy 2.2.B.3.4: Argue that requiring the door to be closed makes tampering difficult' :> strategies {
-                            requirement <'R2.2.B.3.4'> 'Rationale 2.2.B.3.4: Temperis is difficult when the door is closed' :>> rationale;
+                            requirement <'R2.2.B.3.4'> 'Rationale 2.2.B.3.4: Temperis is difficult when the door is closed' : Rationale :> rationale;
                             requirement 'Infusion can be started only when door is closed' : Fact :> premises {
                               item 'Requirement R6.5.0(2) Door Closed and Locked' : Reference :> evidence {
                                 :>> location = "ICE-PCA-Requirements.pdf#nameddest=door%20closed%20and%20locked";
@@ -1639,7 +1640,7 @@ package PCAAssurance {
                     }
                     requirement <'C2.2.B.4'> 'Claim 2.2.B.4: Non-human Interference mitigated' : Claim :> premises {
                       #Strategy <'S2.2.B.4'> 'Strategy 2.2.B.4: Mandate electromagnetic compatiblity and non-interference' :> strategies {
-                        requirement <'R2.2.B.4'> 'Rationale 2.2.B.4: Electromagnetic compatibility mitigates interference' :>> rationale;
+                        requirement <'R2.2.B.4'> 'Rationale 2.2.B.4: Electromagnetic compatibility mitigates interference' : Rationale :> rationale;
                         requirement <'C2.2.B.4.1'> 'Claim 2.2.B.4.1: Electromagnetic Interference Mitigated by Shielding of Case' : Claim :> premises {
                           doc
                           /*
@@ -1649,7 +1650,7 @@ package PCAAssurance {
                           require PCARequirements::electromagnetically_compatible;
 
                           #Strategy <'S2.2.B.4.1'> 'Strategy 2.2.B.4.1: Argue shielding mitigates electrical interference' :> strategies {
-                            requirement <'R2.2.B.4.1'> 'Rationale 2.2.B.4.1: Shielding mitigates electrical interference' :>> rationale;
+                            requirement <'R2.2.B.4.1'> 'Rationale 2.2.B.4.1: Shielding mitigates electrical interference' : Rationale :> rationale;
                             requirement 'Compliant with standard IEC 60601-1-2 (2001)' : Fact :> premises {
                               doc
                               /*
@@ -1674,7 +1675,7 @@ package PCAAssurance {
                           require PCARequirements::electrostatic_discharge;
 
                           #Strategy <'S2.2.B.4.2'> 'Strategy 2.2.B.4.2: Argue reducing effects of electrostatic discharge mitigate interference' :> strategies {
-                            requirement <'R2.2.B.4.2'> 'Rationale 2.2.B.4.2: Reducing effects of electrostatic discharge mitigate interference' :>> rationale;
+                            requirement <'R2.2.B.4.2'> 'Rationale 2.2.B.4.2: Reducing effects of electrostatic discharge mitigate interference' : Rationale :> rationale;
                             requirement 'Effect of electrostatic discharge limited' : Fact :> premises {
                               item 'Requirement R6.3.0(10): Electrostatic Discharge' : Reference :> evidence {
                                 :>> location = "ICE-PCA-Requirements.pdf#nameddest=electrostatic%20discharge";
@@ -1692,7 +1693,7 @@ package PCAAssurance {
                           require PCARequirements::filter_power_interference;
 
                           #Strategy <'S2.2.B.4.3'> 'Strategy 2.2.B.4.3: Argue reducing interference from power mitigates interference' :> strategies {
-                            requirement <'R2.2.B.4.3'> 'Rationale 2.2.B.4.3: Reducing interference from power mitigates interference' :>> rationale;
+                            requirement <'R2.2.B.4.3'> 'Rationale 2.2.B.4.3: Reducing interference from power mitigates interference' : Rationale :> rationale;
                             requirement 'Pwer interference limited by ferrite filter' : Fact :> premises {
                               item 'Requirement R6.3.0(11): Filter Power Interference' : Reference :> evidence {
                                 :>> location = "ICE-PCA-Requirements.pdf#nameddest=filter%20power%20interference";
@@ -1717,7 +1718,7 @@ package PCAAssurance {
                    */
 
                   #Strategy <'S2.2.C'> 'Strategy 2.2.C: Induction over electrical hazards' :> strategies {
-                    requirement <'R2.2.C'> 'Rationale 2.2.C: Mitigation of each hazard adds confidence to safety' :>> rationale;
+                    requirement <'R2.2.C'> 'Rationale 2.2.C: Mitigation of each hazard adds confidence to safety' : Rationale :> rationale;
                     item 'Table 3 – Electrical Hazard Examples' : Information :> information {
                       item 'Table 3 – Electrical Hazard Examples' : Reference :> evidence {
                         :>> location = "IPGeneraGuidance.pdf#page=15";
@@ -1727,7 +1728,7 @@ package PCAAssurance {
                       require PCARequirements::battery_backup;
 
                       #Strategy <'S2.2.C.1'> 'Strategy 2.2.C.1: No power supply overheating detection' :> strategies {
-                        requirement <'R2.2.C.1'> 'Rationale 2.2.C.1: Let it fail and switch to battery backup' :>> rationale;
+                        requirement <'R2.2.C.1'> 'Rationale 2.2.C.1: Let it fail and switch to battery backup' : Rationale :> rationale;
                         requirement 'Switch to battery backup upon power supply failure' : Fact :> premises {
                           item 'Requirement R6.3.0(1) Battery Backup' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=battery%20backup";
@@ -1756,7 +1757,7 @@ package PCAAssurance {
                       require PCARequirements::battery_failure_alarm;
 
                       #Strategy <'S2.2.C.2'> 'Strategy 2.2.C.2: Detect and report battery failure and low battery voltage' :> strategies {
-                        requirement <'R2.2.C.2'> 'Rationale 2.2.C.2: Detecting and reporting battery problems mitigates their effect' :>> rationale;
+                        requirement <'R2.2.C.2'> 'Rationale 2.2.C.2: Detecting and reporting battery problems mitigates their effect' : Rationale :> rationale;
                         requirement 'Battery problems are detected and reported' : Fact :> premises {
                           item 'Requirement R6.3.0(4) Low-Battery Warning' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=low-battery%20warning";
@@ -1793,7 +1794,7 @@ package PCAAssurance {
                       require PCARequirements::voltage_out_of_range_warning;
 
                       #Strategy <'S2.2.C.3'> 'Strategy 2.2.C.3: Detect and report power supply voltage out-of-range' :> strategies {
-                        requirement <'R2.2.C.3'> 'Rationale 2.2.C.3: Detecting and reporting power supply voltage out-of-range mitigates their effect' :>> rationale;
+                        requirement <'R2.2.C.3'> 'Rationale 2.2.C.3: Detecting and reporting power supply voltage out-of-range mitigates their effect' : Rationale :> rationale;
                         requirement 'Battery problems are detected and reported' : Fact :> premises {
                           item 'Requirement R6.3.0(6) Voltage Out-Of-Range Warning' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=voltage%20out-of-range%20warning";
@@ -1821,7 +1822,7 @@ package PCAAssurance {
                       require PCARequirements::battery_failure_alarm;
 
                       #Strategy <'S2.2.C.4'> 'Strategy 2.2.C.4: Detect and report battery failure' :> strategies {
-                        requirement <'R2.2.C.4'> 'Rationale 2.2.C.4: Detecting and reporting battery failures mitigates their effect' :>> rationale;
+                        requirement <'R2.2.C.4'> 'Rationale 2.2.C.4: Detecting and reporting battery failures mitigates their effect' : Rationale :> rationale;
                         requirement 'Battery failures are detected and reported' : Fact :> premises {
                           item 'Requirement R6.3.0(5) Battery Failure Alarm' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=battery%20failure%20alarm";
@@ -1849,7 +1850,7 @@ package PCAAssurance {
                       require PCARequirements::leakage_current;
 
                       #Strategy <'S2.2.C.5'> 'Strategy 2.2.C.5: Limit leakage current' :> strategies {
-                        requirement <'R2.2.C.5'> 'Rationale 2.2.C.5: Limiting leakeage current mitigates its hazard' :>> rationale;
+                        requirement <'R2.2.C.5'> 'Rationale 2.2.C.5: Limiting leakeage current mitigates its hazard' : Rationale :> rationale;
                         requirement 'Leakage current limited to 10 mA' : Fact :> premises {
                           item 'Requirement R6.3.0(7) Leakage Current' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=leakage%20current";
@@ -1867,7 +1868,7 @@ package PCAAssurance {
                       require PCARequirements::battery_backup;
 
                       #Strategy <'S2.2.C.6'> 'Strategy 2.2.C.6: No power supply circuit failure detection' :> strategies {
-                        requirement <'R2.2.C.6'> 'Rationale 2.2.C.6: Let it fail and switch to battery backup' :>> rationale;
+                        requirement <'R2.2.C.6'> 'Rationale 2.2.C.6: Let it fail and switch to battery backup' : Rationale :> rationale;
                         requirement 'Switch to battery backup upon power supply failure' : Fact :> premises {
                           item 'Requirement R6.3.0(1) Battery Backup' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=battery%20backup";
@@ -1902,7 +1903,7 @@ package PCAAssurance {
                       require PCARequirements::electromagnetically_compatible;
 
                       #Strategy <'S2.2.C.7'> 'Strategy 2.2.C.7: Argue shielding mitigates electrical interference' :> strategies {
-                        requirement <'R2.2.C.7'> 'Rationale 2.2.C.7: Shielding mitigates electrical interference' :>> rationale;
+                        requirement <'R2.2.C.7'> 'Rationale 2.2.C.7: Shielding mitigates electrical interference' : Rationale :> rationale;
                         requirement 'Compliant with standard IEC 60601-1-2 (2001)' : Fact :> premises {
                           doc
                           /*
@@ -1935,7 +1936,7 @@ package PCAAssurance {
                    */
 
                   #Strategy <'S2.2.D'> 'Strategy 2.2.D: Induction over hardware hazards' :> strategies {
-                    requirement <'R2.2.D'> 'Rationale 2.2.D: Mitigation of each hazard adds confidence to safety' :>> rationale;
+                    requirement <'R2.2.D'> 'Rationale 2.2.D: Mitigation of each hazard adds confidence to safety' : Rationale :> rationale;
                     item 'Table 4 – Hardware Hazard Examples' : Information :> information {
                       item 'Table 4 – Hardware Hazard Examples' : Reference :> evidence {
                         :>> location = "IPGeneraGuidance.pdf#page=17";
@@ -1956,7 +1957,7 @@ package PCAAssurance {
                       require PCARequirements::safety_architecture;
 
                       #Strategy <'S2.2.D.1'> 'Strategy 2.2.D.1: Argue that separate safety architecture detects and mitigates faults in operation' :> strategies {
-                        requirement <'R2.2.D.1'> 'Rationale 2.2.D.1: Separate safety architecture detects and mitigates faults in operation' :>> rationale;
+                        requirement <'R2.2.D.1'> 'Rationale 2.2.D.1: Separate safety architecture detects and mitigates faults in operation' : Rationale :> rationale;
                         requirement 'PCA pump safety architecture mitigates system failure' : Fact :> premises {
                           item 'Requirement R6.1.0(1) Safety Architecture' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=safety%20architecture";
@@ -1983,7 +1984,7 @@ package PCAAssurance {
                       require PCARequirements::stand_alone;
 
                       #Strategy <'S2.2.D.2'> 'Strategy 2.2.D.2: Argue that witching from ICE to stand alone is always safe' :> strategies {
-                        requirement <'R2.2.D.2'> 'Rationale 2.2.D.2: Switching from ICE to stand alone is always safe' :>> rationale;
+                        requirement <'R2.2.D.2'> 'Rationale 2.2.D.2: Switching from ICE to stand alone is always safe' : Rationale :> rationale;
                         requirement 'PCA pump act as stand-alone device when its ICE network connection fails' : Fact :> premises {
                           item 'Requirement R7.5.0(6) Stand-Alone' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=stand-alone";
@@ -2014,7 +2015,7 @@ package PCAAssurance {
                       require PCARequirements::hardware_detected_faults;
 
                       #Strategy <'S2.2.D.3'> 'Strategy 2.2.D.3: Argue that error correction masks some memory errors' :> strategies {
-                        requirement <'R2.2.D.3'> 'Rationale 2.2.D.3: Error correction masks some memory errors' :>> rationale;
+                        requirement <'R2.2.D.3'> 'Rationale 2.2.D.3: Error correction masks some memory errors' : Rationale :> rationale;
                         requirement 'Continuous fault detection and correction masks memory errors' : Fact :> premises {
                           item 'Requirement: R6.4.0(3) Continuous Fault-Detection' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=continuous%20fault-detection";
@@ -2057,7 +2058,7 @@ package PCAAssurance {
                     }
                     requirement <'C2.2.D.4'> 'Claim 2.2.D.4: False alarms are not hazards' : Claim :> premises {
                       #Strategy <'S2.2.D.4'> 'Strategy 2.2.D.4: Argue that false alarms are not hazards' :> strategies {
-                        requirement <'R2.2.D.4'> 'Rationale 2.2.D.4: False alarms are annoying, and may cause alarm fatigue, but are not themselves hazards' :>> rationale;
+                        requirement <'R2.2.D.4'> 'Rationale 2.2.D.4: False alarms are annoying, and may cause alarm fatigue, but are not themselves hazards' : Rationale :> rationale;
                       }
                     }
                     requirement <'C2.2.D.5'> 'Claim 2.2.D.5: Missed alarm due to sensor failure mitigated by safety architecture' : Claim :> premises {
@@ -2072,7 +2073,7 @@ package PCAAssurance {
                       require PCARequirements::square_bolus_under_infusion_warning;
 
                       #Strategy <'S2.2.D.5'> 'Strategy 2.2.D.5: Argue that separate safety architecture detects and mitigates sensor failure' :> strategies {
-                        requirement <'R2.2.D.5'> 'Rationale 2.2.D.5: Separate safety architecture detects and mitigates sensor failure by continuously monitoring sensors and sounding alarm upon failure' :>> rationale;
+                        requirement <'R2.2.D.5'> 'Rationale 2.2.D.5: Separate safety architecture detects and mitigates sensor failure by continuously monitoring sensors and sounding alarm upon failure' : Rationale :> rationale;
                         requirement 'PCA pump safety architecture mitigates sensor failure by monitoring and alarm if failed' : Fact :> premises {
                           item 'Requirement R6.1.0(1) Safety Architecture' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=safety%20architecture";
@@ -2194,7 +2195,7 @@ package PCAAssurance {
                       require PCARequirements::drugs_package_label;
 
                       #Strategy <'S2.2.D.6'> 'Strategy 2.2.D.6: Scanning and authenticating the prescription from the label on the drug container obviates many mechanical and use hazards' :> strategies {
-                        requirement <'R2.2.D.6'> 'Rationale 2.2.D.6: Scanning prescription avoids entry errors; authentication mitigates hazard the label is mis-read' :>> rationale;
+                        requirement <'R2.2.D.6'> 'Rationale 2.2.D.6: Scanning prescription avoids entry errors; authentication mitigates hazard the label is mis-read' : Rationale :> rationale;
                         requirement 'Prescriptions are scanned from drug label' : Fact :> premises {
                           item 'Requirement R7.1.0(3) Prescription Authentication' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication";
@@ -2247,7 +2248,7 @@ package PCAAssurance {
                    */
 
                   #Strategy <'S2.2.E'> 'Strategy 2.2.E: Induction over software hazards' :> strategies {
-                    requirement <'R2.2.E'> 'Rationale 2.2.E: Mitigation of each hazard adds confidence to safety' :>> rationale;
+                    requirement <'R2.2.E'> 'Rationale 2.2.E: Mitigation of each hazard adds confidence to safety' : Rationale :> rationale;
                     item 'Table 5 – Software Hazard Examples' : Information :> information {
                       item 'Table 5 – Software Hazard Examples' : Reference :> evidence {
                         :>> location = "IPGeneraGuidance.pdf#page=18";
@@ -2261,7 +2262,7 @@ package PCAAssurance {
                       require PCARequirements::network_alarms;
 
                       #Strategy <'S2.2.E.1'> 'Strategy 2.2.E.1: Argue fault masking and redundant recording mitigate data errors' :> strategies {
-                        requirement <'R2.2.E.1'> 'Rationale 2.2.E.1: Memory error correction masks many data errors, sending event to ICE as they occur provides redundant backup' :>> rationale;
+                        requirement <'R2.2.E.1'> 'Rationale 2.2.E.1: Memory error correction masks many data errors, sending event to ICE as they occur provides redundant backup' : Rationale :> rationale;
                         requirement 'Continuous fault detection and correction masks memory errors' : Fact :> premises {
                           item 'Requirement: R6.4.0(3) Continuous Fault-Detection' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=continuous%20fault-detection";
@@ -2354,7 +2355,7 @@ package PCAAssurance {
                     }
                     requirement <'C2.2.E.2'> 'Claim 2.2.E.2: Software runtime errors mitigated by proving program correctness and avoiding problematic software functions' : Claim :> premises {
                       #Strategy <'S2.2.E.2'> 'Strategy 2.2.E.2: Argue avoiding problematic software function prevents problems from them and that correctness proof enhance confidence that software meets it specification' :> strategies {
-                        requirement <'R2.2.E.2'> 'Rationale 2.2.E.2: Avoiding problematic software function prevents problems from them and that correctness proof enhance confidence that software meets it specification' :>> rationale;
+                        requirement <'R2.2.E.2'> 'Rationale 2.2.E.2: Avoiding problematic software function prevents problems from them and that correctness proof enhance confidence that software meets it specification' : Rationale :> rationale;
                         requirement 'No buffers are used so cannot overflow' : Fact :> premises {
                           item 'Can\'t reference the absence of something' : Reference :> evidence;
                         }
@@ -2378,7 +2379,7 @@ package PCAAssurance {
                       require PCARequirements::network_inactivate_alarms;
 
                       #Strategy <'S2.2.E.3'> 'Strategy 2.2.E.3: Argue limiting ICE commands to safe operations precludes their corrruption' :> strategies {
-                        requirement <'R2.2.E.3'> 'Rationale 2.2.E.3: ICE can only suspend and resume infusion or inactivate alarms which cannot cause harm' :>> rationale;
+                        requirement <'R2.2.E.3'> 'Rationale 2.2.E.3: ICE can only suspend and resume infusion or inactivate alarms which cannot cause harm' : Rationale :> rationale;
                         requirement 'ICE commands limited to suspend and resume infusion and alarm inactivation' : Fact :> premises {
                           item 'Requirement: R5.7.0(4) ICE KVO Rate' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=cICE%20KVO%20rate";
@@ -2412,20 +2413,20 @@ package PCAAssurance {
                     }
                     requirement <'C2.2.E.4'> 'Claim 2.2.E.4: Pump could not be silenced by alarm inactivation' : Claim :> premises {
                       #Strategy <'S2.2.E.4'> 'Strategy 2.2.E.4: Unplug pump from power, and defenestrate it' :> strategies {
-                        requirement <'R2.2.E.4'> 'Rationale 2.2.E.4: Thowing the alarming device out the window may not silence alarms, but you won\'t hear it so louldy any more' :>> rationale;
+                        requirement <'R2.2.E.4'> 'Rationale 2.2.E.4: Thowing the alarming device out the window may not silence alarms, but you won\'t hear it so louldy any more' : Rationale :> rationale;
                       }
                     }
                     requirement <'C2.2.E.5'> 'Claim 2.2.E.5: Incorrect Software mitigated by version control' : Claim :> premises {
                       #Strategy <'S2.2.E.5'> 'Strategy 2.2.E.5: Proper version control prevents incorrect software versions or updates to be fielded' :> strategies {
-                        requirement <'R2.2.E.5'> 'Rationale 2.2.E.5: FDA Quality System Regulation requires proper version control' :>> rationale;
-                        requirement 'Version control is a business process issue (wet safety) that cannot be mitigated by device design' : Fact :> premises;
+                        requirement <'R2.2.E.5'> 'Rationale 2.2.E.5: FDA Quality System Regulation requires proper version control' : Rationale :> rationale;
+                        requirement 'Version control is a business process issue (wet safety) that cannot be mitigated by device design' : Claim :> premises;
                       }
                     }
                     requirement <'C2.2.E.6'> 'Claim 2.2.E.6: Incorrect drug library loaded mitigated by authentication' : Claim :> premises {
                       require PCARequirements::drug_library_authentication;
 
                       #Strategy <'S2.2.E.6'> 'Strategy 2.2.E.6: Argue that drug library authentication mitigates mistakes and deliberate forgery' :> strategies {
-                        requirement <'R2.2.E.6'> 'Rationale 2.2.E.6: Drug library authentication makes it difficut to install an incorrent drug library' :>> rationale;
+                        requirement <'R2.2.E.6'> 'Rationale 2.2.E.6: Drug library authentication makes it difficut to install an incorrent drug library' : Rationale :> rationale;
                         requirement 'Drug libraries are authenticated' : Fact :> premises {
                           item 'Requirement: R7.1.0(4) Drug Library Authentication' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=drug%20library%20authentication";
@@ -2451,8 +2452,8 @@ package PCAAssurance {
                     }
                     requirement <'C2.2.E.7'> 'Claim 2.2.E.7: Failure to install software updates mitigated by manufacturer and hospital process' : Claim :> premises {
                       #Strategy <'S2.2.E.7'> 'Strategy 2.2.E.7: Proper version control prevents incorrect software versions or updates to be fielded' :> strategies {
-                        requirement <'R2.2.E.7'> 'Rationale 2.2.E.7: FDA Quality System Regulation requires proper version control' :>> rationale;
-                        requirement 'Version control is a business process issue (wet safety) that cannot be mitigated by device design' : Fact :> premises;
+                        requirement <'R2.2.E.7'> 'Rationale 2.2.E.7: FDA Quality System Regulation requires proper version control' : Rationale :> rationale;
+                        requirement 'Version control is a business process issue (wet safety) that cannot be mitigated by device design' : Claim :> premises;
                       }
                     }
                   }
@@ -2464,7 +2465,7 @@ package PCAAssurance {
                    */
 
                   #Strategy <'S2.2.F'> 'Strategy 2.2.F: Induction over mechanical hazards' :> strategies {
-                    requirement <'R2.2.F'> 'Rationale 2.2.F: Mitigation of each hazard adds confidence to safety' :>> rationale;
+                    requirement <'R2.2.F'> 'Rationale 2.2.F: Mitigation of each hazard adds confidence to safety' : Rationale :> rationale;
                     item 'Table 6 – Mechanical Hazard Examples' : Information :> information {
                       item 'Table 6 – Mechanical Hazard Examples' : Reference :> evidence {
                         :>> location = "IPGeneraGuidance.pdf#page=12";
@@ -2475,7 +2476,7 @@ package PCAAssurance {
                       require PCARequirements::drugs_package_label;
 
                       #Strategy <'S2.2.F.1'> 'Strategy 2.2.F.1: Scanning and authenticating the prescription from the label on the drug container obviates many mechanical and use hazards' :> strategies {
-                        requirement <'R2.2.F.1'> 'Rationale 2.2.F.1: Scanning prescription avoids entry errors; authentication mitigates hazard the label is mis-read' :>> rationale;
+                        requirement <'R2.2.F.1'> 'Rationale 2.2.F.1: Scanning prescription avoids entry errors; authentication mitigates hazard the label is mis-read' : Rationale :> rationale;
                         requirement 'Prescriptions are scanned from drug label' : Fact :> premises {
                           item 'Requirement R7.1.0(3) Prescription Authentication' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication";
@@ -2524,7 +2525,7 @@ package PCAAssurance {
                       require PCARequirements::network_alarms;
 
                       #Strategy 'Argue that audible test ensures speaker works when beginning infusion, and that alarms through ICE mitigate sound failure during operation' :> strategies {
-                        requirement 'Audible test ensure initially working speaker; ICE alarm mitigates failure during operation' :>> rationale;
+                        requirement 'Audible test ensure initially working speaker; ICE alarm mitigates failure during operation' : Rationale :> rationale;
                         requirement 'Audible test ensures working speaker when starting infusion' : Fact :> premises {
                           item 'Requirement R5.5.0(19) Confirm Sound of Audible Alarm' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=sound%20of%20audible%20alarm";
@@ -2556,7 +2557,7 @@ package PCAAssurance {
                          * Yes, this is a joke.
                          */
 
-                        requirement 'Dead men infuse no drug' :>> rationale;
+                        requirement 'Dead men infuse no drug' : Rationale :> rationale;
                       }
                     }
                     requirement <'C2.2.F.4'> 'Claim 2.2.F.4: Pump motor failure mitigated by alarm upon pump stopping' : Claim :> premises {
@@ -2565,7 +2566,7 @@ package PCAAssurance {
                       require PCARequirements::square_bolus_under_infusion_warning;
 
                       #Strategy <'S2.2.F.5'> 'Strategy 2.2.F.5 Argue that alarm mitigates failure' :> strategies {
-                        requirement <'R2.2.F.5'> 'Rationale 2.2.F.5 When notified of pump failure by alarm, clinician can substitute working pump' :>> rationale;
+                        requirement <'R2.2.F.5'> 'Rationale 2.2.F.5 When notified of pump failure by alarm, clinician can substitute working pump' : Rationale :> rationale;
                         requirement 'Under-infusion warning when pump stops' : Fact :> premises {
                           item 'Requirement R5.4.0(3) Basal Under-Infusion Warning' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=basal%20under-infusion%20warning";
@@ -2617,7 +2618,7 @@ package PCAAssurance {
                    */
 
                   #Strategy <'S2.2.G'> 'Strategy 2.2.G: Biological and chemical hazards are mitigated by using biocompatible materials, and proper procedure' :> strategies {
-                    requirement <'R2.2.G'> 'Rationale 2.2.G: These are mostly \'wet\' safety hazards, or material issues unrelated to system design' :>> rationale {
+                    requirement <'R2.2.G'> 'Rationale 2.2.G: These are mostly \'wet\' safety hazards, or material issues unrelated to system design' : Rationale :> rationale {
                       doc
                       /*
                        * Wet safety hazards arise from human misuse of the product, few of which can
@@ -2634,15 +2635,15 @@ package PCAAssurance {
                         :>> location = "IPGeneraGuidance.pdf#page=20";
                       }
                     }
-                    requirement <'C2.2.G.1'> 'Claim 2.2.G.1: Hazard of inadequate device cleaning mitigated by user training and certification' : Fact :> premises;
-                    requirement <'C2.2.G.2'> 'Claim 2.2.G.2: Hazard of contamination by blood or leaking fluid mitigated by proper cleaning' : Fact :> premises;
-                    requirement <'C2.2.G.3'> 'Claim 2.2.G.3: Hazard of failure to flush mitigated by control panel message reminder' : Fact :> premises;
-                    requirement <'C2.2.G.4'> 'Claim 2.2.G.4: Hazard of pump connected to non-sterile infusion sets mitigated by training and certification' : Fact :> premises;
-                    requirement <'C2.2.G.5'> 'Claim 2.2.G.5: Hazard of packaging of the pump is damaged prior to its use mitigated by receiving inspection' : Fact :> premises;
-                    requirement <'C2.2.G.6'> 'Claim 2.2.G.6: Hazard of patient allergy to the infusion set or infusion set adhesive by knowing allergies of patient and comparing with material of infusion set' : Fact :> premises;
-                    requirement <'C2.2.G.7'> 'Claim 2.2.G.7: Hazard of clinician fails to rotate infusion sites as recommended mitigated by training and certification' : Fact :> premises;
-                    requirement <'C2.2.G.8'> 'Claim 2.2.G.8: Hazard of chemical precipitation inside the delivery path mitigated by cleaning and material compatibility' : Fact :> premises;
-                    requirement <'C2.2.G.9'> 'Claim 2.2.G.9: Hazard of physical damage to pump from Inadequate device cleaning or disinfection mitigated by user training' : Fact :> premises;
+                    requirement <'C2.2.G.1'> 'Claim 2.2.G.1: Hazard of inadequate device cleaning mitigated by user training and certification' : Claim :> premises;
+                    requirement <'C2.2.G.2'> 'Claim 2.2.G.2: Hazard of contamination by blood or leaking fluid mitigated by proper cleaning' : Claim :> premises;
+                    requirement <'C2.2.G.3'> 'Claim 2.2.G.3: Hazard of failure to flush mitigated by control panel message reminder' : Claim :> premises;
+                    requirement <'C2.2.G.4'> 'Claim 2.2.G.4: Hazard of pump connected to non-sterile infusion sets mitigated by training and certification' : Claim :> premises;
+                    requirement <'C2.2.G.5'> 'Claim 2.2.G.5: Hazard of packaging of the pump is damaged prior to its use mitigated by receiving inspection' : Claim :> premises;
+                    requirement <'C2.2.G.6'> 'Claim 2.2.G.6: Hazard of patient allergy to the infusion set or infusion set adhesive by knowing allergies of patient and comparing with material of infusion set' : Claim :> premises;
+                    requirement <'C2.2.G.7'> 'Claim 2.2.G.7: Hazard of clinician fails to rotate infusion sites as recommended mitigated by training and certification' : Claim :> premises;
+                    requirement <'C2.2.G.8'> 'Claim 2.2.G.8: Hazard of chemical precipitation inside the delivery path mitigated by cleaning and material compatibility' : Claim :> premises;
+                    requirement <'C2.2.G.9'> 'Claim 2.2.G.9: Hazard of physical damage to pump from Inadequate device cleaning or disinfection mitigated by user training' : Claim :> premises;
                   }
                 }
                 requirement <'C2.2.H'> 'Claim 2.2.H: Use hazards have been mitigated' : Claim :> premises {
@@ -2652,7 +2653,7 @@ package PCAAssurance {
                    */
 
                   #Strategy <'S2.2.H'> 'Strategy 2.2.H: Induction over use hazards' :> strategies {
-                    requirement <'R2.2.H'> 'Rationale 2.2.H: Mitigation of each hazard adds confidence to safety' :>> rationale;
+                    requirement <'R2.2.H'> 'Rationale 2.2.H: Mitigation of each hazard adds confidence to safety' : Rationale :> rationale;
                     item 'Table 8 – Use Hazard Examples' : Information :> information {
                       item 'Table 8 – Use Hazard Examples' : Reference :> evidence {
                         :>> location = "IPGeneraGuidance.pdf#page=22";
@@ -2663,7 +2664,7 @@ package PCAAssurance {
                       require PCARequirements::labeling;
 
                       #Strategy 'Mitigation 2.2.H.1: Clinician authentication and clinician training' :> strategies {
-                        requirement <'R2.2.H.1'> 'Rationale 2.2.H.1: Authentication prevents use by untrained persons' :>> rationale;
+                        requirement <'R2.2.H.1'> 'Rationale 2.2.H.1: Authentication prevents use by untrained persons' : Rationale :> rationale;
                         requirement 'Clinicians are authenticated before use allowed' : Fact :> premises {
                           item 'Requirement R7.1.0(1): Clinician Authentication' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=clinician%20authentication";
@@ -2701,7 +2702,7 @@ package PCAAssurance {
                       require PCARequirements::prescription_authentication;
 
                       #Strategy <'S2.2.H.2'> 'Strategy 2.2.H.2: Having prescription electronically read from drug container, and authenticated ensures the prescription from the pharmacy is used during operation' :> strategies {
-                        requirement <'R2.2.H.2'> 'Rationale 2.2.H.2: Reading Rx from drug container precludes mistakes in entry, and authentication precludes deliberate mis-entry' :>> rationale;
+                        requirement <'R2.2.H.2'> 'Rationale 2.2.H.2: Reading Rx from drug container precludes mistakes in entry, and authentication precludes deliberate mis-entry' : Rationale :> rationale;
                         requirement 'Prescriptions are read from drug container and authenticated' : Fact :> premises {
                           item 'Requirement R7.1.0(3): Prescription Authentication' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication";
@@ -2739,7 +2740,7 @@ package PCAAssurance {
                       require PCARequirements::resume_infusion;
 
                       #Strategy <'S2.2.H.3'> 'Strategy 2.2.H.3: Anyone can press the Stop Button to halt infusion' :> strategies {
-                        requirement <'R2.2.H.3'> 'Rationale 2.2.H.3: Necessity to allow halting of infusion when (possibly) unsafe make the risk that infusion is stopped prematurely unpreventable' :>> rationale;
+                        requirement <'R2.2.H.3'> 'Rationale 2.2.H.3: Necessity to allow halting of infusion when (possibly) unsafe make the risk that infusion is stopped prematurely unpreventable' : Rationale :> rationale;
                         requirement 'Stop button halts infusion' : Fact :> premises {
                           item 'Requirement R5.5.0(6): Stop Button' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=stop%20button";
@@ -2811,12 +2812,12 @@ package PCAAssurance {
                       require PCARequirements::auditory_volume;
 
                       #Strategy <'S2.2.H.4'> 'Strategy 2.2.H.4: Pump makes audible alarms, which are heard by clinician(s), and not ignored' :> strategies {
-                        requirement <'R2.2.H.4'> 'Rationale 2.2.H.4: To detect audible notification they must be heard and not ignored' :>> rationale;
+                        requirement <'R2.2.H.4'> 'Rationale 2.2.H.4: To detect audible notification they must be heard and not ignored' : Rationale :> rationale;
                         requirement <'C2.2.H.4.1'> 'Claim 2.2.H.4.1: Alarm fatigue is avoided by only raising necessary alarms' : Claim :> premises {
                           #Strategy <'S2.2.H.1'> 'Strategy 2.2.H.1: This is an unverifiable claim' :> strategies {
                             :>> isCounter = true;
 
-                            requirement 'Definition of necessary alarm is inherently subjective, and alarm fatigue can only be judged by those who hear the alarms' :>> rationale;
+                            requirement 'Definition of necessary alarm is inherently subjective, and alarm fatigue can only be judged by those who hear the alarms' : Rationale :> rationale;
                           }
                         }
                         requirement 'Audio test ensures pump can sound alarms' : Fact :> premises {
@@ -2914,7 +2915,7 @@ package PCAAssurance {
                           #Strategy <'S2.2.H.4.2'> 'Strategy 2.2.H.4.2: Background noise is a function of place of use' :> strategies {
                             :>> isCounter = true;
 
-                            requirement <'R2.2.H.4.2'> 'Rationale 2.2.H.4.2: This claim is unverifiable' :>> rationale;
+                            requirement <'R2.2.H.4.2'> 'Rationale 2.2.H.4.2: This claim is unverifiable' : Rationale :> rationale;
                           }
                         }
                         requirement 'Alarms will be loud enough' : Fact :> premises {
@@ -2944,7 +2945,7 @@ package PCAAssurance {
                       require PCARequirements::prescription_authentication;
 
                       #Strategy 'Trace mitigation to requirements, architecture, SFT' :> strategies {
-                        requirement 'Tracing is how the fact of mitigation is established' :>> rationale;
+                        requirement 'Tracing is how the fact of mitigation is established' : Rationale :> rationale;
                         requirement 'Trace Mitigation to Architecture' : Fact :> premises {
                           item 'PCA_Security::security' : Reference :> evidence {
                             :>> location = "iPCA_Security.sysml";
@@ -2978,7 +2979,7 @@ package PCAAssurance {
                       #Strategy 'Mitigation 2.2.H.6: Physical set up, such as routing of tubing or selection of appropriate tubing set cannot be assured' :> strategies {
                         :>> isCounter = true;
 
-                        requirement <'R2.2.H.6'> 'Rationale 2.2.H.6: Clinicians administering PCA must do it right; nothing in pump design can help' :>> rationale;
+                        requirement <'R2.2.H.6'> 'Rationale 2.2.H.6: Clinicians administering PCA must do it right; nothing in pump design can help' : Rationale :> rationale;
                         requirement 'Clinicians are authenticated before use allowed' : Fact :> premises {
                           item 'Clinician Authentication' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=clinician%20authentication";
@@ -3012,7 +3013,7 @@ package PCAAssurance {
                       require PCARequirements::drug_library_checking;
 
                       #Strategy <'S2.2.H.7'> 'Strategy 2.2.H.7: Authenticated prescription and drug library hard/soft limits preclude work arounds' :> strategies {
-                        requirement <'R2.2.H.7'> 'Rationale 2.2.H.7: PCA Pump features prevent anything other than correct prescription use' :>> rationale;
+                        requirement <'R2.2.H.7'> 'Rationale 2.2.H.7: PCA Pump features prevent anything other than correct prescription use' : Rationale :> rationale;
                         requirement 'Prescriptions are authenticated' : Fact :> premises {
                           item 'Requirement R7.1.0(3): Prescription Authentication' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=prescription%20authentication";
@@ -3077,7 +3078,7 @@ package PCAAssurance {
                       require PCARequirements::network_alarms;
 
                       #Strategy <'S2.2.H.8'> 'Strategy 2.2.H.8: Make alarms/warnings loud, distinctive, and redundant' :> strategies {
-                        requirement <'R2.2.H.8'> 'Rationale 2.2.H.8: Loud, distinctive alarms/warnings are hard to ignore, minimizing false alarms reduces alarm fatigue, rendundant alarms make it more likely that someone will hear/see them' :>> rationale;
+                        requirement <'R2.2.H.8'> 'Rationale 2.2.H.8: Loud, distinctive alarms/warnings are hard to ignore, minimizing false alarms reduces alarm fatigue, rendundant alarms make it more likely that someone will hear/see them' : Rationale :> rationale;
                         requirement 'Fact 2.2.H.8.1: Alarm/warning tone and volume follow IEC 60601-1-8 1.3.1' : Fact :> premises {
                           item 'Requirement R5.4.3(1) Audible Alarm Signals' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=audible%20alarms%20signals";
@@ -3124,7 +3125,7 @@ package PCAAssurance {
                           #Strategy <'S2.2.H.8.1'> 'Strategy 2.2.H.8.1: No way to verify that alarms/warnings are minimized, or that alarm fatigue is reduced.' :> strategies {
                             :>> isCounter = true;
 
-                            requirement <'R2.2.H.8.1'> 'Rationale 2.2.H.8.1: This is \'wet\' safety' :>> rationale;
+                            requirement <'R2.2.H.8.1'> 'Rationale 2.2.H.8.1: This is \'wet\' safety' : Rationale :> rationale;
                           }
                         }
                         requirement 'Fact 2.2.H.8.2: Alarms/warnings sounded and displayed on control panel and ICE console' : Fact :> premises {
@@ -3168,10 +3169,10 @@ package PCAAssurance {
                       require PCARequirements::helpful_messages;
 
                       #Strategy <'S2.2.H.9'> 'Strategy 2.2.H.9: Use standard symbols and sounds; meaningful, unambiguous messages' :> strategies {
-                        requirement <'R2.2.H.9'> 'Rationale 2.2.H.9: Standard symbols are commonly understood; meaningful, unambiguous messages are understood' :>> rationale;
+                        requirement <'R2.2.H.9'> 'Rationale 2.2.H.9: Standard symbols are commonly understood; meaningful, unambiguous messages are understood' : Rationale :> rationale;
                         requirement <'C2.2.H.9.1'> 'Claim 2.2.H.9.1: Standard symbols and sounds reduce misinterpretation' : Claim :> premises {
                           #Strategy <'S2.2.H.9.1'> 'Strategy 2.2.H.9.1: Make unsupported claim' :> strategies {
-                            requirement <'R2.2.H.9.1'> 'Rationale 2.2.H.9.1: Presume that standard sounds and symbols are commonly, and unambiguously understood' :>> rationale;
+                            requirement <'R2.2.H.9.1'> 'Rationale 2.2.H.9.1: Presume that standard sounds and symbols are commonly, and unambiguously understood' : Rationale :> rationale;
                           }
                         }
                         requirement 'Fact 2.2.H.9.1: Alarm/warning tone and volume follow IEC 60601-1-8 1.3.1' : Fact :> premises {
@@ -3218,7 +3219,7 @@ package PCAAssurance {
                         }
                         requirement <'C2.2.H.9.2'> 'Claim 2.2.H.9.2: Messages are meaningful and unambiguous' : Claim :> premises {
                           #Strategy <'S2.2.H.9.2'> 'Strategy 2.2.H.9.2: Test focus group of clinicians for their understanding of messages' :> strategies {
-                            requirement <'R2.2.H.9.2'> 'Rationale 2.2.H.9.2: Asking users is the only way to assess understanding' :>> rationale;
+                            requirement <'R2.2.H.9.2'> 'Rationale 2.2.H.9.2: Asking users is the only way to assess understanding' : Rationale :> rationale;
                             requirement 'Fact 2.2.H.9.2.1: Clinician focus groups understand messages' : Fact :> premises {
                               item 'Focus group summary' : Reference :> evidence;
                             }
@@ -3253,7 +3254,7 @@ package PCAAssurance {
                       require PCARequirements::network_operating_status;
 
                       #Strategy <'S2.2.H.10'> 'Strategy 2.2.H.10: Test focus group of clinicians for their understanding of status and modes' :> strategies {
-                        requirement <'R2.2.H.10'> 'Rationale 2.2.H.10: Asking users is the only way to assess understanding' :>> rationale;
+                        requirement <'R2.2.H.10'> 'Rationale 2.2.H.10: Asking users is the only way to assess understanding' : Rationale :> rationale;
                         requirement 'Fact 2.2.H.10.1: Clinician focus groups understand status and modes' : Fact :> premises {
                           item 'Focus group summary' : Reference :> evidence;
                         }
@@ -3300,7 +3301,7 @@ package PCAAssurance {
                         }
                       }
                     }
-                    requirement <'C2.2.H.11'> 'Claim 2.2.H.11: The user\'s motion cause motion causes the pump to be disconnected from the user.' : Fact :> premises {
+                    requirement <'C2.2.H.11'> 'Claim 2.2.H.11: The user\'s motion cause motion causes the pump to be disconnected from the user.' : Claim :> premises {
                       doc
                       /*
                        * This is a 'wet' safety hazard that pump design can do nothing about
@@ -3310,7 +3311,7 @@ package PCAAssurance {
                       require PCARequirements::minimum_time_between_patient_requested_bolus;
 
                       #Strategy 'Trace mitigation to requirements, architecture, SFT' :> strategies {
-                        requirement 'Tracing is how the fact of mitigation is established' :>> rationale;
+                        requirement 'Tracing is how the fact of mitigation is established' : Rationale :> rationale;
                         requirement 'Trace Mitigation to Requirements' : Fact :> premises {
                           item 'Requirement R4.2.0(3): Minimum Time Between Patient-Requested Bolus' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=minimum%20time%20between%20patient-requested%20bolus";
@@ -3342,14 +3343,14 @@ package PCAAssurance {
                     }
                     requirement <'C2.2.H.13'> 'Claim 2.2.H.13: The clinician follows instructions to disconnect the pump' : Claim :> premises {
                       #Strategy <'S2.2.H.13'> 'Strategy 2.2.H.13: Clinician training to disconnect pump' :> strategies {
-                        requirement <'R2.2.H.13'> 'Rationale 2.2.H.13: Wet safety that cannot be accomplished by pump (Use Case 1 step 17)' :>> rationale;
+                        requirement <'R2.2.H.13'> 'Rationale 2.2.H.13: Wet safety that cannot be accomplished by pump (Use Case 1 step 17)' : Rationale :> rationale;
                       }
                     }
                     requirement <'C2.2.H.14'> 'Claim 2.2.H.14: The hazard of giving the drug to the wrong patient has been mitigated by patient authentication.' : Claim :> premises {
                       require PCARequirements::patient_authentication;
 
                       #Strategy <'S2.2.H.14'> 'Strategy 2.2.H.14: Require patient authentication before operation' :> strategies {
-                        requirement <'R2.2.H.14'> 'Rationale 2.2.H.14: Substantially reduce mistakes, and inhibit deliberate misuse' :>> rationale;
+                        requirement <'R2.2.H.14'> 'Rationale 2.2.H.14: Substantially reduce mistakes, and inhibit deliberate misuse' : Rationale :> rationale;
                         requirement 'Trace to Requirements' : Fact :> premises {
                           item 'Requirement R7.1.0(2): Patient Authentication' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=patient%20authentication";
@@ -3373,14 +3374,14 @@ package PCAAssurance {
                              */
                           }
                         }
-                        requirement 'SFT: Show only authenticated patient can get infusion' : Fact :> premises;
+                        requirement 'SFT: Show only authenticated patient can get infusion' : Claim :> premises;
                       }
                     }
                     requirement <'C2.2.H.15'> 'Claim 2.2.H.15: The use by unauthorized persons hazard has been mitigated by clinician authentication.' : Claim :> premises {
                       require PCARequirements::clinician_authentication;
 
                       #Strategy 'Trace mitigation to requirements, architecture, SFT' :> strategies {
-                        requirement 'Tracing is how the fact of mitigation is established' :>> rationale;
+                        requirement 'Tracing is how the fact of mitigation is established' : Rationale :> rationale;
                         requirement 'Requirement: R7.1.0(1) Clinician Authentication' : Fact :> premises {
                           item 'Reference to requirements for clinician authentication' : Reference :> evidence {
                             :>> location = "ICE-PCA-Requirements.pdf#nameddest=clinician%20authentication";
@@ -3426,7 +3427,7 @@ package PCAAssurance {
                */
 
               #Strategy <'S2.3'> 'Strategy 2.3: Medical device risk analyses' :> strategies {
-                requirement 'FDA Guidance on Risk Analyses' :>> rationale {
+                requirement 'FDA Guidance on Risk Analyses' : Rationale :> rationale {
                   doc
                   /*
                    * FDA currently has no published guidance for risk analyses of medical devices.
@@ -3489,11 +3490,11 @@ package PCAAssurance {
             }
             requirement <'C2.4'> 'Claim 2.4: Software correctly performs intended function' : Claim :> premises {
               #Strategy 'Transitivity' :> strategies {
-                requirement 'Requirement -> specification -> behavior' :>> rationale;
+                requirement 'Requirement -> specification -> behavior' : Rationale :> rationale;
                 requirement 'Requirements define intended function' : Assumption :> premises;
                 requirement <'C2.4.1'> 'Claim 2.4.1: Software specification reflects requirements (validation)' : Claim :> premises {
                   #Strategy 'Validation by inspection and system feature tests' :> strategies {
-                    requirement 'Boundary of formalism must be human judged' :>> rationale {
+                    requirement 'Boundary of formalism must be human judged' : Rationale :> rationale {
                       doc
                       /*
                        * Software requirements are written in natural language of domain experts.
@@ -3503,11 +3504,11 @@ package PCAAssurance {
                 }
                 requirement <'C2.4.2'> 'Claim 2.4.2: Software conforms to its specification (verification)' : Claim :> premises {
                   #Strategy <'S2.4.2'> 'Strategy 2.4.2: Use tests and formal correctness proofs to argue that software conforms to its specifcation' :> strategies {
-                    requirement <'R2.4.2'> 'Rationale 2.4.2: Tests and proofs together provide greater confidence that software meets its specificaiton than either alone' :>> rationale;
+                    requirement <'R2.4.2'> 'Rationale 2.4.2: Tests and proofs together provide greater confidence that software meets its specificaiton than either alone' : Rationale :> rationale;
                     requirement 'Tests can show that a tiny fraction of the overall state space is safe and effective' : Fact :> premises {
                       item 'Software Tests' : Reference :> evidence;
                     }
-                    requirement 'Proofs can show that the entire state space of critical software meets its specificaiton' : Fact :> premises;
+                    requirement 'Proofs can show that the entire state space of critical software meets its specificaiton' : Claim :> premises;
                   }
                 }
               }

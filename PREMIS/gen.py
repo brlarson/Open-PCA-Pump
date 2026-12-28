@@ -208,7 +208,7 @@ def emit(n, owner, ind, out, anc=()):
     elif t in ('Fact', 'Assumption'):
         decl = f'{ind}requirement {nm} : {t} :> premises'
     elif t == 'Rationale':
-        decl = f'{ind}requirement {nm} :>> rationale'
+        decl = f'{ind}requirement {nm} : Rationale :> rationale'
     elif t == 'Strategy':
         decl = f'{ind}#Strategy {nm} :> strategies'
     elif t == 'Information':
@@ -362,14 +362,15 @@ hdr = f'''//PCAAssurance.sysml
 package PCAAssurance {{
   doc
   /*
-   * The Open PCA Pump's assurance case, in the TRUST-IT style of the SFS library's Assurance,
+   * The Open PCA Pump's assurance case, in the TRUST-IT style, by SFS-library's AssurancePremis,
    * from the assurance case authored in Argevide's PREMIS ("Open PCA Pump Assurance Case (Brian
    * Larson)", folder R&D / KSU, exported as JSON on 2026-12-08), element for element, each owned
    * by its PREMIS parent:  each element's name is its PREMIS title (its label, then its name,
    * where the label is not one PREMIS made), its doc its PREMIS description;  an element whose
    * title begins with an identifier (Claim 2.2.A, Strategy 2.2.A, Rationale 2.2.A, #D2.2.1) has
-   * that as its short name (C2.2.A, S2.2.A, R2.2.A, D2.2.1).  A claim with no strategy is a fact;
-   * a counter-strategy has isCounter true.  The case's subject is the pump, 'PCA_Pump_System.i',
+   * that as its short name (C2.2.A, S2.2.A, R2.2.A, D2.2.1).  A claim supported by evidence alone
+   * is a fact;  a claim with no support is one the argument has yet to support;  a counter-strategy
+   * has isCounter true.  The case's subject is the pump, 'PCA_Pump_System.i',
    * in its context, 'Open_PCA_Context.i'.  PREMIS puts Claim 0 under the information "An
    * argument that ...":  here it is the case's goal, beside that information.  A PREMIS link (a
    * reference used again) is a ref bound to the reference it links.  Unless a reference says
@@ -397,7 +398,7 @@ package PCAAssurance {{
    * The PREMIS text, titles included, is as PREMIS has it, so that the two can be kept in step.
    */
 
-  private import Assurance::*;
+  private import AssurancePremis::*;
 '''
 text = hdr + '\n' + '\n'.join(case) + '\n}\n'
 open(OUT, 'w').write(text)

@@ -46,9 +46,10 @@ package PCARequirements {
    *     authentication:  UC1.4, UC3.2, EC14.1);
    *   - @Upholds:  the steps the requirement constrains, which must keep it true while they run
    *     (minimum KVO flow rate:  UC1.15, infusion).
-   * The steps are actions of the use case and exception case defs, nested ones (EC7's s1::a, its
-   * item (a)) and included use cases (UC1::ec18:  EC18 has no steps).  Where a requirement's
-   * subrequirements carry its steps (show alarm's, sound alarm's), they are not repeated on them.
+   * The steps are actions of the use case and exception case defs, nested ones (EC7's
+   * ec7_1::ec7_1a, its item (a)) and included use cases (UC1::ec18:  EC18 has no steps).  Where a
+   * requirement's subrequirements carry its steps (show alarm's, sound alarm's), they are not
+   * repeated on them.
    * Requirements of the pump's environment, labeling and electrical design bear on no step.
    *
    * Architecture.  Requirement_Allocation allocates each requirement to the components of
@@ -267,8 +268,8 @@ package PCARequirements {
     doc /* The Control Panel panel, Section Control Panel, and the network interface, Section
       * Network Interface, allows audible alarm inactivation. (UC6) */
     @Satisfies {
-      steps = (UC6::s1 meta SysML::Usage, UC6::s2 meta SysML::Usage, UC6::s3 meta SysML::Usage,
-        UC6::s4 meta SysML::Usage, UC6::s5 meta SysML::Usage);
+      steps = (UC6::uc6_1 meta SysML::Usage, UC6::uc6_3 meta SysML::Usage,
+        UC6::uc6_4 meta SysML::Usage, UC6::uc6_6 meta SysML::Usage, UC6::uc6_5a meta SysML::Usage);
     }
     require stop_silences_alarms;
     require inactivate_audible_alarms_indefinitely;
@@ -284,7 +285,7 @@ package PCARequirements {
   requirement control_panel_confirms_operation : PCA_Requirement {
     doc /* The Control Panel confirms operation after power-on self-test of sound of audible
       * alarm, display of visual information, and tactile response (button press). */
-    @Satisfies { steps = UC1::s2 meta SysML::Usage; }
+    @Satisfies { steps = UC1::uc1_2 meta SysML::Usage; }
     require sound_of_audible_alarm;
     require display_of_visual_information;
     require tactile_response;
@@ -379,21 +380,21 @@ package PCARequirements {
       * pump by scanning the prescription from the drug container label as it is loaded into the
       * reservoir. */
     // the Requirements cite UC1.7
-    @Satisfies { steps = UC1::s7 meta SysML::Usage; }
+    @Satisfies { steps = UC1::uc1_7 meta SysML::Usage; }
   }
 
   requirement <'R4.1.0(2)'> basal_infusion_flow_range : PCA_Requirement {
     doc /* The pump shall be able to deliver basal infusion at flows throughout the basal
       * infusion flow range of F_basal_min = 1 to F_basal_max = 10 ml/hr. */
     // the Requirements cite UC1
-    @Upholds { steps = (UC1::s14 meta SysML::Usage, UC1::s15 meta SysML::Usage); }
+    @Upholds { steps = (UC1::uc1_14 meta SysML::Usage, UC1::uc1_15 meta SysML::Usage); }
   }
 
   requirement <'R4.1.0(3)'> basal_infusion_flow_tolerance : PCA_Requirement {
     doc /* The pump shall deliver basal infusion at the prescribed basal rate within a basal
       * infusion flow tolerance of F_basal_tol = 0.5 ml/hr of the prescribed basal rate. */
     // the Requirements cite UC1.12
-    @Upholds { steps = (UC1::s14 meta SysML::Usage, UC1::s15 meta SysML::Usage); }
+    @Upholds { steps = (UC1::uc1_14 meta SysML::Usage, UC1::uc1_15 meta SysML::Usage); }
   }
 
   requirement <'R4.1.0(4)'> alarm_stops_basal_rate : PCA_Requirement {
@@ -401,13 +402,13 @@ package PCARequirements {
       * defined in Table PCA Pump Alarm Priority and Alarm Pump Rate. */
     // the Requirements cite many EC
     @Satisfies {
-      steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::s4 meta SysML::Usage,
-        EC7::s3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
+      steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage,
+        EC7::ec7_3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
         EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::s3 meta SysML::Usage,
         EC19::s2 meta SysML::Usage, EC20::s3 meta SysML::Usage, EC21::s3 meta SysML::Usage,
         EC23::s1 meta SysML::Usage);
     }
-    @Upholds { steps = UC1::s15 meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
   }
 
   requirement <'R4.1.0(5)'> minimum_KVO_flow_rate : PCA_Requirement {
@@ -417,9 +418,10 @@ package PCARequirements {
       * drug flow completely. */
     // the Requirements cite EC7.4
     @Satisfies {
-      steps = (EC7::s3 meta SysML::Usage, EC13::s3 meta SysML::Usage, UC4::s4 meta SysML::Usage);
+      steps = (EC7::ec7_3 meta SysML::Usage, EC13::s3 meta SysML::Usage,
+        UC4::uc4_4 meta SysML::Usage);
     }
-    @Upholds { steps = UC1::s15 meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
   }
 
   // 4.2 Patient-Requested Bolus
@@ -429,7 +431,7 @@ package PCARequirements {
       * volume-to-be-infused, VTBI, of the drug loaded in the pump shall be delivered to the
       * patient. (Subject to safety constraints.) */
     // the Requirements cite UC2
-    @Satisfies { steps = (UC2::s3 meta SysML::Usage, UC2::s4 meta SysML::Usage); }
+    @Satisfies { steps = (UC2::uc2_3 meta SysML::Usage, UC2::uc2_4 meta SysML::Usage); }
     require patient_requested_bolus;
     require minimum_time_between_patient_requested_bolus;
     require maximum_VTBI;
@@ -442,21 +444,21 @@ package PCARequirements {
       * addition to the prescribed basal flow rate, F_basal, but no more than the maximum flow
       * rate for the pump, F_max. */
     // the Requirements cite UC2.3
-    @Satisfies { steps = UC2::s3 meta SysML::Usage; }
+    @Satisfies { steps = UC2::uc2_3 meta SysML::Usage; }
   }
 
   requirement <'R4.2.0(3)'> minimum_time_between_patient_requested_bolus : PCA_Requirement {
     doc /* Patient-requested bolus shall not be delivered more often than a prescribed minimum
       * time between patient-requested bolus, Delta_prb. */
     // the Requirements cite UC2.2
-    @Satisfies { steps = (UC2::s2 meta SysML::Usage, EC1::s1 meta SysML::Usage); }
+    @Satisfies { steps = (UC2::uc2_2 meta SysML::Usage, EC1::ec1_1 meta SysML::Usage); }
   }
 
   requirement <'R4.2.0(4)'> maximum_VTBI : PCA_Requirement {
     doc /* Prescribed VTBI and rate shall not exceed the maximum VTBI limit set by the drug
       * library from the hospital pharmacy for the drug loaded in the PCA pump. */
     // the Requirements cite EC3
-    @Satisfies { steps = (UC1::s9 meta SysML::Usage, EC3::s1 meta SysML::Usage); }
+    @Satisfies { steps = (UC1::uc1_9 meta SysML::Usage, EC3::s1 meta SysML::Usage); }
   }
 
   requirement <'R4.2.0(5)'> patient_bolus_max_dose_warning : PCA_Requirement {
@@ -467,7 +469,7 @@ package PCARequirements {
     @Satisfies {
       steps = (EC13::s1 meta SysML::Usage, EC13::s2 meta SysML::Usage, EC13::s3 meta SysML::Usage);
     }
-    @Upholds { steps = UC2::s3 meta SysML::Usage; }
+    @Upholds { steps = UC2::uc2_3 meta SysML::Usage; }
   }
 
   requirement <'R4.2.0(6)'> alarm_stops_patient_requested_bolus : PCA_Requirement {
@@ -475,13 +477,13 @@ package PCARequirements {
       * KVO rate as defined in Table PCA Pump Alarm Priority and Alarm Pump Rate. */
     // the Requirements cite many EC
     @Satisfies {
-      steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::s4 meta SysML::Usage,
-        EC7::s3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
+      steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage,
+        EC7::ec7_3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
         EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::s3 meta SysML::Usage,
         EC19::s2 meta SysML::Usage, EC20::s3 meta SysML::Usage, EC21::s3 meta SysML::Usage,
         EC23::s1 meta SysML::Usage);
     }
-    @Upholds { steps = UC2::s3 meta SysML::Usage; }
+    @Upholds { steps = UC2::uc2_3 meta SysML::Usage; }
   }
 
   // 4.3 Clinician-Requested Bolus
@@ -494,7 +496,8 @@ package PCARequirements {
       * the clinician.) */
     // the Requirements cite UC3
     @Satisfies {
-      steps = (UC3::s3 meta SysML::Usage, UC3::s4 meta SysML::Usage, UC3::s5 meta SysML::Usage);
+      steps = (UC3::uc3_1 meta SysML::Usage, UC3::uc3_2 meta SysML::Usage,
+        UC3::uc3_3 meta SysML::Usage);
     }
     require clinician_requested_bolus;
     require patient_requested_bolus_takes_precedence;
@@ -511,7 +514,7 @@ package PCARequirements {
       * the duration chosen by the clinician, Delta_ccb, in addition to the prescribed basal flow
       * rate, F_basal, but no more than the maximum flow rate for the pump, F_max. */
     // the Requirements cite UC3.3
-    @Satisfies { steps = UC3::s5 meta SysML::Usage; }
+    @Satisfies { steps = UC3::uc3_3 meta SysML::Usage; }
   }
 
   requirement <'R4.3.0(3)'> patient_requested_bolus_takes_precedence : PCA_Requirement {
@@ -519,7 +522,7 @@ package PCARequirements {
       * clinician-requested bolus shall be suspended while the patient-requested bolus dose is
       * administered, and resumed afterward. */
     // the Requirements cite UC3.3
-    @Satisfies { steps = UC3::s5 meta SysML::Usage; }
+    @Satisfies { steps = UC3::uc3_3 meta SysML::Usage; }
   }
 
   requirement <'R4.3.0(4)'> alarm_halts_clinician_requested_bolus : PCA_Requirement {
@@ -527,26 +530,26 @@ package PCARequirements {
       * KVO rate as defined in Table PCA Pump Alarm Priority and Alarm Pump Rate. */
     // the Requirements cite many EC
     @Satisfies {
-      steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::s4 meta SysML::Usage,
-        EC7::s3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
+      steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage,
+        EC7::ec7_3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
         EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::s3 meta SysML::Usage,
         EC19::s2 meta SysML::Usage, EC20::s3 meta SysML::Usage, EC21::s3 meta SysML::Usage,
         EC23::s1 meta SysML::Usage);
     }
-    @Upholds { steps = UC3::s5 meta SysML::Usage; }
+    @Upholds { steps = UC3::uc3_3 meta SysML::Usage; }
   }
 
   requirement <'R4.3.0(5)'> maximum_clinician_chosen_duration : PCA_Requirement {
     doc /* The maximum clinician-chosen duration for a clinician-requested bolus shall be
       * Delta_ccb_max = 6 hours. */
-    @Upholds { steps = UC3::s3 meta SysML::Usage; }
+    @Upholds { steps = UC3::uc3_1 meta SysML::Usage; }
   }
 
   requirement <'R4.3.0(6)'> minimum_clinician_chosen_duration : PCA_Requirement {
     doc /* The minimum clinician-chosen duration for a clinician-requested bolus shall be the
       * prescribed minimum number of minutes between consecutive patient-requested bolus
       * deliveries, Delta_prb. */
-    @Upholds { steps = UC3::s3 meta SysML::Usage; }
+    @Upholds { steps = UC3::uc3_1 meta SysML::Usage; }
   }
 
   requirement <'R4.3.0(7)'> clinician_bolus_max_dose_warning : PCA_Requirement {
@@ -557,7 +560,7 @@ package PCARequirements {
     @Satisfies {
       steps = (EC13::s1 meta SysML::Usage, EC13::s2 meta SysML::Usage, EC13::s3 meta SysML::Usage);
     }
-    @Upholds { steps = UC3::s5 meta SysML::Usage; }
+    @Upholds { steps = UC3::uc3_3 meta SysML::Usage; }
   }
 
   // 5.1 Sensors
@@ -565,26 +568,26 @@ package PCARequirements {
   requirement <'R5.1.0(1)'> measure_drug_flow : PCA_Requirement {
     doc /* The PCA pump shall measure drug flow within a tolerance of F_mdf_tol = 0.1 ml/hr. */
     // the Requirements cite many EC
-    @Satisfies { steps = (EC7::s1 meta SysML::Usage, EC8::s1 meta SysML::Usage); }
-    @Upholds { steps = UC1::s15 meta SysML::Usage; }
+    @Satisfies { steps = (EC7::ec7_1 meta SysML::Usage, EC8::ec8_1 meta SysML::Usage); }
+    @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
   }
 
   requirement <'R5.1.0(2)'> detect_downstream_occlusion : PCA_Requirement {
     doc /* The PCA pump shall detect downstream occlusion. */
     // the Requirements cite EC10
-    @Satisfies { steps = EC10::s1 meta SysML::Usage; }
+    @Satisfies { steps = EC10::ec10_1 meta SysML::Usage; }
   }
 
   requirement <'R5.1.0(3)'> detect_upstream_occlusion : PCA_Requirement {
     doc /* The PCA pump shall detect upstream occlusion. */
     // the Requirements cite EC11
-    @Satisfies { steps = EC11::s1 meta SysML::Usage; }
+    @Satisfies { steps = EC11::ec11_1 meta SysML::Usage; }
   }
 
   requirement <'R5.1.0(4)'> detect_air_in_line_embolism : PCA_Requirement {
     doc /* The PCA pump shall detect air-in-line embolism (bubble). */
     // the Requirements cite EC12
-    @Satisfies { steps = EC12::s1 meta SysML::Usage; }
+    @Satisfies { steps = EC12::ec12_1 meta SysML::Usage; }
   }
 
   // 5.2 Actuators
@@ -594,9 +597,9 @@ package PCARequirements {
       * infusion when commanded. */
     // the Requirements cite UC1 UC2 UC3
     @Satisfies {
-      steps = (UC1::s14 meta SysML::Usage, UC2::s3 meta SysML::Usage, UC3::s5 meta SysML::Usage,
-        UC4::s4 meta SysML::Usage, UC5::s5 meta SysML::Usage, UC7::s2 meta SysML::Usage,
-        UC8::s7 meta SysML::Usage, UC9::s3 meta SysML::Usage);
+      steps = (UC1::uc1_14 meta SysML::Usage, UC2::uc2_3 meta SysML::Usage,
+        UC3::uc3_3 meta SysML::Usage, UC4::uc4_4 meta SysML::Usage, UC5::uc5_5 meta SysML::Usage,
+        UC7::s2 meta SysML::Usage, UC8::uc8_5 meta SysML::Usage, UC9::uc9_3 meta SysML::Usage);
     }
   }
 
@@ -605,9 +608,10 @@ package PCARequirements {
       * alarm condition. */
     // the Requirements cite many EC
     @Satisfies {
-      steps = (UC1::s16 meta SysML::Usage, UC9::s5 meta SysML::Usage, EC4::s4 meta SysML::Usage,
-        EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage, EC11::s3 meta SysML::Usage,
-        EC12::s3 meta SysML::Usage, EC19::s2 meta SysML::Usage, EC21::s3 meta SysML::Usage);
+      steps = (UC1::uc1_16 meta SysML::Usage, UC9::uc9_5 meta SysML::Usage,
+        EC4::s4 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
+        EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC19::s2 meta SysML::Usage,
+        EC21::s3 meta SysML::Usage);
     }
   }
 
@@ -615,7 +619,7 @@ package PCARequirements {
     doc /* The mechanical pump shall not allow reverse flow from the patient into the pump.
       * (Infusion Pumps Total Product Life Cycle: Guidance for Industry and FDA Staff Table
       * 3-Operational Sources, Retrograde Flow of Infusate) */
-    @Upholds { steps = UC1::s15 meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
   }
 
   // 5.3 Device Parameters
@@ -623,9 +627,10 @@ package PCARequirements {
   requirement <'R5.3.0(1)'> device_parameters : PCA_Requirement {
     doc /* The PCA pump shall use a physician's prescription as device parameters. */
     // the Requirements cite UC1 UC2 UC3
-    @Satisfies { steps = UC1::s7 meta SysML::Usage; }
+    @Satisfies { steps = UC1::uc1_7 meta SysML::Usage; }
     @Upholds {
-      steps = (UC1::s14 meta SysML::Usage, UC2::s3 meta SysML::Usage, UC3::s5 meta SysML::Usage);
+      steps = (UC1::uc1_14 meta SysML::Usage, UC2::uc2_3 meta SysML::Usage,
+        UC3::uc3_3 meta SysML::Usage);
     }
     require basal_flow_rate;
     require drug_label;
@@ -641,14 +646,16 @@ package PCARequirements {
     doc /* The PCA pump shall issue alarms and warnings that require clinician attention. */
     // the Requirements cite many EC
     @Satisfies {
-      steps = (EC1::s2 meta SysML::Usage, EC2::s2 meta SysML::Usage, EC3::s2 meta SysML::Usage,
-        EC4::s2 meta SysML::Usage, EC5::s2 meta SysML::Usage, EC6::s2 meta SysML::Usage,
-        EC7::s2 meta SysML::Usage, EC8::s2 meta SysML::Usage, EC9::s2 meta SysML::Usage,
-        EC10::s2_control_panel meta SysML::Usage, EC10::s2_clinician_console meta SysML::Usage,
-        EC11::s2_control_panel meta SysML::Usage, EC11::s2_clinician_console meta SysML::Usage,
-        EC12::s2_control_panel meta SysML::Usage, EC12::s2_clinician_console meta SysML::Usage,
-        EC13::s2 meta SysML::Usage, EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage,
-        EC21::s2 meta SysML::Usage);
+      steps = (EC1::ec1_2 meta SysML::Usage, EC2::ec2_2 meta SysML::Usage,
+        EC3::s2 meta SysML::Usage, EC4::s2 meta SysML::Usage, EC5::s2 meta SysML::Usage,
+        EC6::ec6_2 meta SysML::Usage, EC7::ec7_2 meta SysML::Usage, EC8::ec8_2 meta SysML::Usage,
+        EC9::ec9_2 meta SysML::Usage, EC10::ec10_2_control_panel meta SysML::Usage,
+        EC10::ec10_2_clinician_console meta SysML::Usage,
+        EC11::ec11_2_control_panel meta SysML::Usage,
+        EC11::ec11_2_clinician_console meta SysML::Usage,
+        EC12::ec12_2_control_panel meta SysML::Usage,
+        EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
+        EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage, EC21::s2 meta SysML::Usage);
     }
     require basal_over_infusion_alarm;
     require basal_under_infusion_warning;
@@ -687,8 +694,10 @@ package PCARequirements {
       * its allowed tolerance over a period of more than 5 minutes, or immediately if the pump
       * goes into free flow, the pump shall issue an basal over-infusion alarm (EC7). */
     // the Requirements cite EC7
-    @Satisfies { steps = (EC7::s1::a meta SysML::Usage, EC7::s1::b meta SysML::Usage); }
-    @Upholds { steps = UC1::s15 meta SysML::Usage; }
+    @Satisfies {
+      steps = (EC7::ec7_1::ec7_1a meta SysML::Usage, EC7::ec7_1::ec7_1b meta SysML::Usage);
+    }
+    @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
     require measure_drug_flow;
   }
 
@@ -697,8 +706,8 @@ package PCARequirements {
       * than its allowed tolerance over a period of more than 5 minutes, or immediately if the
       * flow stops, the pump shall issue an basal under-infusion warning (EC8). */
     // the Requirements cite EC8
-    @Satisfies { steps = EC8::s1::a meta SysML::Usage; }
-    @Upholds { steps = UC1::s15 meta SysML::Usage; }
+    @Satisfies { steps = EC8::ec8_1::ec8_1a meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
     require measure_drug_flow;
   }
 
@@ -708,8 +717,10 @@ package PCARequirements {
       * more than 1 minutes, or immediately if the pump goes into free flow, the pump shall issue
       * a bolus over-infusion alarm (EC7). */
     // the Requirements cite EC7
-    @Satisfies { steps = (EC7::s1::c meta SysML::Usage, EC7::s1::d meta SysML::Usage); }
-    @Upholds { steps = UC2::s3 meta SysML::Usage; }
+    @Satisfies {
+      steps = (EC7::ec7_1::ec7_1c meta SysML::Usage, EC7::ec7_1::ec7_1d meta SysML::Usage);
+    }
+    @Upholds { steps = UC2::uc2_3 meta SysML::Usage; }
     require measure_drug_flow;
   }
 
@@ -718,8 +729,8 @@ package PCARequirements {
       * setting by more than its allowed tolerance over a period of more than 1 minutes, or
       * immediately if the flow stops, the pump shall issue a bolus under-infusion warning (EC8). */
     // the Requirements cite EC8
-    @Satisfies { steps = EC8::s1::b meta SysML::Usage; }
-    @Upholds { steps = UC2::s3 meta SysML::Usage; }
+    @Satisfies { steps = EC8::ec8_1::ec8_1b meta SysML::Usage; }
+    @Upholds { steps = UC2::uc2_3 meta SysML::Usage; }
     require measure_drug_flow;
   }
 
@@ -729,8 +740,10 @@ package PCARequirements {
       * immediately if the pump goes into free flow, the pump shall issue a square bolus
       * over-infusion alarm (EC7). */
     // the Requirements cite EC7
-    @Satisfies { steps = (EC7::s1::e meta SysML::Usage, EC7::s1::f meta SysML::Usage); }
-    @Upholds { steps = UC3::s5 meta SysML::Usage; }
+    @Satisfies {
+      steps = (EC7::ec7_1::ec7_1e meta SysML::Usage, EC7::ec7_1::ec7_1f meta SysML::Usage);
+    }
+    @Upholds { steps = UC3::uc3_3 meta SysML::Usage; }
     require measure_drug_flow;
   }
 
@@ -740,8 +753,8 @@ package PCARequirements {
       * immediately if the flow stops, the pump shall issue a square bolus under-infusion warning
       * (EC8). */
     // the Requirements cite EC8
-    @Satisfies { steps = EC8::s1::c meta SysML::Usage; }
-    @Upholds { steps = UC3::s5 meta SysML::Usage; }
+    @Satisfies { steps = EC8::ec8_1::ec8_1c meta SysML::Usage; }
+    @Upholds { steps = UC3::uc3_3 meta SysML::Usage; }
     require measure_drug_flow;
   }
 
@@ -749,7 +762,7 @@ package PCARequirements {
     doc /* If the pump gets overheated to more than T_poh = 55 C, the pump shall issue an pump
       * overheated alarm (EC9). */
     // the Requirements cite EC9
-    @Satisfies { steps = EC9::s1 meta SysML::Usage; }
+    @Satisfies { steps = EC9::ec9_1 meta SysML::Usage; }
   }
 
   // 5.4.1 Alarm Priority
@@ -767,14 +780,16 @@ package PCARequirements {
       * minor injury or discomfort:  MEDIUM, LOW, LOW or no ALARM SIGNAL. */
     // (IEC 60601-1-8)
     @Upholds {
-      steps = (EC1::s2 meta SysML::Usage, EC2::s2 meta SysML::Usage, EC3::s2 meta SysML::Usage,
-        EC4::s2 meta SysML::Usage, EC5::s2 meta SysML::Usage, EC6::s2 meta SysML::Usage,
-        EC7::s2 meta SysML::Usage, EC8::s2 meta SysML::Usage, EC9::s2 meta SysML::Usage,
-        EC10::s2_control_panel meta SysML::Usage, EC10::s2_clinician_console meta SysML::Usage,
-        EC11::s2_control_panel meta SysML::Usage, EC11::s2_clinician_console meta SysML::Usage,
-        EC12::s2_control_panel meta SysML::Usage, EC12::s2_clinician_console meta SysML::Usage,
-        EC13::s2 meta SysML::Usage, EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage,
-        EC21::s2 meta SysML::Usage);
+      steps = (EC1::ec1_2 meta SysML::Usage, EC2::ec2_2 meta SysML::Usage,
+        EC3::s2 meta SysML::Usage, EC4::s2 meta SysML::Usage, EC5::s2 meta SysML::Usage,
+        EC6::ec6_2 meta SysML::Usage, EC7::ec7_2 meta SysML::Usage, EC8::ec8_2 meta SysML::Usage,
+        EC9::ec9_2 meta SysML::Usage, EC10::ec10_2_control_panel meta SysML::Usage,
+        EC10::ec10_2_clinician_console meta SysML::Usage,
+        EC11::ec11_2_control_panel meta SysML::Usage,
+        EC11::ec11_2_clinician_console meta SysML::Usage,
+        EC12::ec12_2_control_panel meta SysML::Usage,
+        EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
+        EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage, EC21::s2 meta SysML::Usage);
     }
   }
 
@@ -810,8 +825,8 @@ package PCARequirements {
       * low-reservoir warning:  discomfort, delayed, LOW, KVO;
       * long pause warning:  discomfort, delayed, LOW, KVO. */
     @Satisfies {
-      steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::s4 meta SysML::Usage,
-        EC7::s3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
+      steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage,
+        EC7::ec7_3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
         EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::s3 meta SysML::Usage,
         EC19::s2 meta SysML::Usage, EC20::s3 meta SysML::Usage, EC21::s3 meta SysML::Usage,
         EC23::s1 meta SysML::Usage);
@@ -906,7 +921,7 @@ package PCARequirements {
     doc /* Temporarily paused alarms shall reactivate alarm pause duration Delta_ap = 10 minutes
       * after inactivation. */
     // the Requirements cite UC6.5
-    @Satisfies { steps = UC6::s4 meta SysML::Usage; }
+    @Satisfies { steps = UC6::uc6_6 meta SysML::Usage; }
   }
 
   // 5.4.4 Alarms Networked
@@ -914,14 +929,16 @@ package PCARequirements {
   requirement <'R5.4.4(1)'> alarms_in_order : PCA_Requirement {
     doc /* Alarms shall be issued in order of occurrence. */
     @Upholds {
-      steps = (EC1::s2 meta SysML::Usage, EC2::s2 meta SysML::Usage, EC3::s2 meta SysML::Usage,
-        EC4::s2 meta SysML::Usage, EC5::s2 meta SysML::Usage, EC6::s2 meta SysML::Usage,
-        EC7::s2 meta SysML::Usage, EC8::s2 meta SysML::Usage, EC9::s2 meta SysML::Usage,
-        EC10::s2_control_panel meta SysML::Usage, EC10::s2_clinician_console meta SysML::Usage,
-        EC11::s2_control_panel meta SysML::Usage, EC11::s2_clinician_console meta SysML::Usage,
-        EC12::s2_control_panel meta SysML::Usage, EC12::s2_clinician_console meta SysML::Usage,
-        EC13::s2 meta SysML::Usage, EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage,
-        EC21::s2 meta SysML::Usage);
+      steps = (EC1::ec1_2 meta SysML::Usage, EC2::ec2_2 meta SysML::Usage,
+        EC3::s2 meta SysML::Usage, EC4::s2 meta SysML::Usage, EC5::s2 meta SysML::Usage,
+        EC6::ec6_2 meta SysML::Usage, EC7::ec7_2 meta SysML::Usage, EC8::ec8_2 meta SysML::Usage,
+        EC9::ec9_2 meta SysML::Usage, EC10::ec10_2_control_panel meta SysML::Usage,
+        EC10::ec10_2_clinician_console meta SysML::Usage,
+        EC11::ec11_2_control_panel meta SysML::Usage,
+        EC11::ec11_2_clinician_console meta SysML::Usage,
+        EC12::ec12_2_control_panel meta SysML::Usage,
+        EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
+        EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage, EC21::s2 meta SysML::Usage);
     }
   }
 
@@ -938,21 +955,22 @@ package PCARequirements {
     doc /* The control panel must display currently-programmed patient data, physician's
       * prescription, and current infusion rate. */
     // the Requirements cite G8
-    @Upholds { steps = UC1::s15 meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
   }
 
   requirement <'R5.5.0(2)'> start_button : PCA_Requirement {
     doc /* The PCA pump shall have a start button. */
     // the Requirements cite UC1.14 UC7.1
     @Satisfies {
-      steps = (UC1::s14 meta SysML::Usage, UC7::s1 meta SysML::Usage, UC9::s2 meta SysML::Usage);
+      steps = (UC1::uc1_14 meta SysML::Usage, UC7::s1 meta SysML::Usage,
+        UC9::uc9_2 meta SysML::Usage);
     }
   }
 
   requirement <'R5.5.0(3)'> start_infusion : PCA_Requirement {
     doc /* Upon the clinician's pressing of the start button, start infusion prescribed. */
     // the Requirements cite UC1.14 UC7.1
-    @Satisfies { steps = (UC1::s14 meta SysML::Usage, UC7::s1 meta SysML::Usage); }
+    @Satisfies { steps = (UC1::uc1_14 meta SysML::Usage, UC7::s1 meta SysML::Usage); }
     require start_button;
   }
 
@@ -960,9 +978,9 @@ package PCARequirements {
     doc /* The control panel shall display helpful messages. */
     // the Requirements cite G8
     @Satisfies {
-      steps = (UC1::s2 meta SysML::Usage, UC1::s12 meta SysML::Usage, UC4::s6 meta SysML::Usage,
-        UC8::s2 meta SysML::Usage, UC8::s8 meta SysML::Usage, UC9::s1 meta SysML::Usage,
-        UC9::s6 meta SysML::Usage);
+      steps = (UC1::uc1_2 meta SysML::Usage, UC1::uc1_12 meta SysML::Usage,
+        UC4::uc4_6 meta SysML::Usage, UC8::uc8_2 meta SysML::Usage, UC8::uc8_6 meta SysML::Usage,
+        UC9::uc9_1 meta SysML::Usage, UC9::uc9_6 meta SysML::Usage);
     }
   }
 
@@ -970,15 +988,15 @@ package PCARequirements {
     doc /* The PCA pump shall have a stop button. */
     // the Requirements cite UC1.16
     @Satisfies {
-      steps = (UC1::s16 meta SysML::Usage, UC8::s1 meta SysML::Usage, UC8::s7 meta SysML::Usage,
-        UC9::s4 meta SysML::Usage);
+      steps = (UC1::uc1_16 meta SysML::Usage, UC8::uc8_1 meta SysML::Usage,
+        UC8::uc8_5 meta SysML::Usage, UC9::uc9_4 meta SysML::Usage);
     }
   }
 
   requirement <'R5.5.0(6)'> stop_infusion : PCA_Requirement {
     doc /* Upon the clinician's pressing of the stop button, stop infusion. */
     // the Requirements cite UC1.16
-    @Satisfies { steps = UC1::s16 meta SysML::Usage; }
+    @Satisfies { steps = UC1::uc1_16 meta SysML::Usage; }
     require stop_button;
     require complete_pump_stroke;
   }
@@ -986,14 +1004,14 @@ package PCARequirements {
   requirement <'R5.5.0(7)'> clinician_bolus_request : PCA_Requirement {
     doc /* The control panel shall allow clinician bolus request and choice of duration. */
     // the Requirements cite UC3.1
-    @Satisfies { steps = (UC3::s3 meta SysML::Usage, UC3::s4 meta SysML::Usage); }
+    @Satisfies { steps = (UC3::uc3_1 meta SysML::Usage, UC3::uc3_2 meta SysML::Usage); }
   }
 
   requirement <'R5.5.0(9)'> soft_limit_confirmation : PCA_Requirement {
     doc /* Prescriptions that violate the soft limits of the drug in the drug library shall issue
       * a visible and audible warning requiring a soft limit confirmation by the clinician. */
     // the Requirements cite EC2
-    @Satisfies { steps = (EC2::s2 meta SysML::Usage, EC2::s4 meta SysML::Usage); }
+    @Satisfies { steps = (EC2::ec2_2 meta SysML::Usage, EC2::ec2_4 meta SysML::Usage); }
   }
 
   requirement <'R5.5.0(10)'> hard_limit : PCA_Requirement {
@@ -1008,14 +1026,16 @@ package PCARequirements {
     doc /* The Control Panel shall show alarm condition as described in Section Alarm Visual. */
     // (IEC 60601-1-8)
     @Satisfies {
-      steps = (EC1::s2 meta SysML::Usage, EC2::s2 meta SysML::Usage, EC3::s2 meta SysML::Usage,
-        EC4::s2 meta SysML::Usage, EC5::s2 meta SysML::Usage, EC6::s2 meta SysML::Usage,
-        EC7::s2 meta SysML::Usage, EC8::s2 meta SysML::Usage, EC9::s2 meta SysML::Usage,
-        EC10::s2_control_panel meta SysML::Usage, EC10::s2_clinician_console meta SysML::Usage,
-        EC11::s2_control_panel meta SysML::Usage, EC11::s2_clinician_console meta SysML::Usage,
-        EC12::s2_control_panel meta SysML::Usage, EC12::s2_clinician_console meta SysML::Usage,
-        EC13::s2 meta SysML::Usage, EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage,
-        EC21::s2 meta SysML::Usage);
+      steps = (EC1::ec1_2 meta SysML::Usage, EC2::ec2_2 meta SysML::Usage,
+        EC3::s2 meta SysML::Usage, EC4::s2 meta SysML::Usage, EC5::s2 meta SysML::Usage,
+        EC6::ec6_2 meta SysML::Usage, EC7::ec7_2 meta SysML::Usage, EC8::ec8_2 meta SysML::Usage,
+        EC9::ec9_2 meta SysML::Usage, EC10::ec10_2_control_panel meta SysML::Usage,
+        EC10::ec10_2_clinician_console meta SysML::Usage,
+        EC11::ec11_2_control_panel meta SysML::Usage,
+        EC11::ec11_2_clinician_console meta SysML::Usage,
+        EC12::ec12_2_control_panel meta SysML::Usage,
+        EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
+        EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage, EC21::s2 meta SysML::Usage);
     }
     require visual_alarm_signal;
     require alarm_indicator_appearance;
@@ -1029,14 +1049,16 @@ package PCARequirements {
       * Audible. */
     // (IEC 60601-1-8)
     @Satisfies {
-      steps = (EC1::s2 meta SysML::Usage, EC2::s2 meta SysML::Usage, EC3::s2 meta SysML::Usage,
-        EC4::s2 meta SysML::Usage, EC5::s2 meta SysML::Usage, EC6::s2 meta SysML::Usage,
-        EC7::s2 meta SysML::Usage, EC8::s2 meta SysML::Usage, EC9::s2 meta SysML::Usage,
-        EC10::s2_control_panel meta SysML::Usage, EC10::s2_clinician_console meta SysML::Usage,
-        EC11::s2_control_panel meta SysML::Usage, EC11::s2_clinician_console meta SysML::Usage,
-        EC12::s2_control_panel meta SysML::Usage, EC12::s2_clinician_console meta SysML::Usage,
-        EC13::s2 meta SysML::Usage, EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage,
-        EC21::s2 meta SysML::Usage);
+      steps = (EC1::ec1_2 meta SysML::Usage, EC2::ec2_2 meta SysML::Usage,
+        EC3::s2 meta SysML::Usage, EC4::s2 meta SysML::Usage, EC5::s2 meta SysML::Usage,
+        EC6::ec6_2 meta SysML::Usage, EC7::ec7_2 meta SysML::Usage, EC8::ec8_2 meta SysML::Usage,
+        EC9::ec9_2 meta SysML::Usage, EC10::ec10_2_control_panel meta SysML::Usage,
+        EC10::ec10_2_clinician_console meta SysML::Usage,
+        EC11::ec11_2_control_panel meta SysML::Usage,
+        EC11::ec11_2_clinician_console meta SysML::Usage,
+        EC12::ec12_2_control_panel meta SysML::Usage,
+        EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
+        EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage, EC21::s2 meta SysML::Usage);
     }
     require audible_alarms_signals;
     require auditory_volume;
@@ -1048,13 +1070,13 @@ package PCARequirements {
     doc /* Pressing the stop button silences all alarms and terminates any alarm signal
       * inactivation. */
     // the Requirements cite UC6
-    @Satisfies { steps = UC1::s16 meta SysML::Usage; }
+    @Satisfies { steps = UC1::uc1_16 meta SysML::Usage; }
   }
 
   requirement <'R5.5.0(14)'> inactivate_audible_alarms_indefinitely : PCA_Requirement {
     doc /* The Control Panel shall provide means to inactivate audible alarms indefinitely. */
     // the Requirements cite UC6
-    @Satisfies { steps = (UC6::s1 meta SysML::Usage, UC6::s2 meta SysML::Usage); }
+    @Satisfies { steps = (UC6::uc6_1 meta SysML::Usage, UC6::uc6_3 meta SysML::Usage); }
   }
 
   requirement <'R5.5.0(15)'> inactivate_audible_alarms_temporarily : PCA_Requirement {
@@ -1062,14 +1084,15 @@ package PCARequirements {
       * predefined period of time. */
     // the Requirements cite UC6.5
     @Satisfies {
-      steps = (UC6::s1 meta SysML::Usage, UC6::s2 meta SysML::Usage, UC6::s4 meta SysML::Usage);
+      steps = (UC6::uc6_1 meta SysML::Usage, UC6::uc6_3 meta SysML::Usage,
+        UC6::uc6_6 meta SysML::Usage);
     }
   }
 
   requirement <'R5.5.0(16)'> cancel_alarm_signal_inactivation : PCA_Requirement {
     doc /* The Control Panel shall provide means to cancel alarm signal inactivation. */
     // the Requirements cite UC6.5
-    @Satisfies { steps = UC6::s5 meta SysML::Usage; }
+    @Satisfies { steps = UC6::uc6_5a meta SysML::Usage; }
   }
 
   requirement <'R5.5.0(17)'> inactive_auditory_alarm_symbol : PCA_Requirement {
@@ -1077,7 +1100,7 @@ package PCARequirements {
       * alarm symbol from Table D.201 Graphical symbols for ALARM SYSTEMS of standard IEC
       * 60601-1-8. */
     // (IEC 60601-1-8)
-    @Satisfies { steps = UC6::s3 meta SysML::Usage; }
+    @Satisfies { steps = UC6::uc6_4 meta SysML::Usage; }
   }
 
   requirement <'R5.5.0(18)'> alert_stop_start_sequence : PCA_Requirement {
@@ -1091,21 +1114,21 @@ package PCARequirements {
     doc /* The Control Panel confirms operation after power-on self-test of ... sound of audible
       * alarm, */
     // the Requirements cite UC1.2 EC17
-    @Satisfies { steps = (UC1::s2 meta SysML::Usage, EC17::s1 meta SysML::Usage); }
+    @Satisfies { steps = (UC1::uc1_2 meta SysML::Usage, EC17::s1 meta SysML::Usage); }
   }
 
   requirement <'R5.5.0(20)'> display_of_visual_information : PCA_Requirement {
     doc /* The Control Panel confirms operation after power-on self-test of ... display of visual
       * information, and */
     // the Requirements cite UC1.2
-    @Satisfies { steps = UC1::s2 meta SysML::Usage; }
+    @Satisfies { steps = UC1::uc1_2 meta SysML::Usage; }
   }
 
   requirement <'R5.5.0(21)'> tactile_response : PCA_Requirement {
     doc /* The Control Panel confirms operation after power-on self-test of ... tactile response
       * (button press). */
     // the Requirements cite UC1.2 EC17
-    @Satisfies { steps = UC1::s2 meta SysML::Usage; }
+    @Satisfies { steps = UC1::uc1_2 meta SysML::Usage; }
   }
 
   requirement <'R5.5.0(22)'> resume_infusion : PCA_Requirement {
@@ -1118,8 +1141,8 @@ package PCARequirements {
   requirement <'R5.5.0(23)'> display_infusion_rate : PCA_Requirement {
     doc /* The PCA pump shall display infusion rate currently pumping. */
     // the Requirements cite UC1.15
-    @Satisfies { steps = UC4::s6 meta SysML::Usage; }
-    @Upholds { steps = UC1::s15 meta SysML::Usage; }
+    @Satisfies { steps = UC4::uc4_6 meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
   }
 
   // 5.6 Logging
@@ -1129,8 +1152,8 @@ package PCARequirements {
       * pump and each event sensed of its environment. */
     // (no UC or EC specific to logging)
     @Satisfies {
-      steps = (EC2::s3 meta SysML::Usage, EC2::s5_approved meta SysML::Usage,
-        EC2::s5_rejected meta SysML::Usage, EC13::s4 meta SysML::Usage);
+      steps = (EC2::ec2_3 meta SysML::Usage, EC2::ec2_5_approved meta SysML::Usage,
+        EC2::ec2_5_rejected meta SysML::Usage, EC13::s4 meta SysML::Usage);
     }
     require time_stamp;
     require log_retention;
@@ -1141,9 +1164,9 @@ package PCARequirements {
     doc /* The PCA pump shall maintain an electronic fault log to record each fault condition,
       * and the associated alarm and/or alert issued. */
     @Satisfies {
-      steps = (EC1::s3 meta SysML::Usage, EC3::s4 meta SysML::Usage, EC4::s3 meta SysML::Usage,
-        EC5::s3 meta SysML::Usage, EC6::s3 meta SysML::Usage, EC7::s4 meta SysML::Usage,
-        EC8::s3 meta SysML::Usage, EC9::s4 meta SysML::Usage, EC10::s4 meta SysML::Usage,
+      steps = (EC1::ec1_3 meta SysML::Usage, EC3::s4 meta SysML::Usage, EC4::s3 meta SysML::Usage,
+        EC5::s3 meta SysML::Usage, EC6::ec6_3 meta SysML::Usage, EC7::ec7_4 meta SysML::Usage,
+        EC8::ec8_3 meta SysML::Usage, EC9::s4 meta SysML::Usage, EC10::s4 meta SysML::Usage,
         EC11::s4 meta SysML::Usage, EC12::s4 meta SysML::Usage, EC13::s4 meta SysML::Usage,
         EC19::s3 meta SysML::Usage, EC20::s4 meta SysML::Usage, EC21::s4 meta SysML::Usage);
     }
@@ -1160,7 +1183,7 @@ package PCARequirements {
   requirement <'R5.6.0(4)'> prescription_retention : PCA_Requirement {
     doc /* The patient's prescription shall be retained for at least Delta_data = 96 hours after
       * the PCA pump is turned-off and unplugged. */
-    @Upholds { steps = UC1::s19 meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_19 meta SysML::Usage; }
   }
 
   requirement <'R5.6.0(5)'> log_retention : PCA_Requirement {
@@ -1186,21 +1209,23 @@ package PCARequirements {
 
   requirement <'R5.7.0(1)'> network_operating_status : PCA_Requirement {
     doc /* The Network Interface shall transmit current operating status and infusion rate. */
-    @Satisfies { steps = (UC4::s5 meta SysML::Usage, UC5::s6 meta SysML::Usage); }
-    @Upholds { steps = UC1::s15 meta SysML::Usage; }
+    @Satisfies { steps = (UC4::uc4_5 meta SysML::Usage, UC5::uc5_6 meta SysML::Usage); }
+    @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
   }
 
   requirement <'R5.7.0(2)'> network_alarms : PCA_Requirement {
     doc /* The Network Interface shall transmit events, alarms, and warnings to the network. */
     @Satisfies {
-      steps = (EC1::s2 meta SysML::Usage, EC2::s2 meta SysML::Usage, EC3::s2 meta SysML::Usage,
-        EC4::s2 meta SysML::Usage, EC5::s2 meta SysML::Usage, EC6::s2 meta SysML::Usage,
-        EC7::s2 meta SysML::Usage, EC8::s2 meta SysML::Usage, EC9::s2 meta SysML::Usage,
-        EC10::s2_control_panel meta SysML::Usage, EC10::s2_clinician_console meta SysML::Usage,
-        EC11::s2_control_panel meta SysML::Usage, EC11::s2_clinician_console meta SysML::Usage,
-        EC12::s2_control_panel meta SysML::Usage, EC12::s2_clinician_console meta SysML::Usage,
-        EC13::s2 meta SysML::Usage, EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage,
-        EC21::s2 meta SysML::Usage);
+      steps = (EC1::ec1_2 meta SysML::Usage, EC2::ec2_2 meta SysML::Usage,
+        EC3::s2 meta SysML::Usage, EC4::s2 meta SysML::Usage, EC5::s2 meta SysML::Usage,
+        EC6::ec6_2 meta SysML::Usage, EC7::ec7_2 meta SysML::Usage, EC8::ec8_2 meta SysML::Usage,
+        EC9::ec9_2 meta SysML::Usage, EC10::ec10_2_control_panel meta SysML::Usage,
+        EC10::ec10_2_clinician_console meta SysML::Usage,
+        EC11::ec11_2_control_panel meta SysML::Usage,
+        EC11::ec11_2_clinician_console meta SysML::Usage,
+        EC12::ec12_2_control_panel meta SysML::Usage,
+        EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
+        EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage, EC21::s2 meta SysML::Usage);
     }
   }
 
@@ -1208,21 +1233,21 @@ package PCARequirements {
     doc /* The Network Interface shall allow a clinician to set the duration of
       * clinician-requested boluses through a clinician console. */
     // the Requirements cite UC3.1
-    @Satisfies { steps = UC3::s3 meta SysML::Usage; }
+    @Satisfies { steps = UC3::uc3_1 meta SysML::Usage; }
   }
 
   requirement <'R5.7.0(4)'> network_KVO_rate : PCA_Requirement {
     doc /* The PCA pump shall switch to KVO infusion rate when commanded through its Network
       * Interface. */
     // the Requirements cite UC4.4
-    @Satisfies { steps = (UC4::s3 meta SysML::Usage, UC4::s4 meta SysML::Usage); }
+    @Satisfies { steps = (UC4::uc4_3 meta SysML::Usage, UC4::uc4_4 meta SysML::Usage); }
   }
 
   requirement <'R5.7.0(5)'> network_resume_infusion : PCA_Requirement {
     doc /* The PCA pump shall resume prescribed infusion when commanded through its Network
       * Interface. */
     // the Requirements cite UC5.5
-    @Satisfies { steps = (UC5::s4 meta SysML::Usage, UC5::s5 meta SysML::Usage); }
+    @Satisfies { steps = (UC5::uc5_4 meta SysML::Usage, UC5::uc5_5 meta SysML::Usage); }
   }
 
   requirement <'R5.7.0(6)'> stand_alone : PCA_Requirement {
@@ -1234,7 +1259,7 @@ package PCARequirements {
   requirement <'R5.7.0(7)'> network_inactivate_alarms : PCA_Requirement {
     doc /* The Network Interface may inactivate alarms. */
     // the Requirements cite UC6
-    @Satisfies { steps = (UC6::s1 meta SysML::Usage, UC6::s2 meta SysML::Usage); }
+    @Satisfies { steps = (UC6::uc6_1 meta SysML::Usage, UC6::uc6_3 meta SysML::Usage); }
   }
 
   // 5.8 Drug Reservoir
@@ -1243,8 +1268,8 @@ package PCARequirements {
     doc /* The drug reservoir holds liquid pain-killer supplied by the hospital pharmacy and
       * loaded into the PCA pump by the clinician. */
     // the Requirements cite UC1.10
-    @Satisfies { steps = UC1::s10 meta SysML::Usage; }
-    @Upholds { steps = UC1::s15 meta SysML::Usage; }
+    @Satisfies { steps = UC1::uc1_10 meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
   }
 
   requirement <'R5.8.0(2)'> reservoir_contents : PCA_Requirement {
@@ -1263,14 +1288,14 @@ package PCARequirements {
       * pharmacy) must be labeled at least visibly with;  Patient name;  Drug code;  Name of
       * drug;  Concentration;  Initial volume of drug;  Basal flow rate;  VTBI;  Minimum time
       * between bolus;  Date prescription filled;  Prescribing physician's name;  Pharmacist name */
-    @Upholds { steps = UC1::s7 meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_7 meta SysML::Usage; }
   }
 
   requirement <'R5.8.0(5)'> enter_prescription : PCA_Requirement {
     doc /* Prior to, or coincident with, loading the drug reservoir must also enter prescription
       * on the drug container's label using the scanner. */
     // the Requirements cite UC1.7
-    @Satisfies { steps = UC1::s7 meta SysML::Usage; }
+    @Satisfies { steps = UC1::uc1_7 meta SysML::Usage; }
   }
 
   requirement <'R5.8.0(6)'> prescription_confirmation : PCA_Requirement {
@@ -1282,7 +1307,7 @@ package PCARequirements {
       * pump on its environment so that the pump may safely perform the prescription determined
       * by the physician.) */
     // the Requirements cite UC1.7
-    @Satisfies { steps = (UC1::s7 meta SysML::Usage, UC1::s8 meta SysML::Usage); }
+    @Satisfies { steps = (UC1::uc1_7 meta SysML::Usage, UC1::uc1_8 meta SysML::Usage); }
   }
 
   requirement <'R5.8.0(8)'> drug_in_library : PCA_Requirement {
@@ -1290,7 +1315,7 @@ package PCARequirements {
       * library. The drug code of the prescription must match the drug code of a drug library
       * entry. */
     // the Requirements cite UC1.9
-    @Satisfies { steps = UC1::s9 meta SysML::Usage; }
+    @Satisfies { steps = UC1::uc1_9 meta SysML::Usage; }
   }
 
   requirement <'R5.8.0(9)'> low_reservoir_warning : PCA_Requirement {
@@ -1318,7 +1343,7 @@ package PCARequirements {
       * location, provides typical and safe limits of different infusion parameters. The drug
       * library shall be determined by the hospital pharmacist, and loaded into the PCA pump via
       * its communication port. */
-    @Upholds { steps = UC1::s9 meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_9 meta SysML::Usage; }
   }
 
   requirement <'R5.9.0(2)'> drug_library_entry : PCA_Requirement {
@@ -1339,7 +1364,7 @@ package PCARequirements {
       * Basal Rate Lower Soft, Lower Hard, Typical, Upper Soft, Upper Hard;
       * Bolus Typical (typical value of bolus volume);
       * Bolus Time Typical (typical duration of clinician commanded bolus). */
-    @Upholds { steps = UC1::s9 meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_9 meta SysML::Usage; }
   }
 
   requirement <'R5.9.0(3)'> drug_library_checking : PCA_Requirement {
@@ -1347,7 +1372,8 @@ package PCARequirements {
       * drug library entry of the drug to be infused. */
     // the Requirements cite UC1.9
     @Satisfies {
-      steps = (UC1::s9 meta SysML::Usage, EC2::s1 meta SysML::Usage, EC3::s1 meta SysML::Usage);
+      steps = (UC1::uc1_9 meta SysML::Usage, EC2::ec2_1 meta SysML::Usage,
+        EC3::s1 meta SysML::Usage);
     }
     require drug_library;
     require drug_library_entry;
@@ -1364,7 +1390,7 @@ package PCARequirements {
       * the drug is unknown is indicated by the user interface, and recorded in the Fault Log.
       * Pump remains stopped. */
     // the Requirements cite UC1.9
-    @Satisfies { steps = UC1::s9 meta SysML::Usage; }
+    @Satisfies { steps = UC1::uc1_9 meta SysML::Usage; }
   }
 
   // 5.10 Scanner
@@ -1372,15 +1398,15 @@ package PCARequirements {
   requirement <'R5.10.0(1)'> patients_wristband : PCA_Requirement {
     doc /* The scanner shall read and authenticate information from the patient's wristband. */
     // the Requirements cite UC1.5 UC1.6
-    @Satisfies { steps = (UC1::s5 meta SysML::Usage, UC1::s6 meta SysML::Usage); }
+    @Satisfies { steps = (UC1::uc1_5 meta SysML::Usage, UC1::uc1_6 meta SysML::Usage); }
   }
 
   requirement <'R5.10.0(2)'> clinicians_badge : PCA_Requirement {
     doc /* The scanner shall read and authenticate information from the clinician's badge. */
     // the Requirements cite UC1.3 UC1.4
     @Satisfies {
-      steps = (UC1::s3 meta SysML::Usage, UC1::s4 meta SysML::Usage, UC3::s1 meta SysML::Usage,
-        UC3::s2 meta SysML::Usage);
+      steps = (UC1::uc1_3 meta SysML::Usage, UC1::uc1_4 meta SysML::Usage,
+        UC3::s1 meta SysML::Usage, UC3::s2 meta SysML::Usage);
     }
   }
 
@@ -1388,7 +1414,8 @@ package PCARequirements {
     doc /* The scanner shall read and authenticate information from the drug's package label. */
     // the Requirements cite UC1.7 UC1.8
     @Satisfies {
-      steps = (UC1::s7 meta SysML::Usage, UC1::s8 meta SysML::Usage, UC8::s4 meta SysML::Usage);
+      steps = (UC1::uc1_7 meta SysML::Usage, UC1::uc1_8 meta SysML::Usage,
+        UC8::s4 meta SysML::Usage);
     }
   }
 
@@ -1406,14 +1433,14 @@ package PCARequirements {
     doc /* When the stop button is pressed, the current pump stroke shall be completed prior to
       * stopping the pump. */
     // (applicable to metering pumps, https://en.wikipedia.org/wiki/Metering_pump)
-    @Satisfies { steps = UC1::s16 meta SysML::Usage; }
+    @Satisfies { steps = UC1::uc1_16 meta SysML::Usage; }
   }
 
   requirement <'R6.2.0(2)'> continuous_reverse_delivery : PCA_Requirement {
     doc /* During normal use and/or single fault condition of the equipment, continuous reverse
       * delivery shall not be possible. */
     // (IEC 60601-2-24)
-    @Upholds { steps = UC1::s15 meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
     require reverse_flow;
   }
 
@@ -1422,7 +1449,7 @@ package PCARequirements {
       * infused into the patient. (Detecting the smallest-possible air bubble is a goal, not a
       * requirement.) */
     // the Requirements cite EC12
-    @Satisfies { steps = (EC12::s1 meta SysML::Usage, EC12::s3 meta SysML::Usage); }
+    @Satisfies { steps = (EC12::ec12_1 meta SysML::Usage, EC12::s3 meta SysML::Usage); }
     require detect_air_in_line_embolism;
   }
 
@@ -1430,7 +1457,7 @@ package PCARequirements {
     doc /* An upstream occlusion alarm shall be triggered when the pump senses an upstream (drug
       * reservoir side) occlusion exceeding P_uo = 1 psi. */
     // the Requirements cite EC11
-    @Satisfies { steps = EC11::s1 meta SysML::Usage; }
+    @Satisfies { steps = EC11::ec11_1 meta SysML::Usage; }
     require detect_upstream_occlusion;
   }
 
@@ -1438,7 +1465,7 @@ package PCARequirements {
     doc /* A downstream occlusion alarm shall be triggered if the pump senses a downstream
       * (patient side) occlusion exceeding P_do = 10 psi. */
     // the Requirements cite EC10
-    @Satisfies { steps = EC10::s1 meta SysML::Usage; }
+    @Satisfies { steps = EC10::ec10_1 meta SysML::Usage; }
     require detect_downstream_occlusion;
   }
 
@@ -1469,7 +1496,7 @@ package PCARequirements {
     doc /* The PCA pump shall continue to infuse for 10 minutes during interruption of mains
       * electricity supply using battery backup, either continuously or spread over an hour.
       * (Five minutes to recharge per minute using battery.) */
-    @Upholds { steps = UC1::s15 meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
     require remaining_battery_minutes;
     require low_battery_warning;
   }
@@ -1477,7 +1504,7 @@ package PCARequirements {
   requirement <'R6.3.0(2)'> remaining_battery_minutes : PCA_Requirement {
     doc /* The user interface must show that the PCA pump is working on battery backup, and an
       * estimate of the number of minutes of battery-powered infusion remain. */
-    @Upholds { steps = UC1::s15 meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
     require remaining_battery_accuracy;
   }
 
@@ -1535,7 +1562,7 @@ package PCARequirements {
       * user interface. */
     // the Requirements cite EC4
     @Satisfies {
-      steps = (UC1::s1 meta SysML::Usage, EC4::s1 meta SysML::Usage, EC4::s2 meta SysML::Usage,
+      steps = (UC1::uc1_1 meta SysML::Usage, EC4::s1 meta SysML::Usage, EC4::s2 meta SysML::Usage,
         EC4::s3 meta SysML::Usage, EC4::s4 meta SysML::Usage);
     }
   }
@@ -1596,8 +1623,8 @@ package PCARequirements {
       * Agency (DEA) tracking if used in the United States, the drug reservoir and means to
       * change prescriptions during infusion must be inhibited with a locked, tamper-resistant
       * door. */
-    @Satisfies { steps = UC1::s10 meta SysML::Usage; }
-    @Upholds { steps = UC1::s15 meta SysML::Usage; }
+    @Satisfies { steps = UC1::uc1_10 meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
     require door_closed_and_locked;
     require door_key;
     require pump_case;
@@ -1607,7 +1634,7 @@ package PCARequirements {
   requirement <'R6.5.0(2)'> door_closed_and_locked : PCA_Requirement {
     doc /* Before infusion, the door must be closed and locked. */
     // the Requirements cite UC1.10
-    @Satisfies { steps = UC1::s10 meta SysML::Usage; }
+    @Satisfies { steps = UC1::uc1_10 meta SysML::Usage; }
   }
 
   requirement <'R6.5.0(3)'> door_key : PCA_Requirement {
@@ -1617,7 +1644,8 @@ package PCARequirements {
       * right patient, with the right prescription from a physician authorized to prescribe
       * narcotics for those suffering great pain. */
     @Upholds {
-      steps = (UC1::s10 meta SysML::Usage, UC1::s18 meta SysML::Usage, UC8::s3 meta SysML::Usage);
+      steps = (UC1::uc1_10 meta SysML::Usage, UC1::s18 meta SysML::Usage,
+        UC8::uc8_3_remove meta SysML::Usage);
     }
   }
 
@@ -1649,7 +1677,7 @@ package PCARequirements {
     doc /* Clinicians authorization to operate the PCA pump must be authenticated. */
     // the Requirements cite UC1.4
     @Satisfies {
-      steps = (UC1::s4 meta SysML::Usage, UC3::s2 meta SysML::Usage, EC14::s1 meta SysML::Usage);
+      steps = (UC1::uc1_4 meta SysML::Usage, UC3::s2 meta SysML::Usage, EC14::s1 meta SysML::Usage);
     }
     require clinicians_badge;
   }
@@ -1657,7 +1685,7 @@ package PCARequirements {
   requirement <'R7.1.0(2)'> patient_authentication : PCA_Requirement {
     doc /* Patient's identity and admittance to the hospital must be authenticated. */
     // the Requirements cite UC1.6
-    @Satisfies { steps = (UC1::s6 meta SysML::Usage, EC15::s1 meta SysML::Usage); }
+    @Satisfies { steps = (UC1::uc1_6 meta SysML::Usage, EC15::s1 meta SysML::Usage); }
     require patients_wristband;
   }
 
@@ -1665,7 +1693,7 @@ package PCARequirements {
     doc /* Drug container must have a valid prescription for the particular patient to be infused
       * by the PCA pump. */
     // the Requirements cite UC1.8
-    @Satisfies { steps = (UC1::s8 meta SysML::Usage, EC16::s1 meta SysML::Usage); }
+    @Satisfies { steps = (UC1::uc1_8 meta SysML::Usage, EC16::s1 meta SysML::Usage); }
     require drugs_package_label;
     require prescription_confirmation;
   }
@@ -1673,7 +1701,7 @@ package PCARequirements {
   requirement <'R7.1.0(4)'> drug_library_authentication : PCA_Requirement {
     doc /* Drug library information shall be authenticated before it is accepted. */
     @Satisfies { steps = EC19::s1 meta SysML::Usage; }
-    @Upholds { steps = UC1::s9 meta SysML::Usage; }
+    @Upholds { steps = UC1::uc1_9 meta SysML::Usage; }
   }
 
   // 7.2 Confidentiality

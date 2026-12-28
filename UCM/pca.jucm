@@ -390,7 +390,7 @@
     <responsibilities name="Issue basal under-infusion warning" id="5607" description="" expression="" respRefs="5608"/>
     <responsibilities name="EC8.1c Clinician-Requested&#xA;bolus flow rate less than &#xA;tolerance for 1 minute" id="5627" description="" expression="" respRefs="5628"/>
     <responsibilities name="Issue square-bolus under-infusion warning" id="5631" description="" expression="" respRefs="5632"/>
-    <responsibilities name="EC8.1c Record Failure&#xA;in Fault Log" id="5637" description="" expression="" respRefs="5638"/>
+    <responsibilities name="EC8.3 Record Failure&#xA;in Fault Log" id="5637" description="" expression="" respRefs="5638"/>
     <responsibilities name="EC9.1 Pump temp exceeds 55C" id="5643" description="" expression="" respRefs="5644"/>
     <responsibilities name="Issue pump hot alarm" id="5645" description="" expression="" respRefs="5646"/>
     <responsibilities name="EC9.2 Alarm sounded &#xA;and displayed" id="5649" description="" expression="" respRefs="5650"/>

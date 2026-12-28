@@ -9,8 +9,8 @@ package PCAUseCase {
    * Requirements' primary actor (the context's Patient, Clinician or PCA_Control_App).  Its
    * objective frames the system goals the use case relates to (PCAStakeholder's concerns G0 .. G8),
    * assumes its preconditions and requires its postconditions, each a constraint whose doc is the
-   * Requirements' text.  Its main success scenario is a succession of actions s1, s2, ..., in the
-   * Requirements' order and numbering (other use cases refer to "steps 1 to 14 of Normal
+   * Requirements' text.  Its main success scenario is a succession of actions in the
+   * Requirements' order, named as below (other use cases refer to "steps 1 to 14 of Normal
    * Operation"), each step's text its doc, verbatim, with the exception cases it names.
    *
    * As the Requirements have them:
@@ -49,8 +49,14 @@ package PCAUseCase {
    *     fork and a join node (EC1, EC10 .. EC12);
    *   - each stub whose plug-in is a use case or an exception case is an included use case
    *     (include use case ec4 : Power_On_Self_Test_Failure), at the step the stub stands for, or
-   *     is that step (UC1's s12, UC9);
+   *     is that step (UC1's uc1_12, UC9);
    *   - a timer or waiting place with two outcomes is a decide node.
+   * Steps are named after the maps' step numbers, which may not be the Requirements':  uc1_4 is
+   * UC1.4 (uc1_10, UC1.10a and UC1.10b), uc3_1 is UC3.1, the Requirements' step 3, and ec7_1a is
+   * EC7.1a, its item (a).  A map's step that is two here has a suffix (UC8.3, uc8_3_remove and
+   * uc8_3_place).  A step no map numbers keeps the Requirements' number, s1, s2, ... :  UC1's s18
+   * (the map's UC1.18 is the Flush stub, uc8), UC3's s1 and s2, UC8's s4, s3 and s4 of EC9 to EC12,
+   * and all those of UC7, EC3 to EC5 and EC13 to EC24.
    * UC1 holds its maps' decisions:  UC1, initialize, operate, exception and terminate's, and the
    * checks that select an exception case (UC1.2's, UC1.9's).  UC1's step 12 is UC9, included, which
    * holds its own check (UC9.3) and EC6:  UC1 decides which of its ends it reached (primed).
@@ -63,7 +69,7 @@ package PCAUseCase {
    * the Requirements (and EC10 .. EC12's maps) have both.
    *
    * The maps' responsibilities' code is each step's assignments to vars, in order, after a comment
-   * naming the responsibility (EC2's s2:  assign vars.'message' := Rx_Exceeds_Soft_Limit);  the
+   * naming the responsibility (EC2's ec2_2:  assign vars.'message' := Rx_Exceeds_Soft_Limit);  the
    * scenarios' own driver code (operate's loop_count, and the requests it sets from it) is left
    * out.  The maps' start points' preconditions and end points' postconditions are constraints
    * over vars:
@@ -130,14 +136,15 @@ package PCAUseCase {
     // UC1.1, then initialize (UC1.2-14):  each check's failure includes its exception case, all
     // of them merged at initialization_failure (initialize's AuthenticationFailureJoin)
     first start;
-    then action s1 { doc /* Clinician turns on PCA pump (Exception Case: Power-On Self Test Failure) */
+    then action uc1_1 { doc /* Clinician turns on PCA pump (Exception Case: Power-On Self Test
+      * Failure) */
       // the UC1 map's UC1.1 press power switch:  Power:=On; pump_rate:=zero;
       first start;
       then assign vars.power_on := true;
       then assign vars.pump_rate := PumpingMode::Off;
       then done;
       assert constraint post_UC1_2_14_start {
-        doc /* when s1 is done:  initialize's start point UC1.2-14 start, Power=On and
+        doc /* when uc1_1 is done:  initialize's start point UC1.2-14 start, Power=On and
           * pump_rate=zero */
         vars.power_on and vars.pump_rate == PumpingMode::Off
       }
@@ -148,11 +155,11 @@ package PCAUseCase {
     }
     then decide POST_ended { doc /* the POST stub's ends:  EC4end (passed), or POST failed */ }
       if vars.POSTfail then initialization_failure;
-      if not vars.POSTfail then s2;
-    action s2 { doc /* Clinician presses button when hearing audible alarm sound (Exception
+      if not vars.POSTfail then uc1_2;
+    action uc1_2 { doc /* Clinician presses button when hearing audible alarm sound (Exception
       * Case: Sound Failure) */
       assert constraint pre_UC1_2start {
-        doc /* when s2 starts:  UC1.2's start point UC1.2start, not POSTfail and Power=On and
+        doc /* when uc1_2 starts:  UC1.2's start point UC1.2start, not POSTfail and Power=On and
           * pump_rate=zero */
         not vars.POSTfail and vars.power_on and vars.pump_rate == PumpingMode::Off
       }
@@ -166,21 +173,21 @@ package PCAUseCase {
       then done;
     }
     then decide audio_acknowledged { doc /* UC1.2's OrFork728 (the UC1.2 confirm audio stub) */ }
-      if vars.PingHeard then s3;
+      if vars.PingHeard then uc1_3;
       if vars.AudioFail then ec17;
     include use case ec17 : Sound_Failure;
     then initialization_failure;
-    action s3 { doc /* Clinician scans own badge */
+    action uc1_3 { doc /* Clinician scans own badge */
       assert constraint pre_UC1_2end {
-        doc /* when s3 starts:  UC1.2's end point UC1.2end (the audio acknowledged), not AudioFail
-          * and not POSTfail and Power=On and pump_rate=zero */
+        doc /* when uc1_3 starts:  UC1.2's end point UC1.2end (the audio acknowledged), not
+          * AudioFail and not POSTfail and Power=On and pump_rate=zero */
         not vars.AudioFail and not vars.POSTfail and vars.power_on and
           vars.pump_rate == PumpingMode::Off
       }
       // initialize's show:  "Scan Your Badge"
       assign vars.'message' := Scenario_Message::Scan_Your_Badge;
     }
-    then action s4 { doc /* Clinician is authenticated to operate PCA pump (Exception Case:
+    then action uc1_4 { doc /* Clinician is authenticated to operate PCA pump (Exception Case:
       * Clinician Authentication Failure) */
       // initialize's UC1.4 authenticate clinician
       assign vars.clinician_ok := vars.clinician_authentic;
@@ -188,41 +195,41 @@ package PCAUseCase {
     then decide check_clinician_authentication {
       doc /* initialize's Check Clinician Authentication */
     }
-      if vars.clinician_authentic then s5;
+      if vars.clinician_authentic then uc1_5;
       if not vars.clinician_authentic then ec14;
     include use case ec14 : Clinician_Authentication_Failure {
       ref part :>> vars = Normal_Operation::vars;
     }
     then initialization_failure;
-    action s5 { doc /* Clinician scans patient information (wristband) */
+    action uc1_5 { doc /* Clinician scans patient information (wristband) */
       // initialize's show:  "Scan Patient Wristband"
       assign vars.'message' := Scenario_Message::Scan_Patient_Wristband;
     }
-    then action s6 { doc /* Patient is authenticated to receive medical care (Exception Case:
+    then action uc1_6 { doc /* Patient is authenticated to receive medical care (Exception Case:
       * Patient Authentication Failure) */
       // initialize's UC1.6 authenticate patient
       assign vars.patient_ok := vars.patient_authentic;
     }
     then decide check_patient_authentication { doc /* initialize's Check Patient Authentication */ }
-      if vars.patient_authentic then s7;
+      if vars.patient_authentic then uc1_7;
       if not vars.patient_authentic then ec15;
     include use case ec15 : Patient_Authentication_Failure {
       ref part :>> vars = Normal_Operation::vars;
     }
     then initialization_failure;
-    action s7 { doc /* Clinician scans drug information and patient's prescription from drug
+    action uc1_7 { doc /* Clinician scans drug information and patient's prescription from drug
       * container (vial) */
       // initialize's Show:  "Scan Drug Label"
       assign vars.'message' := Scenario_Message::Scan_Drug_Label;
     }
-    then action s8 { doc /* Prescription is authenticated for the patient (Exception Case:
+    then action uc1_8 { doc /* Prescription is authenticated for the patient (Exception Case:
       * Prescription Authentication Failure) */ }
     then decide check_Rx_authentication { doc /* initialize's Check Rx Authentication */ }
-      if vars.Rx_authentic then s9;
+      if vars.Rx_authentic then uc1_9;
       if not vars.Rx_authentic then ec16;
     include use case ec16 : Prescription_Authentication_Failure;
     then initialization_failure;
-    action s9 { doc /* PCA pump compares prescription with its drug library (Exception Cases:
+    action uc1_9 { doc /* PCA pump compares prescription with its drug library (Exception Cases:
       * Drug Library Soft Limit and Drug Library Hard Limit) */ }
     then decide drug_in_library { doc /* UC1.9's OrFork5966 (the UC1.9 drug library check stub) */ }
       if vars.drug_in_library then ec3;
@@ -245,9 +252,9 @@ package PCAUseCase {
       doc /* the EC2 soft limit stub's ends:  Rx okay (soft limits okay, or exceeded and
         * approved), to UC1.9's end Rx okay;  or Soft Limit Rejected:  Rx_ok, which EC2 sets */
     }
-      if vars.Rx_ok then s10;
+      if vars.Rx_ok then uc1_10;
       if not vars.Rx_ok then initialization_failure;
-    action s10 { doc /* Clinician puts drug vial into the reservoir and closes and locks the
+    action uc1_10 { doc /* Clinician puts drug vial into the reservoir and closes and locks the
       * door */
       // initialize's UC1.10a insert vial and UC1.10b close door (door:=Closed)
       first start;
@@ -255,11 +262,11 @@ package PCAUseCase {
       then assign vars.door_closed := true;
       then done;
     }
-    then action s11 { doc /* Clinician attaches infusion tube and needle to pump */
+    then action uc1_11 { doc /* Clinician attaches infusion tube and needle to pump */
       // initialize's UC1.11 attach tube
       assign vars.tube_attached := true;
     }
-    then include use case s12 : Prime_Pump {
+    then include use case uc1_12 : Prime_Pump {
       doc /* Clinician primes pump (Exception Case: Pump Priming Failure) */
       // the UC1.12 prime stub:  UC9 elaborates this step, and includes EC6
       ref part :>> vars = Normal_Operation::vars;
@@ -268,14 +275,14 @@ package PCAUseCase {
       doc /* the UC1.12 prime stub's ends:  UC1.12end (primed in time), or Prime Failed */
     }
       if vars.bad_prime then initialization_failure;
-      if not vars.bad_prime then s13;
-    action s13 { doc /* Clinician inserts infusion needle into patient's vein */
+      if not vars.bad_prime then uc1_13;
+    action uc1_13 { doc /* Clinician inserts infusion needle into patient's vein */
       // initialize's UC1.13 insert needle
       assign vars.needle_in_vein := true;
     }
     then resume_join;
     merge resume_join { doc /* initialize's resume join:  UC1.20, resuming after stop (UC7) */ }
-    then action s14 { doc /* Clinician presses Start button to begin basal-rate infusion */
+    then action uc1_14 { doc /* Clinician presses Start button to begin basal-rate infusion */
       // initialize's UC1.14 start button
       first start;
       then assign vars.phase := Phase::Operating;
@@ -283,7 +290,7 @@ package PCAUseCase {
       then assign vars.pump_rate := PumpingMode::Basal;
       then done;
       assert constraint post_UC1_2_14_end {
-        doc /* when s14 is done:  initialize's end point UC1.2-14 end, and operate's start point
+        doc /* when uc1_14 is done:  initialize's end point UC1.2-14 end, and operate's start point
           * initialize finished */
         vars.power_on and not vars.POSTfail and not vars.AudioFail and vars.Rx_ok and
           vars.clinician_ok and vars.door_closed and vars.hard_ok and vars.needle_in_vein and
@@ -309,7 +316,7 @@ package PCAUseCase {
     // operate (UC1.15-16):  infusing basal rate until an error, the stop button, or a bolus
     // request;  a bolus (UC2, UC3) or a resumed hazard (UC4-5, EC8, EC18, EC20) loops back
     merge operating { doc /* operate's OrJoin254 */ }
-    then action s15 { doc /* Bolus dose infused upon request; see Use Case: Bolus Infusion */
+    then action uc1_15 { doc /* Bolus dose infused upon request; see Use Case: Bolus Infusion */
       // operate's detect error?
       assign vars.error_detected := vars.error_exists;
     }
@@ -317,7 +324,7 @@ package PCAUseCase {
       if vars.error_detected then exceptions;
       if not vars.error_detected then press_stop_button;
     decide press_stop_button { doc /* operate's press stop button */ }
-      if vars.stop_button then s16;
+      if vars.stop_button then uc1_16;
       if not vars.stop_button then press_patient_button;
     decide press_patient_button { doc /* operate's press patient button */ }
       if vars.patient_bolus_request then uc2;
@@ -408,11 +415,11 @@ package PCAUseCase {
 
     // terminate (UC1.17-19):  stopped, the clinician resumes (UC7) or ends the infusion;  an
     // initialization failure or an error halt ends it the same way (UC1's Exception Case Join)
-    action s16 { doc /* Clinician presses Stop button to halt infusion */
+    action uc1_16 { doc /* Clinician presses Stop button to halt infusion */
       // terminate's stop pumping
       assign vars.pump_rate := PumpingMode::Off;
       assert constraint post_UC1_16_19 {
-        doc /* when s16 is done:  operate's end point UC1.16-19 and terminate's start point from
+        doc /* when uc1_16 is done:  operate's end point UC1.16-19 and terminate's start point from
           * UC1.16, stop_button */
         vars.stop_button
       }
@@ -428,7 +435,7 @@ package PCAUseCase {
       doc /* UC1's Exception Case Join, merged with terminate's path to UC1.17:  the map's
         * exception path repeats UC1.17-19 (remove needle, flush, turn off power) */
     }
-    then action s17 { doc /* Clinician removes infusion needle from patient's vein, and infusion
+    then action uc1_17 { doc /* Clinician removes infusion needle from patient's vein, and infusion
       * tube from pump */
       // terminate's UC1.17 remove needle (and the UC1 map's remove needle)
       first start;
@@ -441,7 +448,7 @@ package PCAUseCase {
       ref part :>> vars = Normal_Operation::vars;
     }
     then action s18 { doc /* Clinician removes drug vial, returning remaining drug to pharmacy */ }
-    then action s19 { doc /* Clinician turns off PCA pump power. */
+    then action uc1_19 { doc /* Clinician turns off PCA pump power. */
       // terminate's UC1.19 turn off (and the UC1 map's turn off power)
       assign vars.power_on := false;
     }
@@ -463,27 +470,27 @@ package PCAUseCase {
     ref part :>> vars;  // redefined, to be named where EC1 is included
 
     first start;
-    then action s1 { doc /* Patient presses bolus request button */ }
-    then action s2 { doc /* Time since last bolus compared with prescribed minimum time between
+    then action uc2_1 { doc /* Patient presses bolus request button */ }
+    then action uc2_2 { doc /* Time since last bolus compared with prescribed minimum time between
       * boluses (Exception Case: Bolus Request Too Soon) */ }
     then decide too_soon { doc /* UC2's OrFork604 */ }
       if vars.patient_bolus_request_too_soon then ec1;
-      if not vars.patient_bolus_request_too_soon then s3;
+      if not vars.patient_bolus_request_too_soon then uc2_3;
     include use case ec1 : Bolus_Request_Too_Soon {
       ref part :>> vars = Patient_Requested_Bolus::vars;
     }
     then finished;
-    action s3 { doc /* If not too soon, begin infusing VTBI (Exception Case: Maximum Safe
+    action uc2_3 { doc /* If not too soon, begin infusing VTBI (Exception Case: Maximum Safe
       * Dose) */ }
     then decide vtbi_infused {
       doc /* UC2's timer U2.3 infuse VTBI:  the map's conditions are the literals true (to UC2.4)
         * and false (to EC13), read here as UC3's timer reads them, maximum_safe_dose */
     }
-      if not vars.maximum_safe_dose then s4;
+      if not vars.maximum_safe_dose then uc2_4;
       if vars.maximum_safe_dose then ec13;
     include use case ec13 : Maximum_Safe_Dose;
     then finished;
-    action s4 { doc /* After prescribed volume-to-be-infused (VTBI) has been infused, resume
+    action uc2_4 { doc /* After prescribed volume-to-be-infused (VTBI) has been infused, resume
       * basal rate infusion */ }
     then finished;
     merge finished { doc /* UC2's OrJoin619, to resume basal rate, and its end EC13 */ }
@@ -509,16 +516,17 @@ package PCAUseCase {
     then decide choose_duration {
       doc /* UC3's OrFork5914:  the clinician chooses a duration, or not (each condition true) */
     }
-      if true then s3;
+      if true then uc3_1;
       if true then duration_chosen;
-    action s3 { doc /* Clinician (optionally) sets duration of bolus infusion on Control
+    action uc3_1 { doc /* Clinician (optionally) sets duration of bolus infusion on Control
       * Panel */ }
     then duration_chosen;
     merge duration_chosen { doc /* UC3's OrJoin5931 */ }
-    then action s4 { doc /* Clinician requests bolus infusion on Control Panel, by pressing the
+    then action uc3_2 { doc /* Clinician requests bolus infusion on Control Panel, by pressing the
       * Start Button (Exception Case: Inactivity Timeout) */ }
-    then action s5 { doc /* Begin infusing bolus at rate so that prescribed VTBI is infused over the
-      * duration selected by the clinician, interrupted by a patient-requested bolus, and resumed
+    then action uc3_3 { doc /* Begin infusing bolus at rate so that prescribed VTBI is infused over
+      * the duration selected by the clinician, interrupted by a patient-requested bolus, and
+      * resumed
       * afterward. (Exception Case: Maximum Safe Dose) */
       // UC3's UC3.3 begin clinician bolus (pump_rate:=square)
       assign vars.pump_rate := PumpingMode::Clinician_Bolus;
@@ -527,10 +535,10 @@ package PCAUseCase {
       doc /* UC3's timer U3.3:  maximum_safe_dose to EC13, else (the map's literal true) UC3.4 */
     }
       if vars.maximum_safe_dose then ec13;
-      if not vars.maximum_safe_dose then s6;
+      if not vars.maximum_safe_dose then uc3_4;
     include use case ec13 : Maximum_Safe_Dose;
     then finished;
-    action s6 { doc /* When the duration ends, resume basal rate infusion */
+    action uc3_4 { doc /* When the duration ends, resume basal rate infusion */
       // UC3's UC3.4 resume basal rate
       assign vars.pump_rate := PumpingMode::Basal;
     }
@@ -559,23 +567,25 @@ package PCAUseCase {
       require constraint { doc /* KVO rate infusion */ }
     }
     first start;
-    then action s1 { doc /* Control Application determines that a patient-hazard may be occurring */ }
-    then action s2 { doc /* Control Application issues alarm which displays and sounds on the
+    then action uc4_1 { doc /* Control Application determines that a patient-hazard may be
+      * occurring */ }
+    then action uc4_2 { doc /* Control Application issues alarm which displays and sounds on the
       * Clinician Console */ }
-    then action s3 { doc /* Control Application signals PCA pump to switch to KVO infusion rate */ }
-    then action s4 { doc /* PCA pump switches to KVO infusion rate */
+    then action uc4_3 { doc /* Control Application signals PCA pump to switch to KVO infusion
+      * rate */ }
+    then action uc4_4 { doc /* PCA pump switches to KVO infusion rate */
       // UC4-5's UC4.4 pump KVO rate
       first start;
       then assign vars.prior_pump_rate := vars.pump_rate;
       then assign vars.pump_rate := PumpingMode::KVO;
       then done;
     }
-    then action s5 { doc /* PCA pump signals Control Application that it has switched to KVO rate
+    then action uc4_5 { doc /* PCA pump signals Control Application that it has switched to KVO rate
       * infusion */
       // UC4-5's U4.5 Signal Control Application of KVO
       assign vars.pump_rate := PumpingMode::KVO;
     }
-    then action s6 { doc /* Display "Hazard Detected by Control Application, pump rate=KVO" on
+    then action uc4_6 { doc /* Display "Hazard Detected by Control Application, pump rate=KVO" on
       * Control Panel and Clinician Console */ }
     then done;
   }
@@ -595,22 +605,24 @@ package PCAUseCase {
     }
 
     first start;
-    then action s1 { doc /* Clinician checks patient vital signs */ }
-    then action s2 { doc /* Clinician determines it is safe to resume prescribed infusion, or stops
-      * pump */ }
+    then action uc5_1 { doc /* Clinician checks patient vital signs */ }
+    then action uc5_2 { doc /* Clinician determines it is safe to resume prescribed infusion, or
+      * stops pump */ }
     then decide safe_to_resume { doc /* UC4-5's OrFork3814:  is safe, or is not (error stop) */ }
-      if vars.safe_to_resume then s3;
+      if vars.safe_to_resume then uc5_3;
       if not vars.safe_to_resume then finished;
-    action s3 { doc /* Clinician clears Control Application-generated alarm on Clinician
+    action uc5_3 { doc /* Clinician clears Control Application-generated alarm on Clinician
       * Console */ }
-    then action s4 { doc /* Control Application signals PCA pump to resume prescribed infusion */ }
-    then action s5 { doc /* PCA pump resumes prescribed infusion */
+    then action uc5_4 { doc /* Control Application signals PCA pump to resume prescribed
+      * infusion */ }
+    then action uc5_5 { doc /* PCA pump resumes prescribed infusion */
       // UC4-5's U5.5 Resume Prescribed Infusion
       assign vars.pump_rate := vars.prior_pump_rate;
     }
-    then action s6 { doc /* PCA pump signals Control Application and Control Panel of resumption */ }
-    then action s7 { doc /* Control Application indicates normal operation has resumed on Clinician
-      * Console */ }
+    then action uc5_6 { doc /* PCA pump signals Control Application and Control Panel of
+      * resumption */ }
+    then action uc5_7 { doc /* Control Application indicates normal operation has resumed on
+      * Clinician Console */ }
     then finished;
     merge finished { doc /* UC4-5's ends, normal operation and error stop */ }
     then done;
@@ -644,14 +656,14 @@ package PCAUseCase {
     ref part :>> vars = normal_operation.vars;
 
     first start;
-    then action s1 { doc /* Clinician using the Control Panel, or the Clinician Console, tells
+    then action uc6_1 { doc /* Clinician using the Control Panel, or the Clinician Console, tells
       * device to inactivate audible alarms either temporarily or indefinitely */ }
-    then action s2 { doc /* PCA pump inactivates audible alarms */
+    then action uc6_3 { doc /* PCA pump inactivates audible alarms */
       // UC6's UC6.3 Inactivate Audible Alarms
       assign vars.alarm_inactivation := vars.inactivation_choice;
     }
-    then action s3 { doc /* PCA pump indicates audible alarm inactivation to both the Control Panel
-      * and the Clinician Console */ }
+    then action uc6_4 { doc /* PCA pump indicates audible alarm inactivation to both the Control
+      * Panel and the Clinician Console */ }
     then decide temporary {
       doc /* UC6's OrFork4216:  audible alarms suspended (suspended_sound, Audio_Paused), or not */
     }
@@ -663,16 +675,16 @@ package PCAUseCase {
         * the pause elapses (false) */
     }
       if true then clinician_reactivates;
-      if false then s4;
-    action s4 { doc /* If temporary, alarm reactivates after alarm pause duration
+      if false then uc6_6;
+    action uc6_6 { doc /* If temporary, alarm reactivates after alarm pause duration
       * Delta_ap = 10 minutes */
       // UC6's UC6.6 Pump Reactivates Alarm, after OrJoin4348
       assign vars.alarm_inactivation := AlarmInactivation::On;
     }
     then reactivated;
     merge clinician_reactivates { doc /* UC6's OrJoin4272 */ }
-    then action s5 { doc /* Clinician may reactivate audible alarm from either the Control Panel,
-      * or the Clinician Console */
+    then action uc6_5a { doc /* Clinician may reactivate audible alarm from either the Control
+      * Panel, or the Clinician Console */
       // UC6's UC6.6 Pump Reactivates Alarm, after OrJoin4348
       assign vars.alarm_inactivation := AlarmInactivation::On;
     }
@@ -720,29 +732,29 @@ package PCAUseCase {
       }
     }
     first start;
-    then action s1 { doc /* Clinician presses Stop Button again */
+    then action uc8_1 { doc /* Clinician presses Stop Button again */
       // UC8's UC8.1 Press Stop Button Again
       assign vars.pump_rate := PumpingMode::Off;
     }
-    then action s2 { doc /* Message displayed to replace drug vial with flushing liquid */ }
-    then action s3 { doc /* Clinician removes current drug in reservoir */
+    then action uc8_2 { doc /* Message displayed to replace drug vial with flushing liquid */ }
+    then action uc8_3_remove { doc /* Clinician removes current drug in reservoir */
       // UC8's UC8.3 Clinician replaces drug in reservoir with flushing liquid (removes the drug)
       assign vars.vial_inserted := false;
     }
     then action s4 { doc /* Clinician scans drug to be used for flush and checks that it is
       * correct */ }
-    then action s5 { doc /* Clinician places flush liquid into the reservoir */
+    then action uc8_3_place { doc /* Clinician places flush liquid into the reservoir */
       // UC8's UC8.3 Clinician replaces drug in reservoir with flushing liquid (places the flushing
       // liquid)
       assign vars.flushing_liquid := true;
     }
-    then action s6 { doc /* Clinician presses Flush Button */ }
-    then action s7 { doc /* Pump flushing liquid until Clinician presses Stop Button */ }
-    then action s8 { doc /* Message displayed to remove flushing liquid, then turn off power */
+    then action uc8_4 { doc /* Clinician presses Flush Button */ }
+    then action uc8_5 { doc /* Pump flushing liquid until Clinician presses Stop Button */ }
+    then action uc8_6 { doc /* Message displayed to remove flushing liquid, then turn off power */
       // UC8's UC8.6 show "remove flushing liquid and turn off power"
       assign vars.flushed := true;
     }
-    then action s9 { doc /* Clinician removes flushing liquid */
+    then action uc8_7 { doc /* Clinician removes flushing liquid */
       // UC8's UC8.7 Clinician removes flushing liquid
       assign vars.flushing_liquid := false;
     }
@@ -782,26 +794,26 @@ package PCAUseCase {
     ref part :>> vars;  // redefined, to be named where EC6 is included
 
     first start;
-    then action s1 { doc /* Message displayed to start priming */
+    then action uc9_1 { doc /* Message displayed to start priming */
       // UC9's UC9.1 show:  "Prime Pump"
       assign vars.'message' := Scenario_Message::Prime_Pump;
     }
-    then action s2 { doc /* Clinician presses Start Button */
+    then action uc9_2 { doc /* Clinician presses Start Button */
       // UC9's UC9.2 Clinician presses Start button
       assign vars.primed := not vars.bad_prime;
     }
-    then action s3 { doc /* Pump drug until Clinician presses Stop Button (time-out Exception Case:
-      * Pump Priming Failure) */ }
+    then action uc9_3 { doc /* Pump drug until Clinician presses Stop Button (time-out Exception
+      * Case: Pump Priming Failure) */ }
     then decide priming_timeout { doc /* UC9's timer UC9.3 */ }
       if vars.bad_prime then ec6;
-      if not vars.bad_prime then s4;
+      if not vars.bad_prime then uc9_4;
     include use case ec6 : Pump_Priming_Failure {
       ref part :>> vars = Prime_Pump::vars;
     }
     then finished;
-    action s4 { doc /* Clinician presses Stop Button before priming time-out */ }
-    then action s5 { doc /* Stop pumping */ }
-    then action s6 { doc /* Message displayed that priming was successful */ }
+    action uc9_4 { doc /* Clinician presses Stop Button before priming time-out */ }
+    then action uc9_5 { doc /* Stop pumping */ }
+    then action uc9_6 { doc /* Message displayed that priming was successful */ }
     then finished;
     merge finished { doc /* UC9's ends, UC1.12end and Prime Failed */ }
     then done;
@@ -821,12 +833,12 @@ package PCAUseCase {
       require constraint { doc /* No bolus infused */ }
     }
     first start;
-    then action s1 { doc /* Check of minimum time between boluses fails (Use Cases: Patient-Requested
-      * Bolus or Clinician-Requested Bolus) */ }
+    then action ec1_1 { doc /* Check of minimum time between boluses fails (Use Cases:
+      * Patient-Requested Bolus or Clinician-Requested Bolus) */ }
     then fork announce_and_log { doc /* EC1's AndFork1840 */ }
-      then s2;
-      then s3;
-    action s2 { doc /* Control Panel and Clinician Console (if connected) issue audible warning
+      then ec1_2;
+      then ec1_3;
+    action ec1_2 { doc /* Control Panel and Clinician Console (if connected) issue audible warning
       * and display visual warning */
       // EC1's EC1.2 announce, then Stop Squawk after its Half-Second timer
       first start;
@@ -835,9 +847,9 @@ package PCAUseCase {
       then assign vars.sound := Scenario_Sound::Silence;
       then done;
     }
-    action s3 { doc /* Warning recorded in Fault Log */ }
-    first s2 then announced_and_logged;
-    first s3 then announced_and_logged;
+    action ec1_3 { doc /* Warning recorded in Fault Log */ }
+    first ec1_2 then announced_and_logged;
+    first ec1_3 then announced_and_logged;
     join announced_and_logged { doc /* EC1's AndJoin1841 */ }
     then done;
   }
@@ -869,10 +881,11 @@ package PCAUseCase {
 
     // the EC2 map:  EC2.1 check soft limit;  violated, EC2.2 .. EC2.4, then the clinician's
     // decision.  Its two ends are both done (a use case has one):  Rx okay through OrJoin1006,
-    // Soft Limit Rejected after s5_rejected;  UC1 tells them apart by Rx_ok
+    // Soft Limit Rejected after ec2_5_rejected;  UC1 tells them apart by Rx_ok
     first start;
-    then action s1 { doc /* Detection that entered infusion rate exceeded soft limit of drug library
-      * by:  less volume than VTBI Lower Soft limit;  more volume than VTBI Upper Soft limit;
+    then action ec2_1 { doc /* Detection that entered infusion rate exceeded soft limit of drug
+      * library by:  less volume than VTBI Lower Soft limit;  more volume than VTBI Upper Soft
+      * limit;
       * smaller infusion rate than Basal Rate Lower Soft limit;  greater infusion rate than Basal
       * Rate Upper Soft limit */
       // EC2's EC2.1 Check Soft Limit
@@ -881,27 +894,27 @@ package PCAUseCase {
     then decide soft_limit_violated {
       doc /* EC2's OrFork940:  soft limit violation, or soft limits okay (to its end Rx okay) */
     }
-      if vars.soft_limit then s2;
+      if vars.soft_limit then ec2_2;
       if not vars.soft_limit then Rx_okay;
-    action s2 { doc /* Warning sound and message on Control Panel and Clinician Console */
+    action ec2_2 { doc /* Warning sound and message on Control Panel and Clinician Console */
       // EC2's EC2.2 Show:  Soft Limit Message
       assign vars.'message' := Scenario_Message::Rx_Exceeds_Soft_Limit;
     }
-    then action s3 { doc /* Attempt to exceed soft limit recorded in Event Log */ }
-    then action s4 { doc /* Clinician confirms or rejects VTBI or basal rate:  If confirmed,
+    then action ec2_3 { doc /* Attempt to exceed soft limit recorded in Event Log */ }
+    then action ec2_4 { doc /* Clinician confirms or rejects VTBI or basal rate:  If confirmed,
       * programmed or prescribed rate used for infusion;  if rejected, typical VTBI or basal rate
       * from Drug Library used for infusion */ }
     then decide approve_soft_limit { doc /* EC2's OrFork973 */ }
-      if vars.approve_soft_limit then s5_approved;
-      if not vars.approve_soft_limit then s5_rejected;
-    action s5_approved {
+      if vars.approve_soft_limit then ec2_5_approved;
+      if not vars.approve_soft_limit then ec2_5_rejected;
+    action ec2_5_approved {
       doc /* Clinician confirmation or rejection recorded in Event Log:  confirmed (the map's
         * EC2.5 Log and Show:  "Soft Limit Approved") */
       // EC2's EC2.5 Log and Show:  "Soft Limit Approved"
       assign vars.Rx_ok := true;
     }
     then Rx_okay;
-    action s5_rejected {
+    action ec2_5_rejected {
       doc /* Clinician confirmation or rejection recorded in Event Log:  rejected (the map's
         * EC2.5 Show:  "Soft Limit Rejected"), to its end Soft Limit Rejected */
       // EC2's EC2.5 Show:  "Soft Limit Rejected"
@@ -1034,17 +1047,17 @@ package PCAUseCase {
       }
     }
     first start;
-    then action s1 { doc /* Pump priming failure detected by time-out */
-      // EC6's priming failure (the map's EC6.2, which has no EC6.1)
+    then action ec6_1 { doc /* Pump priming failure detected by time-out */
+      // EC6's EC6.1 Priming Time Out, its start point;  the map sets primed in EC6.2
       assign vars.primed := false;
     }
-    then action s2 { doc /* priming failure alarm sounded and displayed by Control Panel and
+    then action ec6_2 { doc /* priming failure alarm sounded and displayed by Control Panel and
       * Clinician Console */
       // EC6's EC6.2 issue:  "Priming Failure Alarm"
       assign vars.'message' := Scenario_Message::Prime_Failed;
     }
-    then action s3 { doc /* Failure recorded in Fault Log */ }
-    then action s4 { doc /* No infusion allowed */ }
+    then action ec6_3 { doc /* Failure recorded in Fault Log */ }
+    then action ec6_4 { doc /* No infusion allowed */ }
     then done;
   }
 
@@ -1058,33 +1071,35 @@ package PCAUseCase {
       require constraint { doc /* Infusion halted */ }
     }
     first start;
-    then action s1 {
+    then action ec7_1 {
       doc /* Measured drug flow rate checked: */
       first start;
       then decide which_hazard { doc /* EC7's OrFork5267:  each condition true */ }
-        if true then a;
-        if true then b;
-        if true then c;
-        if true then d;
-        if true then e;
-        if true then f;
-      action a { doc /* (a) basal flow rate exceeds prescribed basal flow rate by more than its
+        if true then ec7_1a;
+        if true then ec7_1b;
+        if true then ec7_1c;
+        if true then ec7_1d;
+        if true then ec7_1e;
+        if true then ec7_1f;
+      action ec7_1a { doc /* (a) basal flow rate exceeds prescribed basal flow rate by more than its
         * allowed tolerance over a period of more than 5 minutes, issue basal over-infusion
-        * alarm */ } then checked; action b { doc /* (b) basal flow rate goes into free flow,
-        * issue basal over-infusion alarm immediately */ }
+        * alarm */ }
       then checked;
-      action c { doc /* (c) patient-requested bolus flow rate exceeds the prescribed
+      action ec7_1b { doc /* (b) basal flow rate goes into free flow, issue basal over-infusion
+        * alarm immediately */ }
+      then checked;
+      action ec7_1c { doc /* (c) patient-requested bolus flow rate exceeds the prescribed
         * patient-requested bolus rate setting by more than its allowed tolerance over a period
         * of more than 10 seconds the pump shall issue a bolus over-infusion alarm */ }
       then checked;
-      action d { doc /* (d) patient-requested bolus flow rate goes into free flow, issue a
+      action ec7_1d { doc /* (d) patient-requested bolus flow rate goes into free flow, issue a
         * bolus over-infusion alarm immediately */ }
       then checked;
-      action e { doc /* (e) clinician-requested bolus flow rate exceeds the prescribed
+      action ec7_1e { doc /* (e) clinician-requested bolus flow rate exceeds the prescribed
         * patient-requested bolus rate setting by more than its allowed tolerance over a period
         * of more than 1 minutes the pump shall issue a square bolus over-infusion alarm */ }
       then checked;
-      action f { doc /* (f) clinician-requested bolus flow rate goes into free flow, issue a
+      action ec7_1f { doc /* (f) clinician-requested bolus flow rate goes into free flow, issue a
         * square bolus over-infusion alarm immediately */ }
       then checked;
       merge checked {
@@ -1093,13 +1108,14 @@ package PCAUseCase {
       }
       then done;
     }
-    then action s2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
-    then action s3 { doc /* Pump at KVO rate */
+    then action ec7_2 { doc /* Alarm sounded and displayed by Control Panel and Clinician
+      * Console */ }
+    then action ec7_3 { doc /* Pump at KVO rate */
       // EC7's EC7.3 Pump KVO rate:  the map's code is pump_rate:=zero, but its label and the step
       // say KVO
       assign vars.pump_rate := PumpingMode::KVO;
     }
-    then action s4 { doc /* Failure recorded in Fault Log */ }
+    then action ec7_4 { doc /* Failure recorded in Fault Log */ }
     then done;
   }
 
@@ -1112,22 +1128,22 @@ package PCAUseCase {
       require constraint { doc /* Alarm sounded and displayed */ }
     }
     first start;
-    then action s1 {
+    then action ec8_1 {
       doc /* Measured drug flow rate: */
       first start;
       then decide which_hazard { doc /* EC8's OrFork5601:  each condition true */ }
-        if true then a;
-        if true then b;
-        if true then c;
-      action a { doc /* (a) basal flow rate is less than prescribed basal flow rate by more
+        if true then ec8_1a;
+        if true then ec8_1b;
+        if true then ec8_1c;
+      action ec8_1a { doc /* (a) basal flow rate is less than prescribed basal flow rate by more
         * than its allowed tolerance over a period of more than 5 minutes, issue basal
         * under-infusion warning */ }
       then checked;
-      action b { doc /* (b) patient-requested bolus flow rate is less than the prescribed
+      action ec8_1b { doc /* (b) patient-requested bolus flow rate is less than the prescribed
         * patient-requested bolus rate by more than its allowed tolerance over a period of more
         * than 10 seconds the pump shall issue a bolus under-infusion warning */ }
       then checked;
-      action c { doc /* (c) clinician-requested bolus flow rate is less than the prescribed
+      action ec8_1c { doc /* (c) clinician-requested bolus flow rate is less than the prescribed
         * patient-requested bolus rate setting by more than its allowed tolerance over a period
         * of more than 1 minutes the pump issues a square bolus under-infusion warning */ }
       then checked;
@@ -1137,8 +1153,9 @@ package PCAUseCase {
       }
       then done;
     }
-    then action s2 { doc /* Warning sounded and displayed by Control Panel and Clinician Console */ }
-    then action s3 { doc /* Failure recorded in Fault Log */ }
+    then action ec8_2 { doc /* Warning sounded and displayed by Control Panel and Clinician
+      * Console */ }
+    then action ec8_3 { doc /* Failure recorded in Fault Log */ }
     then done;
   }
 
@@ -1152,8 +1169,9 @@ package PCAUseCase {
       require constraint { doc /* Infusion halted */ }
     }
     first start;
-    then action s1 { doc /* Pump temperature exceeds 55 C, issue pump overheated alarm */ }
-    then action s2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
+    then action ec9_1 { doc /* Pump temperature exceeds 55 C, issue pump overheated alarm */ }
+    then action ec9_2 { doc /* Alarm sounded and displayed by Control Panel and Clinician
+      * Console */ }
     then action s3 { doc /* Pumping halted */ }
     then action s4 { doc /* Failure recorded in Fault Log */ }
     then done;
@@ -1180,24 +1198,26 @@ package PCAUseCase {
     // the performers of step 2, within the pump (the map's components)
     ref part control_panel :> pump.func.gui_subsystem {
       doc /* the pump's control panel (the map's component Control Panel) */
-      perform s2_control_panel;
+      perform ec10_2_control_panel;
     }
     ref part console_link :> pump.func.communication_subsystem {
       doc /* the pump's communication subsystem, which tells the clinician console (the map's
         * component Clinician Console) */
-      perform s2_clinician_console;
+      perform ec10_2_clinician_console;
     }
 
     first start;
-    then action s1 { doc /* Downstream occlusion detected, issue downstream occlusion alarm */ }
-    then fork s2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
-      then s2_control_panel;
-      then s2_clinician_console;
-    action s2_control_panel { doc /* EC10.2 Alarm sounded and displayed on control panel */ }
-    action s2_clinician_console { doc /* EC10.2 Alarm sounded and displayed on clinician console */ }
-    first s2_control_panel then s2_join;
-    first s2_clinician_console then s2_join;
-    join s2_join;
+    then action ec10_1 { doc /* Downstream occlusion detected, issue downstream occlusion alarm */ }
+    then fork ec10_2 { doc /* Alarm sounded and displayed by Control Panel and Clinician
+      * Console */ }
+      then ec10_2_control_panel;
+      then ec10_2_clinician_console;
+    action ec10_2_control_panel { doc /* EC10.2 Alarm sounded and displayed on control panel */ }
+    action ec10_2_clinician_console { doc /* EC10.2 Alarm sounded and displayed on clinician
+      * console */ }
+    first ec10_2_control_panel then ec10_2_join;
+    first ec10_2_clinician_console then ec10_2_join;
+    join ec10_2_join;
     then action s3 { doc /* Pumping halted */ }
     then action s4 { doc /* Failure recorded in Fault Log */ }
     then done;
@@ -1225,24 +1245,26 @@ package PCAUseCase {
     // the performers of step 2, within the pump (the map's components)
     ref part control_panel :> pump.func.gui_subsystem {
       doc /* the pump's control panel (the map's component Control Panel) */
-      perform s2_control_panel;
+      perform ec11_2_control_panel;
     }
     ref part console_link :> pump.func.communication_subsystem {
       doc /* the pump's communication subsystem, which tells the clinician console (the map's
         * component Clinician Console) */
-      perform s2_clinician_console;
+      perform ec11_2_clinician_console;
     }
 
     first start;
-    then action s1 { doc /* Upstream occlusion detected, issue upstream occlusion alarm */ }
-    then fork s2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
-      then s2_control_panel;
-      then s2_clinician_console;
-    action s2_control_panel { doc /* EC11.2 Alarm sounded and displayed on control panel */ }
-    action s2_clinician_console { doc /* EC11.2 Alarm sounded and displayed on clinician console */ }
-    first s2_control_panel then s2_join;
-    first s2_clinician_console then s2_join;
-    join s2_join;
+    then action ec11_1 { doc /* Upstream occlusion detected, issue upstream occlusion alarm */ }
+    then fork ec11_2 { doc /* Alarm sounded and displayed by Control Panel and Clinician
+      * Console */ }
+      then ec11_2_control_panel;
+      then ec11_2_clinician_console;
+    action ec11_2_control_panel { doc /* EC11.2 Alarm sounded and displayed on control panel */ }
+    action ec11_2_clinician_console { doc /* EC11.2 Alarm sounded and displayed on clinician
+      * console */ }
+    first ec11_2_control_panel then ec11_2_join;
+    first ec11_2_clinician_console then ec11_2_join;
+    join ec11_2_join;
     then action s3 { doc /* Pumping halted */ }
     then action s4 { doc /* Failure recorded in Fault Log */ }
     then done;
@@ -1269,24 +1291,26 @@ package PCAUseCase {
     // the performers of step 2, within the pump (the map's components)
     ref part control_panel :> pump.func.gui_subsystem {
       doc /* the pump's control panel (the map's component Control Panel) */
-      perform s2_control_panel;
+      perform ec12_2_control_panel;
     }
     ref part console_link :> pump.func.communication_subsystem {
       doc /* the pump's communication subsystem, which tells the clinician console (the map's
         * component Clinician Console) */
-      perform s2_clinician_console;
+      perform ec12_2_clinician_console;
     }
 
     first start;
-    then action s1 { doc /* Air-in-line embolism detected, issue air-in-line embolism alarm */ }
-    then fork s2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
-      then s2_control_panel;
-      then s2_clinician_console;
-    action s2_control_panel { doc /* EC12.2 Alarm sounded and displayed on control panel */ }
-    action s2_clinician_console { doc /* EC12.2 Alarm sounded and displayed on clinician console */ }
-    first s2_control_panel then s2_join;
-    first s2_clinician_console then s2_join;
-    join s2_join;
+    then action ec12_1 { doc /* Air-in-line embolism detected, issue air-in-line embolism alarm */ }
+    then fork ec12_2 { doc /* Alarm sounded and displayed by Control Panel and Clinician
+      * Console */ }
+      then ec12_2_control_panel;
+      then ec12_2_clinician_console;
+    action ec12_2_control_panel { doc /* EC12.2 Alarm sounded and displayed on control panel */ }
+    action ec12_2_clinician_console { doc /* EC12.2 Alarm sounded and displayed on clinician
+      * console */ }
+    first ec12_2_control_panel then ec12_2_join;
+    first ec12_2_clinician_console then ec12_2_join;
+    join ec12_2_join;
     then action s3 { doc /* Pumping halted */ }
     then action s4 { doc /* Failure recorded in Fault Log */ }
     then done;
@@ -1514,17 +1538,17 @@ package PCAUseCase {
   // cases
   // each step that names an exception case depends on it
 
-  dependency from Normal_Operation::s1 to Power_On_Self_Test_Failure;
-  dependency from Normal_Operation::s2 to Sound_Failure;
-  dependency from Normal_Operation::s4 to Clinician_Authentication_Failure;
-  dependency from Normal_Operation::s6 to Patient_Authentication_Failure;
-  dependency from Normal_Operation::s8 to Prescription_Authentication_Failure;
-  dependency from Normal_Operation::s9 to Drug_Library_Soft_Limit, Drug_Library_Hard_Limit;
-  dependency from Normal_Operation::s12 to Pump_Priming_Failure;
-  dependency from Patient_Requested_Bolus::s2 to Bolus_Request_Too_Soon;
-  dependency from Patient_Requested_Bolus::s3 to Maximum_Safe_Dose;
+  dependency from Normal_Operation::uc1_1 to Power_On_Self_Test_Failure;
+  dependency from Normal_Operation::uc1_2 to Sound_Failure;
+  dependency from Normal_Operation::uc1_4 to Clinician_Authentication_Failure;
+  dependency from Normal_Operation::uc1_6 to Patient_Authentication_Failure;
+  dependency from Normal_Operation::uc1_8 to Prescription_Authentication_Failure;
+  dependency from Normal_Operation::uc1_9 to Drug_Library_Soft_Limit, Drug_Library_Hard_Limit;
+  dependency from Normal_Operation::uc1_12 to Pump_Priming_Failure;
+  dependency from Patient_Requested_Bolus::uc2_2 to Bolus_Request_Too_Soon;
+  dependency from Patient_Requested_Bolus::uc2_3 to Maximum_Safe_Dose;
   dependency from Clinician_Requested_Bolus::s2 to Clinician_Authentication_Failure;
-  dependency from Clinician_Requested_Bolus::s4 to Inactivity_Timeout;
-  dependency from Clinician_Requested_Bolus::s5 to Maximum_Safe_Dose;
-  dependency from Prime_Pump::s3 to Pump_Priming_Failure;
+  dependency from Clinician_Requested_Bolus::uc3_2 to Inactivity_Timeout;
+  dependency from Clinician_Requested_Bolus::uc3_3 to Maximum_Safe_Dose;
+  dependency from Prime_Pump::uc9_3 to Pump_Priming_Failure;
 }

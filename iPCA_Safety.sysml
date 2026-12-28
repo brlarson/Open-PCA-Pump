@@ -405,11 +405,15 @@ package iPCA_Safety_Subsystem {
       @Assert{k=AssertKind::'assume'; f="<< I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true >>";}
     }
     port downstream_occlusion : '~EventPort' {
-      doc /* pump over temperature */
+      doc /* blockage between pump and patient */
       @Assert{k=AssertKind::'assume'; f="<< I[[iPCA_Assertions::DOWNSTREAM_OCCLUSION,now]] = true "+
         ">>";}
     }
-    port bubble : '~EventPort';
+    port bubble : '~EventPort' {
+      doc /* air in line */
+      @Assert{k=AssertKind::'assume'; f="<< I[[iPCA_Assertions::AIR_IN_LINE,now]] = true >>";
+        doc /* not in BLESS, whose Alarm_Thread.i does not read the port */}
+    }
     port alarm_inactivation : BLESS_Types::'~BooleanPort' { doc /* user suspends alarms */ }
     port peripheral_malfunction : BLESS_Types::'~BooleanPort' {
       doc /* peripheral detected malfunction */
@@ -509,6 +513,14 @@ package iPCA_Safety_Subsystem {
        * are left out (there is no formula true), as are the log_fault! outputs BLESS commented
        * out.  A formula writes an enumeration literal as SysML names it, AlarmType::No_Alarm (Lean
        * SFS.enumItem).
+       *
+       * Added, not in BLESS (2026-12-28):  what the ports for occlusions, air in line, over- and
+       * under-infusion call for (R5.4.1(2)'s pump rates), which no BLESS transition reads:  uso,
+       * dso and bub stop the pump, baso, bolo and sbo infuse at the KVO rate, basu, bolu and sbu
+       * warn, with the states they lead to and their resets.  And from each state whose alarm or
+       * warning has not stopped the pump (low, max_dose, hard_limit, prime_fail, btty,
+       * over_infusing, under_infusing), each condition that must stop it does:  er_, ph_, d_, uso_,
+       * dso_ and bub_ low, max, hard, prime, btty, over, under (er_low:  EC20, then EC21).
        */
       state powerOn : InitialState {  /* BLESS start */
         @Assert{k=AssertKind::stateAssertion; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
@@ -541,6 +553,23 @@ package iPCA_Safety_Subsystem {
         @Assert{k=AssertKind::stateAssertion; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
           "AlarmType::Defective_Battery or I[[Alarm_Thread::currentAlarm,now]] = "+
           "AlarmType::Low_Battery >>";} }
+      state occluded : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+          "AlarmType::upstream_occlusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+          "AlarmType::downstream_occlusion >>";} }
+      state air : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+          "AlarmType::Air_In_Line >>";} }
+      state over_infusing : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+          "AlarmType::basal_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+          "AlarmType::bolus_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+          "AlarmType::square_bolus_overinfusion >>";} }
+      state under_infusing : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+          "WarningType::basal_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+          "WarningType::bolus_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+          "WarningType::square_bolus_underinfusion >>";} }
       state done_ : FinalState;  /* BLESS done */
 
       entry; then powerOn;
@@ -667,6 +696,50 @@ package iPCA_Safety_Subsystem {
             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
               "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
               "WarningType::No_Warning and empty_res@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Empty_Reservoir >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Empty_Reservoir >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then empty;
+
+      transition er_low : DispatchTransition  // empty reservoir, in low; stop (added)
+        first low
+        if Arrived(empty_res)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via empty_res {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::Low_Reservoir and empty_res@now >>";} }
           then action outputs {
             first start;
             then fork concurrently;
@@ -913,6 +986,2224 @@ package iPCA_Safety_Subsystem {
           then done;
         }
         then btty;
+
+      transition uso : DispatchTransition  // upstream occlusion; stop infusion (added)
+        first normal
+        if Arrived(upstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via upstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::No_Warning and upstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::upstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::upstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition dso : DispatchTransition  // downstream occlusion; stop infusion (added)
+        first normal
+        if Arrived(downstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via downstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::No_Warning and downstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::downstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::downstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition bub : DispatchTransition  // air in line; stop infusion (added)
+        first normal
+        if Arrived(bubble)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via bubble {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::No_Warning and bubble@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Air_In_Line >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Air_In_Line >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then air;
+
+      transition baso : DispatchTransition  // basal over-infusion; infuse at KVO rate (added)
+        first normal
+        if Arrived(basal_overinfusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via basal_overinfusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::No_Warning and basal_overinfusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then kvo;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::basal_overinfusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::basal_overinfusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::basal_overinfusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::basal_overinfusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action kvo {
+              first start;
+              then send new AadlEvent() via pump_at_KVO_rate;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first kvo then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then over_infusing;
+
+      transition bolo : DispatchTransition  // bolus over-infusion; infuse at KVO rate (added)
+        first normal
+        if Arrived(bolus_overinfusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via bolus_overinfusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::No_Warning and bolus_overinfusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then kvo;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::bolus_overinfusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::bolus_overinfusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::bolus_overinfusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::bolus_overinfusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action kvo {
+              first start;
+              then send new AadlEvent() via pump_at_KVO_rate;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first kvo then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then over_infusing;
+
+      transition sbo : DispatchTransition  // square bolus over-infusion; infuse at KVO rate (added)
+        first normal
+        if Arrived(square_bolus_overinfusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via square_bolus_overinfusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::No_Warning and square_bolus_overinfusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then kvo;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::square_bolus_overinfusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::square_bolus_overinfusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::square_bolus_overinfusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::square_bolus_overinfusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action kvo {
+              first start;
+              then send new AadlEvent() via pump_at_KVO_rate;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first kvo then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then over_infusing;
+
+      transition basu : DispatchTransition  // basal under-infusion; just warning (added)
+        first normal
+        if Arrived(basal_underinfusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via basal_underinfusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::No_Warning and basal_underinfusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then warning_var;
+              then warning_out;
+            action warning_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+                "WarningType::basal_underinfusion >>";}
+              first start;
+              then assign currentWarning := iPCA_Types::WarningType::basal_underinfusion;
+              then done;
+            }
+            action warning_out {
+              first start;
+              then assign warning.itm.value := iPCA_Types::WarningType::basal_underinfusion {
+                @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
+                  "WarningType::basal_underinfusion >>";} }
+              then send warning.itm via warning;
+              then done;
+            }
+            first warning_var then joined;
+            first warning_out then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then under_infusing;
+
+      transition bolu : DispatchTransition  // bolus under-infusion; just warning (added)
+        first normal
+        if Arrived(bolus_underinfusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via bolus_underinfusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::No_Warning and bolus_underinfusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then warning_var;
+              then warning_out;
+            action warning_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+                "WarningType::bolus_underinfusion >>";}
+              first start;
+              then assign currentWarning := iPCA_Types::WarningType::bolus_underinfusion;
+              then done;
+            }
+            action warning_out {
+              first start;
+              then assign warning.itm.value := iPCA_Types::WarningType::bolus_underinfusion {
+                @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
+                  "WarningType::bolus_underinfusion >>";} }
+              then send warning.itm via warning;
+              then done;
+            }
+            first warning_var then joined;
+            first warning_out then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then under_infusing;
+
+      transition sbu : DispatchTransition  // square bolus under-infusion; just warning (added)
+        first normal
+        if Arrived(square_bolus_underinfusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via square_bolus_underinfusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::No_Warning and square_bolus_underinfusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then warning_var;
+              then warning_out;
+            action warning_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+                "WarningType::square_bolus_underinfusion >>";}
+              first start;
+              then assign currentWarning := iPCA_Types::WarningType::square_bolus_underinfusion;
+              then done;
+            }
+            action warning_out {
+              first start;
+              then assign warning.itm.value := iPCA_Types::WarningType::square_bolus_underinfusion {
+                @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
+                  "WarningType::square_bolus_underinfusion >>";} }
+              then send warning.itm via warning;
+              then done;
+            }
+            first warning_var then joined;
+            first warning_out then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then under_infusing;
+
+      transition ph_low : DispatchTransition  // pump too hot, in low; stop (added)
+        first low
+        if Arrived(pump_hpt)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via pump_hpt {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::Low_Reservoir and pump_hpt@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Pump_Overheated >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Pump_Overheated >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then pump_hot;
+
+      transition d_low : DispatchTransition  // defective battery, in low; stop (added)
+        first low
+        if Arrived(defective_btty)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via defective_btty {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::Low_Reservoir and defective_btty@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Defective_Battery >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Defective_Battery >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then btty;
+
+      transition uso_low : DispatchTransition  // upstream occlusion, in low; stop (added)
+        first low
+        if Arrived(upstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via upstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::Low_Reservoir and upstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::upstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::upstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition dso_low : DispatchTransition  // downstream occlusion, in low; stop (added)
+        first low
+        if Arrived(downstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via downstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::Low_Reservoir and downstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::downstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::downstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition bub_low : DispatchTransition  // air in line, in low; stop (added)
+        first low
+        if Arrived(bubble)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via bubble {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::Low_Reservoir and bubble@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Air_In_Line >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Air_In_Line >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then air;
+
+      transition er_max : DispatchTransition  // empty reservoir, in max_dose; stop (added)
+        first max_dose
+        if Arrived(empty_res)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via empty_res {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::at_max_drug_per_hour and empty_res@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Empty_Reservoir >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Empty_Reservoir >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then empty;
+
+      transition ph_max : DispatchTransition  // pump too hot, in max_dose; stop (added)
+        first max_dose
+        if Arrived(pump_hpt)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via pump_hpt {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::at_max_drug_per_hour and pump_hpt@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Pump_Overheated >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Pump_Overheated >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then pump_hot;
+
+      transition d_max : DispatchTransition  // defective battery, in max_dose; stop (added)
+        first max_dose
+        if Arrived(defective_btty)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via defective_btty {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::at_max_drug_per_hour and defective_btty@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Defective_Battery >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Defective_Battery >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then btty;
+
+      transition uso_max : DispatchTransition  // upstream occlusion, in max_dose; stop (added)
+        first max_dose
+        if Arrived(upstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via upstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::at_max_drug_per_hour and upstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::upstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::upstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition dso_max : DispatchTransition  // downstream occlusion, in max_dose; stop (added)
+        first max_dose
+        if Arrived(downstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via downstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::at_max_drug_per_hour and downstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::downstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::downstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition bub_max : DispatchTransition  // air in line, in max_dose; stop (added)
+        first max_dose
+        if Arrived(bubble)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via bubble {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::at_max_drug_per_hour and bubble@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Air_In_Line >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Air_In_Line >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then air;
+
+      transition er_hard : DispatchTransition  // empty reservoir, in hard_limit; stop (added)
+        first hard_limit
+        if Arrived(empty_res)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via empty_res {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::hard_limit_violated and empty_res@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Empty_Reservoir >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Empty_Reservoir >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then empty;
+
+      transition ph_hard : DispatchTransition  // pump too hot, in hard_limit; stop (added)
+        first hard_limit
+        if Arrived(pump_hpt)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via pump_hpt {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::hard_limit_violated and pump_hpt@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Pump_Overheated >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Pump_Overheated >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then pump_hot;
+
+      transition d_hard : DispatchTransition  // defective battery, in hard_limit; stop (added)
+        first hard_limit
+        if Arrived(defective_btty)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via defective_btty {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::hard_limit_violated and defective_btty@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Defective_Battery >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Defective_Battery >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then btty;
+
+      transition uso_hard : DispatchTransition  // upstream occlusion, in hard_limit; stop (added)
+        first hard_limit
+        if Arrived(upstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via upstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::hard_limit_violated and upstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::upstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::upstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition dso_hard : DispatchTransition  // downstream occlusion, in hard_limit; stop (added)
+        first hard_limit
+        if Arrived(downstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via downstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::hard_limit_violated and downstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::downstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::downstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition bub_hard : DispatchTransition  // air in line, in hard_limit; stop (added)
+        first hard_limit
+        if Arrived(bubble)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via bubble {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::hard_limit_violated and bubble@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Air_In_Line >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Air_In_Line >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then air;
+
+      transition er_prime : DispatchTransition  // empty reservoir, in prime_fail; stop (added)
+        first prime_fail
+        if Arrived(empty_res)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via empty_res {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::Priming_Failure and empty_res@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Empty_Reservoir >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Empty_Reservoir >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then empty;
+
+      transition ph_prime : DispatchTransition  // pump too hot, in prime_fail; stop (added)
+        first prime_fail
+        if Arrived(pump_hpt)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via pump_hpt {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::Priming_Failure and pump_hpt@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Pump_Overheated >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Pump_Overheated >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then pump_hot;
+
+      transition d_prime : DispatchTransition  // defective battery, in prime_fail; stop (added)
+        first prime_fail
+        if Arrived(defective_btty)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via defective_btty {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::Priming_Failure and defective_btty@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Defective_Battery >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Defective_Battery >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then btty;
+
+      transition uso_prime : DispatchTransition  // upstream occlusion, in prime_fail; stop (added)
+        first prime_fail
+        if Arrived(upstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via upstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::Priming_Failure and upstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::upstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::upstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition dso_prime : DispatchTransition  // downstream occlusion, in prime_fail; stop (added)
+        first prime_fail
+        if Arrived(downstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via downstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::Priming_Failure and downstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::downstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::downstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition bub_prime : DispatchTransition  // air in line, in prime_fail; stop (added)
+        first prime_fail
+        if Arrived(bubble)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via bubble {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::Priming_Failure and bubble@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Air_In_Line >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Air_In_Line >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then air;
+
+      transition er_btty : DispatchTransition  // empty reservoir, in btty; stop (added)
+        first btty
+        if Arrived(empty_res)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via empty_res {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Defective_Battery or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Low_Battery) and empty_res@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Empty_Reservoir >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Empty_Reservoir >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then empty;
+
+      transition ph_btty : DispatchTransition  // pump too hot, in btty; stop (added)
+        first btty
+        if Arrived(pump_hpt)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via pump_hpt {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Defective_Battery or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Low_Battery) and pump_hpt@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Pump_Overheated >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Pump_Overheated >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then pump_hot;
+
+      transition d_btty : DispatchTransition  // defective battery, in btty; stop (added)
+        first btty
+        if Arrived(defective_btty)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via defective_btty {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Defective_Battery or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Low_Battery) and defective_btty@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Defective_Battery >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Defective_Battery >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then btty;
+
+      transition uso_btty : DispatchTransition  // upstream occlusion, in btty; stop (added)
+        first btty
+        if Arrived(upstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via upstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Defective_Battery or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Low_Battery) and upstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::upstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::upstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition dso_btty : DispatchTransition  // downstream occlusion, in btty; stop (added)
+        first btty
+        if Arrived(downstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via downstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Defective_Battery or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Low_Battery) and downstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::downstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::downstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition bub_btty : DispatchTransition  // air in line, in btty; stop (added)
+        first btty
+        if Arrived(bubble)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via bubble {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Defective_Battery or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Low_Battery) and bubble@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Air_In_Line >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Air_In_Line >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then air;
+
+      transition er_over : DispatchTransition  // empty reservoir, in over_infusing; stop (added)
+        first over_infusing
+        if Arrived(empty_res)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via empty_res {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::basal_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::bolus_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::square_bolus_overinfusion) and empty_res@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Empty_Reservoir >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Empty_Reservoir >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then empty;
+
+      transition ph_over : DispatchTransition  // pump too hot, in over_infusing; stop (added)
+        first over_infusing
+        if Arrived(pump_hpt)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via pump_hpt {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::basal_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::bolus_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::square_bolus_overinfusion) and pump_hpt@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Pump_Overheated >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Pump_Overheated >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then pump_hot;
+
+      transition d_over : DispatchTransition  // defective battery, in over_infusing; stop (added)
+        first over_infusing
+        if Arrived(defective_btty)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via defective_btty {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::basal_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::bolus_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::square_bolus_overinfusion) and defective_btty@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Defective_Battery >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Defective_Battery >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then btty;
+
+      transition uso_over : DispatchTransition  // upstream occlusion, in over_infusing; stop (added)
+        first over_infusing
+        if Arrived(upstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via upstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::basal_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::bolus_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::square_bolus_overinfusion) and upstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::upstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::upstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition dso_over : DispatchTransition  // downstream occlusion, in over_infusing; stop (added)
+        first over_infusing
+        if Arrived(downstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via downstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::basal_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::bolus_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::square_bolus_overinfusion) and downstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::downstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::downstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition bub_over : DispatchTransition  // air in line, in over_infusing; stop (added)
+        first over_infusing
+        if Arrived(bubble)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via bubble {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::basal_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::bolus_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::square_bolus_overinfusion) and bubble@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Air_In_Line >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Air_In_Line >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then air;
+
+      transition er_under : DispatchTransition  // empty reservoir, in under_infusing; stop (added)
+        first under_infusing
+        if Arrived(empty_res)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via empty_res {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::basal_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::bolus_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::square_bolus_underinfusion) and empty_res@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Empty_Reservoir >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Empty_Reservoir >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then empty;
+
+      transition ph_under : DispatchTransition  // pump too hot, in under_infusing; stop (added)
+        first under_infusing
+        if Arrived(pump_hpt)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via pump_hpt {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::basal_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::bolus_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::square_bolus_underinfusion) and pump_hpt@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Pump_Overheated >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Pump_Overheated >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then pump_hot;
+
+      transition d_under : DispatchTransition  // defective battery, in under_infusing; stop (added)
+        first under_infusing
+        if Arrived(defective_btty)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via defective_btty {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::basal_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::bolus_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::square_bolus_underinfusion) and defective_btty@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Defective_Battery >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Defective_Battery >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then btty;
+
+      transition uso_under : DispatchTransition  // upstream occlusion, in under_infusing; stop (added)
+        first under_infusing
+        if Arrived(upstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via upstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::basal_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::bolus_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::square_bolus_underinfusion) and upstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::upstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::upstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition dso_under : DispatchTransition  // downstream occlusion, in under_infusing; stop (added)
+        first under_infusing
+        if Arrived(downstream_occlusion)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via downstream_occlusion {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::basal_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::bolus_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::square_bolus_underinfusion) and downstream_occlusion@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::downstream_occlusion >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::downstream_occlusion >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then occluded;
+
+      transition bub_under : DispatchTransition  // air in line, in under_infusing; stop (added)
+        first under_infusing
+        if Arrived(bubble)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via bubble {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::basal_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::bolus_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::square_bolus_underinfusion) and bubble@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then alarm_var;
+              then alarm_out;
+              then stop;
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::Air_In_Line >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::Air_In_Line >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            action stop {
+              first start;
+              then send new AadlEvent() via stop_pumping_completely;
+              then done;
+            }
+            first alarm_var then joined;
+            first alarm_out then joined;
+            first stop then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then air;
 
       transition reset_max_dose : DispatchTransition  // clear alarm and warning (BLESS reset)
         first max_dose
@@ -1259,6 +3550,235 @@ package iPCA_Safety_Subsystem {
             @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
               "AlarmType::Defective_Battery or I[[Alarm_Thread::currentAlarm,now]] = "+
               "AlarmType::Low_Battery) and cp_reset_alarm@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then warning_var;
+              then warning_out;
+              then alarm_var;
+              then alarm_out;
+            action warning_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+                "WarningType::No_Warning >>";}
+              first start;
+              then assign currentWarning := iPCA_Types::WarningType::No_Warning;
+              then done;
+            }
+            action warning_out {
+              first start;
+              then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
+                @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
+                  "WarningType::No_Warning >>";} }
+              then send warning.itm via warning;
+              then done;
+            }
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::No_Alarm >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::No_Alarm >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            first warning_var then joined;
+            first warning_out then joined;
+            first alarm_var then joined;
+            first alarm_out then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then normal;
+
+      transition reset_occluded : DispatchTransition  // clear alarm and warning
+        first occluded
+        if Arrived(cp_reset_alarm)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via cp_reset_alarm {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::upstream_occlusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::downstream_occlusion) and cp_reset_alarm@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then warning_var;
+              then warning_out;
+              then alarm_var;
+              then alarm_out;
+            action warning_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+                "WarningType::No_Warning >>";}
+              first start;
+              then assign currentWarning := iPCA_Types::WarningType::No_Warning;
+              then done;
+            }
+            action warning_out {
+              first start;
+              then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
+                @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
+                  "WarningType::No_Warning >>";} }
+              then send warning.itm via warning;
+              then done;
+            }
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::No_Alarm >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::No_Alarm >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            first warning_var then joined;
+            first warning_out then joined;
+            first alarm_var then joined;
+            first alarm_out then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then normal;
+
+      transition reset_air : DispatchTransition  // clear alarm and warning
+        first air
+        if Arrived(cp_reset_alarm)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via cp_reset_alarm {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Air_In_Line and cp_reset_alarm@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then warning_var;
+              then warning_out;
+              then alarm_var;
+              then alarm_out;
+            action warning_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+                "WarningType::No_Warning >>";}
+              first start;
+              then assign currentWarning := iPCA_Types::WarningType::No_Warning;
+              then done;
+            }
+            action warning_out {
+              first start;
+              then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
+                @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
+                  "WarningType::No_Warning >>";} }
+              then send warning.itm via warning;
+              then done;
+            }
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::No_Alarm >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::No_Alarm >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            first warning_var then joined;
+            first warning_out then joined;
+            first alarm_var then joined;
+            first alarm_out then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then normal;
+
+      transition reset_over_infusing : DispatchTransition  // clear alarm and warning
+        first over_infusing
+        if Arrived(cp_reset_alarm)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via cp_reset_alarm {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::basal_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::bolus_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::square_bolus_overinfusion) and cp_reset_alarm@now >>";} }
+          then action outputs {
+            first start;
+            then fork concurrently;
+              then warning_var;
+              then warning_out;
+              then alarm_var;
+              then alarm_out;
+            action warning_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+                "WarningType::No_Warning >>";}
+              first start;
+              then assign currentWarning := iPCA_Types::WarningType::No_Warning;
+              then done;
+            }
+            action warning_out {
+              first start;
+              then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
+                @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
+                  "WarningType::No_Warning >>";} }
+              then send warning.itm via warning;
+              then done;
+            }
+            action alarm_var {
+              @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+                "AlarmType::No_Alarm >>";}
+              first start;
+              then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm;
+              then done;
+            }
+            action alarm_out {
+              first start;
+              then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
+                @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+                  "AlarmType::No_Alarm >>";} }
+              then send alarm.itm via alarm;
+              then done;
+            }
+            first warning_var then joined;
+            first warning_out then joined;
+            first alarm_var then joined;
+            first alarm_out then joined;
+            join joined;
+            then done;
+          }
+          then done;
+        }
+        then normal;
+
+      transition reset_under_infusing : DispatchTransition  // clear alarm and warning
+        first under_infusing
+        if Arrived(cp_reset_alarm)
+        do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
+          first start;
+          then accept AadlEvent via cp_reset_alarm {
+            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::basal_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::bolus_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::square_bolus_underinfusion) and cp_reset_alarm@now >>";} }
           then action outputs {
             first start;
             then fork concurrently;

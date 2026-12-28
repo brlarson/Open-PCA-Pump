@@ -40,8 +40,8 @@ together what the other files prove:
   Prescription_Checker sends a rate or limit, or Rate_Controller the infusion rate, what its
   receiver in `Operation_Thread_Group.i` assumes of it holds when it is sent;
 - **STOP_PUMP to the pump's `halt`** (`StopPump.lean`):  whenever Alarm_Thread finds one (its
-  transitions `er`, `ph`, `d`), what the pump's `halt` assumes holds when it sends, and the event
-  arrives there;  likewise the Error_Detector's `halt`, on its contract.
+  transitions `StopPump.stopping`), what the pump's `halt` assumes holds when it sends, and the
+  event arrives there;  likewise the Error_Detector's `halt`, on its contract.
 
 `Model` is the system as the proofs see it:  each part's features (its `Env`, with its
 assumptions), how Alarm_Thread's are wired to `PCA_Function.i`'s, and the `halt` events' paths.
@@ -182,7 +182,7 @@ structure Correct (M : Model) : Prop where
   /-- a STOP_PUMP condition Alarm_Thread finds reaches the pump's `halt` -/
   alarmThreadHalts : ∀ {n} (r : Run (AT.machine M.alarm) n),
     (0 < n → r.state 0 = AT.State.powerOn ∧ AT.assertion M.alarm .powerOn (birth (r.perf 0))) →
-    ∀ {i}, i < n → (r.step i = AT.Trans.er ∨ r.step i = AT.Trans.ph ∨ r.step i = AT.Trans.d) →
+    ∀ {i}, i < n → r.step i ∈ StopPump.stopping →
     ∃ snd : Occurrence, SYS.PCA_Function_i.target M.pcaFunction .ha_1 () (birth snd) ∧
       ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.stopPath.toPump.pump u
   /-- the infusion rate Rate_Controller sets reaches the pump and, on its contract, the patient -/

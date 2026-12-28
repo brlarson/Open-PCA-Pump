@@ -16,7 +16,9 @@ package UseCase {
    * As the Requirements have them:
    *   - UC4's file holds UC5;  UC7, UC8 and UC9 relate to no system goal;
    *   - UC9's (Prime Pump) precondition and postcondition are UC8's (Flush Pump), word for word:
-   *     probably a copying error in the Requirements, kept here as they are;
+   *     probably a copying error in the Requirements, corrected here:  priming needs the tube
+   *     attached, not removed, comes before infusion, not after it is halted, and fills the tube
+   *     and needle with drug, not flushes it (the needle is out of the patient for both);
    *   - UC3's step 4 names the exception case Inactivity Timeout, which is EC24.
    *
    * The exception cases (Requirements 3.2, Exception Cases:  EC1 .. EC24) are use case defs too,
@@ -36,26 +38,29 @@ package UseCase {
    *
    * The use case maps (UCM/pca.jucm) branch, loop and fork where the Requirements' scenarios are
    * sequences:  their decisions are the use cases' too.  A use case whose map branches reads the
-   * maps' scenario variables (ref part vars : ScenarioVariables::Scenario_State), and:
+   * maps' scenario variables (vars : ScenarioVariables::Scenario_State;  UC1 has the only ones, and
+   * the others' vars, inherited from Scenario_Use_Case, is bound to them), and:
    *   - each OR-fork is a decide node named after it (its doc names the map's fork), each branch a
    *     succession guarded by the map's condition (!x is not vars.x;  alarm_inactivation=
    *     suspended_sound is vars.alarm_inactivation == Audio_Paused);  a condition the map writes
    *     as the literal true or false stays so, except where a variable says it (UC2's and UC3's
-   *     timers read maximum_safe_dose, as UC3's map does);
+   *     timers read maximum_safe_dose, as UC3's map does;  UC1's exceptions read hazard);
    *   - each OR-join, and each loop's re-entry, is a merge node;  each AND-fork and AND-join a
    *     fork and a join node (EC1, EC10 .. EC12);
    *   - each stub whose plug-in is a use case or an exception case is an included use case
-   *     (include use case ec4 : Power_On_Self_Test_Failure), at the step the stub stands for;
+   *     (include use case ec4 : Power_On_Self_Test_Failure), at the step the stub stands for, or
+   *     is that step (UC1's s12, UC9);
    *   - a timer or waiting place with two outcomes is a decide node.
    * UC1 holds its maps' decisions:  UC1, initialize, operate, exception and terminate's, and the
-   * checks that select an exception case (UC1.2's, UC1.9's, UC9's).  EC2, EC3 and EC4 hold their
-   * own (OrFork940 and OrFork973, OrFork1718, run POST), as UC2 and UC3 do:  each is included
-   * where the map enters its stub, and UC1 decides which of the stub's ends it reached
-   * (soft_limit_ended, hard_limit_ended, POST_ended), reading the same variables.  Below a
-   * step's granularity, and not here:  UC1.2's OrFork740 (no sound, which its acknowledgement
-   * reads as AudioFail), EC1's squawk timer, and EC7's OrFork6167, which sounds the alarm on the
-   * control panel or the clinician console, where the Requirements (and EC10 .. EC12's maps)
-   * have both.
+   * checks that select an exception case (UC1.2's, UC1.9's).  UC1's step 12 is UC9, included, which
+   * holds its own check (UC9.3) and EC6:  UC1 decides which of its ends it reached (primed).
+   * EC2, EC3 and EC4 hold their own (OrFork940 and OrFork973, OrFork1718, run POST), as UC2 and UC3
+   * do:  each is included where the map enters its stub, and UC1 decides which of the stub's ends it
+   * reached (soft_limit_ended, hard_limit_ended, POST_ended), reading the variables the stub reads
+   * or, after EC2, the one it sets (Rx_ok).  Below a step's granularity, and not here:  UC1.2's
+   * OrFork740 (no sound, which its acknowledgement reads as AudioFail), EC1's squawk timer, and
+   * EC7's OrFork6167, which sounds the alarm on the control panel or the clinician console, where
+   * the Requirements (and EC10 .. EC12's maps) have both.
    *
    * The maps' responsibilities' code is each step's assignments to vars, in order, after a comment
    * naming the responsibility (EC2's s2:  assign vars.'message' := Rx_Exceeds_Soft_Limit);  the
@@ -78,6 +83,14 @@ package UseCase {
   private import ScenarioVariables::*;
   private import iPCA_Types::AlarmInactivation;
   private import iPCA_Types::PumpingMode;
+
+  abstract use case def Scenario_Use_Case {
+    doc /* a use case whose decisions and conditions read, and whose steps set, the scenario
+      * variables of a Normal_Operation (UC1), which has the only ones:  where a use case is
+      * included, its vars is bound to the including use case's;  UC6, which UC1 does not
+      * include, binds it to that of the normal operation whose alarms it inactivates */
+    ref part vars : Scenario_State;
+  }
 
   use case def <UC1> Normal_Operation {
     doc /* This use case describes normal operation of the PCA Pump.  Steps 1 through 14 define the
@@ -109,8 +122,9 @@ package UseCase {
           not vars.tube_attached
       }
     }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
+    part vars : Scenario_State {
+      doc /* the scenario variables:  this performance's own, which every use case it includes,
+        * and UC6 during it, read and set */
     }
 
     // UC1.1, then initialize (UC1.2-14):  each check's failure includes its exception case, all
@@ -130,6 +144,7 @@ package UseCase {
     }
     then include use case ec4 : Power_On_Self_Test_Failure {
       doc /* the POST stub:  EC4 decides (its run POST) */
+      ref part :>> vars = Normal_Operation::vars;
     }
     then decide POST_ended { doc /* the POST stub's ends:  EC4end (passed), or POST failed */ }
       if vars.POSTfail then initialization_failure;
@@ -175,7 +190,9 @@ package UseCase {
     }
       if vars.clinician_authentic then s5;
       if not vars.clinician_authentic then ec14;
-    include use case ec14 : Clinician_Authentication_Failure;
+    include use case ec14 : Clinician_Authentication_Failure {
+      ref part :>> vars = Normal_Operation::vars;
+    }
     then initialization_failure;
     action s5 { doc /* Clinician scans patient information (wristband) */
       // initialize's show:  "Scan Patient Wristband"
@@ -189,7 +206,9 @@ package UseCase {
     then decide check_patient_authentication { doc /* initialize's Check Patient Authentication */ }
       if vars.patient_authentic then s7;
       if not vars.patient_authentic then ec15;
-    include use case ec15 : Patient_Authentication_Failure;
+    include use case ec15 : Patient_Authentication_Failure {
+      ref part :>> vars = Normal_Operation::vars;
+    }
     then initialization_failure;
     action s7 { doc /* Clinician scans drug information and patient's prescription from drug
       * container (vial) */
@@ -210,6 +229,7 @@ package UseCase {
       if not vars.drug_in_library then initialization_failure;
     include use case ec3 : Drug_Library_Hard_Limit {
       doc /* the EC3 hard limit stub:  EC3 decides (its OrFork1718) */
+      ref part :>> vars = Normal_Operation::vars;
     }
     then decide hard_limit_ended {
       doc /* the EC3 hard limit stub's ends:  to EC2, Soft Limit, or Hard Limit Violated */
@@ -219,13 +239,14 @@ package UseCase {
     include use case ec2 : Drug_Library_Soft_Limit {
       doc /* the EC2 soft limit stub, after EC3 hard limit's exit to EC2:  EC2 decides (its
         * OrFork940 and OrFork973) */
+      ref part :>> vars = Normal_Operation::vars;
     }
     then decide soft_limit_ended {
       doc /* the EC2 soft limit stub's ends:  Rx okay (soft limits okay, or exceeded and
-        * approved), to UC1.9's end Rx okay;  or Soft Limit Rejected */
+        * approved), to UC1.9's end Rx okay;  or Soft Limit Rejected:  Rx_ok, which EC2 sets */
     }
-      if not vars.soft_limit or vars.approve_soft_limit then s10;
-      if vars.soft_limit and not vars.approve_soft_limit then initialization_failure;
+      if vars.Rx_ok then s10;
+      if not vars.Rx_ok then initialization_failure;
     action s10 { doc /* Clinician puts drug vial into the reservoir and closes and locks the
       * door */
       // initialize's UC1.10a insert vial and UC1.10b close door (door:=Closed)
@@ -238,19 +259,16 @@ package UseCase {
       // initialize's UC1.11 attach tube
       assign vars.tube_attached := true;
     }
-    then action s12 { doc /* Clinician primes pump (Exception Case: Pump Priming Failure) */
-      // UC9's UC9.1 show:  "Prime Pump" and UC9.2 Clinician presses Start button (the UC1.12 prime
-      // stub)
-      first start;
-      then assign vars.'message' := Scenario_Message::Prime_Pump;
-      then assign vars.primed := not vars.bad_prime;
-      then done;
+    then include use case s12 : Prime_Pump {
+      doc /* Clinician primes pump (Exception Case: Pump Priming Failure) */
+      // the UC1.12 prime stub:  UC9 elaborates this step, and includes EC6
+      ref part :>> vars = Normal_Operation::vars;
     }
-    then decide primed { doc /* UC9's timer UC9.3 (the UC1.12 prime stub) */ }
-      if vars.bad_prime then ec6;
+    then decide primed {
+      doc /* the UC1.12 prime stub's ends:  UC1.12end (primed in time), or Prime Failed */
+    }
+      if vars.bad_prime then initialization_failure;
       if not vars.bad_prime then s13;
-    include use case ec6 : Pump_Priming_Failure;
-    then initialization_failure;
     action s13 { doc /* Clinician inserts infusion needle into patient's vein */
       // initialize's UC1.13 insert needle
       assign vars.needle_in_vein := true;
@@ -304,7 +322,9 @@ package UseCase {
     decide press_patient_button { doc /* operate's press patient button */ }
       if vars.patient_bolus_request then uc2;
       if not vars.patient_bolus_request then clinician_bolus;
-    include use case uc2 : Patient_Requested_Bolus;
+    include use case uc2 : Patient_Requested_Bolus {
+      ref part :>> vars = Normal_Operation::vars;
+    }
     then decide patient_bolus_ended {
       doc /* the UC2 stub's ends:  resume basal rate, or EC13 Maximum Safe Dose */
     }
@@ -315,7 +335,9 @@ package UseCase {
     }
       if vars.clinician_bolus_request then uc3;
       if not vars.clinician_bolus_request then operating;
-    include use case uc3 : Clinician_Requested_Bolus;
+    include use case uc3 : Clinician_Requested_Bolus {
+      ref part :>> vars = Normal_Operation::vars;
+    }
     then decide clinician_bolus_ended {
       doc /* the UC3 stub's ends:  pump basal rate, or EC13 Maximum Safe Dose */
     }
@@ -323,27 +345,43 @@ package UseCase {
       if vars.maximum_safe_dose then exceptions;
 
     // the exception stub:  each hazard's use case, then resume infusion or halt
-    merge exceptions { doc /* operate's OrJoin3613, into the exception stub */ }
-    then decide which_exception {
-      doc /* exception's OrFork4916:  each branch's condition is true */
+    merge exceptions {
+      doc /* operate's OrJoin3613, into the exception stub */
+      assert constraint at_exceptions {
+        doc /* when it is reached:  there is a hazard, detected, or the maximum dose reached in a
+          * bolus, so vars.hazard is not No_Hazard */
+        vars.error_detected or vars.maximum_safe_dose
+      }
     }
-      if true then uc4;
-      if true then ec7;
-      if true then ec8;
-      if true then ec9;
-      if true then ec10;
-      if true then ec11;
-      if true then ec12;
-      if true then ec18;
-      if true then ec20;
-      if true then ec21;
-    include use case uc4 : Externally_Detected_Hazard;
+    then decide which_exception {
+      doc /* exception's OrFork4916:  each branch's condition is true in the map;  here, the hazard
+        * there is, the first if several (Scenario_State's hazard).  After the maximum dose,
+        * which UC2 and UC3 handle (EC13), infusion goes on, at the KVO rate */
+    }
+      if vars.hazard == Hazard::External then uc4;
+      if vars.hazard == Hazard::Over_Flow then ec7;
+      if vars.hazard == Hazard::Under_Flow then ec8;
+      if vars.hazard == Hazard::Pump_Overheated then ec9;
+      if vars.hazard == Hazard::Downstream_Occlusion then ec10;
+      if vars.hazard == Hazard::Upstream_Occlusion then ec11;
+      if vars.hazard == Hazard::Air_In_Line then ec12;
+      if vars.hazard == Hazard::Network_Failure then ec18;
+      if vars.hazard == Hazard::Reservoir_Low then ec20;
+      if vars.hazard == Hazard::Reservoir_Empty then ec21;
+      if vars.hazard == Hazard::Maximum_Dose then resume_infusion;
+    include use case uc4 : Externally_Detected_Hazard {
+      ref part :>> vars = Normal_Operation::vars;
+    }
     then uc5;
-    include use case uc5 : Resume_After_Externally_Detected_Hazard;
+    include use case uc5 : Resume_After_Externally_Detected_Hazard {
+      ref part :>> vars = Normal_Operation::vars;
+    }
     then decide safe_to_resume { doc /* UC4-5's OrFork3814 (the UC4-5 stub's ends) */ }
       if vars.safe_to_resume then resume_infusion;
       if not vars.safe_to_resume then error_halt;
-    include use case ec7 : Over_Flow_Rate_Alarm;
+    include use case ec7 : Over_Flow_Rate_Alarm {
+      ref part :>> vars = Normal_Operation::vars;
+    }
     then error_halt;
     include use case ec8 : Under_Flow_Rate_Warning;
     then resume_infusion;
@@ -382,7 +420,9 @@ package UseCase {
     then decide resume_after_stop { doc /* terminate's OrFork3516 */ }
       if vars.resume_infusion then uc7;
       if not vars.resume_infusion then exception_case_join;
-    include use case uc7 : Resume_Infusion;
+    include use case uc7 : Resume_Infusion {
+      ref part :>> vars = Normal_Operation::vars;
+    }
     then resume_join;
     merge exception_case_join {
       doc /* UC1's Exception Case Join, merged with terminate's path to UC1.17:  the map's
@@ -396,7 +436,10 @@ package UseCase {
       then assign vars.tube_attached := false;
       then done;
     }
-    then include use case uc8 : Flush_Pump { doc /* the UC1.18 Flush stub */ }
+    then include use case uc8 : Flush_Pump {
+      doc /* the UC1.18 Flush stub */
+      ref part :>> vars = Normal_Operation::vars;
+    }
     then action s18 { doc /* Clinician removes drug vial, returning remaining drug to pharmacy */ }
     then action s19 { doc /* Clinician turns off PCA pump power. */
       // terminate's UC1.19 turn off (and the UC1 map's turn off power)
@@ -405,7 +448,7 @@ package UseCase {
     then done;
   }
 
-  use case def <UC2> Patient_Requested_Bolus {
+  use case def <UC2> Patient_Requested_Bolus :> Scenario_Use_Case {
     doc /* This use case describes operation when the patient requests an extra dose of drug. */
     subject pump : PCA_Pump_System;
     actor patient : Patient;
@@ -417,9 +460,7 @@ package UseCase {
       assume constraint { doc /* Prescribed minimum time between boluses has elapsed */ }
       require constraint { doc /* Resume basal rate infusion */ }
     }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
-    }
+    ref part :>> vars;  // redefined, to be named where EC1 is included
 
     first start;
     then action s1 { doc /* Patient presses bolus request button */ }
@@ -428,7 +469,9 @@ package UseCase {
     then decide too_soon { doc /* UC2's OrFork604 */ }
       if vars.patient_bolus_request_too_soon then ec1;
       if not vars.patient_bolus_request_too_soon then s3;
-    include use case ec1 : Bolus_Request_Too_Soon;
+    include use case ec1 : Bolus_Request_Too_Soon {
+      ref part :>> vars = Patient_Requested_Bolus::vars;
+    }
     then finished;
     action s3 { doc /* If not too soon, begin infusing VTBI (Exception Case: Maximum Safe
       * Dose) */ }
@@ -447,7 +490,7 @@ package UseCase {
     then done;
   }
 
-  use case def <UC3> Clinician_Requested_Bolus {
+  use case def <UC3> Clinician_Requested_Bolus :> Scenario_Use_Case {
     doc /* This use case describes operation when the clinician requests an extra dose of drug. */
     subject pump : PCA_Pump_System;
     actor clinician : Clinician;
@@ -457,9 +500,6 @@ package UseCase {
       assume constraint { doc /* Steps 1 to 14 of Normal Operation Use Case completed */ }
       assume constraint { doc /* Basal rate being infused */ }
       require constraint { doc /* Resume basal rate infusion */ }
-    }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
     }
 
     first start;
@@ -499,7 +539,7 @@ package UseCase {
     then done;
   }
 
-  use case def <UC4> Externally_Detected_Hazard {
+  use case def <UC4> Externally_Detected_Hazard :> Scenario_Use_Case {
     doc /* This use case describes operation when a control application, executed by a network
       * supervisor, determines a hazard may exist by monitoring other networked devices such as
       * pulse oximeters, respiration monitors, or electrocardiograms. */
@@ -517,9 +557,6 @@ package UseCase {
       assume constraint { doc /* Control Application app initialized and registered to PCA pump and
         * monitoring devices */ }
       require constraint { doc /* KVO rate infusion */ }
-    }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
     }
     first start;
     then action s1 { doc /* Control Application determines that a patient-hazard may be occurring */ }
@@ -543,7 +580,7 @@ package UseCase {
     then done;
   }
 
-  use case def <UC5> Resume_After_Externally_Detected_Hazard {
+  use case def <UC5> Resume_After_Externally_Detected_Hazard :> Scenario_Use_Case {
     doc /* This use case describes operation when the infusion rate had been switched to KVO because
       * a Control Application determined a hazard may exist, and the clinician has determined it is
       * safe to return to normal operation. */
@@ -555,9 +592,6 @@ package UseCase {
       assume constraint { doc /* Clinician notified of hazard by alarm on Clinician Console */ }
       assume constraint { doc /* PCA pump switched to KVO infusion rate */ }
       require constraint { doc /* Normal operation resumed */ }
-    }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
     }
 
     first start;
@@ -582,7 +616,7 @@ package UseCase {
     then done;
   }
 
-  use case def <UC6> Audible_Alarm_Inactivation {
+  use case def <UC6> Audible_Alarm_Inactivation :> Scenario_Use_Case {
     doc /* The Clinician using the Control Panel, or the Clinician Console, may inactive audible
       * alarm indication either temporarily or indefinitely.  (Console-Initiated Audible Alarm
       * Inactivation.)  Alternate success scenario:  all alarms and warnings are cancelled upon
@@ -603,9 +637,11 @@ package UseCase {
         vars.alarm_inactivation == AlarmInactivation::On
       }
     }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
+    ref use case normal_operation : Normal_Operation {
+      doc /* the normal operation whose alarms the clinician suspends, perhaps
+        * remotely:  UC1 does not include UC6 */
     }
+    ref part :>> vars = normal_operation.vars;
 
     first start;
     then action s1 { doc /* Clinician using the Control Panel, or the Clinician Console, tells
@@ -645,7 +681,7 @@ package UseCase {
     then done;
   }
 
-  use case def <UC7> Resume_Infusion {
+  use case def <UC7> Resume_Infusion :> Scenario_Use_Case {
     doc /* Resume infusion after stop. */
     subject pump : PCA_Pump_System;
     actor clinician : Clinician;
@@ -657,16 +693,13 @@ package UseCase {
         vars.pump_rate == PumpingMode::Off
       }
     }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
-    }
     first start;
     then action s1 { doc /* Clinician presses Start Button */ }
     then action s2 { doc /* Previous normal operation resumes */ }
     then done;
   }
 
-  use case def <UC8> Flush_Pump {
+  use case def <UC8> Flush_Pump :> Scenario_Use_Case {
     doc /* Flush drug from pump after removal of needle before turning off. */
     subject pump : PCA_Pump_System;
     actor clinician : Clinician;
@@ -685,9 +718,6 @@ package UseCase {
         not vars.needle_in_vein and not vars.vial_inserted and not vars.tube_attached and
           vars.pump_rate == PumpingMode::Off and vars.flushed and not vars.flushing_liquid
       }
-    }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
     }
     first start;
     then action s1 { doc /* Clinician presses Stop Button again */
@@ -719,17 +749,27 @@ package UseCase {
     then done;
   }
 
-  use case def <UC9> Prime_Pump {
+  use case def <UC9> Prime_Pump :> Scenario_Use_Case {
     doc /* Pump drug through tube and needle to expel any residual air after loading drug into
-      * reservoir.  (Its precondition and postcondition are the Requirements' as written, the same
-      * as Flush Pump's:  see the package's doc.) */
+      * reservoir.  (Its precondition and postcondition, which the Requirements copy from Flush
+      * Pump, are corrected:  see the package's doc.) */
     subject pump : PCA_Pump_System;
     actor clinician : Clinician;
     objective {
-      assume constraint { doc /* Infusion Halted by Stop Button */ }
+      assume constraint Not_Infusing {
+        doc /* Infusion not begun (the Requirements have UC8's, "Infusion Halted by Stop Button") */
+        vars.pump_rate == PumpingMode::Off
+      }
       assume constraint { doc /* Needle Removed From Patient */ }
-      assume constraint { doc /* Infusion Tube Removed From Pump */ }
-      require constraint { doc /* Drug Flushed from Pump */ }
+      assume constraint Tube_Attached {
+        doc /* Infusion tube attached to pump (the Requirements have UC8's, "Infusion Tube Removed
+          * From Pump") */
+        vars.tube_attached
+      }
+      require constraint {
+        doc /* If primed in time, tube and needle filled with drug, residual air expelled (the
+          * Requirements have UC8's, "Drug Flushed from Pump") */
+      }
       require constraint UC1_12end {
         doc /* UC9's end point UC1.12end (primed in time):  primed */
         not vars.bad_prime implies vars.primed
@@ -739,9 +779,7 @@ package UseCase {
         vars.bad_prime implies not vars.primed
       }
     }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
-    }
+    ref part :>> vars;  // redefined, to be named where EC6 is included
 
     first start;
     then action s1 { doc /* Message displayed to start priming */
@@ -757,7 +795,9 @@ package UseCase {
     then decide priming_timeout { doc /* UC9's timer UC9.3 */ }
       if vars.bad_prime then ec6;
       if not vars.bad_prime then s4;
-    include use case ec6 : Pump_Priming_Failure;
+    include use case ec6 : Pump_Priming_Failure {
+      ref part :>> vars = Prime_Pump::vars;
+    }
     then finished;
     action s4 { doc /* Clinician presses Stop Button before priming time-out */ }
     then action s5 { doc /* Stop pumping */ }
@@ -769,7 +809,7 @@ package UseCase {
 
   // ---------------------------------------------------------------- exception cases (3.2)
 
-  use case def <EC1> Bolus_Request_Too_Soon {
+  use case def <EC1> Bolus_Request_Too_Soon :> Scenario_Use_Case {
     doc /* A bolus is requested prior to prescribed minimum time elapsing between boluses. */
     subject pump : PCA_Pump_System;
     actor patient : Patient[0..1] { doc /* Patient or Clinician */ }
@@ -779,9 +819,6 @@ package UseCase {
       frame concern g3 : Hazards_Notified;
       assume constraint { doc /* Patient received recent bolus */ }
       require constraint { doc /* No bolus infused */ }
-    }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
     }
     first start;
     then action s1 { doc /* Check of minimum time between boluses fails (Use Cases: Patient-Requested
@@ -805,7 +842,7 @@ package UseCase {
     then done;
   }
 
-  use case def <EC2> Drug_Library_Soft_Limit {
+  use case def <EC2> Drug_Library_Soft_Limit :> Scenario_Use_Case {
     doc /* Programmed or prescribed basal rate or bolus VTBI exceeds Drug Library soft limits. */
     subject pump : PCA_Pump_System;
     actor clinician : Clinician;
@@ -829,13 +866,10 @@ package UseCase {
           vars.soft_limit and not vars.approve_soft_limit)
       }
     }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
-    }
 
     // the EC2 map:  EC2.1 check soft limit;  violated, EC2.2 .. EC2.4, then the clinician's
     // decision.  Its two ends are both done (a use case has one):  Rx okay through OrJoin1006,
-    // Soft Limit Rejected after s5_rejected;  UC1 tells them apart by the same variables
+    // Soft Limit Rejected after s5_rejected;  UC1 tells them apart by Rx_ok
     first start;
     then action s1 { doc /* Detection that entered infusion rate exceeded soft limit of drug library
       * by:  less volume than VTBI Lower Soft limit;  more volume than VTBI Upper Soft limit;
@@ -878,7 +912,7 @@ package UseCase {
     then done;
   }
 
-  use case def <EC3> Drug_Library_Hard_Limit {
+  use case def <EC3> Drug_Library_Hard_Limit :> Scenario_Use_Case {
     doc /* Programmed or prescribed basal rate or VTBI exceeds Drug Library hard limits. */
     subject pump : PCA_Pump_System;
     actor clinician : Clinician;
@@ -897,9 +931,6 @@ package UseCase {
         doc /* EC3's end point Hard Limit Violated:  !hard_ok (by OrFork1718's fail) */
         not vars.hard_ok implies not vars.hard_ok
       }
-    }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
     }
 
     // the EC3 map:  check hard limits;  exceeded, show "Rx Exceeds Hard Limit" to its end Hard
@@ -925,7 +956,7 @@ package UseCase {
     then done;
   }
 
-  use case def <EC4> Power_On_Self_Test_Failure {
+  use case def <EC4> Power_On_Self_Test_Failure :> Scenario_Use_Case {
     doc /* Power-on self test (POST) fails. */
     subject pump : PCA_Pump_System;
     objective {
@@ -946,9 +977,6 @@ package UseCase {
         doc /* EC4's end point POST failed:  POSTfail (by run POST's fail) */
         vars.POSTfail implies vars.POSTfail
       }
-    }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
     }
 
     // the EC4 map:  run POST;  failed, to its end POST failed.  Its two ends are both done (a use
@@ -989,7 +1017,7 @@ package UseCase {
     then done;
   }
 
-  use case def <EC6> Pump_Priming_Failure {
+  use case def <EC6> Pump_Priming_Failure :> Scenario_Use_Case {
     doc /* Pump fails to prime indicated by time-out while priming. */
     subject pump : PCA_Pump_System;
     actor clinician : Clinician;
@@ -1004,9 +1032,6 @@ package UseCase {
         doc /* EC6's end point Prime Failed:  !primed */
         not vars.primed
       }
-    }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
     }
     first start;
     then action s1 { doc /* Pump priming failure detected by time-out */
@@ -1023,7 +1048,7 @@ package UseCase {
     then done;
   }
 
-  use case def <EC7> Over_Flow_Rate_Alarm {
+  use case def <EC7> Over_Flow_Rate_Alarm :> Scenario_Use_Case {
     doc /* Measured drug flow rate exceeds programmed value by more than allowed tolerance. */
     subject pump : PCA_Pump_System;
     objective {
@@ -1031,9 +1056,6 @@ package UseCase {
       assume constraint { doc /* normal operation */ }
       require constraint { doc /* Alarm sounded and displayed */ }
       require constraint { doc /* Infusion halted */ }
-    }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
     }
     first start;
     then action s1 {
@@ -1288,7 +1310,7 @@ package UseCase {
     then done;
   }
 
-  use case def <EC14> Clinician_Authentication_Failure {
+  use case def <EC14> Clinician_Authentication_Failure :> Scenario_Use_Case {
     doc /* Clinician not authorized to operate pump. */
     subject pump : PCA_Pump_System;
     actor clinician : Clinician;
@@ -1300,9 +1322,6 @@ package UseCase {
         * Clinician Console */ }
       require constraint { doc /* Inhibit pump operation */ }
     }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
-    }
     first start;
     then action s1 { doc /* Pump cannot be operated by unauthorized person */
       // initialize's EC14 show:  "Clinician Not Authenticated"
@@ -1311,7 +1330,7 @@ package UseCase {
     then done;
   }
 
-  use case def <EC15> Patient_Authentication_Failure {
+  use case def <EC15> Patient_Authentication_Failure :> Scenario_Use_Case {
     doc /* Patient not admitted to hospital.  Special case:  In the event that the PCA Pump is unable
       * to identify the patient (due to an issue with the patient's wristband, etc.), it may be
       * necessary to allow authorization of a temporarily "Unidentified Patient" record to
@@ -1325,9 +1344,6 @@ package UseCase {
       require constraint { doc /* Display patient authentication failure on Control Panel and
         * Clinician Console */ }
       require constraint { doc /* Inhibit pump operation */ }
-    }
-    ref part vars : Scenario_State {
-      doc /* the scenario variables its decisions and conditions read and its steps set */
     }
     first start;
     then action s1 { doc /* Pump can only be used on admitted patients */

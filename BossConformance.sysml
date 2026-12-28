@@ -42,7 +42,9 @@ package BossConformance {
   @At about Boss::UC1_11_display_attach_tube { node = UC1::s11 meta SysML::Usage; }
   @At about Boss::UC1_12_display_prime_pump { node = UC1::s12 meta SysML::Usage; }
   @At about Boss::UC1_12_prime_start { node = UC1::s12 meta SysML::Usage; }
-  @At about Boss::EC6_display_priming_fail { node = UC1::ec6 meta SysML::Usage; }
+  @At about Boss::EC6_display_priming_fail {
+    node = UC1::initialization_failure meta SysML::Usage;
+  }
   @At about Boss::UC1_13_display_insert_needle { node = UC1::s13 meta SysML::Usage; }
   @At about Boss::UC1_15_continue_basal {
     node = UC1::s15 meta SysML::Usage;
@@ -133,7 +135,7 @@ package BossConformance {
     steps = (UC1::s9 meta SysML::Usage,
       UC1::ec3 meta SysML::Usage,
       UC1::ec2 meta SysML::Usage);
-    means = "vars.drug_in_library and vars.hard_ok and vars.soft_limit and not vars.approve_soft_limit";
+    means = "vars.drug_in_library and vars.hard_ok and vars.soft_limit and not vars.approve_soft_limit and not vars.Rx_ok";
   }
   @Takes about Boss::EC2a_stop_button_pressed {
     doc /* no step:  the stop button, a soft limit rejected, ends the infusion, from
@@ -149,13 +151,13 @@ package BossConformance {
     steps = (UC1::s9 meta SysML::Usage,
       UC1::ec3 meta SysML::Usage,
       UC1::ec2 meta SysML::Usage);
-    means = "vars.drug_in_library and vars.hard_ok and vars.soft_limit and vars.approve_soft_limit";
+    means = "vars.drug_in_library and vars.hard_ok and vars.soft_limit and vars.approve_soft_limit and vars.Rx_ok";
   }
   @Takes about Boss::UC1_9c_prescription_okay {
     steps = (UC1::s9 meta SysML::Usage,
       UC1::ec3 meta SysML::Usage,
       UC1::ec2 meta SysML::Usage);
-    means = "vars.drug_in_library and vars.hard_ok and not vars.soft_limit";
+    means = "vars.drug_in_library and vars.hard_ok and not vars.soft_limit and vars.Rx_ok";
   }
   @Takes about Boss::UC1_10 { steps = UC1::s10 meta SysML::Usage; }
   @Takes about Boss::UC1_11 { steps = UC1::s11 meta SysML::Usage; }
@@ -165,8 +167,16 @@ package BossConformance {
   }
   @Takes about Boss::UC1_13 { steps = UC1::s12 meta SysML::Usage; means = "not vars.bad_prime"; }
   @Takes about Boss::EC6 { steps = UC1::s12 meta SysML::Usage; means = "vars.bad_prime"; }
-  @Takes about Boss::EC6a_stop_button_pressed { steps = UC1::ec6 meta SysML::Usage; }
-  @Takes about Boss::EC6a_timeout { steps = UC1::ec6 meta SysML::Usage; }
+  @Takes about Boss::EC6a_stop_button_pressed {
+    doc /* no step:  the stop button, after priming fails, ends the infusion, from
+      * initialization_failure through exception_case_join, a merge, to s17, which UC1_18
+      * carries out;  with no decision on the way, its dispatch needs no meaning */
+  }
+  @Takes about Boss::EC6a_timeout {
+    doc /* no step:  the 90 s timeout, after priming fails, ends the infusion, from
+      * initialization_failure through exception_case_join, a merge, to s17, which UC1_18
+      * carries out;  with no decision on the way, its dispatch needs no meaning */
+  }
   @Takes about Boss::UC1_15 {
     steps = (UC1::s13 meta SysML::Usage,
       UC1::s14 meta SysML::Usage);
@@ -290,11 +300,6 @@ package BossConformance {
     transitions = (Boss::UC1_13 meta SysML::Usage,
       Boss::EC6 meta SysML::Usage);
   }
-  @CarriedOutBy about UC1::ec6 {
-    states = Boss::EC6_display_priming_fail meta SysML::Usage;
-    transitions = (Boss::EC6a_stop_button_pressed meta SysML::Usage,
-      Boss::EC6a_timeout meta SysML::Usage);
-  }
   @CarriedOutBy about UC1::s13 {
     states = Boss::UC1_13_display_insert_needle meta SysML::Usage;
     transitions = Boss::UC1_15 meta SysML::Usage;
@@ -307,7 +312,8 @@ package BossConformance {
     states = (Boss::EC4_POST_fail meta SysML::Usage,
       Boss::UC1_9_drug_not_in_library meta SysML::Usage,
       Boss::EC3_hard_limit_fail meta SysML::Usage,
-      Boss::EC2_soft_limit_rejected meta SysML::Usage);
+      Boss::EC2_soft_limit_rejected meta SysML::Usage,
+      Boss::EC6_display_priming_fail meta SysML::Usage);
   }
   @CarriedOutBy about UC1::s15 {
     states = Boss::UC1_15_continue_basal meta SysML::Usage;

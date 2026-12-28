@@ -21,7 +21,7 @@ package iPCA_Operation_Threads {
   //detects when the maximum drug allowed per hour is reached
   //contained by PCA_Operation::Operation_Thread_Group
   #blackbox part def Max_Drug_Per_Hour_Watcher :> Thread {
-    port Near_Max_Drug_Per_Hour : BLESS_Types::BooleanEventPort {
+    port near_max_drug_per_hour : BLESS_Types::BooleanEventPort {
       doc /* near maximum drug infused in any hour */
       @Assert{k=AssertKind::guaranty; f="<< PATIENT_NEAR_MAX_DRUG_PER_HOUR() >>";}
     }

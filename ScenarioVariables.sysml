@@ -91,6 +91,23 @@ package ScenarioVariables {
     enum High_Priority { doc /* none (set by no scenario) */ }
   }
 
+  enum def Hazard {
+    doc /* the exception UC1 handles next (Scenario_State's hazard);  not in the UCM, whose
+      * exception map chooses among its branches freely */
+    enum Pump_Overheated { doc /* EC9 */ }
+    enum Air_In_Line { doc /* EC12 */ }
+    enum Upstream_Occlusion { doc /* EC11 */ }
+    enum Downstream_Occlusion { doc /* EC10 */ }
+    enum Reservoir_Empty { doc /* EC21 */ }
+    enum Over_Flow { doc /* EC7 */ }
+    enum External { doc /* UC4 */ }
+    enum Maximum_Dose { doc /* EC13, already handled in UC2 or UC3 */ }
+    enum Reservoir_Low { doc /* EC20 */ }
+    enum Under_Flow { doc /* EC8 */ }
+    enum Network_Failure { doc /* EC18 */ }
+    enum No_Hazard;
+  }
+
   part def Scenario_State {
     doc /* the variables the use case maps' scenarios read and set, under their UCM names */
 
@@ -214,13 +231,63 @@ package ScenarioVariables {
 
     // alarms, errors and the ICE network (UC4 .. UC6;  EC5 .. EC13)
     attribute ICE_detected_hazard : Boolean {
-      doc /* the event network_stop_pump at Rate_Controller, from the ICE app (read by no scenario) */
+      doc /* the event network_stop_pump at Rate_Controller, from the ICE app (read by no scenario,
+        * but by hazard, below) */
+    }
+    attribute pump_overheated : Boolean = iPCA_Assertions::PUMP_OVERHEATED {
+      doc /* the event pump_too_hot from the pump, pump_hpt at Alarm_Thread (EC9;  this and the
+        * hazards below are not in the UCM) */
+    }
+    attribute air_in_line : Boolean = iPCA_Assertions::AIR_IN_LINE {
+      doc /* the event bubble_detected from the downstream monitor, bubble at Alarm_Thread (EC12) */
+    }
+    attribute upstream_occlusion : Boolean = iPCA_Assertions::UPSTREAM_OCCLUSION {
+      doc /* the event upstream_occlusion from the upstream monitor (EC11) */
+    }
+    attribute downstream_occlusion : Boolean = iPCA_Assertions::DOWNSTREAM_OCCLUSION {
+      doc /* the event downstream_occlusion from the downstream monitor (EC10) */
+    }
+    attribute reservoir_empty : Boolean = iPCA_Assertions::EMPTY_RESERVOIR {
+      doc /* the event empty_reservoir from the drug reservoir, empty_res at Alarm_Thread (EC21) */
+    }
+    attribute reservoir_low : Boolean = iPCA_Assertions::LOW_RESERVOIR {
+      doc /* the event low_reservoir from the drug reservoir, low_res at Alarm_Thread (EC20) */
+    }
+    attribute over_flow : Boolean = iPCA_Assertions::BASAL_OVER_INFUSION or
+        iPCA_Assertions::BOLUS_OVER_INFUSION or iPCA_Assertions::SQUARE_OVER_INFUSION {
+      doc /* the events basal_, bolus_ and square_bolus_overinfusion from Flow_Rate_Checker (EC7) */
+    }
+    attribute under_flow : Boolean = iPCA_Assertions::BASAL_UNDER_INFUSION or
+        iPCA_Assertions::BOLUS_UNDER_INFUSION or iPCA_Assertions::SQUARE_UNDER_INFUSION {
+      doc /* the events basal_, bolus_ and square_bolus_underinfusion from Flow_Rate_Checker (EC8) */
+    }
+    attribute network_failure : Boolean {
+      doc /* none:  nothing in the design detects it (EC18);  iPCA_Assertions::APP_CONNECTED is
+        * whether the control app controls the pump, not whether there is a network */
+    }
+    attribute hazard : Hazard =
+        if pump_overheated ? Hazard::Pump_Overheated else
+        if air_in_line ? Hazard::Air_In_Line else
+        if upstream_occlusion ? Hazard::Upstream_Occlusion else
+        if downstream_occlusion ? Hazard::Downstream_Occlusion else
+        if reservoir_empty ? Hazard::Reservoir_Empty else
+        if over_flow ? Hazard::Over_Flow else
+        if ICE_detected_hazard ? Hazard::External else
+        if maximum_safe_dose ? Hazard::Maximum_Dose else
+        if reservoir_low ? Hazard::Reservoir_Low else
+        if under_flow ? Hazard::Under_Flow else
+        if network_failure ? Hazard::Network_Failure else Hazard::No_Hazard {
+      doc /* the first hazard there is, in the order of iPCA_Assertions' ALARM_TYPE, then
+        * WARNING_TYPE:  those that halt infusion before those it resumes after, so an empty
+        * reservoir, low too, is Reservoir_Empty.  An external hazard, which may do either, comes
+        * between them, and a network failure, which has no alarm or warning type, last */
     }
     attribute safe_to_resume : Boolean {
       doc /* none:  the clinician's judgment after an ICE stop, before resume_infusion */
     }
-    attribute error_exists : Boolean {
-      doc /* a fault in the pump:  the Error_Detector's input (no value in the model) */
+    attribute error_exists : Boolean = hazard != Hazard::No_Hazard {
+      doc /* there is a hazard UC1 handles.  Not the faults EC5 handles (Error_Detector's), which
+        * UC1 does not include */
     }
     attribute error_detected : Boolean {
       doc /* error_exists, once detected (error_detected := error_exists):  the event

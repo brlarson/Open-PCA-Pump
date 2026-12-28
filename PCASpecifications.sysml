@@ -297,7 +297,7 @@ package PCASpecifications {
   requirement Max_Drug_Per_Hour_Watcher_Near_Max_Drug_Per_Hour : Specification {
     @Assert{k=AssertKind::guaranty; f="<< PATIENT_NEAR_MAX_DRUG_PER_HOUR() >>";}
     // iPCA_Operation_Threads.sysml
-    subject design = iPCA_Operation_Threads::Max_Drug_Per_Hour_Watcher::Near_Max_Drug_Per_Hour
+    subject design = iPCA_Operation_Threads::Max_Drug_Per_Hour_Watcher::near_max_drug_per_hour
       meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::patient_bolus_max_dose_warning;
   }

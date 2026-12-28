@@ -739,6 +739,7 @@ P [372] << (max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,n
                true))
            and (downstream_occlusion@now implies (I[[iPCA_Assertions::DOWNSTREAM_OCCLUSION,now]] =
                true))
+           and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
            and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
            and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
                and I[[iPCA_Assertions::NO_WARNING,now]] = true))
@@ -790,7 +791,7 @@ Q [205] << (I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true
                or I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true) >>
 ``` -/
 theorem ha_1 :
-    holds (cond% << ha_1 : basal_overinfusion,basal_underinfusion,bolus_overinfusion,bolus_underinfusion,cp_reset_alarm,defective_btty,downstream_occlusion,drug_not_in_library,empty_res,hard_limit_violation,low_battery_warning,low_res,max_dose_warning,priming_failure,pump_hpt,square_bolus_overinfusion,square_bolus_underinfusion,upstream_occlusion,voltage_oor~Occurrence :
+    holds (cond% << ha_1 : basal_overinfusion,basal_underinfusion,bolus_overinfusion,bolus_underinfusion,bubble,cp_reset_alarm,defective_btty,downstream_occlusion,drug_not_in_library,empty_res,hard_limit_violation,low_battery_warning,low_res,max_dose_warning,priming_failure,pump_hpt,square_bolus_overinfusion,square_bolus_underinfusion,upstream_occlusion,voltage_oor~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -798,6 +799,7 @@ theorem ha_1 :
       and (pump_hpt@now implies (I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true))
       and (upstream_occlusion@now implies (I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true))
       and (downstream_occlusion@now implies (I[[iPCA_Assertions::DOWNSTREAM_OCCLUSION,now]] = true))
+      and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
       and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
       and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
@@ -2504,9 +2506,9 @@ namespace SYS_0.PCA_Alarm_Process.i
 `P implies Q` at every instant `now`.
 
 ```
-P [1344] << I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true >>
+P [3864] << I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true >>
 S [241] ->
-Q [455] << I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true >>
+Q [459] << I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true >>
 ``` -/
 theorem baso : holds (cond% << baso :  :
     (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
@@ -2519,9 +2521,9 @@ theorem baso : holds (cond% << baso :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1348] << I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true >>
+P [3868] << I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true >>
 S [243] ->
-Q [459] << I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true >>
+Q [463] << I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true >>
 ``` -/
 theorem bolo : holds (cond% << bolo :  :
     (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
@@ -2534,9 +2536,9 @@ theorem bolo : holds (cond% << bolo :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1352] << I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true >>
+P [3872] << I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true >>
 S [245] ->
-Q [463] << I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true >>
+Q [467] << I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true >>
 ``` -/
 theorem sbo : holds (cond% << sbo :  :
     (I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
@@ -2549,9 +2551,9 @@ theorem sbo : holds (cond% << sbo :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1356] << I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true >>
+P [3876] << I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true >>
 S [247] ->
-Q [467] << I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true >>
+Q [471] << I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true >>
 ``` -/
 theorem basu : holds (cond% << basu :  :
     (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true)
@@ -2564,9 +2566,9 @@ theorem basu : holds (cond% << basu :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1360] << I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true >>
+P [3880] << I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true >>
 S [249] ->
-Q [471] << I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true >>
+Q [475] << I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true >>
 ``` -/
 theorem bolu : holds (cond% << bolu :  :
     (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true)
@@ -2579,9 +2581,9 @@ theorem bolu : holds (cond% << bolu :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1364] << I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true >>
+P [3884] << I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true >>
 S [251] ->
-Q [475] << I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true >>
+Q [479] << I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true >>
 ``` -/
 theorem sbu : holds (cond% << sbu :  :
     (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)

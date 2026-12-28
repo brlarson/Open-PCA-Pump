@@ -15,8 +15,10 @@ a defective battery, a CPU, RAM, ROM or timer failure, air in line, an upstream 
 occlusion, an empty reservoir).  Two parts send `halt` to the mechanical pump:
 
 - **Alarm_Thread** (`AT.lean`), whose port `stop_pumping_completely` guarantees `STOP_PUMP()`.
-  It sends there on its transitions `er` (empty reservoir), `ph` (pump overheated) and `d`
-  (defective battery);
+  It sends there on 48 transitions (`stopping`):  `er` (empty reservoir), `ph` (pump
+  overheated), `d` (defective battery), `uso` and `dso` (upstream and downstream occlusion) and
+  `bub` (air in line) from `normal`, and each of the six from each state whose alarm or warning
+  has not stopped the pump (`er_low`, `ph_low`, ...);
 - **the Error_Detector** (`Safety.i`'s `error_detect`), a device with no behavior in the model
   whose port `halt` guarantees a CPU, RAM, ROM or timer failure:  a contract relied on, not proved
   ("Not in BLESS", 2026-12-08).
@@ -24,9 +26,9 @@ occlusion, an empty reservoir).  Two parts send `halt` to the mechanical pump:
 The pump's port `halt` assumes `STOP_PUMP()`.  This file chains the proofs end to end, as PO-SA's
 `Alarms.lean` does its alarms:
 
-1. **the send** (`AT.«sends:er.2.3.1»`, `«sends:ph.2.3.1»`, `«sends:d.2.3.1»`, written by
-   Correct.py):  in every run of Alarm_Thread that starts in `powerOn` with its assertion true,
-   whenever `er`, `ph` or `d` is taken, its effect sends at `stop_pumping_completely`, with
+1. **the send** (`AT.«sends:er.2.3.1»` and the like for the others, written by Correct.py):
+   in every run of Alarm_Thread that starts in `powerOn` with its assertion true, whenever one of
+   them is taken, its effect sends at `stop_pumping_completely`, with
    `STOP_PUMP()` true when the send starts;
 2. **the connection** (`SYS.PCA_Function_i`, `ha_1`, from SYS_0.lean's obligation):  what
    Alarm_Thread's port asserts there, with its assumptions (which hold at every instant,
@@ -99,6 +101,7 @@ structure Wiring (ea : AT.Env) (es : SYS.PCA_Function_i.Env) : Prop where
   RAM_FAIL : es.RAM_FAIL = ea.RAM_FAIL
   ROM_FAIL : es.ROM_FAIL = ea.ROM_FAIL
   CPU_FAIL : es.CPU_FAIL = ea.CPU_FAIL
+  bubble : es.bubble = ea.bubble
   AIR_IN_LINE : es.AIR_IN_LINE = ea.AIR_IN_LINE
 
 /-- The event connections from the pump's `halt`'s sender to it, past the safety subsystem:
@@ -149,30 +152,94 @@ theorem ha_1_source (w : Wiring ea es) {t : Time} (hM : AT.«stop_pumping_comple
       w.square_bolus_overinfusion, w.SQUARE_OVER_INFUSION, w.basal_underinfusion,
       w.BASAL_UNDER_INFUSION, w.bolus_underinfusion, w.BOLUS_UNDER_INFUSION,
       w.square_bolus_underinfusion, w.SQUARE_UNDER_INFUSION, w.door_open, w.itm, w.value,
-      w.DOOR_OPEN, w.TM_FAIL, w.RAM_FAIL, w.ROM_FAIL, w.CPU_FAIL, w.AIR_IN_LINE]
+      w.DOOR_OPEN, w.TM_FAIL, w.RAM_FAIL, w.ROM_FAIL, w.CPU_FAIL, w.bubble,
+      w.AIR_IN_LINE]
   simp only [AT.«stop_pumping_completely/M»] at hM
   simp only [PO.dsl_and] at hA ⊢
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20⟩ := hA
-  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, hM⟩
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20,
+    h21⟩ := hA
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20,
+    h21, hM⟩
+
+/-- Alarm_Thread's transitions that stop the pump:  each condition that must stop it, from `normal`
+and from each state whose alarm or warning has not stopped it (`low`, `max_dose`, `hard_limit`,
+`prime_fail`, `btty`, `over_infusing`, `under_infusing`). -/
+def stopping : List AT.Trans :=
+  [.er, .ph, .d, .uso, .dso, .bub,
+    .er_low, .ph_low, .d_low, .uso_low, .dso_low, .bub_low,
+    .er_max, .ph_max, .d_max, .uso_max, .dso_max, .bub_max,
+    .er_hard, .ph_hard, .d_hard, .uso_hard, .dso_hard, .bub_hard,
+    .er_prime, .ph_prime, .d_prime, .uso_prime, .dso_prime, .bub_prime,
+    .er_btty, .ph_btty, .d_btty, .uso_btty, .dso_btty, .bub_btty,
+    .er_over, .ph_over, .d_over, .uso_over, .dso_over, .bub_over,
+    .er_under, .ph_under, .d_under, .uso_under, .dso_under, .bub_under]
 
 /-- **A STOP_PUMP condition Alarm_Thread finds reaches the pump.**  In every run of Alarm_Thread
-that starts in `powerOn` with its assertion true, whenever `er`, `ph` or `d` is taken, its effect
-sends at `stop_pumping_completely`; when the send starts, what the pump's `halt` assumes
+that starts in `powerOn` with its assertion true, whenever a transition of `stopping` is taken, its
+effect sends at `stop_pumping_completely`; when the send starts, what the pump's `halt` assumes
 (`STOP_PUMP()`, `ha_1`'s target end) holds; and the event arrives at the pump's `halt` no earlier
 than it was sent. -/
 theorem alarm_thread_halts (w : Wiring ea es) (p : Path ea.stop_pumping_completely) {n : ℕ}
     (r : Run (AT.machine ea) n)
     (hinit : 0 < n → r.state 0 = AT.State.powerOn ∧ AT.assertion ea .powerOn (birth (r.perf 0)))
-    {i : ℕ} (hi : i < n)
-    (hτ : r.step i = AT.Trans.er ∨ r.step i = AT.Trans.ph ∨ r.step i = AT.Trans.d) :
+    {i : ℕ} (hi : i < n) (hτ : r.step i ∈ stopping) :
     ∃ snd : Occurrence, SYS.PCA_Function_i.target es .ha_1 () (birth snd) ∧
       ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives p.toPump.pump u := by
   obtain ⟨snd, hev, hM⟩ : ∃ snd : Occurrence, Occurs ea.stop_pumping_completely (effectiveEnd snd) ∧
       AT.«stop_pumping_completely/M» ea (birth snd) := by
-    rcases hτ with h | h | h
-    · exact AT.«sends:er.2.3.1» ea r hinit hi h
-    · exact AT.«sends:ph.2.3.1» ea r hinit hi h
-    · exact AT.«sends:d.2.3.1» ea r hinit hi h
+    generalize h : r.step i = τ at hτ
+    unfold stopping at hτ
+    repeat' (rcases List.mem_cons.mp hτ with rfl | hτ; rotate_left)
+    · exact absurd hτ List.not_mem_nil
+    all_goals first
+      | exact AT.«sends:er.2.3.1» ea r hinit hi h
+      | exact AT.«sends:ph.2.3.1» ea r hinit hi h
+      | exact AT.«sends:d.2.3.1» ea r hinit hi h
+      | exact AT.«sends:uso.2.3.1» ea r hinit hi h
+      | exact AT.«sends:dso.2.3.1» ea r hinit hi h
+      | exact AT.«sends:bub.2.3.1» ea r hinit hi h
+      | exact AT.«sends:er_low.2.3.1» ea r hinit hi h
+      | exact AT.«sends:ph_low.2.3.1» ea r hinit hi h
+      | exact AT.«sends:d_low.2.3.1» ea r hinit hi h
+      | exact AT.«sends:uso_low.2.3.1» ea r hinit hi h
+      | exact AT.«sends:dso_low.2.3.1» ea r hinit hi h
+      | exact AT.«sends:bub_low.2.3.1» ea r hinit hi h
+      | exact AT.«sends:er_max.2.3.1» ea r hinit hi h
+      | exact AT.«sends:ph_max.2.3.1» ea r hinit hi h
+      | exact AT.«sends:d_max.2.3.1» ea r hinit hi h
+      | exact AT.«sends:uso_max.2.3.1» ea r hinit hi h
+      | exact AT.«sends:dso_max.2.3.1» ea r hinit hi h
+      | exact AT.«sends:bub_max.2.3.1» ea r hinit hi h
+      | exact AT.«sends:er_hard.2.3.1» ea r hinit hi h
+      | exact AT.«sends:ph_hard.2.3.1» ea r hinit hi h
+      | exact AT.«sends:d_hard.2.3.1» ea r hinit hi h
+      | exact AT.«sends:uso_hard.2.3.1» ea r hinit hi h
+      | exact AT.«sends:dso_hard.2.3.1» ea r hinit hi h
+      | exact AT.«sends:bub_hard.2.3.1» ea r hinit hi h
+      | exact AT.«sends:er_prime.2.3.1» ea r hinit hi h
+      | exact AT.«sends:ph_prime.2.3.1» ea r hinit hi h
+      | exact AT.«sends:d_prime.2.3.1» ea r hinit hi h
+      | exact AT.«sends:uso_prime.2.3.1» ea r hinit hi h
+      | exact AT.«sends:dso_prime.2.3.1» ea r hinit hi h
+      | exact AT.«sends:bub_prime.2.3.1» ea r hinit hi h
+      | exact AT.«sends:er_btty.2.3.1» ea r hinit hi h
+      | exact AT.«sends:ph_btty.2.3.1» ea r hinit hi h
+      | exact AT.«sends:d_btty.2.3.1» ea r hinit hi h
+      | exact AT.«sends:uso_btty.2.3.1» ea r hinit hi h
+      | exact AT.«sends:dso_btty.2.3.1» ea r hinit hi h
+      | exact AT.«sends:bub_btty.2.3.1» ea r hinit hi h
+      | exact AT.«sends:er_over.2.3.1» ea r hinit hi h
+      | exact AT.«sends:ph_over.2.3.1» ea r hinit hi h
+      | exact AT.«sends:d_over.2.3.1» ea r hinit hi h
+      | exact AT.«sends:uso_over.2.3.1» ea r hinit hi h
+      | exact AT.«sends:dso_over.2.3.1» ea r hinit hi h
+      | exact AT.«sends:bub_over.2.3.1» ea r hinit hi h
+      | exact AT.«sends:er_under.2.3.1» ea r hinit hi h
+      | exact AT.«sends:ph_under.2.3.1» ea r hinit hi h
+      | exact AT.«sends:d_under.2.3.1» ea r hinit hi h
+      | exact AT.«sends:uso_under.2.3.1» ea r hinit hi h
+      | exact AT.«sends:dso_under.2.3.1» ea r hinit hi h
+      | exact AT.«sends:bub_under.2.3.1» ea r hinit hi h
   exact ⟨snd, SYS.PCA_Function_i.PCA_Function_i_correct es .ha_1 () _
     (ha_1_source w hM), p.delivers hev⟩
 

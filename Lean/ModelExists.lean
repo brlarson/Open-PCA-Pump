@@ -172,7 +172,7 @@ noncomputable def pbr : Occurrence := real 60
 noncomputable def sbr : Occurrence := real 30
 noncomputable def vtb : Occurrence := real 1
 noncomputable def mdh : Occurrence := real 10
-noncomputable def mtbb : Occurrence := int 15
+noncomputable def mtbb : Occurrence := real 900
 noncomputable def drugCode : Occurrence := int 42
 
 /-- The story in which nothing changes:  infusing at the basal rate, everything that happens
@@ -366,13 +366,13 @@ theorem equation : NotTooSoon.Equation
 theorem notTooSoon_of_request {t : Time} (ht : seconds t ∈ S.requestAt) : NotTooSoonP h S t := by
   have hb : ∀ u, Get (ghosts h S) (el "PATIENT_BUTTON_REQUEST") u = S.button u := fun u => by
     rw [ghosts, get_eq]; rfl
-  have hm : realOf (Get (ghosts h S) (el "MINIMUM_TIME_BETWEEN_BOLUS") t) = 15 := by
+  have hm : realOf (Get (ghosts h S) (el "MINIMUM_TIME_BETWEEN_BOLUS") t) = 900 := by
     rw [ghosts, get_eq]
     exact (realOf_ofReal _).trans (by norm_num)
   obtain ⟨h1, h2⟩ := S.request_ok t ht
   refine (equation h S t).2 ⟨(hb t).trans h1, ?_⟩
   rintro ⟨u, hu, hut, hR⟩
-  have hu : seconds t - 60 * realOf (Get (ghosts h S) (el "MINIMUM_TIME_BETWEEN_BOLUS") t)
+  have hu : seconds t - realOf (Get (ghosts h S) (el "MINIMUM_TIME_BETWEEN_BOLUS") t)
     < seconds u := hu
   rw [hm] at hu
   exact h2 u (by linarith) hut ((hb u).symm.trans ((equation h S u).1 hR).1)

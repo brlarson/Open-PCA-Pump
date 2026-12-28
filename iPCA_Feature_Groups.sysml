@@ -45,9 +45,10 @@ package iPCA_Feature_Groups {
     port drug_outlet : Physical_Types::FluidFlowEventPort {
       doc /* drug infused into patient */
       @Assert{k=AssertKind::value; f="<< drug_outletValue : := "+
-        "realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]) >>";
+        "realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]) / 3600000000 >>";
         doc /* Not in BLESS (the pump's physical outlet has no BLESS annex):  the drug flows out at
-          * the infusion rate, what the patient's infused_drug assumes (2026-12-08) */}
+          * the infusion rate, what the patient's infused_drug assumes (2026-12-08):  a FluidFlow, in
+          * m^3/s, 3 600 000 000 of the infusion rate's ml per hour (2026-12-28) */}
     }
     port barcode_illumination : BLESS_Types::UntypedPort { doc /* laser light on barcode */ }
     //fill_reservoir : in data port Physical_Types::Fluid_Volume;  --put drug in reservoir
@@ -56,9 +57,10 @@ package iPCA_Feature_Groups {
     port drug_outlet : Physical_Types::'~FluidFlowEventPort' {
       doc /* drug infused into patient */
       @Assert{k=AssertKind::value; f="<< drug_outletValue : := "+
-        "realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]) >>";
+        "realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]) / 3600000000 >>";
         doc /* Not in BLESS (the pump's physical outlet has no BLESS annex):  the drug flows out at
-          * the infusion rate, what the patient's infused_drug assumes (2026-12-08) */}
+          * the infusion rate, what the patient's infused_drug assumes (2026-12-08):  a FluidFlow, in
+          * m^3/s, 3 600 000 000 of the infusion rate's ml per hour (2026-12-28) */}
     }
     port barcode_illumination : BLESS_Types::'~UntypedPort' { doc /* laser light on barcode */ }
   }

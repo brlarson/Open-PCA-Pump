@@ -60,8 +60,8 @@ Assume Rate_Controller.i [327] << realOf(I[[basal_rate::itm::value,now]]) =
                                       realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
 Assume Rate_Controller.i [331] << realOf(I[[vtbi::itm::value,now]]) =
                                       realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
-Assume Rate_Controller.i [74] << realOf(I[[iPCA_Properties::Prime_Rate,now]]) = 600.0 >>
-Assume Rate_Controller.i [66] << realOf(I[[iPCA_Properties::KVO_Rate,now]]) = 1.0 >>
+Assume Rate_Controller.i [75] << realOf(I[[iPCA_Properties::Prime_Rate,now]]) = 600.0 >>
+Assume Rate_Controller.i [67] << realOf(I[[iPCA_Properties::KVO_Rate,now]]) = 1.0 >>
 
 -- Rate_Controller.i: <<M(WaitForRx)>> -> <<I>> from invariant I when complete state WaitForRx has
 --   Assertion <<M(WaitForRx)>> in its definition.
@@ -939,9 +939,8 @@ Q [410] << KVO_RATE() and DURATIONS() >>
 -- PATIENT_REQUEST_NOT_TOO_SOON:  on iPCA_Assertions, for Rate_Controller.i
 [219] << PATIENT_REQUEST_NOT_TOO_SOON : x~Instant : I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] =
              true and not (exists t~Instant that
-                             seconds(x) - 60 *
-                                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
-                                 seconds(t) and seconds(t) < seconds(x)
+                             seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]])
+                                 < seconds(t) and seconds(t) < seconds(x)
                                  and PATIENT_REQUEST_NOT_TOO_SOON(t)) >>
 
 -- PATIENT_AT_MAX_DRUG_PER_HOUR:  on iPCA_Assertions, for Rate_Controller.i

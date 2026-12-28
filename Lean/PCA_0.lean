@@ -33,10 +33,10 @@ theorem CheckPBR_serban (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << CheckPBR_serban : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
       (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true and not
-      (exists t~Instant that seconds(x) - 60 * realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t)
+      (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t)
       and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
       and ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true
-      and not (exists t~Instant that seconds(x) - 60 * realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      and not (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
       seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Rate_Controller::la,now]] =
       I[[iPCA_Assertions::LAST_ACTION_A,now]]) and (begin_infusion@now

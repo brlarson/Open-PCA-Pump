@@ -253,7 +253,7 @@ package iPCA_Power {
           }
           action on_battery {
             first start;
-            then if Battery_Current.itm.value > 0.0 {
+            then if Battery_Current.itm.value > 0.0 [SI::A] {
               assign Using_Battery_Power.itm.value := true;
             } else {
               assign Using_Battery_Power.itm.value := false;

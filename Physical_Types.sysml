@@ -8,31 +8,33 @@ package Physical_Types {
    * Physical quantities, and the AADL++ items and ports that carry them.
    *
    * Changes from Physical_Types.aadl:
-   *   - a BLESS quantity ("quantity mlph", "quantity ml", ...) is a Real in its unit, with no
-   *     unit, as SFS formulas read it (realOf), as PO-SA's Percent is;  the units annex
-   *     (mlph, mgpl, ppm, uA) is the unit each type's doc names;
-   *   - Physical_Properties' unit types (Voltage_Units, Fluid_Flow_Rate_Units, ...), used by
-   *     iPCA_Properties, are those of ISQ (iPCA_Properties' values are ISQ quantities).
+   *   - a BLESS quantity ("quantity mlph", "quantity ml", ...) is an ISQ quantity (2026-12-28;
+   *     before, a Real in that unit).  In SysML a type has no unit, only a literal does,
+   *     1.5 [SI::V], so each doc names BLESS's unit only for the record;
+   *   - SFS formulas read a quantity by realOf(...), its magnitude in the coherent SI unit:  V, A,
+   *     m^3/s, m^3, m, cd, s, whatever unit the literal it came from has (6 [SI::min] is 360);
+   *   - Physical_Properties' unit types (Voltage_Units, Fluid_Flow_Rate_Units, ...) are the SI
+   *     library's units.
    */
   private import AADLpp::*;
-  private import ScalarValues::*;
 
-  attribute def Voltage :> Real {
-    doc /* electrical potential measurement, V (BLESS quantity V) */ }
-  attribute def Current :> Real {
-    doc /* electrical current measurement, mA (BLESS quantity mA) */ }
-  attribute def FluidFlow :> Real {
-    doc /* physical liquid flow, ml per hour (BLESS quantity mlph;  Fluid_Flow) */ }
-  attribute def FluidVolume :> Real {
-    doc /* physical liquid volume, ml (BLESS quantity ml;  Fluid_Volume) */ }
-  attribute def LightWavelength :> Real {
-    doc /* nm (BLESS quantity nm;  Light_Wavelength) */ }
-  attribute def LightIntensity :> Real {
-    doc /* candela (BLESS quantity C;  Light_Intensity) */ }
+  attribute def Voltage :> ISQElectromagnetism::ElectricPotentialDifferenceValue {
+    doc /* electrical potential measurement, ISQ voltage (BLESS quantity V) */ }
+  attribute def Current :> ISQBase::ElectricCurrentValue {
+    doc /* electrical current measurement (BLESS quantity mA) */ }
+  attribute def FluidFlow :> ISQMechanics::VolumeFlowRateValue {
+    doc /* physical liquid flow (BLESS quantity mlph;  Fluid_Flow) */ }
+  attribute def FluidVolume :> ISQSpaceTime::VolumeValue {
+    doc /* physical liquid volume (BLESS quantity ml;  Fluid_Volume) */ }
+  attribute def LightWavelength :> ISQBase::LengthValue {
+    doc /* ISQ wavelength, a length (BLESS quantity nm;  Light_Wavelength) */ }
+  attribute def LightIntensity :> ISQBase::LuminousIntensityValue {
+    doc /* ISQ luminous intensity (BLESS quantity C, candela;  Light_Intensity) */ }
   attribute def Touch { doc /* clinician pressing buttons or touch screen */ }
   attribute def Image { doc /* user interface visual */ }
   attribute def Sound { doc /* user interface sound */ }
-  attribute def Minute :> Integer { doc /* minutes (BLESS time) */ }
+  attribute def Minute :> ISQBase::DurationValue {
+    doc /* a duration (BLESS time), which the pump's users give in minutes */ }
 
   // items and ports
 

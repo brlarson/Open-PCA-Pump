@@ -57,27 +57,25 @@ structure Env where
   assume : ∀ condNow : Time,
     Assert.DSLAnd.conj (∀ (x : Time), Assert.DSLAnd.conj (PATIENT_REQUEST_NOT_TOO_SOON x →
     Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond patient_button_request) x)
-    (Assert.DSLNot.neg (∃ (t : Time), Assert.DSLAnd.conj (Assert.DSLLt.lt (seconds x - (60 : ℝ) *
-    realOf (Get Patient_Bolus_Checker MINIMUM_TIME_BETWEEN_BOLUS x)) (seconds t))
-    (Assert.DSLAnd.conj (Assert.DSLLt.lt (seconds t) (seconds x)) (PATIENT_REQUEST_NOT_TOO_SOON
-    t))))) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond patient_button_request) x)
-    (Assert.DSLNot.neg (∃ (t : Time), Assert.DSLAnd.conj (Assert.DSLLt.lt (seconds x - (60 : ℝ) *
-    realOf (Get Patient_Bolus_Checker MINIMUM_TIME_BETWEEN_BOLUS x)) (seconds t))
-    (Assert.DSLAnd.conj (Assert.DSLLt.lt (seconds t) (seconds x)) (PATIENT_REQUEST_NOT_TOO_SOON
-    t)))) → PATIENT_REQUEST_NOT_TOO_SOON x)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    Patient_Bolus_Checker last_patient_bolus condNow) (Get iPCA_Assertions LAST_PATIENT_BOLUS
-    condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond patient_button_request) condNow →
+    (Assert.DSLNot.neg (∃ (t : Time), Assert.DSLAnd.conj (Assert.DSLLt.lt (seconds x - realOf (Get
+    Patient_Bolus_Checker MINIMUM_TIME_BETWEEN_BOLUS x)) (seconds t)) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (seconds t) (seconds x)) (PATIENT_REQUEST_NOT_TOO_SOON t)))))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond patient_button_request) x)
+    (Assert.DSLNot.neg (∃ (t : Time), Assert.DSLAnd.conj (Assert.DSLLt.lt (seconds x - realOf (Get
+    Patient_Bolus_Checker MINIMUM_TIME_BETWEEN_BOLUS x)) (seconds t)) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (seconds t) (seconds x)) (PATIENT_REQUEST_NOT_TOO_SOON t)))) →
+    PATIENT_REQUEST_NOT_TOO_SOON x)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Patient_Bolus_Checker
+    last_patient_bolus condNow) (Get iPCA_Assertions LAST_PATIENT_BOLUS condNow))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond patient_button_request) condNow →
     Assert.DSLEq.eq (Get iPCA_Assertions PATIENT_BUTTON_REQUEST condNow) trueItem)
     (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Patient_Bolus_Checker MINIMUM_TIME_BETWEEN_BOLUS
     condNow) (GetIn minimum_time_between_bolus itm value condNow)) (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (Get Patient_Bolus_Checker MINIMUM_TIME_BETWEEN_BOLUS condNow) (Get
-    Patient_Bolus_Checker MINIMUM_TIME_BETWEEN_BOLUS condNow)) (Assert.DSLAnd.conj
     (Assert.DSLOr.disj (Assert.DSLEq.eq (Get Patient_Bolus_Checker bolus_allowed condNow) trueItem)
     (Assert.DSLEq.eq (Get Patient_Bolus_Checker bolus_allowed condNow) falseItem))
     (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Patient_Bolus_Checker MINIMUM_TIME_BETWEEN_BOLUS
     condNow) (Get Patient_Bolus_Checker MINIMUM_TIME_BETWEEN_BOLUS (instant (seconds condNow))))
     (Assert.DSLEq.eq (realOf (GetIn minimum_time_between_bolus itm value condNow)) (realOf (Get
-    iPCA_Assertions MINIMUM_TIME_BETWEEN_BOLUS condNow)))))))))
+    iPCA_Assertions MINIMUM_TIME_BETWEEN_BOLUS condNow))))))))
 
 /-! ## Its conditions, as `cond%` elaborates them -/
 
@@ -126,15 +124,15 @@ def Inv (e : Env) : Condition := fun condNow =>
 def X_nottoosoon (e : Env) : Condition := fun condNow =>
     Assert.DSLOr.disj (Assert.DSLNot.neg (Assert.DSLEq.eq (Get e.Patient_Bolus_Checker
     e.bolus_allowed condNow) trueItem)) (Assert.DSLLt.lt (seconds (instantOf (Get
-    e.Patient_Bolus_Checker e.last_patient_bolus condNow))) (seconds condNow - (60 : ℝ) * realOf
-    (GetIn e.minimum_time_between_bolus e.itm e.value condNow)))
+    e.Patient_Bolus_Checker e.last_patient_bolus condNow))) (seconds condNow - realOf (GetIn
+    e.minimum_time_between_bolus e.itm e.value condNow)))
 
 /-- `toosoon`s guard. -/
 def X_toosoon (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Patient_Bolus_Checker e.bolus_allowed condNow)
-    trueItem) (Assert.DSLLe.le (seconds condNow - (60 : ℝ) * realOf (GetIn
-    e.minimum_time_between_bolus e.itm e.value condNow)) (seconds (instantOf (Get
-    e.Patient_Bolus_Checker e.last_patient_bolus condNow))))
+    trueItem) (Assert.DSLLe.le (seconds condNow - realOf (GetIn e.minimum_time_between_bolus e.itm
+    e.value condNow)) (seconds (instantOf (Get e.Patient_Bolus_Checker e.last_patient_bolus
+    condNow))))
 
 /-- `button`'s condition (its source's occurrence `o`). -/
 def X_button (e : Env) (o : Occurrence) : Condition := fun condNow =>
@@ -157,16 +155,15 @@ def X_quit_run (e : Env) (o : Occurrence) : Condition := fun condNow =>
     (Assert.DSLCond.toCond e.quit) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.quit
     e.incomingBuffer e.elements u)))))
 
-/-- `check_last_bolus_time/serban`:  << ((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true)) or (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]])) > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) or ((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true) and (seconds(now) - (60 * realOf( ... >> -/
+/-- `check_last_bolus_time/serban`:  << ((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true)) or (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) or ((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true) and (seconds(now) - realOf(I[[minimum_ti ... >> -/
 def «check_last_bolus_time/serban» (e : Env) : Condition := fun condNow =>
     Assert.DSLOr.disj (Assert.DSLOr.disj (Assert.DSLNot.neg (Assert.DSLEq.eq (Get
     e.Patient_Bolus_Checker e.bolus_allowed condNow) trueItem)) (Assert.DSLLt.lt (seconds (instantOf
-    (Get e.Patient_Bolus_Checker e.last_patient_bolus condNow))) (seconds condNow - (60 : ℝ) *
-    realOf (GetIn e.minimum_time_between_bolus e.itm e.value condNow)))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (Get e.Patient_Bolus_Checker e.bolus_allowed condNow) trueItem)
-    (Assert.DSLLe.le (seconds condNow - (60 : ℝ) * realOf (GetIn e.minimum_time_between_bolus e.itm
-    e.value condNow)) (seconds (instantOf (Get e.Patient_Bolus_Checker e.last_patient_bolus
-    condNow)))))
+    (Get e.Patient_Bolus_Checker e.last_patient_bolus condNow))) (seconds condNow - realOf (GetIn
+    e.minimum_time_between_bolus e.itm e.value condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.Patient_Bolus_Checker e.bolus_allowed condNow) trueItem) (Assert.DSLLe.le (seconds condNow -
+    realOf (GetIn e.minimum_time_between_bolus e.itm e.value condNow)) (seconds (instantOf (Get
+    e.Patient_Bolus_Checker e.last_patient_bolus condNow)))))
 
 /-- `go.1/W`:  << ((false = true implies (PATIENT_REQUEST_NOT_TOO_SOON(I[[Patient_Bolus_Checker::last_patient_bolus,now]]) and not (exists t~Instant that seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]) < seconds(t) and seconds(t) < seconds(now) and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and (false = false imp ... >> -/
 def «go.1/W» (e : Env) : Condition := fun condNow =>
@@ -179,7 +176,7 @@ def «go.1/W» (e : Env) : Condition := fun condNow =>
     (∃ (t : Time), Assert.DSLAnd.conj (Assert.DSLLt.lt (seconds t) (seconds condNow))
     (e.PATIENT_REQUEST_NOT_TOO_SOON t)))
 
-/-- `nottoosoon/P`:  << (LPB() and patient_button_request@now) and ((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true)) or (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]])) > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) >> -/
+/-- `nottoosoon/P`:  << (LPB() and patient_button_request@now) and ((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true)) or (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) >> -/
 def «nottoosoon/P» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     e.Patient_Bolus_Checker e.bolus_allowed condNow) trueItem → Assert.DSLAnd.conj
@@ -193,10 +190,10 @@ def «nottoosoon/P» (e : Env) : Condition := fun condNow =>
     (Assert.DSLCond.toCond e.patient_button_request) condNow)) (Assert.DSLOr.disj (Assert.DSLNot.neg
     (Assert.DSLEq.eq (Get e.Patient_Bolus_Checker e.bolus_allowed condNow) trueItem))
     (Assert.DSLLt.lt (seconds (instantOf (Get e.Patient_Bolus_Checker e.last_patient_bolus
-    condNow))) (seconds condNow - (60 : ℝ) * realOf (GetIn e.minimum_time_between_bolus e.itm
-    e.value condNow))))
+    condNow))) (seconds condNow - realOf (GetIn e.minimum_time_between_bolus e.itm e.value
+    condNow))))
 
-/-- `nottoosoon.1/Q`:  << LPB() and patient_button_request@now and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false or seconds(now) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])) >> -/
+/-- `nottoosoon.1/Q`:  << LPB() and patient_button_request@now and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false or seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])) >> -/
 def «nottoosoon.1/Q» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Patient_Bolus_Checker
     e.bolus_allowed condNow) trueItem → Assert.DSLAnd.conj (e.PATIENT_REQUEST_NOT_TOO_SOON
@@ -209,8 +206,8 @@ def «nottoosoon.1/Q» (e : Env) : Condition := fun condNow =>
     (e.PATIENT_REQUEST_NOT_TOO_SOON t)))) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
     e.patient_button_request) condNow) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.Patient_Bolus_Checker e.bolus_allowed condNow) falseItem) (Assert.DSLLt.lt (seconds (instantOf
-    (Get e.Patient_Bolus_Checker e.last_patient_bolus condNow))) (seconds condNow - (60 : ℝ) *
-    realOf (Get e.Patient_Bolus_Checker e.MINIMUM_TIME_BETWEEN_BOLUS condNow)))))
+    (Get e.Patient_Bolus_Checker e.last_patient_bolus condNow))) (seconds condNow - realOf (Get
+    e.Patient_Bolus_Checker e.MINIMUM_TIME_BETWEEN_BOLUS condNow)))))
 
 /-- `nottoosoon.2/Q`:  << PATIENT_REQUEST_NOT_TOO_SOON(now) >> -/
 def «nottoosoon.2/Q» (e : Env) : Condition := fun condNow =>
@@ -237,7 +234,7 @@ def «nottoosoon.4/W» (e : Env) : Condition := fun condNow =>
     (Get e.Patient_Bolus_Checker e.last_patient_bolus condNow) condNow) (Assert.DSLEq.eq trueItem
     trueItem))
 
-/-- `toosoon/P`:  << (LPB() and patient_button_request@now) and ((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true) and (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]])) <= seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) >> -/
+/-- `toosoon/P`:  << (LPB() and patient_button_request@now) and ((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true) and (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) <= seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) >> -/
 def «toosoon/P» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     e.Patient_Bolus_Checker e.bolus_allowed condNow) trueItem → Assert.DSLAnd.conj
@@ -250,14 +247,14 @@ def «toosoon/P» (e : Env) : Condition := fun condNow =>
     (Assert.DSLLt.lt (seconds t) (seconds condNow)) (e.PATIENT_REQUEST_NOT_TOO_SOON t)))) (interpAt
     (Assert.DSLCond.toCond e.patient_button_request) condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
     (Get e.Patient_Bolus_Checker e.bolus_allowed condNow) trueItem) (Assert.DSLLe.le (seconds
-    condNow - (60 : ℝ) * realOf (GetIn e.minimum_time_between_bolus e.itm e.value condNow)) (seconds
-    (instantOf (Get e.Patient_Bolus_Checker e.last_patient_bolus condNow)))))
+    condNow - realOf (GetIn e.minimum_time_between_bolus e.itm e.value condNow)) (seconds (instantOf
+    (Get e.Patient_Bolus_Checker e.last_patient_bolus condNow)))))
 
 /-- `patient_request_too_soon/M`:  << PATIENT_REQUEST_TOO_SOON(now) >> -/
 def «patient_request_too_soon/M» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.patient_button_request) condNow)
     (Assert.DSLAnd.conj (e.PATIENT_REQUEST_NOT_TOO_SOON (instantOf (Get e.Patient_Bolus_Checker
-    e.last_patient_bolus condNow))) (Assert.DSLLe.le (seconds condNow - (60 : ℝ) * realOf (Get
+    e.last_patient_bolus condNow))) (Assert.DSLLe.le (seconds condNow - realOf (Get
     e.Patient_Bolus_Checker e.MINIMUM_TIME_BETWEEN_BOLUS condNow)) (seconds (instantOf (Get
     e.Patient_Bolus_Checker e.last_patient_bolus condNow)))))
 

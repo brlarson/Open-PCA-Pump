@@ -16,8 +16,8 @@ package BLESS_Types {
    *     SFS formulas read time;
    *   - the models' "flag renames data BLESS_Types::Boolean" (or Base_Types::Boolean) and their
    *     ports of Base_Types::String/Boolean/Integer are these types' ports;
-   *   - BLESS's units annex (SI.aadl) has no counterpart:  a quantity with a unit is a Real in
-   *     that unit (Physical_Types, iPCA_Types), as PO-SA's Percent is.
+   *   - BLESS's units annex (SI.aadl) has no counterpart:  a physical quantity is an ISQ one
+   *     (Physical_Types);  a drug's rate, volume or weight a Real in its unit (iPCA_Types).
    * Untyped data ports (AADL "data port;" with no classifier) carry an Untyped item.
    */
   private import AADLpp::*;

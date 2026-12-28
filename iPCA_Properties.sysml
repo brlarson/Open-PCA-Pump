@@ -7,8 +7,9 @@ package iPCA_Properties {
   /*
    * Properties of the PCA pump.  A time is an AADL Time, a DurationValue, to set AADL properties
    * (a thread's Period), and also a Domain::DurationInSeconds, a Real number of seconds (_s), as
-   * SFS formulas and FlatStates triggers read time.  A flow rate is a Real in ml per hour, a
-   * volume in ml, a voltage in V (Physical_Types), as BLESS's quantities are read (realOf).
+   * SFS formulas and FlatStates triggers read time.  A voltage is an ISQ quantity
+   * (Physical_Types).  A flow rate is a Real in ml per hour, a volume in ml (iPCA_Types), as
+   * BLESS's quantities are read (realOf).
    *
    * Changes from iPCA_Properties.aadl:
    *   - a property that applies to components (Battery_Measurement_Period to
@@ -31,20 +32,20 @@ package iPCA_Properties {
     doc /* R6.3.0(1) The PCA pump shall continue to infuse for 10 minutes during interruption of
       * mains electricity supply, either continuously or spread over an hour.  Applies to
       * iPCA_Power::Power_Control */ }
-  attribute Full_Battery_Voltage : Real = 5.0 {
-    doc /* V:  fully-charged battery voltage chosen arbitrarily;  applies to
+  attribute Full_Battery_Voltage : Physical_Types::Voltage = 5.0 [SI::V] {
+    doc /* fully-charged battery voltage chosen arbitrarily;  applies to
       * iPCA_Power::Power_Control */ }
-  attribute Low_Battery_Voltage : Real = 1.5 {
-    doc /* V (AADL 1500mV):  R6.3.0(4) If the estimated battery life remaining is less than
+  attribute Low_Battery_Voltage : Physical_Types::Voltage = 1.5 [SI::V] {
+    doc /* AADL 1500mV:  R6.3.0(4) If the estimated battery life remaining is less than
       * 3 minutes, the pump shall issue a low-battery warning;  (3 min/10 min) * 5V = 1.5V;
       * applies to iPCA_Power::Power_Control */ }
-  attribute Defective_Battery_Voltage : Real = 0.5 {
-    doc /* V (AADL 500mV):  R6.3.0(5) battery failure alarm;  applies to
+  attribute Defective_Battery_Voltage : Physical_Types::Voltage = 0.5 [SI::V] {
+    doc /* AADL 500mV:  R6.3.0(5) battery failure alarm;  applies to
       * iPCA_Power::Power_Control */ }
-  attribute Maximum_Power_Voltage : Real = 6.0 {
-    doc /* V:  R6.3.0(6) voltage out-of-range warning;  applies to iPCA_Power::Power_Control */ }
-  attribute Minimum_Power_Voltage : Real = 4.0 {
-    doc /* V;  applies to iPCA_Power::Power_Control */ }
+  attribute Maximum_Power_Voltage : Physical_Types::Voltage = 6.0 [SI::V] {
+    doc /* R6.3.0(6) voltage out-of-range warning;  applies to iPCA_Power::Power_Control */ }
+  attribute Minimum_Power_Voltage : Physical_Types::Voltage = 4.0 [SI::V] {
+    doc /* applies to iPCA_Power::Power_Control */ }
 
   // drug flow
 

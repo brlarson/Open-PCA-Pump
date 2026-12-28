@@ -38,17 +38,15 @@ Q [1450] << (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
 theorem run_invariant (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << run_invariant : patient_button_request~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
-      (patient_button_request@x and not (exists t~Instant that seconds(x) - 60 *
+      (patient_button_request@x and not (exists t~Instant that seconds(x) -
       realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and seconds(t) < seconds(x)
       and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and ((patient_button_request@x
-      and not (exists t~Instant that seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]])
-      < seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      and not (exists t~Instant that seconds(x) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
       implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] <=
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -81,26 +79,24 @@ theorem run_invariant (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 P [1500] << LPB() and patient_button_request@now >>
 S [1499] ->
 Q [1525] << ((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
-                or (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]])) >
+                or (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) >
                 seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))
             or ((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true)
-                and (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]]))
-                <= seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) >>
+                and (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) <=
+                seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) >>
 ``` -/
 theorem check_last_bolus_time_serban (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << check_last_bolus_time_serban : patient_button_request~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
-      (patient_button_request@x and not (exists t~Instant that seconds(x) - 60 *
+      (patient_button_request@x and not (exists t~Instant that seconds(x) -
       realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and seconds(t) < seconds(x)
       and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and ((patient_button_request@x
-      and not (exists t~Instant that seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]])
-      < seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      and not (exists t~Instant that seconds(x) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
       implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] <=
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -117,10 +113,10 @@ theorem check_last_bolus_time_serban (PATIENT_REQUEST_NOT_TOO_SOON : Time → Pr
       and patient_button_request@now)
     implies
     (((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
-      or (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]])) >
+      or (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) >
       seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))
       or ((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true)
-      and (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]])) <=
+      and (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) <=
       seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))))) >>) := by
   simp only [holds, id]; intros
   -- the two guards are complementary:  either no bolus was allowed yet, or one was, and the
@@ -156,17 +152,15 @@ Q [1498] << ((false = true
 theorem «go.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << go_1_1 : patient_button_request~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
-      (patient_button_request@x and not (exists t~Instant that seconds(x) - 60 *
+      (patient_button_request@x and not (exists t~Instant that seconds(x) -
       realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and seconds(t) < seconds(x)
       and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and ((patient_button_request@x
-      and not (exists t~Instant that seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]])
-      < seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      and not (exists t~Instant that seconds(x) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
       implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] <=
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -210,17 +204,15 @@ Q [1520] << LPB() and patient_button_request@now >>
 theorem «button.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << button_1_1 : patient_button_request,quit,run~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
-      (patient_button_request@x and not (exists t~Instant that seconds(x) - 60 *
+      (patient_button_request@x and not (exists t~Instant that seconds(x) -
       realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and seconds(t) < seconds(x)
       and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and ((patient_button_request@x
-      and not (exists t~Instant that seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]])
-      < seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      and not (exists t~Instant that seconds(x) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
       implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] <=
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -260,29 +252,26 @@ From: Patient_Bolus_Checker.i::nottoosoon
 By: reduce succession
 P [1500] << (LPB() and patient_button_request@now)
             and ((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
-                or (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]])) >
+                or (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) >
                 seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) >>
 S [1532] ->
 Q [1533] << LPB() and patient_button_request@now and
                 (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
-                or seconds(now) - 60 *
-                realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >
-                seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])) >>
+                or seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
+                > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])) >>
 ``` -/
 theorem «nottoosoon.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << nottoosoon_1 : patient_button_request~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
-      (patient_button_request@x and not (exists t~Instant that seconds(x) - 60 *
+      (patient_button_request@x and not (exists t~Instant that seconds(x) -
       realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and seconds(t) < seconds(x)
       and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and ((patient_button_request@x
-      and not (exists t~Instant that seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]])
-      < seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      and not (exists t~Instant that seconds(x) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
       implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] <=
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -297,7 +286,7 @@ theorem «nottoosoon.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
       implies not (exists t~Instant that seconds(t) < seconds(now) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
       and patient_button_request@now) and ((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
-      or (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]])) >
+      or (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) >
       seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))))
     implies
     (((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true implies
@@ -307,12 +296,12 @@ theorem «nottoosoon.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
       implies not (exists t~Instant that seconds(t) < seconds(now) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
       and patient_button_request@now and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
-      or seconds(now) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >
+      or seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >
       seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- not bolus_allowed is bolus_allowed = false (a Boolean's values);  MINIMUM_TIME_BETWEEN_BOLUS
   -- is the port's value (the ghost's binding)
-  obtain ⟨-, -, -, hMV, -, hBool, -⟩ := hA
+  obtain ⟨-, -, -, hMV, hBool, -⟩ := hA
   obtain ⟨⟨hL, hp⟩, hg⟩ := hP
   have hMV' : _ = _ := hMV
   refine ⟨hL, hp, ?_⟩
@@ -329,26 +318,23 @@ From: Patient_Bolus_Checker.i::nottoosoon.2
 By: SendEventPort
 P [1533] << LPB() and patient_button_request@now and
                 (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
-                or seconds(now) - 60 *
-                realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >
-                seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])) >>
+                or seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
+                > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])) >>
 S [1532] ->
 Q [1470] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 ``` -/
 theorem «nottoosoon.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << nottoosoon_2_1 : patient_button_request~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
-      (patient_button_request@x and not (exists t~Instant that seconds(x) - 60 *
+      (patient_button_request@x and not (exists t~Instant that seconds(x) -
       realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and seconds(t) < seconds(x)
       and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and ((patient_button_request@x
-      and not (exists t~Instant that seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]])
-      < seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      and not (exists t~Instant that seconds(x) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
       implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] <=
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -363,14 +349,14 @@ theorem «nottoosoon.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
       implies not (exists t~Instant that seconds(t) < seconds(now) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
       and patient_button_request@now and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
-      or seconds(now) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >
+      or seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >
       seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))
     implies
     (PATIENT_REQUEST_NOT_TOO_SOON(now))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- PATIENT_REQUEST_NOT_TOO_SOON's equation at now:  a request in the window would follow
   -- last_patient_bolus, or, with none allowed yet, precede now, which LPB() excludes
-  obtain ⟨hEq, -, -, -, -, hBool, -⟩ := hA
+  obtain ⟨hEq, -, -, -, hBool, -⟩ := hA
   obtain ⟨⟨hT, hF⟩, hp, hg⟩ := hP
   apply (hEq _).2
   refine ⟨hp, ?_⟩
@@ -390,9 +376,8 @@ From: Patient_Bolus_Checker.i::nottoosoon.2
 By: SendEventPort
 P [1533] << (LPB() and patient_button_request@now and
                 (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
-                or seconds(now) - 60 *
-                realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >
-                seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))
+                or seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
+                > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))
             and patient_request_not_too_soon@now
             and Occurs(patient_request_not_too_soon,now) >>
 S [1532] ->
@@ -401,17 +386,15 @@ Q [1538] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 theorem «nottoosoon.2.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << nottoosoon_2_2 : patient_button_request,patient_request_not_too_soon~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
-      (patient_button_request@x and not (exists t~Instant that seconds(x) - 60 *
+      (patient_button_request@x and not (exists t~Instant that seconds(x) -
       realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and seconds(t) < seconds(x)
       and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and ((patient_button_request@x
-      and not (exists t~Instant that seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]])
-      < seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      and not (exists t~Instant that seconds(x) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
       implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] <=
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -426,14 +409,14 @@ theorem «nottoosoon.2.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
       implies not (exists t~Instant that seconds(t) < seconds(now) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
       and patient_button_request@now and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
-      or seconds(now) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >
+      or seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >
       seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) and patient_request_not_too_soon@now
       and Occurs(patient_request_not_too_soon,now))
     implies
     (PATIENT_REQUEST_NOT_TOO_SOON(now))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- as nottoosoon.2.1
-  obtain ⟨hEq, -, -, -, -, hBool, -⟩ := hA
+  obtain ⟨hEq, -, -, -, hBool, -⟩ := hA
   obtain ⟨⟨⟨hT, hF⟩, hp, hg⟩, -, -⟩ := hP
   apply (hEq _).2
   refine ⟨hp, ?_⟩
@@ -458,17 +441,15 @@ Q [1540] << PATIENT_REQUEST_NOT_TOO_SOON(now) and now = now >>
 theorem «nottoosoon.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << nottoosoon_3_1 : patient_button_request~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
-      (patient_button_request@x and not (exists t~Instant that seconds(x) - 60 *
+      (patient_button_request@x and not (exists t~Instant that seconds(x) -
       realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and seconds(t) < seconds(x)
       and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and ((patient_button_request@x
-      and not (exists t~Instant that seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]])
-      < seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      and not (exists t~Instant that seconds(x) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
       implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] <=
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -498,17 +479,15 @@ Q [1543] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last
 theorem «nottoosoon.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << nottoosoon_4_1 : patient_button_request~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
-      (patient_button_request@x and not (exists t~Instant that seconds(x) - 60 *
+      (patient_button_request@x and not (exists t~Instant that seconds(x) -
       realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and seconds(t) < seconds(x)
       and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and ((patient_button_request@x
-      and not (exists t~Instant that seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]])
-      < seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      and not (exists t~Instant that seconds(x) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
       implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] <=
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -537,17 +516,15 @@ Q [1498] << LPB() >>
 theorem «nottoosoon.5» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << nottoosoon_5 : patient_button_request~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
-      (patient_button_request@x and not (exists t~Instant that seconds(x) - 60 *
+      (patient_button_request@x and not (exists t~Instant that seconds(x) -
       realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and seconds(t) < seconds(x)
       and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and ((patient_button_request@x
-      and not (exists t~Instant that seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]])
-      < seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      and not (exists t~Instant that seconds(x) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
       implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] <=
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -569,7 +546,7 @@ theorem «nottoosoon.5» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
   -- there, by its equation, as at now (p@ is observed in real time, and the minimum time is the
   -- same there);  the window between it and now is empty;  and bolus_allowed is true, not false
   rename_i now
-  obtain ⟨hEq, -, -, -, -, -, hInst, -⟩ := hA
+  obtain ⟨hEq, -, -, -, -, hInst, -⟩ := hA
   obtain ⟨hR, hL, hB⟩ := hP
   have hL' : _ = _ := hL
   have hB' : _ = _ := hB
@@ -599,25 +576,23 @@ From: Patient_Bolus_Checker.i::toosoon.1
 By: SendEventPort
 P [1500] << (LPB() and patient_button_request@now)
             and ((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true)
-                and (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]]))
-                <= seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) >>
+                and (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) <=
+                seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) >>
 S [1557] ->
 Q [1473] << PATIENT_REQUEST_TOO_SOON(now) >>
 ``` -/
 theorem «toosoon.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << toosoon_1_1 : patient_button_request~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
-      (patient_button_request@x and not (exists t~Instant that seconds(x) - 60 *
+      (patient_button_request@x and not (exists t~Instant that seconds(x) -
       realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and seconds(t) < seconds(x)
       and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and ((patient_button_request@x
-      and not (exists t~Instant that seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]])
-      < seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      and not (exists t~Instant that seconds(x) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
       implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] <=
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -632,11 +607,11 @@ theorem «toosoon.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
       implies not (exists t~Instant that seconds(t) < seconds(now) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
       and patient_button_request@now) and ((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true)
-      and (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]])) <=
+      and (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) <=
       seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))))
     implies
     ((patient_button_request@now and PATIENT_REQUEST_NOT_TOO_SOON(I[[Patient_Bolus_Checker::last_patient_bolus,now]])
-      and seconds(now) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) <=
+      and seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) <=
       seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- toosoon's guard has bolus_allowed:  the last one was allowed;  MINIMUM_TIME_BETWEEN_BOLUS is
@@ -656,8 +631,8 @@ From: Patient_Bolus_Checker.i::toosoon.1
 By: SendEventPort
 P [1500] << ((LPB() and patient_button_request@now)
                 and ((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true)
-                and (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]]))
-                <= seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))))
+                and (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) <=
+                seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))))
             and patient_request_too_soon@now
             and Occurs(patient_request_too_soon,now) >>
 S [1557] ->
@@ -666,17 +641,15 @@ Q [1498] << LPB() >>
 theorem «toosoon.1.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << toosoon_1_2 : patient_button_request,patient_request_too_soon~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
-      (patient_button_request@x and not (exists t~Instant that seconds(x) - 60 *
+      (patient_button_request@x and not (exists t~Instant that seconds(x) -
       realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and seconds(t) < seconds(x)
       and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and ((patient_button_request@x
-      and not (exists t~Instant that seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]])
-      < seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      and not (exists t~Instant that seconds(x) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
       implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] <=
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -691,7 +664,7 @@ theorem «toosoon.1.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
       implies not (exists t~Instant that seconds(t) < seconds(now) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
       and patient_button_request@now) and ((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true)
-      and (seconds(now) - (60 * realOf(I[[minimum_time_between_bolus::itm::value,now]])) <=
+      and (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) <=
       seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))) and patient_request_too_soon@now
       and Occurs(patient_request_too_soon,now))
     implies
@@ -726,17 +699,15 @@ Q [1568] << LPB() and quit@now >>
 theorem «quit_run.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << quit_run_1_1 : patient_button_request,quit,run~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
-      (patient_button_request@x and not (exists t~Instant that seconds(x) - 60 *
+      (patient_button_request@x and not (exists t~Instant that seconds(x) -
       realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and seconds(t) < seconds(x)
       and PATIENT_REQUEST_NOT_TOO_SOON(t)))) and ((patient_button_request@x
-      and not (exists t~Instant that seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]])
-      < seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      and not (exists t~Instant that seconds(x) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
       implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] <=
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =

@@ -1413,8 +1413,8 @@ package iPCA_Operation_Threads {
     /*
      * Changes from Patient_Bolus_Checker.i's BLESS annex:
      *   - the state machine is in the implementation, where the AADL has the annex (2026-12-18),
-     *     its variables the thread type's attributes;  MINIMUM_TIME_BETWEEN_BOLUS (minutes) is a
-     *     #Ghost attribute bound to its port's value, 60 * its value in seconds;  BLESS's ghost
+     *     its variables the thread type's attributes;  MINIMUM_TIME_BETWEEN_BOLUS (a duration)
+     *     is a #Ghost attribute bound to its port's value;  BLESS's ghost
      *     PATIENT_BUTTON_REQUEST is an event at patient_button_request, patient_button_request@x;
      *     last_patient_bolus is an Instant, which AXIOM_LPB made BLESS's LAST_PATIENT_BOLUS;
      *   - PATIENT_REQUEST_NOT_TOO_SOON calls itself, so it states a primitive (as BLESS's
@@ -1436,7 +1436,7 @@ package iPCA_Operation_Threads {
      */
     @Assert{n="PATIENT_REQUEST_NOT_TOO_SOON"; f="<< PATIENT_REQUEST_NOT_TOO_SOON : x~Instant : "+
       "patient_button_request@x and not (exists t~Instant that "+
-      "seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < "+
+      "seconds(x) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < "+
         "seconds(t) and "+
       "seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)) >>";
       doc /* the patient pressed the button at x, and no allowed request in the minimum time
@@ -1444,7 +1444,7 @@ package iPCA_Operation_Threads {
     @Assert{n="PATIENT_REQUEST_TOO_SOON"; f="<< PATIENT_REQUEST_TOO_SOON : x~Instant : "+
       "patient_button_request@x and "+
       "PATIENT_REQUEST_NOT_TOO_SOON(I[[Patient_Bolus_Checker::last_patient_bolus,x]]) and "+
-      "seconds(x) - 60 * realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <= "+
+      "seconds(x) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <= "+
         "seconds(I[[Patient_Bolus_Checker::last_patient_bolus,x]]) >>";
       doc /* iPCA_Assertions' PATIENT_REQUEST_TOO_SOON */}
     @Assert{k=AssertKind::invariant; n="LPB"; f="<< LPB : : "+
@@ -1525,14 +1525,14 @@ package iPCA_Operation_Threads {
       transition nottoosoon : Transition
         first check_last_bolus_time
         if not bolus_allowed or
-          seconds(localClock.currentTime) - 60 * minimum_time_between_bolus.itm.value >
+          seconds(localClock.currentTime) - minimum_time_between_bolus.itm.value / 1 [SI::s] >
           seconds(last_patient_bolus)
         do action {
           first start;
           then send new AadlEvent() via patient_request_not_too_soon {
             @Assert{k=AssertKind::pre; f="<< LPB() and patient_button_request@now and "+
               "(I[[Patient_Bolus_Checker::bolus_allowed,now]] = false or "+
-              "seconds(now) - 60 * "+
+              "seconds(now) - "+
               "realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) > "+
               "seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])) >>";}
             @Assert{k=AssertKind::post; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) >>";} }
@@ -1550,7 +1550,7 @@ package iPCA_Operation_Threads {
       transition toosoon : Transition
         first check_last_bolus_time
         if bolus_allowed and
-          seconds(localClock.currentTime) - 60 * minimum_time_between_bolus.itm.value <=
+          seconds(localClock.currentTime) - minimum_time_between_bolus.itm.value / 1 [SI::s] <=
           seconds(last_patient_bolus)
         do action {
           first start;

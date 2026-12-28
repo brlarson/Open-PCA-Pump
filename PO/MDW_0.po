@@ -32,9 +32,9 @@ Assume Max_Drug_Per_Hour_Watcher.i [35] << realOf(I[[infusion_flow_rate::itm::va
 Assume Max_Drug_Per_Hour_Watcher.i [39] << realOf(I[[max_drug_per_hour::itm::value,now]]) =
                                              (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0
                                                >>
-Assume Max_Drug_Per_Hour_Watcher.i [92] << realOf(I[[iPCA_Properties::Near_Max_Drug_Per_Hour_Factor,now]])
+Assume Max_Drug_Per_Hour_Watcher.i [93] << realOf(I[[iPCA_Properties::Near_Max_Drug_Per_Hour_Factor,now]])
                                                = 0.95 >>
-Assume Max_Drug_Per_Hour_Watcher.i [91] << I[[iPCA_Properties::Samples_Per_Hour,now]] = 3600 >>
+Assume Max_Drug_Per_Hour_Watcher.i [92] << I[[iPCA_Properties::Samples_Per_Hour,now]] = 3600 >>
 
 -- Max_Drug_Per_Hour_Watcher.i: <<M(watching)>> -> <<I>> from invariant I when complete state
 --   watching has Assertion <<M(watching)>> in its definition.

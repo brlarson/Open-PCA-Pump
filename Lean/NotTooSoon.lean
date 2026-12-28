@@ -14,7 +14,7 @@ set_option linter.unusedSectionVars false
 
     << PATIENT_REQUEST_NOT_TOO_SOON : x~Instant :
        I[[PATIENT_BUTTON_REQUEST,x]] = true and not (exists t~Instant that
-         seconds(x) - 60 * realOf(I[[MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and
+         seconds(x) - realOf(I[[MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and
          seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)) >>
 
 -- a patient's request for a bolus is not too soon when no request accepted as not too soon came
@@ -46,26 +46,26 @@ predicate, it determines it.
 namespace NotTooSoon
 
 /-- `PATIENT_REQUEST_NOT_TOO_SOON`'s defining equation, in the very form `cond%` reads it into the
-parts' assumptions, for a request `B` and a minimum time between boluses `m` (minutes):  `R` holds
-at `x` when there is a request there and `R` held at no instant within `m x` minutes before it. -/
+parts' assumptions, for a request `B` and a minimum time between boluses `m` (seconds):  `R` holds
+at `x` when there is a request there and `R` held at no instant within `m x` seconds before it. -/
 def Equation (B : Time → Prop) (m : Time → ℝ) (R : Time → Prop) : Prop :=
   ∀ (x : Time), Assert.DSLAnd.conj (R x → Assert.DSLAnd.conj (B x)
-    (Assert.DSLNot.neg (∃ (t : Time), Assert.DSLAnd.conj (Assert.DSLLt.lt (seconds x - (60 : ℝ) *
+    (Assert.DSLNot.neg (∃ (t : Time), Assert.DSLAnd.conj (Assert.DSLLt.lt (seconds x -
     m x) (seconds t)) (Assert.DSLAnd.conj (Assert.DSLLt.lt (seconds t) (seconds x)) (R t)))))
     (Assert.DSLAnd.conj (B x) (Assert.DSLNot.neg (∃ (t : Time), Assert.DSLAnd.conj
-    (Assert.DSLLt.lt (seconds x - (60 : ℝ) * m x) (seconds t)) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (seconds x - m x) (seconds t)) (Assert.DSLAnd.conj
     (Assert.DSLLt.lt (seconds t) (seconds x)) (R t)))) → R x)
 
 /-- The equation's right-hand side, its recursive call `R`. -/
 def Body (B : Time → Prop) (m : Time → ℝ) (R : Time → Prop) (x : Time) : Prop :=
-  B x ∧ ¬ ∃ t : Time, seconds x - (60 : ℝ) * m x < seconds t ∧ seconds t < seconds x ∧ R t
+  B x ∧ ¬ ∃ t : Time, seconds x - m x < seconds t ∧ seconds t < seconds x ∧ R t
 
 /-- **`PATIENT_REQUEST_NOT_TOO_SOON` is well defined:**  for every minimum time between boluses
 `m` that changes only at ticks, and request `B` that starts at an instant (`FromRight`), its
 defining equation has exactly one solution. -/
 theorem PATIENT_REQUEST_NOT_TOO_SOON_unique {B : Time → Prop} {m : Time → ℝ} (hm : Discrete m)
-    (hB : FromRight B fun x => 60 * m x) : ∃! R : Time → Prop, Equation B m R := by
-  obtain ⟨R, hR, huniq⟩ := existsUnique_window_rec (hm.map (60 * ·)).finite_range hB
+    (hB : FromRight B m) : ∃! R : Time → Prop, Equation B m R := by
+  obtain ⟨R, hR, huniq⟩ := existsUnique_window_rec hm.finite_range hB
   exact ⟨R, fun x => ⟨(hR x).1, (hR x).2⟩,
     fun R' hR' => huniq R' fun x => ⟨(hR' x).1, (hR' x).2⟩⟩
 
@@ -75,7 +75,7 @@ theorem unique_of_features (d d' : Occurrence) (f f' : KerML.Root.Element) :
       (fun x => realOf (Get d' f' x)) R :=
   have hm := (get_discrete d' f').map realOf
   PATIENT_REQUEST_NOT_TOO_SOON_unique hm
-    (fromRight_of_discrete ((get_discrete d f).map (· = trueItem)) (hm.map (60 * ·)))
+    (fromRight_of_discrete ((get_discrete d f).map (· = trueItem)) hm)
 
 /-- For a request that is an event at a port, and a minimum time that is a feature's value. -/
 theorem unique_of_events (p d' : Occurrence) (f' : KerML.Root.Element) :

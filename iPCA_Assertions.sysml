@@ -11,8 +11,8 @@ package iPCA_Assertions {
    * threads do;  the ports' assertions call these.
    *
    * Changes from iPCA_Assertions.aadl:
-   *   - the ghost variables are package-level #Ghost attributes;  BLESS's quantities (mlph, ml,
-   *     min, V, uA) are Reals in those units (iPCA_Types, Physical_Types), time an Instant,
+   *   - the ghost variables are package-level #Ghost attributes;  BLESS's mlph and ml are Reals
+   *     in those units (iPCA_Types), min, V and uA ISQ quantities (Physical_Types), time an Instant,
    *     quantity whole a Natural;  the assertions are package-level @Asserts over them;
    *   - a Boolean ghost used as a condition is G = true;  BLESS's B@x is I[[...B,x]] = true;
    *     #iPCA_Properties::P (a property's value) is I[[iPCA_Properties::P,now]];  BLESS's
@@ -90,8 +90,7 @@ package iPCA_Assertions {
     doc /* time for infusion of clinician-requested bolus (quantity min) */ }
   #Ghost attribute XXXX : Boolean { doc /* dummy placeholder */ }
   #Ghost attribute BATTERY_VOLTAGE : Physical_Types::Voltage {
-    doc /* battery voltage from the battery to the power system (BLESS quantity mV;  here V, as
-      * Physical_Types::Voltage and iPCA_Properties' voltages) */ }
+    doc /* battery voltage from the battery to the power system (BLESS quantity mV) */ }
   #Ghost attribute BATTERY_CURRENT : Physical_Types::Current {
     doc /* battery current from the battery to the power system (quantity uA) */ }
   #Ghost attribute REMAINING_BATTERY_TIME : Domain::DurationInSeconds {
@@ -104,7 +103,8 @@ package iPCA_Assertions {
   #Ghost attribute DRUG_NOT_IN_LIBRARY : Boolean;
   #Ghost attribute HARD_LIMIT_VIOLATED : Boolean;
   #Ghost attribute PRIME_FAIL : Boolean;
-  #Ghost attribute MINIMUM_TIME_BETWEEN_BOLUS : Real { doc /* (quantity min) */ }
+  #Ghost attribute MINIMUM_TIME_BETWEEN_BOLUS : Physical_Types::Minute {
+    doc /* (quantity min;  read by realOf in seconds) */ }
   #Ghost attribute PATIENT_BUTTON_REQUEST : Boolean;
   #Ghost attribute LAST_PATIENT_BOLUS : Instant { doc /* (time) */ }
   #Ghost attribute RxOKAY : Boolean {
@@ -217,15 +217,15 @@ package iPCA_Assertions {
     "I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true or LOW_BATTERY() >>";
     doc /* conditions for pumping at KVO rate */}
   @Assert{n="PATIENT_REQUEST_NOT_TOO_SOON"; f="<< PATIENT_REQUEST_NOT_TOO_SOON : x~Instant : I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = "+
-    "true and not (exists t~Instant that seconds(x) - 60 * "+
+    "true and not (exists t~Instant that seconds(x) - "+
     "realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and seconds(t) < "+
     "seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)) >>";
     doc /* the patient requested a bolus at x, and none was allowed in the minimum time between
-      * boluses before it (minutes, 60 * in seconds;  BLESS's open interval ,,);  it calls itself,
+      * boluses before it (a duration, in seconds;  BLESS's open interval ,,);  it calls itself,
       * so it states a primitive */}
   @Assert{n="PATIENT_REQUEST_TOO_SOON"; f="<< PATIENT_REQUEST_TOO_SOON : x~Instant : I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = "+
     "true and PATIENT_REQUEST_NOT_TOO_SOON(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,x]]) and "+
-    "seconds(x) - 60 * realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <= "+
+    "seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <= "+
     "seconds(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,x]]) >>";}
   @Assert{n="HALT"; f="<< HALT : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump or "+
     "I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton or "+

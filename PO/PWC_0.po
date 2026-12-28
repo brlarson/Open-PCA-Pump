@@ -41,10 +41,10 @@ Assume Power_Control.i [142] << realOf(I[[Battery_Current::itm::value,now]]) =
                                     realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) >>
 Assume Power_Control.i [163] << realOf(I[[Power_Voltage::itm::value,now]]) =
                                     realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >>
-Assume Power_Control.i [41] << realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]) = 0.5 >>
-Assume Power_Control.i [37] << realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]]) = 1.5 >>
-Assume Power_Control.i [46] << realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]]) = 4.0 >>
-Assume Power_Control.i [44] << realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]) = 6.0 >>
+Assume Power_Control.i [42] << realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]) = 0.5 >>
+Assume Power_Control.i [38] << realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]]) = 1.5 >>
+Assume Power_Control.i [47] << realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]]) = 4.0 >>
+Assume Power_Control.i [45] << realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]) = 6.0 >>
 
 -- Power_Control.i: <<M(run)>> -> <<I>> from invariant I when complete state run has Assertion
 --   <<M(run)>> in its definition.
@@ -94,7 +94,7 @@ S [224] // BLESS's concurrent composition (&):  a fork of disjoint branches
                 }
                 action on_battery {
                   first start;
-                  then if Battery_Current.itm.value > 0.0 {
+                  then if Battery_Current.itm.value > 0.0 [SI::A] {
                     assign Using_Battery_Power.itm.value := true;
                   } else {
                     assign Using_Battery_Power.itm.value := false;

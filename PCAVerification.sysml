@@ -1,0 +1,2544 @@
+//PCAVerification.sysml
+//the Open PCA Pump's verification cases, one or more for each numbered requirement
+package PCAVerification {
+  doc
+  /*
+   * How each numbered requirement of PCARequirements is to be verified.  Each case is a VCP (the
+   * SFS library's Verification Case Pattern):  its subject, the pump;  actualValue, what is found;
+   * criterion, what decides whether it passes;  and the verdict.  Its short name is the
+   * requirement's number with V for R (V4.1.0(5) verifies R4.1.0(5)), and a suffix where a
+   * requirement needs several.  Its doc gives the procedure.
+   *
+   * The criterion's bounds are the Requirements', written here rather than taken from the design,
+   * so a design that departs from them fails.  Where the Requirements bound a value by the
+   * prescription or the drug library, it is that of the test's prescription or drugRecord.  Where
+   * they give no tolerance, it has no value yet, and there is no verdict until one is chosen.
+   *
+   * Three sorts of actualValue:
+   *   - measured or observed in a test, inspection or demonstration.  None has been done, so it has
+   *     no value here, and the case no verdict that means anything:  Syside evaluates it as fail, or
+   *     not at all, which says only that it has not passed;
+   *   - the flow at the pump's drug outlet, pump.act.drug_outlet, whose samples the test takes;
+   *   - a value of the design (iPCA_Properties), in the cases named _design:  these have a verdict
+   *     now, by analysis;  see their docs for the three that fail.
+   *
+   * proof names the Lean theorems (Lean/, checked by "lake build") that bear on the requirement,
+   * and po the proof obligations they rest on, by file and name (PO/PCA_0.po
+   * Rate_Controller.i::sap).  They are evidence beside the test's, not the verdict:  a theorem is
+   * about the model, and only as good as what the model assumes of sensors, the mechanical pump and
+   * other hardware.  So after "Proved:", the doc says how much of the requirement they cover, and
+   * after "Gap:", where the design does not meet the requirement, or the requirement can't be
+   * judged as written.  A case with neither proof nor po has none.
+   *
+   * The goals and other unnumbered requirements are verified by the cases of the requirements they
+   * require.
+   */
+
+  private import ScalarValues::*;
+  private import VCP::*;
+  private import VerificationCases::*;
+  private import iPCA_Medical_Device::PCA_Pump_System;
+
+  // criteria, besides VCP's RangeCriterion
+
+  constraint def MinimumCriterion :> Criterion {
+    doc /* at least a lower bound */
+    attribute lowerBound;
+    attribute :>> passes = actualValue >= lowerBound;
+  }
+
+  constraint def MaximumCriterion :> Criterion {
+    doc /* at most an upper bound */
+    attribute upperBound;
+    attribute :>> passes = actualValue <= upperBound;
+  }
+
+  constraint def ToleranceCriterion :> Criterion {
+    doc /* within a tolerance, either way, of a nominal value */
+    attribute nominal;
+    attribute tolerance;
+    attribute :>> passes = nominal - tolerance <= actualValue and
+      actualValue <= nominal + tolerance;
+  }
+
+  constraint def EqualCriterion :> Criterion {
+    doc /* the expected value */
+    attribute expected;
+    attribute :>> passes = actualValue == expected;
+  }
+
+  constraint def ObservedCriterion :> Criterion {
+    doc /* the procedure's expected result was observed:  actualValue, a Boolean, is recorded as
+      * true.  "== true", so that an observation not yet made does not pass.  (actualValue is not
+      * redefined here as Boolean:  that would hide its binding to VCP::actualValue.) */
+    attribute :>> passes = actualValue == true;
+  }
+
+  abstract constraint def AlarmCriterion :> Criterion {
+    doc /* an alarm or warning is issued when it should be, and only then:  each trial's
+      * actualValue is the condition's measure, and the trials are on both sides of its threshold.
+      * An alarm not yet recorded, either way, does not pass. */
+    attribute alarmed : Boolean { doc /* whether it was issued */ }
+    attribute hazardous : Boolean { doc /* whether it should have been */ }
+    attribute :>> passes = if hazardous ? alarmed == true else alarmed == false;
+  }
+
+  constraint def AlarmAboveCriterion :> AlarmCriterion {
+    doc /* due when the measure is more than a threshold */
+    attribute threshold;
+    attribute :>> hazardous = actualValue > threshold;
+  }
+
+  constraint def AlarmBelowCriterion :> AlarmCriterion {
+    doc /* due when the measure is less than a threshold */
+    attribute threshold;
+    attribute :>> hazardous = actualValue < threshold;
+  }
+
+  constraint def AlarmOutsideCriterion :> AlarmCriterion {
+    doc /* due when the measure is outside a range */
+    attribute lowerBound;
+    attribute upperBound;
+    attribute :>> hazardous = actualValue < lowerBound or actualValue > upperBound;
+  }
+
+  abstract verification def PCA_VCP :> VCP {
+    doc /* a verification case of the Open PCA Pump */
+    subject pump : PCA_Pump_System :>> mySystem;
+    attribute prescription : iPCA_Types::Prescription { doc /* the one the test infuses */ }
+    attribute drugRecord : iPCA_Types::DrugRecord {
+      doc /* the prescribed drug's, in the test's drug library */ }
+    attribute proof : String[0..*] {
+      doc /* the Lean theorems that bear on the requirement, by their full names */ }
+    attribute po : String[0..*] {
+      doc /* the proof obligations they rest on, by file and name */ }
+  }
+
+  // what a test sets, or measures to compare the pump with
+
+  attribute chosenDuration : ISQBase::DurationValue {
+    doc /* what the clinician chose for a clinician's bolus */ }
+  attribute commandedFlow : iPCA_Types::FlowRate { doc /* the rate the test commands */ }
+  attribute referenceFlow : iPCA_Types::FlowRate { doc /* by a calibrated flow meter */ }
+  attribute referenceVolume : iPCA_Types::DrugVolume { doc /* actually in the reservoir */ }
+  attribute referenceTime : ISQBase::DurationValue {
+    doc /* how long the battery did last after the sample */ }
+
+  // 2.5 Environmental Constraints
+  verification <'V2.5.0(1)-low'> verify_temperature_range_low : PCA_VCP {
+    doc /* Operate the pump at falling ambient temperature.  actualValue:  the lowest at which it
+      * still meets its flow requirements;  10 degrees C is 283.15 K. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::temperature_range; }
+    attribute :>> actualValue : ISQBase::ThermodynamicTemperatureValue;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : ISQBase::ThermodynamicTemperatureValue = 283.15 [SI::K];
+    }
+  }
+
+  verification <'V2.5.0(1)-high'> verify_temperature_range_high : PCA_VCP {
+    doc /* Operate the pump at rising ambient temperature.  actualValue:  the highest at which it
+      * still meets its flow requirements;  50 degrees C is 323.15 K. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::temperature_range; }
+    attribute :>> actualValue : ISQBase::ThermodynamicTemperatureValue;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : ISQBase::ThermodynamicTemperatureValue = 323.15 [SI::K];
+    }
+  }
+
+  verification <'V2.5.0(2)-low'> verify_atmospheric_pressure_low : PCA_VCP {
+    doc /* Operate the pump at falling pressure.  actualValue:  the lowest at which it still meets
+      * its flow requirements. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::atmospheric_pressure; }
+    attribute :>> actualValue : ISQMechanics::PressureValue;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : ISQMechanics::PressureValue = 20 [USCustomaryUnits::inHg];
+    }
+  }
+
+  verification <'V2.5.0(2)-high'> verify_atmospheric_pressure_high : PCA_VCP {
+    doc /* Operate the pump at rising pressure.  actualValue:  the highest at which it still meets
+      * its flow requirements. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::atmospheric_pressure; }
+    attribute :>> actualValue : ISQMechanics::PressureValue;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : ISQMechanics::PressureValue = 35 [USCustomaryUnits::inHg];
+    }
+  }
+
+  verification <'V2.5.0(3)-low'> verify_relative_humidity_low : PCA_VCP {
+    doc /* Operate the pump in ever drier air.  actualValue:  the lowest relative humidity, in
+      * percent, at which it still meets its flow requirements. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::relative_humidity; }
+    attribute :>> actualValue : Real;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : Real = 0.0;
+    }
+  }
+
+  verification <'V2.5.0(3)-high'> verify_relative_humidity_high : PCA_VCP {
+    doc /* Operate the pump in ever more humid air, non-condensing.  actualValue:  the highest
+      * relative humidity, in percent, at which it still meets its flow requirements. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::relative_humidity; }
+    attribute :>> actualValue : Real;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : Real = 100.0;
+    }
+  }
+
+  verification <'V2.5.0(4)'> verify_splashing : PCA_VCP {
+    doc /* Splash the pump, infusing, with water and with a substitute for bodily fluid;  do not
+      * immerse it.  Expected:  it goes on infusing and no fluid gets in. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::splashing; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+
+  // 4.1 Basal Flow Rate
+  verification <'V4.1.0(1)'> verify_basal_flow_rate : PCA_VCP {
+    doc /* Scan the drug container's label as it is loaded.  actualValue:  the basal rate the pump
+      * is then set to.
+      * Proved:  Prescription_Checker puts out the scanned prescription's value, and
+      * Rate_Controller assumes the same value. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::basal_flow_rate; }
+    attribute :>> actualValue : iPCA_Types::FlowRate;
+    constraint :>> criterion : EqualCriterion {
+      attribute :>> expected : iPCA_Types::FlowRate = prescription.basal_flow_rate;
+    }
+    attribute :>> proof = ("PC.PC_correct",
+        "Values.bar_value_reaches");
+    attribute :>> po = ("PO/PC_0.po Prescription_Checker.i::oksoft",
+        "PO/PC_0.po Prescription_Checker.i::yessoft",
+        "PO/SYS_0.po Operation_Thread_Group.i::bar_value");
+  }
+
+  verification <'V4.1.0(2)-low'> verify_basal_infusion_flow_range_low : PCA_VCP {
+    doc /* Prescribe ever lower basal rates.  actualValue:  the lowest flow the pump delivers
+      * within tolerance. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::basal_infusion_flow_range; }
+    attribute :>> actualValue : iPCA_Types::FlowRate;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : iPCA_Types::FlowRate = 1.0 [SI::mL/SI::h];
+    }
+  }
+
+  verification <'V4.1.0(2)-high'> verify_basal_infusion_flow_range_high : PCA_VCP {
+    doc /* Prescribe ever higher basal rates.  actualValue:  the highest flow the pump delivers
+      * within tolerance. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::basal_infusion_flow_range; }
+    attribute :>> actualValue : iPCA_Types::FlowRate;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : iPCA_Types::FlowRate = 10.0 [SI::mL/SI::h];
+    }
+  }
+
+  verification <'V4.1.0(2)-design'> verify_basal_infusion_flow_range_design : PCA_VCP {
+    doc /* The design's highest rate covers the basal range. */
+    @VerificationMethod { kind = VerificationMethodKind::analyze; }
+    objective { verify PCARequirements::basal_infusion_flow_range; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = iPCA_Properties::Max_Rate;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : iPCA_Types::FlowRate = 10.0 [SI::mL/SI::h];
+    }
+  }
+
+  verification <'V4.1.0(3)'> verify_basal_infusion_flow_tolerance : PCA_VCP {
+    doc /* Infuse at the prescribed basal rate.  actualValue:  the flow at the drug outlet, judged
+      * at every sample.
+      * Proved:  Rate_Controller commands exactly the prescribed rate, and the commanded rate is
+      * the rate infused, if the mechanical pump infuses at the rate it is given
+      * (Mechanical_Pump_func's guaranty, relied on).  Only the test measures how closely it
+      * does. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::basal_infusion_flow_tolerance; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : ToleranceCriterion {
+      attribute :>> nominal : iPCA_Types::FlowRate = prescription.basal_flow_rate;
+      attribute :>> tolerance : iPCA_Types::FlowRate = 0.5 [SI::mL/SI::h];
+    }
+    attribute :>> proof = ("PCA.PCA_correct",
+        "InfusionRate.rate_reaches_patient");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::sap",
+        "PO/PCA_0.po Rate_Controller.i::vtbi_delivered",
+        "PO/PCA_0.po Rate_Controller.i::square_delivered",
+        "PO/SYS_0.po PCA_Function.i::o_sa_1_value",
+        "PO/SYS_0.po Open_PCA_Context.i::infusion_set_value");
+  }
+
+  verification <'V4.1.0(3)-design'> verify_basal_infusion_flow_tolerance_design : PCA_VCP {
+    doc /* The tolerance the design allows the mechanical pump is within the requirement's.
+      * Gap:  the design allows 1.0 ml/hr, twice the requirement's 0.5, so this case fails. */
+    @VerificationMethod { kind = VerificationMethodKind::analyze; }
+    objective { verify PCARequirements::basal_infusion_flow_tolerance; }
+    attribute :>> actualValue : iPCA_Types::FlowRate =
+      iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : iPCA_Types::FlowRate = 0.5 [SI::mL/SI::h];
+    }
+  }
+
+  verification <'V4.1.0(4)'> verify_alarm_stops_basal_rate : PCA_VCP {
+    doc /* During basal infusion, raise each alarm of Table PCA Pump Alarm Priority and Alarm Pump
+      * Rate whose pump rate is off or KVO.  actualValue:  the flow at the drug outlet once the
+      * alarm has sounded, 0 or KVO.  1.5 ml/hr is the KVO rate, 1, and the basal tolerance,
+      * 0.5, the Requirements giving KVO none of its own.
+      * Proved:  from each state in which the pump infuses, Rate_Controller commands 0 on
+      * stop_pumping_completely or hw_detected_failure and the KVO rate on pump_at_KVO_rate;
+      * and what Alarm_Thread sends to stop the pump arrives at it. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::alarm_stops_basal_rate; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : RangeCriterion {
+      attribute :>> lowerBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
+      attribute :>> upperBound : iPCA_Types::FlowRate = 1.5 [SI::mL/SI::h];
+    }
+    attribute :>> proof = ("PCA.PCA_correct",
+        "InfusionRate.rate_reaches_patient",
+        "AT.AT_correct",
+        "StopPump.alarm_thread_halts");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpBasalRate");
+  }
+
+  verification <'V4.1.0(5)'> verify_minimum_KVO_flow_rate : PCA_VCP {
+    doc /* Infuse, and raise in turn each alarm that does not stop the flow.  actualValue:  the
+      * flow at the drug outlet, judged at every sample until the stop button is pressed or an
+      * alarm stops the flow.
+      * Proved:  from each state in which the pump infuses, Rate_Controller commands KVO_Rate on
+      * pump_at_KVO_rate, and that is the rate infused, if the mechanical pump infuses at the
+      * rate it is given.
+      * Gap:  the design commands exactly the minimum, and allows the mechanical pump 1.0 ml/hr
+      * of error (Commanded_Drug_Flow_Rate_Tolerance), so the flow could be as low as 0. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::minimum_KVO_flow_rate; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : iPCA_Types::FlowRate = 1.0 [SI::mL/SI::h];
+    }
+    attribute :>> proof = ("PCA.PCA_correct",
+        "InfusionRate.rate_reaches_patient");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpBasalRate",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpCCBRate",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_ButtonDuringSquare",
+        "PO/SYS_0.po PCA_Function.i::o_sa_1_value",
+        "PO/SYS_0.po Open_PCA_Context.i::infusion_set_value");
+  }
+
+  verification <'V4.1.0(5)-design'> verify_minimum_KVO_flow_rate_design : PCA_VCP {
+    doc /* The design's KVO rate is at least the minimum. */
+    @VerificationMethod { kind = VerificationMethodKind::analyze; }
+    objective { verify PCARequirements::minimum_KVO_flow_rate; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = iPCA_Properties::KVO_Rate;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : iPCA_Types::FlowRate = 1.0 [SI::mL/SI::h];
+    }
+  }
+
+
+  // 4.2 Patient-Requested Bolus
+  verification <'V4.2.0(1)'> verify_patient_bolus_VTBI : PCA_VCP {
+    doc /* Press the patient button during basal infusion.  actualValue:  the volume the bolus
+      * delivers, beyond the basal infusion.
+      * Proved:  a request that is not too soon starts the patient's bolus at its prescribed
+      * rate, for VTBI divided by that rate;  some run of the pump delivers one so.  No theorem
+      * states the volume delivered. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::patient_bolus_VTBI; }
+    attribute :>> actualValue : iPCA_Types::DrugVolume;
+    constraint :>> criterion : ToleranceCriterion {
+      attribute :>> nominal : iPCA_Types::DrugVolume = prescription.vtbi;
+      attribute :>> tolerance : iPCA_Types::DrugVolume {
+        doc /* the Requirements give none:  to be chosen */ }
+    }
+    attribute :>> proof = ("PBC.PBC_correct",
+        "PCA.PCA_correct",
+        "Timeouts.pb_lasts",
+        "Timeouts.takes_timeouts");
+    attribute :>> po = ("PO/PBC_0.po Patient_Bolus_Checker.i::nottoosoon",
+        "PO/PCA_0.po Rate_Controller.i::pbrok",
+        "PO/PCA_0.po Rate_Controller.i::patient_button",
+        "PO/PCA_0.po Rate_Controller.i::vtbi_delivered",
+        "PO/SYS_0.po Operation_Thread_Group.i::rcprnts",
+        "PO/SYS_0.po Operation_Thread_Group.i::vtb_value",
+        "PO/SYS_0.po Operation_Thread_Group.i::pbr_value");
+  }
+
+  verification <'V4.2.0(2)'> verify_patient_requested_bolus : PCA_VCP {
+    doc /* Press the patient button during basal infusion.  actualValue:  the flow at the drug
+      * outlet during the bolus.
+      * Proved:  Rate_Controller commands the prescribed patient's bolus rate during the bolus.
+      * Gap:  it commands that rate alone, without adding the basal rate (PUMP_RATE), so this
+      * case fails unless the prescribed bolus rate is meant to include it. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::patient_requested_bolus; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : ToleranceCriterion {
+      attribute :>> nominal : iPCA_Types::FlowRate =
+        prescription.patient_bolus_rate + prescription.basal_flow_rate;
+      attribute :>> tolerance : iPCA_Types::FlowRate {
+        doc /* the Requirements give none:  to be chosen */ }
+    }
+    attribute :>> proof = ("PCA.PCA_correct",
+        "Values.pbr_value_reaches");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::patient_button",
+        "PO/SYS_0.po Operation_Thread_Group.i::pbr_value");
+  }
+
+  verification <'V4.2.0(2)-maximum'> verify_patient_requested_bolus_maximum : PCA_VCP {
+    doc /* As above, with the highest prescribed rates.  actualValue:  the flow at the drug outlet
+      * during the bolus. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::patient_requested_bolus; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : iPCA_Types::FlowRate = iPCA_Properties::Max_Rate;
+    }
+  }
+
+  verification <'V4.2.0(3)'> verify_minimum_time_between_patient_requested_bolus : PCA_VCP {
+    doc /* Press the patient button repeatedly.  actualValue:  the shortest time between the starts
+      * of two boluses delivered.
+      * Proved:  Patient_Bolus_Checker passes a request on to Rate_Controller only when none was
+      * passed on in the prescribed time before it. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::minimum_time_between_patient_requested_bolus; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : ISQBase::DurationValue = prescription.minimum_time_between_bolus;
+    }
+    attribute :>> proof = ("PBC.PBC_correct",
+        "NotTooSoon.PBC_determined",
+        "Values.mtbb_value_reaches");
+    attribute :>> po = ("PO/PBC_0.po Patient_Bolus_Checker.i::nottoosoon",
+        "PO/PBC_0.po Patient_Bolus_Checker.i::toosoon",
+        "PO/SYS_0.po Operation_Thread_Group.i::rcprnts",
+        "PO/SYS_0.po Operation_Thread_Group.i::mtbb_value",
+        "PO/SYS_0.po PCA_Function.i::o_g_7",
+        "PO/SYS_0.po PCA_Function.i::o_g_8");
+  }
+
+  verification <'V4.2.0(4)'> verify_maximum_VTBI : PCA_VCP {
+    doc /* Scan prescriptions with ever higher VTBI.  actualValue:  the highest approved.
+      * Proved:  a prescription is approved only with its VTBI and basal rate within the drug
+      * library's hard limits. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::maximum_VTBI; }
+    attribute :>> actualValue : iPCA_Types::DrugVolume;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : iPCA_Types::DrugVolume = drugRecord.vtbi_upper_hard;
+    }
+    attribute :>> proof = "PC.PC_correct";
+    attribute :>> po = ("PO/PC_0.po Prescription_Checker.i::okhard",
+        "PO/PC_0.po Prescription_Checker.i::badhard",
+        "PO/PC_0.po Prescription_Checker.i::oksoft",
+        "PO/PC_0.po Prescription_Checker.i::yessoft");
+  }
+
+  verification <'V4.2.0(4)-rate'> verify_maximum_VTBI_rate : PCA_VCP {
+    doc /* Scan prescriptions with ever higher basal rate.  actualValue:  the highest approved.
+      * Proved:  a prescription is approved only with its VTBI and basal rate within the drug
+      * library's hard limits.
+      * Gap:  the patient's bolus rate is not checked:  the drug library has no limit for it. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::maximum_VTBI; }
+    attribute :>> actualValue : iPCA_Types::FlowRate;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : iPCA_Types::FlowRate = drugRecord.basal_rate_upper_hard;
+    }
+    attribute :>> proof = "PC.PC_correct";
+    attribute :>> po = ("PO/PC_0.po Prescription_Checker.i::okhard",
+        "PO/PC_0.po Prescription_Checker.i::badhard",
+        "PO/PC_0.po Prescription_Checker.i::oksoft",
+        "PO/PC_0.po Prescription_Checker.i::yessoft");
+  }
+
+  verification <'V4.2.0(5)'> verify_patient_bolus_max_dose_warning : PCA_VCP {
+    doc /* Request a bolus as often as allowed.  actualValue:  the drug infused in the hour ending
+      * at each sample.
+      * Proved:  Max_Drug_Per_Hour_Watcher warns when the drug infused in the last hour, sampled
+      * each second, has reached the prescribed limit;  on the maximum dose warning
+      * Alarm_Thread, in normal, asks for the KVO rate, which Rate_Controller then commands.
+      * Gap:  after the limit is reached the pump goes on at the KVO rate, so the hour's total
+      * can pass it. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::patient_bolus_max_dose_warning; }
+    attribute :>> actualValue : iPCA_Types::DrugVolume;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : iPCA_Types::DrugVolume = prescription.max_drug_per_hour;
+    }
+    attribute :>> proof = ("MDW.MDW_correct",
+        "Values.pom_reaches",
+        "AT.AT_correct",
+        "PCA.PCA_correct");
+    attribute :>> po = ("PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::at_max",
+        "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::near_max",
+        "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::fill",
+        "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::slide",
+        "PO/SYS_0.po Operation_Thread_Group.i::pom",
+        "PO/SYS_0.po Operation_Thread_Group.i::ifl_value",
+        "PO/SYS_0.po Operation_Thread_Group.i::mdh_value",
+        "PO/AT_0.po Alarm_Thread.i::md",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI");
+  }
+
+  verification <'V4.2.0(5)-warning'> verify_patient_bolus_max_dose_warning_warning : PCA_VCP {
+    doc /* Request a bolus with ever more drug infused in the last hour.  actualValue:  that volume
+      * with the bolus's VTBI added;  alarmed:  the bolus is withheld, the pump goes to KVO and
+      * the max dose warning is issued.
+      * Proved:  Max_Drug_Per_Hour_Watcher warns when the drug infused in the last hour, sampled
+      * each second, has reached the prescribed limit;  on the maximum dose warning
+      * Alarm_Thread, in normal, asks for the KVO rate, which Rate_Controller then commands.
+      * Gap:  the design warns when the total reaches the limit, not when a bolus would take it
+      * there. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::patient_bolus_max_dose_warning; }
+    attribute :>> actualValue : iPCA_Types::DrugVolume;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : iPCA_Types::DrugVolume = prescription.max_drug_per_hour;
+    }
+    attribute :>> proof = ("MDW.MDW_correct",
+        "Values.pom_reaches",
+        "AT.AT_correct",
+        "PCA.PCA_correct");
+    attribute :>> po = ("PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::at_max",
+        "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::near_max",
+        "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::fill",
+        "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::slide",
+        "PO/SYS_0.po Operation_Thread_Group.i::pom",
+        "PO/SYS_0.po Operation_Thread_Group.i::ifl_value",
+        "PO/SYS_0.po Operation_Thread_Group.i::mdh_value",
+        "PO/AT_0.po Alarm_Thread.i::md",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI");
+  }
+
+  verification <'V4.2.0(6)'> verify_alarm_stops_patient_requested_bolus : PCA_VCP {
+    doc /* During a patient's bolus, alone and during a clinician's, raise each alarm of Table PCA
+      * Pump Alarm Priority and Alarm Pump Rate whose pump rate is off or KVO.  actualValue:
+      * the flow at the drug outlet once the alarm has sounded, 0 or KVO.  1.5 ml/hr is the KVO
+      * rate, 1, and the basal tolerance, 0.5, the Requirements giving KVO none of its own.
+      * Proved:  from each state in which the pump infuses, Rate_Controller commands 0 on
+      * stop_pumping_completely or hw_detected_failure and the KVO rate on pump_at_KVO_rate;
+      * and what Alarm_Thread sends to stop the pump arrives at it. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::alarm_stops_patient_requested_bolus; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : RangeCriterion {
+      attribute :>> lowerBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
+      attribute :>> upperBound : iPCA_Types::FlowRate = 1.5 [SI::mL/SI::h];
+    }
+    attribute :>> proof = ("PCA.PCA_correct",
+        "InfusionRate.rate_reaches_patient",
+        "AT.AT_correct",
+        "StopPump.alarm_thread_halts");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_ButtonDuringSquare");
+  }
+
+
+  // 4.3 Clinician-Requested Bolus
+  verification <'V4.3.0(1)'> verify_square_bolus : PCA_VCP {
+    doc /* Command a clinician's bolus over a chosen duration, with and without a patient's bolus
+      * during it.  actualValue:  the volume the clinician's bolus delivers.
+      * Proved:  the bolus's duration is VTBI divided by its rate, and it ends that long after
+      * it was requested.  No theorem states the volume delivered.
+      * Gap:  time suspended for a patient's bolus counts against the clinician's, cutting its
+      * volume short;  and a patient's request with less than its own bolus's time left keeps
+      * the clinician's bolus from ending. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::square_bolus; }
+    attribute :>> actualValue : iPCA_Types::DrugVolume;
+    constraint :>> criterion : ToleranceCriterion {
+      attribute :>> nominal : iPCA_Types::DrugVolume = prescription.vtbi;
+      attribute :>> tolerance : iPCA_Types::DrugVolume {
+        doc /* the Requirements give none:  to be chosen */ }
+    }
+    attribute :>> proof = ("PCA.PCA_correct",
+        "Timeouts.takes_timeouts");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::pbrok",
+        "PO/PCA_0.po Rate_Controller.i::square_bolus",
+        "PO/PCA_0.po Rate_Controller.i::square_delivered",
+        "PO/PCA_0.po Rate_Controller.i::pb_square",
+        "PO/PCA_0.po Rate_Controller.i::pb_square_delivered",
+        "PO/SYS_0.po Operation_Thread_Group.i::sbr_value",
+        "PO/SYS_0.po Operation_Thread_Group.i::vtb_value");
+  }
+
+  verification <'V4.3.0(2)'> verify_clinician_requested_bolus : PCA_VCP {
+    doc /* Command a clinician's bolus over a chosen duration.  actualValue:  the flow at the drug
+      * outlet during it.
+      * Proved:  Rate_Controller commands the square bolus rate during the bolus.
+      * Gap:  that rate is the drug record's square_bolus_rate_typical, whatever duration the
+      * clinician chose (cp_bolus_duration is never read), and the basal rate is not added. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::clinician_requested_bolus; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : ToleranceCriterion {
+      attribute :>> nominal : iPCA_Types::FlowRate =
+        prescription.vtbi / chosenDuration + prescription.basal_flow_rate;
+      attribute :>> tolerance : iPCA_Types::FlowRate {
+        doc /* the Requirements give none:  to be chosen */ }
+    }
+    attribute :>> proof = ("PCA.PCA_correct",
+        "Values.sbr_value_reaches");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::square_bolus",
+        "PO/PCA_0.po Rate_Controller.i::pb_square_delivered",
+        "PO/SYS_0.po Operation_Thread_Group.i::sbr_value");
+  }
+
+  verification <'V4.3.0(2)-maximum'> verify_clinician_requested_bolus_maximum : PCA_VCP {
+    doc /* As above, with the shortest duration and highest basal rate.  actualValue:  the flow at
+      * the drug outlet during the bolus. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::clinician_requested_bolus; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : iPCA_Types::FlowRate = iPCA_Properties::Max_Rate;
+    }
+  }
+
+  verification <'V4.3.0(3)'> verify_patient_requested_bolus_takes_precedence : PCA_VCP {
+    doc /* Press the patient button during a clinician's bolus.  Expected:  the patient's bolus is
+      * delivered at its rate, then the clinician's resumes and delivers the rest of its volume.
+      * Proved:  the patient's bolus rate is commanded, then the clinician's again;  some run of
+      * the pump does so.
+      * Gap:  time suspended for a patient's bolus counts against the clinician's, cutting its
+      * volume short;  and a patient's request with less than its own bolus's time left keeps
+      * the clinician's bolus from ending. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::patient_requested_bolus_takes_precedence; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("PCA.PCA_correct",
+        "Timeouts.takes_timeouts");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::pb_square",
+        "PO/PCA_0.po Rate_Controller.i::pb_square_delivered");
+  }
+
+  verification <'V4.3.0(4)'> verify_alarm_halts_clinician_requested_bolus : PCA_VCP {
+    doc /* During a clinician's bolus, alone and during a patient's, raise each alarm of Table PCA
+      * Pump Alarm Priority and Alarm Pump Rate whose pump rate is off or KVO.  actualValue:
+      * the flow at the drug outlet once the alarm has sounded, 0 or KVO.  1.5 ml/hr is the KVO
+      * rate, 1, and the basal tolerance, 0.5, the Requirements giving KVO none of its own.
+      * Proved:  from each state in which the pump infuses, Rate_Controller commands 0 on
+      * stop_pumping_completely or hw_detected_failure and the KVO rate on pump_at_KVO_rate;
+      * and what Alarm_Thread sends to stop the pump arrives at it. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::alarm_halts_clinician_requested_bolus; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : RangeCriterion {
+      attribute :>> lowerBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
+      attribute :>> upperBound : iPCA_Types::FlowRate = 1.5 [SI::mL/SI::h];
+    }
+    attribute :>> proof = ("PCA.PCA_correct",
+        "InfusionRate.rate_reaches_patient",
+        "AT.AT_correct",
+        "StopPump.alarm_thread_halts");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpCCBRate",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_ButtonDuringSquare");
+  }
+
+  verification <'V4.3.0(5)'> verify_maximum_clinician_chosen_duration : PCA_VCP {
+    doc /* Choose ever longer durations for a clinician's bolus.  actualValue:  the longest
+      * accepted.
+      * Gap:  nothing in the design reads the duration the clinician chooses
+      * (cp_bolus_duration), so nothing limits it. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::maximum_clinician_chosen_duration; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : ISQBase::DurationValue = 6 [SI::h];
+    }
+  }
+
+  verification <'V4.3.0(6)'> verify_minimum_clinician_chosen_duration : PCA_VCP {
+    doc /* Choose ever shorter durations for a clinician's bolus.  actualValue:  the shortest
+      * accepted.
+      * Gap:  nothing in the design reads the duration the clinician chooses
+      * (cp_bolus_duration), so nothing limits it. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::minimum_clinician_chosen_duration; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : ISQBase::DurationValue = prescription.minimum_time_between_bolus;
+    }
+  }
+
+  verification <'V4.3.0(7)'> verify_clinician_bolus_max_dose_warning : PCA_VCP {
+    doc /* Command clinician's boluses one after another.  actualValue:  the drug infused in the
+      * hour ending at each sample;  alarmed:  the bolus is halted, the pump goes to KVO and the
+      * max dose warning is issued.
+      * Proved:  Max_Drug_Per_Hour_Watcher warns when the drug infused in the last hour, sampled
+      * each second, has reached the prescribed limit;  on the maximum dose warning
+      * Alarm_Thread, in normal, asks for the KVO rate, which Rate_Controller then commands. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::clinician_bolus_max_dose_warning; }
+    attribute :>> actualValue : iPCA_Types::DrugVolume;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : iPCA_Types::DrugVolume = prescription.max_drug_per_hour;
+    }
+    attribute :>> proof = ("MDW.MDW_correct",
+        "Values.pom_reaches",
+        "AT.AT_correct",
+        "PCA.PCA_correct");
+    attribute :>> po = ("PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::at_max",
+        "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::near_max",
+        "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::fill",
+        "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::slide",
+        "PO/SYS_0.po Operation_Thread_Group.i::pom",
+        "PO/SYS_0.po Operation_Thread_Group.i::ifl_value",
+        "PO/SYS_0.po Operation_Thread_Group.i::mdh_value",
+        "PO/AT_0.po Alarm_Thread.i::md",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpCCBRate",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_ButtonDuringSquare");
+  }
+
+
+  // 5.1 Sensors
+  verification <'V5.1.0(1)'> verify_measure_drug_flow : PCA_VCP {
+    doc /* Compare the pump's measured flow with a reference flow meter's, across its flow range.
+      * actualValue:  the flow the pump measures. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::measure_drug_flow; }
+    attribute :>> actualValue : iPCA_Types::FlowRate;
+    constraint :>> criterion : ToleranceCriterion {
+      attribute :>> nominal : iPCA_Types::FlowRate = referenceFlow;
+      attribute :>> tolerance : iPCA_Types::FlowRate = 0.1 [SI::mL/SI::h];
+    }
+  }
+
+  verification <'V5.1.0(1)-design'> verify_measure_drug_flow_design : PCA_VCP {
+    doc /* The tolerance the design allows its flow sensors is within the requirement's.
+      * Gap:  the design allows 1.0 ml/hr, ten times the requirement's 0.1, so this case fails. */
+    @VerificationMethod { kind = VerificationMethodKind::analyze; }
+    objective { verify PCARequirements::measure_drug_flow; }
+    attribute :>> actualValue : iPCA_Types::FlowRate =
+      iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : iPCA_Types::FlowRate = 0.1 [SI::mL/SI::h];
+    }
+  }
+
+  verification <'V5.1.0(2)'> verify_detect_downstream_occlusion : PCA_VCP {
+    doc /* Clamp the infusion tube between the pump and the patient.  Expected:  the pump detects a
+      * downstream occlusion. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::detect_downstream_occlusion; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.1.0(3)'> verify_detect_upstream_occlusion : PCA_VCP {
+    doc /* Clamp the tube between the reservoir and the pump.  Expected:  the pump detects an
+      * upstream occlusion. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::detect_upstream_occlusion; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.1.0(4)'> verify_detect_air_in_line_embolism : PCA_VCP {
+    doc /* Inject an air bubble into the infusion tube.  Expected:  the pump detects air in line. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::detect_air_in_line_embolism; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+
+  // 5.2 Actuators
+  verification <'V5.2.0(1)'> verify_pump_drug : PCA_VCP {
+    doc /* Command basal, bolus and KVO infusion in turn.  actualValue:  the flow at the drug
+      * outlet.
+      * Proved:  the rate commanded is the prescribed one, or KVO, and is the rate infused, if
+      * the mechanical pump infuses at the rate it is given. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::pump_drug; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : ToleranceCriterion {
+      attribute :>> nominal : iPCA_Types::FlowRate = commandedFlow;
+      attribute :>> tolerance : iPCA_Types::FlowRate {
+        doc /* the Requirements give none:  to be chosen */ }
+    }
+    attribute :>> proof = ("PCA.PCA_correct",
+        "InfusionRate.rate_reaches_patient");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::sap",
+        "PO/PCA_0.po Rate_Controller.i::patient_button",
+        "PO/PCA_0.po Rate_Controller.i::square_bolus",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpBasalRate",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpCCBRate",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_ButtonDuringSquare",
+        "PO/SYS_0.po PCA_Function.i::o_sa_1_value",
+        "PO/SYS_0.po Open_PCA_Context.i::infusion_set_value");
+  }
+
+  verification <'V5.2.0(2)'> verify_halt_pumping : PCA_VCP {
+    doc /* Raise in turn each alarm whose pump rate is off, and command a stop.  actualValue:  the
+      * flow at the drug outlet once the pump has halted.
+      * Proved:  whenever Alarm_Thread takes a transition that must stop the pump, or the error
+      * detector halts it, the event arrives at the pump's halt;  and Rate_Controller commands
+      * 0.
+      * Gap:  the stop button's halt_infusion is not among them:  Rate_Controller does not read
+      * it (see stop_infusion). */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::halt_pumping; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
+    }
+    attribute :>> proof = ("StopPump.alarm_thread_halts",
+        "StopPump.error_detector_halts",
+        "AT.AT_correct",
+        "PCA.PCA_correct");
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::er",
+        "PO/AT_0.po Alarm_Thread.i::ph",
+        "PO/AT_0.po Alarm_Thread.i::d",
+        "PO/AT_0.po Alarm_Thread.i::uso",
+        "PO/AT_0.po Alarm_Thread.i::dso",
+        "PO/AT_0.po Alarm_Thread.i::bub",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely",
+        "PO/SYS_0.po PCA_Function.i::ha_1",
+        "PO/SYS_0.po PCA_Function.i::ha_2");
+  }
+
+  verification <'V5.2.0(3)'> verify_reverse_flow : PCA_VCP {
+    doc /* Stop the pump and raise the pressure on the patient's side.  actualValue:  the flow at
+      * the drug outlet, negative if into the pump. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::reverse_flow; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
+    }
+  }
+
+
+  // 5.3 Device Parameters
+  verification <'V5.3.0(1)'> verify_device_parameters : PCA_VCP {
+    doc /* Scan a prescription and compare each of the pump's parameters with it.  Expected:  they
+      * agree.
+      * Proved:  the VTBI, rates, minimum time between boluses and maximum drug per hour that
+      * Prescription_Checker puts out are the prescription's, except the square bolus rate,
+      * which is the drug record's, and are what the threads that use them assume. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::device_parameters; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("PC.PC_correct",
+        "Values.vtb_value_reaches",
+        "Values.sbr_value_reaches",
+        "Values.pbr_value_reaches",
+        "Values.bar_value_reaches",
+        "Values.mtbb_value_reaches",
+        "Values.mdh_value_reaches");
+    attribute :>> po = ("PO/PC_0.po Prescription_Checker.i::oksoft",
+        "PO/PC_0.po Prescription_Checker.i::yessoft",
+        "PO/SYS_0.po Operation_Thread_Group.i::vtb_value",
+        "PO/SYS_0.po Operation_Thread_Group.i::sbr_value",
+        "PO/SYS_0.po Operation_Thread_Group.i::pbr_value",
+        "PO/SYS_0.po Operation_Thread_Group.i::bar_value",
+        "PO/SYS_0.po Operation_Thread_Group.i::mtbb_value",
+        "PO/SYS_0.po Operation_Thread_Group.i::mdh_value");
+  }
+
+
+  // 5.4 Alarms
+  verification <'V5.4.0(1)'> verify_issue_alarms_and_warnings : PCA_VCP {
+    doc /* Raise in turn each condition of Table PCA Pump Alarm Priority and Alarm Pump Rate.
+      * Expected:  its alarm or warning is issued each time.
+      * Proved:  each transition Alarm_Thread takes sends the alarm or warning of the condition
+      * it was dispatched on.
+      * Gap:  Alarm_Thread never reads voltage_oor, drug_not_in_library or security_fault. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::issue_alarms_and_warnings; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::md",
+        "PO/AT_0.po Alarm_Thread.i::hlv",
+        "PO/AT_0.po Alarm_Thread.i::er",
+        "PO/AT_0.po Alarm_Thread.i::lr",
+        "PO/AT_0.po Alarm_Thread.i::pf",
+        "PO/AT_0.po Alarm_Thread.i::ph",
+        "PO/AT_0.po Alarm_Thread.i::d",
+        "PO/AT_0.po Alarm_Thread.i::btlo",
+        "PO/AT_0.po Alarm_Thread.i::uso",
+        "PO/AT_0.po Alarm_Thread.i::dso",
+        "PO/AT_0.po Alarm_Thread.i::bub",
+        "PO/AT_0.po Alarm_Thread.i::baso",
+        "PO/AT_0.po Alarm_Thread.i::bolo",
+        "PO/AT_0.po Alarm_Thread.i::sbo",
+        "PO/AT_0.po Alarm_Thread.i::basu",
+        "PO/AT_0.po Alarm_Thread.i::bolu",
+        "PO/AT_0.po Alarm_Thread.i::sbu");
+  }
+
+  verification <'V5.4.0(2)'> verify_basal_over_infusion_alarm : PCA_VCP {
+    doc /* During basal infusion, make the delivered flow more than the setting by more than its
+      * tolerance, for ever longer times.  actualValue:  how long;  alarmed:  the alarm is
+      * issued.
+      * Proved:  when a basal over-infusion is reported to it in normal, Alarm_Thread issues the
+      * alarm and asks for the KVO rate.
+      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
+      * nothing measures how long the flow has been out of tolerance. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::basal_over_infusion_alarm; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 5 [SI::min];
+    }
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::baso",
+        "PO/SYS_0.po PCA_Alarm_Process.i::baso");
+  }
+
+  verification <'V5.4.0(2)-immediate'> verify_basal_over_infusion_alarm_immediate : PCA_VCP {
+    doc /* Let the pump go into free flow during basal infusion.  actualValue:  how long it has;
+      * alarmed:  the alarm is issued, immediately.
+      * Proved:  when a basal over-infusion is reported to it in normal, Alarm_Thread issues the
+      * alarm and asks for the KVO rate.
+      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
+      * nothing measures how long the flow has been out of tolerance. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::basal_over_infusion_alarm; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
+    }
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::baso",
+        "PO/SYS_0.po PCA_Alarm_Process.i::baso");
+  }
+
+  verification <'V5.4.0(3)'> verify_basal_under_infusion_warning : PCA_VCP {
+    doc /* During basal infusion, make the delivered flow less than the setting by more than its
+      * tolerance, for ever longer times.  actualValue:  how long;  alarmed:  the warning is
+      * issued.
+      * Proved:  when a basal under-infusion is reported to it in normal, Alarm_Thread issues
+      * the warning.
+      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
+      * nothing measures how long the flow has been out of tolerance. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::basal_under_infusion_warning; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 5 [SI::min];
+    }
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::basu",
+        "PO/SYS_0.po PCA_Alarm_Process.i::basu");
+  }
+
+  verification <'V5.4.0(3)-immediate'> verify_basal_under_infusion_warning_immediate : PCA_VCP {
+    doc /* Stop the flow during basal infusion.  actualValue:  how long it has;  alarmed:  the
+      * warning is issued, immediately.
+      * Proved:  when a basal under-infusion is reported to it in normal, Alarm_Thread issues
+      * the warning.
+      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
+      * nothing measures how long the flow has been out of tolerance. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::basal_under_infusion_warning; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
+    }
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::basu",
+        "PO/SYS_0.po PCA_Alarm_Process.i::basu");
+  }
+
+  verification <'V5.4.0(4)'> verify_bolus_over_infusion_alarm : PCA_VCP {
+    doc /* During patient's bolus infusion, make the delivered flow more than the setting by more
+      * than its tolerance, for ever longer times.  actualValue:  how long;  alarmed:  the alarm
+      * is issued.
+      * Proved:  when a patient's bolus over-infusion is reported to it in normal, Alarm_Thread
+      * issues the alarm and asks for the KVO rate.
+      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
+      * nothing measures how long the flow has been out of tolerance. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::bolus_over_infusion_alarm; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 1 [SI::min];
+    }
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::bolo",
+        "PO/SYS_0.po PCA_Alarm_Process.i::bolo");
+  }
+
+  verification <'V5.4.0(4)-immediate'> verify_bolus_over_infusion_alarm_immediate : PCA_VCP {
+    doc /* Let the pump go into free flow during patient's bolus infusion.  actualValue:  how long
+      * it has;  alarmed:  the alarm is issued, immediately.
+      * Proved:  when a patient's bolus over-infusion is reported to it in normal, Alarm_Thread
+      * issues the alarm and asks for the KVO rate.
+      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
+      * nothing measures how long the flow has been out of tolerance. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::bolus_over_infusion_alarm; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
+    }
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::bolo",
+        "PO/SYS_0.po PCA_Alarm_Process.i::bolo");
+  }
+
+  verification <'V5.4.0(5)'> verify_bolus_under_infusion_warning : PCA_VCP {
+    doc /* During patient's bolus infusion, make the delivered flow less than the setting by more
+      * than its tolerance, for ever longer times.  actualValue:  how long;  alarmed:  the
+      * warning is issued.
+      * Proved:  when a patient's bolus under-infusion is reported to it in normal, Alarm_Thread
+      * issues the warning.
+      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
+      * nothing measures how long the flow has been out of tolerance. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::bolus_under_infusion_warning; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 1 [SI::min];
+    }
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::bolu",
+        "PO/SYS_0.po PCA_Alarm_Process.i::bolu");
+  }
+
+  verification <'V5.4.0(5)-immediate'> verify_bolus_under_infusion_warning_immediate : PCA_VCP {
+    doc /* Stop the flow during patient's bolus infusion.  actualValue:  how long it has;  alarmed:
+      * the warning is issued, immediately.
+      * Proved:  when a patient's bolus under-infusion is reported to it in normal, Alarm_Thread
+      * issues the warning.
+      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
+      * nothing measures how long the flow has been out of tolerance. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::bolus_under_infusion_warning; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
+    }
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::bolu",
+        "PO/SYS_0.po PCA_Alarm_Process.i::bolu");
+  }
+
+  verification <'V5.4.0(6)'> verify_square_bolus_over_infusion_alarm : PCA_VCP {
+    doc /* During clinician's bolus infusion, make the delivered flow more than the setting by more
+      * than its tolerance, for ever longer times.  actualValue:  how long;  alarmed:  the alarm
+      * is issued.
+      * Proved:  when a clinician's bolus over-infusion is reported to it in normal,
+      * Alarm_Thread issues the alarm and asks for the KVO rate.
+      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
+      * nothing measures how long the flow has been out of tolerance. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::square_bolus_over_infusion_alarm; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 5 [SI::min];
+    }
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::sbo",
+        "PO/SYS_0.po PCA_Alarm_Process.i::sbo");
+  }
+
+  verification <'V5.4.0(6)-immediate'> verify_square_bolus_over_infusion_alarm_immediate : PCA_VCP {
+    doc /* Let the pump go into free flow during clinician's bolus infusion.  actualValue:  how
+      * long it has;  alarmed:  the alarm is issued, immediately.
+      * Proved:  when a clinician's bolus over-infusion is reported to it in normal,
+      * Alarm_Thread issues the alarm and asks for the KVO rate.
+      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
+      * nothing measures how long the flow has been out of tolerance. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::square_bolus_over_infusion_alarm; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
+    }
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::sbo",
+        "PO/SYS_0.po PCA_Alarm_Process.i::sbo");
+  }
+
+  verification <'V5.4.0(7)'> verify_square_bolus_under_infusion_warning : PCA_VCP {
+    doc /* During clinician's bolus infusion, make the delivered flow less than the setting by more
+      * than its tolerance, for ever longer times.  actualValue:  how long;  alarmed:  the
+      * warning is issued.
+      * Proved:  when a clinician's bolus under-infusion is reported to it in normal,
+      * Alarm_Thread issues the warning.
+      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
+      * nothing measures how long the flow has been out of tolerance. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::square_bolus_under_infusion_warning; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 5 [SI::min];
+    }
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::sbu",
+        "PO/SYS_0.po PCA_Alarm_Process.i::sbu");
+  }
+
+  verification <'V5.4.0(7)-immediate'> verify_square_bolus_under_infusion_warning_immediate : PCA_VCP {
+    doc /* Stop the flow during clinician's bolus infusion.  actualValue:  how long it has;
+      * alarmed:  the warning is issued, immediately.
+      * Proved:  when a clinician's bolus under-infusion is reported to it in normal,
+      * Alarm_Thread issues the warning.
+      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
+      * nothing measures how long the flow has been out of tolerance. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::square_bolus_under_infusion_warning; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
+    }
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::sbu",
+        "PO/SYS_0.po PCA_Alarm_Process.i::sbu");
+  }
+
+  verification <'V5.4.0(8)'> verify_pump_overheated_alarm : PCA_VCP {
+    doc /* Heat the pump.  actualValue:  its temperature, 55 degrees C being 328.15 K;  alarmed:
+      * the pump overheated alarm is issued.
+      * Proved:  when the pump reports it is too hot, Alarm_Thread issues the alarm and stops
+      * the pump.  The temperature at which the pump does so is the hardware's, and only tested. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::pump_overheated_alarm; }
+    attribute :>> actualValue : ISQBase::ThermodynamicTemperatureValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::ThermodynamicTemperatureValue = 328.15 [SI::K];
+    }
+    attribute :>> proof = ("AT.AT_correct",
+        "StopPump.alarm_thread_halts");
+    attribute :>> po = "PO/AT_0.po Alarm_Thread.i::ph";
+  }
+
+
+  // 5.4.1 Alarm Priority
+  verification <'V5.4.1(1)'> verify_alarm_priority : PCA_VCP {
+    doc /* Inspect each alarm's and warning's priority against IEC 60601-1-8's Table 201.
+      * Expected:  they agree. */
+    @VerificationMethod { kind = VerificationMethodKind::inspect; }
+    objective { verify PCARequirements::alarm_priority; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.4.1(2)'> verify_alarm_pump_rate : PCA_VCP {
+    doc /* Raise in turn each alarm and warning of Table PCA Pump Alarm Priority and Alarm Pump
+      * Rate.  Expected:  the pump goes to the table's rate each time.
+      * Proved:  Alarm_Thread stops the pump for the alarms whose rate is off, and asks for the
+      * KVO rate for over-infusion, maximum dose and low battery, those of the table
+      * Alarm_Thread hears.
+      * Gap:  the low-reservoir warning does not reduce the rate to KVO, as the table has it;
+      * and alert-stop-start and long pause are not detected. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::alarm_pump_rate; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("AT.AT_correct",
+        "StopPump.alarm_thread_halts",
+        "PCA.PCA_correct");
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::er",
+        "PO/AT_0.po Alarm_Thread.i::ph",
+        "PO/AT_0.po Alarm_Thread.i::d",
+        "PO/AT_0.po Alarm_Thread.i::uso",
+        "PO/AT_0.po Alarm_Thread.i::dso",
+        "PO/AT_0.po Alarm_Thread.i::bub",
+        "PO/AT_0.po Alarm_Thread.i::md",
+        "PO/AT_0.po Alarm_Thread.i::baso",
+        "PO/AT_0.po Alarm_Thread.i::bolo",
+        "PO/AT_0.po Alarm_Thread.i::sbo",
+        "PO/AT_0.po Alarm_Thread.i::btlo",
+        "PO/AT_0.po Alarm_Thread.i::lr",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpBasalRate",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpCCBRate",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_ButtonDuringSquare");
+  }
+
+  verification <'V5.4.1(3)'> verify_power_and_battery_failure : PCA_VCP {
+    doc /* Fail the battery, the mains and both.  Expected:  the pump stops only when both have
+      * failed, and otherwise goes on at its previous rate.
+      * Proved:  Alarm_Thread stops the pump on a defective battery.
+      * Gap:  it does so whether or not the mains supplies the pump, so this case fails. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::power_and_battery_failure; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("AT.AT_correct",
+        "StopPump.alarm_thread_halts");
+    attribute :>> po = "PO/AT_0.po Alarm_Thread.i::d";
+  }
+
+
+  // 5.4.2 Alarm Visual
+  verification <'V5.4.2(1)'> verify_visual_alarm_signal : PCA_VCP {
+    doc /* Move away from an alarming pump.  actualValue:  the greatest distance at which the
+      * visual alarm signal's priority is perceived correctly. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::visual_alarm_signal; }
+    attribute :>> actualValue : ISQBase::LengthValue;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : ISQBase::LengthValue = 4 [SI::m];
+    }
+  }
+
+  verification <'V5.4.2(2)-high_frequency'> verify_alarm_indicator_appearance_high_frequency : PCA_VCP {
+    doc /* Measure the high-priority indicator's flashing frequency. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::alarm_indicator_appearance; }
+    attribute :>> actualValue : ISQSpaceTime::FrequencyValue;
+    constraint :>> criterion : RangeCriterion {
+      attribute :>> lowerBound : ISQSpaceTime::FrequencyValue = 1.4 [SI::Hz];
+      attribute :>> upperBound : ISQSpaceTime::FrequencyValue = 2.8 [SI::Hz];
+    }
+  }
+
+  verification <'V5.4.2(2)-high_duty_cycle'> verify_alarm_indicator_appearance_high_duty_cycle : PCA_VCP {
+    doc /* Measure the high-priority indicator's duty cycle, in percent. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::alarm_indicator_appearance; }
+    attribute :>> actualValue : Real;
+    constraint :>> criterion : RangeCriterion {
+      attribute :>> lowerBound : Real = 20.0;
+      attribute :>> upperBound : Real = 80.0;
+    }
+  }
+
+  verification <'V5.4.2(2)-medium_frequency'> verify_alarm_indicator_appearance_medium_frequency : PCA_VCP {
+    doc /* Measure the medium-priority indicator's flashing frequency. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::alarm_indicator_appearance; }
+    attribute :>> actualValue : ISQSpaceTime::FrequencyValue;
+    constraint :>> criterion : RangeCriterion {
+      attribute :>> lowerBound : ISQSpaceTime::FrequencyValue = 0.4 [SI::Hz];
+      attribute :>> upperBound : ISQSpaceTime::FrequencyValue = 0.8 [SI::Hz];
+    }
+  }
+
+  verification <'V5.4.2(2)-medium_duty_cycle'> verify_alarm_indicator_appearance_medium_duty_cycle : PCA_VCP {
+    doc /* Measure the medium-priority indicator's duty cycle, in percent. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::alarm_indicator_appearance; }
+    attribute :>> actualValue : Real;
+    constraint :>> criterion : RangeCriterion {
+      attribute :>> lowerBound : Real = 20.0;
+      attribute :>> upperBound : Real = 60.0;
+    }
+  }
+
+  verification <'V5.4.2(2)-color'> verify_alarm_indicator_appearance_color : PCA_VCP {
+    doc /* Look at the indicator at each priority.  Expected:  red for high, yellow for medium, and
+      * cyan, constantly on, for low. */
+    @VerificationMethod { kind = VerificationMethodKind::inspect; }
+    objective { verify PCARequirements::alarm_indicator_appearance; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.4.2(3)'> verify_see_alarm_signal : PCA_VCP {
+    doc /* Move away from an alarming pump.  actualValue:  the greatest distance at which the
+      * signal naming the alarm condition and its priority is legible. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::see_alarm_signal; }
+    attribute :>> actualValue : ISQBase::LengthValue;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : ISQBase::LengthValue = 1 [SI::m];
+    }
+  }
+
+  verification <'V5.4.2(4)'> verify_alarm_symbols : PCA_VCP {
+    doc /* Inspect the visual alarms' symbols against IEC 60601-1-8's Table D.201.  Expected:  they
+      * agree. */
+    @VerificationMethod { kind = VerificationMethodKind::inspect; }
+    objective { verify PCARequirements::alarm_symbols; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+
+  // 5.4.3 Alarm Audible
+  verification <'V5.4.3(1)'> verify_audible_alarms_signals : PCA_VCP {
+    doc /* Measure the audible alarm signals' pulses, bursts and harmonics.  Expected:  they meet
+      * Tables 203 and 204 of IEC 60601-1-8. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::audible_alarms_signals; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.4.3(2)'> verify_auditory_volume : PCA_VCP {
+    doc /* Measure the audible alarm signals' volume.  Expected:  it conforms to Section 201.3.3.2
+      * of IEC 60601-1-8. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::auditory_volume; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.4.3(3)'> verify_alarm_melody : PCA_VCP {
+    doc /* Listen to the alarm at each priority.  Expected:  C d g for medium, C d g - C d for
+      * high, e c for warnings and low. */
+    @VerificationMethod { kind = VerificationMethodKind::inspect; }
+    objective { verify PCARequirements::alarm_melody; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.4.3(4)'> verify_harmonic_components : PCA_VCP {
+    doc /* Analyze the spectrum of each tone of the melody.  actualValue:  the fewest harmonic
+      * components a tone has between 300 Hz and 4000 Hz. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::harmonic_components; }
+    attribute :>> actualValue : Natural;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : Natural = 4;
+    }
+  }
+
+  verification <'V5.4.3(5)'> verify_paused_alarms_reactivate : PCA_VCP {
+    doc /* Pause the audible alarms during an alarm.  actualValue:  the time until they sound
+      * again.
+      * Gap:  the design has no timer for the pause. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::paused_alarms_reactivate; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : ToleranceCriterion {
+      attribute :>> nominal : ISQBase::DurationValue = 10 [SI::min];
+      attribute :>> tolerance : ISQBase::DurationValue {
+        doc /* the Requirements give none:  to be chosen */ }
+    }
+  }
+
+
+  // 5.4.4 Alarms Networked
+  verification <'V5.4.4(1)'> verify_alarms_in_order : PCA_VCP {
+    doc /* Raise several alarms at known times.  Expected:  they are issued in the order they
+      * occurred.
+      * Gap:  Alarm_Thread, once it has issued an alarm, does not hear every later one, so a
+      * second hazard may not be announced. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::alarms_in_order; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.4.4(2)'> verify_network_loss_reactivates_alarms : PCA_VCP {
+    doc /* Pause the alarms through the network interface, then disconnect the network.  Expected:
+      * they sound again.
+      * Gap:  nothing in the design detects loss of the network. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::network_loss_reactivates_alarms; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+
+  // 5.5 Control Panel
+  verification <'V5.5.0(1)'> verify_control_panel_display : PCA_VCP {
+    doc /* Start an infusion.  Expected:  the control panel displays the patient's data, the
+      * prescription and the infusion rate. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::control_panel_display; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.5.0(2)'> verify_start_button : PCA_VCP {
+    doc /* Inspect the pump.  Expected:  it has a start button. */
+    @VerificationMethod { kind = VerificationMethodKind::inspect; }
+    objective { verify PCARequirements::start_button; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.5.0(3)'> verify_start_infusion : PCA_VCP {
+    doc /* Press the start button after priming.  actualValue:  the flow at the drug outlet.
+      * Proved:  on begin_infusion after priming, Rate_Controller commands the basal rate, with
+      * the prescription approved. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::start_infusion; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : ToleranceCriterion {
+      attribute :>> nominal : iPCA_Types::FlowRate = prescription.basal_flow_rate;
+      attribute :>> tolerance : iPCA_Types::FlowRate = 0.5 [SI::mL/SI::h];
+    }
+    attribute :>> proof = ("PCA.PCA_correct",
+        "InfusionRate.rate_reaches_patient");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::sap",
+        "PO/SYS_0.po Operation_Thread_Group.i::bi");
+  }
+
+  verification <'V5.5.0(4)'> verify_helpful_messages : PCA_VCP {
+    doc /* Take the pump through each use case and exception case.  Expected:  each message tells
+      * the clinician what happened and what to do. */
+    @VerificationMethod { kind = VerificationMethodKind::demo; }
+    objective { verify PCARequirements::helpful_messages; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.5.0(5)'> verify_stop_button : PCA_VCP {
+    doc /* Inspect the pump.  Expected:  it has a stop button. */
+    @VerificationMethod { kind = VerificationMethodKind::inspect; }
+    objective { verify PCARequirements::stop_button; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.5.0(6)'> verify_stop_infusion : PCA_VCP {
+    doc /* Press the stop button during infusion.  actualValue:  the flow at the drug outlet once
+      * the current stroke is complete.
+      * Gap:  Boss_Thread sends halt_infusion when the stop button is pressed, but no transition
+      * of Rate_Controller reads it, so the design goes on infusing and this case fails.  No
+      * theorem is cited:  the proofs do not say that stop stops. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::stop_infusion; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
+    }
+  }
+
+  verification <'V5.5.0(7)'> verify_clinician_bolus_request : PCA_VCP {
+    doc /* Request a bolus and choose its duration at the control panel.  Expected:  both are
+      * accepted. */
+    @VerificationMethod { kind = VerificationMethodKind::demo; }
+    objective { verify PCARequirements::clinician_bolus_request; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.5.0(9)'> verify_soft_limit_confirmation : PCA_VCP {
+    doc /* Scan a prescription outside a soft limit but within the hard ones.  Expected:  a visible
+      * and audible warning, and no infusion until the clinician confirms.
+      * Proved:  Prescription_Checker warns only of a soft limit violated, and approves such a
+      * prescription only once the clinician has. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::soft_limit_confirmation; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "PC.PC_correct";
+    attribute :>> po = ("PO/PC_0.po Prescription_Checker.i::badsoft",
+        "PO/PC_0.po Prescription_Checker.i::yessoft",
+        "PO/PC_0.po Prescription_Checker.i::nosoft",
+        "PO/SYS_0.po PCA_Function.i::o_g_17",
+        "PO/SYS_0.po PCA_Function.i::o_g_19");
+  }
+
+  verification <'V5.5.0(10)'> verify_hard_limit : PCA_VCP {
+    doc /* Scan a prescription outside a hard limit.  Expected:  it is rejected, visibly and
+      * audibly.
+      * Proved:  no prescription outside a hard limit is approved, and the violation is reported
+      * to Alarm_Thread, which in normal issues its warning. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::hard_limit; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("PC.PC_correct",
+        "AT.AT_correct");
+    attribute :>> po = ("PO/PC_0.po Prescription_Checker.i::okhard",
+        "PO/PC_0.po Prescription_Checker.i::badhard",
+        "PO/AT_0.po Alarm_Thread.i::hlv");
+  }
+
+  verification <'V5.5.0(11)'> verify_show_alarm : PCA_VCP {
+    doc /* Raise each alarm.  Expected:  the control panel shows it as Alarm Visual's requirements
+      * have it. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::show_alarm; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.5.0(12)'> verify_sound_alarm : PCA_VCP {
+    doc /* Raise each alarm.  Expected:  the control panel sounds it as Alarm Audible's
+      * requirements have it. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::sound_alarm; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.5.0(13)'> verify_stop_silences_alarms : PCA_VCP {
+    doc /* Press the stop button during an alarm, and while alarms are inactivated.  Expected:
+      * every alarm falls silent and the inactivation ends. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::stop_silences_alarms; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.5.0(14)'> verify_inactivate_audible_alarms_indefinitely : PCA_VCP {
+    doc /* Inactivate the audible alarms indefinitely at the control panel, then raise an alarm.
+      * Expected:  it is shown but not heard. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::inactivate_audible_alarms_indefinitely; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.5.0(15)'> verify_inactivate_audible_alarms_temporarily : PCA_VCP {
+    doc /* Pause the audible alarms at the control panel, then raise an alarm.  Expected:  it is
+      * shown but not heard until the pause ends.
+      * Gap:  the design has no timer for the pause. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::inactivate_audible_alarms_temporarily; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.5.0(16)'> verify_cancel_alarm_signal_inactivation : PCA_VCP {
+    doc /* Inactivate the audible alarms, then cancel it, during an alarm.  Expected:  the alarm is
+      * heard again. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::cancel_alarm_signal_inactivation; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.5.0(17)'> verify_inactive_auditory_alarm_symbol : PCA_VCP {
+    doc /* Inactivate the audible alarms.  Expected:  the control panel displays Table D.201's
+      * inactive auditory alarm symbol. */
+    @VerificationMethod { kind = VerificationMethodKind::inspect; }
+    objective { verify PCARequirements::inactive_auditory_alarm_symbol; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.5.0(18)'> verify_alert_stop_start_sequence : PCA_VCP {
+    doc /* Repeat the same alert, stop and start.  actualValue:  how many times in ten minutes;
+      * alarmed:  infusion stops and an audible alarm sounds.
+      * Gap:  nothing in the design counts the sequence (ALERT_STOP_START is false). */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::alert_stop_start_sequence; }
+    attribute :>> actualValue : Natural;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : Natural = 2;
+    }
+  }
+
+  verification <'V5.5.0(19)'> verify_sound_of_audible_alarm : PCA_VCP {
+    doc /* Turn the pump on.  Expected:  after its self-test the control panel sounds the audible
+      * alarm. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::sound_of_audible_alarm; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.5.0(20)'> verify_display_of_visual_information : PCA_VCP {
+    doc /* Turn the pump on.  Expected:  after its self-test the control panel displays visual
+      * information. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::display_of_visual_information; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.5.0(21)'> verify_tactile_response : PCA_VCP {
+    doc /* Turn the pump on and press a button when asked.  Expected:  the control panel responds. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::tactile_response; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.5.0(22)'> verify_resume_infusion : PCA_VCP {
+    doc /* Stop the infusion, then press the start button.  actualValue:  the flow at the drug
+      * outlet.
+      * Gap:  no transition of Rate_Controller reads resume_infusion. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::resume_infusion; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : ToleranceCriterion {
+      attribute :>> nominal : iPCA_Types::FlowRate = prescription.basal_flow_rate;
+      attribute :>> tolerance : iPCA_Types::FlowRate = 0.5 [SI::mL/SI::h];
+    }
+  }
+
+  verification <'V5.5.0(23)'> verify_display_infusion_rate : PCA_VCP {
+    doc /* Infuse at each of the pump's rates.  actualValue:  the rate displayed. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::display_infusion_rate; }
+    attribute :>> actualValue : iPCA_Types::FlowRate;
+    constraint :>> criterion : EqualCriterion {
+      attribute :>> expected : iPCA_Types::FlowRate = commandedFlow;
+    }
+  }
+
+
+  // 5.6 Logging
+  verification <'V5.6.0(1)'> verify_event_log : PCA_VCP {
+    doc /* Use the pump, then read its event log.  Expected:  every action and every sensed event
+      * is there.
+      * Proved:  Event_Logger_Thread's log has every event it was sent, in order, and is what it
+      * puts out.
+      * Gap:  nothing is sent to it:  its one source, Boss_Thread, never sends via log_event, so
+      * in the design the log stays empty. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::event_log; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "EL.EL_correct";
+    attribute :>> po = ("PO/EL_0.po Event_Logger_Thread.i::elt1",
+        "PO/EL_0.po Event_Logger_Thread.i::elt2",
+        "PO/SYS_0.po Operation_Process.i::le_value");
+  }
+
+  verification <'V5.6.0(2)'> verify_fault_log : PCA_VCP {
+    doc /* Raise each fault, then read the fault log.  Expected:  each fault and its alarm or alert
+      * are there.
+      * Gap:  Alarm_Thread, the one source connected to the fault log, never sends via
+      * log_fault. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::fault_log; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.6.0(3)'> verify_time_stamp : PCA_VCP {
+    doc /* Read the event and fault logs.  Expected:  every entry has the time it occurred. */
+    @VerificationMethod { kind = VerificationMethodKind::inspect; }
+    objective { verify PCARequirements::time_stamp; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.6.0(4)'> verify_prescription_retention : PCA_VCP {
+    doc /* Turn the pump off and unplug it.  actualValue:  how long it retains the prescription. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::prescription_retention; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : ISQBase::DurationValue = 96 [SI::h];
+    }
+  }
+
+  verification <'V5.6.0(5)'> verify_log_retention : PCA_VCP {
+    doc /* Turn the pump off and unplug it.  actualValue:  how long it retains both logs. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::log_retention; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : ISQBase::DurationValue = 1000 [SI::h];
+    }
+  }
+
+  verification <'V5.6.0(6)'> verify_event_log_size : PCA_VCP {
+    doc /* Log typical events.  actualValue:  the time covered by the log when it first overwrites
+      * its oldest record.
+      * Gap:  the design keeps Event_Log_Size records, 1500, which is 50 a day;  the
+      * Requirements do not say how many are typical. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::event_log_size; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : ISQBase::DurationValue = 30 [SI::d];
+    }
+  }
+
+  verification <'V5.6.0(7)'> verify_fault_log_size : PCA_VCP {
+    doc /* Log faults.  actualValue:  how many are held when the oldest is first overwritten. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::fault_log_size; }
+    attribute :>> actualValue : Natural;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : Natural = 1000;
+    }
+  }
+
+  verification <'V5.6.0(7)-design'> verify_fault_log_size_design : PCA_VCP {
+    doc /* The design's fault log holds enough records.
+      * Gap:  it holds 150 (FaultLog's records are 0..150 too), so this case fails. */
+    @VerificationMethod { kind = VerificationMethodKind::analyze; }
+    objective { verify PCARequirements::fault_log_size; }
+    attribute :>> actualValue : Natural = iPCA_Properties::Fault_Log_Size;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : Natural = 1000;
+    }
+  }
+
+  verification <'V5.6.0(8)'> verify_real_time_clock : PCA_VCP {
+    doc /* Compare time stamps with a reference clock's.  actualValue:  the greatest error, either
+      * way. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::real_time_clock; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : ISQBase::DurationValue = 0.010 [SI::s];
+    }
+  }
+
+
+  // 5.7 Network Interface
+  verification <'V5.7.0(1)'> verify_network_operating_status : PCA_VCP {
+    doc /* Watch the network as the pump's status and rate change.  Expected:  each is transmitted. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::network_operating_status; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.7.0(2)'> verify_network_alarms : PCA_VCP {
+    doc /* Watch the network while raising events, alarms and warnings.  Expected:  each is
+      * transmitted. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::network_alarms; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.7.0(3)'> verify_network_bolus_duration : PCA_VCP {
+    doc /* Set a clinician's bolus's duration at a clinician console.  Expected:  the bolus lasts
+      * that long.
+      * Gap:  nothing in the design reads the duration the clinician chooses. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::network_bolus_duration; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.7.0(4)'> verify_network_KVO_rate : PCA_VCP {
+    doc /* Command KVO through the network interface during infusion.  actualValue:  the flow at
+      * the drug outlet.  1.5 ml/hr is the KVO rate, 1, and the basal tolerance, 0.5, the
+      * Requirements giving KVO none of its own.
+      * Proved:  from each state in which the pump infuses, Rate_Controller commands the KVO
+      * rate when pump_at_KVO_rate arrives, to which the network's command is connected. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::network_KVO_rate; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : RangeCriterion {
+      attribute :>> lowerBound : iPCA_Types::FlowRate = 1.0 [SI::mL/SI::h];
+      attribute :>> upperBound : iPCA_Types::FlowRate = 1.5 [SI::mL/SI::h];
+    }
+    attribute :>> proof = ("PCA.PCA_correct",
+        "InfusionRate.rate_reaches_patient");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpBasalRate",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpCCBRate",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_ButtonDuringSquare");
+  }
+
+  verification <'V5.7.0(5)'> verify_network_resume_infusion : PCA_VCP {
+    doc /* Stop the infusion, then resume it through the network interface.  actualValue:  the flow
+      * at the drug outlet.
+      * Gap:  no transition of Rate_Controller reads resume_infusion. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::network_resume_infusion; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : ToleranceCriterion {
+      attribute :>> nominal : iPCA_Types::FlowRate = prescription.basal_flow_rate;
+      attribute :>> tolerance : iPCA_Types::FlowRate = 0.5 [SI::mL/SI::h];
+    }
+  }
+
+  verification <'V5.7.0(6)'> verify_stand_alone : PCA_VCP {
+    doc /* Repeat the infusion cases with no network, and lose the network during one.  Expected:
+      * they pass as before. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::stand_alone; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.7.0(7)'> verify_network_inactivate_alarms : PCA_VCP {
+    doc /* Inactivate the alarms through the network interface.  Expected:  they are inactivated. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::network_inactivate_alarms; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+
+  // 5.8 Drug Reservoir
+  verification <'V5.8.0(1)'> verify_drug_reservoir : PCA_VCP {
+    doc /* Load a drug container.  Expected:  the reservoir holds it. */
+    @VerificationMethod { kind = VerificationMethodKind::demo; }
+    objective { verify PCARequirements::drug_reservoir; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.8.0(2)'> verify_reservoir_contents : PCA_VCP {
+    doc /* Infuse from a full reservoir.  Expected:  the pump measures its contents throughout. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::reservoir_contents; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.8.0(3)'> verify_reservoir_tolerance : PCA_VCP {
+    doc /* Compare the pump's measured volume with the reservoir's, from full to empty.
+      * actualValue:  the volume the pump measures.
+      * Gap:  this tolerance is no less than the thresholds of the low-reservoir warning, 1 ml,
+      * and the empty-reservoir alarm, 0.5 ml, so a pump that passes may still warn late or not
+      * at all. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::reservoir_tolerance; }
+    attribute :>> actualValue : iPCA_Types::DrugVolume;
+    constraint :>> criterion : ToleranceCriterion {
+      attribute :>> nominal : iPCA_Types::DrugVolume = referenceVolume;
+      attribute :>> tolerance : iPCA_Types::DrugVolume = 1.0 [SI::mL];
+    }
+  }
+
+  verification <'V5.8.0(4)'> verify_drug_label : PCA_VCP {
+    doc /* Inspect filled prescriptions.  Expected:  each label has every item the requirement
+      * lists. */
+    @VerificationMethod { kind = VerificationMethodKind::inspect; }
+    objective { verify PCARequirements::drug_label; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.8.0(5)'> verify_enter_prescription : PCA_VCP {
+    doc /* Load the reservoir without scanning the label.  Expected:  the pump does not infuse. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::enter_prescription; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.8.0(6)'> verify_prescription_confirmation : PCA_VCP {
+    doc /* Follow the loading procedure.  Expected:  the clinician must confirm that the
+      * prescription is the patient's. */
+    @VerificationMethod { kind = VerificationMethodKind::inspect; }
+    objective { verify PCARequirements::prescription_confirmation; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.8.0(8)'> verify_drug_in_library : PCA_VCP {
+    doc /* Scan prescriptions whose drug code is, and is not, in the drug library.  Expected:  only
+      * the first is accepted.
+      * Proved:  a prescription is approved only if its drug code, name and concentration match
+      * those of the drug library's record. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::drug_in_library; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("PC.PC_correct",
+        "DL.DL_correct");
+    attribute :>> po = ("PO/PC_0.po Prescription_Checker.i::getrx",
+        "PO/PC_0.po Prescription_Checker.i::getdr",
+        "PO/PC_0.po Prescription_Checker.i::check",
+        "PO/PC_0.po Prescription_Checker.i::badrx",
+        "PO/PC_0.po Prescription_Checker.i::dnil",
+        "PO/DL_0.po Drug_Library_Thread.i::dlt3",
+        "PO/SYS_0.po Operation_Process.i::gdr_value",
+        "PO/SYS_0.po Operation_Process.i::tdr",
+        "PO/SYS_0.po Operation_Process.i::ndf_2");
+  }
+
+  verification <'V5.8.0(9)'> verify_low_reservoir_warning : PCA_VCP {
+    doc /* Infuse until the reservoir is nearly empty.  actualValue:  the volume the reservoir
+      * measures;  alarmed:  the low-reservoir warning is issued.
+      * Proved:  when the reservoir reports it is low, in normal, Alarm_Thread issues the
+      * warning.
+      * Gap:  the design's reservoir has no behavior:  the volume at which it reports is not
+      * modeled. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::low_reservoir_warning; }
+    attribute :>> actualValue : iPCA_Types::DrugVolume;
+    constraint :>> criterion : AlarmBelowCriterion {
+      attribute :>> threshold : iPCA_Types::DrugVolume = 1.0 [SI::mL];
+    }
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = "PO/AT_0.po Alarm_Thread.i::lr";
+  }
+
+  verification <'V5.8.0(10)'> verify_empty_reservoir_alarm : PCA_VCP {
+    doc /* Infuse until the reservoir is empty.  actualValue:  the volume the reservoir measures;
+      * alarmed:  the empty-reservoir alarm is issued and the pump stops.
+      * Proved:  when the reservoir reports it is empty, Alarm_Thread issues the alarm and stops
+      * the pump.
+      * Gap:  the design's reservoir has no behavior:  the volume at which it reports is not
+      * modeled. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::empty_reservoir_alarm; }
+    attribute :>> actualValue : iPCA_Types::DrugVolume;
+    constraint :>> criterion : AlarmBelowCriterion {
+      attribute :>> threshold : iPCA_Types::DrugVolume = 0.5 [SI::mL];
+    }
+    attribute :>> proof = ("AT.AT_correct",
+        "StopPump.alarm_thread_halts");
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::er",
+        "PO/AT_0.po Alarm_Thread.i::er_low",
+        "PO/AT_0.po Alarm_Thread.i::er_max",
+        "PO/AT_0.po Alarm_Thread.i::er_hard",
+        "PO/AT_0.po Alarm_Thread.i::er_prime",
+        "PO/AT_0.po Alarm_Thread.i::er_btty",
+        "PO/AT_0.po Alarm_Thread.i::er_over",
+        "PO/AT_0.po Alarm_Thread.i::er_under");
+  }
+
+
+  // 5.9 Drug Library
+  verification <'V5.9.0(1)'> verify_drug_library : PCA_VCP {
+    doc /* Load a drug library through the pump's communication port.  Expected:  the pump then
+      * uses it.
+      * Proved:  once loaded, Drug_Library_Thread's library is the one loaded. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::drug_library; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "DL.DL_correct";
+    attribute :>> po = ("PO/DL_0.po Drug_Library_Thread.i::dlt1",
+        "PO/DL_0.po Drug_Library_Thread.i::dlt2");
+  }
+
+  verification <'V5.9.0(2)'> verify_drug_library_entry : PCA_VCP {
+    doc /* Inspect drug library entries.  Expected:  each has every element of Table Data Elements
+      * of a Drug Library Entry. */
+    @VerificationMethod { kind = VerificationMethodKind::inspect; }
+    objective { verify PCARequirements::drug_library_entry; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.9.0(3)'> verify_drug_library_checking : PCA_VCP {
+    doc /* Scan prescriptions within and outside the drug library's limits.  Expected:  infusion
+      * can start only with the first, or with a soft limit the clinician confirmed.
+      * Proved:  prescription_okay is sent only with the prescription valid, within its hard
+      * limits, and within its soft ones or approved by the clinician. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::drug_library_checking; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("PC.PC_correct",
+        "WholeSystem.OpenPCA_correct");
+    attribute :>> po = ("PO/PC_0.po Prescription_Checker.i::check",
+        "PO/PC_0.po Prescription_Checker.i::badrx",
+        "PO/PC_0.po Prescription_Checker.i::okhard",
+        "PO/PC_0.po Prescription_Checker.i::badhard",
+        "PO/PC_0.po Prescription_Checker.i::oksoft",
+        "PO/PC_0.po Prescription_Checker.i::badsoft",
+        "PO/PC_0.po Prescription_Checker.i::yessoft",
+        "PO/SYS_0.po Operation_Thread_Group.i::rxok",
+        "PO/SYS_0.po Operation_Thread_Group.i::bi");
+  }
+
+  verification <'V5.9.0(4)'> verify_unknown_drug : PCA_VCP {
+    doc /* Scan a prescription whose drug is not in the library.  Expected:  the user interface
+      * says so, the fault log records it, and the pump remains stopped.
+      * Proved:  no_drug_found is sent only when no record of the library has the drug's code,
+      * and the prescription is then not approved.
+      * Gap:  Alarm_Thread never reads drug_not_in_library, nor sends via log_fault, so no fault
+      * is logged. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::unknown_drug; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("DL.DL_correct",
+        "PC.PC_correct");
+    attribute :>> po = ("PO/DL_0.po Drug_Library_Thread.i::dlt3",
+        "PO/PC_0.po Prescription_Checker.i::dnil",
+        "PO/SYS_0.po Operation_Process.i::ndf_2");
+  }
+
+
+  // 5.10 Scanner
+  verification <'V5.10.0(1)'> verify_patients_wristband : PCA_VCP {
+    doc /* Scan valid and invalid patient wristbands.  Expected:  only the valid are read and
+      * authenticated. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::patients_wristband; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.10.0(2)'> verify_clinicians_badge : PCA_VCP {
+    doc /* Scan valid and invalid clinician badges.  Expected:  only the valid are read and
+      * authenticated. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::clinicians_badge; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V5.10.0(3)'> verify_drugs_package_label : PCA_VCP {
+    doc /* Scan valid and invalid drug package labels.  Expected:  only the valid are read and
+      * authenticated. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::drugs_package_label; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+
+  // 6.1 Safety Architecture
+  verification <'V6.1.0(1)'> verify_safety_architecture : PCA_VCP {
+    doc /* Inspect the architecture.  Expected:  fault detection and response (the safety subsystem
+      * and the error detector) are separate from normal operation (the operation subsystem). */
+    @VerificationMethod { kind = VerificationMethodKind::inspect; }
+    objective { verify PCARequirements::safety_architecture; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+
+  // 6.2 Anomaly Detection and Response
+  verification <'V6.2.0(1)'> verify_complete_pump_stroke : PCA_VCP {
+    doc /* Press the stop button in the middle of a pump stroke.  Expected:  the stroke is
+      * completed, then the pump stops. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::complete_pump_stroke; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V6.2.0(2)'> verify_continuous_reverse_delivery : PCA_VCP {
+    doc /* Repeat reverse_flow's case in normal use and with each single fault.  actualValue:  the
+      * flow at the drug outlet, negative if into the pump. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::continuous_reverse_delivery; }
+    attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
+    }
+  }
+
+  verification <'V6.2.0(3)'> verify_air_in_line_alarm : PCA_VCP {
+    doc /* Inject a detectable air bubble during infusion.  Expected:  the air-in-line alarm is
+      * issued and the pump stops.
+      * Proved:  when a bubble is reported to it, Alarm_Thread issues the alarm and stops the
+      * pump.  That the monitor reports every bubble is not guaranteed. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::air_in_line_alarm; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("AT.AT_correct",
+        "StopPump.alarm_thread_halts");
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::bub",
+        "PO/AT_0.po Alarm_Thread.i::bub_low",
+        "PO/AT_0.po Alarm_Thread.i::bub_max",
+        "PO/AT_0.po Alarm_Thread.i::bub_hard",
+        "PO/AT_0.po Alarm_Thread.i::bub_prime",
+        "PO/AT_0.po Alarm_Thread.i::bub_btty",
+        "PO/AT_0.po Alarm_Thread.i::bub_over",
+        "PO/AT_0.po Alarm_Thread.i::bub_under");
+  }
+
+  verification <'V6.2.0(4)'> verify_upstream_occlusion_alarm : PCA_VCP {
+    doc /* Occlude the tube on the reservoir's side ever more.  actualValue:  the occlusion's
+      * pressure;  alarmed:  the upstream occlusion alarm is issued.
+      * Proved:  when the occlusion is reported to it, Alarm_Thread issues the alarm and stops
+      * the pump.  The pressure at which the monitor reports it is the hardware's, and only
+      * tested. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::upstream_occlusion_alarm; }
+    attribute :>> actualValue : ISQMechanics::PressureValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQMechanics::PressureValue = 1 [USCustomaryUnits::psi];
+    }
+    attribute :>> proof = ("AT.AT_correct",
+        "StopPump.alarm_thread_halts");
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::uso",
+        "PO/AT_0.po Alarm_Thread.i::uso_low",
+        "PO/AT_0.po Alarm_Thread.i::uso_max",
+        "PO/AT_0.po Alarm_Thread.i::uso_hard",
+        "PO/AT_0.po Alarm_Thread.i::uso_prime",
+        "PO/AT_0.po Alarm_Thread.i::uso_btty",
+        "PO/AT_0.po Alarm_Thread.i::uso_over",
+        "PO/AT_0.po Alarm_Thread.i::uso_under");
+  }
+
+  verification <'V6.2.0(5)'> verify_downstream_occlusion_alarm : PCA_VCP {
+    doc /* Occlude the tube on the patient's side ever more.  actualValue:  the occlusion's
+      * pressure;  alarmed:  the downstream occlusion alarm is issued.
+      * Proved:  when the occlusion is reported to it, Alarm_Thread issues the alarm and stops
+      * the pump.  The pressure at which the monitor reports it is the hardware's, and only
+      * tested. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::downstream_occlusion_alarm; }
+    attribute :>> actualValue : ISQMechanics::PressureValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQMechanics::PressureValue = 10 [USCustomaryUnits::psi];
+    }
+    attribute :>> proof = ("AT.AT_correct",
+        "StopPump.alarm_thread_halts");
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::dso",
+        "PO/AT_0.po Alarm_Thread.i::dso_low",
+        "PO/AT_0.po Alarm_Thread.i::dso_max",
+        "PO/AT_0.po Alarm_Thread.i::dso_hard",
+        "PO/AT_0.po Alarm_Thread.i::dso_prime",
+        "PO/AT_0.po Alarm_Thread.i::dso_btty",
+        "PO/AT_0.po Alarm_Thread.i::dso_over",
+        "PO/AT_0.po Alarm_Thread.i::dso_under");
+  }
+
+  verification <'V6.2.0(6)'> verify_occlusion_alarm : PCA_VCP {
+    doc /* Occlude the tube in the middle of a pump stroke.  Expected:  the pump stops at once,
+      * without completing the stroke.
+      * Proved:  Alarm_Thread's stop reaches the pump.  No theorem bounds how soon, nor speaks
+      * of strokes. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::occlusion_alarm; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "StopPump.alarm_thread_halts";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::uso",
+        "PO/AT_0.po Alarm_Thread.i::dso",
+        "PO/SYS_0.po PCA_Function.i::ha_1");
+  }
+
+  verification <'V6.2.0(7)'> verify_empty_reservoir_completes_stroke : PCA_VCP {
+    doc /* Empty the reservoir in the middle of a pump stroke.  Expected:  the stroke is completed,
+      * then the pump stops.
+      * Proved:  Alarm_Thread's stop reaches the pump.  Nothing in the design tells the pump to
+      * complete this stroke but not an occluded one. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::empty_reservoir_completes_stroke; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "StopPump.alarm_thread_halts";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::er",
+        "PO/SYS_0.po PCA_Function.i::ha_1");
+  }
+
+  verification <'V6.2.0(8)'> verify_open_door_alarm : PCA_VCP {
+    doc /* Open the reservoir door during infusion.  Expected:  the open door alarm is issued.
+      * Gap:  Alarm_Thread never reads door_open. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::open_door_alarm; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+
+  // 6.3 Power Supply
+  verification <'V6.3.0(1)'> verify_battery_backup : PCA_VCP {
+    doc /* Interrupt the mains during infusion with a charged battery.  actualValue:  how long
+      * infusion goes on, in all, within an hour. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::battery_backup; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : ISQBase::DurationValue = 10 [SI::min];
+    }
+  }
+
+  verification <'V6.3.0(1)-design'> verify_battery_backup_design : PCA_VCP {
+    doc /* The design's battery duration is enough. */
+    @VerificationMethod { kind = VerificationMethodKind::analyze; }
+    objective { verify PCARequirements::battery_backup; }
+    attribute :>> actualValue : ISQBase::DurationValue = iPCA_Properties::Battery_Power_Duration;
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : ISQBase::DurationValue = 10 [SI::min];
+    }
+  }
+
+  verification <'V6.3.0(2)'> verify_remaining_battery_minutes : PCA_VCP {
+    doc /* Interrupt the mains during infusion.  Expected:  the user interface shows that the pump
+      * is on battery, and the minutes left.
+      * Proved:  Power_Control's Using_Battery_Power is true exactly when the battery supplies
+      * current, and its remaining time is REMAINING_BATTERY_TIME, by assumption (AXIOM_RBT) the
+      * time it computes. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::remaining_battery_minutes; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "PWC.PWC_correct";
+    attribute :>> po = "PO/PWC_0.po Power_Control.i::bbc1";
+  }
+
+  verification <'V6.3.0(3)'> verify_remaining_battery_accuracy : PCA_VCP {
+    doc /* Run the pump on battery until it stops.  actualValue:  at each sample, the time it
+      * estimated was left. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::remaining_battery_accuracy; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : ToleranceCriterion {
+      attribute :>> nominal : ISQBase::DurationValue = referenceTime;
+      attribute :>> tolerance : ISQBase::DurationValue = 0.25 * referenceTime;
+    }
+  }
+
+  verification <'V6.3.0(4)'> verify_low_battery_warning : PCA_VCP {
+    doc /* Run the pump on battery until it stops.  actualValue:  the estimated battery life left;
+      * alarmed:  the low-battery warning is issued.
+      * Proved:  Power_Control, each period, warns only when the battery's voltage is below
+      * Low_Battery_Voltage, and Alarm_Thread, in normal, issues its warning.  That this voltage
+      * means 3 minutes left is the case low_battery_warning_design's. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::low_battery_warning; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmBelowCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 3 [SI::min];
+    }
+    attribute :>> proof = ("PWC.PWC_correct",
+        "AT.AT_correct");
+    attribute :>> po = ("PO/PWC_0.po Power_Control.i::bbc1",
+        "PO/AT_0.po Alarm_Thread.i::btlo");
+  }
+
+  verification <'V6.3.0(4)-design'> verify_low_battery_warning_design : PCA_VCP {
+    doc /* The battery life left at the design's Low_Battery_Voltage, taking life to be in
+      * proportion to voltage as iPCA_Properties does, is at least the warning's 3 minutes. */
+    @VerificationMethod { kind = VerificationMethodKind::analyze; }
+    objective { verify PCARequirements::low_battery_warning; }
+    attribute :>> actualValue : ISQBase::DurationValue = iPCA_Properties::Battery_Power_Duration *
+      (iPCA_Properties::Low_Battery_Voltage / iPCA_Properties::Full_Battery_Voltage);
+    constraint :>> criterion : MinimumCriterion {
+      attribute :>> lowerBound : ISQBase::DurationValue = 3 [SI::min];
+    }
+  }
+
+  verification <'V6.3.0(5)'> verify_battery_failure_alarm : PCA_VCP {
+    doc /* Install a failed battery.  Expected:  the battery failure alarm is issued.
+      * Proved:  Power_Control reports a defective battery only when its voltage is below
+      * Defective_Battery_Voltage, and Alarm_Thread, in the states that hear it, issues the
+      * alarm. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::battery_failure_alarm; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("PWC.PWC_correct",
+        "AT.AT_correct");
+    attribute :>> po = ("PO/PWC_0.po Power_Control.i::bbc1",
+        "PO/AT_0.po Alarm_Thread.i::d");
+  }
+
+  verification <'V6.3.0(6)'> verify_voltage_out_of_range_warning : PCA_VCP {
+    doc /* Vary the power supply's voltage.  actualValue:  that voltage;  alarmed:  the voltage
+      * out-of-range warning is issued and the pump switches to battery.  The Requirements give
+      * no range:  these are the design's.
+      * Proved:  Power_Control sends voltage_oor only when the power supply's voltage is out of
+      * range.
+      * Gap:  Alarm_Thread never reads voltage_oor, so no warning is issued. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::voltage_out_of_range_warning; }
+    attribute :>> actualValue : Physical_Types::Voltage;
+    constraint :>> criterion : AlarmOutsideCriterion {
+      attribute :>> lowerBound : Physical_Types::Voltage = iPCA_Properties::Minimum_Power_Voltage;
+      attribute :>> upperBound : Physical_Types::Voltage = iPCA_Properties::Maximum_Power_Voltage;
+    }
+    attribute :>> proof = "PWC.PWC_correct";
+    attribute :>> po = "PO/PWC_0.po Power_Control.i::bbc1";
+  }
+
+  verification <'V6.3.0(7)'> verify_leakage_current : PCA_VCP {
+    doc /* Measure the pump's leakage current;  150 microA is 0.000150 A. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::leakage_current; }
+    attribute :>> actualValue : Physical_Types::Current;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : Physical_Types::Current = 0.000150 [SI::A];
+    }
+  }
+
+  verification <'V6.3.0(8)'> verify_component_failure : PCA_VCP {
+    doc /* Fail each component in turn.  Expected:  at worst the pump stops. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::component_failure; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V6.3.0(9)'> verify_electromagnetically_compatible : PCA_VCP {
+    doc /* Test the pump to IEC 60601-1-2.  Expected:  it passes. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::electromagnetically_compatible; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V6.3.0(10)'> verify_electrostatic_discharge : PCA_VCP {
+    doc /* Discharge static electricity to the pump during infusion.  Expected:  it goes on
+      * infusing. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::electrostatic_discharge; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V6.3.0(11)'> verify_filter_power_interference : PCA_VCP {
+    doc /* Put interference on the mains during infusion.  Expected:  it goes on infusing. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::filter_power_interference; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+
+  // 6.4 Diagnostics and Fail-Stop
+  verification <'V6.4.0(1)'> verify_power_on_self_test : PCA_VCP {
+    doc /* Turn the pump on with each fault its self-test looks for.  Expected:  the POST alarm, no
+      * infusion, a fault log record, and the reason displayed. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::power_on_self_test; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V6.4.0(2)'> verify_periodic_self_tests : PCA_VCP {
+    doc /* Run the pump for a long time, introducing each fault its self-tests look for.  Expected:
+      * the self-test alarm, the pump stopped, a fault log record, and the reason displayed. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::periodic_self_tests; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V6.4.0(3)'> verify_continuous_fault_detection : PCA_VCP {
+    doc /* Introduce faults during infusion:  a thread's missed heartbeat, memory errors.
+      * Expected:  each is masked or detected.
+      * Proved:  the error detector's halt arrives at the pump, and Rate_Controller commands 0
+      * on hw_detected_failure.  That the error detector, hardware, detects each fault is relied
+      * on. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::continuous_fault_detection; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("StopPump.error_detector_halts",
+        "PCA.PCA_correct");
+    attribute :>> po = ("PO/SYS_0.po PCA_Function.i::ha_2",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure");
+  }
+
+  verification <'V6.4.0(4)'> verify_single_event_upsets : PCA_VCP {
+    doc /* Inject single-event upsets.  Expected:  each is masked, or detected and the pump stops. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::single_event_upsets; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V6.4.0(5)'> verify_masked_faults : PCA_VCP {
+    doc /* Introduce faults that are masked.  Expected:  each is in the fault log, and no alarm is
+      * raised. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::masked_faults; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V6.4.0(6)'> verify_hardware_detected_faults : PCA_VCP {
+    doc /* Introduce hardware faults that are not masked.  Expected:  a fault alarm, the pump
+      * stopped, a fault log record, and the reason displayed.
+      * Proved:  the error detector's halt arrives at the pump, and Rate_Controller commands 0
+      * on hw_detected_failure.  That the error detector, hardware, detects each fault is relied
+      * on. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::hardware_detected_faults; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("StopPump.error_detector_halts",
+        "PCA.PCA_correct");
+    attribute :>> po = ("PO/SYS_0.po PCA_Function.i::ha_2",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure");
+  }
+
+  verification <'V6.4.0(7)'> verify_hardware_fault_indicator : PCA_VCP {
+    doc /* Introduce hardware faults that disable the control panel.  Expected:  the indicator
+      * lights.
+      * Proved:  the LED is commanded on exactly when the error detector's signal says that
+      * hardware has failed. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::hardware_fault_indicator; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("FL.FL_correct",
+        "SYS.Safety_i.Safety_i_correct",
+        "SYS.iPCA_Safety_i.iPCA_Safety_i_correct");
+    attribute :>> po = ("PO/FL_0.po Failure_LED.i::led1",
+        "PO/SYS_0.po Safety.i::i",
+        "PO/SYS_0.po iPCA_Safety.i::i");
+  }
+
+
+  // 6.5 Tamper-Resistant Door
+  verification <'V6.5.0(1)'> verify_tamper_resistant_door : PCA_VCP {
+    doc /* Try to reach the drug reservoir, and to change the prescription, during infusion without
+      * the key.  Expected:  neither is possible. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::tamper_resistant_door; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V6.5.0(2)'> verify_door_closed_and_locked : PCA_VCP {
+    doc /* Try to start infusion with the door open, and closed but unlocked.  Expected:  the pump
+      * does not infuse. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::door_closed_and_locked; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V6.5.0(3)'> verify_door_key : PCA_VCP {
+    doc /* Inspect the hospital's key-handling procedures.  Expected:  only the attending clinician
+      * has access to the key. */
+    @VerificationMethod { kind = VerificationMethodKind::inspect; }
+    objective { verify PCARequirements::door_key; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V6.5.0(4)'> verify_pump_case : PCA_VCP {
+    doc /* Try to breach the case and the door.  Expected:  the case is at least as difficult. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::pump_case; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+
+  // 6.6 Biocompatibility
+  verification <'V6.6.0(1)'> verify_biocompatible : PCA_VCP {
+    doc /* Inspect the material certificates of every part that contacts fluid.  Expected:  each is
+      * biocompatible. */
+    @VerificationMethod { kind = VerificationMethodKind::inspect; }
+    objective { verify PCARequirements::biocompatible; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V6.6.0(2)'> verify_cleaned_and_disinfected : PCA_VCP {
+    doc /* Clean and disinfect a used pump by its instructions.  Expected:  it is clean,
+      * disinfected and undamaged. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::cleaned_and_disinfected; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+
+  // 6.7 Mechanical
+  verification <'V6.7.0(1)'> verify_minimize_drug_leakage : PCA_VCP {
+    doc /* Infuse a full reservoir into a container.  actualValue:  the volume that leaks. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::minimize_drug_leakage; }
+    attribute :>> actualValue : iPCA_Types::DrugVolume;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : iPCA_Types::DrugVolume {
+        doc /* the Requirements give none:  to be chosen */ }
+    }
+  }
+
+
+  // 7.1 Authentication
+  verification <'V7.1.0(1)'> verify_clinician_authentication : PCA_VCP {
+    doc /* Try to operate the pump as an authorized clinician, as an unauthorized one and with no
+      * badge.  Expected:  only the first can. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::clinician_authentication; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V7.1.0(2)'> verify_patient_authentication : PCA_VCP {
+    doc /* Scan wristbands of an admitted patient and of others.  Expected:  only the first is
+      * accepted. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::patient_authentication; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V7.1.0(3)'> verify_prescription_authentication : PCA_VCP {
+    doc /* Scan prescriptions valid for the patient, for another patient, and forged.  Expected:
+      * only the first is accepted. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::prescription_authentication; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V7.1.0(4)'> verify_drug_library_authentication : PCA_VCP {
+    doc /* Load authentic and altered drug libraries.  Expected:  only the authentic is accepted. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::drug_library_authentication; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+
+  // 7.2 Confidentiality
+  verification <'V7.2.0(1)'> verify_confidentiality : PCA_VCP {
+    doc /* Try to read patient information from the pump, its network traffic and its storage
+      * without authorization.  Expected:  none can be read. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::confidentiality; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+
+  // 7.3 Provisioning
+  verification <'V7.3.0(1)'> verify_provisioning_jack : PCA_VCP {
+    doc /* Inspect the pump, and try to provision keys other than through the jack.  Expected:  the
+      * jack is distinct from those of normal operation, and nothing else works. */
+    @VerificationMethod { kind = (VerificationMethodKind::inspect, VerificationMethodKind::test); }
+    objective { verify PCARequirements::provisioning_jack; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V7.3.0(2)'> verify_protected_jack : PCA_VCP {
+    doc /* Inspect the pump.  Expected:  only authorized technical personnel can reach the jack. */
+    @VerificationMethod { kind = VerificationMethodKind::inspect; }
+    objective { verify PCARequirements::protected_jack; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V7.3.0(3)'> verify_provisioning_channel_disjointness : PCA_VCP {
+    doc /* Try to provision and re-provision keys through the network.  Expected:  neither is
+      * possible. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::provisioning_channel_disjointness; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'V7.3.0(4)'> verify_provisioning_unitarily : PCA_VCP {
+    doc /* Provision keys, and interrupt it.  Expected:  they are transferred in a single block,
+      * all or none. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::provisioning_unitarily; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+}

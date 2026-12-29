@@ -5,7 +5,7 @@
    "type": "git",
    "subDir": "Lean4SFS",
    "scope": "",
-   "rev": "a66a7e46c332b80c2143aa163a4117d62028973d",
+   "rev": "939f5a6239a030e68dacaff4d8320d8ac97e8498",
    "name": "SFS",
    "manifestFile": "lake-manifest.json",
    "inputRev": "main",

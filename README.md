@@ -47,6 +47,62 @@ Syside 1.1.0's command-line check reports four errors in `iPCA_Power.sysml` (`No
 doesn't show them. The bug depends on the order the files are read in: a `meta` reference to a part
 definition, made from another file read first, stops an `assign` target in an `if` from resolving.
 
+### Using the standard library instead
+
+The model can also be checked against the standard library, OMG's `sysml.library`, without SFS's
+changes to it. It still needs twelve of the SFS library's own files, four small edits, and
+AADL-Library, AADL++ and `AssurancePremis` as before.
+
+This changes two of the model's files, so do it in a second clone. The commands are for macOS or
+Linux.
+
+1. Clone the pump again, beside the first, and work in that folder:
+
+       git clone https://github.com/brlarson/Open-PCA-Pump.git Open-PCA-Pump-std
+       cd Open-PCA-Pump-std
+
+2. Copy the SFS files that the pump uses into a folder of their own, beside the others:
+
+       mkdir ../SFS-additions
+       for f in Assert.sysml AssertKinds.sysml Assertion.kerml DispatchTriggers.kerml Domain.kerml \
+           FlatStates.sysml ItemPortInterface.sysml Regions.kerml Specifications.sysml \
+           Tangibility.kerml UseCaseConformance.sysml VCP.sysml; do
+         cp "../SFS-library/sysml.library/SFS library/$f" ../SFS-additions/
+       done
+
+3. In three of the copies, remove what depends on features that SFS adds to the standard library
+   (`Base::noValue`, `Occurrence::frameOfReference`, `TransitionPerformance::waitsForGuard`):
+
+       perl -ni -e 's/ default noValue as Region//; print unless /import Base::noValue;/' ../SFS-additions/Tangibility.kerml
+       perl -ni -e 'print unless /and o\.frameOfReference == /' ../SFS-additions/Regions.kerml
+       perl -ni -e 'print unless /:>> waitsForGuard = true;/' ../SFS-additions/FlatStates.sysml
+
+4. In the pump, convert the clock's time to an `Instant`. In SFS, `Clock::currentTime` is one; in
+   the standard library it is a number. Only `Patient_Bolus_Checker.i` reads it, in three places:
+
+       perl -pi -e 's/localClock\.currentTime/instant(localClock.currentTime as TimeInSeconds)/ unless /being now/' iPCA_Operation_Threads.sysml
+
+5. In `syside.toml`, delete the `std` line, so that Syside uses the standard library that comes with
+   it, and add the new folder to `include`:
+
+       perl -ni -e 's/^include = \[/include = ["..\/SFS-additions", /; print unless /^std = /' syside.toml
+
+6. Check it:
+
+       syside check .
+
+Syside 1.2.0 then reports no errors. To use a copy of
+[SysML-v2-Release](https://github.com/Systems-Modeling/SysML-v2-Release) rather than the library that
+comes with Syside, set `std` to its `sysml.library`. With release 2026-07, Syside 1.2.0 reports two
+errors in the library's own `Occurrences.kerml`, and none in the pump. Other tools have not been
+tried.
+
+**What this does and doesn't give.** It checks the model's names, types and structure. The meaning
+is then the standard library's, not SFS's: an expression is a performance rather than an immediate
+value, and nothing says that a dispatch transition waits for its guard. The `@Assert` formulas can
+stay, as they are metadata, but the proofs in `Lean/` are about the model under SFS and don't carry
+over.
+
 ### Checking the proofs with Lean
 
 Install Lean with [elan](https://github.com/leanprover/elan), Lean's toolchain manager. Lake comes with it.

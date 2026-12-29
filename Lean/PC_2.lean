@@ -22,9 +22,9 @@ namespace PC_2.Prescription_Checker.i
 `P implies Q` at every instant `now`.
 
 ```
-P [1353] << true >>
-S [1353] ->
-Q [1419] << (((I[[Prescription_Checker::myRx::code,now]] =
+P [1400] << true >>
+S [1400] ->
+Q [1466] << (((I[[Prescription_Checker::myRx::code,now]] =
                 I[[Prescription_Checker::myDrugRecord::code,now]])
                 and (I[[Prescription_Checker::myRx::drug_name,now]] =
                 I[[Prescription_Checker::myDrugRecord::name,now]]))
@@ -50,7 +50,9 @@ theorem CheckRx_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -59,7 +61,9 @@ theorem CheckRx_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -71,7 +75,9 @@ theorem CheckRx_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -80,7 +86,9 @@ theorem CheckRx_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -115,9 +123,9 @@ theorem CheckRx_serban :
 `P implies Q` at every instant `now`.
 
 ```
-P [1355] << Rx_VALID() >>
-S [1354] ->
-Q [1431] << ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+P [1402] << Rx_VALID() >>
+S [1401] ->
+Q [1478] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])))
@@ -125,14 +133,19 @@ Q [1431] << ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
-            or (not ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+                and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+            or (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))) >>
+                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+                and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+               realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]]))))
+                >>
 ``` -/
 theorem RxValid_serban :
     holds (cond% << RxValid_serban : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -147,7 +160,9 @@ theorem RxValid_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -156,7 +171,9 @@ theorem RxValid_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -168,7 +185,9 @@ theorem RxValid_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -177,7 +196,9 @@ theorem RxValid_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -200,7 +221,7 @@ theorem RxValid_serban :
       and I[[Prescription_Checker::myRx::concentration,now]] =
       I[[Prescription_Checker::myDrugRecord::concentration,now]]))
     implies
-    (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+    ((((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
       and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])))
@@ -208,14 +229,18 @@ theorem RxValid_serban :
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
-      or (not ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+      or (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
       and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))))) >>) := by
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))))) >>) := by
   simp only [holds, id]; intros
   -- a guard or its negation
   exact Classical.em _
@@ -225,10 +250,10 @@ theorem RxValid_serban :
 `P implies Q` at every instant `now`.
 
 ```
-P [1357] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1404] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
-S [1356] ->
-Q [1449] << ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+S [1403] ->
+Q [1498] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
@@ -236,14 +261,19 @@ Q [1449] << ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
-            or (not ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+                and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
+            or (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))) >>
+                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+                and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+               realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))
+                >>
 ``` -/
 theorem HardLimitsMet_serban :
     holds (cond% << HardLimitsMet_serban : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -258,7 +288,9 @@ theorem HardLimitsMet_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -267,7 +299,9 @@ theorem HardLimitsMet_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -279,7 +313,9 @@ theorem HardLimitsMet_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -288,7 +324,9 @@ theorem HardLimitsMet_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -317,7 +355,9 @@ theorem HardLimitsMet_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and ((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -329,7 +369,9 @@ theorem HardLimitsMet_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -338,7 +380,9 @@ theorem HardLimitsMet_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -350,7 +394,9 @@ theorem HardLimitsMet_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -359,7 +405,9 @@ theorem HardLimitsMet_serban :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -369,7 +417,7 @@ theorem HardLimitsMet_serban :
       and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
       I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]))
     implies
-    (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+    ((((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
       and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
@@ -377,14 +425,18 @@ theorem HardLimitsMet_serban :
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
-      or (not ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
+      or (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
       and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))) >>) := by
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))) >>) := by
   simp only [holds, id]; intros
   -- a guard or its negation
   exact Classical.em _
@@ -396,7 +448,7 @@ theorem HardLimitsMet_serban :
 ```
 From: Prescription_Checker.i::getrx.1
 By: Accept
-P [1378] << (check_prescription@now and (exists v~Item that
+P [1425] << (check_prescription@now and (exists v~Item that
                                            v in
                                              I[[check_prescription::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(WaitForRx) ., now are
@@ -404,8 +456,8 @@ P [1378] << (check_prescription@now and (exists v~Item that
                          v in I[[check_prescription::incomingBuffer::elements,u]]))
                              or (quit@u and (exists v~Item that
                                                v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [1383] ->
-Q [1384] << check_prescription@now >>
+S [1430] ->
+Q [1431] << check_prescription@now >>
 ``` -/
 theorem «getrx.1.1» :
     holds (cond% << getrx_1_1 : check_prescription,the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception,quit,WaitForRx~Occurrence :
@@ -420,7 +472,9 @@ theorem «getrx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -429,7 +483,9 @@ theorem «getrx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -441,7 +497,9 @@ theorem «getrx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -450,7 +508,9 @@ theorem «getrx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -485,9 +545,9 @@ theorem «getrx.1.1» :
 ```
 From: Prescription_Checker.i::getrx.2
 By: Assignment
-P [1384] << check_prescription@now >>
-S [1385] ->
-Q [1386] << (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
+P [1431] << check_prescription@now >>
+S [1432] ->
+Q [1433] << (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
 ``` -/
 theorem «getrx.2.1» :
     holds (cond% << getrx_2_1 : check_prescription,the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -502,7 +562,9 @@ theorem «getrx.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -511,7 +573,9 @@ theorem «getrx.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -523,7 +587,9 @@ theorem «getrx.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -532,7 +598,9 @@ theorem «getrx.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -564,9 +632,9 @@ theorem «getrx.2.1» :
 ```
 From: Prescription_Checker.i::getrx.3
 By: Assignment
-P [1386] << AXIOM_Rx_DRUG_CODE() >>
-S [1387] ->
-Q [1388] << AXIOM_Rx_DRUG_CODE() and I[[Prescription_Checker::myRx::code,now]] =
+P [1433] << AXIOM_Rx_DRUG_CODE() >>
+S [1434] ->
+Q [1435] << AXIOM_Rx_DRUG_CODE() and I[[Prescription_Checker::myRx::code,now]] =
                 I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem «getrx.3.1» :
@@ -582,7 +650,9 @@ theorem «getrx.3.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -591,7 +661,9 @@ theorem «getrx.3.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -603,7 +675,9 @@ theorem «getrx.3.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -612,7 +686,9 @@ theorem «getrx.3.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -645,7 +721,7 @@ theorem «getrx.3.1» :
 ```
 From: Prescription_Checker.i::getdr.1
 By: Accept
-P [1395] << (the_drug_record@now and (exists v~Item that
+P [1442] << (the_drug_record@now and (exists v~Item that
                                         v in I[[the_drug_record::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(GettingDrugRecord) ., now are
                    not ((the_drug_record@u and (exists v~Item that
@@ -659,8 +735,8 @@ P [1395] << (the_drug_record@now and (exists v~Item that
                                                                       v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                           >>
-S [1400] ->
-Q [1401] << the_drug_record@now >>
+S [1447] ->
+Q [1448] << the_drug_record@now >>
 ``` -/
 theorem «getdr.1.1» :
     holds (cond% << getdr_1_1 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception,quit,GettingDrugRecord~Occurrence :
@@ -675,7 +751,9 @@ theorem «getdr.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -684,7 +762,9 @@ theorem «getdr.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -696,7 +776,9 @@ theorem «getdr.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -705,7 +787,9 @@ theorem «getdr.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -741,9 +825,9 @@ theorem «getdr.1.1» :
 ```
 From: Prescription_Checker.i::getdr.2
 By: Assignment
-P [1401] << the_drug_record@now >>
-S [1402] ->
-Q [1403] << (I[[the_drug_record::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
+P [1448] << the_drug_record@now >>
+S [1449] ->
+Q [1450] << (I[[the_drug_record::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
 ``` -/
 theorem «getdr.2.1» :
     holds (cond% << getdr_2_1 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -758,7 +842,9 @@ theorem «getdr.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -767,7 +853,9 @@ theorem «getdr.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -779,7 +867,9 @@ theorem «getdr.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -788,7 +878,9 @@ theorem «getdr.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -820,7 +912,7 @@ theorem «getdr.2.1» :
 ```
 From: Prescription_Checker.i::dnil.1
 By: Accept
-P [1408] << (drug_not_in_library@now and (exists v~Item that
+P [1455] << (drug_not_in_library@now and (exists v~Item that
                                             v in
                                             I[[drug_not_in_library::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(GettingDrugRecord) ., now are
@@ -835,8 +927,8 @@ P [1408] << (drug_not_in_library@now and (exists v~Item that
                                                                       v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                           >>
-S [1413] ->
-Q [1414] << drug_not_in_library@now >>
+S [1460] ->
+Q [1461] << drug_not_in_library@now >>
 ``` -/
 theorem «dnil.1.1» :
     holds (cond% << dnil_1_1 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception,quit,GettingDrugRecord~Occurrence :
@@ -851,7 +943,9 @@ theorem «dnil.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -860,7 +954,9 @@ theorem «dnil.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -872,7 +968,9 @@ theorem «dnil.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -881,7 +979,9 @@ theorem «dnil.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -917,9 +1017,9 @@ theorem «dnil.1.1» :
 ```
 From: Prescription_Checker.i::dnil
 By: reduce succession
-P [1414] << drug_not_in_library@now >>
-S [1415] ->
-Q [1366] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+P [1461] << drug_not_in_library@now >>
+S [1462] ->
+Q [1413] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 ``` -/
@@ -936,7 +1036,9 @@ theorem «dnil.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -945,7 +1047,9 @@ theorem «dnil.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -957,7 +1061,9 @@ theorem «dnil.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -966,7 +1072,9 @@ theorem «dnil.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -999,7 +1107,9 @@ theorem «dnil.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       or ((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
@@ -1007,7 +1117,9 @@ theorem «dnil.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- no drug found (drug_not_in_library's assumption)
@@ -1018,14 +1130,14 @@ theorem «dnil.2» :
 `P implies Q` at every instant `now`.
 
 ```
-P [1419] << ((I[[Prescription_Checker::myRx::code,now]] =
+P [1466] << ((I[[Prescription_Checker::myRx::code,now]] =
                 I[[Prescription_Checker::myDrugRecord::code,now]])
                 and (I[[Prescription_Checker::myRx::drug_name,now]] =
                 I[[Prescription_Checker::myDrugRecord::name,now]]))
                 and (I[[Prescription_Checker::myRx::concentration,now]] =
                 I[[Prescription_Checker::myDrugRecord::concentration,now]]) >>
-S [1419] ->
-Q [1355] << Rx_VALID() >>
+S [1466] ->
+Q [1402] << Rx_VALID() >>
 ``` -/
 theorem check :
     holds (cond% << check : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -1040,7 +1152,9 @@ theorem check :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1049,7 +1163,9 @@ theorem check :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -1061,7 +1177,9 @@ theorem check :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1070,7 +1188,9 @@ theorem check :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -1106,14 +1226,14 @@ theorem check :
 `P implies Q` at every instant `now`.
 
 ```
-P [1425] << not (((I[[Prescription_Checker::myRx::code,now]] =
+P [1472] << not (((I[[Prescription_Checker::myRx::code,now]] =
                 I[[Prescription_Checker::myDrugRecord::code,now]])
                 and (I[[Prescription_Checker::myRx::drug_name,now]] =
                 I[[Prescription_Checker::myDrugRecord::name,now]]))
                 and (I[[Prescription_Checker::myRx::concentration,now]] =
                 I[[Prescription_Checker::myDrugRecord::concentration,now]])) >>
-S [1425] ->
-Q [1366] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+S [1472] ->
+Q [1413] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 ``` -/
@@ -1130,7 +1250,9 @@ theorem badrx :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1139,7 +1261,9 @@ theorem badrx :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -1151,7 +1275,9 @@ theorem badrx :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1160,7 +1286,9 @@ theorem badrx :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -1196,7 +1324,9 @@ theorem badrx :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       or ((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
@@ -1204,7 +1334,9 @@ theorem badrx :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- not Rx_VALID(), the guard
@@ -1215,17 +1347,20 @@ theorem badrx :
 `P implies Q` at every instant `now`.
 
 ```
-P [1355] << Rx_VALID()
-            and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+P [1402] << Rx_VALID()
+            and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]]))) >>
-S [1431] ->
-Q [1357] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+                and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+                >>
+S [1478] ->
+Q [1404] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
 ``` -/
 theorem okhard :
@@ -1241,7 +1376,9 @@ theorem okhard :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1250,7 +1387,9 @@ theorem okhard :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -1262,7 +1401,9 @@ theorem okhard :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1271,7 +1412,9 @@ theorem okhard :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -1293,14 +1436,16 @@ theorem okhard :
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
       I[[Prescription_Checker::myDrugRecord::concentration,now]])
-      and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
       and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]]))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]]))))
     implies
     ((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
@@ -1313,7 +1458,9 @@ theorem okhard :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and ((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -1325,7 +1472,9 @@ theorem okhard :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1334,7 +1483,9 @@ theorem okhard :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -1346,7 +1497,9 @@ theorem okhard :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1355,7 +1508,9 @@ theorem okhard :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -1368,7 +1523,7 @@ theorem okhard :
   -- the guard is not HARD_LIMIT_VIOLATED();  the axioms are assumed
   obtain ⟨hE, hI, -⟩ := hA
   obtain ⟨hV, hg⟩ := hP
-  exact ⟨hV, fun h => h ⟨hg.1.1.1, hg.1.1.2, hg.1.2, hg.2⟩, hE, hI⟩
+  exact ⟨hV, fun h => h ⟨hg.1.1.1.1, hg.1.1.1.2, hg.1.1.2, hg.1.2, hg.2⟩, hE, hI⟩
 
 /-- Prescription_Checker.i: <<P>> -> <<P1>> in sequential composition for badhard
 
@@ -1377,17 +1532,20 @@ theorem okhard :
 ```
 From: Prescription_Checker.i::badhard
 By: reduce succession
-P [1355] << Rx_VALID()
-            and (not ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+P [1402] << Rx_VALID()
+            and (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))) >>
-S [1443] ->
-Q [1444] << HARD_LIMIT_VIOLATED() >>
+                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+                and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+               realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]]))))
+                >>
+S [1492] ->
+Q [1493] << HARD_LIMIT_VIOLATED() >>
 ``` -/
 theorem «badhard.1» :
     holds (cond% << badhard_1 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -1402,7 +1560,9 @@ theorem «badhard.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1411,7 +1571,9 @@ theorem «badhard.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -1423,7 +1585,9 @@ theorem «badhard.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1432,7 +1596,9 @@ theorem «badhard.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -1454,14 +1620,16 @@ theorem «badhard.1» :
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
       I[[Prescription_Checker::myDrugRecord::concentration,now]])
-      and (not ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      and (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
       and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))))
     implies
     ((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -1470,10 +1638,12 @@ theorem «badhard.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]]))))) >>) := by
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]]))))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- HARD_LIMIT_VIOLATED() is the guard
-  exact fun h => hP.2 ⟨⟨⟨h.1, h.2.1⟩, h.2.2.1⟩, h.2.2.2⟩
+  exact fun h => hP.2 ⟨⟨⟨⟨h.1, h.2.1⟩, h.2.2.1⟩, h.2.2.2.1⟩, h.2.2.2.2⟩
 
 /-- Prescription_Checker.i: <<P and hard_limit_violated@now and Occurs(hard_limit_violated,now)>> -> <<Q>> for output on event port hard_limit_violated (SendEventPort) in badhard.2
 
@@ -1482,11 +1652,11 @@ theorem «badhard.1» :
 ```
 From: Prescription_Checker.i::badhard.2
 By: SendEventPort
-P [1444] << HARD_LIMIT_VIOLATED()
+P [1493] << HARD_LIMIT_VIOLATED()
             and hard_limit_violated@now
             and Occurs(hard_limit_violated,now) >>
-S [1443] ->
-Q [1366] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+S [1492] ->
+Q [1413] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 ``` -/
@@ -1503,7 +1673,9 @@ theorem «badhard.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1512,7 +1684,9 @@ theorem «badhard.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -1524,7 +1698,9 @@ theorem «badhard.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1533,7 +1709,9 @@ theorem «badhard.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -1558,7 +1736,9 @@ theorem «badhard.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]]))) and hard_limit_violated@now
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]]))) and hard_limit_violated@now
       and Occurs(hard_limit_violated,now))
     implies
     ((not (exists j~Nat that j < valNat(I[[iPCA_Properties::Drug_Library_Size,now]])
@@ -1574,7 +1754,9 @@ theorem «badhard.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       or ((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
@@ -1582,7 +1764,9 @@ theorem «badhard.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- HARD_LIMIT_VIOLATED()
@@ -1595,18 +1779,21 @@ theorem «badhard.2.1» :
 ```
 From: Prescription_Checker.i::oksoft.1.1
 By: SendEventPort
-P [1357] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
-            and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+            and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))) >>
-S [1465] ->
-Q [1261] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+                and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
+                >>
+S [1515] ->
+Q [1308] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «oksoft.1.1.1» :
     holds (cond% << oksoft_1_1_1 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -1621,7 +1808,9 @@ theorem «oksoft.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1630,7 +1819,9 @@ theorem «oksoft.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -1642,7 +1833,9 @@ theorem «oksoft.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1651,7 +1844,9 @@ theorem «oksoft.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -1680,7 +1875,9 @@ theorem «oksoft.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and ((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -1692,7 +1889,9 @@ theorem «oksoft.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1701,7 +1900,9 @@ theorem «oksoft.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -1713,7 +1914,9 @@ theorem «oksoft.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1722,7 +1925,9 @@ theorem «oksoft.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -1731,20 +1936,22 @@ theorem «oksoft.1.1.1» :
       and I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] = I[[Prescription_Checker::myRx::vtbi,now]]
       and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
       I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]))
-      and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
       and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))
     implies
     (I[[iPCA_Assertions::RxOKAY,now]] = true)) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- the guard is not SOFT_LIMIT_VIOLATED():  Rx_APPROVED(), so RxOKAY (AXIOM_Rx_EQUIV)
   obtain ⟨⟨hV, hN, hE, -⟩, hg⟩ := hP
-  exact hE.2 ⟨hV, hN, Or.inr fun h => h ⟨hg.1.1.1, hg.1.1.2, hg.1.2, hg.2⟩⟩
+  exact hE.2 ⟨hV, hN, Or.inr fun h => h ⟨hg.1.1.1.1, hg.1.1.1.2, hg.1.1.2, hg.1.2, hg.2⟩⟩
 
 /-- Prescription_Checker.i: <<P>> -> <<Q[vtbi.itm.value := myRx.vtbi]>> for assignment (Assignment, wp) in oksoft.2.1
 
@@ -1753,18 +1960,21 @@ theorem «oksoft.1.1.1» :
 ```
 From: Prescription_Checker.i::oksoft.2.1
 By: Assignment
-P [1357] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
-            and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+            and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))) >>
-S [1472] ->
-Q [1473] << I[[Prescription_Checker::myRx::vtbi,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+                and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
+                >>
+S [1522] ->
+Q [1523] << I[[Prescription_Checker::myRx::vtbi,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
 ``` -/
 theorem «oksoft.2.1.1» :
     holds (cond% << oksoft_2_1_1 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -1779,7 +1989,9 @@ theorem «oksoft.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1788,7 +2000,9 @@ theorem «oksoft.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -1800,7 +2014,9 @@ theorem «oksoft.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1809,7 +2025,9 @@ theorem «oksoft.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -1838,7 +2056,9 @@ theorem «oksoft.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and ((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -1850,7 +2070,9 @@ theorem «oksoft.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1859,7 +2081,9 @@ theorem «oksoft.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -1871,7 +2095,9 @@ theorem «oksoft.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1880,7 +2106,9 @@ theorem «oksoft.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -1889,14 +2117,16 @@ theorem «oksoft.2.1.1» :
       and I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] = I[[Prescription_Checker::myRx::vtbi,now]]
       and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
       I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]))
-      and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
       and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))
     implies
     (I[[Prescription_Checker::myRx::vtbi,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
@@ -1911,9 +2141,9 @@ theorem «oksoft.2.1.1» :
 ```
 From: Prescription_Checker.i::oksoft.2.2
 By: SendDataPort
-P [1473] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
-S [1474] ->
-Q [1266] << realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+P [1523] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+S [1524] ->
+Q [1313] << realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 ``` -/
 theorem «oksoft.2.2.1» :
     holds (cond% << oksoft_2_2_1 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -1928,7 +2158,9 @@ theorem «oksoft.2.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1937,7 +2169,9 @@ theorem «oksoft.2.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -1949,7 +2183,9 @@ theorem «oksoft.2.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -1958,7 +2194,9 @@ theorem «oksoft.2.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -1991,18 +2229,21 @@ theorem «oksoft.2.2.1» :
 ```
 From: Prescription_Checker.i::oksoft.3.1
 By: Assignment
-P [1357] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
-            and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+            and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))) >>
-S [1481] ->
-Q [1482] << I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]] =
+                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+                and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
+                >>
+S [1531] ->
+Q [1532] << I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]] =
                 I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
 ``` -/
 theorem «oksoft.3.1.1» :
@@ -2018,7 +2259,9 @@ theorem «oksoft.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2027,7 +2270,9 @@ theorem «oksoft.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2039,7 +2284,9 @@ theorem «oksoft.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2048,7 +2295,9 @@ theorem «oksoft.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -2077,7 +2326,9 @@ theorem «oksoft.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and ((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2089,7 +2340,9 @@ theorem «oksoft.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2098,7 +2351,9 @@ theorem «oksoft.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2110,7 +2365,9 @@ theorem «oksoft.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2119,7 +2376,9 @@ theorem «oksoft.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -2128,14 +2387,16 @@ theorem «oksoft.3.1.1» :
       and I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] = I[[Prescription_Checker::myRx::vtbi,now]]
       and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
       I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]))
-      and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
       and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))
     implies
     (I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]] =
       I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])) >>) := by
@@ -2151,9 +2412,9 @@ theorem «oksoft.3.1.1» :
 ```
 From: Prescription_Checker.i::oksoft.3.2
 By: SendDataPort
-P [1482] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
-S [1483] ->
-Q [1271] << realOf(I[[square_bolus_rate::itm::value,now]]) =
+P [1532] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
+S [1533] ->
+Q [1318] << realOf(I[[square_bolus_rate::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
 ``` -/
 theorem «oksoft.3.2.1» :
@@ -2169,7 +2430,9 @@ theorem «oksoft.3.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2178,7 +2441,9 @@ theorem «oksoft.3.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2190,7 +2455,9 @@ theorem «oksoft.3.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2199,7 +2466,9 @@ theorem «oksoft.3.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -2232,18 +2501,21 @@ theorem «oksoft.3.2.1» :
 ```
 From: Prescription_Checker.i::oksoft.4.1
 By: Assignment
-P [1357] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
-            and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+            and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))) >>
-S [1490] ->
-Q [1491] << I[[Prescription_Checker::myRx::max_drug_per_hour,now]] =
+                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+                and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
+                >>
+S [1540] ->
+Q [1541] << I[[Prescription_Checker::myRx::max_drug_per_hour,now]] =
                 I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
 ``` -/
 theorem «oksoft.4.1.1» :
@@ -2259,7 +2531,9 @@ theorem «oksoft.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2268,7 +2542,9 @@ theorem «oksoft.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2280,7 +2556,9 @@ theorem «oksoft.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2289,7 +2567,9 @@ theorem «oksoft.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -2318,7 +2598,9 @@ theorem «oksoft.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and ((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2330,7 +2612,9 @@ theorem «oksoft.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2339,7 +2623,9 @@ theorem «oksoft.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2351,7 +2637,9 @@ theorem «oksoft.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2360,7 +2648,9 @@ theorem «oksoft.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -2369,14 +2659,16 @@ theorem «oksoft.4.1.1» :
       and I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] = I[[Prescription_Checker::myRx::vtbi,now]]
       and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
       I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]))
-      and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
       and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))
     implies
     (I[[Prescription_Checker::myRx::max_drug_per_hour,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
@@ -2391,9 +2683,9 @@ theorem «oksoft.4.1.1» :
 ```
 From: Prescription_Checker.i::oksoft.4.2
 By: SendDataPort
-P [1491] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
-S [1492] ->
-Q [1292] << realOf(I[[max_drug_per_hour::itm::value,now]]) =
+P [1541] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
+S [1542] ->
+Q [1339] << realOf(I[[max_drug_per_hour::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 ``` -/
 theorem «oksoft.4.2.1» :
@@ -2409,7 +2701,9 @@ theorem «oksoft.4.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2418,7 +2712,9 @@ theorem «oksoft.4.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2430,7 +2726,9 @@ theorem «oksoft.4.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2439,7 +2737,9 @@ theorem «oksoft.4.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -2472,18 +2772,21 @@ theorem «oksoft.4.2.1» :
 ```
 From: Prescription_Checker.i::oksoft.5.1
 By: Assignment
-P [1357] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
-            and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+            and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))) >>
-S [1499] ->
-Q [1500] << I[[Prescription_Checker::myRx::patient_bolus_rate,now]] =
+                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+                and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
+                >>
+S [1549] ->
+Q [1550] << I[[Prescription_Checker::myRx::patient_bolus_rate,now]] =
                 I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] >>
 ``` -/
 theorem «oksoft.5.1.1» :
@@ -2499,7 +2802,9 @@ theorem «oksoft.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2508,7 +2813,9 @@ theorem «oksoft.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2520,7 +2827,9 @@ theorem «oksoft.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2529,7 +2838,9 @@ theorem «oksoft.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -2558,7 +2869,9 @@ theorem «oksoft.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and ((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2570,7 +2883,9 @@ theorem «oksoft.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2579,7 +2894,9 @@ theorem «oksoft.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2591,7 +2908,9 @@ theorem «oksoft.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2600,7 +2919,9 @@ theorem «oksoft.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -2609,14 +2930,16 @@ theorem «oksoft.5.1.1» :
       and I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] = I[[Prescription_Checker::myRx::vtbi,now]]
       and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
       I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]))
-      and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
       and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))
     implies
     (I[[Prescription_Checker::myRx::patient_bolus_rate,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
@@ -2631,10 +2954,10 @@ theorem «oksoft.5.1.1» :
 ```
 From: Prescription_Checker.i::oksoft.5.2
 By: SendDataPort
-P [1500] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
+P [1550] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
                 >>
-S [1501] ->
-Q [1276] << realOf(I[[patient_bolus_rate::itm::value,now]]) =
+S [1551] ->
+Q [1323] << realOf(I[[patient_bolus_rate::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
 ``` -/
 theorem «oksoft.5.2.1» :
@@ -2650,7 +2973,9 @@ theorem «oksoft.5.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2659,7 +2984,9 @@ theorem «oksoft.5.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2671,7 +2998,9 @@ theorem «oksoft.5.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2680,7 +3009,9 @@ theorem «oksoft.5.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]
@@ -2713,18 +3044,21 @@ theorem «oksoft.5.2.1» :
 ```
 From: Prescription_Checker.i::oksoft.6.1
 By: Assignment
-P [1357] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
-            and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+            and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))) >>
-S [1508] ->
-Q [1509] << I[[Prescription_Checker::myRx::basal_flow_rate,now]] =
+                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+                and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
+                >>
+S [1558] ->
+Q [1559] << I[[Prescription_Checker::myRx::basal_flow_rate,now]] =
                 I[[iPCA_Assertions::BASAL_RATE,now]] >>
 ``` -/
 theorem «oksoft.6.1.1» :
@@ -2740,7 +3074,9 @@ theorem «oksoft.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2749,7 +3085,9 @@ theorem «oksoft.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2761,7 +3099,9 @@ theorem «oksoft.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2770,7 +3110,9 @@ theorem «oksoft.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -2799,7 +3141,9 @@ theorem «oksoft.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and ((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2811,7 +3155,9 @@ theorem «oksoft.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2820,7 +3166,9 @@ theorem «oksoft.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2832,7 +3180,9 @@ theorem «oksoft.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2841,7 +3191,9 @@ theorem «oksoft.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -2850,14 +3202,16 @@ theorem «oksoft.6.1.1» :
       and I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] = I[[Prescription_Checker::myRx::vtbi,now]]
       and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
       I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]))
-      and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
       and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))
     implies
     (I[[Prescription_Checker::myRx::basal_flow_rate,now]] = I[[iPCA_Assertions::BASAL_RATE,now]])) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
@@ -2872,9 +3226,9 @@ theorem «oksoft.6.1.1» :
 ```
 From: Prescription_Checker.i::oksoft.6.2
 By: SendDataPort
-P [1509] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
-S [1510] ->
-Q [1281] << realOf(I[[basal_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+P [1559] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
+S [1560] ->
+Q [1328] << realOf(I[[basal_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
                 >>
 ``` -/
 theorem «oksoft.6.2.1» :
@@ -2890,7 +3244,9 @@ theorem «oksoft.6.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2899,7 +3255,9 @@ theorem «oksoft.6.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -2911,7 +3269,9 @@ theorem «oksoft.6.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2920,7 +3280,9 @@ theorem «oksoft.6.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -2953,18 +3315,21 @@ theorem «oksoft.6.2.1» :
 ```
 From: Prescription_Checker.i::oksoft.7.1
 By: Assignment
-P [1357] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
-            and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+            and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))) >>
-S [1517] ->
-Q [1518] << realOf(I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]) =
+                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+                and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
+                >>
+S [1567] ->
+Q [1568] << realOf(I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 ``` -/
 theorem «oksoft.7.1.1» :
@@ -2980,7 +3345,9 @@ theorem «oksoft.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -2989,7 +3356,9 @@ theorem «oksoft.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3001,7 +3370,9 @@ theorem «oksoft.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3010,7 +3381,9 @@ theorem «oksoft.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -3039,7 +3412,9 @@ theorem «oksoft.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and ((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3051,7 +3426,9 @@ theorem «oksoft.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3060,7 +3437,9 @@ theorem «oksoft.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3072,7 +3451,9 @@ theorem «oksoft.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3081,7 +3462,9 @@ theorem «oksoft.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -3090,14 +3473,16 @@ theorem «oksoft.7.1.1» :
       and I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] = I[[Prescription_Checker::myRx::vtbi,now]]
       and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
       I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]))
-      and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
       and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))
     implies
     (realOf(I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]) =
       realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))) >>) := by
@@ -3115,9 +3500,9 @@ theorem «oksoft.7.1.1» :
 ```
 From: Prescription_Checker.i::oksoft
 By: reduce fork
-P [1357] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
-            and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+            and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
@@ -3125,6 +3510,8 @@ P [1357] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+                and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
             and (I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])
             and (I[[square_bolus_rate::itm::value,now]] =
                 I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
@@ -3135,8 +3522,8 @@ P [1357] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
             and (I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]])
             and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
-S [1530] ->
-Q [1360] << Rx_APPROVED() >>
+S [1580] ->
+Q [1407] << Rx_APPROVED() >>
 ``` -/
 theorem «oksoft.8» :
     holds (cond% << oksoft_8 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -3151,7 +3538,9 @@ theorem «oksoft.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3160,7 +3549,9 @@ theorem «oksoft.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3172,7 +3563,9 @@ theorem «oksoft.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3181,7 +3574,9 @@ theorem «oksoft.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]
@@ -3210,7 +3605,9 @@ theorem «oksoft.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and ((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3222,7 +3619,9 @@ theorem «oksoft.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3231,7 +3630,9 @@ theorem «oksoft.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3243,7 +3644,9 @@ theorem «oksoft.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3252,7 +3655,9 @@ theorem «oksoft.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]
@@ -3261,7 +3666,7 @@ theorem «oksoft.8» :
       and I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] = I[[Prescription_Checker::myRx::vtbi_feature,now]]
       and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
       I[[Prescription_Checker::myRx::minimum_time_between_bolus_feature,now]]))
-      and ((((realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
+      and (((((realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
       and (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
@@ -3269,6 +3674,8 @@ theorem «oksoft.8» :
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])
       and (I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
       and (I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])
@@ -3288,7 +3695,9 @@ theorem «oksoft.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3297,11 +3706,13 @@ theorem «oksoft.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))) >>) := by
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- Rx_APPROVED():  valid, no hard limit violated, and (the guard) no soft limit violated
   obtain ⟨⟨hV, hN, -, -⟩, hg, -⟩ := hP
-  exact ⟨hV, hN, Or.inr fun h => h ⟨hg.1.1.1, hg.1.1.2, hg.1.2, hg.2⟩⟩
+  exact ⟨hV, hN, Or.inr fun h => h ⟨hg.1.1.1.1, hg.1.1.1.2, hg.1.1.2, hg.1.2, hg.2⟩⟩
 
 /-- Prescription_Checker.i: <<P>> -> <<P1>> in sequential composition for badsoft
 
@@ -3310,18 +3721,21 @@ theorem «oksoft.8» :
 ```
 From: Prescription_Checker.i::badsoft
 By: reduce succession
-P [1357] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
-            and (not ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+            and (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
                 and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))) >>
-S [1541] ->
-Q [1542] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+                realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+                and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+               realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))
+                >>
+S [1592] ->
+Q [1593] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
 ``` -/
 theorem «badsoft.1» :
@@ -3337,7 +3751,9 @@ theorem «badsoft.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3346,7 +3762,9 @@ theorem «badsoft.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3358,7 +3776,9 @@ theorem «badsoft.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3367,7 +3787,9 @@ theorem «badsoft.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -3396,7 +3818,9 @@ theorem «badsoft.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and ((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3408,7 +3832,9 @@ theorem «badsoft.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3417,7 +3843,9 @@ theorem «badsoft.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3429,7 +3857,9 @@ theorem «badsoft.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3438,7 +3868,9 @@ theorem «badsoft.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -3447,14 +3879,16 @@ theorem «badsoft.1» :
       and I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] = I[[Prescription_Checker::myRx::vtbi,now]]
       and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
       I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]))
-      and (not ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      and (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
       and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])))
       and (realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
     implies
     ((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3463,7 +3897,9 @@ theorem «badsoft.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3479,7 +3915,9 @@ theorem «badsoft.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3488,7 +3926,9 @@ theorem «badsoft.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3500,7 +3940,9 @@ theorem «badsoft.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3509,7 +3951,9 @@ theorem «badsoft.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -3518,7 +3962,9 @@ theorem «badsoft.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -3530,7 +3976,7 @@ theorem «badsoft.1» :
   simp only [holds, id]; intros; rename_i hA hP
   -- SOFT_LIMIT_VIOLATED() is the guard
   obtain ⟨⟨hV, hN, hE, hI⟩, hng⟩ := hP
-  exact ⟨fun h => hng ⟨⟨⟨h.1, h.2.1⟩, h.2.2.1⟩, h.2.2.2⟩, hV, hE, hN, hI⟩
+  exact ⟨fun h => hng ⟨⟨⟨⟨h.1, h.2.1⟩, h.2.2.1⟩, h.2.2.2.1⟩, h.2.2.2.2⟩, hV, hE, hN, hI⟩
 
 /-- Prescription_Checker.i: <<P>> -> <<M(soft_limit_warning)>> for output on event port soft_limit_warning (SendEventPort) in badsoft.2
 
@@ -3539,10 +3985,10 @@ theorem «badsoft.1» :
 ```
 From: Prescription_Checker.i::badsoft.2
 By: SendEventPort
-P [1542] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1593] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
-S [1541] ->
-Q [1330] << SOFT_LIMIT_VIOLATED() >>
+S [1592] ->
+Q [1377] << SOFT_LIMIT_VIOLATED() >>
 ``` -/
 theorem «badsoft.2.1» :
     holds (cond% << badsoft_2_1 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -3557,7 +4003,9 @@ theorem «badsoft.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3566,7 +4014,9 @@ theorem «badsoft.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3578,7 +4028,9 @@ theorem «badsoft.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3587,7 +4039,9 @@ theorem «badsoft.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -3612,7 +4066,9 @@ theorem «badsoft.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3628,7 +4084,9 @@ theorem «badsoft.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3637,7 +4095,9 @@ theorem «badsoft.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3649,7 +4109,9 @@ theorem «badsoft.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3658,7 +4120,9 @@ theorem «badsoft.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -3667,7 +4131,9 @@ theorem «badsoft.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -3684,7 +4150,9 @@ theorem «badsoft.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))) >>) := by
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- a projection of the precondition
   exact hP.1
@@ -3696,12 +4164,12 @@ theorem «badsoft.2.1» :
 ```
 From: Prescription_Checker.i::badsoft.2
 By: SendEventPort
-P [1542] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1593] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and soft_limit_warning@now
             and Occurs(soft_limit_warning,now) >>
-S [1541] ->
-Q [1362] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+S [1592] ->
+Q [1409] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
 ``` -/
 theorem «badsoft.2.2» :
@@ -3717,7 +4185,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3726,7 +4196,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3738,7 +4210,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3747,7 +4221,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -3772,7 +4248,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3788,7 +4266,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3797,7 +4277,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3809,7 +4291,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3818,7 +4302,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -3827,7 +4313,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -3845,7 +4333,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3861,7 +4351,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3870,7 +4362,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3882,7 +4376,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3891,7 +4387,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -3900,7 +4398,9 @@ theorem «badsoft.2.2» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -3920,7 +4420,7 @@ theorem «badsoft.2.2» :
 ```
 From: Prescription_Checker.i::yessoft.1
 By: Accept
-P [1362] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1409] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (confirm_soft_limit_exception@now and (exists v~Item that
                   v in I[[confirm_soft_limit_exception::incomingBuffer::elements,now]]))
@@ -3932,8 +4432,8 @@ P [1362] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not H
                                       I[[reject_soft_limit_exception::incomingBuffer::elements,u]]))
                                        or (quit@u and (exists v~Item that
                                              v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [1554] ->
-Q [1555] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+S [1605] ->
+Q [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
 ``` -/
 theorem «yessoft.1.1» :
@@ -3949,7 +4449,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3958,7 +4460,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -3970,7 +4474,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -3979,7 +4485,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -4004,7 +4512,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4020,7 +4530,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4029,7 +4541,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4041,7 +4555,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4050,7 +4566,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -4059,7 +4577,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -4083,7 +4603,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4099,7 +4621,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4108,7 +4632,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4120,7 +4646,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4129,7 +4657,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -4138,7 +4668,9 @@ theorem «yessoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -4159,10 +4691,10 @@ theorem «yessoft.1.1» :
 ```
 From: Prescription_Checker.i::yessoft.2.1.1
 By: SendEventPort
-P [1555] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [1570] ->
-Q [1261] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1621] ->
+Q [1308] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «yessoft.2.1.1.1» :
     holds (cond% << yessoft_2_1_1_1 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -4177,7 +4709,9 @@ theorem «yessoft.2.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4186,7 +4720,9 @@ theorem «yessoft.2.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4198,7 +4734,9 @@ theorem «yessoft.2.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4207,7 +4745,9 @@ theorem «yessoft.2.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -4232,7 +4772,9 @@ theorem «yessoft.2.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4248,7 +4790,9 @@ theorem «yessoft.2.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4257,7 +4801,9 @@ theorem «yessoft.2.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4269,7 +4815,9 @@ theorem «yessoft.2.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4278,7 +4826,9 @@ theorem «yessoft.2.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -4287,7 +4837,9 @@ theorem «yessoft.2.1.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -4310,10 +4862,10 @@ theorem «yessoft.2.1.1.1» :
 ```
 From: Prescription_Checker.i::yessoft.2.2.1
 By: Assignment
-P [1555] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [1577] ->
-Q [1578] << I[[Prescription_Checker::myRx::vtbi,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+S [1628] ->
+Q [1629] << I[[Prescription_Checker::myRx::vtbi,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
 ``` -/
 theorem «yessoft.2.2.1.1» :
     holds (cond% << yessoft_2_2_1_1 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -4328,7 +4880,9 @@ theorem «yessoft.2.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4337,7 +4891,9 @@ theorem «yessoft.2.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4349,7 +4905,9 @@ theorem «yessoft.2.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4358,7 +4916,9 @@ theorem «yessoft.2.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -4383,7 +4943,9 @@ theorem «yessoft.2.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4399,7 +4961,9 @@ theorem «yessoft.2.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4408,7 +4972,9 @@ theorem «yessoft.2.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4420,7 +4986,9 @@ theorem «yessoft.2.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4429,7 +4997,9 @@ theorem «yessoft.2.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -4438,7 +5008,9 @@ theorem «yessoft.2.2.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -4461,9 +5033,9 @@ theorem «yessoft.2.2.1.1» :
 ```
 From: Prescription_Checker.i::yessoft.2.2.2
 By: SendDataPort
-P [1578] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
-S [1579] ->
-Q [1266] << realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+P [1629] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+S [1630] ->
+Q [1313] << realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 ``` -/
 theorem «yessoft.2.2.2.1» :
     holds (cond% << yessoft_2_2_2_1 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -4478,7 +5050,9 @@ theorem «yessoft.2.2.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4487,7 +5061,9 @@ theorem «yessoft.2.2.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4499,7 +5075,9 @@ theorem «yessoft.2.2.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4508,7 +5086,9 @@ theorem «yessoft.2.2.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -4541,10 +5121,10 @@ theorem «yessoft.2.2.2.1» :
 ```
 From: Prescription_Checker.i::yessoft.2.3.1
 By: Assignment
-P [1555] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [1586] ->
-Q [1587] << I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]] =
+S [1637] ->
+Q [1638] << I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]] =
                 I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
 ``` -/
 theorem «yessoft.2.3.1.1» :
@@ -4560,7 +5140,9 @@ theorem «yessoft.2.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4569,7 +5151,9 @@ theorem «yessoft.2.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4581,7 +5165,9 @@ theorem «yessoft.2.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4590,7 +5176,9 @@ theorem «yessoft.2.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -4615,7 +5203,9 @@ theorem «yessoft.2.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4631,7 +5221,9 @@ theorem «yessoft.2.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4640,7 +5232,9 @@ theorem «yessoft.2.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4652,7 +5246,9 @@ theorem «yessoft.2.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4661,7 +5257,9 @@ theorem «yessoft.2.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -4670,7 +5268,9 @@ theorem «yessoft.2.3.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -4694,9 +5294,9 @@ theorem «yessoft.2.3.1.1» :
 ```
 From: Prescription_Checker.i::yessoft.2.3.2
 By: SendDataPort
-P [1587] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
-S [1588] ->
-Q [1271] << realOf(I[[square_bolus_rate::itm::value,now]]) =
+P [1638] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
+S [1639] ->
+Q [1318] << realOf(I[[square_bolus_rate::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
 ``` -/
 theorem «yessoft.2.3.2.1» :
@@ -4712,7 +5312,9 @@ theorem «yessoft.2.3.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4721,7 +5323,9 @@ theorem «yessoft.2.3.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4733,7 +5337,9 @@ theorem «yessoft.2.3.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4742,7 +5348,9 @@ theorem «yessoft.2.3.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -4775,10 +5383,10 @@ theorem «yessoft.2.3.2.1» :
 ```
 From: Prescription_Checker.i::yessoft.2.4.1
 By: Assignment
-P [1555] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [1595] ->
-Q [1596] << I[[Prescription_Checker::myRx::max_drug_per_hour,now]] =
+S [1646] ->
+Q [1647] << I[[Prescription_Checker::myRx::max_drug_per_hour,now]] =
                 I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
 ``` -/
 theorem «yessoft.2.4.1.1» :
@@ -4794,7 +5402,9 @@ theorem «yessoft.2.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4803,7 +5413,9 @@ theorem «yessoft.2.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4815,7 +5427,9 @@ theorem «yessoft.2.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4824,7 +5438,9 @@ theorem «yessoft.2.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -4849,7 +5465,9 @@ theorem «yessoft.2.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4865,7 +5483,9 @@ theorem «yessoft.2.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4874,7 +5494,9 @@ theorem «yessoft.2.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4886,7 +5508,9 @@ theorem «yessoft.2.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4895,7 +5519,9 @@ theorem «yessoft.2.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -4904,7 +5530,9 @@ theorem «yessoft.2.4.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -4927,9 +5555,9 @@ theorem «yessoft.2.4.1.1» :
 ```
 From: Prescription_Checker.i::yessoft.2.4.2
 By: SendDataPort
-P [1596] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
-S [1597] ->
-Q [1292] << realOf(I[[max_drug_per_hour::itm::value,now]]) =
+P [1647] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
+S [1648] ->
+Q [1339] << realOf(I[[max_drug_per_hour::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 ``` -/
 theorem «yessoft.2.4.2.1» :
@@ -4945,7 +5573,9 @@ theorem «yessoft.2.4.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4954,7 +5584,9 @@ theorem «yessoft.2.4.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -4966,7 +5598,9 @@ theorem «yessoft.2.4.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -4975,7 +5609,9 @@ theorem «yessoft.2.4.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -5008,10 +5644,10 @@ theorem «yessoft.2.4.2.1» :
 ```
 From: Prescription_Checker.i::yessoft.2.5.1
 By: Assignment
-P [1555] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [1604] ->
-Q [1605] << I[[Prescription_Checker::myRx::patient_bolus_rate,now]] =
+S [1655] ->
+Q [1656] << I[[Prescription_Checker::myRx::patient_bolus_rate,now]] =
                 I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] >>
 ``` -/
 theorem «yessoft.2.5.1.1» :
@@ -5027,7 +5663,9 @@ theorem «yessoft.2.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5036,7 +5674,9 @@ theorem «yessoft.2.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5048,7 +5688,9 @@ theorem «yessoft.2.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5057,7 +5699,9 @@ theorem «yessoft.2.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -5082,7 +5726,9 @@ theorem «yessoft.2.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5098,7 +5744,9 @@ theorem «yessoft.2.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5107,7 +5755,9 @@ theorem «yessoft.2.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5119,7 +5769,9 @@ theorem «yessoft.2.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5128,7 +5780,9 @@ theorem «yessoft.2.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -5137,7 +5791,9 @@ theorem «yessoft.2.5.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -5160,10 +5816,10 @@ theorem «yessoft.2.5.1.1» :
 ```
 From: Prescription_Checker.i::yessoft.2.5.2
 By: SendDataPort
-P [1605] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
+P [1656] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
                 >>
-S [1606] ->
-Q [1276] << realOf(I[[patient_bolus_rate::itm::value,now]]) =
+S [1657] ->
+Q [1323] << realOf(I[[patient_bolus_rate::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
 ``` -/
 theorem «yessoft.2.5.2.1» :
@@ -5179,7 +5835,9 @@ theorem «yessoft.2.5.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5188,7 +5846,9 @@ theorem «yessoft.2.5.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5200,7 +5860,9 @@ theorem «yessoft.2.5.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5209,7 +5871,9 @@ theorem «yessoft.2.5.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]
@@ -5242,10 +5906,10 @@ theorem «yessoft.2.5.2.1» :
 ```
 From: Prescription_Checker.i::yessoft.2.6.1
 By: Assignment
-P [1555] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [1613] ->
-Q [1614] << I[[Prescription_Checker::myRx::basal_flow_rate,now]] =
+S [1664] ->
+Q [1665] << I[[Prescription_Checker::myRx::basal_flow_rate,now]] =
                 I[[iPCA_Assertions::BASAL_RATE,now]] >>
 ``` -/
 theorem «yessoft.2.6.1.1» :
@@ -5261,7 +5925,9 @@ theorem «yessoft.2.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5270,7 +5936,9 @@ theorem «yessoft.2.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5282,7 +5950,9 @@ theorem «yessoft.2.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5291,7 +5961,9 @@ theorem «yessoft.2.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -5316,7 +5988,9 @@ theorem «yessoft.2.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5332,7 +6006,9 @@ theorem «yessoft.2.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5341,7 +6017,9 @@ theorem «yessoft.2.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5353,7 +6031,9 @@ theorem «yessoft.2.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5362,7 +6042,9 @@ theorem «yessoft.2.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -5371,7 +6053,9 @@ theorem «yessoft.2.6.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -5394,9 +6078,9 @@ theorem «yessoft.2.6.1.1» :
 ```
 From: Prescription_Checker.i::yessoft.2.6.2
 By: SendDataPort
-P [1614] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
-S [1615] ->
-Q [1281] << realOf(I[[basal_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+P [1665] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
+S [1666] ->
+Q [1328] << realOf(I[[basal_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
                 >>
 ``` -/
 theorem «yessoft.2.6.2.1» :
@@ -5412,7 +6096,9 @@ theorem «yessoft.2.6.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5421,7 +6107,9 @@ theorem «yessoft.2.6.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5433,7 +6121,9 @@ theorem «yessoft.2.6.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5442,7 +6132,9 @@ theorem «yessoft.2.6.2.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -5475,10 +6167,10 @@ theorem «yessoft.2.6.2.1» :
 ```
 From: Prescription_Checker.i::yessoft.2.7.1
 By: Assignment
-P [1555] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [1622] ->
-Q [1623] << realOf(I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]) =
+S [1673] ->
+Q [1674] << realOf(I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 ``` -/
 theorem «yessoft.2.7.1.1» :
@@ -5494,7 +6186,9 @@ theorem «yessoft.2.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5503,7 +6197,9 @@ theorem «yessoft.2.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5515,7 +6211,9 @@ theorem «yessoft.2.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5524,7 +6222,9 @@ theorem «yessoft.2.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -5549,7 +6249,9 @@ theorem «yessoft.2.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5565,7 +6267,9 @@ theorem «yessoft.2.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5574,7 +6278,9 @@ theorem «yessoft.2.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5586,7 +6292,9 @@ theorem «yessoft.2.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5595,7 +6303,9 @@ theorem «yessoft.2.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -5604,7 +6314,9 @@ theorem «yessoft.2.7.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -5630,7 +6342,7 @@ theorem «yessoft.2.7.1.1» :
 ```
 From: Prescription_Checker.i::yessoft.2
 By: reduce fork
-P [1555] << SOFT_LIMIT_VIOLATED()
+P [1606] << SOFT_LIMIT_VIOLATED()
             and Rx_VALID()
             and AXIOM_Rx_EQUIV()
             and (not HARD_LIMIT_VIOLATED())
@@ -5646,8 +6358,8 @@ P [1555] << SOFT_LIMIT_VIOLATED()
             and (I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]])
             and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
-S [1635] ->
-Q [1360] << Rx_APPROVED() >>
+S [1686] ->
+Q [1407] << Rx_APPROVED() >>
 ``` -/
 theorem «yessoft.2.8» :
     holds (cond% << yessoft_2_8 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -5662,7 +6374,9 @@ theorem «yessoft.2.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5671,7 +6385,9 @@ theorem «yessoft.2.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5683,7 +6399,9 @@ theorem «yessoft.2.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5692,7 +6410,9 @@ theorem «yessoft.2.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]
@@ -5717,7 +6437,9 @@ theorem «yessoft.2.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5733,7 +6455,9 @@ theorem «yessoft.2.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5742,7 +6466,9 @@ theorem «yessoft.2.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5754,7 +6480,9 @@ theorem «yessoft.2.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5763,7 +6491,9 @@ theorem «yessoft.2.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and (not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -5772,7 +6502,9 @@ theorem «yessoft.2.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]]))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]]))))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]
@@ -5800,7 +6532,9 @@ theorem «yessoft.2.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5809,7 +6543,9 @@ theorem «yessoft.2.8» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))) >>) := by
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- Rx_APPROVED():  valid, no hard limit violated, and the clinician approved the soft limit
   -- (confirm_soft_limit_exception's assumption)
@@ -5823,7 +6559,7 @@ theorem «yessoft.2.8» :
 ```
 From: Prescription_Checker.i::nosoft.1
 By: Accept
-P [1362] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1409] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (reject_soft_limit_exception@now and (exists v~Item that
                   v in I[[reject_soft_limit_exception::incomingBuffer::elements,now]]))
@@ -5835,8 +6571,8 @@ P [1362] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not H
                                       I[[reject_soft_limit_exception::incomingBuffer::elements,u]]))
                                        or (quit@u and (exists v~Item that
                                              v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [1647] ->
-Q [1648] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+S [1698] ->
+Q [1699] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and reject_soft_limit_exception@now >>
 ``` -/
 theorem «nosoft.1.1» :
@@ -5852,7 +6588,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5861,7 +6599,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5873,7 +6613,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5882,7 +6624,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -5907,7 +6651,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5923,7 +6669,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5932,7 +6680,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -5944,7 +6694,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -5953,7 +6705,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -5962,7 +6716,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -5986,7 +6742,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -6002,7 +6760,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6011,7 +6771,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -6023,7 +6785,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6032,7 +6796,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -6041,7 +6807,9 @@ theorem «nosoft.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -6062,15 +6830,15 @@ theorem «nosoft.1.1» :
 ```
 From: Prescription_Checker.i::quit_WaitForRx.1
 By: Accept
-P [1655] << (quit@now and (exists v~Item that
+P [1706] << (quit@now and (exists v~Item that
                              v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(WaitForRx) ., now are
                    not ((check_prescription@u and (exists v~Item that
                          v in I[[check_prescription::incomingBuffer::elements,u]]))
                              or (quit@u and (exists v~Item that
                                                v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [1660] ->
-Q [1661] << quit@now >>
+S [1711] ->
+Q [1712] << quit@now >>
 ``` -/
 theorem «quit_WaitForRx.1.1» :
     holds (cond% << quit_WaitForRx_1_1 : check_prescription,the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception,quit,WaitForRx~Occurrence :
@@ -6085,7 +6853,9 @@ theorem «quit_WaitForRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6094,7 +6864,9 @@ theorem «quit_WaitForRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -6106,7 +6878,9 @@ theorem «quit_WaitForRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6115,7 +6889,9 @@ theorem «quit_WaitForRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -6150,7 +6926,7 @@ theorem «quit_WaitForRx.1.1» :
 ```
 From: Prescription_Checker.i::quit_GettingDrugRecord.1
 By: Accept
-P [1666] << (quit@now and (exists v~Item that
+P [1717] << (quit@now and (exists v~Item that
                              v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(GettingDrugRecord) ., now are
                    not ((the_drug_record@u and (exists v~Item that
@@ -6164,8 +6940,8 @@ P [1666] << (quit@now and (exists v~Item that
                                                                       v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                           >>
-S [1671] ->
-Q [1672] << quit@now >>
+S [1722] ->
+Q [1723] << quit@now >>
 ``` -/
 theorem «quit_GettingDrugRecord.1.1» :
     holds (cond% << quit_GettingDrugRecord_1_1 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception,quit,GettingDrugRecord~Occurrence :
@@ -6180,7 +6956,9 @@ theorem «quit_GettingDrugRecord.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6189,7 +6967,9 @@ theorem «quit_GettingDrugRecord.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -6201,7 +6981,9 @@ theorem «quit_GettingDrugRecord.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6210,7 +6992,9 @@ theorem «quit_GettingDrugRecord.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -6246,14 +7030,14 @@ theorem «quit_GettingDrugRecord.1.1» :
 ```
 From: Prescription_Checker.i::quit_OutputRx.1
 By: Accept
-P [1360] << Rx_APPROVED()
+P [1407] << Rx_APPROVED()
             and (quit@now and (exists v~Item that
                                  v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(OutputRx) ., now are
                    not (quit@u and (exists v~Item that
                                       v in I[[quit::incomingBuffer::elements,u]]))) >>
-S [1682] ->
-Q [1683] << Rx_APPROVED() and quit@now >>
+S [1733] ->
+Q [1734] << Rx_APPROVED() and quit@now >>
 ``` -/
 theorem «quit_OutputRx.1.1» :
     holds (cond% << quit_OutputRx_1_1 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception,quit,OutputRx~Occurrence :
@@ -6268,7 +7052,9 @@ theorem «quit_OutputRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6277,7 +7063,9 @@ theorem «quit_OutputRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -6289,7 +7077,9 @@ theorem «quit_OutputRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6298,7 +7088,9 @@ theorem «quit_OutputRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -6327,7 +7119,9 @@ theorem «quit_OutputRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6336,7 +7130,9 @@ theorem «quit_OutputRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       and (quit@now and (exists v~Item that v in I[[quit::incomingBuffer::elements,now]]))
       and (forall u~Instant in birth(OutputRx) ., now are not (quit@u
       and (exists v~Item that v in I[[quit::incomingBuffer::elements,u]]))))
@@ -6352,7 +7148,9 @@ theorem «quit_OutputRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6361,7 +7159,9 @@ theorem «quit_OutputRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))) and quit@now)) >>) := by
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))) and quit@now)) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- a projection of the precondition
   exact ⟨hP.1, hP.2.1.1⟩
@@ -6373,7 +7173,7 @@ theorem «quit_OutputRx.1.1» :
 ```
 From: Prescription_Checker.i::quit_SoftLimit.1
 By: Accept
-P [1362] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1409] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (quit@now and (exists v~Item that
                                  v in I[[quit::incomingBuffer::elements,now]]))
@@ -6385,8 +7185,8 @@ P [1362] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not H
                                       I[[reject_soft_limit_exception::incomingBuffer::elements,u]]))
                                        or (quit@u and (exists v~Item that
                                              v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [1693] ->
-Q [1694] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+S [1744] ->
+Q [1745] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and quit@now >>
 ``` -/
 theorem «quit_SoftLimit.1.1» :
@@ -6402,7 +7202,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6411,7 +7213,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -6423,7 +7227,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6432,7 +7238,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -6457,7 +7265,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -6473,7 +7283,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6482,7 +7294,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -6494,7 +7308,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6503,7 +7319,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -6512,7 +7330,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -6535,7 +7355,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and (I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -6551,7 +7373,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6560,7 +7384,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -6572,7 +7398,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6581,7 +7409,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and not
       (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
@@ -6590,7 +7420,9 @@ theorem «quit_SoftLimit.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -6611,7 +7443,7 @@ theorem «quit_SoftLimit.1.1» :
 ```
 From: Prescription_Checker.i::quit_BadRx.1
 By: Accept
-P [1366] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+P [1413] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (quit@now and (exists v~Item that
@@ -6619,8 +7451,8 @@ P [1366] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_
             and (forall u~Instant in birth(BadRx) ., now are
                    not (quit@u and (exists v~Item that
                                       v in I[[quit::incomingBuffer::elements,u]]))) >>
-S [1706] ->
-Q [1707] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+S [1757] ->
+Q [1758] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
                 and quit@now >>
@@ -6638,7 +7470,9 @@ theorem «quit_BadRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6647,7 +7481,9 @@ theorem «quit_BadRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]))))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
       and (((I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]]
       and I[[Prescription_Checker::myRx::drug_name,now]] = I[[Prescription_Checker::myDrugRecord::name,now]]
       and I[[Prescription_Checker::myRx::concentration,now]] =
@@ -6659,7 +7495,9 @@ theorem «quit_BadRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
       or not (not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
@@ -6668,7 +7506,9 @@ theorem «quit_BadRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
       implies I[[iPCA_Assertions::RxOKAY,now]] = true))) and ((I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
       I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
       and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -6699,7 +7539,9 @@ theorem «quit_BadRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       or ((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
@@ -6707,7 +7549,9 @@ theorem «quit_BadRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
       and (quit@now and (exists v~Item that v in I[[quit::incomingBuffer::elements,now]]))
       and (forall u~Instant in birth(BadRx) ., now are not (quit@u
@@ -6726,7 +7570,9 @@ theorem «quit_BadRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
       or ((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
@@ -6734,7 +7580,9 @@ theorem «quit_BadRx.1.1» :
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
       realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]])
       and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
-      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])))
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false)) and quit@now)) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- a projection of the precondition

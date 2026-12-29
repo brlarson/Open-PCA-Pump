@@ -221,7 +221,9 @@ noncomputable def record : Occurrence :=
     ("vtbi_lower_hard", real 0), ("vtbi_lower_soft", real (ml 0.5)),
     ("vtbi_upper_soft", real (ml 2)), ("vtbi_upper_hard", real (ml 5)),
     ("basal_rate_lower_hard", real 0), ("basal_rate_lower_soft", real (mlph 1)),
-    ("basal_rate_upper_soft", real (mlph 5)), ("basal_rate_upper_hard", real (mlph 10))]
+    ("basal_rate_upper_soft", real (mlph 5)), ("basal_rate_upper_hard", real (mlph 10)),
+    ("patient_bolus_rate_upper_soft", real (mlph 90)),
+    ("patient_bolus_rate_upper_hard", real (mlph 120))]
 
 noncomputable def library : Occurrence := obj h [("records", obj h [("code", drugCode)])]
 noncomputable def eventLog : Occurrence := obj h [("records", int 7)]
@@ -237,13 +239,14 @@ noncomputable def ghosts : Occurrence :=
     ("BASAL_RATE", basal), ("PRESCRIBED_VTBI", vtb), ("INFUSION_RATE", S.rate),
     ("DRUG_LIBRARY", library h), ("DRUG_CODE", drugCode), ("PATIENT_PRESCRIPTION", rx h),
     ("EVENT_LOG", eventLog h), ("NEW_EVENT_RECORD", newEvent),
+    ("DRUG_IN_LAST_HOUR", real 0),
     ("BATTERY_VOLTAGE", real 3.7), ("BATTERY_CURRENT", real 0.2), ("POWER_VOLTAGE", real 5)]
 
 /-- `iPCA_Properties`. -/
 noncomputable def properties : Occurrence :=
   obj h [("Prime_Rate", real (mlph 600)), ("KVO_Rate", real (mlph 1)), ("Samples_Per_Hour", int 3600),
     ("Near_Max_Drug_Per_Hour_Factor", real 0.95),
-    ("Drug_Library_Size", int 500), ("Defective_Battery_Voltage", real 0.5),
+    ("Drug_Library_Size", int 500), ("Event_Log_Size", int 1500), ("Defective_Battery_Voltage", real 0.5),
     ("Low_Battery_Voltage", real 1.5), ("Minimum_Power_Voltage", real 4),
     ("Maximum_Power_Voltage", real 6)]
 
@@ -258,7 +261,7 @@ noncomputable def prescriptionChecker : Occurrence :=
 noncomputable def libraryThread : Occurrence :=
   obj h [("dl", library h), ("dc", int 0), ("k", int 0)]
 noncomputable def loggerThread : Occurrence :=
-  obj h [("log", int 7), ("event_count", int 1)]
+  obj h [("log", int 7), ("event_count", int 1), ("overwritten", int 0), ("pending", no)]
 noncomputable def powerControl : Occurrence := obj h [("period_s", real 60)]
 noncomputable def watcher : Occurrence :=
   obj h [("num_samples", int 0), ("total", real 0), ("period_s", real 1)]
@@ -439,7 +442,10 @@ noncomputable def bolusCheckerEnv : PBC.Env :=
     LAST_PATIENT_BOLUS := el "LAST_PATIENT_BOLUS", iPCA_Assertions := ghosts h S,
     PATIENT_BUTTON_REQUEST := el "PATIENT_BUTTON_REQUEST", itm := el "itm", value := el "value",
     minimum_time_between_bolus := port h never mtbb, bolus_allowed := el "bolus_allowed",
-    quit := port h never no, incomingBuffer := el "incomingBuffer", elements := el "elements",
+    vtbi := port h never vtb, PRESCRIBED_VTBI := el "PRESCRIBED_VTBI",
+    max_drug_per_hour := port h never mdh, MAX_DRUG_PER_HOUR := el "MAX_DRUG_PER_HOUR",
+    drug_in_last_hour := port h never (real 0), DRUG_IN_LAST_HOUR := el "DRUG_IN_LAST_HOUR",
+    bolus_withheld := port h never no, quit := port h never no, incomingBuffer := el "incomingBuffer", elements := el "elements",
     patient_request_not_too_soon := dispatchPort h S.requestAt S.request, patient_request_too_soon := port h never no,
     assume := fun t => by
       refine ⟨bolusChecker_equation h S, ?_⟩
@@ -461,6 +467,8 @@ noncomputable def prescriptionCheckerEnv : PC.Env :=
     vtbi_lower_soft := el "vtbi_lower_soft", vtbi_upper_soft := el "vtbi_upper_soft",
     basal_rate_lower_soft := el "basal_rate_lower_soft",
     basal_rate_upper_soft := el "basal_rate_upper_soft",
+    patient_bolus_rate_upper_hard := el "patient_bolus_rate_upper_hard",
+    patient_bolus_rate_upper_soft := el "patient_bolus_rate_upper_soft",
     SQUARE_BOLUS_RATE := el "SQUARE_BOLUS_RATE",
     square_bolus_rate_typical := el "square_bolus_rate_typical",
     PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE",
@@ -495,6 +503,8 @@ noncomputable def alarmEnv : AT.Env :=
     basal_overinfusion := port h never no, bolus_overinfusion := port h never no,
     square_bolus_overinfusion := port h never no, basal_underinfusion := port h never no,
     bolus_underinfusion := port h never no, square_bolus_underinfusion := port h never no,
+    bolus_withheld := port h never no, DRUG_IN_LAST_HOUR := el "DRUG_IN_LAST_HOUR",
+    PRESCRIBED_VTBI := el "PRESCRIBED_VTBI", MAX_DRUG_PER_HOUR := el "MAX_DRUG_PER_HOUR",
     MAX_DOSE_INFUSED := el "MAX_DOSE_INFUSED", iPCA_Assertions := ghosts h S,
     HARD_LIMIT_VIOLATED := el "HARD_LIMIT_VIOLATED", EMPTY_RESERVOIR := el "EMPTY_RESERVOIR",
     LOW_RESERVOIR := el "LOW_RESERVOIR", PUMP_OVERHEATED := el "PUMP_OVERHEATED",
@@ -542,9 +552,11 @@ noncomputable def loggerEnv : EL.Env :=
     event_count := el "event_count", NEW_EVENT_RECORD := el "NEW_EVENT_RECORD", itm := el "itm",
     value := el "value", get_event_log := port h never no, incomingBuffer := el "incomingBuffer",
     elements := el "elements", an_event := el "an_event", the_event_log := port h never no,
+    pending := el "pending", overwritten := el "overwritten",
+    Event_Log_Size := el "Event_Log_Size", iPCA_Properties := properties h,
     assume := fun t => by
       assumption_holds
-      exact intLe_ofInt.mpr zero_le_one }
+      exact ⟨intLe_ofInt.mpr zero_le_one, intLe_ofInt.mpr le_rfl, rfl⟩ }
 
 /-- `Failure_LED`'s features and assumptions. -/
 noncomputable def ledEnv : FL.Env :=
@@ -583,7 +595,8 @@ noncomputable def watcherEnv : MDW.Env :=
     KVO_Rate := el "KVO_Rate", iPCA_Properties := properties h,
     PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE", SQUARE_BOLUS_RATE := el "SQUARE_BOLUS_RATE",
     Prime_Rate := el "Prime_Rate", BASAL_RATE := el "BASAL_RATE",
-    max_drug_per_hour := port h never mdh,
+    max_drug_per_hour := port h never mdh, DRUG_IN_LAST_HOUR := el "DRUG_IN_LAST_HOUR",
+    drug_in_last_hour := port h never (real 0),
     Near_Max_Drug_Per_Hour_Factor := el "Near_Max_Drug_Per_Hour_Factor",
     Samples_Per_Hour := el "Samples_Per_Hour", samples := el "samples", total := el "total",
     period_s := el "period_s", at_max_drug_per_hour := port h never no,
@@ -593,7 +606,9 @@ noncomputable def watcherEnv : MDW.Env :=
       have hs : ∀ u, (sampled S) u = S.rate (ago 1 u 0) := fun _ => rfl
       assumption_holds
       simp only [hs]
-      refine ⟨trivial, ?_, hr.trans ?_, rfl⟩
+      refine ⟨trivial, ?_, ?_, hr.trans ?_, rfl⟩
+      · simp [watcher, access_obj, look]
+        exact (realOf_ofReal 0).symm
       · simp [watcher, access_obj, look, int, const, const_apply]
         exact intLe_ofInt.mpr le_rfl
       unfold rateFor
@@ -620,6 +635,8 @@ noncomputable def pcaFunctionEnv : SYS.PCA_Function_i.Env :=
     patient_bolus_rate := port h never pbr, SQUARE_BOLUS_RATE := el "SQUARE_BOLUS_RATE",
     square_bolus_rate := port h never sbr, BASAL_RATE := el "BASAL_RATE",
     basal_rate := port h never basal, PRESCRIBED_VTBI := el "PRESCRIBED_VTBI", vtbi := port h never vtb,
+    max_drug_per_hour := port h never mdh, drug_in_last_hour := port h never (real 0),
+    DRUG_IN_LAST_HOUR := el "DRUG_IN_LAST_HOUR",
     Prime_Rate := el "Prime_Rate", KVO_Rate := el "KVO_Rate", DOOR_OPEN := el "DOOR_OPEN",
     PUMP_OVERHEATED := el "PUMP_OVERHEATED", BATTERY_VOLTAGE := el "BATTERY_VOLTAGE",
     Defective_Battery_Voltage := el "Defective_Battery_Voltage",
@@ -631,6 +648,7 @@ noncomputable def pcaFunctionEnv : SYS.PCA_Function_i.Env :=
     BASAL_OVER_INFUSION := el "BASAL_OVER_INFUSION",
     BOLUS_OVER_INFUSION := el "BOLUS_OVER_INFUSION",
     SQUARE_OVER_INFUSION := el "SQUARE_OVER_INFUSION", MAX_DOSE_INFUSED := el "MAX_DOSE_INFUSED",
+    BOLUS_WITHHELD := el "BOLUS_WITHHELD",
     SOFT_LIMIT := el "SOFT_LIMIT", LOW_RESERVOIR := el "LOW_RESERVOIR",
     BASAL_UNDER_INFUSION := el "BASAL_UNDER_INFUSION",
     BOLUS_UNDER_INFUSION := el "BOLUS_UNDER_INFUSION",
@@ -641,7 +659,7 @@ noncomputable def pcaFunctionEnv : SYS.PCA_Function_i.Env :=
     Maximum_Power_Voltage := el "Maximum_Power_Voltage", PRIME_FAIL := el "PRIME_FAIL",
     basal_overinfusion := port h never no, basal_underinfusion := port h never no,
     bolus_overinfusion := port h never no, bolus_underinfusion := port h never no,
-    bubble := port h never no,
+    bubble := port h never no, bolus_withheld := port h never no,
     cp_reset_alarm := port h never no, defective_btty := port h never no,
     downstream_occlusion := port h never no, drug_not_in_library := port h never no,
     empty_res := port h never no, hard_limit_violation := port h never no,
@@ -673,6 +691,8 @@ noncomputable def threadGroupEnv : SYS.Operation_Thread_Group_i.Env :=
     patient_request_not_too_soon := dispatchPort h S.requestAt S.request, LAST_ACTION_A := el "LAST_ACTION_A",
     patient_bolus_rate := port h never pbr, square_bolus_rate := port h never sbr,
     basal_rate := port h never basal, PRESCRIBED_VTBI := el "PRESCRIBED_VTBI", vtbi := port h never vtb,
+    drug_in_last_hour := port h never (real 0), DRUG_IN_LAST_HOUR := el "DRUG_IN_LAST_HOUR",
+    total := el "total",
     confirm_soft_limit_exception := port h never no, drug_not_in_library := port h never no,
     reject_soft_limit_exception := port h never no, the_drug_record := port h never (record h),
     myRx := el "myRx", code := el "code", prescription_checker := prescriptionChecker h,
@@ -685,6 +705,8 @@ noncomputable def threadGroupEnv : SYS.Operation_Thread_Group_i.Env :=
     vtbi_lower_soft := el "vtbi_lower_soft", vtbi_upper_soft := el "vtbi_upper_soft",
     basal_rate_lower_soft := el "basal_rate_lower_soft",
     basal_rate_upper_soft := el "basal_rate_upper_soft",
+    patient_bolus_rate_upper_hard := el "patient_bolus_rate_upper_hard",
+    patient_bolus_rate_upper_soft := el "patient_bolus_rate_upper_soft",
     square_bolus_rate_typical := el "square_bolus_rate_typical",
     patient_bolus_rate_feature := el "patient_bolus_rate_feature",
     max_drug_per_hour_feature := el "max_drug_per_hour_feature",
@@ -723,6 +745,8 @@ noncomputable def operationProcessEnv : SYS.Operation_Process_i.Env :=
     vtbi_lower_soft := el "vtbi_lower_soft", vtbi_upper_soft := el "vtbi_upper_soft",
     basal_rate_lower_soft := el "basal_rate_lower_soft",
     basal_rate_upper_soft := el "basal_rate_upper_soft",
+    patient_bolus_rate_upper_hard := el "patient_bolus_rate_upper_hard",
+    patient_bolus_rate_upper_soft := el "patient_bolus_rate_upper_soft",
     SQUARE_BOLUS_RATE := el "SQUARE_BOLUS_RATE",
     square_bolus_rate_typical := el "square_bolus_rate_typical",
     PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE", patient_bolus_rate := el "patient_bolus_rate",

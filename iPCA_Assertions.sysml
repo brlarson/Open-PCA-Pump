@@ -41,7 +41,7 @@ package iPCA_Assertions {
   #Ghost attribute FAULT_LOG : iPCA_Types::FaultLog {
     doc /* contents of fault log held by fault_logger */ }
   #Ghost attribute EVENT_LOG : iPCA_Types::EventLog {
-    doc /* contents of event log held by event_logger */ }
+    doc /* every event event_logger received, in order;  its log holds the last of them */ }
   #Ghost attribute DRUG_LIBRARY : iPCA_Types::DrugLibrary {
     doc /* contents of drug library held by drug_library_thread */ }
   #Ghost attribute DRUG_CODE : iPCA_Types::DrugCode { doc /* (quantity whole) */ }
@@ -65,6 +65,9 @@ package iPCA_Assertions {
   #Ghost attribute UPSTREAM_OCCLUSION : Boolean {
     doc /* blockage between reservoir and pump detected */ }
   #Ghost attribute MAX_DOSE_INFUSED : Boolean { doc /* maximum dose reached */ }
+  #Ghost attribute BOLUS_WITHHELD : Boolean {
+    doc /* a patient's bolus was withheld, which would have passed the maximum dose, and the
+      * warning of it not reset;  the pump goes on at its rate (R4.2.0(5), 2026-12-29) */ }
   #Ghost attribute BASAL_UNDER_INFUSION : Boolean {
     doc /* infusion less than basal rate-tolerance detected during basal infusion */ }
   #Ghost attribute BOLUS_UNDER_INFUSION : Boolean {
@@ -115,6 +118,9 @@ package iPCA_Assertions {
   #Ghost attribute LAST_ACTION_A : iPCA_Types::LastAction;
   #Ghost attribute CLINICIAN_APPROVED_SOFT_LIMIT : Boolean;
   #Ghost attribute MAX_DRUG_PER_HOUR : iPCA_Types::DrugVolume { doc /* (quantity ml) */ }
+  #Ghost attribute DRUG_IN_LAST_HOUR : iPCA_Types::DrugVolume {
+    doc /* the drug infused in the last hour, as Max_Drug_Per_Hour_Watcher last sampled it, at most
+      * a second ago (2026-12-29) */ }
   #Ghost attribute NEW_EVENT_RECORD : iPCA_Types::EventRecord;
   #Ghost attribute DOOR_OPEN : Boolean {
     doc /* the reservoir door is open:  used by the ports' assertions, not declared in the
@@ -146,6 +152,7 @@ package iPCA_Assertions {
     "I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true or LOW_BATTERY() or "+
     "I[[iPCA_Assertions::LONG_PAUSE,now]] = true or VOLTAGE_OOR() or "+
     "I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true or "+
+    "I[[iPCA_Assertions::BOLUS_WITHHELD,now]] = true or "+
     "I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true or "+
     "I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true or "+
     "I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)^(-1) >>";
@@ -184,6 +191,7 @@ package iPCA_Assertions {
       * Pump_Overheated -> PUMP_OVERHEATED, ...), the first literal whose predicate holds; No_Alarm
       * (NO_ALARM) last */}
   @Assert{k=AssertKind::value; n="WARNING_TYPE"; f="<< WARNING_TYPE : returns WarningType := if I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true "+
+    "or I[[iPCA_Assertions::BOLUS_WITHHELD,now]] = true "+
     "then WarningType::at_max_drug_per_hour else if I[[iPCA_Assertions::SOFT_LIMIT,now]] = true "+
     "then WarningType::Soft_Limit else if I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true then "+
     "WarningType::Low_Reservoir else if I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true "+
@@ -281,6 +289,12 @@ package iPCA_Assertions {
     "realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) * "+
     "realOf(I[[iPCA_Properties::Near_Max_Drug_Per_Hour_Factor,now]]) >>";
     doc /* the total drug in previous hour is at least 95% of its limit */}
+  @Assert{n="BOLUS_PASSES_MAX_DRUG_PER_HOUR"; f="<< BOLUS_PASSES_MAX_DRUG_PER_HOUR : : "+
+    "realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) + "+
+    "realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > "+
+    "realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>";
+    doc /* a bolus started now would take the drug infused in an hour past its limit (R4.2.0(5),
+      * 2026-12-29) */}
   @Assert{k=AssertKind::value; n="TOTAL_DRUG_IN_LAST_HOUR"; f="<< TOTAL_DRUG_IN_LAST_HOUR : returns Real := (sumof i~Nat in 1 .. "+
     "valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that "+
     "(realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i)) >>";

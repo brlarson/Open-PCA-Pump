@@ -287,7 +287,7 @@ def «dlt3.5.1.1/W» (e : Env) : Condition := fun condNow =>
 def «dlt3.5.1.2/Q» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Drug_Library_Thread e.dl condNow) (Get
     e.iPCA_Assertions e.DRUG_LIBRARY condNow)) (Assert.DSLEq.eq (interpValAt (featureAccess
-    (featureAccess (featureAccess e.the_drug_record e.itm) e.value) e.code) condNow) (Get
+    (featureAccess (featureAccess e.the_drug_record e.itm) e.value) e.code).valueAt condNow) (Get
     e.iPCA_Assertions e.DRUG_CODE condNow))
 
 /-- `dlt3.5.1.2/W`:  << DLL() and I[[Drug_Library_Thread::dr::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >> -/

@@ -3,6 +3,7 @@
 package iPCA_Operation {
   private import AADLpp::*;
   private import ScalarValues::*;
+  private import SequenceFunctions::*;
   private import iPCA_Assertions::*;  // its labelled assertions, which this package's call
   private import Assert::*;
   private import AssertKinds::*;
@@ -229,6 +230,8 @@ package iPCA_Operation {
         connect operation_process.at_max_drug_per_hour to to_safety.at_max_drug_per_hour {
       //AADL:  port operation_process.at_max_drug_per_hour -> to_safety.at_max_drug_per_hour
     }
+    interface bwh : EventConnectionOut
+        connect operation_process.bolus_withheld to to_safety.bolus_withheld;
     //event log
     interface gel : EventConnectionIn
         connect from_maintenance.get_event_log to operation_process.get_event_log {
@@ -349,6 +352,9 @@ package iPCA_Operation {
     action forward_to_safety_at_max_drug_per_hour : Forward {
       in :>> port_item = to_safety.at_max_drug_per_hour.itm;
     }
+    action forward_to_safety_bolus_withheld : Forward {
+      in :>> port_item = to_safety.bolus_withheld.itm;
+    }
     action forward_to_safety_drug_not_in_library : Forward {
       in :>> port_item = to_safety.drug_not_in_library.itm;
     }
@@ -429,6 +435,10 @@ package iPCA_Operation {
     port stop_button_pressed : '~EventPort' { doc /* clinician pressed "stop" button */ }
     port start_button_pressed : '~EventPort' { doc /* clinician pressed "start" button */ }
     port at_max_drug_per_hour : EventPort { doc /* too much juice */ }
+    port bolus_withheld : EventPort {
+      doc /* a patient's bolus withheld, which would pass the hourly limit (2026-12-29) */
+      @Assert{k=AssertKind::guaranty; f="<< BOLUS_PASSES_MAX_DRUG_PER_HOUR() >>";}
+    }
     port patient_request_not_too_soon : EventPort {
       @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) >>";}
     }
@@ -525,6 +535,7 @@ package iPCA_Operation {
     interface soun : EventDataConnectionOut connect operation_threads.sound_type to sound_type;
     interface mdph : EventConnectionOut
         connect operation_threads.at_max_drug_per_hour to at_max_drug_per_hour;
+    interface bwh : EventConnectionOut connect operation_threads.bolus_withheld to bolus_withheld;
     interface syst : EventDataConnectionOut connect operation_threads.system_status to system_status;
     interface prnts : EventConnectionOut
         connect operation_threads.patient_request_not_too_soon to patient_request_not_too_soon;
@@ -575,6 +586,7 @@ package iPCA_Operation {
     // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
     action forward_alarm : Forward { in :>> port_item = alarm.itm; }
     action forward_at_max_drug_per_hour : Forward { in :>> port_item = at_max_drug_per_hour.itm; }
+    action forward_bolus_withheld : Forward { in :>> port_item = bolus_withheld.itm; }
     action forward_authenticate_clinician : Forward {
       in :>> port_item = authenticate_clinician.itm;
     }
@@ -683,6 +695,10 @@ package iPCA_Operation {
       doc /* prescription exceeds soft limit in drug library */
     }
     port at_max_drug_per_hour : EventPort { doc /* too much juice */ }
+    port bolus_withheld : EventPort {
+      doc /* a patient's bolus withheld, which would pass the hourly limit (2026-12-29) */
+      @Assert{k=AssertKind::guaranty; f="<< BOLUS_PASSES_MAX_DRUG_PER_HOUR() >>";}
+    }
     port no_drug_found : '~EventPort' {
       doc /* no drug found having the given drug code */
       @Assert{k=AssertKind::'assume'; f="<< NDF(DLS()) >>";}
@@ -801,6 +817,9 @@ package iPCA_Operation {
         connect patient_bolus_checker.patient_request_not_too_soon to patient_request_not_too_soon;
     interface prts : EventConnectionOut
         connect patient_bolus_checker.patient_request_too_soon to patient_request_too_soon;
+    //a bolus withheld for the hourly limit:  to the alarm thread, which warns
+    interface bwh : EventConnectionOut
+        connect patient_bolus_checker.bolus_withheld to bolus_withheld;
     //rate controller inputs
     interface spc : EventConnectionIn
         connect stop_pumping_completely to rate_controller.stop_pumping_completely;
@@ -848,6 +867,13 @@ package iPCA_Operation {
     //from prescription checker to patient bolus checker
     interface mtbb : DataConnection
         connect prescription_checker.minimum_time_between_bolus to patient_bolus_checker.minimum_time_between_bolus;
+    interface pvt : DataConnection
+        connect prescription_checker.vtbi to patient_bolus_checker.vtbi;
+    interface pmd : DataConnection
+        connect prescription_checker.max_drug_per_hour to patient_bolus_checker.max_drug_per_hour;
+    //from max drug per hour watcher to patient bolus checker
+    interface dlh : DataConnection
+        connect max_drug_watcher.drug_in_last_hour to patient_bolus_checker.drug_in_last_hour;
     //prescription checker inputs
     interface pcnd : EventConnectionIn
         connect no_drug_found to prescription_checker.drug_not_in_library;
@@ -996,6 +1022,7 @@ package iPCA_Operation {
     // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
     action forward_alarm : Forward { in :>> port_item = alarm.itm; }
     action forward_at_max_drug_per_hour : Forward { in :>> port_item = at_max_drug_per_hour.itm; }
+    action forward_bolus_withheld : Forward { in :>> port_item = bolus_withheld.itm; }
     action forward_authenticate_clinician : Forward {
       in :>> port_item = authenticate_clinician.itm;
     }
@@ -1071,30 +1098,41 @@ package iPCA_Operation {
     //ask for the whole event log
     port the_event_log : iPCA_Types::EventLogEventPort {
       doc /* output event log */
-      @Assert{k=AssertKind::value; f="<< the_event_logValue : := "+
-        "I[[iPCA_Assertions::EVENT_LOG,now]] >>";}
+      @Assert{k=AssertKind::guaranty; f="<< forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are "+
+        "I[[the_event_log::itm::value::records,now]]#(k) = "+
+        "I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + k) >>";
+        doc /* the last event_count events received, in order */}
     }
     attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Sporadic);
 
-    @Assert{n="AXIOM_LOG"; f="<< AXIOM_LOG : : I[[Event_Logger_Thread::log,now]] = I[[iPCA_Assertions::EVENT_LOG::records,now]] >>";}
-    @Assert{n="AXIOM_NER"; f="<< AXIOM_NER : : "+
-      "I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::event_count,now]])) "+
-        "= "+
-      "I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>";}
+    @Assert{n="AXIOM_NEXT"; f="<< AXIOM_NEXT : : I[[Event_Logger_Thread::pending,now]] = true implies "+
+      "I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + "+
+      "valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) "+
+        "= I[[Event_Logger_Thread::an_event,now]] >>";}
     @Assert{n="ELT"; f="<< ELT : c~Nat : forall k~Nat in 1 .. c are "+
-      "I[[Event_Logger_Thread::log,now]]#(k) = I[[iPCA_Assertions::EVENT_LOG::records,now]]#(k) >>";
-      doc /* the first c records are the event log's */}
-    @Assert{k=AssertKind::'assume'; f="<< AXIOM_LOG() >>";
-      doc /* BLESS's axiom:  the ghost event log's records are log's, at every instant */}
-    @Assert{k=AssertKind::'assume'; f="<< AXIOM_NER() >>";
-      doc /* BLESS's axiom:  the ghost new event record is the log's event_count-th */}
+      "I[[Event_Logger_Thread::log,now]]#(k) = "+
+      "I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + k) >>";
+      doc /* the first c records are the c events received after those overwritten */}
+    @Assert{n="ELT_NEXT"; f="<< ELT_NEXT : c~Nat : forall k~Nat in 1 .. c are "+
+      "I[[Event_Logger_Thread::log,now]]#(k) = "+
+      "I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + 1 + k) >>";
+      doc /* so they are, one more being overwritten than overwritten has counted yet */}
+    @Assert{k=AssertKind::'assume'; f="<< AXIOM_NEXT() >>";
+      doc /* the ghost event log's records are every event received, in order:  one received and not
+        * yet added to log is the next after those overwritten and those in log.  (2026-12-29:
+        * BLESS's axioms, that the ghost's records are log's at every instant, and its
+        * event_count-th the new event record, made ELT true by assumption.) */}
     @Assert{k=AssertKind::invariant; n="INV_ELT"; f="<< INV_ELT : : "+
       "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) >>";}
 
     // BLESS variables
     attribute log : iPCA_Types::EventRecord[0..1500] ordered nonunique {
       doc /* data structure holding event log:  the records of an EventLog */ }
-    attribute event_count : Natural := 0 { doc /* count of logged events */ }
+    attribute event_count : Natural := 0 { doc /* count of events in log */ }
+    attribute overwritten : Natural := 0 {
+      doc /* count of events overwritten, all older than those in log (2026-12-29) */ }
+    attribute pending : Boolean := false {
+      doc /* an_event was received, and is not in log yet (2026-12-29) */ }
     attribute an_event : iPCA_Types::EventRecord { doc /* event record received */ }
   }
 
@@ -1107,18 +1145,31 @@ package iPCA_Operation {
        * Changes from Event_Logger_Thread.i's BLESS annex:  the state machine is in the
        * implementation, where the AADL has the annex (2026-12-18), its variables the thread type's
        * attributes;  log is an EventLog's records;  BLESS's log[event_count] := an_event,
-       * event_count having just been incremented, puts an_event at the end of log (KerML's
-       * sequence (log, an_event));  reading or writing an event data port assigns its item's
-       * value;  initial state start is powerOn, done is done_.
+       * an_event goes at the end of log (KerML's sequence (log, an_event)), then event_count is
+       * incremented;  reading or writing an event data port assigns its item's value;  initial
+       * state start is powerOn, done is done_.
+       * A full log (Event_Log_Size records) overwrites its oldest (2026-12-29, R5.6.0(6)):  it
+       * drops its first record and adds the new one at the end, (tail(log), an_event).  BLESS's
+       * went on past the end of its array.
        */
       state powerOn : InitialState {  /* BLESS start */
         @Assert{k=AssertKind::stateAssertion; f="<< "+
           "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
-          "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) >>";} }
+          "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
+          "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
+          "I[[Event_Logger_Thread::pending,now]] = false >>";} }
       state run : CompleteState {
         @Assert{k=AssertKind::stateAssertion; f="<< "+
           "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
-          "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) >>";} }
+          "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
+          "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
+          "I[[Event_Logger_Thread::pending,now]] = false >>";} }
+      state received : ExecutionState {  /* an event record to add (2026-12-29) */
+        @Assert{k=AssertKind::stateAssertion; f="<< "+
+          "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
+          "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
+          "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
+          "I[[Event_Logger_Thread::pending,now]] = true >>";} }
       state done_ : FinalState;  /* BLESS done */
 
       entry; then powerOn;
@@ -1127,63 +1178,121 @@ package iPCA_Operation {
         first powerOn
         then run;
 
-      transition elt1 : DispatchTransition  // put event record into array, increment count
+      transition elt1 : DispatchTransition  // receive an event record
         first run
         if Arrived(log_event)
         do action {
           first start;
           then accept AadlEvent via log_event {
             @Assert{k=AssertKind::post; f="<< "+
-              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and log_event@now and "+
-              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) >>";} }
+              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
+              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
+              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
+              "log_event@now >>";} }
           then assign an_event := log_event.itm.value {
             @Assert{k=AssertKind::pre; f="<< "+
               "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
-              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) >>";}
+              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
+              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) >>";}
             @Assert{k=AssertKind::post; f="<< "+
               "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
-              "I[[Event_Logger_Thread::an_event,now]] = "+
-              "I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] and "+
-              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) >>";} }
-          then assign event_count := event_count + 1 {
+              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
+              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
+              "I[[Event_Logger_Thread::an_event,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>";} }
+          then assign pending := true {
             @Assert{k=AssertKind::post; f="<< "+
-              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) - 1) and "+
-              "I[[Event_Logger_Thread::an_event,now]] = "+
-              "I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] and "+
-              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) - 1 and "+
-              "1 <= valNat(I[[Event_Logger_Thread::event_count,now]]) >>";} }
+              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
+              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
+              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
+              "I[[Event_Logger_Thread::pending,now]] = true >>";} }
+          then done;
+        }
+        then received;
+
+      transition append : Transition  // the log has room:  put event record into array, increment count
+        first received
+        if event_count < iPCA_Properties::Event_Log_Size
+        do action {
+          first start;
           then assign log := (log, an_event) {
             @Assert{k=AssertKind::post; f="<< "+
-              "I[[Event_Logger_Thread::log,now]]#(valNat(I[[Event_Logger_Thread::event_count,now]])) "+
-              "= I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] and AXIOM_NER() and "+
-              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) - 1) and "+
-              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) >>";} }
+              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) and "+
+              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 and "+
+              "valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) >>";} }
+          then assign pending := false {
+            @Assert{k=AssertKind::post; f="<< "+
+              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) and "+
+              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 and "+
+              "valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
+              "I[[Event_Logger_Thread::pending,now]] = false >>";} }
+          then assign event_count := event_count + 1 {
+            @Assert{k=AssertKind::post; f="<< "+
+              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
+              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
+              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
+              "I[[Event_Logger_Thread::pending,now]] = false >>";} }
           then done;
         }
         then run;
 
-      transition elt2 : DispatchTransition  // output the log
+      transition overwrite : Transition  // the log is full:  drop its oldest record, add the new one
+        first received
+        if event_count == iPCA_Properties::Event_Log_Size
+        do action {
+          first start;
+          then assign log := (tail(log), an_event) {
+            @Assert{k=AssertKind::post; f="<< "+
+              "ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
+              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
+              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) >>";} }
+          then assign pending := false {
+            @Assert{k=AssertKind::post; f="<< "+
+              "ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
+              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
+              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
+              "I[[Event_Logger_Thread::pending,now]] = false >>";} }
+          then assign overwritten := overwritten + 1 {
+            @Assert{k=AssertKind::post; f="<< "+
+              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
+              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
+              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
+              "I[[Event_Logger_Thread::pending,now]] = false >>";} }
+          then done;
+        }
+        then run;
+
+      transition elt2 : DispatchTransition  // put out event log
         first run
         if Arrived(get_event_log)
         do action {
           first start;
           then accept AadlEvent via get_event_log {
             @Assert{k=AssertKind::post; f="<< "+
-              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and get_event_log@now and "+
-              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) >>";} }
-          then assign the_event_log.itm.value := new iPCA_Types::EventLog(log) {
-            @Assert{k=AssertKind::pre; f="<< AXIOM_LOG() and "+
-              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
-              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) >>";}
-            @Assert{k=AssertKind::post; f="<< AXIOM_LOG() and "+
               "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
               "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
-              "I[[the_event_log::itm::value::records,now]] = "+
-              "I[[iPCA_Assertions::EVENT_LOG::records,now]] >>";} }
-          then send the_event_log.itm via the_event_log {
-            @Assert{k=AssertKind::post; f="<< AXIOM_LOG() and "+
+              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
+              "I[[Event_Logger_Thread::pending,now]] = false and "+
+              "get_event_log@now >>";} }
+          then assign the_event_log.itm.value := new iPCA_Types::EventLog(log) {
+            @Assert{k=AssertKind::pre; f="<< "+
               "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
-              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) >>";} }
+              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
+              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
+              "I[[Event_Logger_Thread::pending,now]] = false >>";}
+            @Assert{k=AssertKind::post; f="<< "+
+              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
+              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
+              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
+              "I[[Event_Logger_Thread::pending,now]] = false and "+
+              "(forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are "+
+              "I[[the_event_log::itm::value::records,now]]#(k) = "+
+              "I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + k)) >>";} }
+          then send the_event_log.itm via the_event_log {
+            @Assert{k=AssertKind::post; f="<< "+
+              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
+              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
+              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
+              "I[[Event_Logger_Thread::pending,now]] = false >>";} }
           then done;
         }
         then run;

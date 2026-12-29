@@ -22,52 +22,116 @@ namespace EL_1.Event_Logger_Thread.i
 `P implies Q` at every instant `now`.
 
 ```
-P [1112] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1162] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
-S [1111] ->
-Q [1084] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) >>
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false >>
+S [1161] ->
+Q [1125] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) >>
 ``` -/
 theorem run_invariant : holds (cond% << run_invariant : log_event~Occurrence :
-    (((I[[Event_Logger_Thread::log,now]] = I[[iPCA_Assertions::EVENT_LOG::records,now]]))
-      and ((I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::event_count,now]])) =
-      I[[iPCA_Assertions::NEW_EVENT_RECORD,now]])) and (0 <= I[[Event_Logger_Thread::event_count,now]])
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]])))
+    (((I[[Event_Logger_Thread::pending,now]] = true implies
+      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
+      valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
+      and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
+      and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
+      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
+      and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     (((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
-      = I[[iPCA_Assertions::EVENT_LOG::records,now]]#(k)) and size(I[[Event_Logger_Thread::log,now]]) =
-      valNat(I[[Event_Logger_Thread::event_count,now]]))
+      = I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + k))
+      and size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]])
+      and valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+      and I[[Event_Logger_Thread::pending,now]] = false)
     implies
     ((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k) =
-      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(k)))) >>) := by
+      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + k)))) >>) := by
   po_tauto
+
+/-- Event_Logger_Thread.i: Serban's Theorem:  disjunction of execute conditions leaving state received, <<M(received)>> -> <<e1 or e2 or . . . en>>
+
+`P implies Q` at every instant `now`.
+
+```
+P [1168] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = true >>
+S [1167] ->
+Q [1212] << (I[[Event_Logger_Thread::event_count,now]] < 1500)
+            or (I[[Event_Logger_Thread::event_count,now]] = 1500) >>
+``` -/
+theorem received_serban : holds (cond% << received_serban : log_event~Occurrence :
+    (((I[[Event_Logger_Thread::pending,now]] = true implies
+      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
+      valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
+      and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
+      and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
+      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
+      and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
+    implies
+    (((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
+      = I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + k))
+      and size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]])
+      and valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+      and I[[Event_Logger_Thread::pending,now]] = true)
+    implies
+    ((I[[Event_Logger_Thread::event_count,now]] < 1500) or (I[[Event_Logger_Thread::event_count,now]] = 1500))) >>) := by
+  simp only [holds, id]; intros; rename_i hA hP
+  -- event_count is an integer, at most 1500:  it is less, or 1500
+  obtain ⟨-, ⟨m, n, hm, hn, hmn⟩, -, -, -, hN⟩ := hA
+  obtain ⟨-, -, hle, -⟩ := hP
+  unfold IsInt at hm hn
+  have hm0 : (0 : ℤ) = m := ofInt_injective hm
+  have hle' : n.toNat ≤ 1500 := le_of_eq_of_le ((congrArg valNat hn).trans (valNat_ofInt n)).symm
+    (le_of_le_of_eq hle ((congrArg valNat hN).trans (valNat_ofInt 1500)))
+  rcases lt_or_eq_of_le (show n ≤ 1500 by omega) with h | h
+  · exact Or.inl (hn.symm ▸ (intLt_ofInt.mpr h : IntLt (ofInt n) (ofInt 1500)))
+  · exact Or.inr (hn.trans (congrArg ofInt h))
 
 /-- Event_Logger_Thread.i: <<M(powerOn) and x>> -> <<M(run)>> for elt0: powerOn-[x]->run{}
 
 `P implies Q` at every instant `now`.
 
 ```
-P [1108] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1156] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
-S [1119] ->
-Q [1112] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false >>
+S [1177] ->
+Q [1162] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false >>
 ``` -/
 theorem elt0 : holds (cond% << elt0 : log_event~Occurrence :
-    (((I[[Event_Logger_Thread::log,now]] = I[[iPCA_Assertions::EVENT_LOG::records,now]]))
-      and ((I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::event_count,now]])) =
-      I[[iPCA_Assertions::NEW_EVENT_RECORD,now]])) and (0 <= I[[Event_Logger_Thread::event_count,now]])
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]])))
+    (((I[[Event_Logger_Thread::pending,now]] = true implies
+      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
+      valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
+      and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
+      and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
+      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
+      and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     (((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
-      = I[[iPCA_Assertions::EVENT_LOG::records,now]]#(k)) and size(I[[Event_Logger_Thread::log,now]]) =
-      valNat(I[[Event_Logger_Thread::event_count,now]]))
+      = I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + k))
+      and size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]])
+      and valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+      and I[[Event_Logger_Thread::pending,now]] = false)
     implies
     ((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k) =
-      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(k)) and size(I[[Event_Logger_Thread::log,now]]) =
-      valNat(I[[Event_Logger_Thread::event_count,now]]))) >>) := by
+      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + k))
+      and size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]])
+      and valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+      and I[[Event_Logger_Thread::pending,now]] = false)) >>) := by
   po_tauto
 
 /-! ### Event_Logger_Thread.i::elt1.1
@@ -79,9 +143,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::elt1
 By: reduce succession
-P [1112] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1162] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]))
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false)
             and (log_event@now and (exists v~Item that
                                       v in I[[log_event::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(run) ., now are
@@ -91,13 +158,17 @@ P [1112] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                                                       v in
                                                   I[[get_event_log::incomingBuffer::elements,u]]))))
                                                           >>
-S [1128] accept AadlEvent via log_event
-Q [1129] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and log_event@now
+S [1186] accept AadlEvent via log_event
+Q [1187] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]))
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and log_event@now)
             and (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]])) >>
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])) >>
 ```
 
 Reduced in `EL_2` (its obligations derived from `Event_Logger_Thread.i::elt1.1`):  no theorem.  As a theorem
@@ -114,18 +185,24 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::elt1
 By: reduce succession
-P [1129] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and log_event@now
+P [1187] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]))
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and log_event@now)
             and (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]])) >>
-S [1132] assign an_event := log_event.itm.value
-Q [1136] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
-                and I[[Event_Logger_Thread::an_event,now]] =
-                I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])) >>
+S [1192] assign an_event := log_event.itm.value
+Q [1197] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::an_event,now]] =
+                I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
 ```
 
 Reduced in `EL_2` (its obligations derived from `Event_Logger_Thread.i::elt1.2`):  no theorem.  As a theorem
@@ -142,18 +219,20 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::elt1
 By: reduce succession
-P [1136] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
-                and I[[Event_Logger_Thread::an_event,now]] =
-                I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]
+P [1197] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
-S [1141] assign event_count := event_count + 1
-Q [1142] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) - 1)
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::an_event,now]] =
-                I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]
+                I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
+S [1202] assign pending := true
+Q [1203] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]) - 1
-                and 1 <= valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = true >>
 ```
 
 Reduced in `EL_2` (its obligations derived from `Event_Logger_Thread.i::elt1.3`):  no theorem.  As a theorem
@@ -161,81 +240,177 @@ it would be false, `holds` closing over `effect`, any occurrence; it holds of th
 effect by its action's rules from `EL_2`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
 
-/-! ### Event_Logger_Thread.i::elt1.4
+/-! ### Event_Logger_Thread.i::append.1
 
-Event_Logger_Thread.i: <<Q3>> S4 <<Q4>> in sequential composition for elt1
+Event_Logger_Thread.i: <<P>> S1 <<Q1>> in sequential composition for append
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-From: Event_Logger_Thread.i::elt1
+From: Event_Logger_Thread.i::append
 By: reduce succession
-P [1142] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) - 1)
-                and I[[Event_Logger_Thread::an_event,now]] =
-                I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]
+P [1168] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]) - 1
-                and 1 <= valNat(I[[Event_Logger_Thread::event_count,now]]) >>
-S [1148] assign log := (log, an_event)
-Q [1149] << I[[Event_Logger_Thread::log,now]]#(valNat(I[[Event_Logger_Thread::event_count,now]])) =
-                I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] and AXIOM_NER()
-                and ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) - 1)
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = true)
+            and (I[[Event_Logger_Thread::event_count,now]] < 1500) >>
+S [1217] assign log := (log, an_event)
+Q [1218] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+                valNat(I[[Event_Logger_Thread::event_count,now]]) + 1
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]]) >>
 ```
 
-Reduced in `EL_2` (its obligations derived from `Event_Logger_Thread.i::elt1.4`):  no theorem.  As a theorem
+Reduced in `EL_2` (its obligations derived from `Event_Logger_Thread.i::append.1`):  no theorem.  As a theorem
 it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
 effect by its action's rules from `EL_2`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
 
-/-- Event_Logger_Thread.i: <<Q4>> -> <<Q>> in sequential composition for elt1
+/-! ### Event_Logger_Thread.i::append.2
 
-`P implies Q` at every instant `now`.
+Event_Logger_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for append
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-From: Event_Logger_Thread.i::elt1
+From: Event_Logger_Thread.i::append
 By: reduce succession
-P [1149] << I[[Event_Logger_Thread::log,now]]#(valNat(I[[Event_Logger_Thread::event_count,now]])) =
-                I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] and AXIOM_NER()
-                and ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) - 1)
+P [1218] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
-S [1154] ->
-Q [1112] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                valNat(I[[Event_Logger_Thread::event_count,now]]) + 1
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]]) >>
+S [1222] assign pending := false
+Q [1223] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
-``` -/
-theorem «elt1.5» : holds (cond% << elt1_5 : log_event~Occurrence :
-    (((I[[Event_Logger_Thread::log,now]] = I[[iPCA_Assertions::EVENT_LOG::records,now]]))
-      and ((I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::event_count,now]])) =
-      I[[iPCA_Assertions::NEW_EVENT_RECORD,now]])) and (0 <= I[[Event_Logger_Thread::event_count,now]])
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]])))
-    implies
-    ((I[[Event_Logger_Thread::log,now]]#(valNat(I[[Event_Logger_Thread::event_count,now]])) =
-      I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] and
-      (I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::event_count,now]])) =
-      I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]) and (forall k~Nat in 1 ..
-      (valNat(I[[Event_Logger_Thread::event_count,now]]) - 1) are I[[Event_Logger_Thread::log,now]]#(k) =
-      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(k)) and size(I[[Event_Logger_Thread::log,now]]) =
-      valNat(I[[Event_Logger_Thread::event_count,now]]))
-    implies
-    ((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k) =
-      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(k)) and size(I[[Event_Logger_Thread::log,now]]) =
-      valNat(I[[Event_Logger_Thread::event_count,now]]))) >>) := by
-  simp only [holds, id]; intros; rename_i hA hP
-  -- ELT(c):  the first c - 1 records by ELT(c - 1), the c-th the new event record, the event
-  -- log's c-th (AXIOM_NER)
-  simp only [PO.dsl_and, PO.dsl_eq] at hP ⊢
-  obtain ⟨hlast, hNER, hE, hs⟩ := hP
-  refine ⟨?_, hs⟩
-  intro k hk
-  have hk1 := hk.1
-  have hk2 := hk.2
-  rcases eq_or_lt_of_le hk2 with h | h
-  · rw [h]
-    exact hlast.trans hNER.symm
-  · exact hE k ⟨hk1, by omega⟩
+                valNat(I[[Event_Logger_Thread::event_count,now]]) + 1
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false >>
+```
+
+Reduced in `EL_2` (its obligations derived from `Event_Logger_Thread.i::append.2`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `EL_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Event_Logger_Thread.i::append.3
+
+Event_Logger_Thread.i: <<Q2>> S3 <<Q3>> in sequential composition for append
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Event_Logger_Thread.i::append
+By: reduce succession
+P [1223] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]) + 1
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false >>
+S [1228] assign event_count := event_count + 1
+Q [1229] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false >>
+```
+
+Reduced in `EL_2` (its obligations derived from `Event_Logger_Thread.i::append.3`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `EL_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Event_Logger_Thread.i::overwrite.1
+
+Event_Logger_Thread.i: <<P>> S1 <<Q1>> in sequential composition for overwrite
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Event_Logger_Thread.i::overwrite
+By: reduce succession
+P [1168] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = true)
+            and (I[[Event_Logger_Thread::event_count,now]] = 1500) >>
+S [1243] assign log := (tail(log), an_event)
+Q [1244] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]]) >>
+```
+
+Reduced in `EL_2` (its obligations derived from `Event_Logger_Thread.i::overwrite.1`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `EL_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Event_Logger_Thread.i::overwrite.2
+
+Event_Logger_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for overwrite
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Event_Logger_Thread.i::overwrite
+By: reduce succession
+P [1244] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]]) >>
+S [1248] assign pending := false
+Q [1249] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false >>
+```
+
+Reduced in `EL_2` (its obligations derived from `Event_Logger_Thread.i::overwrite.2`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `EL_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Event_Logger_Thread.i::overwrite.3
+
+Event_Logger_Thread.i: <<Q2>> S3 <<Q3>> in sequential composition for overwrite
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Event_Logger_Thread.i::overwrite
+By: reduce succession
+P [1249] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false >>
+S [1254] assign overwritten := overwritten + 1
+Q [1255] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false >>
+```
+
+Reduced in `EL_2` (its obligations derived from `Event_Logger_Thread.i::overwrite.3`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `EL_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
 
 /-! ### Event_Logger_Thread.i::elt2.1
 
@@ -246,9 +421,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::elt2
 By: reduce succession
-P [1112] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1162] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]))
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false)
             and (get_event_log@now and (exists v~Item that
                                           v in I[[get_event_log::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(run) ., now are
@@ -258,13 +436,19 @@ P [1112] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                                                       v in
                                                   I[[get_event_log::incomingBuffer::elements,u]]))))
                                                           >>
-S [1163] accept AadlEvent via get_event_log
-Q [1164] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and get_event_log@now
+S [1269] accept AadlEvent via get_event_log
+Q [1270] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]))
-            and (AXIOM_LOG() and ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false and get_event_log@now)
+            and (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]])) >>
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false) >>
 ```
 
 Reduced in `EL_2` (its obligations derived from `Event_Logger_Thread.i::elt2.1`):  no theorem.  As a theorem
@@ -281,18 +465,29 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::elt2
 By: reduce succession
-P [1164] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and get_event_log@now
-                and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]))
-            and (AXIOM_LOG() and ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
-                and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]])) >>
-S [1167] assign the_event_log.itm.value := new iPCA_Types::EventLog(log)
-Q [1171] << AXIOM_LOG() and ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1270] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
-                and I[[the_event_log::itm::value::records,now]] =
-                I[[iPCA_Assertions::EVENT_LOG::records,now]] >>
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false and get_event_log@now)
+            and (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false) >>
+S [1276] assign the_event_log.itm.value := new iPCA_Types::EventLog(log)
+Q [1282] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false
+                and (forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are
+                       I[[the_event_log::itm::value::records,now]]#(k) =
+     I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]])
+                           + k)) >>
 ```
 
 Reduced in `EL_2` (its obligations derived from `Event_Logger_Thread.i::elt2.2`):  no theorem.  As a theorem
@@ -309,51 +504,28 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::elt2
 By: reduce succession
-P [1171] << AXIOM_LOG() and ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1282] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
-                and I[[the_event_log::itm::value::records,now]] =
-                I[[iPCA_Assertions::EVENT_LOG::records,now]] >>
-S [1176] send the_event_log.itm via the_event_log
-Q [1177] << AXIOM_LOG() and ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false
+                and (forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are
+                       I[[the_event_log::itm::value::records,now]]#(k) =
+     I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]])
+                           + k)) >>
+S [1290] send the_event_log.itm via the_event_log
+Q [1291] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])
+                and I[[Event_Logger_Thread::pending,now]] = false >>
 ```
 
 Reduced in `EL_2` (its obligations derived from `Event_Logger_Thread.i::elt2.3`):  no theorem.  As a theorem
 it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
 effect by its action's rules from `EL_2`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-- Event_Logger_Thread.i: <<Q3>> -> <<Q>> in sequential composition for elt2
-
-`P implies Q` at every instant `now`.
-
-```
-From: Event_Logger_Thread.i::elt2
-By: reduce succession
-P [1177] << AXIOM_LOG() and ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
-                and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
-S [1180] ->
-Q [1112] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
-                and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]]) >>
-``` -/
-theorem «elt2.4» : holds (cond% << elt2_4 : log_event~Occurrence :
-    (((I[[Event_Logger_Thread::log,now]] = I[[iPCA_Assertions::EVENT_LOG::records,now]]))
-      and ((I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::event_count,now]])) =
-      I[[iPCA_Assertions::NEW_EVENT_RECORD,now]])) and (0 <= I[[Event_Logger_Thread::event_count,now]])
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]])))
-    implies
-    (((I[[Event_Logger_Thread::log,now]] = I[[iPCA_Assertions::EVENT_LOG::records,now]])
-      and (forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are
-      I[[Event_Logger_Thread::log,now]]#(k) = I[[iPCA_Assertions::EVENT_LOG::records,now]]#(k))
-      and size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]))
-    implies
-    ((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k) =
-      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(k)) and size(I[[Event_Logger_Thread::log,now]]) =
-      valNat(I[[Event_Logger_Thread::event_count,now]]))) >>) := by
-  po_tauto
 
 end EL_1.Event_Logger_Thread.i

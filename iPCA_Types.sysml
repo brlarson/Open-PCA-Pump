@@ -200,6 +200,10 @@ package iPCA_Types {
       doc /* upper soft limit of basal drug dose rate */ }
     attribute basal_rate_upper_hard : FlowRate {
       doc /* upper hard limit of basal drug dose rate */ }
+    attribute patient_bolus_rate_upper_soft : FlowRate {
+      doc /* upper soft limit of the rate of a patient-requested bolus (added 2026-12-29) */ }
+    attribute patient_bolus_rate_upper_hard : FlowRate {
+      doc /* upper hard limit of the rate of a patient-requested bolus (added 2026-12-29) */ }
     attribute bolus_typical : DrugVolume { doc /* typical value of bolus volume */ }
     attribute square_bolus_rate_typical : FlowRate {
       doc /* typical rate of clinician-commanded bolus */ }

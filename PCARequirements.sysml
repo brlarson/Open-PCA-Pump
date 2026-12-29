@@ -477,8 +477,13 @@ package PCARequirements {
   requirement <'R4.2.0(5)'> patient_bolus_max_dose_warning : PCA_Requirement {
     doc /* Patient-requested bolus shall not be delivered if infusing prescribed VTBI will exceed
       * hard limits retrieved from the drug library for the volume of drug infused over a period
-      * of time. Pump rate shall be reduced to KVO and a max dose warning be issued. */
-    // the Requirements cite EC13
+      * of time. A max dose warning shall be issued, and the pump shall go on at its current rate,
+      * basal or clinician-requested bolus. If the volume infused reaches the limit, the pump rate
+      * shall be reduced to KVO and a max dose warning be issued; infusion at KVO goes on, so the
+      * volume can then pass the limit. */
+    // the Requirements cite EC13.  Changed here (decided 2026-12-29):  the Requirements reduce the
+    // rate to KVO, "Pump rate shall be reduced to KVO and a max dose warning be issued", when the
+    // bolus is withheld too
     @Satisfies {
       steps = (EC13::s1 meta SysML::Usage, EC13::s2 meta SysML::Usage, EC13::s3 meta SysML::Usage);
     }
@@ -833,7 +838,8 @@ package PCARequirements {
       * battery failure alarm:  discomfort, delayed, LOW, special;
       * voltage out-of-range alarm:  discomfort, delayed, LOW, special;
       * power supply failure alarm:  discomfort, delayed, LOW, special;
-      * max dose warning:  discomfort, delayed, LOW, KVO;
+      * max dose warning, limit reached:  discomfort, delayed, LOW, KVO;
+      * max dose warning, patient's bolus withheld:  discomfort, delayed, LOW, current;
       * basal under-infusion warning:  discomfort, delayed, LOW, basal;
       * bolus under-infusion warning:  discomfort, delayed, LOW, bolus;
       * square bolus under-infusion warning:  discomfort, delayed, LOW, bolus;
@@ -841,6 +847,7 @@ package PCARequirements {
       * low-battery warning:  discomfort, delayed, LOW, KVO;
       * low-reservoir warning:  discomfort, delayed, LOW, KVO;
       * long pause warning:  discomfort, delayed, LOW, KVO. */
+    // the row for a patient's bolus withheld is added here (2026-12-29, R4.2.0(5))
     @Satisfies {
       steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage,
         EC7::ec7_3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
@@ -1381,14 +1388,18 @@ package PCARequirements {
       * Concentration (as prescribed);
       * VTBI Lower Soft, Lower Hard, Typical, Upper Soft, Upper Hard;
       * Basal Rate Lower Soft, Lower Hard, Typical, Upper Soft, Upper Hard;
+      * Patient Bolus Rate Upper Soft, Upper Hard;
       * Bolus Typical (typical value of bolus volume);
       * Bolus Time Typical (typical duration of clinician commanded bolus). */
+    // Patient Bolus Rate is added here (2026-12-29), not in the Requirements' table:  R4.2.0(4)
+    // limits the prescribed rate, for which the library had no limit
     @Upholds { steps = UC1::uc1_9 meta SysML::Usage; }
   }
 
   requirement <'R5.9.0(3)'> drug_library_checking : PCA_Requirement {
-    doc /* Before commencing infusion, the values of VTBI and F_basal are checked against the
-      * drug library entry of the drug to be infused. */
+    doc /* Before commencing infusion, the values of VTBI, F_basal and the patient's bolus rate are
+      * checked against the drug library entry of the drug to be infused. */
+    // the patient's bolus rate is added here (2026-12-29), for R4.2.0(4)
     // the Requirements cite UC1.9
     @Satisfies {
       steps = (UC1::uc1_9 meta SysML::Usage, EC2::ec2_1 meta SysML::Usage,

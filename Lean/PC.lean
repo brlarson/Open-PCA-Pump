@@ -56,15 +56,17 @@ structure Env where
   basal_flow_rate : KerML.Root.Element
   basal_rate_lower_hard : KerML.Root.Element
   basal_rate_upper_hard : KerML.Root.Element
+  patient_bolus_rate_feature : KerML.Root.Element
+  patient_bolus_rate_upper_hard : KerML.Root.Element
   CLINICIAN_APPROVED_SOFT_LIMIT : KerML.Root.Element
   vtbi_lower_soft : KerML.Root.Element
   vtbi_upper_soft : KerML.Root.Element
   basal_rate_lower_soft : KerML.Root.Element
   basal_rate_upper_soft : KerML.Root.Element
+  patient_bolus_rate_upper_soft : KerML.Root.Element
   SQUARE_BOLUS_RATE : KerML.Root.Element
   square_bolus_rate_typical : KerML.Root.Element
   PATIENT_BOLUS_RATE : KerML.Root.Element
-  patient_bolus_rate_feature : KerML.Root.Element
   MAX_DRUG_PER_HOUR : KerML.Root.Element
   max_drug_per_hour_feature : KerML.Root.Element
   BASAL_RATE : KerML.Root.Element
@@ -107,18 +109,23 @@ structure Env where
     Prescription_Checker myRx vtbi_feature condNow)) (realOf (GetIn Prescription_Checker
     myDrugRecord vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
     Prescription_Checker myDrugRecord basal_rate_lower_hard condNow)) (realOf (GetIn
-    Prescription_Checker myRx basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    Prescription_Checker myRx basal_flow_rate condNow)) (realOf (GetIn Prescription_Checker
-    myDrugRecord basal_rate_upper_hard condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    iPCA_Assertions CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
-    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn Prescription_Checker
-    myDrugRecord vtbi_lower_soft condNow)) (realOf (GetIn Prescription_Checker myRx vtbi_feature
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn Prescription_Checker myRx
-    vtbi_feature condNow)) (realOf (GetIn Prescription_Checker myDrugRecord vtbi_upper_soft
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn Prescription_Checker myDrugRecord
-    basal_rate_lower_soft condNow)) (realOf (GetIn Prescription_Checker myRx basal_flow_rate
-    condNow))) (Assert.DSLLe.le (realOf (GetIn Prescription_Checker myRx basal_flow_rate condNow))
-    (realOf (GetIn Prescription_Checker myDrugRecord basal_rate_upper_soft condNow)))))))))))
+    Prescription_Checker myRx basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn Prescription_Checker myRx basal_flow_rate condNow)) (realOf (GetIn
+    Prescription_Checker myDrugRecord basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf
+    (GetIn Prescription_Checker myRx patient_bolus_rate_feature condNow)) (realOf (GetIn
+    Prescription_Checker myDrugRecord patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions CLINICIAN_APPROVED_SOFT_LIMIT condNow)
+    trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf
+    (GetIn Prescription_Checker myDrugRecord vtbi_lower_soft condNow)) (realOf (GetIn
+    Prescription_Checker myRx vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf
+    (GetIn Prescription_Checker myRx vtbi_feature condNow)) (realOf (GetIn Prescription_Checker
+    myDrugRecord vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    Prescription_Checker myDrugRecord basal_rate_lower_soft condNow)) (realOf (GetIn
+    Prescription_Checker myRx basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn Prescription_Checker myRx basal_flow_rate condNow)) (realOf (GetIn
+    Prescription_Checker myDrugRecord basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf
+    (GetIn Prescription_Checker myRx patient_bolus_rate_feature condNow)) (realOf (GetIn
+    Prescription_Checker myDrugRecord patient_bolus_rate_upper_soft condNow))))))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn Prescription_Checker myRx code
     condNow) (GetIn Prescription_Checker myDrugRecord code condNow)) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (GetIn Prescription_Checker myRx drug_name condNow) (GetIn Prescription_Checker
@@ -130,18 +137,23 @@ structure Env where
     Prescription_Checker myRx vtbi_feature condNow)) (realOf (GetIn Prescription_Checker
     myDrugRecord vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
     Prescription_Checker myDrugRecord basal_rate_lower_hard condNow)) (realOf (GetIn
-    Prescription_Checker myRx basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    Prescription_Checker myRx basal_flow_rate condNow)) (realOf (GetIn Prescription_Checker
-    myDrugRecord basal_rate_upper_hard condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    iPCA_Assertions CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
-    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn Prescription_Checker
-    myDrugRecord vtbi_lower_soft condNow)) (realOf (GetIn Prescription_Checker myRx vtbi_feature
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn Prescription_Checker myRx
-    vtbi_feature condNow)) (realOf (GetIn Prescription_Checker myDrugRecord vtbi_upper_soft
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn Prescription_Checker myDrugRecord
-    basal_rate_lower_soft condNow)) (realOf (GetIn Prescription_Checker myRx basal_flow_rate
-    condNow))) (Assert.DSLLe.le (realOf (GetIn Prescription_Checker myRx basal_flow_rate condNow))
-    (realOf (GetIn Prescription_Checker myDrugRecord basal_rate_upper_soft condNow)))))))))) →
+    Prescription_Checker myRx basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn Prescription_Checker myRx basal_flow_rate condNow)) (realOf (GetIn
+    Prescription_Checker myDrugRecord basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf
+    (GetIn Prescription_Checker myRx patient_bolus_rate_feature condNow)) (realOf (GetIn
+    Prescription_Checker myDrugRecord patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions CLINICIAN_APPROVED_SOFT_LIMIT condNow)
+    trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf
+    (GetIn Prescription_Checker myDrugRecord vtbi_lower_soft condNow)) (realOf (GetIn
+    Prescription_Checker myRx vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf
+    (GetIn Prescription_Checker myRx vtbi_feature condNow)) (realOf (GetIn Prescription_Checker
+    myDrugRecord vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    Prescription_Checker myDrugRecord basal_rate_lower_soft condNow)) (realOf (GetIn
+    Prescription_Checker myRx basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn Prescription_Checker myRx basal_flow_rate condNow)) (realOf (GetIn
+    Prescription_Checker myDrugRecord basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf
+    (GetIn Prescription_Checker myRx patient_bolus_rate_feature condNow)) (realOf (GetIn
+    Prescription_Checker myDrugRecord patient_bolus_rate_upper_soft condNow))))))))))) →
     Assert.DSLEq.eq (Get iPCA_Assertions RxOKAY condNow) trueItem)) (Assert.DSLAnd.conj
     (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get iPCA_Assertions SQUARE_BOLUS_RATE condNow) (GetIn
     Prescription_Checker myDrugRecord square_bolus_rate_typical condNow)) (Assert.DSLAnd.conj
@@ -154,15 +166,15 @@ structure Env where
     Prescription_Checker myRx vtbi_feature condNow)) (Assert.DSLEq.eq (Get iPCA_Assertions
     MINIMUM_TIME_BETWEEN_BOLUS condNow) (GetIn Prescription_Checker myRx
     minimum_time_between_bolus_feature condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (interpValAt (featureAccess (featureAccess (featureAccess prescription itm) value) code)
+    (interpValAt (featureAccess (featureAccess (featureAccess prescription itm) value) code).valueAt
     condNow) (Get iPCA_Assertions DRUG_CODE condNow)) (Assert.DSLAnd.conj (interpAt
     (Assert.DSLCond.toCond the_drug_record) condNow → Assert.DSLEq.eq (interpValAt (featureAccess
-    (featureAccess (featureAccess the_drug_record itm) value) code) condNow) (Get iPCA_Assertions
-    DRUG_CODE condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond drug_not_in_library)
-    condNow → Assert.DSLNot.neg (∃ (j : ℕ), Assert.DSLAnd.conj (Assert.DSLLt.lt j (valNat (Get
-    iPCA_Properties Drug_Library_Size condNow))) (Assert.DSLEq.eq (seqIndex (seqAt (featureAccess
-    (featureAccess (featureAccess iPCA_Assertions DRUG_LIBRARY) records) code) condNow) (j +
-    (1 : ℕ))) (Get iPCA_Assertions DRUG_CODE condNow)))) (Assert.DSLAnd.conj (interpAt
+    (featureAccess (featureAccess the_drug_record itm) value) code).valueAt condNow) (Get
+    iPCA_Assertions DRUG_CODE condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    drug_not_in_library) condNow → Assert.DSLNot.neg (∃ (j : ℕ), Assert.DSLAnd.conj (Assert.DSLLt.lt
+    j (valNat (Get iPCA_Properties Drug_Library_Size condNow))) (Assert.DSLEq.eq (seqIndex (seqAt
+    (featureAccess (featureAccess (featureAccess iPCA_Assertions DRUG_LIBRARY) records) code)
+    condNow) (j + (1 : ℕ))) (Get iPCA_Assertions DRUG_CODE condNow)))) (Assert.DSLAnd.conj (interpAt
     (Assert.DSLCond.toCond confirm_soft_limit_exception) condNow → Assert.DSLEq.eq (Get
     iPCA_Assertions CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLAnd.conj (interpAt
     (Assert.DSLCond.toCond reject_soft_limit_exception) condNow → Assert.DSLEq.eq (Get
@@ -186,97 +198,11 @@ def «oksoft/F» (e : Env) : Condition := fun condNow =>
     e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj
     (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
     condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))))))))
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY
-    condNow) trueItem → Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
-    e.Prescription_Checker e.myRx e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord
-    e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
-    e.drug_name condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow))
-    (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.concentration condNow) (GetIn
-    e.Prescription_Checker e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj
-    (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))))))))
-    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT
-    condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow)))))))))))
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
-    e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.drug_name condNow)
-    (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn
-    e.Prescription_Checker e.myRx e.concentration condNow) (GetIn e.Prescription_Checker
-    e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg
-    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_hard condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
-    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_soft condNow)))))))))) → Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.RxOKAY condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
-    e.square_bolus_rate_typical condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myRx
-    e.patient_bolus_rate_feature condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow) (GetIn e.Prescription_Checker e.myRx
-    e.max_drug_per_hour_feature condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.BASAL_RATE condNow) (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow)
-    (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow) (GetIn e.Prescription_Checker e.myRx
-    e.minimum_time_between_bolus_feature condNow)))))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow))))
-
-/-- `yessoft.2`'s frame:  the conjuncts of its P no branch writes. -/
-def «yessoft.2/F» (e : Env) : Condition := fun condNow =>
-    Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow)))))))
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
-    e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.drug_name condNow)
-    (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn
-    e.Prescription_Checker e.myRx e.concentration condNow) (GetIn e.Prescription_Checker
-    e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_hard condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem → Assert.DSLAnd.conj
     (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.code condNow) (GetIn
     e.Prescription_Checker e.myDrugRecord e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
@@ -290,55 +216,171 @@ def «yessoft.2/F» (e : Env) : Condition := fun condNow =>
     condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow)))
     (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
     e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard
-    condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
     condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
     e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_upper_soft condNow))))))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_hard condNow))))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft condNow))))))))))))
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
+    e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.drug_name condNow)
+    (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn
+    e.Prescription_Checker e.myRx e.concentration condNow) (GetIn e.Prescription_Checker
+    e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT
+    condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow))))))))))) → Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.RxOKAY condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
+    e.square_bolus_rate_typical condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow) (GetIn e.Prescription_Checker e.myRx
+    e.max_drug_per_hour_feature condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow) (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
+    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow)
+    (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow) (GetIn e.Prescription_Checker e.myRx
+    e.minimum_time_between_bolus_feature condNow)))))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
+    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
+    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft
+    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow))))
+
+/-- `yessoft.2`'s frame:  the conjuncts of its P no branch writes. -/
+def «yessoft.2/F» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.code condNow) (GetIn
     e.Prescription_Checker e.myDrugRecord e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
     (GetIn e.Prescription_Checker e.myRx e.drug_name condNow) (GetIn e.Prescription_Checker
     e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
     e.concentration condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.concentration
-    condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard
-    condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    condNow)))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.RxOKAY condNow) trueItem → Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
+    e.Prescription_Checker e.myRx e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord
+    e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
+    e.drug_name condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow))
+    (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.concentration condNow) (GetIn
+    e.Prescription_Checker e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
     e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_upper_soft condNow)))))))))) → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY
-    condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg
+    e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_hard condNow))))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft condNow))))))))))))
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
+    e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.drug_name condNow)
+    (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn
+    e.Prescription_Checker e.myRx e.concentration condNow) (GetIn e.Prescription_Checker
+    e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT
+    condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow))))))))))) → Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.RxOKAY condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg
     (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
     e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
     condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
     e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard
     condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
     e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_upper_hard condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (Get e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
     e.square_bolus_rate_typical condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myRx
     e.patient_bolus_rate_feature condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
@@ -369,18 +411,23 @@ def M_BadRx (e : Env) : Condition := fun condNow =>
     e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
     e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
     e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_hard condNow))))))) (Assert.DSLAnd.conj (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow))))))))
+    (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
     e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_upper_soft condNow))))))) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow)))))))) (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) falseItem))))
 
 /-- `M_RxValid`:  << Rx_VALID() >> -/
@@ -405,61 +452,73 @@ def M_HardLimitsMet (e : Env) : Condition := fun condNow =>
     e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
     e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
     e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_hard condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem → Assert.DSLAnd.conj
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.code condNow) (GetIn
-    e.Prescription_Checker e.myDrugRecord e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (GetIn e.Prescription_Checker e.myRx e.drug_name condNow) (GetIn e.Prescription_Checker
-    e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
-    e.concentration condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.concentration
-    condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard
-    condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY
+    condNow) trueItem → Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
+    e.Prescription_Checker e.myRx e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord
+    e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
+    e.drug_name condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow))
+    (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.concentration condNow) (GetIn
+    e.Prescription_Checker e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
     e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_upper_soft condNow))))))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.code condNow) (GetIn
-    e.Prescription_Checker e.myDrugRecord e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (GetIn e.Prescription_Checker e.myRx e.drug_name condNow) (GetIn e.Prescription_Checker
-    e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
-    e.concentration condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.concentration
-    condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard
-    condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_hard condNow))))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft condNow))))))))))))
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
+    e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.drug_name condNow)
+    (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn
+    e.Prescription_Checker e.myRx e.concentration condNow) (GetIn e.Prescription_Checker
+    e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT
+    condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
     e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_upper_soft condNow)))))))))) → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY
-    condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow))))))))))) → Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.RxOKAY condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
     e.square_bolus_rate_typical condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myRx
@@ -486,19 +545,24 @@ def M_OutputRx (e : Env) : Condition := fun condNow =>
     e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
     e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
     e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_hard condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
-    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_soft condNow))))))))))
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT
+    condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow)))))))))))
 
 /-- `M_SoftLimit`:  << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >> -/
 def M_SoftLimit (e : Env) : Condition := fun condNow =>
@@ -509,86 +573,100 @@ def M_SoftLimit (e : Env) : Condition := fun condNow =>
     e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
     (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
     condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow)))))))
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
-    e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.drug_name condNow)
-    (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn
-    e.Prescription_Checker e.myRx e.concentration condNow) (GetIn e.Prescription_Checker
-    e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem → Assert.DSLAnd.conj
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.code condNow) (GetIn
-    e.Prescription_Checker e.myDrugRecord e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (GetIn e.Prescription_Checker e.myRx e.drug_name condNow) (GetIn e.Prescription_Checker
-    e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
-    e.concentration condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.concentration
-    condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard
-    condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
     e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_upper_soft condNow))))))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.code condNow) (GetIn
     e.Prescription_Checker e.myDrugRecord e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
     (GetIn e.Prescription_Checker e.myRx e.drug_name condNow) (GetIn e.Prescription_Checker
     e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
     e.concentration condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.concentration
-    condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard
-    condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    condNow)))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.RxOKAY condNow) trueItem → Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
+    e.Prescription_Checker e.myRx e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord
+    e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
+    e.drug_name condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow))
+    (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.concentration condNow) (GetIn
+    e.Prescription_Checker e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
     e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_upper_soft condNow)))))))))) → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY
-    condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg
+    e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_hard condNow))))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft condNow))))))))))))
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
+    e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.drug_name condNow)
+    (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn
+    e.Prescription_Checker e.myRx e.concentration condNow) (GetIn e.Prescription_Checker
+    e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT
+    condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow))))))))))) → Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.RxOKAY condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg
     (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
     e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
     condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
     e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard
     condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
     e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_upper_hard condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
-    e.square_bolus_rate_typical condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myRx
-    e.patient_bolus_rate_feature condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow) (GetIn e.Prescription_Checker e.myRx
-    e.max_drug_per_hour_feature condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.BASAL_RATE condNow) (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow)
-    (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow) (GetIn e.Prescription_Checker e.myRx
-    e.minimum_time_between_bolus_feature condNow))))))))))
+    e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow) (GetIn
+    e.Prescription_Checker e.myDrugRecord e.square_bolus_rate_typical condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) (GetIn
+    e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow) (GetIn
+    e.Prescription_Checker e.myRx e.max_drug_per_hour_feature condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_RATE condNow) (GetIn e.Prescription_Checker
+    e.myRx e.basal_flow_rate condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.PRESCRIBED_VTBI condNow) (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow))
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow) (GetIn
+    e.Prescription_Checker e.myRx e.minimum_time_between_bolus_feature condNow))))))))))
 
 /-- `check`s guard. -/
 def X_check (e : Env) : Condition := fun condNow =>
@@ -609,19 +687,7 @@ def X_badrx (e : Env) : Condition := fun condNow =>
 
 /-- `okhard`s guard. -/
 def X_okhard (e : Env) : Condition := fun condNow =>
-    Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_upper_hard condNow)))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_hard condNow)))
-
-/-- `badhard`s guard. -/
-def X_badhard (e : Env) : Condition := fun condNow =>
-    Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le
     (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn
     e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn
     e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
@@ -629,23 +695,28 @@ def X_badhard (e : Env) : Condition := fun condNow =>
     e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
     e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))) (Assert.DSLLe.le (realOf (GetIn
     e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_hard condNow))))
+    e.myDrugRecord e.basal_rate_upper_hard condNow)))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))
+
+/-- `badhard`s guard. -/
+def X_badhard (e : Env) : Condition := fun condNow =>
+    Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
+    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard
+    condNow))))
 
 /-- `oksoft`s guard. -/
 def X_oksoft (e : Env) : Condition := fun condNow =>
-    Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_upper_soft condNow)))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_soft condNow)))
-
-/-- `badsoft`s guard. -/
-def X_badsoft (e : Env) : Condition := fun condNow =>
-    Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le
     (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
     e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn
     e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
@@ -653,7 +724,24 @@ def X_badsoft (e : Env) : Condition := fun condNow =>
     e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
     e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))) (Assert.DSLLe.le (realOf (GetIn
     e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_soft condNow))))
+    e.myDrugRecord e.basal_rate_upper_soft condNow)))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft condNow)))
+
+/-- `badsoft`s guard. -/
+def X_badsoft (e : Env) : Condition := fun condNow =>
+    Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
+    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft
+    condNow))))
 
 /-- `getrx`'s condition (its source's occurrence `o`). -/
 def X_getrx (e : Env) (o : Occurrence) : Condition := fun condNow =>
@@ -777,53 +865,63 @@ def «CheckRx/serban» (e : Env) : Condition := fun condNow =>
     e.name condNow))) (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.concentration condNow)
     (GetIn e.Prescription_Checker e.myDrugRecord e.concentration condNow))))
 
-/-- `RxValid/serban`:  << ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])) and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]]))) and (realOf(I[[Prescription_Checker::myRx::b ... >> -/
+/-- `RxValid/serban`:  << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])) and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]]))) and (realOf(I[[Prescription_Checker::myRx:: ... >> -/
 def «RxValid/serban» (e : Env) : Condition := fun condNow =>
-    Assert.DSLOr.disj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_upper_hard condNow)))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_hard condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard
-    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard
+    Assert.DSLOr.disj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
+    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard
+    condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
+    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard
     condNow)))))
 
-/-- `HardLimitsMet/serban`:  << ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])) and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]]))) and (realOf(I[[Prescription_Checker::myRx::b ... >> -/
+/-- `HardLimitsMet/serban`:  << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])) and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]]))) and (realOf(I[[Prescription_Checker::myRx:: ... >> -/
 def «HardLimitsMet/serban» (e : Env) : Condition := fun condNow =>
-    Assert.DSLOr.disj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_upper_soft condNow)))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_soft condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
-    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft
+    Assert.DSLOr.disj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
+    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft
+    condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
+    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow))))
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft
     condNow)))))
 
 /-- `dnil.1/Q`:  << drug_not_in_library@now >> -/
 def «dnil.1/Q» (e : Env) : Condition := fun condNow =>
     interpAt (Assert.DSLCond.toCond e.drug_not_in_library) condNow
 
-/-- `badhard/P`:  << Rx_VALID() and (not ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])) and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]]))) and (realOf(I[[Prescript ... >> -/
+/-- `badhard/P`:  << Rx_VALID() and (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])) and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]]))) and (realOf(I[[Prescrip ... >> -/
 def «badhard/P» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
     e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
@@ -831,15 +929,17 @@ def «badhard/P» (e : Env) : Condition := fun condNow =>
     (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn
     e.Prescription_Checker e.myRx e.concentration condNow) (GetIn e.Prescription_Checker
     e.myDrugRecord e.concentration condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard
-    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard
-    condNow)))))
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_hard condNow)))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.basal_rate_upper_hard condNow)))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))
 
 /-- `badhard.1/Q`:  << HARD_LIMIT_VIOLATED() >> -/
 def «badhard.1/Q» (e : Env) : Condition := fun condNow =>
@@ -849,11 +949,13 @@ def «badhard.1/Q» (e : Env) : Condition := fun condNow =>
     e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
     e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
     e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_hard condNow))))))
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))
 
-/-- `oksoft/P`:  << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV() and AXIOM_Rx_IS_INTENDED_PRESCRIPTION()) and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])) and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <= realOf( ... >> -/
+/-- `oksoft/P`:  << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV() and AXIOM_Rx_IS_INTENDED_PRESCRIPTION()) and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])) and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <= realOf ... >> -/
 def «oksoft/P» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
     e.Prescription_Checker e.myRx e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord
@@ -868,34 +970,41 @@ def «oksoft/P» (e : Env) : Condition := fun condNow =>
     e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj
     (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
     condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))))))))
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY
-    condNow) trueItem → Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
-    e.Prescription_Checker e.myRx e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord
-    e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
-    e.drug_name condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow))
-    (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.concentration condNow) (GetIn
-    e.Prescription_Checker e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj
-    (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))))))))
-    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT
-    condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow)))))))))))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_hard condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem → Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.code condNow) (GetIn
+    e.Prescription_Checker e.myDrugRecord e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (GetIn e.Prescription_Checker e.myRx e.drug_name condNow) (GetIn e.Prescription_Checker
+    e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
+    e.concentration condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.concentration
+    condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
+    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_hard condNow))))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft condNow))))))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
     e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
     (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.drug_name condNow)
@@ -908,21 +1017,26 @@ def «oksoft/P» (e : Env) : Condition := fun condNow =>
     e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
     e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
     e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_hard condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
-    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_soft condNow)))))))))) → Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.RxOKAY condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT
+    condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow))))))))))) → Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.RxOKAY condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
     e.square_bolus_rate_typical condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myRx
     e.patient_bolus_rate_feature condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
@@ -933,14 +1047,17 @@ def «oksoft/P» (e : Env) : Condition := fun condNow =>
     (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow) (GetIn e.Prescription_Checker e.myRx
     e.minimum_time_between_bolus_feature condNow)))))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow))))
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
+    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
+    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft
+    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow))))
 
 /-- `oksoft.2/Q`:  << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >> -/
 def «oksoft.2/Q» (e : Env) : Condition := fun condNow =>
@@ -1003,7 +1120,7 @@ def «oksoft.7.1/W» (e : Env) : Condition := fun condNow =>
     e.minimum_time_between_bolus_feature condNow)) (realOf (Get e.iPCA_Assertions
     e.MINIMUM_TIME_BETWEEN_BOLUS condNow))
 
-/-- `oksoft.8/P`:  << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV() and AXIOM_Rx_IS_INTENDED_PRESCRIPTION()) and ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])) and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <= realOf( ... >> -/
+/-- `oksoft.8/P`:  << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV() and AXIOM_Rx_IS_INTENDED_PRESCRIPTION()) and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])) and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <= realOf ... >> -/
 def «oksoft.8/P» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
     e.Prescription_Checker e.myRx e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord
@@ -1018,34 +1135,41 @@ def «oksoft.8/P» (e : Env) : Condition := fun condNow =>
     e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj
     (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
     condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))))))))
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY
-    condNow) trueItem → Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
-    e.Prescription_Checker e.myRx e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord
-    e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
-    e.drug_name condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow))
-    (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.concentration condNow) (GetIn
-    e.Prescription_Checker e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj
-    (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))))))))
-    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT
-    condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow)))))))))))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_hard condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem → Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.code condNow) (GetIn
+    e.Prescription_Checker e.myDrugRecord e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (GetIn e.Prescription_Checker e.myRx e.drug_name condNow) (GetIn e.Prescription_Checker
+    e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
+    e.concentration condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.concentration
+    condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
+    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_hard condNow))))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft condNow))))))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
     e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
     (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.drug_name condNow)
@@ -1058,21 +1182,26 @@ def «oksoft.8/P» (e : Env) : Condition := fun condNow =>
     e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
     e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
     e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_hard condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
-    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_soft condNow)))))))))) → Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.RxOKAY condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT
+    condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow))))))))))) → Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.RxOKAY condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
     e.square_bolus_rate_typical condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myRx
     e.patient_bolus_rate_feature condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
@@ -1083,24 +1212,26 @@ def «oksoft.8/P» (e : Env) : Condition := fun condNow =>
     (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow) (GetIn e.Prescription_Checker e.myRx
     e.minimum_time_between_bolus_feature condNow)))))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
-    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft
-    condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.vtbi e.itm e.value condNow) (Get
-    e.iPCA_Assertions e.PRESCRIBED_VTBI condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
-    e.square_bolus_rate e.itm e.value condNow) (Get e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.max_drug_per_hour e.itm e.value condNow) (Get
-    e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
-    e.patient_bolus_rate e.itm e.value condNow) (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
-    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.basal_rate e.itm e.value condNow) (Get
-    e.iPCA_Assertions e.BASAL_RATE condNow)) (Assert.DSLEq.eq (realOf (GetIn
-    e.minimum_time_between_bolus e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
-    e.MINIMUM_TIME_BETWEEN_BOLUS condNow)))))))))
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_soft condNow)))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.basal_rate_upper_soft condNow)))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft condNow))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.vtbi e.itm e.value condNow) (Get e.iPCA_Assertions
+    e.PRESCRIBED_VTBI condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.square_bolus_rate
+    e.itm e.value condNow) (Get e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (GetIn e.max_drug_per_hour e.itm e.value condNow) (Get e.iPCA_Assertions
+    e.MAX_DRUG_PER_HOUR condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.patient_bolus_rate
+    e.itm e.value condNow) (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (GetIn e.basal_rate e.itm e.value condNow) (Get e.iPCA_Assertions e.BASAL_RATE
+    condNow)) (Assert.DSLEq.eq (realOf (GetIn e.minimum_time_between_bolus e.itm e.value condNow))
+    (realOf (Get e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow)))))))))
 
 /-- `prescription_okay/M`:  << I[[iPCA_Assertions::RxOKAY,now]] = true >> -/
 def «prescription_okay/M» (e : Env) : Condition := fun condNow =>
@@ -1131,7 +1262,7 @@ def «basal_rate/V» (e : Env) : Condition := fun condNow =>
     Assert.DSLEq.eq (realOf (GetIn e.basal_rate e.itm e.value condNow)) (realOf (Get
     e.iPCA_Assertions e.BASAL_RATE condNow))
 
-/-- `badsoft/P`:  << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV() and AXIOM_Rx_IS_INTENDED_PRESCRIPTION()) and (not ((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])) and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <= re ... >> -/
+/-- `badsoft/P`:  << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV() and AXIOM_Rx_IS_INTENDED_PRESCRIPTION()) and (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >= realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])) and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <= r ... >> -/
 def «badsoft/P» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
     e.Prescription_Checker e.myRx e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord
@@ -1146,110 +1277,11 @@ def «badsoft/P» (e : Env) : Condition := fun condNow =>
     e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj
     (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
     condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))))))))
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY
-    condNow) trueItem → Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
-    e.Prescription_Checker e.myRx e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord
-    e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
-    e.drug_name condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow))
-    (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.concentration condNow) (GetIn
-    e.Prescription_Checker e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj
-    (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))))))))
-    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT
-    condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow)))))))))))
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
-    e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.drug_name condNow)
-    (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn
-    e.Prescription_Checker e.myRx e.concentration condNow) (GetIn e.Prescription_Checker
-    e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg
-    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_hard condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
-    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_soft condNow)))))))))) → Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.RxOKAY condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
-    e.square_bolus_rate_typical condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myRx
-    e.patient_bolus_rate_feature condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow) (GetIn e.Prescription_Checker e.myRx
-    e.max_drug_per_hour_feature condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.BASAL_RATE condNow) (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow)
-    (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow) (GetIn e.Prescription_Checker e.myRx
-    e.minimum_time_between_bolus_feature condNow)))))))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
-    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft
-    condNow)))))
-
-/-- `soft_limit_warning/M`:  << SOFT_LIMIT_VIOLATED() >> -/
-def «soft_limit_warning/M» (e : Env) : Condition := fun condNow =>
-    Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_upper_soft condNow))))))
-
-/-- `yessoft.1/Q`:  << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >> -/
-def «yessoft.1/Q» (e : Env) : Condition := fun condNow =>
-    Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
-    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
-    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow)))))))
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
-    e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.drug_name condNow)
-    (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn
-    e.Prescription_Checker e.myRx e.concentration condNow) (GetIn e.Prescription_Checker
-    e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_hard condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem → Assert.DSLAnd.conj
     (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.code condNow) (GetIn
     e.Prescription_Checker e.myDrugRecord e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
@@ -1263,55 +1295,185 @@ def «yessoft.1/Q» (e : Env) : Condition := fun condNow =>
     condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow)))
     (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
     e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard
-    condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
     condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
     e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_upper_soft condNow))))))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_hard condNow))))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft condNow))))))))))))
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
+    e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.drug_name condNow)
+    (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn
+    e.Prescription_Checker e.myRx e.concentration condNow) (GetIn e.Prescription_Checker
+    e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT
+    condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow))))))))))) → Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.RxOKAY condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
+    e.square_bolus_rate_typical condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow) (GetIn e.Prescription_Checker e.myRx
+    e.max_drug_per_hour_feature condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow) (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
+    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow)
+    (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow) (GetIn e.Prescription_Checker e.myRx
+    e.minimum_time_between_bolus_feature condNow)))))))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_soft condNow)))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.basal_rate_upper_soft condNow)))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft condNow)))))
+
+/-- `soft_limit_warning/M`:  << SOFT_LIMIT_VIOLATED() >> -/
+def «soft_limit_warning/M» (e : Env) : Condition := fun condNow =>
+    Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft condNow)))))))
+
+/-- `yessoft.1/Q`:  << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >> -/
+def «yessoft.1/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.code condNow) (GetIn
     e.Prescription_Checker e.myDrugRecord e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
     (GetIn e.Prescription_Checker e.myRx e.drug_name condNow) (GetIn e.Prescription_Checker
     e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
     e.concentration condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.concentration
-    condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard
-    condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    condNow)))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.RxOKAY condNow) trueItem → Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
+    e.Prescription_Checker e.myRx e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord
+    e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
+    e.drug_name condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow))
+    (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.concentration condNow) (GetIn
+    e.Prescription_Checker e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
     e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_upper_soft condNow)))))))))) → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY
-    condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg
+    e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_hard condNow))))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft condNow))))))))))))
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
+    e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.drug_name condNow)
+    (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn
+    e.Prescription_Checker e.myRx e.concentration condNow) (GetIn e.Prescription_Checker
+    e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT
+    condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow))))))))))) → Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.RxOKAY condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg
     (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
     e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
     condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
     e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard
     condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
     e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_upper_hard condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (Get e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
     e.square_bolus_rate_typical condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myRx
     e.patient_bolus_rate_feature condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
@@ -1333,76 +1495,91 @@ def «yessoft.2.8/P» (e : Env) : Condition := fun condNow =>
     e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
     (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
     condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow))
-    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow)))))))
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
-    e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.drug_name condNow)
-    (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn
-    e.Prescription_Checker e.myRx e.concentration condNow) (GetIn e.Prescription_Checker
-    e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem → Assert.DSLAnd.conj
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.code condNow) (GetIn
-    e.Prescription_Checker e.myDrugRecord e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (GetIn e.Prescription_Checker e.myRx e.drug_name condNow) (GetIn e.Prescription_Checker
-    e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
-    e.concentration condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.concentration
-    condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard
-    condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
     e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_upper_soft condNow))))))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.code condNow) (GetIn
     e.Prescription_Checker e.myDrugRecord e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
     (GetIn e.Prescription_Checker e.myRx e.drug_name condNow) (GetIn e.Prescription_Checker
     e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
     e.concentration condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.concentration
-    condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj
-    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate
-    condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard
-    condNow)))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
-    e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    condNow)))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.RxOKAY condNow) trueItem → Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
+    e.Prescription_Checker e.myRx e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord
+    e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
+    e.drug_name condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow))
+    (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.concentration condNow) (GetIn
+    e.Prescription_Checker e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
     e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_upper_soft condNow)))))))))) → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY
-    condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg
+    e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_hard condNow))))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft condNow))))))))))))
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
+    e.code condNow) (GetIn e.Prescription_Checker e.myDrugRecord e.code condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.drug_name condNow)
+    (GetIn e.Prescription_Checker e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn
+    e.Prescription_Checker e.myRx e.concentration condNow) (GetIn e.Prescription_Checker
+    e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT
+    condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow))))))))))) → Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.RxOKAY condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg
     (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myDrugRecord
     e.vtbi_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx e.vtbi_feature
     condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
     e.vtbi_feature condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.vtbi_upper_hard
     condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker
     e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow))) (Assert.DSLLe.le (realOf (GetIn e.Prescription_Checker e.myRx
-    e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord
-    e.basal_rate_upper_hard condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (Get e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
+    e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn e.Prescription_Checker
+    e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn
+    e.Prescription_Checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf (GetIn
+    e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myDrugRecord
     e.square_bolus_rate_typical condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) (GetIn e.Prescription_Checker e.myRx
     e.patient_bolus_rate_feature condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
@@ -1717,17 +1894,17 @@ theorem «tri:dnil» (e : Env) (a : Occurrence) (h : «sem:dnil» e a) :
   by obtain ⟨a1, hst, hd, hs1⟩ := h
      exact reduce_succession (fun _ h => h) hst
        (span_one («tri:dnil.1» e a1 hs1))
-       hd (fun t h => («dnil.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+       hd (fun t h => («dnil.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:badhard.2» (e : Env) (a : Occurrence) (h : «sem:badhard.2» e a) :
     Triple («badhard.1/Q» e) a (M_BadRx e) :=
   (reduce_send_event_port (M := («badhard.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («badhard.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («badhard.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:badhard» (e : Env) (a : Occurrence) (h : «sem:badhard» e a) :
     Triple («badhard/P» e) a (M_BadRx e) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     exact reduce_succession (fun t h => («badhard.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) hst
+     exact reduce_succession (fun t h => («badhard.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) hst
        (span_one («tri:badhard.2» e a1 hs1))
        hd (fun _ h => h)
 
@@ -1741,7 +1918,7 @@ theorem «tri:oksoft.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.1» e a) :
 
 theorem «tri:oksoft.2.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.2.1» e a) :
     Triple («oksoft/P» e) a («oksoft.2/Q» e) :=
-  reduce_assignment h (fun t h => («oksoft.2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («oksoft.2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:oksoft.2.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.2.2» e a) :
     Triple («oksoft.2/Q» e) a («oksoft.2/Q» e) :=
@@ -1756,7 +1933,7 @@ theorem «tri:oksoft.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.2» e a) :
 
 theorem «tri:oksoft.3.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.3.1» e a) :
     Triple («oksoft/P» e) a («oksoft.3/Q» e) :=
-  reduce_assignment h (fun t h => («oksoft.3.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («oksoft.3.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:oksoft.3.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.3.2» e a) :
     Triple («oksoft.3/Q» e) a («oksoft.3/Q» e) :=
@@ -1771,7 +1948,7 @@ theorem «tri:oksoft.3» (e : Env) (a : Occurrence) (h : «sem:oksoft.3» e a) :
 
 theorem «tri:oksoft.4.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.4.1» e a) :
     Triple («oksoft/P» e) a («oksoft.4/Q» e) :=
-  reduce_assignment h (fun t h => («oksoft.4.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («oksoft.4.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:oksoft.4.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.4.2» e a) :
     Triple («oksoft.4/Q» e) a («oksoft.4/Q» e) :=
@@ -1786,7 +1963,7 @@ theorem «tri:oksoft.4» (e : Env) (a : Occurrence) (h : «sem:oksoft.4» e a) :
 
 theorem «tri:oksoft.5.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.5.1» e a) :
     Triple («oksoft/P» e) a («oksoft.5/Q» e) :=
-  reduce_assignment h (fun t h => («oksoft.5.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («oksoft.5.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:oksoft.5.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.5.2» e a) :
     Triple («oksoft.5/Q» e) a («oksoft.5/Q» e) :=
@@ -1801,7 +1978,7 @@ theorem «tri:oksoft.5» (e : Env) (a : Occurrence) (h : «sem:oksoft.5» e a) :
 
 theorem «tri:oksoft.6.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.6.1» e a) :
     Triple («oksoft/P» e) a («oksoft.6/Q» e) :=
-  reduce_assignment h (fun t h => («oksoft.6.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («oksoft.6.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:oksoft.6.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.6.2» e a) :
     Triple («oksoft.6/Q» e) a («oksoft.6/Q» e) :=
@@ -1816,7 +1993,7 @@ theorem «tri:oksoft.6» (e : Env) (a : Occurrence) (h : «sem:oksoft.6» e a) :
 
 theorem «tri:oksoft.7.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.7.1» e a) :
     Triple («oksoft/P» e) a («oksoft.7/Q» e) :=
-  reduce_assignment h (fun t h => («oksoft.7.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («oksoft.7.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:oksoft.7.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.7.2» e a) :
     Triple («oksoft.7/Q» e) a («oksoft.7/Q» e) :=
@@ -1845,17 +2022,17 @@ theorem «tri:oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft» e a) :
      have hj : («oksoft.8/P» e) (effectiveEnd a) := by
        have hF := hft hf
        (dsimp only [M_BadRx, M_HardLimitsMet, M_OutputRx, M_RxValid, M_SoftLimit, «CheckRx/serban», «HardLimitsMet/serban», «RxValid/serban», «badhard.1/Q», «badhard/P», «dnil.1/Q», «oksoft.2.1/W», «oksoft.2/Q», «oksoft.3.1/W», «oksoft.3/Q», «oksoft.4.1/W», «oksoft.4/Q», «oksoft.5.1/W», «oksoft.5/Q», «oksoft.6.1/W», «oksoft.6/Q», «oksoft.7.1/W», «oksoft.7/Q», «oksoft.8/P», «oksoft/F», «oksoft/P», «yessoft.2/F»] at *; (try simp only [PO.dsl_and] at *); casesm* _ ∧ _; and_intros <;> assumption)
-     exact («oksoft.8» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hj)
+     exact («oksoft.8» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hj)
 
 theorem «tri:badsoft.2» (e : Env) (a : Occurrence) (h : «sem:badsoft.2» e a) :
     Triple (M_SoftLimit e) a (M_SoftLimit e) :=
   (reduce_send_event_port (M := (M_SoftLimit e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («badsoft.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («badsoft.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:badsoft» (e : Env) (a : Occurrence) (h : «sem:badsoft» e a) :
     Triple («badsoft/P» e) a (M_SoftLimit e) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     exact reduce_succession (fun t h => («badsoft.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) hst
+     exact reduce_succession (fun t h => («badsoft.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) hst
        (span_one («tri:badsoft.2» e a1 hs1))
        hd (fun _ h => h)
 
@@ -1873,7 +2050,7 @@ theorem «tri:yessoft.2.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.1» 
 
 theorem «tri:yessoft.2.2.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.2.1» e a) :
     Triple («yessoft.1/Q» e) a («oksoft.2/Q» e) :=
-  reduce_assignment h (fun t h => («yessoft.2.2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («yessoft.2.2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:yessoft.2.2.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.2.2» e a) :
     Triple («oksoft.2/Q» e) a («oksoft.2/Q» e) :=
@@ -1888,7 +2065,7 @@ theorem «tri:yessoft.2.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.2» 
 
 theorem «tri:yessoft.2.3.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.3.1» e a) :
     Triple («yessoft.1/Q» e) a («oksoft.3/Q» e) :=
-  reduce_assignment h (fun t h => («yessoft.2.3.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («yessoft.2.3.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:yessoft.2.3.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.3.2» e a) :
     Triple («oksoft.3/Q» e) a («oksoft.3/Q» e) :=
@@ -1903,7 +2080,7 @@ theorem «tri:yessoft.2.3» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.3» 
 
 theorem «tri:yessoft.2.4.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.4.1» e a) :
     Triple («yessoft.1/Q» e) a («oksoft.4/Q» e) :=
-  reduce_assignment h (fun t h => («yessoft.2.4.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («yessoft.2.4.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:yessoft.2.4.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.4.2» e a) :
     Triple («oksoft.4/Q» e) a («oksoft.4/Q» e) :=
@@ -1918,7 +2095,7 @@ theorem «tri:yessoft.2.4» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.4» 
 
 theorem «tri:yessoft.2.5.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.5.1» e a) :
     Triple («yessoft.1/Q» e) a («oksoft.5/Q» e) :=
-  reduce_assignment h (fun t h => («yessoft.2.5.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («yessoft.2.5.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:yessoft.2.5.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.5.2» e a) :
     Triple («oksoft.5/Q» e) a («oksoft.5/Q» e) :=
@@ -1933,7 +2110,7 @@ theorem «tri:yessoft.2.5» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.5» 
 
 theorem «tri:yessoft.2.6.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.6.1» e a) :
     Triple («yessoft.1/Q» e) a («oksoft.6/Q» e) :=
-  reduce_assignment h (fun t h => («yessoft.2.6.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («yessoft.2.6.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:yessoft.2.6.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.6.2» e a) :
     Triple («oksoft.6/Q» e) a («oksoft.6/Q» e) :=
@@ -1948,7 +2125,7 @@ theorem «tri:yessoft.2.6» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.6» 
 
 theorem «tri:yessoft.2.7.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.7.1» e a) :
     Triple («yessoft.1/Q» e) a («oksoft.7/Q» e) :=
-  reduce_assignment h (fun t h => («yessoft.2.7.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («yessoft.2.7.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:yessoft.2.7.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.7.2» e a) :
     Triple («oksoft.7/Q» e) a («oksoft.7/Q» e) :=
@@ -1977,7 +2154,7 @@ theorem «tri:yessoft.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2» e a)
      have hj : («yessoft.2.8/P» e) (effectiveEnd a) := by
        have hF := hft hf
        (dsimp only [M_BadRx, M_HardLimitsMet, M_OutputRx, M_RxValid, M_SoftLimit, «CheckRx/serban», «HardLimitsMet/serban», «RxValid/serban», «badhard.1/Q», «badhard/P», «badsoft/P», «basal_rate/V», «dnil.1/Q», «max_drug_per_hour/V», «oksoft.2.1/W», «oksoft.2/Q», «oksoft.3.1/W», «oksoft.3/Q», «oksoft.4.1/W», «oksoft.4/Q», «oksoft.5.1/W», «oksoft.5/Q», «oksoft.6.1/W», «oksoft.6/Q», «oksoft.7.1/W», «oksoft.7/Q», «oksoft.8/P», «oksoft/F», «oksoft/P», «patient_bolus_rate/V», «prescription_okay/M», «soft_limit_warning/M», «square_bolus_rate/V», «vtbi/V», «yessoft.1/Q», «yessoft.2.8/P», «yessoft.2/F»] at *; (try simp only [PO.dsl_and] at *); casesm* _ ∧ _; and_intros <;> assumption)
-     exact («yessoft.2.8» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hj)
+     exact («yessoft.2.8» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hj)
 
 theorem «tri:yessoft» (e : Env) (a : Occurrence) (h : «sem:yessoft» e a) :
     Triple («yessoft.1/Q» e) a (M_OutputRx e) :=
@@ -2020,12 +2197,12 @@ theorem «out:badhard.2@badhard.2» (e : Env) (a : Occurrence) (h : «sem:badhar
 theorem «out:badhard.2@badhard» (e : Env) (a : Occurrence) (h : «sem:badhard» e a) (hP : («badhard/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.hard_limit_violated (effectiveEnd snd) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     have p1 := hst ((fun t h => («badhard.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) _ hP)
+     have p1 := hst ((fun t h => («badhard.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) _ hP)
      exact «out:badhard.2@badhard.2» e a1 hs1 p1
 
 theorem «out:oksoft.1.1@oksoft.1.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.1.1» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.prescription_okay (effectiveEnd snd) ∧ («prescription_okay/M» e) (birth snd) :=
-  ⟨a, h.2, («oksoft.1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («oksoft.1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:oksoft.1.1@oksoft.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.1» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.prescription_okay (effectiveEnd snd) ∧ («prescription_okay/M» e) (birth snd) :=
@@ -2040,7 +2217,7 @@ theorem «out:oksoft.1.1@oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft»
 
 theorem «out:oksoft.2.2@oksoft.2.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.2.2» e a) (hP : («oksoft.2/Q» e) (birth a)) :
     ∃ snd : Occurrence, («vtbi/V» e) (birth snd) :=
-  ⟨a, («oksoft.2.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («oksoft.2.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:oksoft.2.2@oksoft.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.2» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («vtbi/V» e) (birth snd) :=
@@ -2056,7 +2233,7 @@ theorem «out:oksoft.2.2@oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft»
 
 theorem «out:oksoft.3.2@oksoft.3.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.3.2» e a) (hP : («oksoft.3/Q» e) (birth a)) :
     ∃ snd : Occurrence, («square_bolus_rate/V» e) (birth snd) :=
-  ⟨a, («oksoft.3.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («oksoft.3.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:oksoft.3.2@oksoft.3» (e : Env) (a : Occurrence) (h : «sem:oksoft.3» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («square_bolus_rate/V» e) (birth snd) :=
@@ -2072,7 +2249,7 @@ theorem «out:oksoft.3.2@oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft»
 
 theorem «out:oksoft.4.2@oksoft.4.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.4.2» e a) (hP : («oksoft.4/Q» e) (birth a)) :
     ∃ snd : Occurrence, («max_drug_per_hour/V» e) (birth snd) :=
-  ⟨a, («oksoft.4.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («oksoft.4.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:oksoft.4.2@oksoft.4» (e : Env) (a : Occurrence) (h : «sem:oksoft.4» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («max_drug_per_hour/V» e) (birth snd) :=
@@ -2088,7 +2265,7 @@ theorem «out:oksoft.4.2@oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft»
 
 theorem «out:oksoft.5.2@oksoft.5.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.5.2» e a) (hP : («oksoft.5/Q» e) (birth a)) :
     ∃ snd : Occurrence, («patient_bolus_rate/V» e) (birth snd) :=
-  ⟨a, («oksoft.5.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («oksoft.5.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:oksoft.5.2@oksoft.5» (e : Env) (a : Occurrence) (h : «sem:oksoft.5» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («patient_bolus_rate/V» e) (birth snd) :=
@@ -2104,7 +2281,7 @@ theorem «out:oksoft.5.2@oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft»
 
 theorem «out:oksoft.6.2@oksoft.6.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.6.2» e a) (hP : («oksoft.6/Q» e) (birth a)) :
     ∃ snd : Occurrence, («basal_rate/V» e) (birth snd) :=
-  ⟨a, («oksoft.6.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («oksoft.6.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:oksoft.6.2@oksoft.6» (e : Env) (a : Occurrence) (h : «sem:oksoft.6» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («basal_rate/V» e) (birth snd) :=
@@ -2136,17 +2313,17 @@ theorem «out:oksoft.7.2@oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft»
 
 theorem «out:badsoft.2@badsoft.2» (e : Env) (a : Occurrence) (h : «sem:badsoft.2» e a) (hP : (M_SoftLimit e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.soft_limit_warning (effectiveEnd snd) ∧ («soft_limit_warning/M» e) (birth snd) :=
-  ⟨a, h.2, («badsoft.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («badsoft.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:badsoft.2@badsoft» (e : Env) (a : Occurrence) (h : «sem:badsoft» e a) (hP : («badsoft/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.soft_limit_warning (effectiveEnd snd) ∧ («soft_limit_warning/M» e) (birth snd) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     have p1 := hst ((fun t h => («badsoft.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) _ hP)
+     have p1 := hst ((fun t h => («badsoft.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) _ hP)
      exact «out:badsoft.2@badsoft.2» e a1 hs1 p1
 
 theorem «out:yessoft.2.1.1@yessoft.2.1.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.1.1» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.prescription_okay (effectiveEnd snd) ∧ («prescription_okay/M» e) (birth snd) :=
-  ⟨a, h.2, («yessoft.2.1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («yessoft.2.1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:yessoft.2.1.1@yessoft.2.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.1» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.prescription_okay (effectiveEnd snd) ∧ («prescription_okay/M» e) (birth snd) :=
@@ -2168,7 +2345,7 @@ theorem «out:yessoft.2.1.1@yessoft» (e : Env) (a : Occurrence) (h : «sem:yess
 
 theorem «out:yessoft.2.2.2@yessoft.2.2.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.2.2» e a) (hP : («oksoft.2/Q» e) (birth a)) :
     ∃ snd : Occurrence, («vtbi/V» e) (birth snd) :=
-  ⟨a, («yessoft.2.2.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («yessoft.2.2.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:yessoft.2.2.2@yessoft.2.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.2» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («vtbi/V» e) (birth snd) :=
@@ -2191,7 +2368,7 @@ theorem «out:yessoft.2.2.2@yessoft» (e : Env) (a : Occurrence) (h : «sem:yess
 
 theorem «out:yessoft.2.3.2@yessoft.2.3.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.3.2» e a) (hP : («oksoft.3/Q» e) (birth a)) :
     ∃ snd : Occurrence, («square_bolus_rate/V» e) (birth snd) :=
-  ⟨a, («yessoft.2.3.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («yessoft.2.3.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:yessoft.2.3.2@yessoft.2.3» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.3» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («square_bolus_rate/V» e) (birth snd) :=
@@ -2214,7 +2391,7 @@ theorem «out:yessoft.2.3.2@yessoft» (e : Env) (a : Occurrence) (h : «sem:yess
 
 theorem «out:yessoft.2.4.2@yessoft.2.4.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.4.2» e a) (hP : («oksoft.4/Q» e) (birth a)) :
     ∃ snd : Occurrence, («max_drug_per_hour/V» e) (birth snd) :=
-  ⟨a, («yessoft.2.4.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («yessoft.2.4.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:yessoft.2.4.2@yessoft.2.4» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.4» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («max_drug_per_hour/V» e) (birth snd) :=
@@ -2237,7 +2414,7 @@ theorem «out:yessoft.2.4.2@yessoft» (e : Env) (a : Occurrence) (h : «sem:yess
 
 theorem «out:yessoft.2.5.2@yessoft.2.5.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.5.2» e a) (hP : («oksoft.5/Q» e) (birth a)) :
     ∃ snd : Occurrence, («patient_bolus_rate/V» e) (birth snd) :=
-  ⟨a, («yessoft.2.5.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («yessoft.2.5.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:yessoft.2.5.2@yessoft.2.5» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.5» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («patient_bolus_rate/V» e) (birth snd) :=
@@ -2260,7 +2437,7 @@ theorem «out:yessoft.2.5.2@yessoft» (e : Env) (a : Occurrence) (h : «sem:yess
 
 theorem «out:yessoft.2.6.2@yessoft.2.6.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.6.2» e a) (hP : («oksoft.6/Q» e) (birth a)) :
     ∃ snd : Occurrence, («basal_rate/V» e) (birth snd) :=
-  ⟨a, («yessoft.2.6.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («yessoft.2.6.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:yessoft.2.6.2@yessoft.2.6» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.6» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («basal_rate/V» e) (birth snd) :=
@@ -2488,14 +2665,14 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     exact fun hP => he ▸ «tri:getdr» e eff hs (hc (hpre _ hP))
   · -- dnil:  GettingDrugRecord -> BadRx
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.dnil o t → («dnil.1/Q» e) t := fun t h => («dnil.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.dnil o t → («dnil.1/Q» e) t := fun t h => («dnil.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:dnil» e eff hs (hc (hpre _ hP))
   · -- check:  CheckRx -> RxValid
-    exact triple_no_effect hp (fun t h => (check _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2))
+    exact triple_no_effect hp (fun t h => (check _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2))
   · -- badrx:  CheckRx -> BadRx
-    exact triple_no_effect hp (fun t h => (badrx _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2))
+    exact triple_no_effect hp (fun t h => (badrx _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2))
   · -- okhard:  RxValid -> HardLimitsMet
-    exact triple_no_effect hp (fun t h => (okhard _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (okhard _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- badhard:  RxValid -> BadRx
     obtain ⟨eff, hc, he, hs⟩ := hp
     have hpre : ∀ t, (machine e).pre Trans.badhard o t → («badhard/P» e) t := fun t h => h
@@ -2510,7 +2687,7 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     exact fun hP => he ▸ «tri:badsoft» e eff hs (hc (hpre _ hP))
   · -- yessoft:  SoftLimit -> OutputRx
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.yessoft o t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    have hpre : ∀ t, (machine e).pre Trans.yessoft o t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
     exact fun hP => he ▸ «tri:yessoft» e eff hs (hc (hpre _ hP))
   · -- nosoft:  SoftLimit -> WaitForRx
     obtain ⟨eff, hc, he, hs⟩ := hp
@@ -2558,16 +2735,16 @@ theorem vcs (e : Env) : VCs (machine e) where
     · exact ⟨.go, rfl, fun _ => trivial⟩
     · exact hs.elim
     · exact hs.elim
-    · have h : («CheckRx/serban» e) t := (CheckRx_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t))
+    · have h : («CheckRx/serban» e) t := (CheckRx_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t))
       rcases h with h | h
       · exact ⟨.check, rfl, fun _ => h⟩
       · exact ⟨.badrx, rfl, fun _ => h⟩
     · exact hs.elim
-    · have h : («RxValid/serban» e) t := (RxValid_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («RxValid/serban» e) t := (RxValid_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h
       · exact ⟨.okhard, rfl, fun _ => h⟩
       · exact ⟨.badhard, rfl, fun _ => h⟩
-    · have h : («HardLimitsMet/serban» e) t := (HardLimitsMet_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («HardLimitsMet/serban» e) t := (HardLimitsMet_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h
       · exact ⟨.oksoft, rfl, fun _ => h⟩
       · exact ⟨.badsoft, rfl, fun _ => h⟩
@@ -2731,7 +2908,7 @@ theorem «sends:yessoft.2.1.1» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.1.1@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -2745,7 +2922,7 @@ theorem «sends:yessoft.2.2.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.2.2@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -2759,7 +2936,7 @@ theorem «sends:yessoft.2.3.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.3.2@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -2773,7 +2950,7 @@ theorem «sends:yessoft.2.4.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.4.2@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -2787,7 +2964,7 @@ theorem «sends:yessoft.2.5.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.5.2@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -2801,7 +2978,7 @@ theorem «sends:yessoft.2.6.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.6.2@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -2815,7 +2992,7 @@ theorem «sends:yessoft.2.7.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.7.2@yessoft» e eff hs (hc (hpre _ hP))
 
 end PC

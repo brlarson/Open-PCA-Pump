@@ -24,42 +24,42 @@ Occurrences Rate_Controller.i : infusion_flow_rate, Pumping_Mode, system_status,
                                 PumpBasalRate, PumpPatientButtonVTBI, PumpCCBRate,
                                 ButtonDuringSquare, PumpKVORate, PumpNetworkKVORate,
                                 PumpingSuspended, Crash, Done
-EventPort Rate_Controller.i::system_status [321]
-DataPort Rate_Controller.i::infusion_flow_rate [316] << realOf(I[[infusion_flow_rate::itm::value,now]])
+EventPort Rate_Controller.i::system_status [363]
+DataPort Rate_Controller.i::infusion_flow_rate [358] << realOf(I[[infusion_flow_rate::itm::value,now]])
                                                             = PUMP_RATE() >>
 DataPort Rate_Controller.i::Pumping_Mode [None]
-Assume Rate_Controller.i [394] << I[[Rate_Controller::la,now]] =
+Assume Rate_Controller.i [436] << I[[Rate_Controller::la,now]] =
                                       I[[iPCA_Assertions::LAST_ACTION_A,now]] >>
-Assume Rate_Controller.i [325] << begin_infusion@now implies (RxOKAY()) >>
-Assume Rate_Controller.i [356] << patient_request_not_too_soon@now
+Assume Rate_Controller.i [367] << begin_infusion@now implies (RxOKAY()) >>
+Assume Rate_Controller.i [398] << patient_request_not_too_soon@now
                                       implies (PATIENT_REQUEST_NOT_TOO_SOON(now)) >>
-Assume Rate_Controller.i [375] << at_max_drug_per_hour@now
+Assume Rate_Controller.i [417] << at_max_drug_per_hour@now
                                       implies (PATIENT_AT_MAX_DRUG_PER_HOUR()) >>
-Assume Rate_Controller.i [386] << I[[Rate_Controller::PATIENT_BOLUS_RATE,now]] =
+Assume Rate_Controller.i [428] << I[[Rate_Controller::PATIENT_BOLUS_RATE,now]] =
                                       I[[patient_bolus_rate::itm::value,now]] >>
-Assume Rate_Controller.i [387] << I[[Rate_Controller::SQUARE_BOLUS_RATE,now]] =
+Assume Rate_Controller.i [429] << I[[Rate_Controller::SQUARE_BOLUS_RATE,now]] =
                                       I[[square_bolus_rate::itm::value,now]] >>
-Assume Rate_Controller.i [388] << I[[Rate_Controller::BASAL_RATE,now]] =
+Assume Rate_Controller.i [430] << I[[Rate_Controller::BASAL_RATE,now]] =
                                       I[[basal_rate::itm::value,now]] >>
-Assume Rate_Controller.i [389] << I[[Rate_Controller::PRESCRIBED_VTBI,now]] =
+Assume Rate_Controller.i [431] << I[[Rate_Controller::PRESCRIBED_VTBI,now]] =
                                       I[[vtbi::itm::value,now]] >>
-Assume Rate_Controller.i [386] << I[[Rate_Controller::PATIENT_BOLUS_RATE,now]] =
+Assume Rate_Controller.i [428] << I[[Rate_Controller::PATIENT_BOLUS_RATE,now]] =
                                       I[[Rate_Controller::PATIENT_BOLUS_RATE,instant(seconds(now))]]
                                       >>
-Assume Rate_Controller.i [387] << I[[Rate_Controller::SQUARE_BOLUS_RATE,now]] =
+Assume Rate_Controller.i [429] << I[[Rate_Controller::SQUARE_BOLUS_RATE,now]] =
                                       I[[Rate_Controller::SQUARE_BOLUS_RATE,instant(seconds(now))]]
                                       >>
-Assume Rate_Controller.i [388] << I[[Rate_Controller::BASAL_RATE,now]] =
+Assume Rate_Controller.i [430] << I[[Rate_Controller::BASAL_RATE,now]] =
                                       I[[Rate_Controller::BASAL_RATE,instant(seconds(now))]] >>
-Assume Rate_Controller.i [389] << I[[Rate_Controller::PRESCRIBED_VTBI,now]] =
+Assume Rate_Controller.i [431] << I[[Rate_Controller::PRESCRIBED_VTBI,now]] =
                                       I[[Rate_Controller::PRESCRIBED_VTBI,instant(seconds(now))]] >>
-Assume Rate_Controller.i [332] << realOf(I[[square_bolus_rate::itm::value,now]]) =
+Assume Rate_Controller.i [374] << realOf(I[[square_bolus_rate::itm::value,now]]) =
                                       realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
-Assume Rate_Controller.i [336] << realOf(I[[patient_bolus_rate::itm::value,now]]) =
+Assume Rate_Controller.i [378] << realOf(I[[patient_bolus_rate::itm::value,now]]) =
                                       realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
-Assume Rate_Controller.i [340] << realOf(I[[basal_rate::itm::value,now]]) =
+Assume Rate_Controller.i [382] << realOf(I[[basal_rate::itm::value,now]]) =
                                       realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
-Assume Rate_Controller.i [344] << realOf(I[[vtbi::itm::value,now]]) =
+Assume Rate_Controller.i [386] << realOf(I[[vtbi::itm::value,now]]) =
                                       realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 Assume Rate_Controller.i [75] << realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000) >>
 Assume Rate_Controller.i [67] << realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000) >>
@@ -115,9 +115,9 @@ Assume Rate_Controller.i [67] << realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1
 -- Rate_Controller.i: Serban's Theorem:  disjunction of execute conditions leaving state CheckPBR,
 --   <<M(CheckPBR)>> -> <<e1 or e2 or . . . en>>
 Theorem Rate_Controller.i::CheckPBR_serban
-P [411] << RxOKAY() >>
-S [410] ->
-Q [453] << ((realOf(I[[patient_bolus_rate::itm::value,now]]) <= 0)
+P [453] << RxOKAY() >>
+S [452] ->
+Q [495] << ((realOf(I[[patient_bolus_rate::itm::value,now]]) <= 0)
                or (realOf(I[[square_bolus_rate::itm::value,now]]) <= 0))
            or ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0)
                and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0)) >>
@@ -127,18 +127,18 @@ Q [453] << ((realOf(I[[patient_bolus_rate::itm::value,now]]) <= 0)
 
 -- Rate_Controller.i: <<M(WaitForRx) and x>> A <<M(CheckPBR)>> for rxo: WaitForRx-[x]->CheckPBR{A}
 Theorem Rate_Controller.i::rxo
-P [442] << (begin_infusion@now and (exists v~Item that
+P [484] << (begin_infusion@now and (exists v~Item that
                                       v in I[[begin_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForRx) ., now are
                   not (begin_infusion@u and (exists v~Item that
                                                v in
                                                   I[[begin_infusion::incomingBuffer::elements,u]])))
                                                    >>
-S [446] first start;
+S [488] first start;
         then accept AadlEvent via begin_infusion {
           @Assert{k=AssertKind::post; f="<< begin_infusion@now >>";} }
         then done;
-Q [411] << RxOKAY() >>
+Q [453] << RxOKAY() >>
 
 -- Rate_Controller.i: <<M(CheckPBR) and x>> -> <<M(Crash)>> for pbr0: CheckPBR-[x]->Crash{}
 --   trivially true:  M(Crash) is true
@@ -146,10 +146,10 @@ Q [411] << RxOKAY() >>
 -- Rate_Controller.i: <<M(CheckPBR) and x>> A <<M(RxApproved)>> for pbrok:
 --   CheckPBR-[x]->RxApproved{A}
 Theorem Rate_Controller.i::pbrok
-P [411] << RxOKAY()
+P [453] << RxOKAY()
            and ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0)
                and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0)) >>
-S [464] first start;
+S [506] first start;
         then assign pb_duration := vtbi.itm.value / patient_bolus_rate.itm.value {
           @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() and "+
             "realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) > 0 >>";} }
@@ -157,18 +157,18 @@ S [464] first start;
           @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() and "+
             "SQUARE_DURATION_A() >>";} }
         then done;
-Q [413] << RxOKAY() and DURATIONS() >>
+Q [455] << RxOKAY() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(RxApproved) and x>> A <<M(Priming)>> for rxpri: RxApproved-[x]->Priming{A}
 Theorem Rate_Controller.i::rxpri
-P [413] << (RxOKAY() and DURATIONS())
+P [455] << (RxOKAY() and DURATIONS())
            and (begin_priming@now and (exists v~Item that
                                          v in I[[begin_priming::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(RxApproved) ., now are
                   not (begin_priming@u and (exists v~Item that
                                               v in I[[begin_priming::incomingBuffer::elements,u]])))
                                                   >>
-S [479] first start;
+S [521] first start;
         then accept AadlEvent via begin_priming {
           @Assert{k=AssertKind::post; f="<< RxOKAY() and DURATIONS() and begin_priming@now >>";} }
         then assign la := iPCA_Types::LastAction::StartPriming {
@@ -178,19 +178,19 @@ S [479] first start;
           @Assert{k=AssertKind::post; f="<< RxOKAY() and DURATIONS() and PRIME_RATE() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [415] << PRIME_RATE() and DURATIONS() >>
+Q [457] << PRIME_RATE() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(Priming) and x>> A <<M(WaitForStart)>> for prd_end_priming:
 --   Priming-[x]->WaitForStart{A}
 Theorem Rate_Controller.i::prd_end_priming
-P [415] << (PRIME_RATE() and DURATIONS())
+P [457] << (PRIME_RATE() and DURATIONS())
            and (end_priming@now and (exists v~Item that
                                        v in I[[end_priming::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(Priming) ., now are
                   not ((end_priming@u and (exists v~Item that
                                              v in I[[end_priming::incomingBuffer::elements,u]]))
                                                  or TimedOut({begin_priming},6.0,u))) >>
-S [496] first start;
+S [538] first start;
         then accept AadlEvent via end_priming {
           @Assert{k=AssertKind::post; f="<< PRIME_RATE() and DURATIONS() and end_priming@now "+
             ">>";} }
@@ -201,18 +201,18 @@ S [496] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [417] << HALT() and DURATIONS() >>
+Q [459] << HALT() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(Priming) and x>> A <<M(WaitForStart)>> for prd_timeout:
 --   Priming-[x]->WaitForStart{A}
 Theorem Rate_Controller.i::prd_timeout
-P [415] << (PRIME_RATE() and DURATIONS())
+P [457] << (PRIME_RATE() and DURATIONS())
            and TimedOut({begin_priming},6.0,now)
            and (forall u~Instant in birth(Priming) ., now are
                   not ((end_priming@u and (exists v~Item that
                                              v in I[[end_priming::incomingBuffer::elements,u]]))
                                                  or TimedOut({begin_priming},6.0,u))) >>
-S [514] first start;
+S [556] first start;
         then assign la := iPCA_Types::LastAction::EndPriming {
           @Assert{k=AssertKind::post; f="<< DURATIONS() and I[[Rate_Controller::la,now]] = "+
             "LastAction::EndPriming >>";} }
@@ -220,12 +220,12 @@ S [514] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [417] << HALT() and DURATIONS() >>
+Q [459] << HALT() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(WaitForStart) and x>> A <<M(Priming)>> for pri:
 --   WaitForStart-[x]->Priming{A}
 Theorem Rate_Controller.i::pri
-P [417] << (HALT() and DURATIONS())
+P [459] << (HALT() and DURATIONS())
            and (begin_priming@now and (exists v~Item that
                                          v in I[[begin_priming::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForStart) ., now are
@@ -245,7 +245,7 @@ P [417] << (HALT() and DURATIONS())
                                                                              v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                                  >>
-S [529] first start;
+S [571] first start;
         then accept AadlEvent via begin_priming {
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and begin_priming@now >>";} }
         then assign la := iPCA_Types::LastAction::StartPriming {
@@ -255,12 +255,12 @@ S [529] first start;
           @Assert{k=AssertKind::post; f="<< PRIME_RATE() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [415] << PRIME_RATE() and DURATIONS() >>
+Q [457] << PRIME_RATE() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(WaitForStart) and x>> A <<M(PumpBasalRate)>> for sap:
 --   WaitForStart-[x]->PumpBasalRate{A}
 Theorem Rate_Controller.i::sap
-P [417] << (HALT() and DURATIONS())
+P [459] << (HALT() and DURATIONS())
            and (begin_infusion@now and (exists v~Item that
                                           v in I[[begin_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForStart) ., now are
@@ -280,7 +280,7 @@ P [417] << (HALT() and DURATIONS())
                                                                              v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                                  >>
-S [546] first start;
+S [588] first start;
         then accept AadlEvent via begin_infusion {
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and begin_infusion@now >>";} }
         then assign la := iPCA_Types::LastAction::StartButton {
@@ -290,12 +290,12 @@ S [546] first start;
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [419] << BASAL_RATE_A() and DURATIONS() >>
+Q [461] << BASAL_RATE_A() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpBasalRate) and x>> A <<M(PumpPatientButtonVTBI)>> for patient_button:
 --   PumpBasalRate-[x]->PumpPatientButtonVTBI{A}
 Theorem Rate_Controller.i::patient_button
-P [419] << (BASAL_RATE_A() and DURATIONS())
+P [461] << (BASAL_RATE_A() and DURATIONS())
            and (patient_request_not_too_soon@now and (exists v~Item that
                  v in I[[patient_request_not_too_soon::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -327,7 +327,7 @@ P [419] << (BASAL_RATE_A() and DURATIONS())
                                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                         >>
-S [563] first start;
+S [605] first start;
         then accept AadlEvent via patient_request_not_too_soon {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
             "patient_request_not_too_soon@now >>";} }
@@ -338,12 +338,12 @@ S [563] first start;
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [421] << PB_RATE() and DURATIONS() >>
+Q [463] << PB_RATE() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpPatientButtonVTBI) and x>> A <<M(PumpBasalRate)>> for vtbi_delivered:
 --   PumpPatientButtonVTBI-[x]->PumpBasalRate{A}
 Theorem Rate_Controller.i::vtbi_delivered
-P [421] << (PB_RATE() and DURATIONS())
+P [463] << (PB_RATE() and DURATIONS())
            and
           TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,now]]),now)
            and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
@@ -366,7 +366,7 @@ P [421] << (PB_RATE() and DURATIONS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [581] first start;
+S [623] first start;
         then assign la := iPCA_Types::LastAction::ResumeBasal {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::ResumeBasal and DURATIONS() >>";} }
@@ -374,12 +374,12 @@ S [581] first start;
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [419] << BASAL_RATE_A() and DURATIONS() >>
+Q [461] << BASAL_RATE_A() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpBasalRate) and x>> A <<M(PumpCCBRate)>> for square_bolus:
 --   PumpBasalRate-[x]->PumpCCBRate{A}
 Theorem Rate_Controller.i::square_bolus
-P [419] << (BASAL_RATE_A() and DURATIONS())
+P [461] << (BASAL_RATE_A() and DURATIONS())
            and (cp_clinician_request_bolus@now and (exists v~Item that
                  v in I[[cp_clinician_request_bolus::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -411,7 +411,7 @@ P [419] << (BASAL_RATE_A() and DURATIONS())
                                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                         >>
-S [596] first start;
+S [638] first start;
         then accept AadlEvent via cp_clinician_request_bolus {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
             "cp_clinician_request_bolus@now >>";} }
@@ -422,12 +422,12 @@ S [596] first start;
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [423] << CCB_RATE() and DURATIONS() >>
+Q [465] << CCB_RATE() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpCCBRate) and x>> A <<M(PumpBasalRate)>> for square_delivered:
 --   PumpCCBRate-[x]->PumpBasalRate{A}
 Theorem Rate_Controller.i::square_delivered
-P [423] << (CCB_RATE() and DURATIONS())
+P [465] << (CCB_RATE() and DURATIONS())
            and
         TimedOut({cp_clinician_request_bolus},realOf(I[[Rate_Controller::square_duration,now]]),now)
            and (forall u~Instant in birth(PumpCCBRate) ., now are
@@ -454,7 +454,7 @@ P [423] << (CCB_RATE() and DURATIONS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [614] first start;
+S [656] first start;
         then assign la := iPCA_Types::LastAction::ResumeBasal {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::ResumeBasal and DURATIONS() >>";} }
@@ -462,12 +462,12 @@ S [614] first start;
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [419] << BASAL_RATE_A() and DURATIONS() >>
+Q [461] << BASAL_RATE_A() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpCCBRate) and x>> A <<M(ButtonDuringSquare)>> for pb_square:
 --   PumpCCBRate-[x]->ButtonDuringSquare{A}
 Theorem Rate_Controller.i::pb_square
-P [423] << (CCB_RATE() and DURATIONS())
+P [465] << (CCB_RATE() and DURATIONS())
            and (patient_request_not_too_soon@now and (exists v~Item that
                  v in I[[patient_request_not_too_soon::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpCCBRate) ., now are
@@ -494,7 +494,7 @@ P [423] << (CCB_RATE() and DURATIONS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [629] first start;
+S [671] first start;
         then accept AadlEvent via patient_request_not_too_soon {
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
             "patient_request_not_too_soon@now >>";} }
@@ -505,12 +505,12 @@ S [629] first start;
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [425] << PB_RATE() and DURATIONS() >>
+Q [467] << PB_RATE() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(ButtonDuringSquare) and x>> A <<M(PumpCCBRate)>> for pb_square_delivered:
 --   ButtonDuringSquare-[x]->PumpCCBRate{A}
 Theorem Rate_Controller.i::pb_square_delivered
-P [425] << (PB_RATE() and DURATIONS())
+P [467] << (PB_RATE() and DURATIONS())
            and
           TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,now]]),now)
            and (forall u~Instant in birth(ButtonDuringSquare) ., now are
@@ -533,7 +533,7 @@ P [425] << (PB_RATE() and DURATIONS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [647] first start;
+S [689] first start;
         then assign la := iPCA_Types::LastAction::ResumeSquareBolus {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::ResumeSquareBolus and DURATIONS() >>";} }
@@ -541,12 +541,12 @@ S [647] first start;
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [423] << CCB_RATE() and DURATIONS() >>
+Q [465] << CCB_RATE() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(ButtonDuringSquare) and x>> A <<M(PumpingSuspended)>> for
 --   alarm_halt_ButtonDuringSquare_hw_detected_failure: ButtonDuringSquare-[x]->PumpingSuspended{A}
 Theorem Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure
-P [425] << (PB_RATE() and DURATIONS())
+P [467] << (PB_RATE() and DURATIONS())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -570,7 +570,7 @@ P [425] << (PB_RATE() and DURATIONS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [662] first start;
+S [704] first start;
         then accept AadlEvent via hw_detected_failure {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
             "hw_detected_failure@now >>";} }
@@ -581,13 +581,13 @@ S [662] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [431] << HALT() >>
+Q [473] << HALT() >>
 
 -- Rate_Controller.i: <<M(ButtonDuringSquare) and x>> A <<M(PumpingSuspended)>> for
 --   alarm_halt_ButtonDuringSquare_stop_pumping_completely:
 --   ButtonDuringSquare-[x]->PumpingSuspended{A}
 Theorem Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely
-P [425] << (PB_RATE() and DURATIONS())
+P [467] << (PB_RATE() and DURATIONS())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(ButtonDuringSquare) ., now are
@@ -610,7 +610,7 @@ P [425] << (PB_RATE() and DURATIONS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [680] first start;
+S [722] first start;
         then accept AadlEvent via stop_pumping_completely {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
             "stop_pumping_completely@now >>";} }
@@ -621,12 +621,12 @@ S [680] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [431] << HALT() >>
+Q [473] << HALT() >>
 
 -- Rate_Controller.i: <<M(PumpCCBRate) and x>> A <<M(PumpingSuspended)>> for
 --   alarm_halt_PumpCCBRate_hw_detected_failure: PumpCCBRate-[x]->PumpingSuspended{A}
 Theorem Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure
-P [423] << (CCB_RATE() and DURATIONS())
+P [465] << (CCB_RATE() and DURATIONS())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -654,7 +654,7 @@ P [423] << (CCB_RATE() and DURATIONS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [698] first start;
+S [740] first start;
         then accept AadlEvent via hw_detected_failure {
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
             "hw_detected_failure@now >>";} }
@@ -665,12 +665,12 @@ S [698] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [431] << HALT() >>
+Q [473] << HALT() >>
 
 -- Rate_Controller.i: <<M(PumpCCBRate) and x>> A <<M(PumpingSuspended)>> for
 --   alarm_halt_PumpCCBRate_stop_pumping_completely: PumpCCBRate-[x]->PumpingSuspended{A}
 Theorem Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely
-P [423] << (CCB_RATE() and DURATIONS())
+P [465] << (CCB_RATE() and DURATIONS())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpCCBRate) ., now are
@@ -697,7 +697,7 @@ P [423] << (CCB_RATE() and DURATIONS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [716] first start;
+S [758] first start;
         then accept AadlEvent via stop_pumping_completely {
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
             "stop_pumping_completely@now >>";} }
@@ -708,12 +708,12 @@ S [716] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [431] << HALT() >>
+Q [473] << HALT() >>
 
 -- Rate_Controller.i: <<M(PumpBasalRate) and x>> A <<M(PumpingSuspended)>> for
 --   alarm_halt_PumpBasalRate_hw_detected_failure: PumpBasalRate-[x]->PumpingSuspended{A}
 Theorem Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure
-P [419] << (BASAL_RATE_A() and DURATIONS())
+P [461] << (BASAL_RATE_A() and DURATIONS())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -746,7 +746,7 @@ P [419] << (BASAL_RATE_A() and DURATIONS())
                                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                         >>
-S [734] first start;
+S [776] first start;
         then accept AadlEvent via hw_detected_failure {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
             "hw_detected_failure@now >>";} }
@@ -757,12 +757,12 @@ S [734] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [431] << HALT() >>
+Q [473] << HALT() >>
 
 -- Rate_Controller.i: <<M(PumpBasalRate) and x>> A <<M(PumpingSuspended)>> for
 --   alarm_halt_PumpBasalRate_stop_pumping_completely: PumpBasalRate-[x]->PumpingSuspended{A}
 Theorem Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely
-P [419] << (BASAL_RATE_A() and DURATIONS())
+P [461] << (BASAL_RATE_A() and DURATIONS())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -794,7 +794,7 @@ P [419] << (BASAL_RATE_A() and DURATIONS())
                                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                         >>
-S [752] first start;
+S [794] first start;
         then accept AadlEvent via stop_pumping_completely {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
             "stop_pumping_completely@now >>";} }
@@ -805,13 +805,13 @@ S [752] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [431] << HALT() >>
+Q [473] << HALT() >>
 
 -- Rate_Controller.i: <<M(PumpPatientButtonVTBI) and x>> A <<M(PumpingSuspended)>> for
 --   alarm_halt_PumpPatientButtonVTBI_hw_detected_failure:
 --   PumpPatientButtonVTBI-[x]->PumpingSuspended{A}
 Theorem Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
-P [421] << (PB_RATE() and DURATIONS())
+P [463] << (PB_RATE() and DURATIONS())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -835,7 +835,7 @@ P [421] << (PB_RATE() and DURATIONS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [770] first start;
+S [812] first start;
         then accept AadlEvent via hw_detected_failure {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
             "hw_detected_failure@now >>";} }
@@ -846,13 +846,13 @@ S [770] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [431] << HALT() >>
+Q [473] << HALT() >>
 
 -- Rate_Controller.i: <<M(PumpPatientButtonVTBI) and x>> A <<M(PumpingSuspended)>> for
 --   alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely:
 --   PumpPatientButtonVTBI-[x]->PumpingSuspended{A}
 Theorem Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
-P [421] << (PB_RATE() and DURATIONS())
+P [463] << (PB_RATE() and DURATIONS())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
@@ -875,7 +875,7 @@ P [421] << (PB_RATE() and DURATIONS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [788] first start;
+S [830] first start;
         then accept AadlEvent via stop_pumping_completely {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
             "stop_pumping_completely@now >>";} }
@@ -886,12 +886,12 @@ S [788] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [431] << HALT() >>
+Q [473] << HALT() >>
 
 -- Rate_Controller.i: <<M(ButtonDuringSquare) and x>> A <<M(PumpKVORate)>> for
 --   alarm_kvo_ButtonDuringSquare: ButtonDuringSquare-[x]->PumpKVORate{A}
 Theorem Rate_Controller.i::alarm_kvo_ButtonDuringSquare
-P [425] << (PB_RATE() and DURATIONS())
+P [467] << (PB_RATE() and DURATIONS())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -915,7 +915,7 @@ P [425] << (PB_RATE() and DURATIONS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [806] first start;
+S [848] first start;
         then accept AadlEvent via pump_at_KVO_rate {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
             "pump_at_KVO_rate@now >>";} }
@@ -926,12 +926,12 @@ S [806] first start;
           @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [427] << KVO_RATE() and DURATIONS() >>
+Q [469] << KVO_RATE() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpCCBRate) and x>> A <<M(PumpKVORate)>> for alarm_kvo_PumpCCBRate:
 --   PumpCCBRate-[x]->PumpKVORate{A}
 Theorem Rate_Controller.i::alarm_kvo_PumpCCBRate
-P [423] << (CCB_RATE() and DURATIONS())
+P [465] << (CCB_RATE() and DURATIONS())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -959,7 +959,7 @@ P [423] << (CCB_RATE() and DURATIONS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [824] first start;
+S [866] first start;
         then accept AadlEvent via pump_at_KVO_rate {
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
             "pump_at_KVO_rate@now >>";} }
@@ -970,12 +970,12 @@ S [824] first start;
           @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [427] << KVO_RATE() and DURATIONS() >>
+Q [469] << KVO_RATE() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpBasalRate) and x>> A <<M(PumpKVORate)>> for alarm_kvo_PumpBasalRate:
 --   PumpBasalRate-[x]->PumpKVORate{A}
 Theorem Rate_Controller.i::alarm_kvo_PumpBasalRate
-P [419] << (BASAL_RATE_A() and DURATIONS())
+P [461] << (BASAL_RATE_A() and DURATIONS())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -1008,7 +1008,7 @@ P [419] << (BASAL_RATE_A() and DURATIONS())
                                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                         >>
-S [842] first start;
+S [884] first start;
         then accept AadlEvent via pump_at_KVO_rate {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
             "pump_at_KVO_rate@now >>";} }
@@ -1019,12 +1019,12 @@ S [842] first start;
           @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [427] << KVO_RATE() and DURATIONS() >>
+Q [469] << KVO_RATE() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpPatientButtonVTBI) and x>> A <<M(PumpKVORate)>> for
 --   alarm_kvo_PumpPatientButtonVTBI: PumpPatientButtonVTBI-[x]->PumpKVORate{A}
 Theorem Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI
-P [421] << (PB_RATE() and DURATIONS())
+P [463] << (PB_RATE() and DURATIONS())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -1048,7 +1048,7 @@ P [421] << (PB_RATE() and DURATIONS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [860] first start;
+S [902] first start;
         then accept AadlEvent via pump_at_KVO_rate {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
             "pump_at_KVO_rate@now >>";} }
@@ -1059,12 +1059,12 @@ S [860] first start;
           @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [427] << KVO_RATE() and DURATIONS() >>
+Q [469] << KVO_RATE() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpBasalRate) and x>> A <<M(WaitForStart)>> for stop_PumpBasalRate:
 --   PumpBasalRate-[x]->WaitForStart{A}
 Theorem Rate_Controller.i::stop_PumpBasalRate
-P [419] << (BASAL_RATE_A() and DURATIONS())
+P [461] << (BASAL_RATE_A() and DURATIONS())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -1096,7 +1096,7 @@ P [419] << (BASAL_RATE_A() and DURATIONS())
                                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                         >>
-S [878] first start;
+S [920] first start;
         then accept AadlEvent via halt_infusion {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
             "halt_infusion@now >>";} }
@@ -1107,12 +1107,12 @@ S [878] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [417] << HALT() and DURATIONS() >>
+Q [459] << HALT() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpPatientButtonVTBI) and x>> A <<M(WaitForStart)>> for
 --   stop_PumpPatientButtonVTBI: PumpPatientButtonVTBI-[x]->WaitForStart{A}
 Theorem Rate_Controller.i::stop_PumpPatientButtonVTBI
-P [421] << (PB_RATE() and DURATIONS())
+P [463] << (PB_RATE() and DURATIONS())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
@@ -1135,7 +1135,7 @@ P [421] << (PB_RATE() and DURATIONS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [896] first start;
+S [938] first start;
         then accept AadlEvent via halt_infusion {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
             "halt_infusion@now >>";} }
@@ -1146,12 +1146,12 @@ S [896] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [417] << HALT() and DURATIONS() >>
+Q [459] << HALT() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpCCBRate) and x>> A <<M(WaitForStart)>> for stop_PumpCCBRate:
 --   PumpCCBRate-[x]->WaitForStart{A}
 Theorem Rate_Controller.i::stop_PumpCCBRate
-P [423] << (CCB_RATE() and DURATIONS())
+P [465] << (CCB_RATE() and DURATIONS())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpCCBRate) ., now are
@@ -1178,7 +1178,7 @@ P [423] << (CCB_RATE() and DURATIONS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [914] first start;
+S [956] first start;
         then accept AadlEvent via halt_infusion {
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
             "halt_infusion@now >>";} }
@@ -1189,12 +1189,12 @@ S [914] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [417] << HALT() and DURATIONS() >>
+Q [459] << HALT() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(ButtonDuringSquare) and x>> A <<M(WaitForStart)>> for
 --   stop_ButtonDuringSquare: ButtonDuringSquare-[x]->WaitForStart{A}
 Theorem Rate_Controller.i::stop_ButtonDuringSquare
-P [425] << (PB_RATE() and DURATIONS())
+P [467] << (PB_RATE() and DURATIONS())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(ButtonDuringSquare) ., now are
@@ -1217,7 +1217,7 @@ P [425] << (PB_RATE() and DURATIONS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [932] first start;
+S [974] first start;
         then accept AadlEvent via halt_infusion {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
             "halt_infusion@now >>";} }
@@ -1228,19 +1228,19 @@ S [932] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [417] << HALT() and DURATIONS() >>
+Q [459] << HALT() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpKVORate) and x>> A <<M(PumpingSuspended)>> for stop_PumpKVORate:
 --   PumpKVORate-[x]->PumpingSuspended{A}
 Theorem Rate_Controller.i::stop_PumpKVORate
-P [427] << (KVO_RATE() and DURATIONS())
+P [469] << (KVO_RATE() and DURATIONS())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpKVORate) ., now are
                   not (halt_infusion@u and (exists v~Item that
                                               v in I[[halt_infusion::incomingBuffer::elements,u]])))
                                                   >>
-S [950] first start;
+S [992] first start;
         then accept AadlEvent via halt_infusion {
           @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and "+
             "halt_infusion@now >>";} }
@@ -1251,12 +1251,12 @@ S [950] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate;
         then done;
-Q [431] << HALT() >>
+Q [473] << HALT() >>
 
 -- Rate_Controller.i: <<M(WaitForStart) and x>> A <<M(PumpingSuspended)>> for
 --   alarm_halt_WaitForStart_hw_detected_failure: WaitForStart-[x]->PumpingSuspended{A}
 Theorem Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure
-P [417] << (HALT() and DURATIONS())
+P [459] << (HALT() and DURATIONS())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -1277,23 +1277,23 @@ P [417] << (HALT() and DURATIONS())
                                                                              v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                                  >>
-S [968] first start;
-        then accept AadlEvent via hw_detected_failure {
-          @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and "+
-            "hw_detected_failure@now >>";} }
-        then assign la := iPCA_Types::LastAction::SafetyStopPump {
-          @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
-            "LastAction::SafetyStopPump and DURATIONS() >>";} }
-        then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
-          @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-        then send infusion_flow_rate.itm via infusion_flow_rate;
-        then done;
-Q [431] << HALT() >>
+S [1010] first start;
+         then accept AadlEvent via hw_detected_failure {
+           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and "+
+             "hw_detected_failure@now >>";} }
+         then assign la := iPCA_Types::LastAction::SafetyStopPump {
+           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+             "LastAction::SafetyStopPump and DURATIONS() >>";} }
+         then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+         then send infusion_flow_rate.itm via infusion_flow_rate;
+         then done;
+Q [473] << HALT() >>
 
 -- Rate_Controller.i: <<M(WaitForStart) and x>> A <<M(PumpingSuspended)>> for
 --   alarm_halt_WaitForStart_stop_pumping_completely: WaitForStart-[x]->PumpingSuspended{A}
 Theorem Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely
-P [417] << (HALT() and DURATIONS())
+P [459] << (HALT() and DURATIONS())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForStart) ., now are
@@ -1313,23 +1313,23 @@ P [417] << (HALT() and DURATIONS())
                                                                              v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                                  >>
-S [986] first start;
-        then accept AadlEvent via stop_pumping_completely {
-          @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and "+
-            "stop_pumping_completely@now >>";} }
-        then assign la := iPCA_Types::LastAction::SafetyStopPump {
-          @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
-            "LastAction::SafetyStopPump and DURATIONS() >>";} }
-        then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
-          @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-        then send infusion_flow_rate.itm via infusion_flow_rate;
-        then done;
-Q [431] << HALT() >>
+S [1028] first start;
+         then accept AadlEvent via stop_pumping_completely {
+           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and "+
+             "stop_pumping_completely@now >>";} }
+         then assign la := iPCA_Types::LastAction::SafetyStopPump {
+           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
+             "LastAction::SafetyStopPump and DURATIONS() >>";} }
+         then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+           @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
+         then send infusion_flow_rate.itm via infusion_flow_rate;
+         then done;
+Q [473] << HALT() >>
 
 -- Rate_Controller.i: <<M(PumpBasalRate) and x>> A <<M(PumpNetworkKVORate)>> for
 --   network_kvo_PumpBasalRate: PumpBasalRate-[x]->PumpNetworkKVORate{A}
 Theorem Rate_Controller.i::network_kvo_PumpBasalRate
-P [419] << (BASAL_RATE_A() and DURATIONS())
+P [461] << (BASAL_RATE_A() and DURATIONS())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -1362,7 +1362,7 @@ P [419] << (BASAL_RATE_A() and DURATIONS())
                                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                         >>
-S [1004] first start;
+S [1046] first start;
          then accept AadlEvent via network_KVO_rate {
            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and "+
              "network_KVO_rate@now >>";} }
@@ -1373,12 +1373,12 @@ S [1004] first start;
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate;
          then done;
-Q [429] << KVO_RATE() and DURATIONS() >>
+Q [471] << KVO_RATE() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpPatientButtonVTBI) and x>> A <<M(PumpNetworkKVORate)>> for
 --   network_kvo_PumpPatientButtonVTBI: PumpPatientButtonVTBI-[x]->PumpNetworkKVORate{A}
 Theorem Rate_Controller.i::network_kvo_PumpPatientButtonVTBI
-P [421] << (PB_RATE() and DURATIONS())
+P [463] << (PB_RATE() and DURATIONS())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -1402,7 +1402,7 @@ P [421] << (PB_RATE() and DURATIONS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1022] first start;
+S [1064] first start;
          then accept AadlEvent via network_KVO_rate {
            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
              "network_KVO_rate@now >>";} }
@@ -1413,12 +1413,12 @@ S [1022] first start;
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate;
          then done;
-Q [429] << KVO_RATE() and DURATIONS() >>
+Q [471] << KVO_RATE() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpCCBRate) and x>> A <<M(PumpNetworkKVORate)>> for
 --   network_kvo_PumpCCBRate: PumpCCBRate-[x]->PumpNetworkKVORate{A}
 Theorem Rate_Controller.i::network_kvo_PumpCCBRate
-P [423] << (CCB_RATE() and DURATIONS())
+P [465] << (CCB_RATE() and DURATIONS())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -1446,7 +1446,7 @@ P [423] << (CCB_RATE() and DURATIONS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [1040] first start;
+S [1082] first start;
          then accept AadlEvent via network_KVO_rate {
            @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and "+
              "network_KVO_rate@now >>";} }
@@ -1457,12 +1457,12 @@ S [1040] first start;
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate;
          then done;
-Q [429] << KVO_RATE() and DURATIONS() >>
+Q [471] << KVO_RATE() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(ButtonDuringSquare) and x>> A <<M(PumpNetworkKVORate)>> for
 --   network_kvo_ButtonDuringSquare: ButtonDuringSquare-[x]->PumpNetworkKVORate{A}
 Theorem Rate_Controller.i::network_kvo_ButtonDuringSquare
-P [425] << (PB_RATE() and DURATIONS())
+P [467] << (PB_RATE() and DURATIONS())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -1486,7 +1486,7 @@ P [425] << (PB_RATE() and DURATIONS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1058] first start;
+S [1100] first start;
          then accept AadlEvent via network_KVO_rate {
            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and "+
              "network_KVO_rate@now >>";} }
@@ -1497,12 +1497,12 @@ S [1058] first start;
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate;
          then done;
-Q [429] << KVO_RATE() and DURATIONS() >>
+Q [471] << KVO_RATE() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpNetworkKVORate) and x>> A <<M(PumpBasalRate)>> for resume_network_kvo:
 --   PumpNetworkKVORate-[x]->PumpBasalRate{A}
 Theorem Rate_Controller.i::resume_network_kvo
-P [429] << (KVO_RATE() and DURATIONS())
+P [471] << (KVO_RATE() and DURATIONS())
            and (begin_infusion@now and (exists v~Item that
                                           v in I[[begin_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpNetworkKVORate) ., now are
@@ -1530,7 +1530,7 @@ P [429] << (KVO_RATE() and DURATIONS())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1076] first start;
+S [1118] first start;
          then accept AadlEvent via begin_infusion {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and begin_infusion@now >>";} }
          then assign la := iPCA_Types::LastAction::StartButton {
@@ -1540,12 +1540,12 @@ S [1076] first start;
            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate;
          then done;
-Q [419] << BASAL_RATE_A() and DURATIONS() >>
+Q [461] << BASAL_RATE_A() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpNetworkKVORate) and x>> A <<M(PumpKVORate)>> for
 --   alarm_kvo_PumpNetworkKVORate: PumpNetworkKVORate-[x]->PumpKVORate{A}
 Theorem Rate_Controller.i::alarm_kvo_PumpNetworkKVORate
-P [429] << (KVO_RATE() and DURATIONS())
+P [471] << (KVO_RATE() and DURATIONS())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -1574,7 +1574,7 @@ P [429] << (KVO_RATE() and DURATIONS())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1093] first start;
+S [1135] first start;
          then accept AadlEvent via pump_at_KVO_rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and "+
              "pump_at_KVO_rate@now >>";} }
@@ -1585,12 +1585,12 @@ S [1093] first start;
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate;
          then done;
-Q [427] << KVO_RATE() and DURATIONS() >>
+Q [469] << KVO_RATE() and DURATIONS() >>
 
 -- Rate_Controller.i: <<M(PumpNetworkKVORate) and x>> A <<M(PumpingSuspended)>> for
 --   alarm_halt_PumpNetworkKVORate_hw_detected_failure: PumpNetworkKVORate-[x]->PumpingSuspended{A}
 Theorem Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure
-P [429] << (KVO_RATE() and DURATIONS())
+P [471] << (KVO_RATE() and DURATIONS())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -1619,7 +1619,7 @@ P [429] << (KVO_RATE() and DURATIONS())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1111] first start;
+S [1153] first start;
          then accept AadlEvent via hw_detected_failure {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and "+
              "hw_detected_failure@now >>";} }
@@ -1630,13 +1630,13 @@ S [1111] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate;
          then done;
-Q [431] << HALT() >>
+Q [473] << HALT() >>
 
 -- Rate_Controller.i: <<M(PumpNetworkKVORate) and x>> A <<M(PumpingSuspended)>> for
 --   alarm_halt_PumpNetworkKVORate_stop_pumping_completely:
 --   PumpNetworkKVORate-[x]->PumpingSuspended{A}
 Theorem Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely
-P [429] << (KVO_RATE() and DURATIONS())
+P [471] << (KVO_RATE() and DURATIONS())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpNetworkKVORate) ., now are
@@ -1664,7 +1664,7 @@ P [429] << (KVO_RATE() and DURATIONS())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1129] first start;
+S [1171] first start;
          then accept AadlEvent via stop_pumping_completely {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and "+
              "stop_pumping_completely@now >>";} }
@@ -1675,12 +1675,12 @@ S [1129] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate;
          then done;
-Q [431] << HALT() >>
+Q [473] << HALT() >>
 
 -- Rate_Controller.i: <<M(PumpNetworkKVORate) and x>> A <<M(WaitForStart)>> for
 --   stop_PumpNetworkKVORate: PumpNetworkKVORate-[x]->WaitForStart{A}
 Theorem Rate_Controller.i::stop_PumpNetworkKVORate
-P [429] << (KVO_RATE() and DURATIONS())
+P [471] << (KVO_RATE() and DURATIONS())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpNetworkKVORate) ., now are
@@ -1708,7 +1708,7 @@ P [429] << (KVO_RATE() and DURATIONS())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1147] first start;
+S [1189] first start;
          then accept AadlEvent via halt_infusion {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and "+
              "halt_infusion@now >>";} }
@@ -1719,37 +1719,37 @@ S [1147] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate;
          then done;
-Q [417] << HALT() and DURATIONS() >>
+Q [459] << HALT() and DURATIONS() >>
 
 -- Labelled assertions
 
 -- HALT:  on Rate_Controller, for Rate_Controller.i
-[268] << HALT : : I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump
+[310] << HALT : : I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump
              or I[[Rate_Controller::la,now]] = LastAction::StopButton
              or I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
 
 -- KVO_RATE:  on Rate_Controller, for Rate_Controller.i
-[272] << KVO_RATE : : I[[Rate_Controller::la,now]] = LastAction::KVOcommand
+[314] << KVO_RATE : : I[[Rate_Controller::la,now]] = LastAction::KVOcommand
              or I[[Rate_Controller::la,now]] = LastAction::KVOalarm
              or I[[Rate_Controller::la,now]] = LastAction::TooMuchJuice >>
 
 -- PB_RATE:  on Rate_Controller, for Rate_Controller.i
-[276] << PB_RATE : : I[[Rate_Controller::la,now]] = LastAction::PatientButton >>
+[318] << PB_RATE : : I[[Rate_Controller::la,now]] = LastAction::PatientButton >>
 
 -- CCB_RATE:  on Rate_Controller, for Rate_Controller.i
-[278] << CCB_RATE : : I[[Rate_Controller::la,now]] = LastAction::StartSquareBolus
+[320] << CCB_RATE : : I[[Rate_Controller::la,now]] = LastAction::StartSquareBolus
              or I[[Rate_Controller::la,now]] = LastAction::ResumeSquareBolus >>
 
 -- PRIME_RATE:  on Rate_Controller, for Rate_Controller.i
-[281] << PRIME_RATE : : I[[Rate_Controller::la,now]] = LastAction::StartPriming >>
+[323] << PRIME_RATE : : I[[Rate_Controller::la,now]] = LastAction::StartPriming >>
 
 -- BASAL_RATE_A:  on Rate_Controller, for Rate_Controller.i
-[283] << BASAL_RATE_A : : I[[Rate_Controller::la,now]] = LastAction::StartButton
+[325] << BASAL_RATE_A : : I[[Rate_Controller::la,now]] = LastAction::StartButton
              or I[[Rate_Controller::la,now]] = LastAction::ResumeBasal
              or I[[Rate_Controller::la,now]] = LastAction::SquareBolusDone >>
 
 -- PUMP_RATE:  on Rate_Controller, for Rate_Controller.i, value
-[287] << PUMP_RATE : returns Real := if HALT() then 0 else if KVO_RATE()
+[329] << PUMP_RATE : returns Real := if HALT() then 0 else if KVO_RATE()
              then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if PB_RATE()
              then realOf(I[[Rate_Controller::PATIENT_BOLUS_RATE,now]]) else if CCB_RATE()
              then realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) else if PRIME_RATE()
@@ -1757,52 +1757,52 @@ Q [417] << HALT() and DURATIONS() >>
              else realOf(I[[Rate_Controller::BASAL_RATE,now]]) >>
 
 -- RATE_OUT:  on Rate_Controller, for Rate_Controller.i
-[295] << RATE_OUT : : realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+[337] << RATE_OUT : : realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 
 -- RxOKAY:  on Rate_Controller, for Rate_Controller.i
-[299] << RxOKAY : : I[[iPCA_Assertions::RxOKAY,now]] = true >>
+[341] << RxOKAY : : I[[iPCA_Assertions::RxOKAY,now]] = true >>
 
 -- PB_DURATION_A:  on Rate_Controller, for Rate_Controller.i
-[301] << PB_DURATION_A : : realOf(I[[Rate_Controller::pb_duration,now]]) =
+[343] << PB_DURATION_A : : realOf(I[[Rate_Controller::pb_duration,now]]) =
              realOf(I[[Rate_Controller::PRESCRIBED_VTBI,now]]) /
              realOf(I[[Rate_Controller::PATIENT_BOLUS_RATE,now]]) >>
 
 -- SQUARE_DURATION_A:  on Rate_Controller, for Rate_Controller.i
-[305] << SQUARE_DURATION_A : : realOf(I[[Rate_Controller::square_duration,now]]) =
+[347] << SQUARE_DURATION_A : : realOf(I[[Rate_Controller::square_duration,now]]) =
              realOf(I[[Rate_Controller::PRESCRIBED_VTBI,now]]) /
              realOf(I[[Rate_Controller::SQUARE_BOLUS_RATE,now]]) >>
 
 -- DURATIONS:  on Rate_Controller, for Rate_Controller.i
-[310] << DURATIONS : : PB_DURATION_A() and SQUARE_DURATION_A() >>
+[352] << DURATIONS : : PB_DURATION_A() and SQUARE_DURATION_A() >>
 
 -- infusion_flow_rateValue:  on Rate_Controller::infusion_flow_rate, for Rate_Controller.i, value
-[316] << infusion_flow_rateValue : := PUMP_RATE() >>
+[358] << infusion_flow_rateValue : := PUMP_RATE() >>
 
 -- square_bolus_rateValue:  on Rate_Controller::square_bolus_rate, for Rate_Controller.i, value
-[332] << square_bolus_rateValue : := realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
+[374] << square_bolus_rateValue : := realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
 
 -- patient_bolus_rateValue:  on Rate_Controller::patient_bolus_rate, for Rate_Controller.i, value
-[336] << patient_bolus_rateValue : := realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
+[378] << patient_bolus_rateValue : := realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
 
 -- basal_rateValue:  on Rate_Controller::basal_rate, for Rate_Controller.i, value
-[340] << basal_rateValue : := realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
+[382] << basal_rateValue : := realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
 
 -- vtbiValue:  on Rate_Controller::vtbi, for Rate_Controller.i, value
-[344] << vtbiValue : := realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+[386] << vtbiValue : := realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 
 -- PATIENT_REQUEST_NOT_TOO_SOON:  on iPCA_Assertions, for Rate_Controller.i
-[219] << PATIENT_REQUEST_NOT_TOO_SOON : x~Instant : I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] =
+[227] << PATIENT_REQUEST_NOT_TOO_SOON : x~Instant : I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] =
              true and not (exists t~Instant that
                              seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]])
                                  < seconds(t) and seconds(t) < seconds(x)
                                  and PATIENT_REQUEST_NOT_TOO_SOON(t)) >>
 
 -- PATIENT_AT_MAX_DRUG_PER_HOUR:  on iPCA_Assertions, for Rate_Controller.i
-[277] << PATIENT_AT_MAX_DRUG_PER_HOUR : : TOTAL_DRUG_IN_LAST_HOUR() >=
+[285] << PATIENT_AT_MAX_DRUG_PER_HOUR : : TOTAL_DRUG_IN_LAST_HOUR() >=
              realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 
 -- TOTAL_DRUG_IN_LAST_HOUR:  on iPCA_Assertions, for Rate_Controller.i, value
-[284] << TOTAL_DRUG_IN_LAST_HOUR : returns Real :=
+[298] << TOTAL_DRUG_IN_LAST_HOUR : returns Real :=
              (sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
              (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i)) >>
 

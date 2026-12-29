@@ -28,6 +28,9 @@ does the rate to the pump:
 | `vtb_value` | Prescription_Checker's `vtbi` | Rate_Controller's `vtbi` |
 | `mdh_value` | Prescription_Checker's `max_drug_per_hour` | Max_Drug_Per_Hour_Watcher's `max_drug_per_hour` |
 | `mtbb_value` | Prescription_Checker's `minimum_time_between_bolus` | Patient_Bolus_Checker's `minimum_time_between_bolus` |
+| `pvt_value` | Prescription_Checker's `vtbi` | Patient_Bolus_Checker's `vtbi` |
+| `pmd_value` | Prescription_Checker's `max_drug_per_hour` | Patient_Bolus_Checker's `max_drug_per_hour` |
+| `dlh_value` | Max_Drug_Per_Hour_Watcher's `drug_in_last_hour` | Patient_Bolus_Checker's `drug_in_last_hour` |
 | `ifl_value` | Rate_Controller's `infusion_flow_rate` | Max_Drug_Per_Hour_Watcher's `infusion_flow_rate` |
 
 Each:  whenever the sender takes a transition sending the value, what the receiver assumes of it
@@ -39,6 +42,10 @@ Max_Drug_Per_Hour_Watcher (`MDW.lean`, 2026-12-28) sends an event, `at_max_drug_
 value, across `pom` to Rate_Controller's `at_max_drug_per_hour` (`pom_reaches`):  whenever it takes
 `at_max`, what Rate_Controller's port assumes, that the drug infused in the last hour has reached
 `MAX_DRUG_PER_HOUR`, holds when the send starts, and the event arrives there, no earlier.
+
+`pvt_value`, `pmd_value` and `dlh_value` (2026-12-29) bring Patient_Bolus_Checker what it needs to
+withhold a bolus that would pass the hourly limit:  the prescription's `vtbi` and
+`max_drug_per_hour`, and the drug infused in the last hour, as the watcher last totaled it.
 -/
 
 namespace Values
@@ -66,11 +73,13 @@ structure PCWiring (ep : PC.Env) (eg : SYS.Operation_Thread_Group_i.Env) : Prop 
   basal_rate_lower_hard : eg.basal_rate_lower_hard = ep.basal_rate_lower_hard
   basal_flow_rate : eg.basal_flow_rate = ep.basal_flow_rate
   basal_rate_upper_hard : eg.basal_rate_upper_hard = ep.basal_rate_upper_hard
+  patient_bolus_rate_upper_hard : eg.patient_bolus_rate_upper_hard = ep.patient_bolus_rate_upper_hard
   CLINICIAN_APPROVED_SOFT_LIMIT : eg.CLINICIAN_APPROVED_SOFT_LIMIT = ep.CLINICIAN_APPROVED_SOFT_LIMIT
   vtbi_lower_soft : eg.vtbi_lower_soft = ep.vtbi_lower_soft
   vtbi_upper_soft : eg.vtbi_upper_soft = ep.vtbi_upper_soft
   basal_rate_lower_soft : eg.basal_rate_lower_soft = ep.basal_rate_lower_soft
   basal_rate_upper_soft : eg.basal_rate_upper_soft = ep.basal_rate_upper_soft
+  patient_bolus_rate_upper_soft : eg.patient_bolus_rate_upper_soft = ep.patient_bolus_rate_upper_soft
   SQUARE_BOLUS_RATE : eg.SQUARE_BOLUS_RATE = ep.SQUARE_BOLUS_RATE
   square_bolus_rate_typical : eg.square_bolus_rate_typical = ep.square_bolus_rate_typical
   PATIENT_BOLUS_RATE : eg.PATIENT_BOLUS_RATE = ep.PATIENT_BOLUS_RATE
@@ -134,7 +143,8 @@ theorem pbr_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«patient_bolu
       w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
       w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
       w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,
-      w.basal_rate_lower_soft, w.basal_rate_upper_soft, w.SQUARE_BOLUS_RATE,
+      w.basal_rate_lower_soft, w.basal_rate_upper_soft,
+      w.patient_bolus_rate_upper_hard, w.patient_bolus_rate_upper_soft, w.SQUARE_BOLUS_RATE,
       w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
       w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
       w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
@@ -169,7 +179,8 @@ theorem sbr_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«square_bolus
       w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
       w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
       w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,
-      w.basal_rate_lower_soft, w.basal_rate_upper_soft, w.SQUARE_BOLUS_RATE,
+      w.basal_rate_lower_soft, w.basal_rate_upper_soft,
+      w.patient_bolus_rate_upper_hard, w.patient_bolus_rate_upper_soft, w.SQUARE_BOLUS_RATE,
       w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
       w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
       w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
@@ -204,7 +215,8 @@ theorem bar_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«basal_rate/V
       w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
       w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
       w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,
-      w.basal_rate_lower_soft, w.basal_rate_upper_soft, w.SQUARE_BOLUS_RATE,
+      w.basal_rate_lower_soft, w.basal_rate_upper_soft,
+      w.patient_bolus_rate_upper_hard, w.patient_bolus_rate_upper_soft, w.SQUARE_BOLUS_RATE,
       w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
       w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
       w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
@@ -239,7 +251,8 @@ theorem vtb_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«vtbi/V» ep 
       w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
       w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
       w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,
-      w.basal_rate_lower_soft, w.basal_rate_upper_soft, w.SQUARE_BOLUS_RATE,
+      w.basal_rate_lower_soft, w.basal_rate_upper_soft,
+      w.patient_bolus_rate_upper_hard, w.patient_bolus_rate_upper_soft, w.SQUARE_BOLUS_RATE,
       w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
       w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
       w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
@@ -274,7 +287,8 @@ theorem mdh_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«max_drug_per
       w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
       w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
       w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,
-      w.basal_rate_lower_soft, w.basal_rate_upper_soft, w.SQUARE_BOLUS_RATE,
+      w.basal_rate_lower_soft, w.basal_rate_upper_soft,
+      w.patient_bolus_rate_upper_hard, w.patient_bolus_rate_upper_soft, w.SQUARE_BOLUS_RATE,
       w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
       w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
       w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
@@ -300,6 +314,78 @@ theorem mdh_value_reaches (w : PCWiring ep eg) {n : ℕ} (r : Run (PC.machine ep
     · exact PC.«sends:yessoft.2.4.2» ep r hinit hi h
   exact ⟨snd, SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct eg .mdh_value _ _ (mdh_value_source w hV)⟩
 
+/-- What Prescription_Checker's `vtbi` says of the value it puts out, with its assumptions (which hold at
+every instant), is `pvt_value`'s source end's assertion of it. -/
+theorem pvt_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«vtbi/V» ep t) :
+    SYS.Operation_Thread_Group_i.source eg .pvt_value (realOf (GetIn ep.vtbi ep.itm ep.value t)) t := by
+  have hA := ep.assume t
+  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
+      w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
+      w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
+      w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,
+      w.basal_rate_lower_soft, w.basal_rate_upper_soft,
+      w.patient_bolus_rate_upper_hard, w.patient_bolus_rate_upper_soft, w.SQUARE_BOLUS_RATE,
+      w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
+      w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
+      w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
+      w.value, w.DRUG_CODE, w.the_drug_record, w.drug_not_in_library, w.iPCA_Properties,
+      w.Drug_Library_Size, w.DRUG_LIBRARY, w.records, w.confirm_soft_limit_exception,
+      w.reject_soft_limit_exception, w.PATIENT_PRESCRIPTION]
+  simp only [PO.dsl_and] at hA ⊢
+  casesm* _ ∧ _
+  and_intros <;> first | assumption | exact hV
+
+/-- **Prescription_Checker's `vtbi` reaches Patient_Bolus_Checker's vtbi.**  In every run of Prescription_Checker that starts in
+`powerOn` with its assertion true, whenever it takes `oksoft`, `yessoft`, it sends at `vtbi`, and when the
+send starts what Patient_Bolus_Checker's vtbi assumes of the value holds (`pvt_value`'s target end). -/
+theorem pvt_value_reaches (w : PCWiring ep eg) {n : ℕ} (r : Run (PC.machine ep) n)
+    (hinit : 0 < n → r.state 0 = PC.State.powerOn ∧ PC.assertion ep .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n)
+    (hτ : r.step i = PC.Trans.oksoft ∨
+      r.step i = PC.Trans.yessoft) :
+    ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target eg .pvt_value (realOf (GetIn ep.vtbi ep.itm ep.value (birth snd))) (birth snd) := by
+  obtain ⟨snd, hV⟩ : ∃ snd : Occurrence, PC.«vtbi/V» ep (birth snd) := by
+    rcases hτ with h | h
+    · exact PC.«sends:oksoft.2.2» ep r hinit hi h
+    · exact PC.«sends:yessoft.2.2.2» ep r hinit hi h
+  exact ⟨snd, SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct eg .pvt_value _ _ (pvt_value_source w hV)⟩
+
+/-- What Prescription_Checker's `max_drug_per_hour` says of the value it puts out, with its assumptions (which hold at
+every instant), is `pmd_value`'s source end's assertion of it. -/
+theorem pmd_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«max_drug_per_hour/V» ep t) :
+    SYS.Operation_Thread_Group_i.source eg .pmd_value (realOf (GetIn ep.max_drug_per_hour ep.itm ep.value t)) t := by
+  have hA := ep.assume t
+  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
+      w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
+      w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
+      w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,
+      w.basal_rate_lower_soft, w.basal_rate_upper_soft,
+      w.patient_bolus_rate_upper_hard, w.patient_bolus_rate_upper_soft, w.SQUARE_BOLUS_RATE,
+      w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
+      w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
+      w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
+      w.value, w.DRUG_CODE, w.the_drug_record, w.drug_not_in_library, w.iPCA_Properties,
+      w.Drug_Library_Size, w.DRUG_LIBRARY, w.records, w.confirm_soft_limit_exception,
+      w.reject_soft_limit_exception, w.PATIENT_PRESCRIPTION]
+  simp only [PO.dsl_and] at hA ⊢
+  casesm* _ ∧ _
+  and_intros <;> first | assumption | exact hV
+
+/-- **Prescription_Checker's `max_drug_per_hour` reaches Patient_Bolus_Checker's max_drug_per_hour.**  In every run of Prescription_Checker that starts in
+`powerOn` with its assertion true, whenever it takes `oksoft`, `yessoft`, it sends at `max_drug_per_hour`, and when the
+send starts what Patient_Bolus_Checker's max_drug_per_hour assumes of the value holds (`pmd_value`'s target end). -/
+theorem pmd_value_reaches (w : PCWiring ep eg) {n : ℕ} (r : Run (PC.machine ep) n)
+    (hinit : 0 < n → r.state 0 = PC.State.powerOn ∧ PC.assertion ep .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n)
+    (hτ : r.step i = PC.Trans.oksoft ∨
+      r.step i = PC.Trans.yessoft) :
+    ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target eg .pmd_value (realOf (GetIn ep.max_drug_per_hour ep.itm ep.value (birth snd))) (birth snd) := by
+  obtain ⟨snd, hV⟩ : ∃ snd : Occurrence, PC.«max_drug_per_hour/V» ep (birth snd) := by
+    rcases hτ with h | h
+    · exact PC.«sends:oksoft.4.2» ep r hinit hi h
+    · exact PC.«sends:yessoft.2.4.2» ep r hinit hi h
+  exact ⟨snd, SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct eg .pmd_value _ _ (pmd_value_source w hV)⟩
+
 /-- What Prescription_Checker's `minimum_time_between_bolus` says of the value it puts out, with its assumptions (which hold at
 every instant), is `mtbb_value`'s source end's assertion of it. -/
 theorem mtbb_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«oksoft.7/Q» ep t) :
@@ -309,7 +395,8 @@ theorem mtbb_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«oksoft.7/Q�
       w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
       w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
       w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,
-      w.basal_rate_lower_soft, w.basal_rate_upper_soft, w.SQUARE_BOLUS_RATE,
+      w.basal_rate_lower_soft, w.basal_rate_upper_soft,
+      w.patient_bolus_rate_upper_hard, w.patient_bolus_rate_upper_soft, w.SQUARE_BOLUS_RATE,
       w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
       w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
       w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
@@ -439,12 +526,13 @@ theorem ifl_value_reaches (w : RCWiring er eg) {n : ℕ} (r : Run (PCA.machine e
     · exact PCA.«sends:stop_PumpNetworkKVORate.4» er r hinit hi h
   exact ⟨snd, SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct eg .ifl_value _ _ (ifl_value_source w hV)⟩
 
-/-- The features `pom`'s target end reads, of the package's ghosts and properties, are
+/-- The features `pom`'s and `dlh_value`'s target ends read, of the package's ghosts and properties, are
 Max_Drug_Per_Hour_Watcher's. -/
 structure MDWWiring (em : MDW.Env) (eg : SYS.Operation_Thread_Group_i.Env) : Prop where
   iPCA_Assertions : eg.iPCA_Assertions = em.iPCA_Assertions
   iPCA_Properties : eg.iPCA_Properties = em.iPCA_Properties
   MAX_DRUG_PER_HOUR : eg.MAX_DRUG_PER_HOUR = em.MAX_DRUG_PER_HOUR
+  DRUG_IN_LAST_HOUR : eg.DRUG_IN_LAST_HOUR = em.DRUG_IN_LAST_HOUR
   Samples_Per_Hour : eg.Samples_Per_Hour = em.Samples_Per_Hour
   INFUSION_RATE : eg.INFUSION_RATE = em.INFUSION_RATE
   Period : eg.Period = em.Period
@@ -465,5 +553,25 @@ theorem pom_reaches (w : MDWWiring em eg)
   simp only [SYS.Operation_Thread_Group_i.target, w.iPCA_Assertions, w.iPCA_Properties,
     w.MAX_DRUG_PER_HOUR, w.Samples_Per_Hour, w.INFUSION_RATE, w.Period]
   exact hM
+
+/-- **Max_Drug_Per_Hour_Watcher's `drug_in_last_hour` reaches Patient_Bolus_Checker's.**  In every
+run of the watcher that starts in `powerOn` with its assertion true, whenever it takes a sample
+(`fill`, `slide`), it sends at `drug_in_last_hour`;  when the send starts the ghost
+`DRUG_IN_LAST_HOUR` is the sum of the last hour's samples of the infusion rate
+(`MDW.«drug_in_last_hour/V»`), and the value sent is it, as Patient_Bolus_Checker's port assumes
+(`dlh_value`'s target end:  the watcher's value is that assumption). -/
+theorem dlh_value_reaches (w : MDWWiring em eg) {n : ℕ} (r : Run (MDW.machine em) n)
+    (hinit : 0 < n → r.state 0 = MDW.State.powerOn ∧ MDW.assertion em .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = MDW.Trans.fill ∨ r.step i = MDW.Trans.slide) :
+    ∃ snd : Occurrence, MDW.«drug_in_last_hour/V» em (birth snd) ∧
+      SYS.Operation_Thread_Group_i.target eg .dlh_value
+        (realOf (GetIn em.drug_in_last_hour em.itm em.value (birth snd))) (birth snd) := by
+  obtain ⟨snd, hV⟩ : ∃ snd : Occurrence, MDW.«drug_in_last_hour/V» em (birth snd) := by
+    rcases hτ with h | h
+    · exact MDW.«sends:fill.3» em r hinit hi h
+    · exact MDW.«sends:slide.3» em r hinit hi h
+  refine ⟨snd, hV, ?_⟩
+  simp only [SYS.Operation_Thread_Group_i.target, w.iPCA_Assertions, w.DRUG_IN_LAST_HOUR]
+  exact hV.2
 
 end Values

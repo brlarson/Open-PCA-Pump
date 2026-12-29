@@ -103,6 +103,10 @@ structure Wiring (ea : AT.Env) (es : SYS.PCA_Function_i.Env) : Prop where
   CPU_FAIL : es.CPU_FAIL = ea.CPU_FAIL
   bubble : es.bubble = ea.bubble
   AIR_IN_LINE : es.AIR_IN_LINE = ea.AIR_IN_LINE
+  bolus_withheld : es.bolus_withheld = ea.bolus_withheld
+  DRUG_IN_LAST_HOUR : es.DRUG_IN_LAST_HOUR = ea.DRUG_IN_LAST_HOUR
+  PRESCRIBED_VTBI : es.PRESCRIBED_VTBI = ea.PRESCRIBED_VTBI
+  MAX_DRUG_PER_HOUR : es.MAX_DRUG_PER_HOUR = ea.MAX_DRUG_PER_HOUR
 
 /-- The event connections from the pump's `halt`'s sender to it, past the safety subsystem:
 `safety_subsystem.halt` to `sensors_actuators.halt` (`Generic_Medical_Function.i`'s `ha`, an
@@ -153,13 +157,14 @@ theorem ha_1_source (w : Wiring ea es) {t : Time} (hM : AT.«stop_pumping_comple
       w.BASAL_UNDER_INFUSION, w.bolus_underinfusion, w.BOLUS_UNDER_INFUSION,
       w.square_bolus_underinfusion, w.SQUARE_UNDER_INFUSION, w.door_open, w.itm, w.value,
       w.DOOR_OPEN, w.TM_FAIL, w.RAM_FAIL, w.ROM_FAIL, w.CPU_FAIL, w.bubble,
-      w.AIR_IN_LINE]
+      w.AIR_IN_LINE, w.bolus_withheld, w.DRUG_IN_LAST_HOUR, w.PRESCRIBED_VTBI,
+      w.MAX_DRUG_PER_HOUR]
   simp only [AT.«stop_pumping_completely/M»] at hM
   simp only [PO.dsl_and] at hA ⊢
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20,
-    h21⟩ := hA
+    h21, h22⟩ := hA
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20,
-    h21, hM⟩
+    h21, h22, hM⟩
 
 /-- Alarm_Thread's transitions that stop the pump:  each condition that must stop it, from `normal`
 and from each state whose alarm or warning has not stopped it (`low`, `max_dose`, `hard_limit`,

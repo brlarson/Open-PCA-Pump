@@ -490,6 +490,10 @@ package iPCA_Feature_Groups {
     port drug_not_in_library : EventPort;
     port hard_limit_violated : EventPort;
     port at_max_drug_per_hour : EventPort;
+    port bolus_withheld : EventPort {
+      doc /* a patient's bolus withheld, which would pass the hourly limit (2026-12-29) */
+      @Assert{k=AssertKind::guaranty; f="<< BOLUS_PASSES_MAX_DRUG_PER_HOUR() >>";}
+    }
     port security_fault : EventPort;
     port cp_reset_alarm : EventPort;
     port Pumping_Mode : iPCA_Types::PumpingModePort {
@@ -507,6 +511,9 @@ package iPCA_Feature_Groups {
     port drug_not_in_library : '~EventPort';
     port hard_limit_violated : '~EventPort';
     port at_max_drug_per_hour : '~EventPort';
+    port bolus_withheld : '~EventPort' {
+      @Assert{k=AssertKind::guaranty; f="<< BOLUS_PASSES_MAX_DRUG_PER_HOUR() >>";}
+    }
     port security_fault : '~EventPort';
     port cp_reset_alarm : '~EventPort';
     port Pumping_Mode : iPCA_Types::'~PumpingModePort' {
@@ -533,6 +540,8 @@ package iPCA_Feature_Groups {
       connect source.hard_limit_violated to target.hard_limit_violated;
     interface at_max_drug_per_hour : EventConnection
       connect source.at_max_drug_per_hour to target.at_max_drug_per_hour;
+    interface bolus_withheld : EventConnection
+      connect source.bolus_withheld to target.bolus_withheld;
     interface security_fault : EventConnection
       connect source.security_fault to target.security_fault;
     interface cp_reset_alarm : EventConnection
@@ -561,6 +570,8 @@ package iPCA_Feature_Groups {
       connect target.hard_limit_violated to source.hard_limit_violated;
     interface at_max_drug_per_hour : EventConnectionIn
       connect target.at_max_drug_per_hour to source.at_max_drug_per_hour;
+    interface bolus_withheld : EventConnectionIn
+      connect target.bolus_withheld to source.bolus_withheld;
     interface security_fault : EventConnectionIn
       connect target.security_fault to source.security_fault;
     interface cp_reset_alarm : EventConnectionIn

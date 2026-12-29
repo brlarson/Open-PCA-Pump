@@ -136,7 +136,7 @@ structure Model where
   Rate_Controller read are theirs -/
   pcWiring : Values.PCWiring pc operationThreadGroup
   rcWiring : Values.RCWiring pca operationThreadGroup
-  /-- so are those `pom` reads Max_Drug_Per_Hour_Watcher's, and `pom` is an event connection from
+  /-- so are those `pom` and `dlh_value` read Max_Drug_Per_Hour_Watcher's, and `pom` is an event connection from
   it to Rate_Controller -/
   mdwWiring : Values.MDWWiring mdw operationThreadGroup
   maxPath : EventConnectionSemantics mdw.at_max_drug_per_hour pca.at_max_drug_per_hour
@@ -335,6 +335,35 @@ structure Correct (M : Model) : Prop where
     ∀ {i}, i < n → (r.step i = PC.Trans.oksoft ∨
       r.step i = PC.Trans.yessoft) →
     ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target M.operationThreadGroup .mtbb_value (realOf (GetIn M.pc.minimum_time_between_bolus M.pc.itm M.pc.value (birth snd))) (birth snd)
+  /-- PC's value sent across `pvt_value` reaches its receiver -/
+  pvtValue : ∀ {n} (r : Run (PC.machine M.pc) n),
+    (0 < n → r.state 0 = PC.State.powerOn ∧ PC.assertion M.pc .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = PC.Trans.oksoft ∨
+      r.step i = PC.Trans.yessoft) →
+    ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target M.operationThreadGroup .pvt_value (realOf (GetIn M.pc.vtbi M.pc.itm M.pc.value (birth snd))) (birth snd)
+  /-- PC's value sent across `pmd_value` reaches its receiver -/
+  pmdValue : ∀ {n} (r : Run (PC.machine M.pc) n),
+    (0 < n → r.state 0 = PC.State.powerOn ∧ PC.assertion M.pc .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = PC.Trans.oksoft ∨
+      r.step i = PC.Trans.yessoft) →
+    ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target M.operationThreadGroup .pmd_value (realOf (GetIn M.pc.max_drug_per_hour M.pc.itm M.pc.value (birth snd))) (birth snd)
+  /-- the drug infused in the last hour, as Max_Drug_Per_Hour_Watcher totals it at each sample,
+  reaches Patient_Bolus_Checker across `dlh_value` -/
+  dlhValue : ∀ {n} (r : Run (MDW.machine M.mdw) n),
+    (0 < n → r.state 0 = MDW.State.powerOn ∧ MDW.assertion M.mdw .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = MDW.Trans.fill ∨ r.step i = MDW.Trans.slide) →
+    ∃ snd : Occurrence, MDW.«drug_in_last_hour/V» M.mdw (birth snd) ∧
+      SYS.Operation_Thread_Group_i.target M.operationThreadGroup .dlh_value
+        (realOf (GetIn M.mdw.drug_in_last_hour M.mdw.itm M.mdw.value (birth snd))) (birth snd)
+  /-- a request Patient_Bolus_Checker passes on fits the hourly limit:  the drug infused in the last
+  hour and the bolus together do not pass it -/
+  bolusFits : ∀ {n} (r : Run (PBC.machine M.pbc) n),
+    (0 < n → r.state 0 = PBC.State.powerOn ∧ PBC.assertion M.pbc .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → r.step i = PBC.Trans.nottoosoon →
+    ∃ snd : Occurrence, Occurs M.pbc.patient_request_not_too_soon (effectiveEnd snd) ∧
+      realOf (Get M.pbc.iPCA_Assertions M.pbc.DRUG_IN_LAST_HOUR (birth snd)) +
+          realOf (Get M.pbc.iPCA_Assertions M.pbc.PRESCRIBED_VTBI (birth snd)) ≤
+        realOf (Get M.pbc.iPCA_Assertions M.pbc.MAX_DRUG_PER_HOUR (birth snd))
   /-- a failure the Error_Detector finds (on its contract) reaches the pump's `halt` -/
   errorDetectorHalts : ∀ {t}, Occurs M.errorDetect t →
     SYS.PCA_Function_i.source M.pcaFunction .ha_2 () t →
@@ -375,6 +404,12 @@ theorem OpenPCA_correct (M : Model) : Correct M where
   mdhValue r hinit _ hi h := Values.mdh_value_reaches M.pcWiring r hinit hi h
   iflValue r hinit _ hi h := Values.ifl_value_reaches M.rcWiring r hinit hi h
   mtbbValue r hinit _ hi h := Values.mtbb_value_reaches M.pcWiring r hinit hi h
+  pvtValue r hinit _ hi h := Values.pvt_value_reaches M.pcWiring r hinit hi h
+  pmdValue r hinit _ hi h := Values.pmd_value_reaches M.pcWiring r hinit hi h
+  dlhValue r hinit _ hi h := Values.dlh_value_reaches M.mdwWiring r hinit hi h
+  bolusFits r hinit _ hi h := by
+    obtain ⟨snd, ho, hM⟩ := PBC.«sends:nottoosoon.2» M.pbc r hinit hi h
+    exact ⟨snd, ho, not_lt.mp hM.2⟩
   errorDetectorHalts hev hG := StopPump.error_detector_halts M.errorStop M.stopPath.toPump hev hG
 
 end WholeSystem

@@ -30,6 +30,15 @@ package iPCA_Operation_Threads {
       doc /* at maximum drug infused in any hour */
       @Assert{k=AssertKind::guaranty; f="<< PATIENT_AT_MAX_DRUG_PER_HOUR() >>";}
     }
+    port drug_in_last_hour : iPCA_Types::DrugVolumePort {
+      doc /* drug infused in the last hour, to this second (2026-12-29) */
+      @Assert{k=AssertKind::value; f="<< drug_in_last_hourValue : := "+
+        "realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) >>";}
+      @Assert{k=AssertKind::guaranty; f="<< realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) = "+
+        "(sumof s~Nat in 0 .. (valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) - 1) that "+
+        "(realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-s)) >>";
+        doc /* the total of the last hour's samples, the latest at this dispatch */}
+    }
     port infusion_flow_rate : iPCA_Types::'~FlowRatePort' {
       doc /* rate to pump */
       @Assert{k=AssertKind::value; f="<< infusion_flow_rateValue : := PUMP_RATE() >>";}
@@ -64,6 +73,8 @@ package iPCA_Operation_Threads {
      *   - it sends at each second the limit is reached, not only when it is first reached:  a
      *     receiver may take it up at any of them.  It never sends false:  the ports' guaranties
      *     are of every event, and a receiver on an event port (Rate_Controller) sees no value;
+     *   - it puts out the new total each second, for Patient_Bolus_Checker to tell whether a bolus
+     *     would pass the limit before it is started (2026-12-29);
      *   - AADL's Hybrid dispatch protocol is Periodic here:  it has no in event port, so its
      *     period is its only dispatch, and its inputs are frozen at it.
      * d in its assertions is how many periods ago the latest sample was taken:  1 from the
@@ -102,6 +113,11 @@ package iPCA_Operation_Threads {
       "realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) = "+
       "(realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0 >>";
       doc /* the prescribed limit does not change between a dispatch and what it sends */}
+
+    @Assert{k=AssertKind::'assume'; n="IN_LAST_HOUR"; f="<< IN_LAST_HOUR : : "+
+      "realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) = "+
+      "realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >>";
+      doc /* what the ghost DRUG_IN_LAST_HOUR is:  total */}
 
     attribute samples : iPCA_Types::FlowRate[0..3600] ordered nonunique {
       doc /* the infusion rate at each second of the last hour, the latest first */ }
@@ -185,6 +201,20 @@ package iPCA_Operation_Threads {
                 "NONE_BEFORE(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
                 "TOTAL(0) and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) < "+
                 "valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) >>";} }
+          then assign drug_in_last_hour.itm.value := total {
+            @Assert{k=AssertKind::post;
+              f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
+                "NONE_BEFORE(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
+                "TOTAL(0) and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) < "+
+                "valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) and "+
+                "realOf(I[[drug_in_last_hour::itm::value,now]]) = "+
+                "realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >>";} }
+          then send drug_in_last_hour.itm via drug_in_last_hour {
+            @Assert{k=AssertKind::post;
+              f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
+                "NONE_BEFORE(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
+                "TOTAL(0) and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) < "+
+                "valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) >>";} }
           then assign samples := (infusion_flow_rate.itm.value, samples) {
             @Assert{k=AssertKind::post;
               f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) + 1, 0) and "+
@@ -202,6 +232,18 @@ package iPCA_Operation_Threads {
         do action {
           first start;
           then assign total := total + infusion_flow_rate.itm.value * 1 [SI::s] - samples#(num_samples) * 1 [SI::s] {
+            @Assert{k=AssertKind::post;
+              f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
+                "TOTAL(0) and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) = "+
+                "valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) >>";} }
+          then assign drug_in_last_hour.itm.value := total {
+            @Assert{k=AssertKind::post;
+              f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
+                "TOTAL(0) and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) = "+
+                "valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) and "+
+                "realOf(I[[drug_in_last_hour::itm::value,now]]) = "+
+                "realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >>";} }
+          then send drug_in_last_hour.itm via drug_in_last_hour {
             @Assert{k=AssertKind::post;
               f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
                 "TOTAL(0) and valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]) = "+
@@ -1180,7 +1222,8 @@ package iPCA_Operation_Threads {
      *     an output to a data port assigns its item's value;  BLESS's concurrent outputs (&)
      *     are sequential;
      *   - quit, from five states, is one transition from each, quit_<state>;  initial state
-     *     Start is powerOn.
+     *     Start is powerOn;
+     *   - the patient's bolus rate has limits too, upper soft and hard (2026-12-29, R4.2.0(4)).
      */
     @Assert{n="Rx_VALID"; f="<< Rx_VALID : : I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]] and "+
       "I[[Prescription_Checker::myRx::drug_name,now]] = "+
@@ -1196,8 +1239,10 @@ package iPCA_Operation_Threads {
       "realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >= "+
         "realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]]) and "+
         "realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <= "+
-        "realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])) >>";
-      doc /* vtbi or basal rate outside the drug library's hard limits */}
+        "realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]]) and "+
+      "realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <= "+
+        "realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])) >>";
+      doc /* vtbi, basal rate or patient bolus rate outside the drug library's hard limits */}
     @Assert{n="SOFT_LIMIT_VIOLATED"; f="<< SOFT_LIMIT_VIOLATED : : not ("+
       "realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >= "+
         "realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]) and "+
@@ -1206,8 +1251,10 @@ package iPCA_Operation_Threads {
       "realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >= "+
         "realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_soft,now]]) and "+
         "realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <= "+
-        "realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]])) >>";
-      doc /* vtbi or basal rate outside the drug library's soft limits */}
+        "realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_soft,now]]) and "+
+      "realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <= "+
+        "realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])) >>";
+      doc /* vtbi, basal rate or patient bolus rate outside the drug library's soft limits */}
     @Assert{n="Rx_APPROVED"; f="<< Rx_APPROVED : : Rx_VALID() and not HARD_LIMIT_VIOLATED() and "+
       "(I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true or not "+
         "SOFT_LIMIT_VIOLATED()) >>";
@@ -1431,13 +1478,15 @@ package iPCA_Operation_Threads {
       transition okhard : Transition
         first RxValid
         if myRx.vtbi >= myDrugRecord.vtbi_lower_hard and myRx.vtbi <= myDrugRecord.vtbi_upper_hard and
-          myRx.basal_flow_rate >= myDrugRecord.basal_rate_lower_hard and myRx.basal_flow_rate <= myDrugRecord.basal_rate_upper_hard
+          myRx.basal_flow_rate >= myDrugRecord.basal_rate_lower_hard and myRx.basal_flow_rate <= myDrugRecord.basal_rate_upper_hard and
+          myRx.patient_bolus_rate <= myDrugRecord.patient_bolus_rate_upper_hard
         then HardLimitsMet;
 
       transition badhard : Transition
         first RxValid
         if not (myRx.vtbi >= myDrugRecord.vtbi_lower_hard and myRx.vtbi <= myDrugRecord.vtbi_upper_hard and
-          myRx.basal_flow_rate >= myDrugRecord.basal_rate_lower_hard and myRx.basal_flow_rate <= myDrugRecord.basal_rate_upper_hard)
+          myRx.basal_flow_rate >= myDrugRecord.basal_rate_lower_hard and myRx.basal_flow_rate <= myDrugRecord.basal_rate_upper_hard and
+          myRx.patient_bolus_rate <= myDrugRecord.patient_bolus_rate_upper_hard)
         do action {
           first start;
           then send new AadlEvent() via hard_limit_violated {
@@ -1449,7 +1498,8 @@ package iPCA_Operation_Threads {
       transition oksoft : Transition  // prescription okay, may begin infusion, put out Rx parameters (BLESS:  and AXIOM_Rx_EQUIV())
         first HardLimitsMet
         if myRx.vtbi >= myDrugRecord.vtbi_lower_soft and myRx.vtbi <= myDrugRecord.vtbi_upper_soft and
-          myRx.basal_flow_rate >= myDrugRecord.basal_rate_lower_soft and myRx.basal_flow_rate <= myDrugRecord.basal_rate_upper_soft
+          myRx.basal_flow_rate >= myDrugRecord.basal_rate_lower_soft and myRx.basal_flow_rate <= myDrugRecord.basal_rate_upper_soft and
+          myRx.patient_bolus_rate <= myDrugRecord.patient_bolus_rate_upper_soft
         do action {  // BLESS's concurrent composition (&):  a fork of disjoint branches
           first start;
           then fork concurrently;
@@ -1535,7 +1585,8 @@ package iPCA_Operation_Threads {
       transition badsoft : Transition
         first HardLimitsMet
         if not (myRx.vtbi >= myDrugRecord.vtbi_lower_soft and myRx.vtbi <= myDrugRecord.vtbi_upper_soft and
-          myRx.basal_flow_rate >= myDrugRecord.basal_rate_lower_soft and myRx.basal_flow_rate <= myDrugRecord.basal_rate_upper_soft)
+          myRx.basal_flow_rate >= myDrugRecord.basal_rate_lower_soft and myRx.basal_flow_rate <= myDrugRecord.basal_rate_upper_soft and
+          myRx.patient_bolus_rate <= myDrugRecord.patient_bolus_rate_upper_soft)
         do action {
           first start;
           then send new AadlEvent() via soft_limit_warning {
@@ -1740,7 +1791,14 @@ package iPCA_Operation_Threads {
      *     PATIENT_REQUEST_NOT_TOO_SOON.  Variable bolus_allowed, false from go, says whether a
      *     request has been allowed since power-on;  LPB() is the last one's, when there is one,
      *     else that none before now was;  nottoosoon is taken, and toosoon not, when there is
-     *     none.
+     *     none;
+     *   - a bolus that would pass the hourly limit is withheld (2026-12-29, R4.2.0(5)):  a request
+     *     that is not too soon is passed on only when the drug infused in the last hour, with the
+     *     bolus's VTBI, is at most max_drug_per_hour;  otherwise overlimit sends bolus_withheld,
+     *     which makes Alarm_Thread issue the max dose warning.  The pump goes on at its rate,
+     *     basal or the clinician's bolus's:  Rate_Controller is not told of the request.  Such a
+     *     request counts as one not too soon, so the next must wait the minimum time after it
+     *     (PATIENT_REQUEST_NOT_TOO_SOON is about the time between requests alone).
      */
     @Assert{n="PATIENT_REQUEST_NOT_TOO_SOON"; f="<< PATIENT_REQUEST_NOT_TOO_SOON : x~Instant : "+
       "patient_button_request@x and not (exists t~Instant that "+
@@ -1770,12 +1828,34 @@ package iPCA_Operation_Threads {
       @Assert{k=AssertKind::value; f="<< minimum_time_between_bolusValue : := "+
         "realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>";}
     }
+    port vtbi : iPCA_Types::'~DrugVolumePort' {
+      doc /* the volume of a bolus */
+      @Assert{k=AssertKind::value; f="<< vtbiValue : := "+
+        "realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>";}
+    }
+    port max_drug_per_hour : iPCA_Types::'~DrugVolumePort' {
+      doc /* prescribed maximum hourly limit on drug infusion */
+      @Assert{k=AssertKind::value; f="<< max_drug_per_hourValue : := "+
+        "realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>";}
+    }
+    port drug_in_last_hour : iPCA_Types::'~DrugVolumePort' {
+      doc /* drug infused in the last hour, from Max_Drug_Per_Hour_Watcher */
+      @Assert{k=AssertKind::value; f="<< drug_in_last_hourValue : := "+
+        "realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) >>";}
+    }
     port patient_button_request : '~EventPort' {
       @Assert{k=AssertKind::'assume';
         f="<< I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>";}
     }
     port patient_request_not_too_soon : EventPort {
-      @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) >>";}
+      doc /* a request to start a bolus for:  not too soon, and within the hourly limit */
+      @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) and "+
+        "not BOLUS_PASSES_MAX_DRUG_PER_HOUR() >>";}
+    }
+    port bolus_withheld : EventPort {
+      doc /* a request not too soon, whose bolus would pass the hourly limit */
+      @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) and "+
+        "BOLUS_PASSES_MAX_DRUG_PER_HOUR() >>";}
     }
     port patient_request_too_soon : EventPort {
       @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_TOO_SOON(now) >>";}
@@ -1830,11 +1910,12 @@ package iPCA_Operation_Threads {
         }
         then check_last_bolus_time;
 
-      transition nottoosoon : Transition
+      transition nottoosoon : Transition  // start the bolus
         first check_last_bolus_time
-        if not bolus_allowed or
+        if (not bolus_allowed or
           seconds(localClock.currentTime) - minimum_time_between_bolus.itm.value / 1 [SI::s] >
-          seconds(last_patient_bolus)
+          seconds(last_patient_bolus)) and
+          drug_in_last_hour.itm.value + vtbi.itm.value <= max_drug_per_hour.itm.value
         do action {
           first start;
           then send new AadlEvent() via patient_request_not_too_soon {
@@ -1842,7 +1923,35 @@ package iPCA_Operation_Threads {
               "(I[[Patient_Bolus_Checker::bolus_allowed,now]] = false or "+
               "seconds(now) - "+
               "realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) > "+
-              "seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])) >>";}
+              "seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])) and "+
+              "not BOLUS_PASSES_MAX_DRUG_PER_HOUR() >>";}
+            @Assert{k=AssertKind::post; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) >>";} }
+          then assign last_patient_bolus := localClock.currentTime {
+            @Assert{k=AssertKind::post; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) and "+
+              "I[[Patient_Bolus_Checker::last_patient_bolus,now]] = now >>";} }
+          then assign bolus_allowed := true {
+            @Assert{k=AssertKind::post; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) and "+
+              "I[[Patient_Bolus_Checker::last_patient_bolus,now]] = now and "+
+              "I[[Patient_Bolus_Checker::bolus_allowed,now]] = true >>";} }
+          then done;
+        }
+        then run;
+
+      transition overlimit : Transition  // it would pass the hourly limit:  withhold it, and warn
+        first check_last_bolus_time
+        if (not bolus_allowed or
+          seconds(localClock.currentTime) - minimum_time_between_bolus.itm.value / 1 [SI::s] >
+          seconds(last_patient_bolus)) and
+          drug_in_last_hour.itm.value + vtbi.itm.value > max_drug_per_hour.itm.value
+        do action {
+          first start;
+          then send new AadlEvent() via bolus_withheld {
+            @Assert{k=AssertKind::pre; f="<< LPB() and patient_button_request@now and "+
+              "(I[[Patient_Bolus_Checker::bolus_allowed,now]] = false or "+
+              "seconds(now) - "+
+              "realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) > "+
+              "seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])) and "+
+              "BOLUS_PASSES_MAX_DRUG_PER_HOUR() >>";}
             @Assert{k=AssertKind::post; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) >>";} }
           then assign last_patient_bolus := localClock.currentTime {
             @Assert{k=AssertKind::post; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) and "+

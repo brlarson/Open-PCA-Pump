@@ -26,12 +26,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::go.1
 By: reduce succession
-P [526] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [545] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and I[[iPCA_Assertions::NO_ALARM,now]] = true
                and I[[iPCA_Assertions::NO_WARNING,now]] = true >>
-S [586] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
-Q [587] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [605] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
+Q [606] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::go.1.1`):  no theorem.  As a theorem
@@ -48,9 +48,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::go.1
 By: reduce succession
-P [587] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [589] send alarm.itm via alarm
-Q [585] << true >>
+P [606] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [608] send alarm.itm via alarm
+Q [604] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::go.1.2`):  no theorem.  As a theorem
@@ -67,12 +67,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::go.2
 By: reduce succession
-P [526] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [545] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and I[[iPCA_Assertions::NO_ALARM,now]] = true
                and I[[iPCA_Assertions::NO_WARNING,now]] = true >>
-S [594] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
-Q [595] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [613] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
+Q [614] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::go.2.1`):  no theorem.  As a theorem
@@ -89,9 +89,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::go.2
 By: reduce succession
-P [595] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [597] send warning.itm via warning
-Q [593] << true >>
+P [614] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [616] send warning.itm via warning
+Q [612] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::go.2.2`):  no theorem.  As a theorem
@@ -106,16 +106,16 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::go
 By: reduce fork
-P [526] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
+P [545] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
            and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (I[[iPCA_Assertions::NO_ALARM,now]] = true)
            and (I[[iPCA_Assertions::NO_WARNING,now]] = true) >>
-S [602] ->
-Q [531] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [621] ->
+Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ``` -/
 theorem «go.3» :
-    holds (cond% << go_3 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << go_3 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -141,6 +141,8 @@ theorem «go.3» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
@@ -160,7 +162,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::md
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (max_dose_warning@now and (exists v~Item that
                                             v in
@@ -169,33 +171,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -295,8 +312,8 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [612] accept AadlEvent via max_dose_warning
-Q [613] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [631] accept AadlEvent via max_dose_warning
+Q [632] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and max_dose_warning@now >>
 ```
@@ -315,11 +332,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::md.2.1
 By: reduce succession
-P [613] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [632] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and max_dose_warning@now >>
-S [626] assign currentWarning := iPCA_Types::WarningType::at_max_drug_per_hour
-Q [623] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [645] assign currentWarning := iPCA_Types::WarningType::at_max_drug_per_hour
+Q [642] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::md.2.1.1`):  no theorem.  As a theorem
@@ -336,11 +353,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::md.2.2
 By: reduce succession
-P [613] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [632] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and max_dose_warning@now >>
-S [631] assign warning.itm.value := iPCA_Types::WarningType::at_max_drug_per_hour
-Q [632] << I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour >>
+S [650] assign warning.itm.value := iPCA_Types::WarningType::at_max_drug_per_hour
+Q [651] << I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::md.2.2.1`):  no theorem.  As a theorem
@@ -357,9 +374,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::md.2.2
 By: reduce succession
-P [632] << I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour >>
-S [634] send warning.itm via warning
-Q [630] << true >>
+P [651] << I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour >>
+S [653] send warning.itm via warning
+Q [649] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::md.2.2.2`):  no theorem.  As a theorem
@@ -376,11 +393,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::md.2.3
 By: reduce succession
-P [613] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [632] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and max_dose_warning@now >>
-S [639] send new AadlEvent() via pump_at_KVO_rate
-Q [638] << true >>
+S [658] send new AadlEvent() via pump_at_KVO_rate
+Q [657] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::md.2.3.1`):  no theorem.  As a theorem
@@ -395,14 +412,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::md.2
 By: reduce fork
-P [613] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
+P [632] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
            and max_dose_warning@now
            and (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour) >>
-S [645] ->
-Q [535] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [664] ->
+Q [554] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «md.2.4» :
-    holds (cond% << md_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << md_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -428,6 +445,8 @@ theorem «md.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) and max_dose_warning@now
@@ -436,51 +455,65 @@ theorem «md.2.4» :
     (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)) >>) := by
   po_tauto
 
-/-! ### Alarm_Thread.i::hlv.1
+/-! ### Alarm_Thread.i::bw.1
 
-Alarm_Thread.i: <<P>> S1 <<Q1>> in sequential composition for hlv
+Alarm_Thread.i: <<P>> S1 <<Q1>> in sequential composition for bw
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-From: Alarm_Thread.i::hlv
+From: Alarm_Thread.i::bw
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (hard_limit_violation@now and (exists v~Item that
-                                                v in
-                                           I[[hard_limit_violation::incomingBuffer::elements,now]]))
+           and (bolus_withheld@now and (exists v~Item that
+                                          v in I[[bolus_withheld::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -580,8 +613,437 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [657] accept AadlEvent via hard_limit_violation
-Q [658] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [676] accept AadlEvent via bolus_withheld
+Q [677] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+               and bolus_withheld@now >>
+```
+
+Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bw.1`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `AT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Alarm_Thread.i::bw.2
+
+Alarm_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for bw
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Alarm_Thread.i::bw
+By: reduce succession
+P [677] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+               and bolus_withheld@now >>
+S [680] assign warning.itm.value := iPCA_Types::WarningType::at_max_drug_per_hour
+Q [681] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+               and I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour >>
+```
+
+Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bw.2`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `AT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Alarm_Thread.i::bw.3
+
+Alarm_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for bw
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Alarm_Thread.i::bw
+By: reduce succession
+P [681] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+               and I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour >>
+S [685] send warning.itm via warning
+Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+```
+
+Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bw.3`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `AT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Alarm_Thread.i::reset_normal.1
+
+Alarm_Thread.i: <<P>> S1 <<Q1>> in sequential composition for reset_normal
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Alarm_Thread.i::reset_normal
+By: reduce succession
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
+           and (cp_reset_alarm@now and (exists v~Item that
+                                          v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(normal) ., now are
+                  not ((max_dose_warning@u and (exists v~Item that
+                                                  v in
+                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
+                                                      or (bolus_withheld@u and (exists v~Item that
+                                                            v in
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                                                or
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
+                                                                      v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                          or
+                                                                          (hard_limit_violation@u
+                                                                          and (exists v~Item that
+                                                                                v in
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                                                    or
+                                                                                    (empty_res@u
+                                                                                    and
+                                                                                    (exists v~Item
+                                                                                    that
+                                                                                          v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                                              or
+                                                                                          (low_res@u
+                                                                                              and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                              that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (defective_btty@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[defective_btty::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (low_battery_warning@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[low_battery_warning::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (upstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                             (downstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                           (bubble@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (basal_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[basal_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                        (square_bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                        I[[square_bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (basal_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[basal_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                       (square_bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                       I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                             (quit@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[quit::incomingBuffer::elements,u]]))))
+                                                                                                  >>
+S [695] accept AadlEvent via cp_reset_alarm
+Q [696] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+               and cp_reset_alarm@now >>
+```
+
+Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_normal.1`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `AT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Alarm_Thread.i::reset_normal.2
+
+Alarm_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for reset_normal
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Alarm_Thread.i::reset_normal
+By: reduce succession
+P [696] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+               and cp_reset_alarm@now >>
+S [699] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
+Q [700] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+               and I[[warning::itm::value,now]] = WarningType::No_Warning >>
+```
+
+Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_normal.2`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `AT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Alarm_Thread.i::reset_normal.3
+
+Alarm_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for reset_normal
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Alarm_Thread.i::reset_normal
+By: reduce succession
+P [700] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+               and I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [704] send warning.itm via warning
+Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+```
+
+Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_normal.3`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `AT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Alarm_Thread.i::hlv.1
+
+Alarm_Thread.i: <<P>> S1 <<Q1>> in sequential composition for hlv
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Alarm_Thread.i::hlv
+By: reduce succession
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
+           and (hard_limit_violation@now and (exists v~Item that
+                                                v in
+                                           I[[hard_limit_violation::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(normal) ., now are
+                  not ((max_dose_warning@u and (exists v~Item that
+                                                  v in
+                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
+                                                      or (bolus_withheld@u and (exists v~Item that
+                                                            v in
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                                                or
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
+                                                                      v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                          or
+                                                                          (hard_limit_violation@u
+                                                                          and (exists v~Item that
+                                                                                v in
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                                                    or
+                                                                                    (empty_res@u
+                                                                                    and
+                                                                                    (exists v~Item
+                                                                                    that
+                                                                                          v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                                              or
+                                                                                          (low_res@u
+                                                                                              and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                              that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (defective_btty@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[defective_btty::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (low_battery_warning@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[low_battery_warning::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (upstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                             (downstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                           (bubble@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (basal_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[basal_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                        (square_bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                        I[[square_bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (basal_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[basal_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                       (square_bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                       I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                             (quit@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[quit::incomingBuffer::elements,u]]))))
+                                                                                                  >>
+S [714] accept AadlEvent via hard_limit_violation
+Q [715] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and hard_limit_violation@now >>
 ```
@@ -600,11 +1062,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::hlv.2.1
 By: reduce succession
-P [658] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [715] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and hard_limit_violation@now >>
-S [670] assign currentWarning := iPCA_Types::WarningType::hard_limit_violated
-Q [667] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
+S [727] assign currentWarning := iPCA_Types::WarningType::hard_limit_violated
+Q [724] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::hlv.2.1.1`):  no theorem.  As a theorem
@@ -621,11 +1083,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::hlv.2.2
 By: reduce succession
-P [658] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [715] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and hard_limit_violation@now >>
-S [675] assign warning.itm.value := iPCA_Types::WarningType::hard_limit_violated
-Q [676] << I[[warning::itm::value,now]] = WarningType::hard_limit_violated >>
+S [732] assign warning.itm.value := iPCA_Types::WarningType::hard_limit_violated
+Q [733] << I[[warning::itm::value,now]] = WarningType::hard_limit_violated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::hlv.2.2.1`):  no theorem.  As a theorem
@@ -642,9 +1104,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::hlv.2.2
 By: reduce succession
-P [676] << I[[warning::itm::value,now]] = WarningType::hard_limit_violated >>
-S [678] send warning.itm via warning
-Q [674] << true >>
+P [733] << I[[warning::itm::value,now]] = WarningType::hard_limit_violated >>
+S [735] send warning.itm via warning
+Q [731] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::hlv.2.2.2`):  no theorem.  As a theorem
@@ -659,14 +1121,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::hlv.2
 By: reduce fork
-P [658] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
+P [715] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
            and hard_limit_violation@now
            and (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated) >>
-S [683] ->
-Q [538] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
+S [740] ->
+Q [557] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
 ``` -/
 theorem «hlv.2.3» :
-    holds (cond% << hlv_2_3 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << hlv_2_3 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -692,6 +1154,8 @@ theorem «hlv.2.3» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) and hard_limit_violation@now
@@ -709,7 +1173,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (empty_res@now and (exists v~Item that
                                      v in I[[empty_res::incomingBuffer::elements,now]]))
@@ -717,33 +1181,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -843,8 +1322,8 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [695] accept AadlEvent via empty_res
-Q [696] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [752] accept AadlEvent via empty_res
+Q [753] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and empty_res@now >>
 ```
@@ -863,11 +1342,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er.2.1
 By: reduce succession
-P [696] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [753] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and empty_res@now >>
-S [709] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
-Q [706] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [766] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
+Q [763] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er.2.1.1`):  no theorem.  As a theorem
@@ -884,11 +1363,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er.2.2
 By: reduce succession
-P [696] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [753] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and empty_res@now >>
-S [714] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
-Q [715] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+S [771] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
+Q [772] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er.2.2.1`):  no theorem.  As a theorem
@@ -905,9 +1384,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er.2.2
 By: reduce succession
-P [715] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
-S [717] send alarm.itm via alarm
-Q [713] << true >>
+P [772] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+S [774] send alarm.itm via alarm
+Q [770] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er.2.2.2`):  no theorem.  As a theorem
@@ -924,11 +1403,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er.2.3
 By: reduce succession
-P [696] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [753] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and empty_res@now >>
-S [722] send new AadlEvent() via stop_pumping_completely
-Q [721] << true >>
+S [779] send new AadlEvent() via stop_pumping_completely
+Q [778] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er.2.3.1`):  no theorem.  As a theorem
@@ -943,14 +1422,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::er.2
 By: reduce fork
-P [696] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
+P [753] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and empty_res@now
            and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir) >>
-S [728] ->
-Q [541] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [785] ->
+Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er.2.4» :
-    holds (cond% << er_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << er_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -976,6 +1455,8 @@ theorem «er.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning) and empty_res@now
@@ -993,7 +1474,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_low
 By: reduce succession
-P [544] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
+P [563] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
            and (empty_res@now and (exists v~Item that
                                      v in I[[empty_res::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(low) ., now are
@@ -1032,8 +1513,8 @@ P [544] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [740] accept AadlEvent via empty_res
-Q [741] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and empty_res@now >>
+S [797] accept AadlEvent via empty_res
+Q [798] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and empty_res@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_low.1`):  no theorem.  As a theorem
@@ -1050,9 +1531,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_low.2.1
 By: reduce succession
-P [741] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and empty_res@now >>
-S [753] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
-Q [750] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+P [798] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and empty_res@now >>
+S [810] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
+Q [807] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_low.2.1.1`):  no theorem.  As a theorem
@@ -1069,9 +1550,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_low.2.2
 By: reduce succession
-P [741] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and empty_res@now >>
-S [758] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
-Q [759] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+P [798] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and empty_res@now >>
+S [815] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
+Q [816] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_low.2.2.1`):  no theorem.  As a theorem
@@ -1088,9 +1569,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_low.2.2
 By: reduce succession
-P [759] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
-S [761] send alarm.itm via alarm
-Q [757] << true >>
+P [816] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+S [818] send alarm.itm via alarm
+Q [814] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_low.2.2.2`):  no theorem.  As a theorem
@@ -1107,9 +1588,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_low.2.3
 By: reduce succession
-P [741] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and empty_res@now >>
-S [766] send new AadlEvent() via stop_pumping_completely
-Q [765] << true >>
+P [798] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and empty_res@now >>
+S [823] send new AadlEvent() via stop_pumping_completely
+Q [822] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_low.2.3.1`):  no theorem.  As a theorem
@@ -1124,14 +1605,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::er_low.2
 By: reduce fork
-P [741] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
+P [798] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
            and empty_res@now
            and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir) >>
-S [772] ->
-Q [541] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [829] ->
+Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er_low.2.4» :
-    holds (cond% << er_low_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << er_low_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -1157,6 +1638,8 @@ theorem «er_low.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir) and empty_res@now
@@ -1174,7 +1657,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lr
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (low_res@now and (exists v~Item that
                                    v in I[[low_res::incomingBuffer::elements,now]]))
@@ -1182,33 +1665,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -1308,8 +1806,8 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [784] accept AadlEvent via low_res
-Q [785] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [841] accept AadlEvent via low_res
+Q [842] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and low_res@now >>
 ```
@@ -1328,11 +1826,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lr.2.1
 By: reduce succession
-P [785] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [842] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and low_res@now >>
-S [797] assign currentWarning := iPCA_Types::WarningType::Low_Reservoir
-Q [794] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
+S [854] assign currentWarning := iPCA_Types::WarningType::Low_Reservoir
+Q [851] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lr.2.1.1`):  no theorem.  As a theorem
@@ -1349,11 +1847,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lr.2.2
 By: reduce succession
-P [785] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [842] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and low_res@now >>
-S [802] assign warning.itm.value := iPCA_Types::WarningType::Low_Reservoir
-Q [803] << I[[warning::itm::value,now]] = WarningType::Low_Reservoir >>
+S [859] assign warning.itm.value := iPCA_Types::WarningType::Low_Reservoir
+Q [860] << I[[warning::itm::value,now]] = WarningType::Low_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lr.2.2.1`):  no theorem.  As a theorem
@@ -1370,9 +1868,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lr.2.2
 By: reduce succession
-P [803] << I[[warning::itm::value,now]] = WarningType::Low_Reservoir >>
-S [805] send warning.itm via warning
-Q [801] << true >>
+P [860] << I[[warning::itm::value,now]] = WarningType::Low_Reservoir >>
+S [862] send warning.itm via warning
+Q [858] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lr.2.2.2`):  no theorem.  As a theorem
@@ -1387,14 +1885,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::lr.2
 By: reduce fork
-P [785] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
+P [842] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
            and low_res@now
            and (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir) >>
-S [810] ->
-Q [544] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
+S [867] ->
+Q [563] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
 ``` -/
 theorem «lr.2.3» :
-    holds (cond% << lr_2_3 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << lr_2_3 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -1420,6 +1918,8 @@ theorem «lr.2.3» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) and low_res@now
@@ -1437,7 +1937,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::pf
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (priming_failure@now and (exists v~Item that
                                            v in I[[priming_failure::incomingBuffer::elements,now]]))
@@ -1445,33 +1945,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -1571,8 +2086,8 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [822] accept AadlEvent via priming_failure
-Q [823] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [879] accept AadlEvent via priming_failure
+Q [880] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and priming_failure@now >>
 ```
@@ -1591,11 +2106,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::pf.2.1
 By: reduce succession
-P [823] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [880] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and priming_failure@now >>
-S [835] assign currentWarning := iPCA_Types::WarningType::Priming_Failure
-Q [832] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
+S [892] assign currentWarning := iPCA_Types::WarningType::Priming_Failure
+Q [889] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::pf.2.1.1`):  no theorem.  As a theorem
@@ -1612,11 +2127,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::pf.2.2
 By: reduce succession
-P [823] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [880] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and priming_failure@now >>
-S [840] assign warning.itm.value := iPCA_Types::WarningType::Priming_Failure
-Q [841] << I[[warning::itm::value,now]] = WarningType::Priming_Failure >>
+S [897] assign warning.itm.value := iPCA_Types::WarningType::Priming_Failure
+Q [898] << I[[warning::itm::value,now]] = WarningType::Priming_Failure >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::pf.2.2.1`):  no theorem.  As a theorem
@@ -1633,9 +2148,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::pf.2.2
 By: reduce succession
-P [841] << I[[warning::itm::value,now]] = WarningType::Priming_Failure >>
-S [843] send warning.itm via warning
-Q [839] << true >>
+P [898] << I[[warning::itm::value,now]] = WarningType::Priming_Failure >>
+S [900] send warning.itm via warning
+Q [896] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::pf.2.2.2`):  no theorem.  As a theorem
@@ -1650,14 +2165,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::pf.2
 By: reduce fork
-P [823] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
+P [880] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
            and priming_failure@now
            and (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure) >>
-S [848] ->
-Q [547] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
+S [905] ->
+Q [566] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
 ``` -/
 theorem «pf.2.3» :
-    holds (cond% << pf_2_3 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << pf_2_3 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -1683,6 +2198,8 @@ theorem «pf.2.3» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) and priming_failure@now
@@ -1700,7 +2217,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (pump_hpt@now and (exists v~Item that
                                     v in I[[pump_hpt::incomingBuffer::elements,now]]))
@@ -1708,33 +2225,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -1834,8 +2366,8 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [860] accept AadlEvent via pump_hpt
-Q [861] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [917] accept AadlEvent via pump_hpt
+Q [918] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and pump_hpt@now >>
 ```
@@ -1854,11 +2386,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph.2.1
 By: reduce succession
-P [861] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [918] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and pump_hpt@now >>
-S [874] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
-Q [871] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [931] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
+Q [928] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph.2.1.1`):  no theorem.  As a theorem
@@ -1875,11 +2407,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph.2.2
 By: reduce succession
-P [861] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [918] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and pump_hpt@now >>
-S [879] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
-Q [880] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+S [936] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
+Q [937] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph.2.2.1`):  no theorem.  As a theorem
@@ -1896,9 +2428,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph.2.2
 By: reduce succession
-P [880] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
-S [882] send alarm.itm via alarm
-Q [878] << true >>
+P [937] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+S [939] send alarm.itm via alarm
+Q [935] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph.2.2.2`):  no theorem.  As a theorem
@@ -1915,11 +2447,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph.2.3
 By: reduce succession
-P [861] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [918] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and pump_hpt@now >>
-S [887] send new AadlEvent() via stop_pumping_completely
-Q [886] << true >>
+S [944] send new AadlEvent() via stop_pumping_completely
+Q [943] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph.2.3.1`):  no theorem.  As a theorem
@@ -1934,14 +2466,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::ph.2
 By: reduce fork
-P [861] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
+P [918] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and pump_hpt@now
            and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated) >>
-S [893] ->
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [950] ->
+Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph.2.4» :
-    holds (cond% << ph_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << ph_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -1967,6 +2499,8 @@ theorem «ph.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning) and pump_hpt@now
@@ -1984,7 +2518,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (defective_btty@now and (exists v~Item that
                                           v in I[[defective_btty::incomingBuffer::elements,now]]))
@@ -1992,33 +2526,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -2118,8 +2667,8 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [905] accept AadlEvent via defective_btty
-Q [906] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [962] accept AadlEvent via defective_btty
+Q [963] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and defective_btty@now >>
 ```
@@ -2138,11 +2687,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d.2.1
 By: reduce succession
-P [906] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [963] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and defective_btty@now >>
-S [919] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
-Q [916] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [976] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
+Q [973] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d.2.1.1`):  no theorem.  As a theorem
@@ -2159,11 +2708,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d.2.2
 By: reduce succession
-P [906] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [963] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and defective_btty@now >>
-S [924] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
-Q [925] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [981] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
+Q [982] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d.2.2.1`):  no theorem.  As a theorem
@@ -2180,9 +2729,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d.2.2
 By: reduce succession
-P [925] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
-S [927] send alarm.itm via alarm
-Q [923] << true >>
+P [982] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [984] send alarm.itm via alarm
+Q [980] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d.2.2.2`):  no theorem.  As a theorem
@@ -2199,11 +2748,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d.2.3
 By: reduce succession
-P [906] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [963] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and defective_btty@now >>
-S [932] send new AadlEvent() via stop_pumping_completely
-Q [931] << true >>
+S [989] send new AadlEvent() via stop_pumping_completely
+Q [988] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d.2.3.1`):  no theorem.  As a theorem
@@ -2218,15 +2767,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::d.2
 By: reduce fork
-P [906] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
+P [963] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and defective_btty@now
            and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery) >>
-S [938] ->
-Q [553] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+S [995] ->
+Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ``` -/
 theorem «d.2.4» :
-    holds (cond% << d_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << d_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -2252,6 +2801,8 @@ theorem «d.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning) and defective_btty@now
@@ -2272,7 +2823,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::btlo
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (low_battery_warning@now and (exists v~Item that
                                                v in
@@ -2281,33 +2832,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -2407,10 +2973,10 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [950] accept AadlEvent via low_battery_warning
-Q [951] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
-               and low_battery_warning@now >>
+S [1007] accept AadlEvent via low_battery_warning
+Q [1008] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+                and low_battery_warning@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::btlo.1`):  no theorem.  As a theorem
@@ -2427,11 +2993,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::btlo.2.1
 By: reduce succession
-P [951] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
-               and low_battery_warning@now >>
-S [964] assign currentAlarm := iPCA_Types::AlarmType::Low_Battery
-Q [961] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
+P [1008] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+                and low_battery_warning@now >>
+S [1021] assign currentAlarm := iPCA_Types::AlarmType::Low_Battery
+Q [1018] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::btlo.2.1.1`):  no theorem.  As a theorem
@@ -2448,11 +3014,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::btlo.2.2
 By: reduce succession
-P [951] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
-               and low_battery_warning@now >>
-S [969] assign alarm.itm.value := iPCA_Types::AlarmType::Low_Battery
-Q [970] << I[[alarm::itm::value,now]] = AlarmType::Low_Battery >>
+P [1008] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+                and low_battery_warning@now >>
+S [1026] assign alarm.itm.value := iPCA_Types::AlarmType::Low_Battery
+Q [1027] << I[[alarm::itm::value,now]] = AlarmType::Low_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::btlo.2.2.1`):  no theorem.  As a theorem
@@ -2469,9 +3035,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::btlo.2.2
 By: reduce succession
-P [970] << I[[alarm::itm::value,now]] = AlarmType::Low_Battery >>
-S [972] send alarm.itm via alarm
-Q [968] << true >>
+P [1027] << I[[alarm::itm::value,now]] = AlarmType::Low_Battery >>
+S [1029] send alarm.itm via alarm
+Q [1025] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::btlo.2.2.2`):  no theorem.  As a theorem
@@ -2488,11 +3054,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::btlo.2.3
 By: reduce succession
-P [951] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
-               and low_battery_warning@now >>
-S [977] send new AadlEvent() via pump_at_KVO_rate
-Q [976] << true >>
+P [1008] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+                and low_battery_warning@now >>
+S [1034] send new AadlEvent() via pump_at_KVO_rate
+Q [1033] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::btlo.2.3.1`):  no theorem.  As a theorem
@@ -2507,15 +3073,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::btlo.2
 By: reduce fork
-P [951] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and low_battery_warning@now
-           and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery) >>
-S [983] ->
-Q [553] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [1008] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
+            and low_battery_warning@now
+            and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery) >>
+S [1040] ->
+Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ``` -/
 theorem «btlo.2.4» :
-    holds (cond% << btlo_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << btlo_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -2541,6 +3107,8 @@ theorem «btlo.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning) and low_battery_warning@now
@@ -2559,7 +3127,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (upstream_occlusion@now and (exists v~Item that
                                               v in
@@ -2568,33 +3136,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -2694,10 +3277,10 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [995] accept AadlEvent via upstream_occlusion
-Q [996] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
-               and upstream_occlusion@now >>
+S [1052] accept AadlEvent via upstream_occlusion
+Q [1053] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+                and upstream_occlusion@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso.1`):  no theorem.  As a theorem
@@ -2714,11 +3297,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso.2.1
 By: reduce succession
-P [996] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
-               and upstream_occlusion@now >>
-S [1009] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
-Q [1006] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+P [1053] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+                and upstream_occlusion@now >>
+S [1066] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
+Q [1063] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso.2.1.1`):  no theorem.  As a theorem
@@ -2735,11 +3318,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso.2.2
 By: reduce succession
-P [996] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
-               and upstream_occlusion@now >>
-S [1014] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
-Q [1015] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+P [1053] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+                and upstream_occlusion@now >>
+S [1071] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
+Q [1072] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso.2.2.1`):  no theorem.  As a theorem
@@ -2756,9 +3339,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso.2.2
 By: reduce succession
-P [1015] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
-S [1017] send alarm.itm via alarm
-Q [1013] << true >>
+P [1072] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+S [1074] send alarm.itm via alarm
+Q [1070] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso.2.2.2`):  no theorem.  As a theorem
@@ -2775,11 +3358,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso.2.3
 By: reduce succession
-P [996] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
-               and upstream_occlusion@now >>
-S [1022] send new AadlEvent() via stop_pumping_completely
-Q [1021] << true >>
+P [1053] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
+                and upstream_occlusion@now >>
+S [1079] send new AadlEvent() via stop_pumping_completely
+Q [1078] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso.2.3.1`):  no theorem.  As a theorem
@@ -2794,15 +3377,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::uso.2
 By: reduce fork
-P [996] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and upstream_occlusion@now
-           and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion) >>
-S [1028] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+P [1053] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
+            and upstream_occlusion@now
+            and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion) >>
+S [1085] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «uso.2.4» :
-    holds (cond% << uso_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << uso_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -2828,6 +3411,8 @@ theorem «uso.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning) and upstream_occlusion@now
@@ -2848,7 +3433,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (downstream_occlusion@now and (exists v~Item that
                                                 v in
@@ -2857,33 +3442,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -2983,8 +3583,8 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1040] accept AadlEvent via downstream_occlusion
-Q [1041] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [1097] accept AadlEvent via downstream_occlusion
+Q [1098] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and downstream_occlusion@now >>
 ```
@@ -3003,11 +3603,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso.2.1
 By: reduce succession
-P [1041] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1098] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and downstream_occlusion@now >>
-S [1054] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
-Q [1051] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [1111] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
+Q [1108] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso.2.1.1`):  no theorem.  As a theorem
@@ -3024,11 +3624,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso.2.2
 By: reduce succession
-P [1041] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1098] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and downstream_occlusion@now >>
-S [1059] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
-Q [1060] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [1116] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
+Q [1117] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso.2.2.1`):  no theorem.  As a theorem
@@ -3045,9 +3645,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso.2.2
 By: reduce succession
-P [1060] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
-S [1062] send alarm.itm via alarm
-Q [1058] << true >>
+P [1117] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [1119] send alarm.itm via alarm
+Q [1115] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso.2.2.2`):  no theorem.  As a theorem
@@ -3064,11 +3664,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso.2.3
 By: reduce succession
-P [1041] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1098] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and downstream_occlusion@now >>
-S [1067] send new AadlEvent() via stop_pumping_completely
-Q [1066] << true >>
+S [1124] send new AadlEvent() via stop_pumping_completely
+Q [1123] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso.2.3.1`):  no theorem.  As a theorem
@@ -3083,15 +3683,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::dso.2
 By: reduce fork
-P [1041] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
+P [1098] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and downstream_occlusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion) >>
-S [1073] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [1130] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso.2.4» :
-    holds (cond% << dso_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << dso_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -3117,6 +3717,8 @@ theorem «dso.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning) and downstream_occlusion@now
@@ -3137,7 +3739,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (bubble@now and (exists v~Item that
                                   v in I[[bubble::incomingBuffer::elements,now]]))
@@ -3145,33 +3747,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -3271,8 +3888,8 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1085] accept AadlEvent via bubble
-Q [1086] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [1142] accept AadlEvent via bubble
+Q [1143] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and bubble@now >>
 ```
@@ -3291,11 +3908,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub.2.1
 By: reduce succession
-P [1086] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1143] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and bubble@now >>
-S [1099] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
-Q [1096] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [1156] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
+Q [1153] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub.2.1.1`):  no theorem.  As a theorem
@@ -3312,11 +3929,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub.2.2
 By: reduce succession
-P [1086] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1143] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and bubble@now >>
-S [1104] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
-Q [1105] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+S [1161] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
+Q [1162] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub.2.2.1`):  no theorem.  As a theorem
@@ -3333,9 +3950,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub.2.2
 By: reduce succession
-P [1105] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
-S [1107] send alarm.itm via alarm
-Q [1103] << true >>
+P [1162] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+S [1164] send alarm.itm via alarm
+Q [1160] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub.2.2.2`):  no theorem.  As a theorem
@@ -3352,11 +3969,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub.2.3
 By: reduce succession
-P [1086] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1143] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and bubble@now >>
-S [1112] send new AadlEvent() via stop_pumping_completely
-Q [1111] << true >>
+S [1169] send new AadlEvent() via stop_pumping_completely
+Q [1168] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub.2.3.1`):  no theorem.  As a theorem
@@ -3371,14 +3988,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::bub.2
 By: reduce fork
-P [1086] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
+P [1143] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and bubble@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line) >>
-S [1118] ->
-Q [561] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [1175] ->
+Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub.2.4» :
-    holds (cond% << bub_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << bub_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -3404,6 +4021,8 @@ theorem «bub.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning) and bubble@now
@@ -3421,7 +4040,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::baso
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (basal_overinfusion@now and (exists v~Item that
                                               v in
@@ -3430,33 +4049,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -3556,8 +4190,8 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1130] accept AadlEvent via basal_overinfusion
-Q [1131] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [1187] accept AadlEvent via basal_overinfusion
+Q [1188] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and basal_overinfusion@now >>
 ```
@@ -3576,11 +4210,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::baso.2.1
 By: reduce succession
-P [1131] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1188] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and basal_overinfusion@now >>
-S [1144] assign currentAlarm := iPCA_Types::AlarmType::basal_overinfusion
-Q [1141] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
+S [1201] assign currentAlarm := iPCA_Types::AlarmType::basal_overinfusion
+Q [1198] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::baso.2.1.1`):  no theorem.  As a theorem
@@ -3597,11 +4231,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::baso.2.2
 By: reduce succession
-P [1131] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1188] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and basal_overinfusion@now >>
-S [1149] assign alarm.itm.value := iPCA_Types::AlarmType::basal_overinfusion
-Q [1150] << I[[alarm::itm::value,now]] = AlarmType::basal_overinfusion >>
+S [1206] assign alarm.itm.value := iPCA_Types::AlarmType::basal_overinfusion
+Q [1207] << I[[alarm::itm::value,now]] = AlarmType::basal_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::baso.2.2.1`):  no theorem.  As a theorem
@@ -3618,9 +4252,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::baso.2.2
 By: reduce succession
-P [1150] << I[[alarm::itm::value,now]] = AlarmType::basal_overinfusion >>
-S [1152] send alarm.itm via alarm
-Q [1148] << true >>
+P [1207] << I[[alarm::itm::value,now]] = AlarmType::basal_overinfusion >>
+S [1209] send alarm.itm via alarm
+Q [1205] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::baso.2.2.2`):  no theorem.  As a theorem
@@ -3637,11 +4271,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::baso.2.3
 By: reduce succession
-P [1131] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1188] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and basal_overinfusion@now >>
-S [1157] send new AadlEvent() via pump_at_KVO_rate
-Q [1156] << true >>
+S [1214] send new AadlEvent() via pump_at_KVO_rate
+Q [1213] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::baso.2.3.1`):  no theorem.  As a theorem
@@ -3656,16 +4290,16 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::baso.2
 By: reduce fork
-P [1131] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
+P [1188] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and basal_overinfusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion) >>
-S [1163] ->
-Q [564] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+S [1220] ->
+Q [583] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
 ``` -/
 theorem «baso.2.4» :
-    holds (cond% << baso_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << baso_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -3691,6 +4325,8 @@ theorem «baso.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning) and basal_overinfusion@now
@@ -3712,7 +4348,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolo
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (bolus_overinfusion@now and (exists v~Item that
                                               v in
@@ -3721,33 +4357,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -3847,8 +4498,8 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1175] accept AadlEvent via bolus_overinfusion
-Q [1176] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [1232] accept AadlEvent via bolus_overinfusion
+Q [1233] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and bolus_overinfusion@now >>
 ```
@@ -3867,11 +4518,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolo.2.1
 By: reduce succession
-P [1176] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1233] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and bolus_overinfusion@now >>
-S [1189] assign currentAlarm := iPCA_Types::AlarmType::bolus_overinfusion
-Q [1186] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
+S [1246] assign currentAlarm := iPCA_Types::AlarmType::bolus_overinfusion
+Q [1243] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolo.2.1.1`):  no theorem.  As a theorem
@@ -3888,11 +4539,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolo.2.2
 By: reduce succession
-P [1176] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1233] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and bolus_overinfusion@now >>
-S [1194] assign alarm.itm.value := iPCA_Types::AlarmType::bolus_overinfusion
-Q [1195] << I[[alarm::itm::value,now]] = AlarmType::bolus_overinfusion >>
+S [1251] assign alarm.itm.value := iPCA_Types::AlarmType::bolus_overinfusion
+Q [1252] << I[[alarm::itm::value,now]] = AlarmType::bolus_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolo.2.2.1`):  no theorem.  As a theorem
@@ -3909,9 +4560,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolo.2.2
 By: reduce succession
-P [1195] << I[[alarm::itm::value,now]] = AlarmType::bolus_overinfusion >>
-S [1197] send alarm.itm via alarm
-Q [1193] << true >>
+P [1252] << I[[alarm::itm::value,now]] = AlarmType::bolus_overinfusion >>
+S [1254] send alarm.itm via alarm
+Q [1250] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolo.2.2.2`):  no theorem.  As a theorem
@@ -3928,11 +4579,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolo.2.3
 By: reduce succession
-P [1176] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1233] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and bolus_overinfusion@now >>
-S [1202] send new AadlEvent() via pump_at_KVO_rate
-Q [1201] << true >>
+S [1259] send new AadlEvent() via pump_at_KVO_rate
+Q [1258] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolo.2.3.1`):  no theorem.  As a theorem
@@ -3947,16 +4598,16 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::bolo.2
 By: reduce fork
-P [1176] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
+P [1233] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and bolus_overinfusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion) >>
-S [1208] ->
-Q [564] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+S [1265] ->
+Q [583] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
 ``` -/
 theorem «bolo.2.4» :
-    holds (cond% << bolo_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << bolo_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -3982,6 +4633,8 @@ theorem «bolo.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning) and bolus_overinfusion@now
@@ -4003,7 +4656,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbo
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (square_bolus_overinfusion@now and (exists v~Item that
                  v in I[[square_bolus_overinfusion::incomingBuffer::elements,now]]))
@@ -4011,33 +4664,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -4137,8 +4805,8 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1220] accept AadlEvent via square_bolus_overinfusion
-Q [1221] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [1277] accept AadlEvent via square_bolus_overinfusion
+Q [1278] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and square_bolus_overinfusion@now >>
 ```
@@ -4157,11 +4825,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbo.2.1
 By: reduce succession
-P [1221] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1278] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and square_bolus_overinfusion@now >>
-S [1234] assign currentAlarm := iPCA_Types::AlarmType::square_bolus_overinfusion
-Q [1231] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1291] assign currentAlarm := iPCA_Types::AlarmType::square_bolus_overinfusion
+Q [1288] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbo.2.1.1`):  no theorem.  As a theorem
@@ -4178,11 +4846,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbo.2.2
 By: reduce succession
-P [1221] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1278] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and square_bolus_overinfusion@now >>
-S [1239] assign alarm.itm.value := iPCA_Types::AlarmType::square_bolus_overinfusion
-Q [1240] << I[[alarm::itm::value,now]] = AlarmType::square_bolus_overinfusion >>
+S [1296] assign alarm.itm.value := iPCA_Types::AlarmType::square_bolus_overinfusion
+Q [1297] << I[[alarm::itm::value,now]] = AlarmType::square_bolus_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbo.2.2.1`):  no theorem.  As a theorem
@@ -4199,9 +4867,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbo.2.2
 By: reduce succession
-P [1240] << I[[alarm::itm::value,now]] = AlarmType::square_bolus_overinfusion >>
-S [1242] send alarm.itm via alarm
-Q [1238] << true >>
+P [1297] << I[[alarm::itm::value,now]] = AlarmType::square_bolus_overinfusion >>
+S [1299] send alarm.itm via alarm
+Q [1295] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbo.2.2.2`):  no theorem.  As a theorem
@@ -4218,11 +4886,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbo.2.3
 By: reduce succession
-P [1221] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1278] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and square_bolus_overinfusion@now >>
-S [1247] send new AadlEvent() via pump_at_KVO_rate
-Q [1246] << true >>
+S [1304] send new AadlEvent() via pump_at_KVO_rate
+Q [1303] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbo.2.3.1`):  no theorem.  As a theorem
@@ -4237,16 +4905,16 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::sbo.2
 By: reduce fork
-P [1221] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
+P [1278] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and square_bolus_overinfusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion) >>
-S [1253] ->
-Q [564] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+S [1310] ->
+Q [583] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
 ``` -/
 theorem «sbo.2.4» :
-    holds (cond% << sbo_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << sbo_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -4272,6 +4940,8 @@ theorem «sbo.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning) and square_bolus_overinfusion@now
@@ -4293,7 +4963,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::basu
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (basal_underinfusion@now and (exists v~Item that
                                                v in
@@ -4302,33 +4972,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -4428,8 +5113,8 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1265] accept AadlEvent via basal_underinfusion
-Q [1266] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [1322] accept AadlEvent via basal_underinfusion
+Q [1323] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and basal_underinfusion@now >>
 ```
@@ -4448,11 +5133,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::basu.2.1
 By: reduce succession
-P [1266] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1323] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and basal_underinfusion@now >>
-S [1278] assign currentWarning := iPCA_Types::WarningType::basal_underinfusion
-Q [1275] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
+S [1335] assign currentWarning := iPCA_Types::WarningType::basal_underinfusion
+Q [1332] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::basu.2.1.1`):  no theorem.  As a theorem
@@ -4469,11 +5154,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::basu.2.2
 By: reduce succession
-P [1266] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1323] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and basal_underinfusion@now >>
-S [1283] assign warning.itm.value := iPCA_Types::WarningType::basal_underinfusion
-Q [1284] << I[[warning::itm::value,now]] = WarningType::basal_underinfusion >>
+S [1340] assign warning.itm.value := iPCA_Types::WarningType::basal_underinfusion
+Q [1341] << I[[warning::itm::value,now]] = WarningType::basal_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::basu.2.2.1`):  no theorem.  As a theorem
@@ -4490,9 +5175,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::basu.2.2
 By: reduce succession
-P [1284] << I[[warning::itm::value,now]] = WarningType::basal_underinfusion >>
-S [1286] send warning.itm via warning
-Q [1282] << true >>
+P [1341] << I[[warning::itm::value,now]] = WarningType::basal_underinfusion >>
+S [1343] send warning.itm via warning
+Q [1339] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::basu.2.2.2`):  no theorem.  As a theorem
@@ -4507,16 +5192,16 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::basu.2
 By: reduce fork
-P [1266] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
+P [1323] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
             and basal_underinfusion@now
             and (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion) >>
-S [1291] ->
-Q [569] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+S [1348] ->
+Q [588] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
 ``` -/
 theorem «basu.2.3» :
-    holds (cond% << basu_2_3 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << basu_2_3 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -4542,6 +5227,8 @@ theorem «basu.2.3» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) and basal_underinfusion@now
@@ -4563,7 +5250,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolu
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (bolus_underinfusion@now and (exists v~Item that
                                                v in
@@ -4572,33 +5259,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -4698,8 +5400,8 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1303] accept AadlEvent via bolus_underinfusion
-Q [1304] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [1360] accept AadlEvent via bolus_underinfusion
+Q [1361] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and bolus_underinfusion@now >>
 ```
@@ -4718,11 +5420,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolu.2.1
 By: reduce succession
-P [1304] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1361] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and bolus_underinfusion@now >>
-S [1316] assign currentWarning := iPCA_Types::WarningType::bolus_underinfusion
-Q [1313] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
+S [1373] assign currentWarning := iPCA_Types::WarningType::bolus_underinfusion
+Q [1370] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolu.2.1.1`):  no theorem.  As a theorem
@@ -4739,11 +5441,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolu.2.2
 By: reduce succession
-P [1304] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1361] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and bolus_underinfusion@now >>
-S [1321] assign warning.itm.value := iPCA_Types::WarningType::bolus_underinfusion
-Q [1322] << I[[warning::itm::value,now]] = WarningType::bolus_underinfusion >>
+S [1378] assign warning.itm.value := iPCA_Types::WarningType::bolus_underinfusion
+Q [1379] << I[[warning::itm::value,now]] = WarningType::bolus_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolu.2.2.1`):  no theorem.  As a theorem
@@ -4760,9 +5462,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolu.2.2
 By: reduce succession
-P [1322] << I[[warning::itm::value,now]] = WarningType::bolus_underinfusion >>
-S [1324] send warning.itm via warning
-Q [1320] << true >>
+P [1379] << I[[warning::itm::value,now]] = WarningType::bolus_underinfusion >>
+S [1381] send warning.itm via warning
+Q [1377] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolu.2.2.2`):  no theorem.  As a theorem
@@ -4777,16 +5479,16 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::bolu.2
 By: reduce fork
-P [1304] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
+P [1361] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
             and bolus_underinfusion@now
             and (I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion) >>
-S [1329] ->
-Q [569] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+S [1386] ->
+Q [588] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
 ``` -/
 theorem «bolu.2.3» :
-    holds (cond% << bolu_2_3 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << bolu_2_3 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -4812,6 +5514,8 @@ theorem «bolu.2.3» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) and bolus_underinfusion@now
@@ -4833,7 +5537,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbu
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (square_bolus_underinfusion@now and (exists v~Item that
                  v in I[[square_bolus_underinfusion::incomingBuffer::elements,now]]))
@@ -4841,33 +5545,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -4967,8 +5686,8 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1341] accept AadlEvent via square_bolus_underinfusion
-Q [1342] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [1398] accept AadlEvent via square_bolus_underinfusion
+Q [1399] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and square_bolus_underinfusion@now >>
 ```
@@ -4987,11 +5706,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbu.2.1
 By: reduce succession
-P [1342] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1399] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and square_bolus_underinfusion@now >>
-S [1354] assign currentWarning := iPCA_Types::WarningType::square_bolus_underinfusion
-Q [1351] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+S [1411] assign currentWarning := iPCA_Types::WarningType::square_bolus_underinfusion
+Q [1408] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbu.2.1.1`):  no theorem.  As a theorem
@@ -5008,11 +5727,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbu.2.2
 By: reduce succession
-P [1342] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [1399] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                 and square_bolus_underinfusion@now >>
-S [1359] assign warning.itm.value := iPCA_Types::WarningType::square_bolus_underinfusion
-Q [1360] << I[[warning::itm::value,now]] = WarningType::square_bolus_underinfusion >>
+S [1416] assign warning.itm.value := iPCA_Types::WarningType::square_bolus_underinfusion
+Q [1417] << I[[warning::itm::value,now]] = WarningType::square_bolus_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbu.2.2.1`):  no theorem.  As a theorem
@@ -5029,9 +5748,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbu.2.2
 By: reduce succession
-P [1360] << I[[warning::itm::value,now]] = WarningType::square_bolus_underinfusion >>
-S [1362] send warning.itm via warning
-Q [1358] << true >>
+P [1417] << I[[warning::itm::value,now]] = WarningType::square_bolus_underinfusion >>
+S [1419] send warning.itm via warning
+Q [1415] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbu.2.2.2`):  no theorem.  As a theorem
@@ -5046,16 +5765,16 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::sbu.2
 By: reduce fork
-P [1342] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
+P [1399] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm)
             and square_bolus_underinfusion@now
             and (I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion) >>
-S [1367] ->
-Q [569] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+S [1424] ->
+Q [588] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
 ``` -/
 theorem «sbu.2.3» :
-    holds (cond% << sbu_2_3 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << sbu_2_3 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -5081,6 +5800,8 @@ theorem «sbu.2.3» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) and square_bolus_underinfusion@now
@@ -5102,7 +5823,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_low
 By: reduce succession
-P [544] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
+P [563] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
            and (pump_hpt@now and (exists v~Item that
                                     v in I[[pump_hpt::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(low) ., now are
@@ -5141,8 +5862,8 @@ P [544] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1379] accept AadlEvent via pump_hpt
-Q [1380] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and pump_hpt@now >>
+S [1436] accept AadlEvent via pump_hpt
+Q [1437] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and pump_hpt@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_low.1`):  no theorem.  As a theorem
@@ -5159,9 +5880,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_low.2.1
 By: reduce succession
-P [1380] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and pump_hpt@now >>
-S [1392] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
-Q [1389] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+P [1437] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and pump_hpt@now >>
+S [1449] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
+Q [1446] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_low.2.1.1`):  no theorem.  As a theorem
@@ -5178,9 +5899,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_low.2.2
 By: reduce succession
-P [1380] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and pump_hpt@now >>
-S [1397] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
-Q [1398] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+P [1437] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and pump_hpt@now >>
+S [1454] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
+Q [1455] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_low.2.2.1`):  no theorem.  As a theorem
@@ -5197,9 +5918,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_low.2.2
 By: reduce succession
-P [1398] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
-S [1400] send alarm.itm via alarm
-Q [1396] << true >>
+P [1455] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+S [1457] send alarm.itm via alarm
+Q [1453] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_low.2.2.2`):  no theorem.  As a theorem
@@ -5216,9 +5937,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_low.2.3
 By: reduce succession
-P [1380] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and pump_hpt@now >>
-S [1405] send new AadlEvent() via stop_pumping_completely
-Q [1404] << true >>
+P [1437] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and pump_hpt@now >>
+S [1462] send new AadlEvent() via stop_pumping_completely
+Q [1461] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_low.2.3.1`):  no theorem.  As a theorem
@@ -5233,14 +5954,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::ph_low.2
 By: reduce fork
-P [1380] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
+P [1437] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
             and pump_hpt@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated) >>
-S [1411] ->
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [1468] ->
+Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph_low.2.4» :
-    holds (cond% << ph_low_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << ph_low_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -5266,6 +5987,8 @@ theorem «ph_low.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir) and pump_hpt@now
@@ -5283,7 +6006,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_low
 By: reduce succession
-P [544] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
+P [563] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
            and (defective_btty@now and (exists v~Item that
                                           v in I[[defective_btty::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(low) ., now are
@@ -5322,8 +6045,8 @@ P [544] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1423] accept AadlEvent via defective_btty
-Q [1424] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+S [1480] accept AadlEvent via defective_btty
+Q [1481] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and defective_btty@now >>
 ```
 
@@ -5341,10 +6064,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_low.2.1
 By: reduce succession
-P [1424] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [1481] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and defective_btty@now >>
-S [1436] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
-Q [1433] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [1493] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
+Q [1490] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_low.2.1.1`):  no theorem.  As a theorem
@@ -5361,10 +6084,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_low.2.2
 By: reduce succession
-P [1424] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [1481] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and defective_btty@now >>
-S [1441] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
-Q [1442] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [1498] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
+Q [1499] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_low.2.2.1`):  no theorem.  As a theorem
@@ -5381,9 +6104,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_low.2.2
 By: reduce succession
-P [1442] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
-S [1444] send alarm.itm via alarm
-Q [1440] << true >>
+P [1499] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [1501] send alarm.itm via alarm
+Q [1497] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_low.2.2.2`):  no theorem.  As a theorem
@@ -5400,10 +6123,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_low.2.3
 By: reduce succession
-P [1424] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [1481] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and defective_btty@now >>
-S [1449] send new AadlEvent() via stop_pumping_completely
-Q [1448] << true >>
+S [1506] send new AadlEvent() via stop_pumping_completely
+Q [1505] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_low.2.3.1`):  no theorem.  As a theorem
@@ -5418,15 +6141,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::d_low.2
 By: reduce fork
-P [1424] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
+P [1481] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
             and defective_btty@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery) >>
-S [1455] ->
-Q [553] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+S [1512] ->
+Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ``` -/
 theorem «d_low.2.4» :
-    holds (cond% << d_low_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << d_low_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -5452,6 +6175,8 @@ theorem «d_low.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir) and defective_btty@now
@@ -5472,7 +6197,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_low
 By: reduce succession
-P [544] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
+P [563] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
            and (upstream_occlusion@now and (exists v~Item that
                                               v in
                                              I[[upstream_occlusion::incomingBuffer::elements,now]]))
@@ -5512,8 +6237,8 @@ P [544] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1467] accept AadlEvent via upstream_occlusion
-Q [1468] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+S [1524] accept AadlEvent via upstream_occlusion
+Q [1525] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and upstream_occlusion@now >>
 ```
 
@@ -5531,10 +6256,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_low.2.1
 By: reduce succession
-P [1468] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [1525] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and upstream_occlusion@now >>
-S [1480] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
-Q [1477] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [1537] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
+Q [1534] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_low.2.1.1`):  no theorem.  As a theorem
@@ -5551,10 +6276,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_low.2.2
 By: reduce succession
-P [1468] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [1525] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and upstream_occlusion@now >>
-S [1485] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
-Q [1486] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+S [1542] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
+Q [1543] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_low.2.2.1`):  no theorem.  As a theorem
@@ -5571,9 +6296,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_low.2.2
 By: reduce succession
-P [1486] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
-S [1488] send alarm.itm via alarm
-Q [1484] << true >>
+P [1543] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+S [1545] send alarm.itm via alarm
+Q [1541] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_low.2.2.2`):  no theorem.  As a theorem
@@ -5590,10 +6315,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_low.2.3
 By: reduce succession
-P [1468] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [1525] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and upstream_occlusion@now >>
-S [1493] send new AadlEvent() via stop_pumping_completely
-Q [1492] << true >>
+S [1550] send new AadlEvent() via stop_pumping_completely
+Q [1549] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_low.2.3.1`):  no theorem.  As a theorem
@@ -5608,15 +6333,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::uso_low.2
 By: reduce fork
-P [1468] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
+P [1525] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
             and upstream_occlusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion) >>
-S [1499] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [1556] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «uso_low.2.4» :
-    holds (cond% << uso_low_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << uso_low_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -5642,6 +6367,8 @@ theorem «uso_low.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir) and upstream_occlusion@now
@@ -5662,7 +6389,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_low
 By: reduce succession
-P [544] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
+P [563] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
            and (downstream_occlusion@now and (exists v~Item that
                                                 v in
                                            I[[downstream_occlusion::incomingBuffer::elements,now]]))
@@ -5702,8 +6429,8 @@ P [544] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1511] accept AadlEvent via downstream_occlusion
-Q [1512] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+S [1568] accept AadlEvent via downstream_occlusion
+Q [1569] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and downstream_occlusion@now >>
 ```
 
@@ -5721,10 +6448,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_low.2.1
 By: reduce succession
-P [1512] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [1569] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and downstream_occlusion@now >>
-S [1524] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
-Q [1521] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [1581] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
+Q [1578] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_low.2.1.1`):  no theorem.  As a theorem
@@ -5741,10 +6468,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_low.2.2
 By: reduce succession
-P [1512] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [1569] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and downstream_occlusion@now >>
-S [1529] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
-Q [1530] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [1586] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
+Q [1587] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_low.2.2.1`):  no theorem.  As a theorem
@@ -5761,9 +6488,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_low.2.2
 By: reduce succession
-P [1530] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
-S [1532] send alarm.itm via alarm
-Q [1528] << true >>
+P [1587] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [1589] send alarm.itm via alarm
+Q [1585] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_low.2.2.2`):  no theorem.  As a theorem
@@ -5780,10 +6507,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_low.2.3
 By: reduce succession
-P [1512] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [1569] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and downstream_occlusion@now >>
-S [1537] send new AadlEvent() via stop_pumping_completely
-Q [1536] << true >>
+S [1594] send new AadlEvent() via stop_pumping_completely
+Q [1593] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_low.2.3.1`):  no theorem.  As a theorem
@@ -5798,15 +6525,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::dso_low.2
 By: reduce fork
-P [1512] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
+P [1569] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
             and downstream_occlusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion) >>
-S [1543] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [1600] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso_low.2.4» :
-    holds (cond% << dso_low_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << dso_low_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -5832,6 +6559,8 @@ theorem «dso_low.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir) and downstream_occlusion@now
@@ -5852,7 +6581,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_low
 By: reduce succession
-P [544] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
+P [563] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
            and (bubble@now and (exists v~Item that
                                   v in I[[bubble::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(low) ., now are
@@ -5891,8 +6620,8 @@ P [544] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1555] accept AadlEvent via bubble
-Q [1556] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and bubble@now >>
+S [1612] accept AadlEvent via bubble
+Q [1613] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and bubble@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_low.1`):  no theorem.  As a theorem
@@ -5909,9 +6638,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_low.2.1
 By: reduce succession
-P [1556] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and bubble@now >>
-S [1568] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
-Q [1565] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+P [1613] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and bubble@now >>
+S [1625] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
+Q [1622] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_low.2.1.1`):  no theorem.  As a theorem
@@ -5928,9 +6657,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_low.2.2
 By: reduce succession
-P [1556] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and bubble@now >>
-S [1573] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
-Q [1574] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+P [1613] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and bubble@now >>
+S [1630] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
+Q [1631] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_low.2.2.1`):  no theorem.  As a theorem
@@ -5947,9 +6676,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_low.2.2
 By: reduce succession
-P [1574] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
-S [1576] send alarm.itm via alarm
-Q [1572] << true >>
+P [1631] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+S [1633] send alarm.itm via alarm
+Q [1629] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_low.2.2.2`):  no theorem.  As a theorem
@@ -5966,9 +6695,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_low.2.3
 By: reduce succession
-P [1556] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and bubble@now >>
-S [1581] send new AadlEvent() via stop_pumping_completely
-Q [1580] << true >>
+P [1613] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir and bubble@now >>
+S [1638] send new AadlEvent() via stop_pumping_completely
+Q [1637] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_low.2.3.1`):  no theorem.  As a theorem
@@ -5983,14 +6712,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::bub_low.2
 By: reduce fork
-P [1556] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
+P [1613] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
             and bubble@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line) >>
-S [1587] ->
-Q [561] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [1644] ->
+Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub_low.2.4» :
-    holds (cond% << bub_low_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << bub_low_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -6016,6 +6745,8 @@ theorem «bub_low.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir) and bubble@now
@@ -6033,7 +6764,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_max
 By: reduce succession
-P [535] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
+P [554] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
            and (empty_res@now and (exists v~Item that
                                      v in I[[empty_res::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(max_dose) ., now are
@@ -6072,8 +6803,8 @@ P [535] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1599] accept AadlEvent via empty_res
-Q [1600] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+S [1656] accept AadlEvent via empty_res
+Q [1657] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and empty_res@now >>
 ```
 
@@ -6091,10 +6822,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_max.2.1
 By: reduce succession
-P [1600] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1657] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and empty_res@now >>
-S [1612] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
-Q [1609] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [1669] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
+Q [1666] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_max.2.1.1`):  no theorem.  As a theorem
@@ -6111,10 +6842,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_max.2.2
 By: reduce succession
-P [1600] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1657] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and empty_res@now >>
-S [1617] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
-Q [1618] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+S [1674] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
+Q [1675] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_max.2.2.1`):  no theorem.  As a theorem
@@ -6131,9 +6862,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_max.2.2
 By: reduce succession
-P [1618] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
-S [1620] send alarm.itm via alarm
-Q [1616] << true >>
+P [1675] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+S [1677] send alarm.itm via alarm
+Q [1673] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_max.2.2.2`):  no theorem.  As a theorem
@@ -6150,10 +6881,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_max.2.3
 By: reduce succession
-P [1600] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1657] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and empty_res@now >>
-S [1625] send new AadlEvent() via stop_pumping_completely
-Q [1624] << true >>
+S [1682] send new AadlEvent() via stop_pumping_completely
+Q [1681] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_max.2.3.1`):  no theorem.  As a theorem
@@ -6168,14 +6899,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::er_max.2
 By: reduce fork
-P [1600] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
+P [1657] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
             and empty_res@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir) >>
-S [1631] ->
-Q [541] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [1688] ->
+Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er_max.2.4» :
-    holds (cond% << er_max_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << er_max_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -6201,6 +6932,8 @@ theorem «er_max.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour) and empty_res@now
@@ -6218,7 +6951,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_max
 By: reduce succession
-P [535] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
+P [554] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
            and (pump_hpt@now and (exists v~Item that
                                     v in I[[pump_hpt::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(max_dose) ., now are
@@ -6257,8 +6990,8 @@ P [535] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1643] accept AadlEvent via pump_hpt
-Q [1644] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+S [1700] accept AadlEvent via pump_hpt
+Q [1701] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and pump_hpt@now >>
 ```
 
@@ -6276,10 +7009,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_max.2.1
 By: reduce succession
-P [1644] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1701] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and pump_hpt@now >>
-S [1656] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
-Q [1653] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [1713] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
+Q [1710] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_max.2.1.1`):  no theorem.  As a theorem
@@ -6296,10 +7029,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_max.2.2
 By: reduce succession
-P [1644] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1701] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and pump_hpt@now >>
-S [1661] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
-Q [1662] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+S [1718] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
+Q [1719] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_max.2.2.1`):  no theorem.  As a theorem
@@ -6316,9 +7049,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_max.2.2
 By: reduce succession
-P [1662] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
-S [1664] send alarm.itm via alarm
-Q [1660] << true >>
+P [1719] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+S [1721] send alarm.itm via alarm
+Q [1717] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_max.2.2.2`):  no theorem.  As a theorem
@@ -6335,10 +7068,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_max.2.3
 By: reduce succession
-P [1644] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1701] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and pump_hpt@now >>
-S [1669] send new AadlEvent() via stop_pumping_completely
-Q [1668] << true >>
+S [1726] send new AadlEvent() via stop_pumping_completely
+Q [1725] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_max.2.3.1`):  no theorem.  As a theorem
@@ -6353,14 +7086,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::ph_max.2
 By: reduce fork
-P [1644] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
+P [1701] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
             and pump_hpt@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated) >>
-S [1675] ->
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [1732] ->
+Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph_max.2.4» :
-    holds (cond% << ph_max_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << ph_max_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -6386,6 +7119,8 @@ theorem «ph_max.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour) and pump_hpt@now
@@ -6403,7 +7138,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_max
 By: reduce succession
-P [535] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
+P [554] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
            and (defective_btty@now and (exists v~Item that
                                           v in I[[defective_btty::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(max_dose) ., now are
@@ -6442,8 +7177,8 @@ P [535] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1687] accept AadlEvent via defective_btty
-Q [1688] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+S [1744] accept AadlEvent via defective_btty
+Q [1745] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and defective_btty@now >>
 ```
 
@@ -6461,10 +7196,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_max.2.1
 By: reduce succession
-P [1688] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1745] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and defective_btty@now >>
-S [1700] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
-Q [1697] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [1757] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
+Q [1754] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_max.2.1.1`):  no theorem.  As a theorem
@@ -6481,10 +7216,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_max.2.2
 By: reduce succession
-P [1688] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1745] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and defective_btty@now >>
-S [1705] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
-Q [1706] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [1762] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
+Q [1763] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_max.2.2.1`):  no theorem.  As a theorem
@@ -6501,9 +7236,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_max.2.2
 By: reduce succession
-P [1706] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
-S [1708] send alarm.itm via alarm
-Q [1704] << true >>
+P [1763] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [1765] send alarm.itm via alarm
+Q [1761] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_max.2.2.2`):  no theorem.  As a theorem
@@ -6520,10 +7255,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_max.2.3
 By: reduce succession
-P [1688] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1745] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and defective_btty@now >>
-S [1713] send new AadlEvent() via stop_pumping_completely
-Q [1712] << true >>
+S [1770] send new AadlEvent() via stop_pumping_completely
+Q [1769] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_max.2.3.1`):  no theorem.  As a theorem
@@ -6538,15 +7273,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::d_max.2
 By: reduce fork
-P [1688] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
+P [1745] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
             and defective_btty@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery) >>
-S [1719] ->
-Q [553] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+S [1776] ->
+Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ``` -/
 theorem «d_max.2.4» :
-    holds (cond% << d_max_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << d_max_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -6572,6 +7307,8 @@ theorem «d_max.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour) and defective_btty@now
@@ -6592,7 +7329,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_max
 By: reduce succession
-P [535] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
+P [554] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
            and (upstream_occlusion@now and (exists v~Item that
                                               v in
                                              I[[upstream_occlusion::incomingBuffer::elements,now]]))
@@ -6632,8 +7369,8 @@ P [535] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1731] accept AadlEvent via upstream_occlusion
-Q [1732] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+S [1788] accept AadlEvent via upstream_occlusion
+Q [1789] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and upstream_occlusion@now >>
 ```
 
@@ -6651,10 +7388,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_max.2.1
 By: reduce succession
-P [1732] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1789] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and upstream_occlusion@now >>
-S [1744] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
-Q [1741] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [1801] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
+Q [1798] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_max.2.1.1`):  no theorem.  As a theorem
@@ -6671,10 +7408,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_max.2.2
 By: reduce succession
-P [1732] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1789] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and upstream_occlusion@now >>
-S [1749] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
-Q [1750] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+S [1806] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
+Q [1807] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_max.2.2.1`):  no theorem.  As a theorem
@@ -6691,9 +7428,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_max.2.2
 By: reduce succession
-P [1750] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
-S [1752] send alarm.itm via alarm
-Q [1748] << true >>
+P [1807] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+S [1809] send alarm.itm via alarm
+Q [1805] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_max.2.2.2`):  no theorem.  As a theorem
@@ -6710,10 +7447,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_max.2.3
 By: reduce succession
-P [1732] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1789] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and upstream_occlusion@now >>
-S [1757] send new AadlEvent() via stop_pumping_completely
-Q [1756] << true >>
+S [1814] send new AadlEvent() via stop_pumping_completely
+Q [1813] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_max.2.3.1`):  no theorem.  As a theorem
@@ -6728,15 +7465,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::uso_max.2
 By: reduce fork
-P [1732] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
+P [1789] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
             and upstream_occlusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion) >>
-S [1763] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [1820] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «uso_max.2.4» :
-    holds (cond% << uso_max_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << uso_max_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -6762,6 +7499,8 @@ theorem «uso_max.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour) and upstream_occlusion@now
@@ -6782,7 +7521,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_max
 By: reduce succession
-P [535] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
+P [554] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
            and (downstream_occlusion@now and (exists v~Item that
                                                 v in
                                            I[[downstream_occlusion::incomingBuffer::elements,now]]))
@@ -6822,8 +7561,8 @@ P [535] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1775] accept AadlEvent via downstream_occlusion
-Q [1776] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+S [1832] accept AadlEvent via downstream_occlusion
+Q [1833] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and downstream_occlusion@now >>
 ```
 
@@ -6841,10 +7580,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_max.2.1
 By: reduce succession
-P [1776] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1833] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and downstream_occlusion@now >>
-S [1788] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
-Q [1785] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [1845] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
+Q [1842] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_max.2.1.1`):  no theorem.  As a theorem
@@ -6861,10 +7600,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_max.2.2
 By: reduce succession
-P [1776] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1833] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and downstream_occlusion@now >>
-S [1793] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
-Q [1794] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [1850] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
+Q [1851] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_max.2.2.1`):  no theorem.  As a theorem
@@ -6881,9 +7620,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_max.2.2
 By: reduce succession
-P [1794] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
-S [1796] send alarm.itm via alarm
-Q [1792] << true >>
+P [1851] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [1853] send alarm.itm via alarm
+Q [1849] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_max.2.2.2`):  no theorem.  As a theorem
@@ -6900,10 +7639,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_max.2.3
 By: reduce succession
-P [1776] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1833] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and downstream_occlusion@now >>
-S [1801] send new AadlEvent() via stop_pumping_completely
-Q [1800] << true >>
+S [1858] send new AadlEvent() via stop_pumping_completely
+Q [1857] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_max.2.3.1`):  no theorem.  As a theorem
@@ -6918,15 +7657,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::dso_max.2
 By: reduce fork
-P [1776] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
+P [1833] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
             and downstream_occlusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion) >>
-S [1807] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [1864] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso_max.2.4» :
-    holds (cond% << dso_max_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << dso_max_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -6952,6 +7691,8 @@ theorem «dso_max.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour) and downstream_occlusion@now
@@ -6972,7 +7713,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_max
 By: reduce succession
-P [535] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
+P [554] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
            and (bubble@now and (exists v~Item that
                                   v in I[[bubble::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(max_dose) ., now are
@@ -7011,8 +7752,8 @@ P [535] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1819] accept AadlEvent via bubble
-Q [1820] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+S [1876] accept AadlEvent via bubble
+Q [1877] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and bubble@now >>
 ```
 
@@ -7030,10 +7771,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_max.2.1
 By: reduce succession
-P [1820] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1877] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and bubble@now >>
-S [1832] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
-Q [1829] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [1889] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
+Q [1886] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_max.2.1.1`):  no theorem.  As a theorem
@@ -7050,10 +7791,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_max.2.2
 By: reduce succession
-P [1820] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1877] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and bubble@now >>
-S [1837] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
-Q [1838] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+S [1894] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
+Q [1895] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_max.2.2.1`):  no theorem.  As a theorem
@@ -7070,9 +7811,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_max.2.2
 By: reduce succession
-P [1838] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
-S [1840] send alarm.itm via alarm
-Q [1836] << true >>
+P [1895] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+S [1897] send alarm.itm via alarm
+Q [1893] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_max.2.2.2`):  no theorem.  As a theorem
@@ -7089,10 +7830,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_max.2.3
 By: reduce succession
-P [1820] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [1877] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and bubble@now >>
-S [1845] send new AadlEvent() via stop_pumping_completely
-Q [1844] << true >>
+S [1902] send new AadlEvent() via stop_pumping_completely
+Q [1901] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_max.2.3.1`):  no theorem.  As a theorem
@@ -7107,14 +7848,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::bub_max.2
 By: reduce fork
-P [1820] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
+P [1877] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
             and bubble@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line) >>
-S [1851] ->
-Q [561] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [1908] ->
+Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub_max.2.4» :
-    holds (cond% << bub_max_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << bub_max_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -7140,6 +7881,8 @@ theorem «bub_max.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour) and bubble@now
@@ -7157,7 +7900,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_hard
 By: reduce succession
-P [538] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
+P [557] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
            and (empty_res@now and (exists v~Item that
                                      v in I[[empty_res::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(hard_limit) ., now are
@@ -7196,8 +7939,8 @@ P [538] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_viol
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1863] accept AadlEvent via empty_res
-Q [1864] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+S [1920] accept AadlEvent via empty_res
+Q [1921] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and empty_res@now >>
 ```
 
@@ -7215,10 +7958,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_hard.2.1
 By: reduce succession
-P [1864] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [1921] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and empty_res@now >>
-S [1876] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
-Q [1873] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [1933] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
+Q [1930] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_hard.2.1.1`):  no theorem.  As a theorem
@@ -7235,10 +7978,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_hard.2.2
 By: reduce succession
-P [1864] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [1921] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and empty_res@now >>
-S [1881] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
-Q [1882] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+S [1938] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
+Q [1939] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_hard.2.2.1`):  no theorem.  As a theorem
@@ -7255,9 +7998,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_hard.2.2
 By: reduce succession
-P [1882] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
-S [1884] send alarm.itm via alarm
-Q [1880] << true >>
+P [1939] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+S [1941] send alarm.itm via alarm
+Q [1937] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_hard.2.2.2`):  no theorem.  As a theorem
@@ -7274,10 +8017,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_hard.2.3
 By: reduce succession
-P [1864] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [1921] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and empty_res@now >>
-S [1889] send new AadlEvent() via stop_pumping_completely
-Q [1888] << true >>
+S [1946] send new AadlEvent() via stop_pumping_completely
+Q [1945] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_hard.2.3.1`):  no theorem.  As a theorem
@@ -7292,14 +8035,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::er_hard.2
 By: reduce fork
-P [1864] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
+P [1921] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
             and empty_res@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir) >>
-S [1895] ->
-Q [541] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [1952] ->
+Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er_hard.2.4» :
-    holds (cond% << er_hard_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << er_hard_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -7325,6 +8068,8 @@ theorem «er_hard.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated) and empty_res@now
@@ -7342,7 +8087,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_hard
 By: reduce succession
-P [538] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
+P [557] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
            and (pump_hpt@now and (exists v~Item that
                                     v in I[[pump_hpt::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(hard_limit) ., now are
@@ -7381,8 +8126,8 @@ P [538] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_viol
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1907] accept AadlEvent via pump_hpt
-Q [1908] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+S [1964] accept AadlEvent via pump_hpt
+Q [1965] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and pump_hpt@now >>
 ```
 
@@ -7400,10 +8145,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_hard.2.1
 By: reduce succession
-P [1908] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [1965] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and pump_hpt@now >>
-S [1920] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
-Q [1917] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [1977] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
+Q [1974] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_hard.2.1.1`):  no theorem.  As a theorem
@@ -7420,10 +8165,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_hard.2.2
 By: reduce succession
-P [1908] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [1965] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and pump_hpt@now >>
-S [1925] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
-Q [1926] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+S [1982] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
+Q [1983] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_hard.2.2.1`):  no theorem.  As a theorem
@@ -7440,9 +8185,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_hard.2.2
 By: reduce succession
-P [1926] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
-S [1928] send alarm.itm via alarm
-Q [1924] << true >>
+P [1983] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+S [1985] send alarm.itm via alarm
+Q [1981] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_hard.2.2.2`):  no theorem.  As a theorem
@@ -7459,10 +8204,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_hard.2.3
 By: reduce succession
-P [1908] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [1965] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and pump_hpt@now >>
-S [1933] send new AadlEvent() via stop_pumping_completely
-Q [1932] << true >>
+S [1990] send new AadlEvent() via stop_pumping_completely
+Q [1989] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_hard.2.3.1`):  no theorem.  As a theorem
@@ -7477,14 +8222,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::ph_hard.2
 By: reduce fork
-P [1908] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
+P [1965] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
             and pump_hpt@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated) >>
-S [1939] ->
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [1996] ->
+Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph_hard.2.4» :
-    holds (cond% << ph_hard_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << ph_hard_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -7510,6 +8255,8 @@ theorem «ph_hard.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated) and pump_hpt@now
@@ -7527,7 +8274,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_hard
 By: reduce succession
-P [538] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
+P [557] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
            and (defective_btty@now and (exists v~Item that
                                           v in I[[defective_btty::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(hard_limit) ., now are
@@ -7566,8 +8313,8 @@ P [538] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_viol
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1951] accept AadlEvent via defective_btty
-Q [1952] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+S [2008] accept AadlEvent via defective_btty
+Q [2009] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and defective_btty@now >>
 ```
 
@@ -7585,10 +8332,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_hard.2.1
 By: reduce succession
-P [1952] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [2009] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and defective_btty@now >>
-S [1964] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
-Q [1961] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [2021] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
+Q [2018] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_hard.2.1.1`):  no theorem.  As a theorem
@@ -7605,10 +8352,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_hard.2.2
 By: reduce succession
-P [1952] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [2009] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and defective_btty@now >>
-S [1969] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
-Q [1970] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [2026] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
+Q [2027] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_hard.2.2.1`):  no theorem.  As a theorem
@@ -7625,9 +8372,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_hard.2.2
 By: reduce succession
-P [1970] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
-S [1972] send alarm.itm via alarm
-Q [1968] << true >>
+P [2027] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [2029] send alarm.itm via alarm
+Q [2025] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_hard.2.2.2`):  no theorem.  As a theorem
@@ -7644,10 +8391,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_hard.2.3
 By: reduce succession
-P [1952] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [2009] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and defective_btty@now >>
-S [1977] send new AadlEvent() via stop_pumping_completely
-Q [1976] << true >>
+S [2034] send new AadlEvent() via stop_pumping_completely
+Q [2033] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_hard.2.3.1`):  no theorem.  As a theorem
@@ -7662,15 +8409,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::d_hard.2
 By: reduce fork
-P [1952] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
+P [2009] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
             and defective_btty@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery) >>
-S [1983] ->
-Q [553] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+S [2040] ->
+Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ``` -/
 theorem «d_hard.2.4» :
-    holds (cond% << d_hard_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << d_hard_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -7696,6 +8443,8 @@ theorem «d_hard.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated) and defective_btty@now
@@ -7716,7 +8465,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_hard
 By: reduce succession
-P [538] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
+P [557] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
            and (upstream_occlusion@now and (exists v~Item that
                                               v in
                                              I[[upstream_occlusion::incomingBuffer::elements,now]]))
@@ -7756,8 +8505,8 @@ P [538] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_viol
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1995] accept AadlEvent via upstream_occlusion
-Q [1996] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+S [2052] accept AadlEvent via upstream_occlusion
+Q [2053] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and upstream_occlusion@now >>
 ```
 
@@ -7775,10 +8524,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_hard.2.1
 By: reduce succession
-P [1996] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [2053] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and upstream_occlusion@now >>
-S [2008] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
-Q [2005] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [2065] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
+Q [2062] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_hard.2.1.1`):  no theorem.  As a theorem
@@ -7795,10 +8544,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_hard.2.2
 By: reduce succession
-P [1996] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [2053] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and upstream_occlusion@now >>
-S [2013] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
-Q [2014] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+S [2070] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
+Q [2071] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_hard.2.2.1`):  no theorem.  As a theorem
@@ -7815,9 +8564,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_hard.2.2
 By: reduce succession
-P [2014] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
-S [2016] send alarm.itm via alarm
-Q [2012] << true >>
+P [2071] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+S [2073] send alarm.itm via alarm
+Q [2069] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_hard.2.2.2`):  no theorem.  As a theorem
@@ -7834,10 +8583,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_hard.2.3
 By: reduce succession
-P [1996] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [2053] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and upstream_occlusion@now >>
-S [2021] send new AadlEvent() via stop_pumping_completely
-Q [2020] << true >>
+S [2078] send new AadlEvent() via stop_pumping_completely
+Q [2077] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_hard.2.3.1`):  no theorem.  As a theorem
@@ -7852,15 +8601,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::uso_hard.2
 By: reduce fork
-P [1996] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
+P [2053] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
             and upstream_occlusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion) >>
-S [2027] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [2084] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «uso_hard.2.4» :
-    holds (cond% << uso_hard_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << uso_hard_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -7886,6 +8635,8 @@ theorem «uso_hard.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated) and upstream_occlusion@now
@@ -7906,7 +8657,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_hard
 By: reduce succession
-P [538] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
+P [557] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
            and (downstream_occlusion@now and (exists v~Item that
                                                 v in
                                            I[[downstream_occlusion::incomingBuffer::elements,now]]))
@@ -7946,8 +8697,8 @@ P [538] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_viol
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2039] accept AadlEvent via downstream_occlusion
-Q [2040] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+S [2096] accept AadlEvent via downstream_occlusion
+Q [2097] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and downstream_occlusion@now >>
 ```
 
@@ -7965,10 +8716,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_hard.2.1
 By: reduce succession
-P [2040] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [2097] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and downstream_occlusion@now >>
-S [2052] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
-Q [2049] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [2109] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
+Q [2106] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_hard.2.1.1`):  no theorem.  As a theorem
@@ -7985,10 +8736,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_hard.2.2
 By: reduce succession
-P [2040] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [2097] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and downstream_occlusion@now >>
-S [2057] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
-Q [2058] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [2114] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
+Q [2115] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_hard.2.2.1`):  no theorem.  As a theorem
@@ -8005,9 +8756,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_hard.2.2
 By: reduce succession
-P [2058] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
-S [2060] send alarm.itm via alarm
-Q [2056] << true >>
+P [2115] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [2117] send alarm.itm via alarm
+Q [2113] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_hard.2.2.2`):  no theorem.  As a theorem
@@ -8024,10 +8775,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_hard.2.3
 By: reduce succession
-P [2040] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [2097] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and downstream_occlusion@now >>
-S [2065] send new AadlEvent() via stop_pumping_completely
-Q [2064] << true >>
+S [2122] send new AadlEvent() via stop_pumping_completely
+Q [2121] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_hard.2.3.1`):  no theorem.  As a theorem
@@ -8042,15 +8793,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::dso_hard.2
 By: reduce fork
-P [2040] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
+P [2097] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
             and downstream_occlusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion) >>
-S [2071] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [2128] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso_hard.2.4» :
-    holds (cond% << dso_hard_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << dso_hard_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -8076,6 +8827,8 @@ theorem «dso_hard.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated) and downstream_occlusion@now
@@ -8096,7 +8849,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_hard
 By: reduce succession
-P [538] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
+P [557] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
            and (bubble@now and (exists v~Item that
                                   v in I[[bubble::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(hard_limit) ., now are
@@ -8135,8 +8888,8 @@ P [538] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_viol
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2083] accept AadlEvent via bubble
-Q [2084] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+S [2140] accept AadlEvent via bubble
+Q [2141] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and bubble@now >>
 ```
 
@@ -8154,10 +8907,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_hard.2.1
 By: reduce succession
-P [2084] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [2141] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and bubble@now >>
-S [2096] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
-Q [2093] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [2153] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
+Q [2150] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_hard.2.1.1`):  no theorem.  As a theorem
@@ -8174,10 +8927,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_hard.2.2
 By: reduce succession
-P [2084] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [2141] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and bubble@now >>
-S [2101] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
-Q [2102] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+S [2158] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
+Q [2159] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_hard.2.2.1`):  no theorem.  As a theorem
@@ -8194,9 +8947,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_hard.2.2
 By: reduce succession
-P [2102] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
-S [2104] send alarm.itm via alarm
-Q [2100] << true >>
+P [2159] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+S [2161] send alarm.itm via alarm
+Q [2157] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_hard.2.2.2`):  no theorem.  As a theorem
@@ -8213,10 +8966,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_hard.2.3
 By: reduce succession
-P [2084] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [2141] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and bubble@now >>
-S [2109] send new AadlEvent() via stop_pumping_completely
-Q [2108] << true >>
+S [2166] send new AadlEvent() via stop_pumping_completely
+Q [2165] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_hard.2.3.1`):  no theorem.  As a theorem
@@ -8231,14 +8984,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::bub_hard.2
 By: reduce fork
-P [2084] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
+P [2141] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
             and bubble@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line) >>
-S [2115] ->
-Q [561] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [2172] ->
+Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub_hard.2.4» :
-    holds (cond% << bub_hard_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << bub_hard_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -8264,6 +9017,8 @@ theorem «bub_hard.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated) and bubble@now
@@ -8281,7 +9036,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_prime
 By: reduce succession
-P [547] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
+P [566] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
            and (empty_res@now and (exists v~Item that
                                      v in I[[empty_res::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(prime_fail) ., now are
@@ -8320,8 +9075,8 @@ P [547] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2127] accept AadlEvent via empty_res
-Q [2128] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+S [2184] accept AadlEvent via empty_res
+Q [2185] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and empty_res@now >>
 ```
 
@@ -8339,10 +9094,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_prime.2.1
 By: reduce succession
-P [2128] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [2185] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and empty_res@now >>
-S [2140] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
-Q [2137] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [2197] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
+Q [2194] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_prime.2.1.1`):  no theorem.  As a theorem
@@ -8359,10 +9114,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_prime.2.2
 By: reduce succession
-P [2128] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [2185] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and empty_res@now >>
-S [2145] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
-Q [2146] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+S [2202] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
+Q [2203] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_prime.2.2.1`):  no theorem.  As a theorem
@@ -8379,9 +9134,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_prime.2.2
 By: reduce succession
-P [2146] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
-S [2148] send alarm.itm via alarm
-Q [2144] << true >>
+P [2203] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+S [2205] send alarm.itm via alarm
+Q [2201] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_prime.2.2.2`):  no theorem.  As a theorem
@@ -8398,10 +9153,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_prime.2.3
 By: reduce succession
-P [2128] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [2185] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and empty_res@now >>
-S [2153] send new AadlEvent() via stop_pumping_completely
-Q [2152] << true >>
+S [2210] send new AadlEvent() via stop_pumping_completely
+Q [2209] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_prime.2.3.1`):  no theorem.  As a theorem
@@ -8416,14 +9171,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::er_prime.2
 By: reduce fork
-P [2128] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
+P [2185] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
             and empty_res@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir) >>
-S [2159] ->
-Q [541] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [2216] ->
+Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er_prime.2.4» :
-    holds (cond% << er_prime_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << er_prime_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -8449,6 +9204,8 @@ theorem «er_prime.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure) and empty_res@now
@@ -8466,7 +9223,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_prime
 By: reduce succession
-P [547] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
+P [566] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
            and (pump_hpt@now and (exists v~Item that
                                     v in I[[pump_hpt::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(prime_fail) ., now are
@@ -8505,8 +9262,8 @@ P [547] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2171] accept AadlEvent via pump_hpt
-Q [2172] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and pump_hpt@now >>
+S [2228] accept AadlEvent via pump_hpt
+Q [2229] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and pump_hpt@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_prime.1`):  no theorem.  As a theorem
@@ -8523,9 +9280,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_prime.2.1
 By: reduce succession
-P [2172] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and pump_hpt@now >>
-S [2184] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
-Q [2181] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+P [2229] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and pump_hpt@now >>
+S [2241] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
+Q [2238] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_prime.2.1.1`):  no theorem.  As a theorem
@@ -8542,9 +9299,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_prime.2.2
 By: reduce succession
-P [2172] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and pump_hpt@now >>
-S [2189] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
-Q [2190] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+P [2229] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and pump_hpt@now >>
+S [2246] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
+Q [2247] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_prime.2.2.1`):  no theorem.  As a theorem
@@ -8561,9 +9318,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_prime.2.2
 By: reduce succession
-P [2190] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
-S [2192] send alarm.itm via alarm
-Q [2188] << true >>
+P [2247] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+S [2249] send alarm.itm via alarm
+Q [2245] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_prime.2.2.2`):  no theorem.  As a theorem
@@ -8580,9 +9337,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_prime.2.3
 By: reduce succession
-P [2172] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and pump_hpt@now >>
-S [2197] send new AadlEvent() via stop_pumping_completely
-Q [2196] << true >>
+P [2229] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and pump_hpt@now >>
+S [2254] send new AadlEvent() via stop_pumping_completely
+Q [2253] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_prime.2.3.1`):  no theorem.  As a theorem
@@ -8597,14 +9354,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::ph_prime.2
 By: reduce fork
-P [2172] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
+P [2229] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
             and pump_hpt@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated) >>
-S [2203] ->
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [2260] ->
+Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph_prime.2.4» :
-    holds (cond% << ph_prime_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << ph_prime_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -8630,6 +9387,8 @@ theorem «ph_prime.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure) and pump_hpt@now
@@ -8647,7 +9406,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_prime
 By: reduce succession
-P [547] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
+P [566] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
            and (defective_btty@now and (exists v~Item that
                                           v in I[[defective_btty::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(prime_fail) ., now are
@@ -8686,8 +9445,8 @@ P [547] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2215] accept AadlEvent via defective_btty
-Q [2216] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+S [2272] accept AadlEvent via defective_btty
+Q [2273] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and defective_btty@now >>
 ```
 
@@ -8705,10 +9464,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_prime.2.1
 By: reduce succession
-P [2216] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [2273] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and defective_btty@now >>
-S [2228] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
-Q [2225] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [2285] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
+Q [2282] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_prime.2.1.1`):  no theorem.  As a theorem
@@ -8725,10 +9484,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_prime.2.2
 By: reduce succession
-P [2216] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [2273] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and defective_btty@now >>
-S [2233] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
-Q [2234] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [2290] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
+Q [2291] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_prime.2.2.1`):  no theorem.  As a theorem
@@ -8745,9 +9504,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_prime.2.2
 By: reduce succession
-P [2234] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
-S [2236] send alarm.itm via alarm
-Q [2232] << true >>
+P [2291] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [2293] send alarm.itm via alarm
+Q [2289] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_prime.2.2.2`):  no theorem.  As a theorem
@@ -8764,10 +9523,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_prime.2.3
 By: reduce succession
-P [2216] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [2273] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and defective_btty@now >>
-S [2241] send new AadlEvent() via stop_pumping_completely
-Q [2240] << true >>
+S [2298] send new AadlEvent() via stop_pumping_completely
+Q [2297] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_prime.2.3.1`):  no theorem.  As a theorem
@@ -8782,15 +9541,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::d_prime.2
 By: reduce fork
-P [2216] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
+P [2273] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
             and defective_btty@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery) >>
-S [2247] ->
-Q [553] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+S [2304] ->
+Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ``` -/
 theorem «d_prime.2.4» :
-    holds (cond% << d_prime_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << d_prime_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -8816,6 +9575,8 @@ theorem «d_prime.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure) and defective_btty@now
@@ -8836,7 +9597,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_prime
 By: reduce succession
-P [547] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
+P [566] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
            and (upstream_occlusion@now and (exists v~Item that
                                               v in
                                              I[[upstream_occlusion::incomingBuffer::elements,now]]))
@@ -8876,8 +9637,8 @@ P [547] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2259] accept AadlEvent via upstream_occlusion
-Q [2260] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+S [2316] accept AadlEvent via upstream_occlusion
+Q [2317] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and upstream_occlusion@now >>
 ```
 
@@ -8895,10 +9656,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_prime.2.1
 By: reduce succession
-P [2260] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [2317] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and upstream_occlusion@now >>
-S [2272] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
-Q [2269] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [2329] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
+Q [2326] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_prime.2.1.1`):  no theorem.  As a theorem
@@ -8915,10 +9676,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_prime.2.2
 By: reduce succession
-P [2260] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [2317] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and upstream_occlusion@now >>
-S [2277] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
-Q [2278] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+S [2334] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
+Q [2335] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_prime.2.2.1`):  no theorem.  As a theorem
@@ -8935,9 +9696,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_prime.2.2
 By: reduce succession
-P [2278] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
-S [2280] send alarm.itm via alarm
-Q [2276] << true >>
+P [2335] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+S [2337] send alarm.itm via alarm
+Q [2333] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_prime.2.2.2`):  no theorem.  As a theorem
@@ -8954,10 +9715,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_prime.2.3
 By: reduce succession
-P [2260] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [2317] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and upstream_occlusion@now >>
-S [2285] send new AadlEvent() via stop_pumping_completely
-Q [2284] << true >>
+S [2342] send new AadlEvent() via stop_pumping_completely
+Q [2341] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_prime.2.3.1`):  no theorem.  As a theorem
@@ -8972,15 +9733,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::uso_prime.2
 By: reduce fork
-P [2260] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
+P [2317] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
             and upstream_occlusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion) >>
-S [2291] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [2348] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «uso_prime.2.4» :
-    holds (cond% << uso_prime_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << uso_prime_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -9006,6 +9767,8 @@ theorem «uso_prime.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure) and upstream_occlusion@now
@@ -9026,7 +9789,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_prime
 By: reduce succession
-P [547] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
+P [566] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
            and (downstream_occlusion@now and (exists v~Item that
                                                 v in
                                            I[[downstream_occlusion::incomingBuffer::elements,now]]))
@@ -9066,8 +9829,8 @@ P [547] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2303] accept AadlEvent via downstream_occlusion
-Q [2304] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+S [2360] accept AadlEvent via downstream_occlusion
+Q [2361] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and downstream_occlusion@now >>
 ```
 
@@ -9085,10 +9848,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_prime.2.1
 By: reduce succession
-P [2304] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [2361] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and downstream_occlusion@now >>
-S [2316] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
-Q [2313] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [2373] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
+Q [2370] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_prime.2.1.1`):  no theorem.  As a theorem
@@ -9105,10 +9868,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_prime.2.2
 By: reduce succession
-P [2304] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [2361] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and downstream_occlusion@now >>
-S [2321] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
-Q [2322] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [2378] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
+Q [2379] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_prime.2.2.1`):  no theorem.  As a theorem
@@ -9125,9 +9888,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_prime.2.2
 By: reduce succession
-P [2322] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
-S [2324] send alarm.itm via alarm
-Q [2320] << true >>
+P [2379] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [2381] send alarm.itm via alarm
+Q [2377] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_prime.2.2.2`):  no theorem.  As a theorem
@@ -9144,10 +9907,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_prime.2.3
 By: reduce succession
-P [2304] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [2361] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and downstream_occlusion@now >>
-S [2329] send new AadlEvent() via stop_pumping_completely
-Q [2328] << true >>
+S [2386] send new AadlEvent() via stop_pumping_completely
+Q [2385] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_prime.2.3.1`):  no theorem.  As a theorem
@@ -9162,15 +9925,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::dso_prime.2
 By: reduce fork
-P [2304] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
+P [2361] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
             and downstream_occlusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion) >>
-S [2335] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [2392] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso_prime.2.4» :
-    holds (cond% << dso_prime_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << dso_prime_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -9196,6 +9959,8 @@ theorem «dso_prime.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure) and downstream_occlusion@now
@@ -9216,7 +9981,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_prime
 By: reduce succession
-P [547] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
+P [566] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
            and (bubble@now and (exists v~Item that
                                   v in I[[bubble::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(prime_fail) ., now are
@@ -9255,8 +10020,8 @@ P [547] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2347] accept AadlEvent via bubble
-Q [2348] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and bubble@now >>
+S [2404] accept AadlEvent via bubble
+Q [2405] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and bubble@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_prime.1`):  no theorem.  As a theorem
@@ -9273,9 +10038,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_prime.2.1
 By: reduce succession
-P [2348] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and bubble@now >>
-S [2360] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
-Q [2357] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+P [2405] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and bubble@now >>
+S [2417] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
+Q [2414] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_prime.2.1.1`):  no theorem.  As a theorem
@@ -9292,9 +10057,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_prime.2.2
 By: reduce succession
-P [2348] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and bubble@now >>
-S [2365] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
-Q [2366] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+P [2405] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and bubble@now >>
+S [2422] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
+Q [2423] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_prime.2.2.1`):  no theorem.  As a theorem
@@ -9311,9 +10076,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_prime.2.2
 By: reduce succession
-P [2366] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
-S [2368] send alarm.itm via alarm
-Q [2364] << true >>
+P [2423] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+S [2425] send alarm.itm via alarm
+Q [2421] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_prime.2.2.2`):  no theorem.  As a theorem
@@ -9330,9 +10095,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_prime.2.3
 By: reduce succession
-P [2348] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and bubble@now >>
-S [2373] send new AadlEvent() via stop_pumping_completely
-Q [2372] << true >>
+P [2405] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure and bubble@now >>
+S [2430] send new AadlEvent() via stop_pumping_completely
+Q [2429] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_prime.2.3.1`):  no theorem.  As a theorem
@@ -9347,14 +10112,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::bub_prime.2
 By: reduce fork
-P [2348] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
+P [2405] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
             and bubble@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line) >>
-S [2379] ->
-Q [561] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [2436] ->
+Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub_prime.2.4» :
-    holds (cond% << bub_prime_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << bub_prime_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -9380,6 +10145,8 @@ theorem «bub_prime.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure) and bubble@now
@@ -9397,7 +10164,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_btty
 By: reduce succession
-P [553] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
            and (empty_res@now and (exists v~Item that
                                      v in I[[empty_res::incomingBuffer::elements,now]]))
@@ -9437,8 +10204,8 @@ P [553] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2391] accept AadlEvent via empty_res
-Q [2392] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+S [2448] accept AadlEvent via empty_res
+Q [2449] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and empty_res@now >>
 ```
@@ -9457,11 +10224,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_btty.2.1
 By: reduce succession
-P [2392] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2449] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and empty_res@now >>
-S [2405] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
-Q [2402] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [2462] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
+Q [2459] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_btty.2.1.1`):  no theorem.  As a theorem
@@ -9478,11 +10245,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_btty.2.2
 By: reduce succession
-P [2392] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2449] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and empty_res@now >>
-S [2410] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
-Q [2411] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+S [2467] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
+Q [2468] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_btty.2.2.1`):  no theorem.  As a theorem
@@ -9499,9 +10266,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_btty.2.2
 By: reduce succession
-P [2411] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
-S [2413] send alarm.itm via alarm
-Q [2409] << true >>
+P [2468] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+S [2470] send alarm.itm via alarm
+Q [2466] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_btty.2.2.2`):  no theorem.  As a theorem
@@ -9518,11 +10285,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_btty.2.3
 By: reduce succession
-P [2392] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2449] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and empty_res@now >>
-S [2418] send new AadlEvent() via stop_pumping_completely
-Q [2417] << true >>
+S [2475] send new AadlEvent() via stop_pumping_completely
+Q [2474] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_btty.2.3.1`):  no theorem.  As a theorem
@@ -9537,13 +10304,13 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::er_btty.2
 By: reduce fork
-P [2392] << empty_res@now
+P [2449] << empty_res@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir) >>
-S [2424] ->
-Q [541] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [2481] ->
+Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er_btty.2.4» :
-    holds (cond% << er_btty_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << er_btty_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -9569,6 +10336,8 @@ theorem «er_btty.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((empty_res@now and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir))
@@ -9585,7 +10354,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_btty
 By: reduce succession
-P [553] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
            and (pump_hpt@now and (exists v~Item that
                                     v in I[[pump_hpt::incomingBuffer::elements,now]]))
@@ -9625,8 +10394,8 @@ P [553] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2436] accept AadlEvent via pump_hpt
-Q [2437] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+S [2493] accept AadlEvent via pump_hpt
+Q [2494] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery) and pump_hpt@now >>
 ```
 
@@ -9644,10 +10413,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_btty.2.1
 By: reduce succession
-P [2437] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2494] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery) and pump_hpt@now >>
-S [2450] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
-Q [2447] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [2507] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
+Q [2504] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_btty.2.1.1`):  no theorem.  As a theorem
@@ -9664,10 +10433,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_btty.2.2
 By: reduce succession
-P [2437] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2494] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery) and pump_hpt@now >>
-S [2455] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
-Q [2456] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+S [2512] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
+Q [2513] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_btty.2.2.1`):  no theorem.  As a theorem
@@ -9684,9 +10453,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_btty.2.2
 By: reduce succession
-P [2456] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
-S [2458] send alarm.itm via alarm
-Q [2454] << true >>
+P [2513] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+S [2515] send alarm.itm via alarm
+Q [2511] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_btty.2.2.2`):  no theorem.  As a theorem
@@ -9703,10 +10472,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_btty.2.3
 By: reduce succession
-P [2437] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2494] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery) and pump_hpt@now >>
-S [2463] send new AadlEvent() via stop_pumping_completely
-Q [2462] << true >>
+S [2520] send new AadlEvent() via stop_pumping_completely
+Q [2519] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_btty.2.3.1`):  no theorem.  As a theorem
@@ -9721,13 +10490,13 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::ph_btty.2
 By: reduce fork
-P [2437] << pump_hpt@now
+P [2494] << pump_hpt@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated) >>
-S [2469] ->
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [2526] ->
+Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph_btty.2.4» :
-    holds (cond% << ph_btty_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << ph_btty_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -9753,6 +10522,8 @@ theorem «ph_btty.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((pump_hpt@now and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated))
@@ -9769,7 +10540,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_btty
 By: reduce succession
-P [553] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
            and (defective_btty@now and (exists v~Item that
                                           v in I[[defective_btty::incomingBuffer::elements,now]]))
@@ -9809,8 +10580,8 @@ P [553] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2481] accept AadlEvent via defective_btty
-Q [2482] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+S [2538] accept AadlEvent via defective_btty
+Q [2539] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and defective_btty@now >>
 ```
@@ -9829,11 +10600,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_btty.2.1
 By: reduce succession
-P [2482] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2539] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and defective_btty@now >>
-S [2495] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
-Q [2492] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [2552] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
+Q [2549] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_btty.2.1.1`):  no theorem.  As a theorem
@@ -9850,11 +10621,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_btty.2.2
 By: reduce succession
-P [2482] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2539] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and defective_btty@now >>
-S [2500] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
-Q [2501] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [2557] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
+Q [2558] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_btty.2.2.1`):  no theorem.  As a theorem
@@ -9871,9 +10642,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_btty.2.2
 By: reduce succession
-P [2501] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
-S [2503] send alarm.itm via alarm
-Q [2499] << true >>
+P [2558] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [2560] send alarm.itm via alarm
+Q [2556] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_btty.2.2.2`):  no theorem.  As a theorem
@@ -9890,11 +10661,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_btty.2.3
 By: reduce succession
-P [2482] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2539] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and defective_btty@now >>
-S [2508] send new AadlEvent() via stop_pumping_completely
-Q [2507] << true >>
+S [2565] send new AadlEvent() via stop_pumping_completely
+Q [2564] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_btty.2.3.1`):  no theorem.  As a theorem
@@ -9909,14 +10680,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::d_btty.2
 By: reduce fork
-P [2482] << defective_btty@now
+P [2539] << defective_btty@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery) >>
-S [2514] ->
-Q [553] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+S [2571] ->
+Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ``` -/
 theorem «d_btty.2.4» :
-    holds (cond% << d_btty_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << d_btty_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -9942,6 +10713,8 @@ theorem «d_btty.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((defective_btty@now and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery))
@@ -9961,7 +10734,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_btty
 By: reduce succession
-P [553] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
            and (upstream_occlusion@now and (exists v~Item that
                                               v in
@@ -10002,8 +10775,8 @@ P [553] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2526] accept AadlEvent via upstream_occlusion
-Q [2527] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+S [2583] accept AadlEvent via upstream_occlusion
+Q [2584] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and upstream_occlusion@now >>
 ```
@@ -10022,11 +10795,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_btty.2.1
 By: reduce succession
-P [2527] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2584] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and upstream_occlusion@now >>
-S [2540] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
-Q [2537] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [2597] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
+Q [2594] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_btty.2.1.1`):  no theorem.  As a theorem
@@ -10043,11 +10816,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_btty.2.2
 By: reduce succession
-P [2527] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2584] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and upstream_occlusion@now >>
-S [2545] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
-Q [2546] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+S [2602] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
+Q [2603] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_btty.2.2.1`):  no theorem.  As a theorem
@@ -10064,9 +10837,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_btty.2.2
 By: reduce succession
-P [2546] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
-S [2548] send alarm.itm via alarm
-Q [2544] << true >>
+P [2603] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+S [2605] send alarm.itm via alarm
+Q [2601] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_btty.2.2.2`):  no theorem.  As a theorem
@@ -10083,11 +10856,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_btty.2.3
 By: reduce succession
-P [2527] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2584] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and upstream_occlusion@now >>
-S [2553] send new AadlEvent() via stop_pumping_completely
-Q [2552] << true >>
+S [2610] send new AadlEvent() via stop_pumping_completely
+Q [2609] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_btty.2.3.1`):  no theorem.  As a theorem
@@ -10102,14 +10875,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::uso_btty.2
 By: reduce fork
-P [2527] << upstream_occlusion@now
+P [2584] << upstream_occlusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion) >>
-S [2559] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [2616] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «uso_btty.2.4» :
-    holds (cond% << uso_btty_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << uso_btty_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -10135,6 +10908,8 @@ theorem «uso_btty.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((upstream_occlusion@now and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion))
@@ -10154,7 +10929,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_btty
 By: reduce succession
-P [553] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
            and (downstream_occlusion@now and (exists v~Item that
                                                 v in
@@ -10195,8 +10970,8 @@ P [553] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2571] accept AadlEvent via downstream_occlusion
-Q [2572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+S [2628] accept AadlEvent via downstream_occlusion
+Q [2629] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and downstream_occlusion@now >>
 ```
@@ -10215,11 +10990,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_btty.2.1
 By: reduce succession
-P [2572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2629] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and downstream_occlusion@now >>
-S [2585] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
-Q [2582] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [2642] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
+Q [2639] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_btty.2.1.1`):  no theorem.  As a theorem
@@ -10236,11 +11011,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_btty.2.2
 By: reduce succession
-P [2572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2629] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and downstream_occlusion@now >>
-S [2590] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
-Q [2591] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [2647] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
+Q [2648] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_btty.2.2.1`):  no theorem.  As a theorem
@@ -10257,9 +11032,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_btty.2.2
 By: reduce succession
-P [2591] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
-S [2593] send alarm.itm via alarm
-Q [2589] << true >>
+P [2648] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [2650] send alarm.itm via alarm
+Q [2646] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_btty.2.2.2`):  no theorem.  As a theorem
@@ -10276,11 +11051,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_btty.2.3
 By: reduce succession
-P [2572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2629] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and downstream_occlusion@now >>
-S [2598] send new AadlEvent() via stop_pumping_completely
-Q [2597] << true >>
+S [2655] send new AadlEvent() via stop_pumping_completely
+Q [2654] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_btty.2.3.1`):  no theorem.  As a theorem
@@ -10295,14 +11070,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::dso_btty.2
 By: reduce fork
-P [2572] << downstream_occlusion@now
+P [2629] << downstream_occlusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion) >>
-S [2604] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [2661] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso_btty.2.4» :
-    holds (cond% << dso_btty_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << dso_btty_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -10328,6 +11103,8 @@ theorem «dso_btty.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((downstream_occlusion@now and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion))
@@ -10347,7 +11124,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_btty
 By: reduce succession
-P [553] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
            and (bubble@now and (exists v~Item that
                                   v in I[[bubble::incomingBuffer::elements,now]]))
@@ -10387,8 +11164,8 @@ P [553] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2616] accept AadlEvent via bubble
-Q [2617] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+S [2673] accept AadlEvent via bubble
+Q [2674] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery) and bubble@now >>
 ```
 
@@ -10406,10 +11183,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_btty.2.1
 By: reduce succession
-P [2617] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2674] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery) and bubble@now >>
-S [2630] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
-Q [2627] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [2687] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
+Q [2684] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_btty.2.1.1`):  no theorem.  As a theorem
@@ -10426,10 +11203,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_btty.2.2
 By: reduce succession
-P [2617] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2674] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery) and bubble@now >>
-S [2635] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
-Q [2636] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+S [2692] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
+Q [2693] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_btty.2.2.1`):  no theorem.  As a theorem
@@ -10446,9 +11223,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_btty.2.2
 By: reduce succession
-P [2636] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
-S [2638] send alarm.itm via alarm
-Q [2634] << true >>
+P [2693] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+S [2695] send alarm.itm via alarm
+Q [2691] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_btty.2.2.2`):  no theorem.  As a theorem
@@ -10465,10 +11242,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_btty.2.3
 By: reduce succession
-P [2617] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [2674] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery) and bubble@now >>
-S [2643] send new AadlEvent() via stop_pumping_completely
-Q [2642] << true >>
+S [2700] send new AadlEvent() via stop_pumping_completely
+Q [2699] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_btty.2.3.1`):  no theorem.  As a theorem
@@ -10483,13 +11260,13 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::bub_btty.2
 By: reduce fork
-P [2617] << bubble@now
+P [2674] << bubble@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line) >>
-S [2649] ->
-Q [561] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [2706] ->
+Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub_btty.2.4» :
-    holds (cond% << bub_btty_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << bub_btty_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -10515,6 +11292,8 @@ theorem «bub_btty.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((bubble@now and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line))
@@ -10531,7 +11310,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_over
 By: reduce succession
-P [564] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [583] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
            and (empty_res@now and (exists v~Item that
@@ -10572,8 +11351,8 @@ P [564] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2661] accept AadlEvent via empty_res
-Q [2662] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+S [2718] accept AadlEvent via empty_res
+Q [2719] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and empty_res@now >>
@@ -10593,12 +11372,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_over.2.1
 By: reduce succession
-P [2662] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2719] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and empty_res@now >>
-S [2676] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
-Q [2673] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [2733] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
+Q [2730] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_over.2.1.1`):  no theorem.  As a theorem
@@ -10615,12 +11394,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_over.2.2
 By: reduce succession
-P [2662] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2719] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and empty_res@now >>
-S [2681] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
-Q [2682] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+S [2738] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
+Q [2739] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_over.2.2.1`):  no theorem.  As a theorem
@@ -10637,9 +11416,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_over.2.2
 By: reduce succession
-P [2682] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
-S [2684] send alarm.itm via alarm
-Q [2680] << true >>
+P [2739] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+S [2741] send alarm.itm via alarm
+Q [2737] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_over.2.2.2`):  no theorem.  As a theorem
@@ -10656,12 +11435,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_over.2.3
 By: reduce succession
-P [2662] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2719] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and empty_res@now >>
-S [2689] send new AadlEvent() via stop_pumping_completely
-Q [2688] << true >>
+S [2746] send new AadlEvent() via stop_pumping_completely
+Q [2745] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_over.2.3.1`):  no theorem.  As a theorem
@@ -10676,13 +11455,13 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::er_over.2
 By: reduce fork
-P [2662] << empty_res@now
+P [2719] << empty_res@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir) >>
-S [2695] ->
-Q [541] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [2752] ->
+Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er_over.2.4» :
-    holds (cond% << er_over_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << er_over_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -10708,6 +11487,8 @@ theorem «er_over.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((empty_res@now and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir))
@@ -10724,7 +11505,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_over
 By: reduce succession
-P [564] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [583] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
            and (pump_hpt@now and (exists v~Item that
@@ -10765,8 +11546,8 @@ P [564] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2707] accept AadlEvent via pump_hpt
-Q [2708] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+S [2764] accept AadlEvent via pump_hpt
+Q [2765] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and pump_hpt@now >>
@@ -10786,12 +11567,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_over.2.1
 By: reduce succession
-P [2708] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2765] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and pump_hpt@now >>
-S [2722] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
-Q [2719] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [2779] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
+Q [2776] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_over.2.1.1`):  no theorem.  As a theorem
@@ -10808,12 +11589,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_over.2.2
 By: reduce succession
-P [2708] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2765] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and pump_hpt@now >>
-S [2727] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
-Q [2728] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+S [2784] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
+Q [2785] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_over.2.2.1`):  no theorem.  As a theorem
@@ -10830,9 +11611,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_over.2.2
 By: reduce succession
-P [2728] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
-S [2730] send alarm.itm via alarm
-Q [2726] << true >>
+P [2785] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+S [2787] send alarm.itm via alarm
+Q [2783] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_over.2.2.2`):  no theorem.  As a theorem
@@ -10849,12 +11630,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_over.2.3
 By: reduce succession
-P [2708] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2765] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and pump_hpt@now >>
-S [2735] send new AadlEvent() via stop_pumping_completely
-Q [2734] << true >>
+S [2792] send new AadlEvent() via stop_pumping_completely
+Q [2791] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_over.2.3.1`):  no theorem.  As a theorem
@@ -10869,13 +11650,13 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::ph_over.2
 By: reduce fork
-P [2708] << pump_hpt@now
+P [2765] << pump_hpt@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated) >>
-S [2741] ->
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [2798] ->
+Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph_over.2.4» :
-    holds (cond% << ph_over_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << ph_over_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -10901,6 +11682,8 @@ theorem «ph_over.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((pump_hpt@now and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated))
@@ -10917,7 +11700,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_over
 By: reduce succession
-P [564] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [583] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
            and (defective_btty@now and (exists v~Item that
@@ -10958,8 +11741,8 @@ P [564] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2753] accept AadlEvent via defective_btty
-Q [2754] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+S [2810] accept AadlEvent via defective_btty
+Q [2811] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and defective_btty@now >>
@@ -10979,12 +11762,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_over.2.1
 By: reduce succession
-P [2754] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2811] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and defective_btty@now >>
-S [2768] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
-Q [2765] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [2825] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
+Q [2822] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_over.2.1.1`):  no theorem.  As a theorem
@@ -11001,12 +11784,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_over.2.2
 By: reduce succession
-P [2754] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2811] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and defective_btty@now >>
-S [2773] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
-Q [2774] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [2830] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
+Q [2831] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_over.2.2.1`):  no theorem.  As a theorem
@@ -11023,9 +11806,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_over.2.2
 By: reduce succession
-P [2774] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
-S [2776] send alarm.itm via alarm
-Q [2772] << true >>
+P [2831] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [2833] send alarm.itm via alarm
+Q [2829] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_over.2.2.2`):  no theorem.  As a theorem
@@ -11042,12 +11825,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_over.2.3
 By: reduce succession
-P [2754] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2811] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and defective_btty@now >>
-S [2781] send new AadlEvent() via stop_pumping_completely
-Q [2780] << true >>
+S [2838] send new AadlEvent() via stop_pumping_completely
+Q [2837] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_over.2.3.1`):  no theorem.  As a theorem
@@ -11062,14 +11845,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::d_over.2
 By: reduce fork
-P [2754] << defective_btty@now
+P [2811] << defective_btty@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery) >>
-S [2787] ->
-Q [553] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+S [2844] ->
+Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ``` -/
 theorem «d_over.2.4» :
-    holds (cond% << d_over_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << d_over_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -11095,6 +11878,8 @@ theorem «d_over.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((defective_btty@now and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery))
@@ -11114,7 +11899,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_over
 By: reduce succession
-P [564] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [583] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
            and (upstream_occlusion@now and (exists v~Item that
@@ -11156,8 +11941,8 @@ P [564] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2799] accept AadlEvent via upstream_occlusion
-Q [2800] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+S [2856] accept AadlEvent via upstream_occlusion
+Q [2857] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and upstream_occlusion@now >>
@@ -11177,12 +11962,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_over.2.1
 By: reduce succession
-P [2800] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2857] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and upstream_occlusion@now >>
-S [2814] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
-Q [2811] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [2871] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
+Q [2868] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_over.2.1.1`):  no theorem.  As a theorem
@@ -11199,12 +11984,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_over.2.2
 By: reduce succession
-P [2800] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2857] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and upstream_occlusion@now >>
-S [2819] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
-Q [2820] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+S [2876] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
+Q [2877] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_over.2.2.1`):  no theorem.  As a theorem
@@ -11221,9 +12006,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_over.2.2
 By: reduce succession
-P [2820] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
-S [2822] send alarm.itm via alarm
-Q [2818] << true >>
+P [2877] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+S [2879] send alarm.itm via alarm
+Q [2875] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_over.2.2.2`):  no theorem.  As a theorem
@@ -11240,12 +12025,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_over.2.3
 By: reduce succession
-P [2800] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2857] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and upstream_occlusion@now >>
-S [2827] send new AadlEvent() via stop_pumping_completely
-Q [2826] << true >>
+S [2884] send new AadlEvent() via stop_pumping_completely
+Q [2883] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_over.2.3.1`):  no theorem.  As a theorem
@@ -11260,14 +12045,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::uso_over.2
 By: reduce fork
-P [2800] << upstream_occlusion@now
+P [2857] << upstream_occlusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion) >>
-S [2833] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [2890] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «uso_over.2.4» :
-    holds (cond% << uso_over_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << uso_over_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -11293,6 +12078,8 @@ theorem «uso_over.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((upstream_occlusion@now and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion))
@@ -11312,7 +12099,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_over
 By: reduce succession
-P [564] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [583] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
            and (downstream_occlusion@now and (exists v~Item that
@@ -11354,8 +12141,8 @@ P [564] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2845] accept AadlEvent via downstream_occlusion
-Q [2846] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+S [2902] accept AadlEvent via downstream_occlusion
+Q [2903] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and downstream_occlusion@now >>
@@ -11375,12 +12162,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_over.2.1
 By: reduce succession
-P [2846] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2903] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and downstream_occlusion@now >>
-S [2860] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
-Q [2857] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [2917] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
+Q [2914] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_over.2.1.1`):  no theorem.  As a theorem
@@ -11397,12 +12184,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_over.2.2
 By: reduce succession
-P [2846] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2903] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and downstream_occlusion@now >>
-S [2865] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
-Q [2866] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [2922] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
+Q [2923] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_over.2.2.1`):  no theorem.  As a theorem
@@ -11419,9 +12206,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_over.2.2
 By: reduce succession
-P [2866] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
-S [2868] send alarm.itm via alarm
-Q [2864] << true >>
+P [2923] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [2925] send alarm.itm via alarm
+Q [2921] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_over.2.2.2`):  no theorem.  As a theorem
@@ -11438,12 +12225,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_over.2.3
 By: reduce succession
-P [2846] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2903] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and downstream_occlusion@now >>
-S [2873] send new AadlEvent() via stop_pumping_completely
-Q [2872] << true >>
+S [2930] send new AadlEvent() via stop_pumping_completely
+Q [2929] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_over.2.3.1`):  no theorem.  As a theorem
@@ -11458,14 +12245,14 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::dso_over.2
 By: reduce fork
-P [2846] << downstream_occlusion@now
+P [2903] << downstream_occlusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion) >>
-S [2879] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [2936] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso_over.2.4» :
-    holds (cond% << dso_over_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << dso_over_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -11491,6 +12278,8 @@ theorem «dso_over.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((downstream_occlusion@now and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion))
@@ -11510,7 +12299,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_over
 By: reduce succession
-P [564] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [583] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
            and (bubble@now and (exists v~Item that
@@ -11551,8 +12340,8 @@ P [564] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2891] accept AadlEvent via bubble
-Q [2892] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+S [2948] accept AadlEvent via bubble
+Q [2949] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and bubble@now >>
@@ -11572,12 +12361,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_over.2.1
 By: reduce succession
-P [2892] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2949] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and bubble@now >>
-S [2906] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
-Q [2903] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [2963] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
+Q [2960] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_over.2.1.1`):  no theorem.  As a theorem
@@ -11594,12 +12383,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_over.2.2
 By: reduce succession
-P [2892] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2949] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and bubble@now >>
-S [2911] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
-Q [2912] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+S [2968] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
+Q [2969] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_over.2.2.1`):  no theorem.  As a theorem
@@ -11616,9 +12405,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_over.2.2
 By: reduce succession
-P [2912] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
-S [2914] send alarm.itm via alarm
-Q [2910] << true >>
+P [2969] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+S [2971] send alarm.itm via alarm
+Q [2967] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_over.2.2.2`):  no theorem.  As a theorem
@@ -11635,12 +12424,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_over.2.3
 By: reduce succession
-P [2892] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [2949] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and bubble@now >>
-S [2919] send new AadlEvent() via stop_pumping_completely
-Q [2918] << true >>
+S [2976] send new AadlEvent() via stop_pumping_completely
+Q [2975] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_over.2.3.1`):  no theorem.  As a theorem
@@ -11655,13 +12444,13 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::bub_over.2
 By: reduce fork
-P [2892] << bubble@now
+P [2949] << bubble@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line) >>
-S [2925] ->
-Q [561] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [2982] ->
+Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub_over.2.4» :
-    holds (cond% << bub_over_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << bub_over_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -11687,6 +12476,8 @@ theorem «bub_over.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((bubble@now and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line))
@@ -11703,7 +12494,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_under
 By: reduce succession
-P [569] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [588] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
            and (empty_res@now and (exists v~Item that
@@ -11744,8 +12535,8 @@ P [569] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfu
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2937] accept AadlEvent via empty_res
-Q [2938] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+S [2994] accept AadlEvent via empty_res
+Q [2995] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and empty_res@now >>
@@ -11765,12 +12556,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_under.2.1
 By: reduce succession
-P [2938] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [2995] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and empty_res@now >>
-S [2952] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
-Q [2949] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [3009] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
+Q [3006] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_under.2.1.1`):  no theorem.  As a theorem
@@ -11787,12 +12578,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_under.2.2
 By: reduce succession
-P [2938] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [2995] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and empty_res@now >>
-S [2957] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
-Q [2958] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+S [3014] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
+Q [3015] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_under.2.2.1`):  no theorem.  As a theorem
@@ -11809,9 +12600,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_under.2.2
 By: reduce succession
-P [2958] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
-S [2960] send alarm.itm via alarm
-Q [2956] << true >>
+P [3015] << I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
+S [3017] send alarm.itm via alarm
+Q [3013] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_under.2.2.2`):  no theorem.  As a theorem
@@ -11828,12 +12619,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er_under.2.3
 By: reduce succession
-P [2938] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [2995] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and empty_res@now >>
-S [2965] send new AadlEvent() via stop_pumping_completely
-Q [2964] << true >>
+S [3022] send new AadlEvent() via stop_pumping_completely
+Q [3021] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er_under.2.3.1`):  no theorem.  As a theorem
@@ -11848,16 +12639,16 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::er_under.2
 By: reduce fork
-P [2938] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [2995] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
             and empty_res@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir) >>
-S [2971] ->
-Q [541] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [3028] ->
+Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er_under.2.4» :
-    holds (cond% << er_under_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << er_under_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -11883,6 +12674,8 @@ theorem «er_under.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
@@ -11902,7 +12695,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_under
 By: reduce succession
-P [569] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [588] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
            and (pump_hpt@now and (exists v~Item that
@@ -11943,8 +12736,8 @@ P [569] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfu
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [2983] accept AadlEvent via pump_hpt
-Q [2984] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+S [3040] accept AadlEvent via pump_hpt
+Q [3041] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and pump_hpt@now >>
@@ -11964,12 +12757,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_under.2.1
 By: reduce succession
-P [2984] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3041] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and pump_hpt@now >>
-S [2998] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
-Q [2995] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [3055] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
+Q [3052] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_under.2.1.1`):  no theorem.  As a theorem
@@ -11986,12 +12779,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_under.2.2
 By: reduce succession
-P [2984] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3041] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and pump_hpt@now >>
-S [3003] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
-Q [3004] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+S [3060] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
+Q [3061] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_under.2.2.1`):  no theorem.  As a theorem
@@ -12008,9 +12801,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_under.2.2
 By: reduce succession
-P [3004] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
-S [3006] send alarm.itm via alarm
-Q [3002] << true >>
+P [3061] << I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
+S [3063] send alarm.itm via alarm
+Q [3059] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_under.2.2.2`):  no theorem.  As a theorem
@@ -12027,12 +12820,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph_under.2.3
 By: reduce succession
-P [2984] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3041] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and pump_hpt@now >>
-S [3011] send new AadlEvent() via stop_pumping_completely
-Q [3010] << true >>
+S [3068] send new AadlEvent() via stop_pumping_completely
+Q [3067] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph_under.2.3.1`):  no theorem.  As a theorem
@@ -12047,16 +12840,16 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::ph_under.2
 By: reduce fork
-P [2984] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3041] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
             and pump_hpt@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated) >>
-S [3017] ->
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [3074] ->
+Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph_under.2.4» :
-    holds (cond% << ph_under_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << ph_under_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -12082,6 +12875,8 @@ theorem «ph_under.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
@@ -12101,7 +12896,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_under
 By: reduce succession
-P [569] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [588] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
            and (defective_btty@now and (exists v~Item that
@@ -12142,8 +12937,8 @@ P [569] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfu
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [3029] accept AadlEvent via defective_btty
-Q [3030] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+S [3086] accept AadlEvent via defective_btty
+Q [3087] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and defective_btty@now >>
@@ -12163,12 +12958,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_under.2.1
 By: reduce succession
-P [3030] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3087] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and defective_btty@now >>
-S [3044] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
-Q [3041] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [3101] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
+Q [3098] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_under.2.1.1`):  no theorem.  As a theorem
@@ -12185,12 +12980,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_under.2.2
 By: reduce succession
-P [3030] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3087] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and defective_btty@now >>
-S [3049] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
-Q [3050] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [3106] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
+Q [3107] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_under.2.2.1`):  no theorem.  As a theorem
@@ -12207,9 +13002,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_under.2.2
 By: reduce succession
-P [3050] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
-S [3052] send alarm.itm via alarm
-Q [3048] << true >>
+P [3107] << I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
+S [3109] send alarm.itm via alarm
+Q [3105] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_under.2.2.2`):  no theorem.  As a theorem
@@ -12226,12 +13021,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d_under.2.3
 By: reduce succession
-P [3030] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3087] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and defective_btty@now >>
-S [3057] send new AadlEvent() via stop_pumping_completely
-Q [3056] << true >>
+S [3114] send new AadlEvent() via stop_pumping_completely
+Q [3113] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d_under.2.3.1`):  no theorem.  As a theorem
@@ -12246,17 +13041,17 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::d_under.2
 By: reduce fork
-P [3030] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3087] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
             and defective_btty@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery) >>
-S [3063] ->
-Q [553] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+S [3120] ->
+Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ``` -/
 theorem «d_under.2.4» :
-    holds (cond% << d_under_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << d_under_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -12282,6 +13077,8 @@ theorem «d_under.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
@@ -12304,7 +13101,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_under
 By: reduce succession
-P [569] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [588] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
            and (upstream_occlusion@now and (exists v~Item that
@@ -12346,8 +13143,8 @@ P [569] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfu
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [3075] accept AadlEvent via upstream_occlusion
-Q [3076] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+S [3132] accept AadlEvent via upstream_occlusion
+Q [3133] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and upstream_occlusion@now >>
@@ -12367,12 +13164,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_under.2.1
 By: reduce succession
-P [3076] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3133] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and upstream_occlusion@now >>
-S [3090] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
-Q [3087] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [3147] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
+Q [3144] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_under.2.1.1`):  no theorem.  As a theorem
@@ -12389,12 +13186,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_under.2.2
 By: reduce succession
-P [3076] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3133] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and upstream_occlusion@now >>
-S [3095] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
-Q [3096] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+S [3152] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
+Q [3153] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_under.2.2.1`):  no theorem.  As a theorem
@@ -12411,9 +13208,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_under.2.2
 By: reduce succession
-P [3096] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
-S [3098] send alarm.itm via alarm
-Q [3094] << true >>
+P [3153] << I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
+S [3155] send alarm.itm via alarm
+Q [3151] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_under.2.2.2`):  no theorem.  As a theorem
@@ -12430,12 +13227,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso_under.2.3
 By: reduce succession
-P [3076] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3133] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and upstream_occlusion@now >>
-S [3103] send new AadlEvent() via stop_pumping_completely
-Q [3102] << true >>
+S [3160] send new AadlEvent() via stop_pumping_completely
+Q [3159] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso_under.2.3.1`):  no theorem.  As a theorem
@@ -12450,17 +13247,17 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::uso_under.2
 By: reduce fork
-P [3076] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3133] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
             and upstream_occlusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion) >>
-S [3109] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [3166] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «uso_under.2.4» :
-    holds (cond% << uso_under_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << uso_under_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -12486,6 +13283,8 @@ theorem «uso_under.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
@@ -12508,7 +13307,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_under
 By: reduce succession
-P [569] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [588] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
            and (downstream_occlusion@now and (exists v~Item that
@@ -12550,8 +13349,8 @@ P [569] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfu
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [3121] accept AadlEvent via downstream_occlusion
-Q [3122] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+S [3178] accept AadlEvent via downstream_occlusion
+Q [3179] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and downstream_occlusion@now >>
@@ -12571,12 +13370,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_under.2.1
 By: reduce succession
-P [3122] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3179] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and downstream_occlusion@now >>
-S [3136] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
-Q [3133] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [3193] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
+Q [3190] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_under.2.1.1`):  no theorem.  As a theorem
@@ -12593,12 +13392,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_under.2.2
 By: reduce succession
-P [3122] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3179] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and downstream_occlusion@now >>
-S [3141] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
-Q [3142] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [3198] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
+Q [3199] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_under.2.2.1`):  no theorem.  As a theorem
@@ -12615,9 +13414,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_under.2.2
 By: reduce succession
-P [3142] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
-S [3144] send alarm.itm via alarm
-Q [3140] << true >>
+P [3199] << I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
+S [3201] send alarm.itm via alarm
+Q [3197] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_under.2.2.2`):  no theorem.  As a theorem
@@ -12634,12 +13433,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso_under.2.3
 By: reduce succession
-P [3122] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3179] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and downstream_occlusion@now >>
-S [3149] send new AadlEvent() via stop_pumping_completely
-Q [3148] << true >>
+S [3206] send new AadlEvent() via stop_pumping_completely
+Q [3205] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso_under.2.3.1`):  no theorem.  As a theorem
@@ -12654,17 +13453,17 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::dso_under.2
 By: reduce fork
-P [3122] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3179] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
             and downstream_occlusion@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion) >>
-S [3155] ->
-Q [557] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [3212] ->
+Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso_under.2.4» :
-    holds (cond% << dso_under_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << dso_under_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -12690,6 +13489,8 @@ theorem «dso_under.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
@@ -12712,7 +13513,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_under
 By: reduce succession
-P [569] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [588] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
            and (bubble@now and (exists v~Item that
@@ -12753,8 +13554,8 @@ P [569] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfu
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [3167] accept AadlEvent via bubble
-Q [3168] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+S [3224] accept AadlEvent via bubble
+Q [3225] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and bubble@now >>
@@ -12774,12 +13575,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_under.2.1
 By: reduce succession
-P [3168] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3225] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and bubble@now >>
-S [3182] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
-Q [3179] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [3239] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
+Q [3236] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_under.2.1.1`):  no theorem.  As a theorem
@@ -12796,12 +13597,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_under.2.2
 By: reduce succession
-P [3168] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3225] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and bubble@now >>
-S [3187] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
-Q [3188] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+S [3244] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
+Q [3245] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_under.2.2.1`):  no theorem.  As a theorem
@@ -12818,9 +13619,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_under.2.2
 By: reduce succession
-P [3188] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
-S [3190] send alarm.itm via alarm
-Q [3186] << true >>
+P [3245] << I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
+S [3247] send alarm.itm via alarm
+Q [3243] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_under.2.2.2`):  no theorem.  As a theorem
@@ -12837,12 +13638,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub_under.2.3
 By: reduce succession
-P [3168] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3225] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and bubble@now >>
-S [3195] send new AadlEvent() via stop_pumping_completely
-Q [3194] << true >>
+S [3252] send new AadlEvent() via stop_pumping_completely
+Q [3251] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub_under.2.3.1`):  no theorem.  As a theorem
@@ -12857,16 +13658,16 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::bub_under.2
 By: reduce fork
-P [3168] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3225] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
             and bubble@now
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line) >>
-S [3201] ->
-Q [561] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [3258] ->
+Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub_under.2.4» :
-    holds (cond% << bub_under_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << bub_under_2_4 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -12892,6 +13693,8 @@ theorem «bub_under.2.4» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
@@ -12911,7 +13714,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_max_dose
 By: reduce succession
-P [535] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
+P [554] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
            and (cp_reset_alarm@now and (exists v~Item that
                                           v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(max_dose) ., now are
@@ -12950,8 +13753,8 @@ P [535] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [3213] accept AadlEvent via cp_reset_alarm
-Q [3214] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+S [3270] accept AadlEvent via cp_reset_alarm
+Q [3271] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and cp_reset_alarm@now >>
 ```
 
@@ -12969,10 +13772,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_max_dose.2.1
 By: reduce succession
-P [3214] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [3271] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and cp_reset_alarm@now >>
-S [3227] assign currentWarning := iPCA_Types::WarningType::No_Warning
-Q [3224] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+S [3284] assign currentWarning := iPCA_Types::WarningType::No_Warning
+Q [3281] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_max_dose.2.1.1`):  no theorem.  As a theorem
@@ -12989,10 +13792,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_max_dose.2.2
 By: reduce succession
-P [3214] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [3271] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and cp_reset_alarm@now >>
-S [3232] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
-Q [3233] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3289] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
+Q [3290] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_max_dose.2.2.1`):  no theorem.  As a theorem
@@ -13009,9 +13812,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_max_dose.2.2
 By: reduce succession
-P [3233] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [3235] send warning.itm via warning
-Q [3231] << true >>
+P [3290] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3292] send warning.itm via warning
+Q [3288] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_max_dose.2.2.2`):  no theorem.  As a theorem
@@ -13028,10 +13831,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_max_dose.2.3
 By: reduce succession
-P [3214] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [3271] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and cp_reset_alarm@now >>
-S [3242] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
-Q [3239] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
+S [3299] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
+Q [3296] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_max_dose.2.3.1`):  no theorem.  As a theorem
@@ -13048,10 +13851,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_max_dose.2.4
 By: reduce succession
-P [3214] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [3271] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                 and cp_reset_alarm@now >>
-S [3247] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
-Q [3248] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3304] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
+Q [3305] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_max_dose.2.4.1`):  no theorem.  As a theorem
@@ -13068,9 +13871,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_max_dose.2.4
 By: reduce succession
-P [3248] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [3250] send alarm.itm via alarm
-Q [3246] << true >>
+P [3305] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3307] send alarm.itm via alarm
+Q [3303] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_max_dose.2.4.2`):  no theorem.  As a theorem
@@ -13085,15 +13888,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::reset_max_dose.2
 By: reduce fork
-P [3214] << cp_reset_alarm@now
+P [3271] << cp_reset_alarm@now
             and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) >>
-S [3257] ->
-Q [531] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [3314] ->
+Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ``` -/
 theorem «reset_max_dose.2.5» :
-    holds (cond% << reset_max_dose_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << reset_max_dose_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -13119,6 +13922,8 @@ theorem «reset_max_dose.2.5» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((cp_reset_alarm@now and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
@@ -13137,7 +13942,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_hard_limit
 By: reduce succession
-P [538] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
+P [557] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
            and (cp_reset_alarm@now and (exists v~Item that
                                           v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(hard_limit) ., now are
@@ -13176,8 +13981,8 @@ P [538] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_viol
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [3269] accept AadlEvent via cp_reset_alarm
-Q [3270] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+S [3326] accept AadlEvent via cp_reset_alarm
+Q [3327] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and cp_reset_alarm@now >>
 ```
 
@@ -13195,10 +14000,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_hard_limit.2.1
 By: reduce succession
-P [3270] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [3327] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and cp_reset_alarm@now >>
-S [3283] assign currentWarning := iPCA_Types::WarningType::No_Warning
-Q [3280] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+S [3340] assign currentWarning := iPCA_Types::WarningType::No_Warning
+Q [3337] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_hard_limit.2.1.1`):  no theorem.  As a theorem
@@ -13215,10 +14020,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_hard_limit.2.2
 By: reduce succession
-P [3270] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [3327] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and cp_reset_alarm@now >>
-S [3288] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
-Q [3289] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3345] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
+Q [3346] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_hard_limit.2.2.1`):  no theorem.  As a theorem
@@ -13235,9 +14040,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_hard_limit.2.2
 By: reduce succession
-P [3289] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [3291] send warning.itm via warning
-Q [3287] << true >>
+P [3346] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3348] send warning.itm via warning
+Q [3344] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_hard_limit.2.2.2`):  no theorem.  As a theorem
@@ -13254,10 +14059,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_hard_limit.2.3
 By: reduce succession
-P [3270] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [3327] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and cp_reset_alarm@now >>
-S [3298] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
-Q [3295] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
+S [3355] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
+Q [3352] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_hard_limit.2.3.1`):  no theorem.  As a theorem
@@ -13274,10 +14079,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_hard_limit.2.4
 By: reduce succession
-P [3270] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [3327] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                 and cp_reset_alarm@now >>
-S [3303] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
-Q [3304] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3360] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
+Q [3361] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_hard_limit.2.4.1`):  no theorem.  As a theorem
@@ -13294,9 +14099,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_hard_limit.2.4
 By: reduce succession
-P [3304] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [3306] send alarm.itm via alarm
-Q [3302] << true >>
+P [3361] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3363] send alarm.itm via alarm
+Q [3359] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_hard_limit.2.4.2`):  no theorem.  As a theorem
@@ -13311,15 +14116,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::reset_hard_limit.2
 By: reduce fork
-P [3270] << cp_reset_alarm@now
+P [3327] << cp_reset_alarm@now
             and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) >>
-S [3313] ->
-Q [531] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [3370] ->
+Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ``` -/
 theorem «reset_hard_limit.2.5» :
-    holds (cond% << reset_hard_limit_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << reset_hard_limit_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -13345,6 +14150,8 @@ theorem «reset_hard_limit.2.5» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((cp_reset_alarm@now and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
@@ -13363,7 +14170,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_empty
 By: reduce succession
-P [541] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir)
+P [560] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir)
            and (cp_reset_alarm@now and (exists v~Item that
                                           v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(empty) ., now are
@@ -13371,8 +14178,8 @@ P [541] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir)
                                                v in
                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]])))
                                                    >>
-S [3325] accept AadlEvent via cp_reset_alarm
-Q [3326] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
+S [3382] accept AadlEvent via cp_reset_alarm
+Q [3383] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
                 and cp_reset_alarm@now >>
 ```
 
@@ -13390,10 +14197,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_empty.2.1
 By: reduce succession
-P [3326] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
+P [3383] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
                 and cp_reset_alarm@now >>
-S [3339] assign currentWarning := iPCA_Types::WarningType::No_Warning
-Q [3336] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+S [3396] assign currentWarning := iPCA_Types::WarningType::No_Warning
+Q [3393] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_empty.2.1.1`):  no theorem.  As a theorem
@@ -13410,10 +14217,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_empty.2.2
 By: reduce succession
-P [3326] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
+P [3383] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
                 and cp_reset_alarm@now >>
-S [3344] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
-Q [3345] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3401] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
+Q [3402] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_empty.2.2.1`):  no theorem.  As a theorem
@@ -13430,9 +14237,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_empty.2.2
 By: reduce succession
-P [3345] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [3347] send warning.itm via warning
-Q [3343] << true >>
+P [3402] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3404] send warning.itm via warning
+Q [3400] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_empty.2.2.2`):  no theorem.  As a theorem
@@ -13449,10 +14256,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_empty.2.3
 By: reduce succession
-P [3326] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
+P [3383] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
                 and cp_reset_alarm@now >>
-S [3354] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
-Q [3351] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
+S [3411] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
+Q [3408] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_empty.2.3.1`):  no theorem.  As a theorem
@@ -13469,10 +14276,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_empty.2.4
 By: reduce succession
-P [3326] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
+P [3383] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
                 and cp_reset_alarm@now >>
-S [3359] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
-Q [3360] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3416] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
+Q [3417] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_empty.2.4.1`):  no theorem.  As a theorem
@@ -13489,9 +14296,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_empty.2.4
 By: reduce succession
-P [3360] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [3362] send alarm.itm via alarm
-Q [3358] << true >>
+P [3417] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3419] send alarm.itm via alarm
+Q [3415] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_empty.2.4.2`):  no theorem.  As a theorem
@@ -13506,15 +14313,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::reset_empty.2
 By: reduce fork
-P [3326] << cp_reset_alarm@now
+P [3383] << cp_reset_alarm@now
             and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) >>
-S [3369] ->
-Q [531] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [3426] ->
+Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ``` -/
 theorem «reset_empty.2.5» :
-    holds (cond% << reset_empty_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << reset_empty_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -13540,6 +14347,8 @@ theorem «reset_empty.2.5» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((cp_reset_alarm@now and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
@@ -13558,7 +14367,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_low
 By: reduce succession
-P [544] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
+P [563] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
            and (cp_reset_alarm@now and (exists v~Item that
                                           v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(low) ., now are
@@ -13597,8 +14406,8 @@ P [544] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [3381] accept AadlEvent via cp_reset_alarm
-Q [3382] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+S [3438] accept AadlEvent via cp_reset_alarm
+Q [3439] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and cp_reset_alarm@now >>
 ```
 
@@ -13616,10 +14425,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_low.2.1
 By: reduce succession
-P [3382] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [3439] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and cp_reset_alarm@now >>
-S [3395] assign currentWarning := iPCA_Types::WarningType::No_Warning
-Q [3392] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+S [3452] assign currentWarning := iPCA_Types::WarningType::No_Warning
+Q [3449] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_low.2.1.1`):  no theorem.  As a theorem
@@ -13636,10 +14445,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_low.2.2
 By: reduce succession
-P [3382] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [3439] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and cp_reset_alarm@now >>
-S [3400] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
-Q [3401] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3457] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
+Q [3458] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_low.2.2.1`):  no theorem.  As a theorem
@@ -13656,9 +14465,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_low.2.2
 By: reduce succession
-P [3401] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [3403] send warning.itm via warning
-Q [3399] << true >>
+P [3458] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3460] send warning.itm via warning
+Q [3456] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_low.2.2.2`):  no theorem.  As a theorem
@@ -13675,10 +14484,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_low.2.3
 By: reduce succession
-P [3382] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [3439] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and cp_reset_alarm@now >>
-S [3410] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
-Q [3407] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
+S [3467] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
+Q [3464] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_low.2.3.1`):  no theorem.  As a theorem
@@ -13695,10 +14504,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_low.2.4
 By: reduce succession
-P [3382] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [3439] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                 and cp_reset_alarm@now >>
-S [3415] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
-Q [3416] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3472] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
+Q [3473] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_low.2.4.1`):  no theorem.  As a theorem
@@ -13715,9 +14524,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_low.2.4
 By: reduce succession
-P [3416] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [3418] send alarm.itm via alarm
-Q [3414] << true >>
+P [3473] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3475] send alarm.itm via alarm
+Q [3471] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_low.2.4.2`):  no theorem.  As a theorem
@@ -13732,15 +14541,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::reset_low.2
 By: reduce fork
-P [3382] << cp_reset_alarm@now
+P [3439] << cp_reset_alarm@now
             and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) >>
-S [3425] ->
-Q [531] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [3482] ->
+Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ``` -/
 theorem «reset_low.2.5» :
-    holds (cond% << reset_low_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << reset_low_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -13766,6 +14575,8 @@ theorem «reset_low.2.5» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((cp_reset_alarm@now and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
@@ -13784,7 +14595,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_prime_fail
 By: reduce succession
-P [547] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
+P [566] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
            and (cp_reset_alarm@now and (exists v~Item that
                                           v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(prime_fail) ., now are
@@ -13823,8 +14634,8 @@ P [547] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [3437] accept AadlEvent via cp_reset_alarm
-Q [3438] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+S [3494] accept AadlEvent via cp_reset_alarm
+Q [3495] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and cp_reset_alarm@now >>
 ```
 
@@ -13842,10 +14653,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_prime_fail.2.1
 By: reduce succession
-P [3438] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [3495] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and cp_reset_alarm@now >>
-S [3451] assign currentWarning := iPCA_Types::WarningType::No_Warning
-Q [3448] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+S [3508] assign currentWarning := iPCA_Types::WarningType::No_Warning
+Q [3505] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_prime_fail.2.1.1`):  no theorem.  As a theorem
@@ -13862,10 +14673,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_prime_fail.2.2
 By: reduce succession
-P [3438] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [3495] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and cp_reset_alarm@now >>
-S [3456] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
-Q [3457] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3513] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
+Q [3514] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_prime_fail.2.2.1`):  no theorem.  As a theorem
@@ -13882,9 +14693,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_prime_fail.2.2
 By: reduce succession
-P [3457] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [3459] send warning.itm via warning
-Q [3455] << true >>
+P [3514] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3516] send warning.itm via warning
+Q [3512] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_prime_fail.2.2.2`):  no theorem.  As a theorem
@@ -13901,10 +14712,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_prime_fail.2.3
 By: reduce succession
-P [3438] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [3495] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and cp_reset_alarm@now >>
-S [3466] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
-Q [3463] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
+S [3523] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
+Q [3520] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_prime_fail.2.3.1`):  no theorem.  As a theorem
@@ -13921,10 +14732,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_prime_fail.2.4
 By: reduce succession
-P [3438] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [3495] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                 and cp_reset_alarm@now >>
-S [3471] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
-Q [3472] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3528] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
+Q [3529] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_prime_fail.2.4.1`):  no theorem.  As a theorem
@@ -13941,9 +14752,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_prime_fail.2.4
 By: reduce succession
-P [3472] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [3474] send alarm.itm via alarm
-Q [3470] << true >>
+P [3529] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3531] send alarm.itm via alarm
+Q [3527] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_prime_fail.2.4.2`):  no theorem.  As a theorem
@@ -13958,15 +14769,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::reset_prime_fail.2
 By: reduce fork
-P [3438] << cp_reset_alarm@now
+P [3495] << cp_reset_alarm@now
             and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) >>
-S [3481] ->
-Q [531] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [3538] ->
+Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ``` -/
 theorem «reset_prime_fail.2.5» :
-    holds (cond% << reset_prime_fail_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << reset_prime_fail_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -13992,6 +14803,8 @@ theorem «reset_prime_fail.2.5» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((cp_reset_alarm@now and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
@@ -14010,7 +14823,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_pump_hot
 By: reduce succession
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated)
+P [569] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated)
            and (cp_reset_alarm@now and (exists v~Item that
                                           v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(pump_hot) ., now are
@@ -14018,8 +14831,8 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated)
                                                v in
                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]])))
                                                    >>
-S [3493] accept AadlEvent via cp_reset_alarm
-Q [3494] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
+S [3550] accept AadlEvent via cp_reset_alarm
+Q [3551] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
                 and cp_reset_alarm@now >>
 ```
 
@@ -14037,10 +14850,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_pump_hot.2.1
 By: reduce succession
-P [3494] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
+P [3551] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
                 and cp_reset_alarm@now >>
-S [3507] assign currentWarning := iPCA_Types::WarningType::No_Warning
-Q [3504] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+S [3564] assign currentWarning := iPCA_Types::WarningType::No_Warning
+Q [3561] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_pump_hot.2.1.1`):  no theorem.  As a theorem
@@ -14057,10 +14870,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_pump_hot.2.2
 By: reduce succession
-P [3494] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
+P [3551] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
                 and cp_reset_alarm@now >>
-S [3512] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
-Q [3513] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3569] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
+Q [3570] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_pump_hot.2.2.1`):  no theorem.  As a theorem
@@ -14077,9 +14890,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_pump_hot.2.2
 By: reduce succession
-P [3513] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [3515] send warning.itm via warning
-Q [3511] << true >>
+P [3570] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3572] send warning.itm via warning
+Q [3568] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_pump_hot.2.2.2`):  no theorem.  As a theorem
@@ -14096,10 +14909,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_pump_hot.2.3
 By: reduce succession
-P [3494] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
+P [3551] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
                 and cp_reset_alarm@now >>
-S [3522] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
-Q [3519] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
+S [3579] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
+Q [3576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_pump_hot.2.3.1`):  no theorem.  As a theorem
@@ -14116,10 +14929,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_pump_hot.2.4
 By: reduce succession
-P [3494] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
+P [3551] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
                 and cp_reset_alarm@now >>
-S [3527] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
-Q [3528] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3584] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
+Q [3585] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_pump_hot.2.4.1`):  no theorem.  As a theorem
@@ -14136,9 +14949,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_pump_hot.2.4
 By: reduce succession
-P [3528] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [3530] send alarm.itm via alarm
-Q [3526] << true >>
+P [3585] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3587] send alarm.itm via alarm
+Q [3583] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_pump_hot.2.4.2`):  no theorem.  As a theorem
@@ -14153,15 +14966,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::reset_pump_hot.2
 By: reduce fork
-P [3494] << cp_reset_alarm@now
+P [3551] << cp_reset_alarm@now
             and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) >>
-S [3537] ->
-Q [531] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [3594] ->
+Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ``` -/
 theorem «reset_pump_hot.2.5» :
-    holds (cond% << reset_pump_hot_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << reset_pump_hot_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -14187,6 +15000,8 @@ theorem «reset_pump_hot.2.5» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((cp_reset_alarm@now and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
@@ -14205,7 +15020,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_btty
 By: reduce succession
-P [553] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
            and (cp_reset_alarm@now and (exists v~Item that
                                           v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
@@ -14245,8 +15060,8 @@ P [553] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [3549] accept AadlEvent via cp_reset_alarm
-Q [3550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+S [3606] accept AadlEvent via cp_reset_alarm
+Q [3607] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and cp_reset_alarm@now >>
 ```
@@ -14265,11 +15080,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_btty.2.1
 By: reduce succession
-P [3550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [3607] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and cp_reset_alarm@now >>
-S [3564] assign currentWarning := iPCA_Types::WarningType::No_Warning
-Q [3561] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+S [3621] assign currentWarning := iPCA_Types::WarningType::No_Warning
+Q [3618] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_btty.2.1.1`):  no theorem.  As a theorem
@@ -14286,11 +15101,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_btty.2.2
 By: reduce succession
-P [3550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [3607] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and cp_reset_alarm@now >>
-S [3569] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
-Q [3570] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3626] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
+Q [3627] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_btty.2.2.1`):  no theorem.  As a theorem
@@ -14307,9 +15122,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_btty.2.2
 By: reduce succession
-P [3570] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [3572] send warning.itm via warning
-Q [3568] << true >>
+P [3627] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3629] send warning.itm via warning
+Q [3625] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_btty.2.2.2`):  no theorem.  As a theorem
@@ -14326,11 +15141,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_btty.2.3
 By: reduce succession
-P [3550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [3607] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and cp_reset_alarm@now >>
-S [3579] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
-Q [3576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
+S [3636] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
+Q [3633] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_btty.2.3.1`):  no theorem.  As a theorem
@@ -14347,11 +15162,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_btty.2.4
 By: reduce succession
-P [3550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [3607] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
                 and cp_reset_alarm@now >>
-S [3584] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
-Q [3585] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3641] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
+Q [3642] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_btty.2.4.1`):  no theorem.  As a theorem
@@ -14368,9 +15183,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_btty.2.4
 By: reduce succession
-P [3585] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [3587] send alarm.itm via alarm
-Q [3583] << true >>
+P [3642] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3644] send alarm.itm via alarm
+Q [3640] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_btty.2.4.2`):  no theorem.  As a theorem
@@ -14385,15 +15200,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::reset_btty.2
 By: reduce fork
-P [3550] << cp_reset_alarm@now
+P [3607] << cp_reset_alarm@now
             and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) >>
-S [3594] ->
-Q [531] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [3651] ->
+Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ``` -/
 theorem «reset_btty.2.5» :
-    holds (cond% << reset_btty_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << reset_btty_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -14419,6 +15234,8 @@ theorem «reset_btty.2.5» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((cp_reset_alarm@now and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
@@ -14437,7 +15254,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_occluded
 By: reduce succession
-P [557] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+P [576] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion)
            and (cp_reset_alarm@now and (exists v~Item that
                                           v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
@@ -14446,8 +15263,8 @@ P [557] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                                                v in
                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]])))
                                                    >>
-S [3606] accept AadlEvent via cp_reset_alarm
-Q [3607] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+S [3663] accept AadlEvent via cp_reset_alarm
+Q [3664] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion)
                 and cp_reset_alarm@now >>
 ```
@@ -14466,11 +15283,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_occluded.2.1
 By: reduce succession
-P [3607] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+P [3664] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion)
                 and cp_reset_alarm@now >>
-S [3621] assign currentWarning := iPCA_Types::WarningType::No_Warning
-Q [3618] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+S [3678] assign currentWarning := iPCA_Types::WarningType::No_Warning
+Q [3675] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_occluded.2.1.1`):  no theorem.  As a theorem
@@ -14487,11 +15304,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_occluded.2.2
 By: reduce succession
-P [3607] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+P [3664] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion)
                 and cp_reset_alarm@now >>
-S [3626] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
-Q [3627] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3683] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
+Q [3684] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_occluded.2.2.1`):  no theorem.  As a theorem
@@ -14508,9 +15325,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_occluded.2.2
 By: reduce succession
-P [3627] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [3629] send warning.itm via warning
-Q [3625] << true >>
+P [3684] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3686] send warning.itm via warning
+Q [3682] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_occluded.2.2.2`):  no theorem.  As a theorem
@@ -14527,11 +15344,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_occluded.2.3
 By: reduce succession
-P [3607] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+P [3664] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion)
                 and cp_reset_alarm@now >>
-S [3636] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
-Q [3633] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
+S [3693] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
+Q [3690] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_occluded.2.3.1`):  no theorem.  As a theorem
@@ -14548,11 +15365,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_occluded.2.4
 By: reduce succession
-P [3607] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+P [3664] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion)
                 and cp_reset_alarm@now >>
-S [3641] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
-Q [3642] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3698] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
+Q [3699] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_occluded.2.4.1`):  no theorem.  As a theorem
@@ -14569,9 +15386,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_occluded.2.4
 By: reduce succession
-P [3642] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [3644] send alarm.itm via alarm
-Q [3640] << true >>
+P [3699] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3701] send alarm.itm via alarm
+Q [3697] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_occluded.2.4.2`):  no theorem.  As a theorem
@@ -14586,15 +15403,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::reset_occluded.2
 By: reduce fork
-P [3607] << cp_reset_alarm@now
+P [3664] << cp_reset_alarm@now
             and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) >>
-S [3651] ->
-Q [531] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [3708] ->
+Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ``` -/
 theorem «reset_occluded.2.5» :
-    holds (cond% << reset_occluded_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << reset_occluded_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -14620,6 +15437,8 @@ theorem «reset_occluded.2.5» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((cp_reset_alarm@now and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
@@ -14638,7 +15457,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_air
 By: reduce succession
-P [561] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line)
+P [580] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line)
            and (cp_reset_alarm@now and (exists v~Item that
                                           v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(air) ., now are
@@ -14646,8 +15465,8 @@ P [561] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line)
                                                v in
                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]])))
                                                    >>
-S [3663] accept AadlEvent via cp_reset_alarm
-Q [3664] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line and cp_reset_alarm@now >>
+S [3720] accept AadlEvent via cp_reset_alarm
+Q [3721] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line and cp_reset_alarm@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_air.1`):  no theorem.  As a theorem
@@ -14664,9 +15483,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_air.2.1
 By: reduce succession
-P [3664] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line and cp_reset_alarm@now >>
-S [3677] assign currentWarning := iPCA_Types::WarningType::No_Warning
-Q [3674] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+P [3721] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line and cp_reset_alarm@now >>
+S [3734] assign currentWarning := iPCA_Types::WarningType::No_Warning
+Q [3731] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_air.2.1.1`):  no theorem.  As a theorem
@@ -14683,9 +15502,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_air.2.2
 By: reduce succession
-P [3664] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line and cp_reset_alarm@now >>
-S [3682] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
-Q [3683] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+P [3721] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line and cp_reset_alarm@now >>
+S [3739] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
+Q [3740] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_air.2.2.1`):  no theorem.  As a theorem
@@ -14702,9 +15521,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_air.2.2
 By: reduce succession
-P [3683] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [3685] send warning.itm via warning
-Q [3681] << true >>
+P [3740] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3742] send warning.itm via warning
+Q [3738] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_air.2.2.2`):  no theorem.  As a theorem
@@ -14721,9 +15540,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_air.2.3
 By: reduce succession
-P [3664] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line and cp_reset_alarm@now >>
-S [3692] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
-Q [3689] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
+P [3721] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line and cp_reset_alarm@now >>
+S [3749] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
+Q [3746] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_air.2.3.1`):  no theorem.  As a theorem
@@ -14740,9 +15559,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_air.2.4
 By: reduce succession
-P [3664] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line and cp_reset_alarm@now >>
-S [3697] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
-Q [3698] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+P [3721] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line and cp_reset_alarm@now >>
+S [3754] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
+Q [3755] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_air.2.4.1`):  no theorem.  As a theorem
@@ -14759,9 +15578,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_air.2.4
 By: reduce succession
-P [3698] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [3700] send alarm.itm via alarm
-Q [3696] << true >>
+P [3755] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3757] send alarm.itm via alarm
+Q [3753] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_air.2.4.2`):  no theorem.  As a theorem
@@ -14776,15 +15595,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::reset_air.2
 By: reduce fork
-P [3664] << cp_reset_alarm@now
+P [3721] << cp_reset_alarm@now
             and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) >>
-S [3707] ->
-Q [531] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [3764] ->
+Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ``` -/
 theorem «reset_air.2.5» :
-    holds (cond% << reset_air_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << reset_air_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -14810,6 +15629,8 @@ theorem «reset_air.2.5» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((cp_reset_alarm@now and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
@@ -14828,7 +15649,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_over_infusing
 By: reduce succession
-P [564] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [583] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
            and (cp_reset_alarm@now and (exists v~Item that
@@ -14869,8 +15690,8 @@ P [564] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [3719] accept AadlEvent via cp_reset_alarm
-Q [3720] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+S [3776] accept AadlEvent via cp_reset_alarm
+Q [3777] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and cp_reset_alarm@now >>
@@ -14890,12 +15711,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_over_infusing.2.1
 By: reduce succession
-P [3720] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [3777] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and cp_reset_alarm@now >>
-S [3735] assign currentWarning := iPCA_Types::WarningType::No_Warning
-Q [3732] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+S [3792] assign currentWarning := iPCA_Types::WarningType::No_Warning
+Q [3789] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_over_infusing.2.1.1`):  no theorem.  As a theorem
@@ -14912,12 +15733,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_over_infusing.2.2
 By: reduce succession
-P [3720] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [3777] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and cp_reset_alarm@now >>
-S [3740] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
-Q [3741] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3797] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
+Q [3798] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_over_infusing.2.2.1`):  no theorem.  As a theorem
@@ -14934,9 +15755,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_over_infusing.2.2
 By: reduce succession
-P [3741] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [3743] send warning.itm via warning
-Q [3739] << true >>
+P [3798] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3800] send warning.itm via warning
+Q [3796] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_over_infusing.2.2.2`):  no theorem.  As a theorem
@@ -14953,12 +15774,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_over_infusing.2.3
 By: reduce succession
-P [3720] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [3777] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and cp_reset_alarm@now >>
-S [3750] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
-Q [3747] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
+S [3807] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
+Q [3804] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_over_infusing.2.3.1`):  no theorem.  As a theorem
@@ -14975,12 +15796,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_over_infusing.2.4
 By: reduce succession
-P [3720] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [3777] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
                 and cp_reset_alarm@now >>
-S [3755] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
-Q [3756] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3812] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
+Q [3813] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_over_infusing.2.4.1`):  no theorem.  As a theorem
@@ -14997,9 +15818,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_over_infusing.2.4
 By: reduce succession
-P [3756] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [3758] send alarm.itm via alarm
-Q [3754] << true >>
+P [3813] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3815] send alarm.itm via alarm
+Q [3811] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_over_infusing.2.4.2`):  no theorem.  As a theorem
@@ -15014,15 +15835,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::reset_over_infusing.2
 By: reduce fork
-P [3720] << cp_reset_alarm@now
+P [3777] << cp_reset_alarm@now
             and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) >>
-S [3765] ->
-Q [531] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [3822] ->
+Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ``` -/
 theorem «reset_over_infusing.2.5» :
-    holds (cond% << reset_over_infusing_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << reset_over_infusing_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -15048,6 +15869,8 @@ theorem «reset_over_infusing.2.5» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((cp_reset_alarm@now and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
@@ -15066,7 +15889,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_under_infusing
 By: reduce succession
-P [569] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [588] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
            and (cp_reset_alarm@now and (exists v~Item that
@@ -15107,8 +15930,8 @@ P [569] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfu
                                                                                                    v in
                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [3777] accept AadlEvent via cp_reset_alarm
-Q [3778] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+S [3834] accept AadlEvent via cp_reset_alarm
+Q [3835] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and cp_reset_alarm@now >>
@@ -15128,12 +15951,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_under_infusing.2.1
 By: reduce succession
-P [3778] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3835] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and cp_reset_alarm@now >>
-S [3793] assign currentWarning := iPCA_Types::WarningType::No_Warning
-Q [3790] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+S [3850] assign currentWarning := iPCA_Types::WarningType::No_Warning
+Q [3847] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_under_infusing.2.1.1`):  no theorem.  As a theorem
@@ -15150,12 +15973,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_under_infusing.2.2
 By: reduce succession
-P [3778] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3835] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and cp_reset_alarm@now >>
-S [3798] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
-Q [3799] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3855] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
+Q [3856] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_under_infusing.2.2.1`):  no theorem.  As a theorem
@@ -15172,9 +15995,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_under_infusing.2.2
 By: reduce succession
-P [3799] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [3801] send warning.itm via warning
-Q [3797] << true >>
+P [3856] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [3858] send warning.itm via warning
+Q [3854] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_under_infusing.2.2.2`):  no theorem.  As a theorem
@@ -15191,12 +16014,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_under_infusing.2.3
 By: reduce succession
-P [3778] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3835] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and cp_reset_alarm@now >>
-S [3808] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
-Q [3805] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
+S [3865] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
+Q [3862] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_under_infusing.2.3.1`):  no theorem.  As a theorem
@@ -15213,12 +16036,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_under_infusing.2.4
 By: reduce succession
-P [3778] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [3835] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
                 and cp_reset_alarm@now >>
-S [3813] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
-Q [3814] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3870] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
+Q [3871] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_under_infusing.2.4.1`):  no theorem.  As a theorem
@@ -15235,9 +16058,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset_under_infusing.2.4
 By: reduce succession
-P [3814] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [3816] send alarm.itm via alarm
-Q [3812] << true >>
+P [3871] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [3873] send alarm.itm via alarm
+Q [3869] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset_under_infusing.2.4.2`):  no theorem.  As a theorem
@@ -15252,15 +16075,15 @@ effect by its action's rules from `AT_2`'s obligations, as a proof of the part p
 ```
 From: Alarm_Thread.i::reset_under_infusing.2
 By: reduce fork
-P [3778] << cp_reset_alarm@now
+P [3835] << cp_reset_alarm@now
             and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
             and (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm) >>
-S [3823] ->
-Q [531] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [3880] ->
+Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ``` -/
 theorem «reset_under_infusing.2.5» :
-    holds (cond% << reset_under_infusing_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion~Occurrence :
+    holds (cond% << reset_under_infusing_2_5 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -15286,6 +16109,8 @@ theorem «reset_under_infusing.2.5» :
       and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
       and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
       and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
       and (I[[door_open::itm::value,now]] = I[[iPCA_Assertions::DOOR_OPEN,now]]))
     implies
     ((cp_reset_alarm@now and (I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
@@ -15304,7 +16129,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::quit_normal
 By: reduce succession
-P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
            and (quit@now and (exists v~Item that
                                 v in I[[quit::incomingBuffer::elements,now]]))
@@ -15312,33 +16137,48 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
                                                  I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or
-                                                      (hard_limit_violation@u
-                                                      and (exists v~Item that
+                                                      or (bolus_withheld@u and (exists v~Item that
                                                             v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (empty_res@u and (exists v~Item that
+                                                                (cp_reset_alarm@u
+                                                                and (exists v~Item that
                                                                       v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (low_res@u
+                                                                          (hard_limit_violation@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                  (priming_failure@u
+                                                                                    (empty_res@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                         (pump_hpt@u
+                                                                                          (low_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -15438,8 +16278,8 @@ P [531] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [3835] accept AadlEvent via quit
-Q [3836] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+S [3892] accept AadlEvent via quit
+Q [3893] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                 and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning and quit@now >>
 ```
 

@@ -220,9 +220,10 @@ package PCAScenarioVariables {
     attribute clinician_bolus_request : Boolean {
       doc /* the event clinician_request_bolus at the control panel (UI_Thread) */
     }
-    attribute maximum_safe_dose : Boolean = iPCA_Assertions::MAX_DOSE_INFUSED {
+    attribute maximum_safe_dose : Boolean =
+        iPCA_Assertions::MAX_DOSE_INFUSED or iPCA_Assertions::BOLUS_WITHHELD {
       doc /* the event at_max_drug_per_hour (Max_Drug_Per_Hour_Watcher), max_dose_warning at
-        * Alarm_Thread */
+        * Alarm_Thread, or bolus_withheld (Patient_Bolus_Checker) */
     }
     attribute stop_button : Boolean {
       doc /* the event stop_button_pressed at the control panel (UI_Thread, Boss_Thread) */

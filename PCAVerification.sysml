@@ -425,8 +425,8 @@ package PCAVerification {
 
   verification <'V4.2.0(4)'> verify_maximum_VTBI : PCA_VCP {
     doc /* Scan prescriptions with ever higher VTBI.  actualValue:  the highest approved.
-      * Proved:  a prescription is approved only with its VTBI and basal rate within the drug
-      * library's hard limits. */
+      * Proved:  a prescription is approved only with its VTBI, basal rate and patient's
+      * bolus rate within the drug library's hard limits. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::maximum_VTBI; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
@@ -442,9 +442,8 @@ package PCAVerification {
 
   verification <'V4.2.0(4)-rate'> verify_maximum_VTBI_rate : PCA_VCP {
     doc /* Scan prescriptions with ever higher basal rate.  actualValue:  the highest approved.
-      * Proved:  a prescription is approved only with its VTBI and basal rate within the drug
-      * library's hard limits.
-      * Gap:  the patient's bolus rate is not checked:  the drug library has no limit for it. */
+      * Proved:  a prescription is approved only with its VTBI, basal rate and patient's
+      * bolus rate within the drug library's hard limits. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::maximum_VTBI; }
     attribute :>> actualValue : iPCA_Types::FlowRate;
@@ -458,14 +457,33 @@ package PCAVerification {
         "PO/PC_0.po Prescription_Checker.i::yessoft");
   }
 
+  verification <'V4.2.0(4)-bolus'> verify_maximum_VTBI_bolus_rate : PCA_VCP {
+    doc /* Scan prescriptions with an ever higher patient's bolus rate.  actualValue:  the highest
+      * approved.
+      * Proved:  a prescription is approved only with its VTBI, basal rate and patient's
+      * bolus rate within the drug library's hard limits. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::maximum_VTBI; }
+    attribute :>> actualValue : iPCA_Types::FlowRate;
+    constraint :>> criterion : MaximumCriterion {
+      attribute :>> upperBound : iPCA_Types::FlowRate = drugRecord.patient_bolus_rate_upper_hard;
+    }
+    attribute :>> proof = "PC.PC_correct";
+    attribute :>> po = ("PO/PC_0.po Prescription_Checker.i::okhard",
+        "PO/PC_0.po Prescription_Checker.i::badhard",
+        "PO/PC_0.po Prescription_Checker.i::oksoft",
+        "PO/PC_0.po Prescription_Checker.i::yessoft");
+  }
+
   verification <'V4.2.0(5)'> verify_patient_bolus_max_dose_warning : PCA_VCP {
     doc /* Request a bolus as often as allowed.  actualValue:  the drug infused in the hour ending
-      * at each sample.
+      * at each sample, until the pump goes to the KVO rate.
       * Proved:  Max_Drug_Per_Hour_Watcher warns when the drug infused in the last hour, sampled
       * each second, has reached the prescribed limit;  on the maximum dose warning
       * Alarm_Thread, in normal, asks for the KVO rate, which Rate_Controller then commands.
-      * Gap:  after the limit is reached the pump goes on at the KVO rate, so the hour's total
-      * can pass it. */
+      * Patient_Bolus_Checker withholds a bolus that would take the hour's total past the limit.
+      * What the KVO rate adds once the limit is reached is allowed (R4.2.0(5), decided
+      * 2026-12-29), and does not count against the criterion. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::patient_bolus_max_dose_warning; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
@@ -489,32 +507,39 @@ package PCAVerification {
 
   verification <'V4.2.0(5)-warning'> verify_patient_bolus_max_dose_warning_warning : PCA_VCP {
     doc /* Request a bolus with ever more drug infused in the last hour.  actualValue:  that volume
-      * with the bolus's VTBI added;  alarmed:  the bolus is withheld, the pump goes to KVO and
-      * the max dose warning is issued.
-      * Proved:  Max_Drug_Per_Hour_Watcher warns when the drug infused in the last hour, sampled
-      * each second, has reached the prescribed limit;  on the maximum dose warning
-      * Alarm_Thread, in normal, asks for the KVO rate, which Rate_Controller then commands.
-      * Gap:  the design warns when the total reaches the limit, not when a bolus would take it
-      * there. */
+      * with the bolus's VTBI added;  alarmed:  the bolus is withheld and the max dose
+      * warning is issued.  The pump goes on at its rate, basal or the clinician's bolus's.
+      * Proved:  Patient_Bolus_Checker passes on a request only if the drug infused in the last
+      * hour, as Max_Drug_Per_Hour_Watcher last totaled it, and the bolus's VTBI together do not
+      * pass the prescribed limit, and otherwise withholds the bolus (bolus_withheld);  what
+      * Alarm_Thread assumes of bolus_withheld holds when it is sent;  and Alarm_Thread, in normal,
+      * warns of it and stays in normal, where it still hears the limit reached.
+      * By inspection:  that transition (bw) sends no pump rate, and bolus_withheld is not
+      * connected to Rate_Controller, so the rate is unchanged. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::patient_bolus_max_dose_warning; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : iPCA_Types::DrugVolume = prescription.max_drug_per_hour;
     }
-    attribute :>> proof = ("MDW.MDW_correct",
-        "Values.pom_reaches",
-        "AT.AT_correct",
-        "PCA.PCA_correct");
-    attribute :>> po = ("PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::at_max",
-        "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::near_max",
+    attribute :>> proof = ("PBC.PBC_correct",
+        "Values.pvt_value_reaches",
+        "Values.pmd_value_reaches",
+        "Values.dlh_value_reaches",
+        "WholeSystem.OpenPCA_correct",
+        "MDW.MDW_correct",
+        "SYS.PCA_Function_i.PCA_Function_i_correct",
+        "AT.AT_correct");
+    attribute :>> po = ("PO/PBC_0.po Patient_Bolus_Checker.i::nottoosoon",
+        "PO/PBC_0.po Patient_Bolus_Checker.i::overlimit",
+        "PO/SYS_0.po Operation_Thread_Group.i::pvt_value",
+        "PO/SYS_0.po Operation_Thread_Group.i::pmd_value",
+        "PO/SYS_0.po Operation_Thread_Group.i::dlh_value",
         "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::fill",
         "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::slide",
-        "PO/SYS_0.po Operation_Thread_Group.i::pom",
-        "PO/SYS_0.po Operation_Thread_Group.i::ifl_value",
-        "PO/SYS_0.po Operation_Thread_Group.i::mdh_value",
-        "PO/AT_0.po Alarm_Thread.i::md",
-        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI");
+        "PO/SYS_0.po PCA_Function.i::o_s_6",
+        "PO/AT_0.po Alarm_Thread.i::bw",
+        "PO/AT_0.po Alarm_Thread.i::reset_normal");
   }
 
   verification <'V4.2.0(6)'> verify_alarm_stops_patient_requested_bolus : PCA_VCP {
@@ -1153,8 +1178,9 @@ package PCAVerification {
     doc /* Raise in turn each alarm and warning of Table PCA Pump Alarm Priority and Alarm Pump
       * Rate.  Expected:  the pump goes to the table's rate each time.
       * Proved:  Alarm_Thread stops the pump for the alarms whose rate is off, and asks for the
-      * KVO rate for over-infusion, maximum dose and low battery, those of the table
+      * KVO rate for over-infusion, maximum dose reached and low battery, those of the table
       * Alarm_Thread hears.
+      * By inspection:  for a patient's bolus withheld it only warns, and the rate goes on.
       * Gap:  the low-reservoir warning does not reduce the rate to KVO, as the table has it;
       * and alert-stop-start and long pause are not detected. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
@@ -1171,6 +1197,7 @@ package PCAVerification {
         "PO/AT_0.po Alarm_Thread.i::dso",
         "PO/AT_0.po Alarm_Thread.i::bub",
         "PO/AT_0.po Alarm_Thread.i::md",
+        "PO/AT_0.po Alarm_Thread.i::bw",
         "PO/AT_0.po Alarm_Thread.i::baso",
         "PO/AT_0.po Alarm_Thread.i::bolo",
         "PO/AT_0.po Alarm_Thread.i::sbo",
@@ -1638,8 +1665,8 @@ package PCAVerification {
   verification <'V5.6.0(1)'> verify_event_log : PCA_VCP {
     doc /* Use the pump, then read its event log.  Expected:  every action and every sensed event
       * is there.
-      * Proved:  Event_Logger_Thread's log has every event it was sent, in order, and is what it
-      * puts out.
+      * Proved:  Event_Logger_Thread's log has the last events it was sent, in order, at most
+      * Event_Log_Size of them, and is what it puts out.
       * Gap:  its one source, Boss_Thread, sends a record of each step of the infusion and each
       * failure it handles, but nothing else does, so boluses, alarms, warnings and rate changes
       * are not logged. */
@@ -1649,6 +1676,8 @@ package PCAVerification {
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = "EL.EL_correct";
     attribute :>> po = ("PO/EL_0.po Event_Logger_Thread.i::elt1",
+        "PO/EL_0.po Event_Logger_Thread.i::append",
+        "PO/EL_0.po Event_Logger_Thread.i::overwrite",
         "PO/EL_0.po Event_Logger_Thread.i::elt2",
         "PO/SYS_0.po Operation_Process.i::le_value");
   }
@@ -1696,14 +1725,17 @@ package PCAVerification {
     doc /* Log typical events, 50 a day.  actualValue:  the time covered by the log when it first
       * overwrites its oldest record.  The design keeps Event_Log_Size records, 1500 (decided
       * 2026-12-29), which is 30 days of 50.
-      * Gap:  Event_Logger_Thread does not overwrite the oldest:  it goes on adding records, past
-      * the 1500 its log may hold. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * Proved:  Event_Logger_Thread overwrites a record only when its log holds Event_Log_Size,
+      * and then the oldest;  the log never holds more. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::event_log_size; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : ISQBase::DurationValue = 30 [SI::d];
     }
+    attribute :>> proof = "EL.EL_correct";
+    attribute :>> po = ("PO/EL_0.po Event_Logger_Thread.i::append",
+        "PO/EL_0.po Event_Logger_Thread.i::overwrite");
   }
 
   verification <'V5.6.0(7)'> verify_fault_log_size : PCA_VCP {

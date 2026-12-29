@@ -66,6 +66,9 @@ package iPCA_Safety_Subsystem {
     action forward_from_operation_at_max_drug_per_hour : Forward {
       in :>> port_item = from_operation.at_max_drug_per_hour.itm;
     }
+    action forward_from_operation_bolus_withheld : Forward {
+      in :>> port_item = from_operation.bolus_withheld.itm;
+    }
     action forward_from_operation_cp_reset_alarm : Forward {
       in :>> port_item = from_operation.cp_reset_alarm.itm;
     }
@@ -177,6 +180,8 @@ package iPCA_Safety_Subsystem {
         connect from_operation.at_max_drug_per_hour to alarm_thr.max_dose_warning {
       //AADL:  port from_operation.at_max_drug_per_hour -> alarm_thr.max_dose_warning
     }
+    interface bwh : EventConnectionIn
+        connect from_operation.bolus_withheld to alarm_thr.bolus_withheld;
     interface hlv : EventConnectionIn
         connect from_operation.hard_limit_violated to alarm_thr.hard_limit_violation {
       //AADL:  port from_operation.hard_limit_violated -> alarm_thr.hard_limit_violation
@@ -277,6 +282,9 @@ package iPCA_Safety_Subsystem {
     }
     action forward_from_operation_at_max_drug_per_hour : Forward {
       in :>> port_item = from_operation.at_max_drug_per_hour.itm;
+    }
+    action forward_from_operation_bolus_withheld : Forward {
+      in :>> port_item = from_operation.bolus_withheld.itm;
     }
     action forward_from_operation_cp_reset_alarm : Forward {
       in :>> port_item = from_operation.cp_reset_alarm.itm;
@@ -479,6 +487,11 @@ package iPCA_Safety_Subsystem {
       @Assert{k=AssertKind::'assume'; f="<< I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = "+
         "true >>";}
     }
+    //from Patient_Bolus_Checker
+    port bolus_withheld : '~EventPort' {
+      doc /* a patient's bolus withheld, which would pass the hourly limit (2026-12-29) */
+      @Assert{k=AssertKind::'assume'; f="<< BOLUS_PASSES_MAX_DRUG_PER_HOUR() >>";}
+    }
     //from security
     port security_fault : '~EventPort';
     //from control_panel
@@ -521,6 +534,12 @@ package iPCA_Safety_Subsystem {
        * warning has not stopped the pump (low, max_dose, hard_limit, prime_fail, btty,
        * over_infusing, under_infusing), each condition that must stop it does:  er_, ph_, d_, uso_,
        * dso_ and bub_ low, max, hard, prime, btty, over, under (er_low:  EC20, then EC21).
+       *
+       * Added (2026-12-29, R4.2.0(5)):  bw, the maximum dose warning of a patient's bolus withheld,
+       * which the pump goes on infusing after at its rate:  it does not ask for the KVO rate, and
+       * the thread stays in normal, for in a state of its own it would hear neither the limit
+       * reached (md) nor an over-infusion.  currentWarning stays No_Warning:  a bolus withheld is
+       * an event, not a condition that goes on.  reset_normal clears the warning.
        */
       state powerOn : InitialState {  /* BLESS start */
         @Assert{k=AssertKind::stateAssertion; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
@@ -648,6 +667,44 @@ package iPCA_Safety_Subsystem {
           then done;
         }
         then max_dose;
+
+      transition bw : DispatchTransition  // bolus withheld; warn, at the current rate (added)
+        first normal
+        if Arrived(bolus_withheld)
+        do action {
+          first start;
+          then accept AadlEvent via bolus_withheld {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::No_Warning and bolus_withheld@now >>";} }
+          then assign warning.itm.value := iPCA_Types::WarningType::at_max_drug_per_hour {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::No_Warning and I[[warning::itm::value,now]] = "+
+              "WarningType::at_max_drug_per_hour >>";} }
+          then send warning.itm via warning;
+          then done;
+        }
+        then normal;
+
+      transition reset_normal : DispatchTransition  // clear the warning of a bolus withheld (added)
+        first normal
+        if Arrived(cp_reset_alarm)
+        do action {
+          first start;
+          then accept AadlEvent via cp_reset_alarm {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::No_Warning and cp_reset_alarm@now >>";} }
+          then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::No_Warning and I[[warning::itm::value,now]] = "+
+              "WarningType::No_Warning >>";} }
+          then send warning.itm via warning;
+          then done;
+        }
+        then normal;
 
       transition hlv : DispatchTransition  // hard limit violated; prevent infusion
         first normal

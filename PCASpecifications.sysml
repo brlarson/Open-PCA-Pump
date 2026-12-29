@@ -230,6 +230,18 @@ package PCASpecifications {
     attribute :>> proof = "EL.EL_correct";
   }
 
+  requirement Event_Logger_Thread_the_event_log : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are "+
+        "I[[the_event_log::itm::value::records,now]]#(k) = "+
+        "I[[iPCA_Assertions::EVENT_LOG::records,now]]#("+
+        "valNat(I[[Event_Logger_Thread::overwritten,now]]) + k) >>";}
+    // iPCA_Operation.sysml:  the last event_count events received, in order
+    subject design = iPCA_Operation::Event_Logger_Thread::the_event_log meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::event_log;
+    attribute :>> proof = "EL.EL_correct";
+  }
+
   // Operation:  rate control and patient bolus
 
   requirement Rate_Controller_infusion_flow_rate : Specification {
@@ -269,8 +281,9 @@ package PCASpecifications {
   }
 
   requirement Patient_Bolus_Checker_patient_request_not_too_soon : Specification {
-    @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) >>";}
-    // iPCA_Operation_Threads.sysml
+    @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) and "+
+      "not BOLUS_PASSES_MAX_DRUG_PER_HOUR() >>";}
+    // iPCA_Operation_Threads.sysml:  its second part, the hourly limit (R4.2.0(5)), added 2026-12-29
     subject design = iPCA_Operation_Threads::Patient_Bolus_Checker::patient_request_not_too_soon
       meta SysML::Usage;
     ref requirement :>> nlRequirement =
@@ -279,6 +292,19 @@ package PCASpecifications {
     attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.rcprnts",
         "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct",
         "SYS_0.PCA_Function.i.o_g_7",
+        "SYS.PCA_Function_i.PCA_Function_i_correct",
+        "WholeSystem.OpenPCA_correct");
+  }
+
+  requirement Patient_Bolus_Checker_bolus_withheld : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) and "+
+      "BOLUS_PASSES_MAX_DRUG_PER_HOUR() >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Patient_Bolus_Checker::bolus_withheld
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::patient_bolus_max_dose_warning;
+    attribute :>> proof = "PBC.PBC_correct";
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_6",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 
@@ -300,6 +326,31 @@ package PCASpecifications {
     subject design = iPCA_Operation_Threads::'Max_Drug_Per_Hour_Watcher.i' meta KerML::Element;
     ref requirement :>> nlRequirement = PCARequirements::patient_bolus_max_dose_warning;
     attribute :>> proof = "MDW.MDW_correct";
+  }
+
+  requirement Max_Drug_Per_Hour_Watcher_drug_in_last_hour : Specification {
+    @Assert{k=AssertKind::value; f="<< drug_in_last_hourValue : := "+
+      "realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Max_Drug_Per_Hour_Watcher::drug_in_last_hour
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::patient_bolus_max_dose_warning;
+    attribute :>> proof = "MDW.MDW_correct";
+    attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.dlh_value",
+        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct",
+        "Values.dlh_value_reaches");
+  }
+
+  requirement Max_Drug_Per_Hour_Watcher_drug_in_last_hour_total : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) = "+
+      "(sumof s~Nat in 0 .. (valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) - 1) that "+
+      "(realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-s)) >>";}
+    // iPCA_Operation_Threads.sysml:  the total of the last hour's samples
+    subject design = iPCA_Operation_Threads::Max_Drug_Per_Hour_Watcher::drug_in_last_hour
+      meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::patient_bolus_max_dose_warning;
+    attribute :>> proof = "MDW.MDW_correct";
+    attribute :>> usedBy = "Values.dlh_value_reaches";
   }
 
   requirement Max_Drug_Per_Hour_Watcher_Near_Max_Drug_Per_Hour : Specification {

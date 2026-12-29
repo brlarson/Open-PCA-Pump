@@ -373,7 +373,8 @@ package PCAUseCase {
     then decide which_exception {
       doc /* exception's OrFork4916:  each branch's condition is true in the map;  here, the hazard
         * there is, the first if several (Scenario_State's hazard).  After the maximum dose,
-        * which UC2 and UC3 handle (EC13), infusion goes on, at the KVO rate */
+        * which UC2 and UC3 handle (EC13), infusion goes on, at the KVO rate, or, a patient's
+        * bolus having been withheld, at the current rate */
     }
       if vars.hazard == Hazard::External then uc4;
       if vars.hazard == Hazard::Over_Flow then ec7;
@@ -1330,19 +1331,22 @@ package PCAUseCase {
   }
 
   use case def <EC13> Maximum_Safe_Dose {
-    doc /* Maximum dose of drug over period of time allowed by Drug Library reached. */
+    doc /* Maximum dose of drug over period of time allowed by Drug Library reached, or a patient's
+      * bolus withheld that would pass it (2026-12-29, R4.2.0(5)). */
     subject pump : PCA_Pump_System;
     objective {
       frame concern g2 : Not_Too_Much_Drug;
       assume constraint { doc /* normal operation */ }
       require constraint { doc /* Alarm sounded and displayed */ }
-      require constraint { doc /* Infusion switched to KVO rate */ }
+      require constraint { doc /* Infusion switched to KVO rate, if the maximum was reached;  if a
+        * patient's bolus was withheld, infusion goes on at the current rate */ }
     }
     first start;
-    then action s1 { doc /* Total drug dose for period of time in Drug Library exceeded, issue max
-      * dose warning */ }
+    then action s1 { doc /* Total drug dose for period of time in Drug Library exceeded, or a
+      * patient's bolus would exceed it and is not begun:  issue max dose warning */ }
     then action s2 { doc /* Warning sounded and displayed by Control Panel and Clinician Console */ }
-    then action s3 { doc /* Infusion switched to KVO rate */ }
+    then action s3 { doc /* Infusion switched to KVO rate, the maximum reached;  it goes on at the
+      * current rate, a patient's bolus withheld */ }
     then action s4 { doc /* Event recorded in Fault Log and Event Log */ }
     then done;
   }

@@ -93,7 +93,8 @@ package iPCA_Assertions {
   #Ghost attribute PRESCRIBED_VTBI : iPCA_Types::DrugVolume {
     doc /* intended volume to be infused, myRx.vtbi in Prescription_Checker (quantity ml) */ }
   #Ghost attribute SQUARE_BOLUS_DURATION : Physical_Types::Minute {
-    doc /* time for infusion of clinician-requested bolus (quantity min) */ }
+    doc /* time for infusion of clinician-requested bolus (quantity min), Rate_Controller's
+      * square_duration */ }
   #Ghost attribute XXXX : Boolean { doc /* dummy placeholder */ }
   #Ghost attribute BATTERY_VOLTAGE : Physical_Types::Voltage {
     doc /* battery voltage from the battery to the power system (BLESS quantity mV) */ }
@@ -257,17 +258,38 @@ package iPCA_Assertions {
     "I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeBasal or "+
     "I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SquareBolusDone >>";
     doc /* regular infusion */}
+  @Assert{k=AssertKind::value; n="PATIENT_BOLUS_FLOW"; f="<< PATIENT_BOLUS_FLOW : returns Real := "+
+    "if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) "+
+    "<= realOf(I[[iPCA_Properties::Max_Rate,now]]) "+
+    "then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) "+
+    "else realOf(I[[iPCA_Properties::Max_Rate,now]]) >>";
+    doc /* R4.2.0(2):  the patient's bolus rate in addition to the basal rate, but no more than the
+      * pump's maximum (2026-12-29) */}
+  @Assert{k=AssertKind::value; n="CLINICIAN_BOLUS_FLOW"; f="<< CLINICIAN_BOLUS_FLOW : returns Real := "+
+    "if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) / realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + "+
+    "realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <= realOf(I[[iPCA_Properties::Max_Rate,now]]) "+
+    "then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) / realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + "+
+    "realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) else realOf(I[[iPCA_Properties::Max_Rate,now]]) >>";
+    doc /* R4.3.0(2):  the volume to be infused over the clinician's bolus's duration, in addition to
+      * the basal rate, but no more than the pump's maximum (2026-12-29) */}
+  @Assert{n="BOLUS_DURATION_IN_LIMITS"; f="<< BOLUS_DURATION_IN_LIMITS : : "+
+    "realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) > 0 and "+
+    "realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) >= "+
+    "realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) and "+
+    "realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) <= "+
+    "realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) >>";
+    doc /* R4.3.0(5), (6):  the clinician's bolus's duration is at least the minimum time between a
+      * patient's boluses, and at most 6 hours (2026-12-29) */}
   @Assert{k=AssertKind::value; n="PUMP_RATE"; f="<< PUMP_RATE : returns Real := if HALT() then 0 else if KVO_RATE() then "+
     "realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if PB_RATE() then "+
-    "realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) else if CCB_RATE() then "+
-    "realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if PRIME_RATE() then "+
+    "PATIENT_BOLUS_FLOW() else if CCB_RATE() then CLINICIAN_BOLUS_FLOW() else if PRIME_RATE() then "+
     "realOf(I[[iPCA_Properties::Prime_Rate,now]]) else "+
       "realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) "+
     ">>";
     doc /* the infusion flow rate:  0 after stop pump completely (from safety architecture),
       * clinician pressed stop button;  KVO rate after KVO rate command, exceeded max drug per hour,
-      * some alarms;  max rate during patient-requested infusion;  square bolus rate during
-      * clinician-commanded infusion;  priming rate during pump priming;  basal rate otherwise
+      * some alarms;  the bolus's rate and the basal rate, up to the pump's maximum, during
+      * patient-requested and clinician-commanded infusion;  priming rate during pump priming;  basal rate otherwise
       * (BLESS's last case, BASAL_RATE_A(), is the else).  LAST_ACTION_A is la within
       * Rate_Controller */}
   @Assert{k=AssertKind::value; n="PUMPING_MODE"; f="<< PUMPING_MODE : returns PumpingMode := "+

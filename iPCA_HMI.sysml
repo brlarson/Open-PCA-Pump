@@ -20,10 +20,9 @@ package iPCA_HMI {
      * SFS (2026-12-17):  the pump's HMI is its control panel, iPCA_Control_Panel's, which
      * neither the AADL model nor its SysML had in the pump:  the user's image, sound, and touch,
      * the operation subsystem's user interface, and the safety subsystem's alarms go to it and
-     * from it.  Not connected:  from_operation.clinician_bolus_duration (a Physical_Types minute
-     * event;  the control panel's bolus_duration is an iPCA_Types minute count event) and
-     * alarm_inactivation (the control panel's is a data port, from_operation's an event data
-     * port), as the operation subsystem leaves them;  nor the control panel's prescription,
+     * from it.  Not connected:  alarm_inactivation (the control panel's is a data port,
+     * from_operation's an event data port), as the operation subsystem leaves it;  nor the
+     * control panel's prescription,
      * battery, cp_reset_alarm, and patient and clinician names, which nothing in the HMI's
      * interface carries.  The HMI's touch screen and speaker, ts and sp, are the control panel's
      * display and audible, not a second display and speaker.
@@ -51,16 +50,16 @@ package iPCA_HMI {
         connect from_operation.patient_request_not_too_soon to control_panel.patient_request_not_too_soon;
     interface ui_patient_request_too_soon : EventConnectionIn
         connect from_operation.patient_request_too_soon to control_panel.patient_request_too_soon;
+    interface ui_bolus_refused : EventConnectionIn
+        connect from_operation.bolus_refused to control_panel.bolus_refused;
     interface ui_at_max_drug_per_hour : EventConnectionIn
         connect from_operation.at_max_drug_per_hour to control_panel.at_max_drug_per_hour;
     interface ui_turn_off : EventConnectionOut
         connect control_panel.turn_off to from_operation.turn_off;
-    interface ui_pause_infusion : EventConnectionOut
-        connect control_panel.pause_infusion to from_operation.pause_infusion;
-    interface ui_resume_infusion : EventConnectionOut
-        connect control_panel.resume_infusion to from_operation.resume_infusion;
     interface ui_clinician_request_bolus : EventConnectionOut
         connect control_panel.clinician_request_bolus to from_operation.clinician_request_bolus;
+    interface ui_bolus_duration : EventDataConnectionOut
+        connect control_panel.bolus_duration to from_operation.clinician_bolus_duration;
     interface ui_stop_button_pressed : EventConnectionOut
         connect control_panel.stop_button_pressed to from_operation.stop_button_pressed;
     interface ui_start_button_pressed : EventConnectionOut
@@ -77,6 +76,12 @@ package iPCA_HMI {
     action forward_alarm_warning : Forward { in :>> port_item = alarm.warning.itm; }
     action forward_from_operation_at_max_drug_per_hour : Forward {
       in :>> port_item = from_operation.at_max_drug_per_hour.itm;
+    }
+    action forward_from_operation_bolus_refused : Forward {
+      in :>> port_item = from_operation.bolus_refused.itm;
+    }
+    action forward_from_operation_clinician_bolus_duration : Forward {
+      in :>> port_item = from_operation.clinician_bolus_duration.itm;
     }
     action forward_from_operation_clinician_request_bolus : Forward {
       in :>> port_item = from_operation.clinician_request_bolus.itm;
@@ -96,14 +101,8 @@ package iPCA_HMI {
     action forward_from_operation_patient_request_too_soon : Forward {
       in :>> port_item = from_operation.patient_request_too_soon.itm;
     }
-    action forward_from_operation_pause_infusion : Forward {
-      in :>> port_item = from_operation.pause_infusion.itm;
-    }
     action forward_from_operation_reject_soft_limit_exception : Forward {
       in :>> port_item = from_operation.reject_soft_limit_exception.itm;
-    }
-    action forward_from_operation_resume_infusion : Forward {
-      in :>> port_item = from_operation.resume_infusion.itm;
     }
     action forward_from_operation_soft_limit_warning : Forward {
       in :>> port_item = from_operation.soft_limit_warning.itm;

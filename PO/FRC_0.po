@@ -774,35 +774,53 @@ Q [4103] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
               and not (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true) >>
 
 -- HALT:  on iPCA_Assertions, for Flow_Rate_Checker.i
-[241] << HALT : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+[242] << HALT : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
              or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
              or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming >>
 
 -- KVO_RATE:  on iPCA_Assertions, for Flow_Rate_Checker.i
-[245] << KVO_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+[246] << KVO_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
              or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
              or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice >>
 
 -- PB_RATE:  on iPCA_Assertions, for Flow_Rate_Checker.i
-[249] << PB_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton >>
+[250] << PB_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton >>
 
 -- CCB_RATE:  on iPCA_Assertions, for Flow_Rate_Checker.i
-[251] << CCB_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+[252] << CCB_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
              or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus >>
 
 -- PRIME_RATE:  on iPCA_Assertions, for Flow_Rate_Checker.i
-[254] << PRIME_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming >>
+[255] << PRIME_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming >>
+
+-- PATIENT_BOLUS_FLOW:  on iPCA_Assertions, for Flow_Rate_Checker.i, value
+[261] << PATIENT_BOLUS_FLOW : returns Real := if
+             realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+             realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+             realOf(I[[iPCA_Properties::Max_Rate,now]])
+             then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+             realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+             else realOf(I[[iPCA_Properties::Max_Rate,now]]) >>
+
+-- CLINICIAN_BOLUS_FLOW:  on iPCA_Assertions, for Flow_Rate_Checker.i, value
+[268] << CLINICIAN_BOLUS_FLOW : returns Real := if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])
+             / realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+             realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+             realOf(I[[iPCA_Properties::Max_Rate,now]])
+             then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+             realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+             realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+             else realOf(I[[iPCA_Properties::Max_Rate,now]]) >>
 
 -- PUMP_RATE:  on iPCA_Assertions, for Flow_Rate_Checker.i, value
-[260] << PUMP_RATE : returns Real := if HALT() then 0 else if KVO_RATE()
+[283] << PUMP_RATE : returns Real := if HALT() then 0 else if KVO_RATE()
              then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if PB_RATE()
-             then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) else if CCB_RATE()
-             then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if PRIME_RATE()
-             then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+             then PATIENT_BOLUS_FLOW() else if CCB_RATE() then CLINICIAN_BOLUS_FLOW()
+             else if PRIME_RATE() then realOf(I[[iPCA_Properties::Prime_Rate,now]])
              else realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
 
 -- PUMPING_MODE:  on iPCA_Assertions, for Flow_Rate_Checker.i, value
-[273] << PUMPING_MODE : returns PumpingMode := if HALT() then PumpingMode::Off else if KVO_RATE()
+[295] << PUMPING_MODE : returns PumpingMode := if HALT() then PumpingMode::Off else if KVO_RATE()
              then PumpingMode::KVO else if PB_RATE() then PumpingMode::Patient_Bolus
              else if CCB_RATE() then PumpingMode::Clinician_Bolus else if PRIME_RATE()
              then PumpingMode::Priming else PumpingMode::Basal >>

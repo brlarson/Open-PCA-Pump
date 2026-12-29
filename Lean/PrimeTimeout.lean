@@ -61,7 +61,8 @@ noncomputable def story : Story where
   button := no
   overheated := no
   pbDuration := change (moment 0 8) nothing (real 60)
-  squareDuration := change (moment 0 10) nothing (real 120)
+  squareRemaining := nothing
+  tla := nothing
   lastAction := change (moment 0 16) (.const (enumItem "LastAction" "StopButton")) (change (moment 6 3)
     (.const (enumItem "LastAction" "StartPriming")) (.const (enumItem "LastAction" "EndPriming")))
   rate := change (moment 0 18) (real 0) (change (moment 6 5) (real (mlph 600)) (real 0))
@@ -102,7 +103,7 @@ theorem does_rxo : PCA.«sem:rxo» (env T h) (during 0 2 0 4) := by
 include T in
 theorem does_pbrok : PCA.«sem:pbrok» (env T h) (during 0 6 0 11) := by
   refine ⟨during 0 7 0 8, during 0 9 0 10, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
-    holds_at T story [PCA.«pbrok/P», PCA.«pbrok.1/Q», PCA.«pbrok.2/Q»]
+    holds_at T story [PCA.«pbrok/P», PCA.M_RxApproved]
 
 include T in
 theorem does_rxpri : PCA.«sem:rxpri» (env T h) (during 0 13 0 23) := by
@@ -125,11 +126,14 @@ theorem times_out {o : Occurrence} (ho : birth o = moment 0 24) :
     (by simp +contextual [story]), fun u hu => ?_⟩
   rw [ho] at hu
   obtain ⟨h1, h2⟩ := seconds_window T (by simp) (by simp) (by simp) hu
-  rintro (a | a)
+  rintro (a | a | a | a | a)
   · exact (event_no h no _).mp a.1
   · refine not_timedOut h (fun hE => ?_) a
     have hE : seconds u - 6 = 0 := hE
     linarith
+  · exact (event_no h _ _).mp a.1
+  · exact (event_no h _ _).mp a.1
+  · exact (event_no h _ _).mp a.1
 
 /-! ## The run -/
 

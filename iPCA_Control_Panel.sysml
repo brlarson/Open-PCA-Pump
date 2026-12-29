@@ -78,17 +78,18 @@ package iPCA_Control_Panel {
     port stop_button_pressed : EventPort { doc /* clinician pressed "stop" button */ }
     port start_button_pressed : EventPort { doc /* clinician pressed "start" button */ }
     port clinician_request_bolus : EventPort { doc /* clinician requests square bolus */ }
-    port Bolus_Duration : iPCA_Types::MinuteCountEventPort { doc /* set square bolus time */ }
-    port pause_infusion : EventPort { doc /* temporarily pause infusion (KVO rate) */ }
-    port resume_infusion : EventPort {
-      doc /* resume infusion (at basal rate, or continuing bolus) */
-    }
+    port bolus_duration : Physical_Types::MinuteEventPort {
+      doc /* set square bolus time */ }
     port turn_off : EventPort { doc /* the "off" switch was pressed */ }
     port patient_request_not_too_soon : '~EventPort' {
       @Assert{k=AssertKind::'assume'; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) >>";}
     }
     port patient_request_too_soon : '~EventPort' {
       @Assert{k=AssertKind::'assume'; f="<< PATIENT_REQUEST_TOO_SOON(now) >>";}
+    }
+    port bolus_refused : '~EventPort' {
+      doc /* a clinician's bolus refused, its duration outside the limits (2026-12-29) */
+      @Assert{k=AssertKind::'assume'; f="<< not BOLUS_DURATION_IN_LIMITS() >>";}
     }
     //from security
     port clinician_name : BLESS_Types::'~StringPort' {
@@ -155,17 +156,18 @@ package iPCA_Control_Panel {
     port stop_button_pressed : EventPort { doc /* clinician pressed "stop" button */ }
     port start_button_pressed : EventPort { doc /* clinician pressed "start" button */ }
     port clinician_request_bolus : EventPort { doc /* clinician requests square bolus */ }
-    port Bolus_Duration : iPCA_Types::MinuteCountEventPort { doc /* set square bolus time */ }
-    port pause_infusion : EventPort { doc /* temporarily pause infusion (KVO rate) */ }
-    port resume_infusion : EventPort {
-      doc /* resume infusion (at basal rate, or continuing bolus) */
-    }
+    port bolus_duration : Physical_Types::MinuteEventPort {
+      doc /* set square bolus time */ }
     port turn_off : EventPort { doc /* the "off" switch was pressed */ }
     port patient_request_not_too_soon : '~EventPort' {
       @Assert{k=AssertKind::'assume'; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) >>";}
     }
     port patient_request_too_soon : '~EventPort' {
       @Assert{k=AssertKind::'assume'; f="<< PATIENT_REQUEST_TOO_SOON(now) >>";}
+    }
+    port bolus_refused : '~EventPort' {
+      doc /* a clinician's bolus refused, its duration outside the limits (2026-12-29) */
+      @Assert{k=AssertKind::'assume'; f="<< not BOLUS_DURATION_IN_LIMITS() >>";}
     }
     //from security
     port clinician_name : BLESS_Types::'~StringPort' {
@@ -211,14 +213,14 @@ package iPCA_Control_Panel {
         connect ui_thread.start_button_pressed to start_button_pressed;
     interface crb : EventConnectionOut
         connect ui_thread.clinician_request_bolus to clinician_request_bolus;
-    //   sdb: port ui_thread.Bolus_Duration->Bolus_Duration;
-    interface pause : EventConnectionOut connect ui_thread.pause_infusion to pause_infusion;
-    interface resume : EventConnectionOut connect ui_thread.resume_infusion to resume_infusion;
+    interface sdb : EventDataConnectionOut
+        connect ui_thread.bolus_duration to bolus_duration;
     interface off : EventConnectionOut connect ui_thread.turn_off to turn_off;
     interface prnts : EventConnectionIn
         connect patient_request_not_too_soon to ui_thread.patient_request_not_too_soon;
     interface prts : EventConnectionIn
         connect patient_request_too_soon to ui_thread.patient_request_too_soon;
+    interface brf : EventConnectionIn connect bolus_refused to ui_thread.bolus_refused;
     //message and tone
     interface msg : EventDataConnectionIn connect display_message to ui_thread.display_message;
     interface ton : EventDataConnectionIn connect sound_type to ui_thread.sound_type;
@@ -232,6 +234,8 @@ package iPCA_Control_Panel {
     action forward_alarm : Forward { in :>> port_item = alarm.itm; }
     action forward_audio_signal : Forward { in :>> port_item = audio_signal.itm; }
     action forward_clinician_name : Forward { in :>> port_item = clinician_name.itm; }
+    action forward_bolus_duration : Forward { in :>> port_item = bolus_duration.itm; }
+    action forward_bolus_refused : Forward { in :>> port_item = bolus_refused.itm; }
     action forward_clinician_request_bolus : Forward {
       in :>> port_item = clinician_request_bolus.itm;
     }
@@ -250,7 +254,6 @@ package iPCA_Control_Panel {
     action forward_patient_request_too_soon : Forward {
       in :>> port_item = patient_request_too_soon.itm;
     }
-    action forward_pause_infusion : Forward { in :>> port_item = pause_infusion.itm; }
     action forward_prescription : Forward { in :>> port_item = prescription.itm; }
     action forward_reject_soft_limit_exception : Forward {
       in :>> port_item = reject_soft_limit_exception.itm;
@@ -258,7 +261,6 @@ package iPCA_Control_Panel {
     action forward_remaining_battery_time : Forward {
       in :>> port_item = remaining_battery_time.itm;
     }
-    action forward_resume_infusion : Forward { in :>> port_item = resume_infusion.itm; }
     action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning.itm; }
     action forward_sound_type : Forward { in :>> port_item = sound_type.itm; }
     action forward_start_button_pressed : Forward { in :>> port_item = start_button_pressed.itm; }
@@ -347,16 +349,17 @@ package iPCA_Control_Panel {
     port start_button_pressed : EventPort { doc /* clinician pressed "start" button */ }
     port turn_off : EventPort { doc /* the "off" switch was pressed */ }
     port clinician_request_bolus : EventPort { doc /* clinician requests square bolus */ }
-    port bolus_duration : iPCA_Types::MinuteCountEventPort { doc /* set square bolus time */ }
-    port pause_infusion : EventPort { doc /* temporarily pause infusion (KVO rate) */ }
-    port resume_infusion : EventPort {
-      doc /* resume infusion (at basal rate, or continuing bolus) */
-    }
+    port bolus_duration : Physical_Types::MinuteEventPort {
+      doc /* set square bolus time */ }
     port patient_request_not_too_soon : '~EventPort' {
       @Assert{k=AssertKind::'assume'; f="<< PATIENT_REQUEST_NOT_TOO_SOON(now) >>";}
     }
     port patient_request_too_soon : '~EventPort' {
       @Assert{k=AssertKind::'assume'; f="<< PATIENT_REQUEST_TOO_SOON(now) >>";}
+    }
+    port bolus_refused : '~EventPort' {
+      doc /* a clinician's bolus refused, its duration outside the limits (2026-12-29) */
+      @Assert{k=AssertKind::'assume'; f="<< not BOLUS_DURATION_IN_LIMITS() >>";}
     }
     //from security
     port clinician_name : BLESS_Types::'~StringPort' {
@@ -416,15 +419,15 @@ package iPCA_Control_Panel {
         connect ui_process.start_button_pressed to start_button_pressed;
     interface crb : EventConnectionOut
         connect ui_process.clinician_request_bolus to clinician_request_bolus;
-    //   sdb: port ui_process.Bolus_Duration->Bolus_Duration;
-    interface pause : EventConnectionOut connect ui_process.pause_infusion to pause_infusion;
-    interface resume : EventConnectionOut connect ui_process.resume_infusion to resume_infusion;
+    interface sdb : EventDataConnectionOut
+        connect ui_process.bolus_duration to bolus_duration;
     //   ai: port ui_process.alarm_inactivation -> alarm_inactivation;
     interface off : EventConnectionOut connect ui_process.turn_off to turn_off;
     interface prnts : EventConnectionIn
         connect patient_request_not_too_soon to ui_process.patient_request_not_too_soon;
     interface prts : EventConnectionIn
         connect patient_request_too_soon to ui_process.patient_request_too_soon;
+    interface brf : EventConnectionIn connect bolus_refused to ui_process.bolus_refused;
     //message and tone
     interface msg : EventDataConnectionIn connect display_message to ui_process.display_message;
     interface ton : EventDataConnectionIn connect sound_type to ui_process.sound_type;
@@ -438,6 +441,8 @@ package iPCA_Control_Panel {
     // forwarding (IPI::Forward):  ports with connections on both sides, here and outside (the
     // HMI's, SFS 2026-12-17)
     action forward_alarm : Forward { in :>> port_item = alarm.itm; }
+    action forward_bolus_duration : Forward { in :>> port_item = bolus_duration.itm; }
+    action forward_bolus_refused : Forward { in :>> port_item = bolus_refused.itm; }
     action forward_clinician_request_bolus : Forward {
       in :>> port_item = clinician_request_bolus.itm;
     }
@@ -452,11 +457,9 @@ package iPCA_Control_Panel {
     action forward_patient_request_too_soon : Forward {
       in :>> port_item = patient_request_too_soon.itm;
     }
-    action forward_pause_infusion : Forward { in :>> port_item = pause_infusion.itm; }
     action forward_reject_soft_limit_exception : Forward {
       in :>> port_item = reject_soft_limit_exception.itm;
     }
-    action forward_resume_infusion : Forward { in :>> port_item = resume_infusion.itm; }
     action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning.itm; }
     action forward_sound_type : Forward { in :>> port_item = sound_type.itm; }
     action forward_start_button_pressed : Forward { in :>> port_item = start_button_pressed.itm; }

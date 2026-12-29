@@ -534,7 +534,9 @@ package PCAUseCase {
     then duration_chosen;
     merge duration_chosen { doc /* UC3's OrJoin5931 */ }
     then action uc3_2 { doc /* Clinician requests bolus infusion on Control Panel, by pressing the
-      * Start Button (Exception Case: Inactivity Timeout) */ }
+      * Start Button (Exception Case: Inactivity Timeout).  With a duration outside its limits
+      * (R4.3.0(5), (6)), the bolus is refused, basal rate infusion goes on, and the Control Panel
+      * says so (decided 2026-12-29;  the Requirements and the map don't say) */ }
     then action uc3_3 { doc /* Begin infusing bolus at rate so that prescribed VTBI is infused over
       * the duration selected by the clinician, interrupted by a patient-requested bolus, and
       * resumed

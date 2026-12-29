@@ -229,12 +229,14 @@ package PCAScenarioVariables {
       doc /* the event stop_button_pressed at the control panel (UI_Thread, Boss_Thread) */
     }
     attribute resume_infusion : Boolean {
-      doc /* the event resume_infusion at the control panel (UI_Thread), to Rate_Controller */
+      doc /* the start button, pressed after a stop, at the control panel (UI_Thread), whence
+        * Boss_Thread's begin_infusion to Rate_Controller (its port resume_infusion, which nothing
+        * read, was removed 2026-12-29) */
     }
 
     // alarms, errors and the ICE network (UC4 .. UC6;  EC5 .. EC13)
     attribute ICE_detected_hazard : Boolean {
-      doc /* the event network_stop_pump at Rate_Controller, from the ICE app (read by no scenario,
+      doc /* the event network_KVO_rate at Rate_Controller, from the ICE app (read by no scenario,
         * but by hazard, below) */
     }
     attribute pump_overheated : Boolean = iPCA_Assertions::PUMP_OVERHEATED {

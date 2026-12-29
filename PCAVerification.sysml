@@ -347,7 +347,9 @@ package PCAVerification {
       * delivers, beyond the basal infusion.
       * Proved:  a request that is not too soon starts the patient's bolus at its prescribed
       * rate, for VTBI divided by that rate;  some run of the pump delivers one so.  No theorem
-      * states the volume delivered. */
+      * states the volume delivered.  If the bolus and basal rates together pass the pump's
+      * Max_Rate, the bolus is infused at what Max_Rate leaves, for the same duration, so it is
+      * short of VTBI. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::patient_bolus_VTBI; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
@@ -372,9 +374,9 @@ package PCAVerification {
   verification <'V4.2.0(2)'> verify_patient_requested_bolus : PCA_VCP {
     doc /* Press the patient button during basal infusion.  actualValue:  the flow at the drug
       * outlet during the bolus.
-      * Proved:  Rate_Controller commands the prescribed patient's bolus rate during the bolus.
-      * Gap:  it commands that rate alone, without adding the basal rate (PUMP_RATE), so this
-      * case fails unless the prescribed bolus rate is meant to include it. */
+      * Proved:  Rate_Controller commands the prescribed patient's bolus rate and the basal rate
+      * together (PATIENT_BOLUS_FLOW), and that is the rate infused, if the mechanical pump
+      * infuses at the rate it is given;  but no more than Max_Rate, R4.2.0(2)'s maximum. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::patient_requested_bolus; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
@@ -385,8 +387,11 @@ package PCAVerification {
         doc /* the Requirements give none:  to be chosen */ }
     }
     attribute :>> proof = ("PCA.PCA_correct",
-        "Values.pbr_value_reaches");
+        "InfusionRate.rate_reaches_patient",
+        "Values.pbr_value_reaches",
+        "Values.bar_value_reaches");
     attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::patient_button",
+        "PO/PCA_0.po Rate_Controller.i::pb_square",
         "PO/SYS_0.po Operation_Thread_Group.i::pbr_value");
   }
 
@@ -574,11 +579,13 @@ package PCAVerification {
   verification <'V4.3.0(1)'> verify_square_bolus : PCA_VCP {
     doc /* Command a clinician's bolus over a chosen duration, with and without a patient's bolus
       * during it.  actualValue:  the volume the clinician's bolus delivers.
-      * Proved:  the bolus's duration is VTBI divided by its rate, and it ends that long after
-      * it was requested.  No theorem states the volume delivered.
-      * Gap:  time suspended for a patient's bolus counts against the clinician's, cutting its
-      * volume short;  and a patient's request with less than its own bolus's time left keeps
-      * the clinician's bolus from ending. */
+      * Proved:  between its start and its end, however often a patient's bolus interrupts it, it
+      * is infused for the duration chosen, and so, above the basal rate, delivers VTBI
+      * (VolumeDelivered.delivers_vtbi);  or less, if VTBI over the duration and the basal rate
+      * together pass Max_Rate (delivers_no_more).  Some run of the pump delivers one, 1 ml,
+      * interrupted (a_bolus).  The theorems assume that variables keep the values
+      * Rate_Controller's assignments give them (VolumeDelivered.Kept), and that the mechanical
+      * pump infuses at the rate commanded. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::square_bolus; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
@@ -588,8 +595,14 @@ package PCAVerification {
         doc /* the Requirements give none:  to be chosen */ }
     }
     attribute :>> proof = ("PCA.PCA_correct",
+        "VolumeDelivered.lasts_its_duration",
+        "VolumeDelivered.delivers_vtbi",
+        "VolumeDelivered.delivers_no_more",
+        "VolumeDelivered.a_bolus",
         "Timeouts.takes_timeouts");
     attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::pbrok",
+        "PO/PCA_0.po Rate_Controller.i::choose_duration",
+        "PO/PCA_0.po Rate_Controller.i::square_request",
         "PO/PCA_0.po Rate_Controller.i::square_bolus",
         "PO/PCA_0.po Rate_Controller.i::square_delivered",
         "PO/PCA_0.po Rate_Controller.i::pb_square",
@@ -601,9 +614,11 @@ package PCAVerification {
   verification <'V4.3.0(2)'> verify_clinician_requested_bolus : PCA_VCP {
     doc /* Command a clinician's bolus over a chosen duration.  actualValue:  the flow at the drug
       * outlet during it.
-      * Proved:  Rate_Controller commands the square bolus rate during the bolus.
-      * Gap:  that rate is the drug record's square_bolus_rate_typical, whatever duration the
-      * clinician chose (cp_bolus_duration is never read), and the basal rate is not added. */
+      * Proved:  Rate_Controller commands VTBI divided by the duration, and the basal rate,
+      * together (CLINICIAN_BOLUS_FLOW), and that is the rate infused, if the mechanical pump
+      * infuses at the rate it is given;  but no more than Max_Rate, R4.3.0(2)'s maximum.  The
+      * duration is the last one chosen, at the basal rate (choose_duration), and until one is,
+      * VTBI divided by the drug record's square_bolus_rate_typical. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::clinician_requested_bolus; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
@@ -614,8 +629,12 @@ package PCAVerification {
         doc /* the Requirements give none:  to be chosen */ }
     }
     attribute :>> proof = ("PCA.PCA_correct",
-        "Values.sbr_value_reaches");
-    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::square_bolus",
+        "InfusionRate.rate_reaches_patient",
+        "Values.vtb_value_reaches",
+        "Values.sbr_value_reaches",
+        "Values.bar_value_reaches");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::choose_duration",
+        "PO/PCA_0.po Rate_Controller.i::square_bolus",
         "PO/PCA_0.po Rate_Controller.i::pb_square_delivered",
         "PO/SYS_0.po Operation_Thread_Group.i::sbr_value");
   }
@@ -634,16 +653,17 @@ package PCAVerification {
   verification <'V4.3.0(3)'> verify_patient_requested_bolus_takes_precedence : PCA_VCP {
     doc /* Press the patient button during a clinician's bolus.  Expected:  the patient's bolus is
       * delivered at its rate, then the clinician's resumes and delivers the rest of its volume.
-      * Proved:  the patient's bolus rate is commanded, then the clinician's again;  some run of
-      * the pump does so.
-      * Gap:  time suspended for a patient's bolus counts against the clinician's, cutting its
-      * volume short;  and a patient's request with less than its own bolus's time left keeps
-      * the clinician's bolus from ending. */
+      * Proved:  the patient's bolus rate is commanded, then the clinician's again, for the time
+      * that remained of it, so it delivers its VTBI, as for R4.3.0(1), under the same
+      * assumptions;  some run of the pump does so. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::patient_requested_bolus_takes_precedence; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PCA.PCA_correct",
+        "VolumeDelivered.inside",
+        "VolumeDelivered.delivers_vtbi",
+        "VolumeDelivered.a_bolus",
         "Timeouts.takes_timeouts");
     attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::pb_square",
         "PO/PCA_0.po Rate_Controller.i::pb_square_delivered");
@@ -679,27 +699,41 @@ package PCAVerification {
   verification <'V4.3.0(5)'> verify_maximum_clinician_chosen_duration : PCA_VCP {
     doc /* Choose ever longer durations for a clinician's bolus.  actualValue:  the longest
       * accepted.
-      * Gap:  nothing in the design reads the duration the clinician chooses
-      * (cp_bolus_duration), so nothing limits it. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * Proved:  a clinician's bolus is started, and infused, only if its duration is within the
+      * limits, 6 hours at most (BOLUS_DURATION_IN_LIMITS);  otherwise it is
+      * refused, infusion goes on at the basal rate, and the control panel is told
+      * (bolus_refused).  The duration is checked when the bolus is requested, not when it is
+      * chosen. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::maximum_clinician_chosen_duration; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : ISQBase::DurationValue = 6 [SI::h];
     }
+    attribute :>> proof = ("PCA.PCA_correct");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::square_bolus",
+        "PO/PCA_0.po Rate_Controller.i::square_refused");
   }
 
   verification <'V4.3.0(6)'> verify_minimum_clinician_chosen_duration : PCA_VCP {
     doc /* Choose ever shorter durations for a clinician's bolus.  actualValue:  the shortest
       * accepted.
-      * Gap:  nothing in the design reads the duration the clinician chooses
-      * (cp_bolus_duration), so nothing limits it. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * Proved:  a clinician's bolus is started, and infused, only if its duration is within the
+      * limits, the minimum time between boluses at least (BOLUS_DURATION_IN_LIMITS);  otherwise it is
+      * refused, infusion goes on at the basal rate, and the control panel is told
+      * (bolus_refused).  The duration is checked when the bolus is requested, not when it is
+      * chosen. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::minimum_clinician_chosen_duration; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : ISQBase::DurationValue = prescription.minimum_time_between_bolus;
     }
+    attribute :>> proof = ("PCA.PCA_correct",
+        "PC.PC_correct");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::square_bolus",
+        "PO/PCA_0.po Rate_Controller.i::square_refused",
+        "PO/SYS_0.po Operation_Thread_Group.i::mtbr_value");
   }
 
   verification <'V4.3.0(7)'> verify_clinician_bolus_max_dose_warning : PCA_VCP {
@@ -1642,8 +1676,8 @@ package PCAVerification {
     attribute :>> po = ("PO/PC_0.po Prescription_Checker.i::badsoft",
         "PO/PC_0.po Prescription_Checker.i::yessoft",
         "PO/PC_0.po Prescription_Checker.i::nosoft",
-        "PO/SYS_0.po PCA_Function.i::o_g_17",
-        "PO/SYS_0.po PCA_Function.i::o_g_19");
+        "PO/SYS_0.po PCA_Function.i::o_g_16",
+        "PO/SYS_0.po PCA_Function.i::o_g_18");
   }
 
   verification <'V5.5.0(10)'> verify_hard_limit : PCA_VCP {
@@ -1770,11 +1804,12 @@ package PCAVerification {
       * Proved:  stopped while infusing at the basal or a bolus's rate, the pump waits for
       * begin_infusion, which Boss_Thread sends on the start button (its UC7), and then
       * Rate_Controller commands the basal rate.  Stopped at an alarm's or warning's KVO rate, or if
-      * an alarm that stops the pump comes while it is stopped, it stays suspended.
+      * an alarm or warning whose pump rate is off or KVO comes while it is stopped, it stays
+      * suspended (decided 2026-12-29).
       * At a KVO rate commanded over the network (UC5), start resumes the basal rate too;  at an
       * alarm's or warning's KVO rate it does not, whichever came first.  To be tested as well.
-      * Gap:  an alarm or warning whose pump rate is KVO, or the network's KVO command, is missed
-      * when it comes while the pump is stopped, and start then resumes the basal rate.
+      * The network's KVO command changes nothing while the pump is stopped, and start then
+      * resumes the basal rate:  the clinician's decision, as in UC5 (decided 2026-12-29).
       * Not proved:  that Boss_Thread sends begin_infusion on the start button. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
     objective { verify PCARequirements::resume_infusion; }
@@ -1787,12 +1822,15 @@ package PCAVerification {
         "StopButton.suspended_stays",
         "NetworkKVO.resume_ready",
         "NetworkKVO.resume_sends_basal",
+        "NetworkKVO.alarms_heard",
         "NetworkKVO.alarm_kvo_only_stops",
+        "NetworkKVO.only_way_back",
         "PCA.PCA_correct");
     attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::sap",
         "PO/PCA_0.po Rate_Controller.i::resume_network_kvo",
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure",
-        "PO/PCA_0.po Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely");
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely",
+        "PO/PCA_0.po Rate_Controller.i::alarm_kvo_WaitForStart");
   }
 
   verification <'V5.5.0(23)'> verify_display_infusion_rate : PCA_VCP {
@@ -1937,11 +1975,21 @@ package PCAVerification {
   verification <'V5.7.0(3)'> verify_network_bolus_duration : PCA_VCP {
     doc /* Set a clinician's bolus's duration at a clinician console.  Expected:  the bolus lasts
       * that long.
-      * Gap:  nothing in the design reads the duration the clinician chooses. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * The network's duration goes to the same port of Rate_Controller as the control panel's.
+      * Proved:  the bolus lasts the duration last chosen before it, if within its limits
+      * (R4.3.0(5), (6)), as for R4.3.0(1).  A duration that comes while the pump infuses at any
+      * but the basal rate, or is stopped, is not heard.  Not proved:  that the duration set at
+      * the console is the one that arrives (the port has no assertion to carry it). */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::network_bolus_duration; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("PCA.PCA_correct",
+        "VolumeDelivered.lasts_its_duration",
+        "VolumeDelivered.a_bolus");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::choose_duration",
+        "PO/PCA_0.po Rate_Controller.i::square_bolus",
+        "PO/PCA_0.po Rate_Controller.i::square_delivered");
   }
 
   verification <'V5.7.0(4)'> verify_network_KVO_rate : PCA_VCP {

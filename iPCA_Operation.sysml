@@ -84,14 +84,6 @@ package iPCA_Operation {
       doc /* connection to control panel */
       //AADL:  port operation_process.hard_limit_violated -> to_user.hard_limit_violated
     }
-    interface pi : EventConnectionIn
-        connect to_user.pause_infusion to operation_process.pause_infusion {
-      //AADL:  port from_user.pause_infusion -> operation_process.pause_infusion
-    }
-    interface ri : EventConnectionIn
-        connect to_user.resume_infusion to operation_process.resume_infusion {
-      //AADL:  port from_user.resume_infusion -> operation_process.resume_infusion
-    }
     interface csl : EventConnectionIn
         connect to_user.confirm_soft_limit_exception to operation_process.confirm_soft_limit_exception {
       //AADL:  port from_user.confirm_soft_limit_exception ->
@@ -143,6 +135,8 @@ package iPCA_Operation {
         connect operation_process.patient_request_too_soon to to_user.patient_request_too_soon {
       //AADL:  port operation_process.patient_request_too_soon -> to_user.patient_request_too_soon
     }
+    interface brf : EventConnectionOut
+        connect operation_process.bolus_refused to to_user.bolus_refused;
     interface cpmdph : EventConnectionOut
         connect operation_process.at_max_drug_per_hour to to_user.at_max_drug_per_hour {
       //AADL:  port operation_process.at_max_drug_per_hour -> to_user.at_max_drug_per_hour
@@ -269,6 +263,9 @@ package iPCA_Operation {
       //AADL:  port from_comm.pump_at_KVO_rate -> operation_process.pump_at_KVO_rate, the alarms'
       //(its own port since 2026-12-28:  'start' resumes infusion after it)
     }
+    //a clinician's bolus's duration, set at a clinician console (R5.7.0(3);  added 2026-12-29)
+    interface ncbd : EventDataConnectionIn
+        connect to_comm.clinician_bolus_duration to operation_process.clinician_bolus_duration;
     // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
     action forward_alarm_alarm : Forward { in :>> port_item = alarm.alarm.itm; }
     action forward_alarm_warning : Forward { in :>> port_item = alarm.warning.itm; }
@@ -294,6 +291,9 @@ package iPCA_Operation {
     action forward_to_comm_pump_at_KVO_rate : Forward {
       in :>> port_item = to_comm.pump_at_KVO_rate.itm;
     }
+    action forward_to_comm_clinician_bolus_duration : Forward {
+      in :>> port_item = to_comm.clinician_bolus_duration.itm;
+    }
     action forward_from_maintenance_get_event_log : Forward {
       in :>> port_item = from_maintenance.get_event_log.itm;
     }
@@ -318,6 +318,9 @@ package iPCA_Operation {
     action forward_to_safety_pump_at_KVO_rate : Forward {
       in :>> port_item = to_safety.pump_at_KVO_rate.itm;
     }
+    action forward_to_user_bolus_refused : Forward {
+      in :>> port_item = to_user.bolus_refused.itm;
+    }
     action forward_to_user_clinician_bolus_duration : Forward {
       in :>> port_item = to_user.clinician_bolus_duration.itm;
     }
@@ -327,14 +330,8 @@ package iPCA_Operation {
     action forward_to_user_confirm_soft_limit_exception : Forward {
       in :>> port_item = to_user.confirm_soft_limit_exception.itm;
     }
-    action forward_to_user_pause_infusion : Forward {
-      in :>> port_item = to_user.pause_infusion.itm;
-    }
     action forward_to_user_reject_soft_limit_exception : Forward {
       in :>> port_item = to_user.reject_soft_limit_exception.itm;
-    }
-    action forward_to_user_resume_infusion : Forward {
-      in :>> port_item = to_user.resume_infusion.itm;
     }
     action forward_to_user_start_button_pressed : Forward {
       in :>> port_item = to_user.start_button_pressed.itm;
@@ -428,13 +425,11 @@ package iPCA_Operation {
     //    security_fault: in event port;
     //event log
     port get_event_log : '~EventPort';
-    port pause_infusion : '~EventPort';
-    port resume_infusion : '~EventPort';
     port clinician_request_bolus : '~EventPort' {
       doc /* square bolus request from control panel */
     }
     port clinician_bolus_duration : Physical_Types::'~MinuteEventPort' {
-      doc /* set square bolus time from control panel */
+      doc /* set square bolus time from control panel, or from a clinician console over the network */
     }
     port confirm_soft_limit_exception : '~EventPort' { doc /* clinician confirmed prescription */ }
     port reject_soft_limit_exception : '~EventPort' { doc /* clinician rejected prescription */ }
@@ -450,6 +445,10 @@ package iPCA_Operation {
     }
     port patient_request_too_soon : EventPort {
       @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_TOO_SOON(now) >>";}
+    }
+    port bolus_refused : EventPort {
+      doc /* a clinician's bolus refused, its duration outside the limits (2026-12-29) */
+      @Assert{k=AssertKind::guaranty; f="<< not BOLUS_DURATION_IN_LIMITS() >>";}
     }
     //security
     port authenticate_clinician : EventPort { doc /* do clinican authentication */ }
@@ -481,7 +480,6 @@ package iPCA_Operation {
       doc /* message to be displayed on control panel and ICE console */
     }
     port sound_type : iPCA_Types::PcaSoundEventPort;
-    port network_stop_pump : '~EventPort' { doc /* priming time-out */ }
     //annex EMV2 (error model, 20 lines) omitted:  AADL++ has no error model annex
   }
 
@@ -516,8 +514,6 @@ package iPCA_Operation {
     //control panel
     interface hlv : EventConnectionOut
         connect operation_threads.hard_limit_violated to hard_limit_violated;
-    interface pi : EventConnectionIn connect pause_infusion to operation_threads.pause_infusion;
-    interface ri : EventConnectionIn connect resume_infusion to operation_threads.resume_infusion;
     //    ss: port operation_threads.system_status -> system_status;
     interface crb : EventConnectionIn
         connect clinician_request_bolus to operation_threads.cp_clinician_request_bolus;
@@ -547,6 +543,8 @@ package iPCA_Operation {
         connect operation_threads.patient_request_not_too_soon to patient_request_not_too_soon;
     interface prts : EventConnectionOut
         connect operation_threads.patient_request_too_soon to patient_request_too_soon;
+    interface brf : EventConnectionOut
+        connect operation_threads.bolus_refused to bolus_refused;
     //electrical
     //    lbw: port low_battery_warning -> operation_threads.low_battery_warning;
     //    ubp: port Using_Battery_Power -> operation_threads.Using_Battery_Power;
@@ -587,11 +585,10 @@ package iPCA_Operation {
     interface sdo : EventConnectionIn connect scan_done to operation_threads.scan_done;
     //pumping mode
     interface pm : DataConnectionOut connect operation_threads.pumping_mode to pumping_mode;
-    interface spc : EventConnectionIn
-        connect stop_pumping_completely to operation_threads.network_stop_pump;
     // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
     action forward_alarm : Forward { in :>> port_item = alarm.itm; }
     action forward_at_max_drug_per_hour : Forward { in :>> port_item = at_max_drug_per_hour.itm; }
+    action forward_bolus_refused : Forward { in :>> port_item = bolus_refused.itm; }
     action forward_bolus_withheld : Forward { in :>> port_item = bolus_withheld.itm; }
     action forward_authenticate_clinician : Forward {
       in :>> port_item = authenticate_clinician.itm;
@@ -630,7 +627,6 @@ package iPCA_Operation {
     action forward_patient_request_too_soon : Forward {
       in :>> port_item = patient_request_too_soon.itm;
     }
-    action forward_pause_infusion : Forward { in :>> port_item = pause_infusion.itm; }
     action forward_post_done : Forward { in :>> port_item = post_done.itm; }
     action forward_post_fail : Forward { in :>> port_item = post_fail.itm; }
     action forward_prescription : Forward { in :>> port_item = prescription.itm; }
@@ -641,7 +637,6 @@ package iPCA_Operation {
     action forward_reject_soft_limit_exception : Forward {
       in :>> port_item = reject_soft_limit_exception.itm;
     }
-    action forward_resume_infusion : Forward { in :>> port_item = resume_infusion.itm; }
     action forward_scan_done : Forward { in :>> port_item = scan_done.itm; }
     action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning.itm; }
     action forward_sound_type : Forward { in :>> port_item = sound_type.itm; }
@@ -687,9 +682,11 @@ package iPCA_Operation {
     port patient_request_too_soon : EventPort {
       @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_TOO_SOON(now) >>";}
     }
+    port bolus_refused : EventPort {
+      doc /* a clinician's bolus refused, its duration outside the limits (2026-12-29) */
+      @Assert{k=AssertKind::guaranty; f="<< not BOLUS_DURATION_IN_LIMITS() >>";}
+    }
     //control panel
-    port pause_infusion : '~EventPort';
-    port resume_infusion : '~EventPort';
     port cp_clinician_request_bolus : '~EventPort' {
       doc /* square bolus request from control panel */
     }
@@ -730,7 +727,6 @@ package iPCA_Operation {
     port door_closed : '~EventPort' { doc /* the drug door was closed */ }
     port turn_off : '~EventPort' { doc /* the "off" switch was pressed */ }
     port priming_failure : EventPort;
-    port network_stop_pump : '~EventPort' { doc /* priming time-out */ }
     //pump mode
     port alarm : iPCA_Types::'~AlarmTypeEventPort' { doc /* alarm indication */ }
     port warning : iPCA_Types::'~WarningTypeEventPort' { doc /* warning indication */ }
@@ -738,7 +734,7 @@ package iPCA_Operation {
     //    Near_Max_Drug_Per_Hour: out event port;  --maximum drug allowed (over time) during bolus
     //infusion
     port cp_bolus_duration : Physical_Types::'~MinuteEventPort' {
-      doc /* set square bolus time from control panel */
+      doc /* set square bolus time from control panel, or from a clinician console over the network */
     }
     //    Rx: out event data port iPCA_Types::Prescription;  --prescription read from bar code or
     //RFID
@@ -834,14 +830,13 @@ package iPCA_Operation {
     interface alm : EventDataConnectionIn connect alarm to rate_controller.alarm;
     interface war : EventDataConnectionIn connect warning to rate_controller.warning;
     interface dor : DataConnectionIn connect door_open to rate_controller.door_open;
-    interface pin : EventConnectionIn connect pause_infusion to rate_controller.pause_infusion;
-    interface rin : EventConnectionIn connect resume_infusion to rate_controller.resume_infusion;
-    //			isp: port network_thread.network_stop_pump -> rate_controller.network_stop_pump;
     //from control panel to rate controller
     interface crb : EventConnectionIn
         connect cp_clinician_request_bolus to rate_controller.cp_clinician_request_bolus;
     interface bdr : EventDataConnectionIn
         connect cp_bolus_duration to rate_controller.cp_bolus_duration;
+    //a clinician's bolus refused:  to the control panel
+    interface brf : EventConnectionOut connect rate_controller.bolus_refused to bolus_refused;
     //from boss thread to rate controller
     //    spf: port CP_Stop_Flow -> rate.CP_Stop_Flow;
     //    stf: port CP_Start_Flow -> rate.CP_Start_Flow;
@@ -870,6 +865,8 @@ package iPCA_Operation {
     interface bar : DataConnection
         connect prescription_checker.basal_rate to rate_controller.basal_rate;
     interface vtb : DataConnection connect prescription_checker.vtbi to rate_controller.vtbi;
+    interface mtbr : DataConnection
+        connect prescription_checker.minimum_time_between_bolus to rate_controller.minimum_time_between_bolus;
     //from prescription checker to patient bolus checker
     interface mtbb : DataConnection
         connect prescription_checker.minimum_time_between_bolus to patient_bolus_checker.minimum_time_between_bolus;
@@ -958,8 +955,6 @@ package iPCA_Operation {
     //    patient_button_request: in propagation {ItemOmission,ItemCommission};  --patient pressed
     //bolus button
     //  --control panel
-    //    pause_infusion: in propagation {ItemOmission,ItemCommission};
-    //    resume_infusion: in propagation {ItemOmission,ItemCommission};
     //    cp_clinician_request_bolus: in propagation {ItemOmission,ItemCommission};   --square bolus
     //request from control panel
     //    cp_bolus_duration: in propagation {ItemOmission,ItemCommission,ValueError};  --set square
@@ -1024,10 +1019,10 @@ package iPCA_Operation {
     //  **};  --end of EMV2
     interface hwdf : EventConnectionIn
         connect hw_detected_failure to rate_controller.hw_detected_failure;
-    interface nsp : EventConnectionIn connect network_stop_pump to rate_controller.network_stop_pump;
     // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
     action forward_alarm : Forward { in :>> port_item = alarm.itm; }
     action forward_at_max_drug_per_hour : Forward { in :>> port_item = at_max_drug_per_hour.itm; }
+    action forward_bolus_refused : Forward { in :>> port_item = bolus_refused.itm; }
     action forward_bolus_withheld : Forward { in :>> port_item = bolus_withheld.itm; }
     action forward_authenticate_clinician : Forward {
       in :>> port_item = authenticate_clinician.itm;
@@ -1054,7 +1049,6 @@ package iPCA_Operation {
     action forward_hw_detected_failure : Forward { in :>> port_item = hw_detected_failure.itm; }
     action forward_infusion_flow_rate : Forward { in :>> port_item = infusion_flow_rate.itm; }
     action forward_log_event : Forward { in :>> port_item = log_event.itm; }
-    action forward_network_stop_pump : Forward { in :>> port_item = network_stop_pump.itm; }
     action forward_no_drug_found : Forward { in :>> port_item = no_drug_found.itm; }
     action forward_patient_button_request : Forward {
       in :>> port_item = patient_button_request.itm;
@@ -1065,7 +1059,6 @@ package iPCA_Operation {
     action forward_patient_request_too_soon : Forward {
       in :>> port_item = patient_request_too_soon.itm;
     }
-    action forward_pause_infusion : Forward { in :>> port_item = pause_infusion.itm; }
     action forward_post_done : Forward { in :>> port_item = post_done.itm; }
     action forward_post_fail : Forward { in :>> port_item = post_fail.itm; }
     action forward_prescription : Forward { in :>> port_item = prescription.itm; }
@@ -1076,7 +1069,6 @@ package iPCA_Operation {
     action forward_reject_soft_limit_exception : Forward {
       in :>> port_item = reject_soft_limit_exception.itm;
     }
-    action forward_resume_infusion : Forward { in :>> port_item = resume_infusion.itm; }
     action forward_scan_done : Forward { in :>> port_item = scan_done.itm; }
     action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning.itm; }
     action forward_sound_type : Forward { in :>> port_item = sound_type.itm; }

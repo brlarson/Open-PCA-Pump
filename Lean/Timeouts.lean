@@ -16,12 +16,12 @@ threads dispatched on time passing are Rate_Controller's `vtbi_delivered`, `squa
 | 0 s | `go`, `rxo`, `pbrok`, `rxpri`:  the prescription is checked and priming starts | 600 |
 | 6 s | **`prd_timeout`**:  priming has lasted 6 s | 0 |
 | 10 s | `sap`:  the clinician starts the infusion | 2, basal |
-| 20 s | `patient_button`:  the patient requests a bolus | 60 |
+| 20 s | `patient_button`:  the patient requests a bolus, 1 ml at 60 ml per hour, with the basal | 62 |
 | 80 s | **`vtbi_delivered`**:  it has lasted 60 s | 2 |
-| 1000 s | `square_bolus`:  the clinician requests a bolus | 30 |
-| 1010 s | `pb_square`:  the patient requests one during it, 15 minutes after the last | 60 |
-| 1070 s | **`pb_square_delivered`**:  it has lasted 60 s | 30 |
-| 1120 s | **`square_delivered`**:  the clinician's was requested 120 s ago | 2 |
+| 1000 s | `square_request`, `square_bolus`:  the clinician requests a bolus, of a duration within its limits, 900 s | 6 |
+| 1010 s | `pb_square`:  the patient requests one during it, 15 minutes after the last;  890 s of the clinician's remain | 62 |
+| 1070 s | **`pb_square_delivered`**:  it has lasted 60 s, and the clinician's resumes | 6 |
+| 1960 s | **`square_delivered`**:  the 890 s that remained have passed | 2 |
 
 and Power_Control's `bbc1` is taken at 60 s and 120 s.  Both are runs in one `WholeSystem.Model`,
 `ModelExists.model` with this `story`, in order (`Timeline.InOrder`) and correct (`PO.Correct`).
@@ -29,7 +29,7 @@ The patient's requests are events that `PATIENT_REQUEST_NOT_TOO_SOON` holds of, 
 Rate_Controller assumes:  its button is pressed at them and at no time in the 15 minutes before.
 
 It assumes what `PrimeTimeout.lean` does, for longer:  `Function.Surjective featureAccess`, and
-that time is recorded to 1121 s, with ticks at the microsteps at which something changes (`Ticks`,
+that time is recorded to 1961 s, with ticks at the microsteps at which something changes (`Ticks`,
 satisfiable by `Timeline.ticks_possible`).
 
 **Not here:**  Boss_Thread, whose twelve timeouts are in `iPCA_Boss.sysml`.  It has no state
@@ -41,8 +41,8 @@ open ModelExists Timeline
 
 /-- The seconds at which something happens, and the next 1 s and 5 ms samples. -/
 noncomputable def when_ : Finset ℝ := {0, 1, 6, 7, 10, 11, 20, 21, 60, 80, 81, 120, 1000, 1001,
-  1010, 1011, 1070, 1071, 1120, 1121, 0.005, 6.005, 10.005, 20.005,
-  80.005, 1000.005, 1010.005, 1070.005, 1120.005}
+  1010, 1011, 1070, 1071, 1960, 1961, 0.005, 6.005, 10.005, 20.005,
+  80.005, 1000.005, 1010.005, 1070.005, 1960.005}
 
 /-! Each is one, proved once:  the steps below look them up. -/
 @[simp] theorem mem_0 : (0 : ℝ) ∈ when_ := by simp [when_]
@@ -63,8 +63,8 @@ noncomputable def when_ : Finset ℝ := {0, 1, 6, 7, 10, 11, 20, 21, 60, 80, 81,
 @[simp] theorem mem_1011 : (1011 : ℝ) ∈ when_ := by simp [when_]
 @[simp] theorem mem_1070 : (1070 : ℝ) ∈ when_ := by simp [when_]
 @[simp] theorem mem_1071 : (1071 : ℝ) ∈ when_ := by simp [when_]
-@[simp] theorem mem_1120 : (1120 : ℝ) ∈ when_ := by simp [when_]
-@[simp] theorem mem_1121 : (1121 : ℝ) ∈ when_ := by simp [when_]
+@[simp] theorem mem_1960 : (1960 : ℝ) ∈ when_ := by simp [when_]
+@[simp] theorem mem_1961 : (1961 : ℝ) ∈ when_ := by simp [when_]
 
 variable (T : Ticks when_ 24)
 
@@ -135,20 +135,21 @@ noncomputable def story : Story where
   button := button
   overheated := no
   pbDuration := change (moment 0 8) nothing (real 60)
-  squareDuration := change (moment 0 10) nothing (real 120)
+  squareRemaining := change (moment 1000 7) nothing (change (moment 1010 4) (real 900) (real 890))
+  tla := change (moment 1000 9) nothing (change (moment 1070 3) (real 1000) (real 1070))
   lastAction :=
     change (moment 0 16) (action "StopButton") (change (moment 6 3) (action "StartPriming")
     (change (moment 10 4) (action "EndPriming") (change (moment 20 4) (action "StartButton")
-    (change (moment 80 3) (action "PatientButton") (change (moment 1000 4) (action "ResumeBasal")
-    (change (moment 1010 4) (action "StartSquareBolus")
-    (change (moment 1070 3) (action "PatientButton")
-    (change (moment 1120 3) (action "ResumeSquareBolus") (action "ResumeBasal")))))))))
+    (change (moment 80 3) (action "PatientButton") (change (moment 1000 11) (action "ResumeBasal")
+    (change (moment 1010 6) (action "StartSquareBolus")
+    (change (moment 1070 5) (action "PatientButton")
+    (change (moment 1960 3) (action "ResumeSquareBolus") (action "ResumeBasal")))))))))
   rate :=
     change (moment 0 18) (real 0) (change (moment 6 5) (real (mlph 600))
     (change (moment 10 6) (real 0) (change (moment 20 6) (real (mlph 2))
-    (change (moment 80 5) (real (mlph 60)) (change (moment 1000 6) (real (mlph 2))
-    (change (moment 1010 6) (real (mlph 30)) (change (moment 1070 5) (real (mlph 60))
-    (change (moment 1120 5) (real (mlph 30)) (real (mlph 2))))))))))
+    (change (moment 80 5) (real (mlph 62)) (change (moment 1000 13) (real (mlph 2))
+    (change (moment 1010 8) (real (mlph 6)) (change (moment 1070 7) (real (mlph 62))
+    (change (moment 1960 5) (real (mlph 6)) (real (mlph 2))))))))))
   request_ok := button_request T
   alarm_ok := fun _ ht => ht.elim
   rate_sampled := by
@@ -161,15 +162,15 @@ noncomputable def story : Story where
     refine sampled_change T 20 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
       (discrete_const (ofReal (mlph 2))) ?_
     refine sampled_change T 80 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
-      (discrete_const (ofReal (mlph 60))) ?_
+      (discrete_const (ofReal (mlph 62))) ?_
     refine sampled_change T 1000 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
       (discrete_const (ofReal (mlph 2))) ?_
     refine sampled_change T 1010 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
-      (discrete_const (ofReal (mlph 30))) ?_
+      (discrete_const (ofReal (mlph 6))) ?_
     refine sampled_change T 1070 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
-      (discrete_const (ofReal (mlph 60))) ?_
-    refine sampled_change T 1120 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
-      (discrete_const (ofReal (mlph 30))) ?_
+      (discrete_const (ofReal (mlph 62))) ?_
+    refine sampled_change T 1960 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
+      (discrete_const (ofReal (mlph 6))) ?_
     exact discrete_const (ofReal (mlph 2))
   action_sampled := by
     refine sampled_change_period T (by norm_num) 0 (by norm_num) (by simp)
@@ -196,7 +197,7 @@ noncomputable def story : Story where
     refine sampled_change_period T (by norm_num) 214000 (by norm_num) (by simp)
       (by norm_num [when_]) (by simp) (by simp)
       (discrete_const _) ?_
-    refine sampled_change_period T (by norm_num) 224000 (by norm_num) (by simp)
+    refine sampled_change_period T (by norm_num) 392000 (by norm_num) (by simp)
       (by norm_num [when_]) (by simp) (by simp)
       (discrete_const _) ?_
     exact discrete_const _
@@ -221,7 +222,7 @@ theorem does_rxo : PCA.«sem:rxo» (env T h) (during 0 2 0 4) := by
 
 theorem does_pbrok : PCA.«sem:pbrok» (env T h) (during 0 6 0 11) := by
   refine ⟨during 0 7 0 8, during 0 9 0 10, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
-    holds_at T story [PCA.«pbrok/P», PCA.«pbrok.1/Q», PCA.«pbrok.2/Q»]
+    holds_at T story [PCA.«pbrok/P», PCA.M_RxApproved]
 
 theorem does_rxpri : PCA.«sem:rxpri» (env T h) (during 0 13 0 23) := by
   refine ⟨during 0 14 0 14, during 0 15 0 16, during 0 17 0 18, during 0 19 0 19, during 0 20 0 21, during 0 22 0 22,
@@ -249,30 +250,30 @@ theorem does_vtbi_delivered : PCA.«sem:vtbi_delivered» (env T h) (during 80 1 
     intro _ <;> holds_at T story [PCA.«vtbi_delivered.1/W», PCA.«vtbi_delivered.1/Q»,
       PCA.«sap.3/Q», PCA.«sap.5/Q», PCA.M_PumpBasalRate]
 
-theorem does_square_bolus : PCA.«sem:square_bolus» (env T h) (during 1000 1 1000 11) := by
-  refine ⟨during 1000 2 1000 2, during 1000 3 1000 4, during 1000 5 1000 6, during 1000 7 1000 7, during 1000 8 1000 9, during 1000 10 1000 10,
+theorem does_square_request : PCA.«sem:square_request» (env T h) (during 1000 1 1000 3) := by
+  refine ⟨during 1000 2 1000 2,
+    ?_, ?_, ?_⟩ <;> intro _ <;>
+    holds_at T story [PCA.«square_request.1/Q»]
+
+theorem does_square_bolus : PCA.«sem:square_bolus» (env T h) (during 1000 5 1000 18) := by
+  refine ⟨during 1000 6 1000 7, during 1000 8 1000 9, during 1000 10 1000 11, during 1000 12 1000 13, during 1000 14 1000 14, during 1000 15 1000 16, during 1000 17 1000 17,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
+    holds_at T story [PCA.«square_bolus/P», PCA.«square_bolus.1/Q», PCA.«square_bolus.3/Q», PCA.«square_bolus.4/Q», PCA.«square_bolus.6/Q», PCA.M_PumpCCBRate]
+
+theorem does_pb_square : PCA.«sem:pb_square» (env T h) (during 1010 1 1010 13) := by
+  refine ⟨during 1010 2 1010 2, during 1010 3 1010 4, during 1010 5 1010 6, during 1010 7 1010 8, during 1010 9 1010 9, during 1010 10 1010 11, during 1010 12 1010 12,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
+    holds_at T story [PCA.«pb_square.1/Q», PCA.«square_bolus.1/Q», PCA.«pb_square.3/Q», PCA.«pb_square.4/Q», PCA.«pb_square.6/Q», PCA.M_ButtonDuringSquare]
+
+theorem does_pb_square_delivered : PCA.«sem:pb_square_delivered» (env T h) (during 1070 1 1070 12) := by
+  refine ⟨during 1070 2 1070 3, during 1070 4 1070 5, during 1070 6 1070 7, during 1070 8 1070 8, during 1070 9 1070 10, during 1070 11 1070 11,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
-    holds_at T story [PCA.«square_bolus.1/Q», PCA.«square_bolus.2/Q», PCA.«square_bolus.3/Q»,
-      PCA.«square_bolus.5/Q», PCA.M_PumpCCBRate]
+    holds_at T story [PCA.«square_bolus.1/Q», PCA.«pb_square_delivered.2/Q», PCA.«square_bolus.4/Q», PCA.«square_bolus.6/Q», PCA.M_PumpCCBRate]
 
-theorem does_pb_square : PCA.«sem:pb_square» (env T h) (during 1010 1 1010 11) := by
-  refine ⟨during 1010 2 1010 2, during 1010 3 1010 4, during 1010 5 1010 6, during 1010 7 1010 7, during 1010 8 1010 9, during 1010 10 1010 10,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
-    holds_at T story [PCA.«pb_square.1/Q», PCA.«patient_button.2/Q», PCA.«patient_button.3/Q»,
-      PCA.«patient_button.5/Q», PCA.M_PumpPatientButtonVTBI]
-
-theorem does_pb_square_delivered :
-    PCA.«sem:pb_square_delivered» (env T h) (during 1070 1 1070 10) := by
-  refine ⟨during 1070 2 1070 3, during 1070 4 1070 5, during 1070 6 1070 6, during 1070 7 1070 8, during 1070 9 1070 9,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    intro _ <;> holds_at T story [PCA.«pb_square_delivered.1/W», PCA.«pb_square_delivered.1/Q»,
-      PCA.«square_bolus.3/Q», PCA.«square_bolus.5/Q», PCA.M_PumpCCBRate]
-
-theorem does_square_delivered : PCA.«sem:square_delivered» (env T h) (during 1120 1 1120 10) := by
-  refine ⟨during 1120 2 1120 3, during 1120 4 1120 5, during 1120 6 1120 6, during 1120 7 1120 8, during 1120 9 1120 9,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    intro _ <;> holds_at T story [PCA.«vtbi_delivered.1/W», PCA.«vtbi_delivered.1/Q»,
-      PCA.«sap.3/Q», PCA.«sap.5/Q», PCA.M_PumpBasalRate]
+theorem does_square_delivered : PCA.«sem:square_delivered» (env T h) (during 1960 1 1960 10) := by
+  refine ⟨during 1960 2 1960 3, during 1960 4 1960 5, during 1960 6 1960 6, during 1960 7 1960 8, during 1960 9 1960 9,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
+    holds_at T story [PCA.«vtbi_delivered.1/W», PCA.«vtbi_delivered.1/Q», PCA.«sap.3/Q», PCA.«sap.5/Q», PCA.M_PumpBasalRate]
 
 /-! ## The timeouts -/
 
@@ -286,12 +287,24 @@ theorem pb_lasts {u : Time} (hu : 0 < seconds u) :
   have h1 := after_zero T hu (k := 8) (by simp)
   simp [Get, interpValAt, rateControllerEnv, access_obj, look, rateController, story, change_after, tick T, h1, real,
     const, const_apply, realOf_ofReal]
-/-- A clinician's lasts 120 s. -/
-theorem square_lasts {u : Time} (hu : 0 < seconds u) :
-    realOf (Get (env T h).Rate_Controller (env T h).square_duration u) = 120 := by
-  have h1 := after_zero T hu (k := 10) (by simp)
-  simp [Get, interpValAt, rateControllerEnv, access_obj, look, rateController, story, change_after, tick T, h1, real,
-    const, const_apply, realOf_ofReal]
+/-- A clinician's lasts 900 s, until a patient's interrupts it. -/
+theorem remains_900 {u : Time} (h1 : moment 1000 19 ≤ u) (h2 : u < moment 1010 0) :
+    realOf (Get (env T h).Rate_Controller (env T h).square_remaining u) = 900 := by
+  have h3 : ¬ u < moment 1000 7 := not_lt.mpr
+    (((moment_le T (by simp) (by simp) (by simp) (by simp)).mpr (.inr ⟨rfl, by simp⟩)).trans h1)
+  have h4 : u < moment 1010 4 := h2.trans_le
+    ((moment_le T (by simp) (by simp) (by simp) (by simp)).mpr (.inr ⟨rfl, by simp⟩))
+  simp [Get, interpValAt, rateControllerEnv, access_obj, look, rateController, story, change_after,
+    change_before, tick T, h3, h4, real, const, const_apply, realOf_ofReal]
+/-- Of that 890 s remain, 10 s having passed. -/
+theorem remains_890 {u : Time} (h1 : moment 1070 13 ≤ u) :
+    realOf (Get (env T h).Rate_Controller (env T h).square_remaining u) = 890 := by
+  have h3 : ¬ u < moment 1000 7 := not_lt.mpr
+    (((moment_le T (by simp) (by simp) (by simp) (by simp)).mpr (.inl (by norm_num))).trans h1)
+  have h4 : ¬ u < moment 1010 4 := not_lt.mpr
+    (((moment_le T (by simp) (by simp) (by simp) (by simp)).mpr (.inl (by norm_num))).trans h1)
+  simp [Get, interpValAt, rateControllerEnv, access_obj, look, rateController, story, change_after,
+    tick T, h3, h4, real, const, const_apply, realOf_ofReal]
 
 include T in
 /-- An event at one of a port's seconds is dispatched on. -/
@@ -327,17 +340,21 @@ theorem X_prd_timeout (ho : birth o = moment 0 24) :
     (by simp +contextual [story]), fun u hu => ?_⟩
   rw [ho] at hu
   obtain ⟨h1, h2⟩ := seconds_window T (by simp) (by simp) (by simp) hu
-  rintro (a | a)
+  rintro (a | a | a | a | a)
   · exact (event_no h no _).mp a.1
   · exact not_timedOut h (by not_then) a
+  · exact (event_no h _ _).mp a.1
+  · exact (event_no h _ _).mp a.1
+  · exact (event_no h _ _).mp a.1
 
 theorem X_sap (ho : birth o = moment 6 11) : PCA.X_sap (env T h) o (moment 10 0) := by
   refine ⟨arrives T h (by simp) (by simp [story]), fun u hu => ?_⟩
   rw [ho] at hu
   obtain ⟨h1, h2⟩ := seconds_window T (by simp) (by simp) (by simp) hu
-  rintro (a | a | a | a)
+  rintro (a | a | a | a | a)
   · exact no_event h (by not_then) a
   · exact no_event h (by not_then) a
+  · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
 
@@ -346,8 +363,9 @@ theorem X_patient_button (ho : birth o = moment 10 12) :
   refine ⟨arrives T h (by simp) (by simp [story]), fun u hu => ?_⟩
   rw [ho] at hu
   obtain ⟨h1, h2⟩ := seconds_window T (by simp) (by simp) (by simp) hu
-  rintro (a | a | a | a | a | a | a)
+  rintro (a | a | a | a | a | a | a | a)
   · exact no_event h (by not_then) a
+  · exact (event_no h _ _).mp a.1
   · exact no_event h (by not_then) a
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
@@ -370,13 +388,14 @@ theorem X_vtbi_delivered (ho : birth o = moment 20 12) :
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
 
-theorem X_square_bolus (ho : birth o = moment 80 11) :
-    PCA.X_square_bolus (env T h) o (moment 1000 0) := by
+theorem X_square_request (ho : birth o = moment 80 11) :
+    PCA.X_square_request (env T h) o (moment 1000 0) := by
   refine ⟨arrives T h (by simp) (by simp [story]), fun u hu => ?_⟩
   rw [ho] at hu
   obtain ⟨h1, h2⟩ := seconds_window T (by simp) (by simp) (by simp) hu
-  rintro (a | a | a | a | a | a | a)
+  rintro (a | a | a | a | a | a | a | a)
   · exact no_event h (by not_then) a
+  · exact (event_no h _ _).mp a.1
   · exact no_event h (by not_then) a
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
@@ -384,13 +403,14 @@ theorem X_square_bolus (ho : birth o = moment 80 11) :
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
 
-theorem X_pb_square (ho : birth o = moment 1000 12) :
+theorem X_pb_square (ho : birth o = moment 1000 19) :
     PCA.X_pb_square (env T h) o (moment 1010 0) := by
   refine ⟨arrives T h (by simp) (by simp [story]), fun u hu => ?_⟩
+  have hb : seconds (birth o) = 1000 := by rw [ho, moment_seconds T (by simp) (by simp)]
   rw [ho] at hu
   obtain ⟨h1, h2⟩ := seconds_window T (by simp) (by simp) (by simp) hu
   rintro (a | a | a | a | a | a | a)
-  · exact not_timedOut h (by not_then) (square_lasts T h (u := u) (by linarith) ▸ a)
+  · rw [remains_900 T h hu.1 hu.2, ElapsedSince, hb] at a; linarith
   · exact no_event h (by not_then) a
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
@@ -398,7 +418,7 @@ theorem X_pb_square (ho : birth o = moment 1000 12) :
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
 
-theorem X_pb_square_delivered (ho : birth o = moment 1010 12) :
+theorem X_pb_square_delivered (ho : birth o = moment 1010 14) :
     PCA.X_pb_square_delivered (env T h) o (moment 1070 0) := by
   rw [PCA.X_pb_square_delivered, pb_lasts T h (by rw [moment_seconds T] <;> norm_num)]
   refine ⟨timedOut T h (s0 := 1010) (by simp) (by simp) (by norm_num) (by simp [story])
@@ -413,15 +433,16 @@ theorem X_pb_square_delivered (ho : birth o = moment 1010 12) :
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
 
-theorem X_square_delivered (ho : birth o = moment 1070 11) :
-    PCA.X_square_delivered (env T h) o (moment 1120 0) := by
-  rw [PCA.X_square_delivered, square_lasts T h (by rw [moment_seconds T] <;> norm_num)]
-  refine ⟨timedOut T h (s0 := 1000) (by simp) (by simp) (by norm_num) (by simp [story])
-    (by norm_num [story]), fun u hu => ?_⟩
+theorem X_square_delivered (ho : birth o = moment 1070 13) :
+    PCA.X_square_delivered (env T h) o (moment 1960 0) := by
+  have hb : seconds (birth o) = 1070 := by rw [ho, moment_seconds T (by simp) (by simp)]
+  rw [PCA.X_square_delivered, remains_890 T h ((moment_le T (by simp) (by simp) (by simp)
+    (by simp)).mpr (.inl (by norm_num)))]
+  refine ⟨by rw [ElapsedSince, hb, moment_seconds T (by simp) (by simp)]; norm_num, fun u hu => ?_⟩
   rw [ho] at hu
   obtain ⟨h1, h2⟩ := seconds_window T (by simp) (by simp) (by simp) hu
   rintro (a | a | a | a | a | a | a)
-  · exact not_timedOut h (by not_then) (square_lasts T h (u := u) (by linarith) ▸ a)
+  · rw [remains_890 T h hu.1, ElapsedSince, hb] at a; linarith
   · exact no_event h (by not_then) a
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
@@ -435,34 +456,35 @@ theorem X_square_delivered (ho : birth o = moment 1070 11) :
 def states : ℕ → PCA.State
   | 0 => .powerOn | 1 => .WaitForRx | 2 => .CheckPBR | 3 => .RxApproved | 4 => .Priming
   | 5 => .WaitForStart | 6 => .PumpBasalRate | 7 => .PumpPatientButtonVTBI | 8 => .PumpBasalRate
-  | 9 => .PumpCCBRate | 10 => .ButtonDuringSquare | 11 => .PumpCCBRate | _ => .PumpBasalRate
+  | 9 => .CheckDuration | 10 => .PumpCCBRate | 11 => .ButtonDuringSquare | 12 => .PumpCCBRate
+  | _ => .PumpBasalRate
 /-- The transitions it takes. -/
 def steps : ℕ → PCA.Trans
   | 0 => .go | 1 => .rxo | 2 => .pbrok | 3 => .rxpri | 4 => .prd_timeout | 5 => .sap
-  | 6 => .patient_button | 7 => .vtbi_delivered | 8 => .square_bolus | 9 => .pb_square
-  | 10 => .pb_square_delivered | _ => .square_delivered
+  | 6 => .patient_button | 7 => .vtbi_delivered | 8 => .square_request | 9 => .square_bolus
+  | 10 => .pb_square | 11 => .pb_square_delivered | _ => .square_delivered
 /-- When it takes them, in seconds. -/
 def at_ : ℕ → ℝ
   | 0 => 0 | 1 => 0 | 2 => 0 | 3 => 0 | 4 => 6 | 5 => 10 | 6 => 20 | 7 => 80 | 8 => 1000
-  | 9 => 1010 | 10 => 1070 | _ => 1120
+  | 9 => 1000 | 10 => 1010 | 11 => 1070 | _ => 1960
 /-- The microstep each starts at. -/
 def first : ℕ → ℕ
-  | 1 => 1 | 2 => 5 | 3 => 12 | _ => 0
+  | 1 => 1 | 2 => 5 | 3 => 12 | 9 => 4 | _ => 0
 /-- The microstep each is done at. -/
 def last : ℕ → ℕ
-  | 0 => 0 | 1 => 4 | 2 => 11 | 3 => 23 | 5 => 11 | 6 => 11 | 8 => 11 | 9 => 11
-  | _ => 10
+  | 0 => 0 | 1 => 4 | 2 => 11 | 3 => 23 | 5 => 11 | 6 => 11 | 8 => 3 | 9 => 18 | 10 => 13
+  | 11 => 12 | _ => 10
 
-theorem layout : Layout when_ 24 12 at_ first last where
+theorem layout : Layout when_ 24 13 at_ first last where
   mem := fun i hi => by interval_cases i <;> simp [at_]
   le := fun i hi => by interval_cases i <;> simp [first, last]
   room := fun i hi => by interval_cases i <;> simp [last]
   follows := fun i hi => by
-    have hi : i < 11 := by omega
+    have hi : i < 12 := by omega
     interval_cases i <;> norm_num [at_, first, last]
 
 include T in
-theorem eff_end {i : ℕ} (hi : i < 12) {k : ℕ} (hk : k ≤ last i) :
+theorem eff_end {i : ℕ} (hi : i < 13) {k : ℕ} (hk : k ≤ last i) :
     effectiveEnd (during (at_ i) k (at_ i) (last i)) = effectiveEnd (perfs at_ first last i) := by
   have hr := layout.room i hi
   rw [perfs_end T layout hi, during_end T (layout.mem i hi) (by omega) (layout.mem i hi) hr
@@ -470,7 +492,7 @@ theorem eff_end {i : ℕ} (hi : i < 12) {k : ℕ} (hk : k ≤ last i) :
 
 set_option maxHeartbeats 1600000 in
 /-- **The run.** -/
-noncomputable def run : Run (PCA.machine (env T h)) 12 where
+noncomputable def run : Run (PCA.machine (env T h)) 13 where
   state := states
   stateOcc := stateOccs at_ first last
   step := steps
@@ -495,13 +517,15 @@ noncomputable def run : Run (PCA.machine (env T h)) 12 where
       intro _; holds_at T story [PCA.«patient_button.1/Q»]
     · refine ⟨during 80 1 80 10, ?_, he (by decide), does_vtbi_delivered T h⟩
       intro _; holds_at T story [PCA.«vtbi_delivered.1/W»]
-    · refine ⟨during 1000 1 1000 11, ?_, he (by decide), does_square_bolus T h⟩
-      intro _; holds_at T story [PCA.«square_bolus.1/Q»]
-    · refine ⟨during 1010 1 1010 11, ?_, he (by decide), does_pb_square T h⟩
+    · refine ⟨during 1000 1 1000 3, ?_, he (by decide), does_square_request T h⟩
+      intro _; holds_at T story [PCA.«square_request.1/Q»]
+    · refine ⟨during 1000 5 1000 18, ?_, he (by decide), does_square_bolus T h⟩
+      intro _; holds_at T story [PCA.«square_bolus/P»]
+    · refine ⟨during 1010 1 1010 13, ?_, he (by decide), does_pb_square T h⟩
       intro _; holds_at T story [PCA.«pb_square.1/Q»]
-    · refine ⟨during 1070 1 1070 10, ?_, he (by decide), does_pb_square_delivered T h⟩
-      intro _; holds_at T story [PCA.«pb_square_delivered.1/W»]
-    · refine ⟨during 1120 1 1120 10, ?_, he (by decide), does_square_delivered T h⟩
+    · refine ⟨during 1070 1 1070 12, ?_, he (by decide), does_pb_square_delivered T h⟩
+      intro _; holds_at T story [PCA.«square_bolus.1/Q»]
+    · refine ⟨during 1960 1 1960 10, ?_, he (by decide), does_square_delivered T h⟩
       intro _; holds_at T story [PCA.«vtbi_delivered.1/W»]
   taken := fun i hi => by
     rw [perfs_birth T layout hi]
@@ -525,13 +549,15 @@ noncomputable def run : Run (PCA.machine (env T h)) 12 where
     · exact X_sap T h (hb (j := 4) rfl)
     · exact X_patient_button T h (hb (j := 5) rfl)
     · exact X_vtbi_delivered T h (hb (j := 6) rfl)
-    · exact X_square_bolus T h (hb (j := 7) rfl)
-    · exact X_pb_square T h (hb (j := 8) rfl)
-    · exact X_pb_square_delivered T h (hb (j := 9) rfl)
-    · exact X_square_delivered T h (hb (j := 10) rfl)
+    · exact X_square_request T h (hb (j := 7) rfl)
+    · show PCA.X_square_bolus (env T h) (moment 1000 4)
+      holds_at T story [PCA.X_square_bolus]
+    · exact X_pb_square T h (hb (j := 9) rfl)
+    · exact X_pb_square_delivered T h (hb (j := 10) rfl)
+    · exact X_square_delivered T h (hb (j := 11) rfl)
   persists := fun i hi _ => by
     rw [perfs_birth T layout hi]
-    have hi : i < 11 := by omega
+    have hi : i < 12 := by omega
     interval_cases i
     · trivial
     · show PCA.M_CheckPBR (env T h) (moment 0 5)
@@ -548,11 +574,13 @@ noncomputable def run : Run (PCA.machine (env T h)) 12 where
       holds_at T story [PCA.M_PumpPatientButtonVTBI]
     · show PCA.M_PumpBasalRate (env T h) (moment 1000 0)
       holds_at T story [PCA.M_PumpBasalRate]
+    · show PCA.M_PumpBasalRate (env T h) (moment 1000 4)
+      holds_at T story [PCA.M_PumpBasalRate]
     · show PCA.M_PumpCCBRate (env T h) (moment 1010 0)
       holds_at T story [PCA.M_PumpCCBRate]
-    · show PCA.M_PumpPatientButtonVTBI (env T h) (moment 1070 0)
-      holds_at T story [PCA.M_PumpPatientButtonVTBI]
-    · show PCA.M_PumpCCBRate (env T h) (moment 1120 0)
+    · show PCA.M_ButtonDuringSquare (env T h) (moment 1070 0)
+      holds_at T story [PCA.M_ButtonDuringSquare]
+    · show PCA.M_PumpCCBRate (env T h) (moment 1960 0)
       holds_at T story [PCA.M_PumpCCBRate]
 
 /-! ## Power_Control's
@@ -625,9 +653,9 @@ noncomputable def powerRun : Run (PWC.machine (powerEnv h (story T))) 3 where
 
 /-! ## All of them -/
 
-theorem rate_at {i : ℕ} (hi : i < 12) {ρ : ℝ}
-    (hρ : (i, ρ) ∈ [(3, (600 : ℝ)), (4, 0), (5, 2), (6, 60), (7, 2), (8, 30), (9, 60), (10, 30),
-      (11, 2)]) :
+theorem rate_at {i : ℕ} (hi : i < 13) {ρ : ℝ}
+    (hρ : (i, ρ) ∈ [(3, (600 : ℝ)), (4, 0), (5, 2), (6, 62), (7, 2), (9, 6), (10, 62), (11, 6),
+      (12, 2)]) :
     realOf (GetIn (env T h).infusion_flow_rate (env T h).itm (env T h).value
       (effectiveEnd (perfs at_ first last i))) = mlph ρ := by
   have hr : ∀ t, GetIn (env T h).infusion_flow_rate (env T h).itm (env T h).value t =
@@ -646,19 +674,19 @@ is a `WholeSystem.Model` in which
 
 - `Rate_Controller` has a run from `powerOn` at the start, in order and correct, that takes
   `prd_timeout` at 6 s, `vtbi_delivered` at 80 s, `pb_square_delivered` at 1070 s and
-  `square_delivered` at 1120 s, commanding the rate of each state it enters (`ρ` ml per hour, `mlph ρ` m³/s);
+  `square_delivered` at 1960 s, commanding the rate of each state it enters (`ρ` ml per hour, `mlph ρ` m³/s);
 - `Power_Control` has one, in order and correct, that is dispatched at 60 s and at 120 s. -/
 theorem takes_timeouts :
     ∃ (_ : PortEventFn) (_ : ArrivalFn) (M : WholeSystem.Model),
-      (∃ r : Run (PCA.machine M.pca) 12,
+      (∃ r : Run (PCA.machine M.pca) 13,
         r.state 0 = PCA.State.powerOn ∧ birth (r.perf 0) = start ∧
         InOrder r ∧ PO.Correct (PCA.machine M.pca) r ∧
         (r.step 4 = PCA.Trans.prd_timeout ∧ seconds (birth (r.perf 4)) = 6) ∧
         (r.step 7 = PCA.Trans.vtbi_delivered ∧ seconds (birth (r.perf 7)) = 80) ∧
-        (r.step 10 = PCA.Trans.pb_square_delivered ∧ seconds (birth (r.perf 10)) = 1070) ∧
-        (r.step 11 = PCA.Trans.square_delivered ∧ seconds (birth (r.perf 11)) = 1120) ∧
-        ∀ i < 12, ∀ ρ : ℝ, (i, ρ) ∈ [(3, (600 : ℝ)), (4, 0), (5, 2), (6, 60), (7, 2), (8, 30),
-            (9, 60), (10, 30), (11, 2)] →
+        (r.step 11 = PCA.Trans.pb_square_delivered ∧ seconds (birth (r.perf 11)) = 1070) ∧
+        (r.step 12 = PCA.Trans.square_delivered ∧ seconds (birth (r.perf 12)) = 1960) ∧
+        ∀ i < 13, ∀ ρ : ℝ, (i, ρ) ∈ [(3, (600 : ℝ)), (4, 0), (5, 2), (6, 62), (7, 2), (9, 6),
+            (10, 62), (11, 6), (12, 2)] →
           realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value
             (effectiveEnd (r.perf i))) = mlph ρ) ∧
       ∃ r : Run (PWC.machine M.pwc) 3,
@@ -666,7 +694,7 @@ theorem takes_timeouts :
         InOrder r ∧ PO.Correct (PWC.machine M.pwc) r ∧
         (r.step 1 = PWC.Trans.bbc1 ∧ seconds (birth (r.perf 1)) = 60) ∧
         (r.step 2 = PWC.Trans.bbc1 ∧ seconds (birth (r.perf 2)) = 120) := by
-  have hs : ∀ {i}, i < 12 → seconds (birth ((run T h).perf i)) = at_ i := fun {i} hi => by
+  have hs : ∀ {i}, i < 13 → seconds (birth ((run T h).perf i)) = at_ i := fun {i} hi => by
     have := layout.le i hi; have := layout.room i hi
     exact (congrArg seconds (perfs_birth T layout hi)).trans
       (moment_seconds T (layout.mem i hi) (by omega))

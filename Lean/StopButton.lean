@@ -56,10 +56,18 @@ def Arrives (e : Env) (p : Occurrence) (t : Time) : Prop :=
   interpAt (Assert.DSLCond.toCond p) t ∧
     ∃ v : Item, Assert.DSLMem.mem v (GetIn p e.incomingBuffer e.elements t)
 
-/-- What is dispatched in each state that infuses:  a bolus's end, a request, an alarm's or
-warning's event, the network's KVO rate, the stop button, or at the network's KVO rate, 'start'. -/
-def Dispatches (e : Env) (t : Time) : State → Prop
-  | .PumpBasalRate => Arrives e e.patient_request_not_too_soon t ∨
+/-- What is dispatched in each state that primes, waits for 'start' or infuses:  priming's or a
+bolus's end, a request, a clinician's choice of duration, an alarm's or warning's event, the network's
+KVO rate, the stop button, or 'start'.  `o` is the state's occurrence:  a clinician's bolus ends when
+what remains of it has elapsed since the state was entered. -/
+def Dispatches (e : Env) (o : Occurrence) (t : Time) : State → Prop
+  | .Priming => Arrives e e.end_priming t ∨ TimedOut {e.begin_priming} 6.0 t ∨
+      Arrives e e.hw_detected_failure t ∨ Arrives e e.stop_pumping_completely t ∨
+      Arrives e e.pump_at_KVO_rate t
+  | .WaitForStart => Arrives e e.begin_priming t ∨ Arrives e e.begin_infusion t ∨
+      Arrives e e.hw_detected_failure t ∨ Arrives e e.stop_pumping_completely t ∨
+      Arrives e e.pump_at_KVO_rate t
+  | .PumpBasalRate => Arrives e e.patient_request_not_too_soon t ∨ Arrives e e.cp_bolus_duration t ∨
       Arrives e e.cp_clinician_request_bolus t ∨ Arrives e e.hw_detected_failure t ∨
       Arrives e e.stop_pumping_completely t ∨ Arrives e e.pump_at_KVO_rate t ∨
       Arrives e e.halt_infusion t ∨ Arrives e e.network_KVO_rate t
@@ -69,11 +77,12 @@ def Dispatches (e : Env) (t : Time) : State → Prop
       Arrives e e.pump_at_KVO_rate t ∨ Arrives e e.halt_infusion t ∨
       Arrives e e.network_KVO_rate t
   | .PumpCCBRate =>
-      TimedOut {e.cp_clinician_request_bolus} (realOf (Get e.Rate_Controller e.square_duration t)) t ∨
+      ElapsedSince o (realOf (Get e.Rate_Controller e.square_remaining t)) t ∨
       Arrives e e.patient_request_not_too_soon t ∨ Arrives e e.hw_detected_failure t ∨
       Arrives e e.stop_pumping_completely t ∨ Arrives e e.pump_at_KVO_rate t ∨
       Arrives e e.halt_infusion t ∨ Arrives e e.network_KVO_rate t
-  | .PumpKVORate => Arrives e e.halt_infusion t
+  | .PumpKVORate => Arrives e e.halt_infusion t ∨ Arrives e e.hw_detected_failure t ∨
+      Arrives e e.stop_pumping_completely t
   | .PumpNetworkKVORate => Arrives e e.begin_infusion t ∨ Arrives e e.pump_at_KVO_rate t ∨
       Arrives e e.hw_detected_failure t ∨ Arrives e e.stop_pumping_completely t ∨
       Arrives e e.halt_infusion t
@@ -99,7 +108,7 @@ theorem «zero:stop_PumpBasalRate» {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.stop_PumpBasalRate (r.stateOcc i) t → («stop_PumpBasalRate.1/Q» e) t := fun t h => («stop_PumpBasalRate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.stop_PumpBasalRate (r.stateOcc i) t → («stop_PumpBasalRate.1/Q» e) t := fun t h => («stop_PumpBasalRate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   have hP' := hc (hpre _ hP)
   obtain ⟨a1, a2, a3, a4, -, -, hst, hc1, hc2, hc3, -, -, -, hs1, hs2, hs3, hs4, -, -⟩ := hs
   have p1 := hst ((fun _ h => h) _ hP')
@@ -120,7 +129,7 @@ theorem «zero:stop_PumpPatientButtonVTBI» {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.stop_PumpPatientButtonVTBI (r.stateOcc i) t → («stop_PumpPatientButtonVTBI.1/Q» e) t := fun t h => («stop_PumpPatientButtonVTBI.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.stop_PumpPatientButtonVTBI (r.stateOcc i) t → («stop_PumpPatientButtonVTBI.1/Q» e) t := fun t h => («stop_PumpPatientButtonVTBI.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   have hP' := hc (hpre _ hP)
   obtain ⟨a1, a2, a3, a4, -, -, hst, hc1, hc2, hc3, -, -, -, hs1, hs2, hs3, hs4, -, -⟩ := hs
   have p1 := hst ((fun _ h => h) _ hP')
@@ -141,7 +150,7 @@ theorem «zero:stop_PumpCCBRate» {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.stop_PumpCCBRate (r.stateOcc i) t → («stop_PumpCCBRate.1/Q» e) t := fun t h => («stop_PumpCCBRate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.stop_PumpCCBRate (r.stateOcc i) t → («stop_PumpCCBRate.1/Q» e) t := fun t h => («stop_PumpCCBRate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   have hP' := hc (hpre _ hP)
   obtain ⟨a1, a2, a3, a4, -, -, hst, hc1, hc2, hc3, -, -, -, hs1, hs2, hs3, hs4, -, -⟩ := hs
   have p1 := hst ((fun _ h => h) _ hP')
@@ -162,7 +171,7 @@ theorem «zero:stop_ButtonDuringSquare» {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.stop_ButtonDuringSquare (r.stateOcc i) t → («stop_PumpPatientButtonVTBI.1/Q» e) t := fun t h => («stop_ButtonDuringSquare.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.stop_ButtonDuringSquare (r.stateOcc i) t → («stop_PumpPatientButtonVTBI.1/Q» e) t := fun t h => («stop_ButtonDuringSquare.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   have hP' := hc (hpre _ hP)
   obtain ⟨a1, a2, a3, a4, -, -, hst, hc1, hc2, hc3, -, -, -, hs1, hs2, hs3, hs4, -, -⟩ := hs
   have p1 := hst ((fun _ h => h) _ hP')
@@ -183,7 +192,7 @@ theorem «zero:stop_PumpKVORate» {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.stop_PumpKVORate (r.stateOcc i) t → («stop_PumpKVORate.1/Q» e) t := fun t h => («stop_PumpKVORate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.stop_PumpKVORate (r.stateOcc i) t → («stop_PumpKVORate.1/Q» e) t := fun t h => («stop_PumpKVORate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   have hP' := hc (hpre _ hP)
   obtain ⟨a1, a2, a3, a4, -, -, hst, hc1, hc2, hc3, -, -, -, hs1, hs2, hs3, hs4, -, -⟩ := hs
   have p1 := hst ((fun _ h => h) _ hP')
@@ -203,7 +212,7 @@ theorem «zero:stop_PumpNetworkKVORate» {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PCA_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.stop_PumpNetworkKVORate (r.stateOcc i) t → («stop_PumpKVORate.1/Q» e) t := fun t h => («stop_PumpNetworkKVORate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.stop_PumpNetworkKVORate (r.stateOcc i) t → («stop_PumpKVORate.1/Q» e) t := fun t h => («stop_PumpNetworkKVORate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   have hP' := hc (hpre _ hP)
   obtain ⟨a1, a2, a3, a4, -, -, hst, hc1, hc2, hc3, -, -, -, hs1, hs2, hs3, hs4, -, -⟩ := hs
   have p1 := hst ((fun _ h => h) _ hP')
@@ -215,7 +224,7 @@ theorem «zero:stop_PumpNetworkKVORate» {n : ℕ} (r : Run (machine e) n)
 /-- **The stop button is acted on.**  In a state that infuses, entered by `o`, when `halt_infusion`
 arrives with nothing dispatched since, the transition it takes may be taken. -/
 theorem stop_ready {s : State} (hs : infusing s) {o : Occurrence} {t : Time}
-    (h : Arrives e e.halt_infusion t) (hq : ∀ u ∈ Set.Ico (birth o) t, ¬ Dispatches e u s) :
+    (h : Arrives e e.halt_infusion t) (hq : ∀ u ∈ Set.Ico (birth o) t, ¬ Dispatches e o u s) :
     source (stop s) = s ∧ (machine e).condition (stop s) o t := by
   cases hs <;> exact ⟨rfl, h, hq⟩
 

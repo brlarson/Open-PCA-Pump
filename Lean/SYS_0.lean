@@ -115,9 +115,9 @@ namespace SYS_0.PCA_Function.i
 `P implies Q` at every instant `now`.
 
 ```
-P [691] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+P [707] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 S [123] ->
-Q [1473] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+Q [1717] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem cryp_o_sec_7 : holds (cond% << cryp_o_sec_7 :  :
     (I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
@@ -131,9 +131,9 @@ theorem cryp_o_sec_7 : holds (cond% << cryp_o_sec_7 :  :
 
 ```
 Values: cryp_o_sec
-P [689] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+P [705] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 S [123] ->
-Q [1471] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+Q [1715] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 ``` -/
 theorem cryp_o_sec_7_value : holds (cond% << cryp_o_sec_7_value :  :
     (cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
@@ -146,9 +146,9 @@ theorem cryp_o_sec_7_value : holds (cond% << cryp_o_sec_7_value :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [691] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+P [707] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 S [123] ->
-Q [1473] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+Q [1717] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem cryp_o_sec_8 : holds (cond% << cryp_o_sec_8 :  :
     (I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
@@ -162,9 +162,9 @@ theorem cryp_o_sec_8 : holds (cond% << cryp_o_sec_8 :  :
 
 ```
 Values: cryp_o_sec
-P [689] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+P [705] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 S [123] ->
-Q [1471] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+Q [1715] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 ``` -/
 theorem cryp_o_sec_8_value : holds (cond% << cryp_o_sec_8_value :  :
     (cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
@@ -193,7 +193,7 @@ theorem mo_t_c_1_value : holds (cond% << mo_t_c_1_value :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2024] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2268] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
@@ -216,7 +216,7 @@ P [2024] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
                 realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))) >>
 S [127] ->
-Q [88] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
+Q [85] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 ``` -/
 theorem o_g_7 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) : holds (cond% << o_g_7 : patient_button_request~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
@@ -252,7 +252,7 @@ theorem o_g_7 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) : holds (cond% << o
 `P implies Q` at every instant `now`.
 
 ```
-P [2033] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2277] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
@@ -277,7 +277,7 @@ P [2033] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 realOf(I[[patient_bolus_checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) <=
                 seconds(I[[patient_bolus_checker::last_patient_bolus,now]])) >>
 S [127] ->
-Q [91] << (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true
+Q [88] << (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true
               and PATIENT_REQUEST_NOT_TOO_SOON(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
               and seconds(now) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) <=
               seconds(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])) >>
@@ -321,89 +321,14 @@ theorem o_g_8 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) : holds (cond% << o
   · rw [← hlpb]; exact hprnts
   · rw [← hlpb, ← hmv, ← hmtbb]; exact hle
 
-/-- operation_subsystem.operation_process.operation_threads.prescription_checker.confirm_soft_limit_exception
+/-- PCA_Function.i: <<M(operation_subsystem.operation_process.operation_threads.rate_controller.bolus_refused)>> -> <<M(gui_subsystem.control_panel.ui_process.ui_thread.bolus_refused)>> for connection o_g_9: operation_subsystem.operation_process.operation_threads.rate_controller.bolus_refused to gui_subsystem.control_panel.ui_process.ui_thread.bolus_refused
 
 `P implies Q` at every instant `now`.
 
 ```
-P [54] << (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
-          and (patient_request_too_soon@now implies
-              ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true
-              and PATIENT_REQUEST_NOT_TOO_SOON(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
-              and seconds(now) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) <=
-              seconds(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]))))
-          and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
-          and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true) >>
-S [127] ->
-Q [1539] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true >>
-``` -/
-theorem o_g_17 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
-    holds (cond% << o_g_17 : patient_request_not_too_soon,patient_request_too_soon~Occurrence :
-    ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
-      (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true and not
-      (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t)
-      and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
-      and ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true
-      and not (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
-      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
-      implies PATIENT_REQUEST_NOT_TOO_SOON(x)))))
-    implies
-    (((patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
-      and (patient_request_too_soon@now implies ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true
-      and PATIENT_REQUEST_NOT_TOO_SOON(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
-      and seconds(now) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) <=
-      seconds(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])))) and
-      (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
-      and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true))
-    implies
-    (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true)) >>) := by
-  po_last
-
-/-- operation_subsystem.operation_process.operation_threads.prescription_checker.reject_soft_limit_exception
-
-`P implies Q` at every instant `now`.
-
-```
-P [63] << (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
-          and (patient_request_too_soon@now implies
-              ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true
-              and PATIENT_REQUEST_NOT_TOO_SOON(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
-              and seconds(now) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) <=
-              seconds(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]))))
-          and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
-          and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
-S [127] ->
-Q [1544] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false >>
-``` -/
-theorem o_g_19 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
-    holds (cond% << o_g_19 : patient_request_not_too_soon,patient_request_too_soon~Occurrence :
-    ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
-      (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true and not
-      (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t)
-      and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
-      and ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true
-      and not (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
-      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
-      implies PATIENT_REQUEST_NOT_TOO_SOON(x)))))
-    implies
-    (((patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
-      and (patient_request_too_soon@now implies ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true
-      and PATIENT_REQUEST_NOT_TOO_SOON(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
-      and seconds(now) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) <=
-      seconds(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])))) and
-      (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
-      and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
-    implies
-    (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false)) >>) := by
-  po_last
-
-/-- value(operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate)>> -> <<o_s = value(safety_subsystem.from_operation.infusion_flow_rate)>> for connection o_s: operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate to safety_subsystem.from_operation.infusion_flow_rate
-
-`P implies Q` at every instant `now`.
-
-```
-Values: o_s
-P [371] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [462] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+           and (realOf(I[[rate_controller::square_duration,now]]) =
+               realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
            and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
            and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 ..
@@ -432,42 +357,26 @@ P [371] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]))
            and (realOf(I[[vtbi::itm::value,now]]) =
                realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
+           and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
            and (realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000))
+           and (realOf(I[[iPCA_Properties::Max_Rate,now]]) = (1 / 6000000))
+           and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
            and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
-           and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
-               or I[[rate_controller::la,now]] = LastAction::StopButton
-               or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
-               else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
-               or I[[rate_controller::la,now]] = LastAction::KVOalarm
-               or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
-               then realOf(I[[iPCA_Properties::KVO_Rate,now]])
-               else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
-               then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]])
-               else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
-               or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
-               then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]])
-               else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
-               then realOf(I[[iPCA_Properties::Prime_Rate,now]])
-               else realOf(I[[rate_controller::BASAL_RATE,now]]))) >>
-S [129] ->
-Q [519] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
-               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
-               else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
-               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
-               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
-               then realOf(I[[iPCA_Properties::KVO_Rate,now]])
-               else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
-               then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
-               else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
-               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-               then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
-               else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
-               then realOf(I[[iPCA_Properties::Prime_Rate,now]])
-               else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])) >>
+           and (not (realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) > 0
+               and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) >=
+               realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])
+               and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) <=
+               realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]))) >>
+S [127] ->
+Q [92] << not (realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) > 0
+              and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) >=
+              realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])
+              and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) <=
+              realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]])) >>
 ``` -/
-theorem o_s_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
-    holds (cond% << o_s_1_value : at_max_drug_per_hour,begin_infusion,patient_request_not_too_soon~Occurrence :
+theorem o_g_9 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
+    holds (cond% << o_g_9 : at_max_drug_per_hour,begin_infusion,patient_request_not_too_soon~Occurrence :
     ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
       (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true and not
       (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t)
@@ -478,6 +387,7 @@ theorem o_s_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))))
     implies
     (((I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+      and (realOf(I[[rate_controller::square_duration,now]]) = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
       and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
       and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
       and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]])
@@ -496,19 +406,277 @@ theorem o_s_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (realOf(I[[patient_bolus_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]))
       and (realOf(I[[basal_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]))
       and (realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
+      and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+      realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
       and (realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000))
+      and (realOf(I[[iPCA_Properties::Max_Rate,now]]) = (1 / 6000000))
+      and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
+      and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
+      and (not (realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) > 0
+      and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) >=
+      realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])
+      and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) <=
+      realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]))))
+    implies
+    (not (realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) > 0
+      and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) >=
+      realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])
+      and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) <=
+      realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]])))) >>) := by
+  po_last
+
+/-- operation_subsystem.operation_process.operation_threads.prescription_checker.confirm_soft_limit_exception
+
+`P implies Q` at every instant `now`.
+
+```
+P [54] << (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
+          and (patient_request_too_soon@now implies
+              ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true
+              and PATIENT_REQUEST_NOT_TOO_SOON(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
+              and seconds(now) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) <=
+              seconds(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]))))
+          and
+              (bolus_refused@now
+              implies (not (realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) > 0
+              and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) >=
+              realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])
+              and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) <=
+              realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]))))
+          and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
+          and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true) >>
+S [127] ->
+Q [1783] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true >>
+``` -/
+theorem o_g_16 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
+    holds (cond% << o_g_16 : bolus_refused,patient_request_not_too_soon,patient_request_too_soon~Occurrence :
+    ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
+      (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true and not
+      (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t)
+      and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
+      and ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true
+      and not (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      implies PATIENT_REQUEST_NOT_TOO_SOON(x)))))
+    implies
+    (((patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
+      and (patient_request_too_soon@now implies ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true
+      and PATIENT_REQUEST_NOT_TOO_SOON(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
+      and seconds(now) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) <=
+      seconds(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])))) and
+      (bolus_refused@now implies (not (realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) > 0
+      and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) >=
+      realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])
+      and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) <=
+      realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]))))
+      and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
+      and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true))
+    implies
+    (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true)) >>) := by
+  po_last
+
+/-- operation_subsystem.operation_process.operation_threads.prescription_checker.reject_soft_limit_exception
+
+`P implies Q` at every instant `now`.
+
+```
+P [63] << (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
+          and (patient_request_too_soon@now implies
+              ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true
+              and PATIENT_REQUEST_NOT_TOO_SOON(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
+              and seconds(now) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) <=
+              seconds(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]))))
+          and
+              (bolus_refused@now
+              implies (not (realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) > 0
+              and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) >=
+              realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])
+              and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) <=
+              realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]))))
+          and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
+          and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
+S [127] ->
+Q [1788] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false >>
+``` -/
+theorem o_g_18 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
+    holds (cond% << o_g_18 : bolus_refused,patient_request_not_too_soon,patient_request_too_soon~Occurrence :
+    ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
+      (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true and not
+      (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t)
+      and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
+      and ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true
+      and not (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      implies PATIENT_REQUEST_NOT_TOO_SOON(x)))))
+    implies
+    (((patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
+      and (patient_request_too_soon@now implies ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true
+      and PATIENT_REQUEST_NOT_TOO_SOON(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
+      and seconds(now) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) <=
+      seconds(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])))) and
+      (bolus_refused@now implies (not (realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) > 0
+      and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) >=
+      realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])
+      and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) <=
+      realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]))))
+      and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
+      and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
+    implies
+    (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false)) >>) := by
+  po_last
+
+/-- value(operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate)>> -> <<o_s = value(safety_subsystem.from_operation.infusion_flow_rate)>> for connection o_s: operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate to safety_subsystem.from_operation.infusion_flow_rate
+
+`P implies Q` at every instant `now`.
+
+```
+Values: o_s
+P [399] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+           and (realOf(I[[rate_controller::square_duration,now]]) =
+               realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
+           and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
+           and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
+           and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 ..
+               valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+               (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
+               realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
+           and (I[[rate_controller::PATIENT_BOLUS_RATE,now]] =
+               I[[patient_bolus_rate::itm::value,now]])
+           and (I[[rate_controller::SQUARE_BOLUS_RATE,now]] =
+               I[[square_bolus_rate::itm::value,now]])
+           and (I[[rate_controller::BASAL_RATE,now]] = I[[basal_rate::itm::value,now]])
+           and (I[[rate_controller::PRESCRIBED_VTBI,now]] = I[[vtbi::itm::value,now]])
+           and (I[[rate_controller::PATIENT_BOLUS_RATE,now]] =
+               I[[rate_controller::PATIENT_BOLUS_RATE,instant(seconds(now))]])
+           and (I[[rate_controller::SQUARE_BOLUS_RATE,now]] =
+               I[[rate_controller::SQUARE_BOLUS_RATE,instant(seconds(now))]])
+           and (I[[rate_controller::BASAL_RATE,now]] =
+               I[[rate_controller::BASAL_RATE,instant(seconds(now))]])
+           and (I[[rate_controller::PRESCRIBED_VTBI,now]] =
+               I[[rate_controller::PRESCRIBED_VTBI,instant(seconds(now))]])
+           and (realOf(I[[square_bolus_rate::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]))
+           and (realOf(I[[patient_bolus_rate::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]))
+           and (realOf(I[[basal_rate::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::BASAL_RATE,now]]))
+           and (realOf(I[[vtbi::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
+           and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
+           and (realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000))
+           and (realOf(I[[iPCA_Properties::Max_Rate,now]]) = (1 / 6000000))
+           and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
+           and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
+           and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
+               or I[[rate_controller::la,now]] = LastAction::StopButton
+               or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
+               else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+               or I[[rate_controller::la,now]] = LastAction::KVOalarm
+               or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
+               then realOf(I[[iPCA_Properties::KVO_Rate,now]])
+               else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
+               then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+               realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+               realOf(I[[iPCA_Properties::Max_Rate,now]])
+               then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+               realOf(I[[rate_controller::BASAL_RATE,now]])
+               else realOf(I[[iPCA_Properties::Max_Rate,now]]))
+               else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
+               or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
+               then (if realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) /
+               realOf(I[[rate_controller::square_duration,now]]) +
+               realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+               realOf(I[[iPCA_Properties::Max_Rate,now]])
+               then realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) /
+               realOf(I[[rate_controller::square_duration,now]]) +
+               realOf(I[[rate_controller::BASAL_RATE,now]])
+               else realOf(I[[iPCA_Properties::Max_Rate,now]]))
+               else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
+               then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+               else realOf(I[[rate_controller::BASAL_RATE,now]]))) >>
+S [129] ->
+Q [535] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+               else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
+               then realOf(I[[iPCA_Properties::KVO_Rate,now]])
+               else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
+               then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+               realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+               realOf(I[[iPCA_Properties::Max_Rate,now]])
+               then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+               realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+               else realOf(I[[iPCA_Properties::Max_Rate,now]]))
+               else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+               then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+               realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+               realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+               realOf(I[[iPCA_Properties::Max_Rate,now]])
+               then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+               realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+               realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+               else realOf(I[[iPCA_Properties::Max_Rate,now]]))
+               else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+               then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+               else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])) >>
+``` -/
+theorem o_s_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
+    holds (cond% << o_s_1_value : at_max_drug_per_hour,begin_infusion,patient_request_not_too_soon~Occurrence :
+    ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
+      (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true and not
+      (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t)
+      and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
+      and ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true
+      and not (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      implies PATIENT_REQUEST_NOT_TOO_SOON(x)))))
+    implies
+    (((I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+      and (realOf(I[[rate_controller::square_duration,now]]) = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
+      and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
+      and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
+      and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]])
+      that (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
+      realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])))) and
+      (I[[rate_controller::PATIENT_BOLUS_RATE,now]] = I[[patient_bolus_rate::itm::value,now]])
+      and (I[[rate_controller::SQUARE_BOLUS_RATE,now]] = I[[square_bolus_rate::itm::value,now]])
+      and (I[[rate_controller::BASAL_RATE,now]] = I[[basal_rate::itm::value,now]])
+      and (I[[rate_controller::PRESCRIBED_VTBI,now]] = I[[vtbi::itm::value,now]])
+      and (I[[rate_controller::PATIENT_BOLUS_RATE,now]] =
+      I[[rate_controller::PATIENT_BOLUS_RATE,instant(seconds(now))]])
+      and (I[[rate_controller::SQUARE_BOLUS_RATE,now]] = I[[rate_controller::SQUARE_BOLUS_RATE,instant(seconds(now))]])
+      and (I[[rate_controller::BASAL_RATE,now]] = I[[rate_controller::BASAL_RATE,instant(seconds(now))]])
+      and (I[[rate_controller::PRESCRIBED_VTBI,now]] = I[[rate_controller::PRESCRIBED_VTBI,instant(seconds(now))]])
+      and (realOf(I[[square_bolus_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]))
+      and (realOf(I[[patient_bolus_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]))
+      and (realOf(I[[basal_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]))
+      and (realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
+      and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+      realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
+      and (realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000))
+      and (realOf(I[[iPCA_Properties::Max_Rate,now]]) = (1 / 6000000))
+      and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
       and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
       and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
       or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
       then 0 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
-      then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]])
+      then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) + realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+      realOf(I[[iPCA_Properties::Max_Rate,now]]) then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) else realOf(I[[iPCA_Properties::Max_Rate,now]]))
       else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
       or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
-      then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]]) else if
-      (I[[rate_controller::la,now]] = LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
-      else realOf(I[[rate_controller::BASAL_RATE,now]]))))
+      then (if realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) / realOf(I[[rate_controller::square_duration,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) <= realOf(I[[iPCA_Properties::Max_Rate,now]])
+      then realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) / realOf(I[[rate_controller::square_duration,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) else realOf(I[[iPCA_Properties::Max_Rate,now]]))
+      else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
+      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[rate_controller::BASAL_RATE,now]]))))
     implies
     (o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
@@ -517,23 +685,29 @@ theorem o_s_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
-      LastAction::PatientButton) then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-      then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if
-      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
-      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))) >>) := by
+      LastAction::PatientButton) then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+      realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <= realOf(I[[iPCA_Properties::Max_Rate,now]])
+      then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartSquareBolus or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+      then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+      realOf(I[[iPCA_Properties::Max_Rate,now]]) then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+      else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
-  -- AXIOM_LA, and the Rx thread ghosts = port values = package ghosts
-  obtain ⟨hla, -, -, -, hpb, hsb, hbr, -, -, -, -, -, hsbv, hpbv, hbrv, -, -, -, ho⟩ := hP
-  rw [← hla, ← hpbv, ← hsbv, ← hbrv, ← hpb, ← hsb, ← hbr]; exact ho
+  -- AXIOM_LA, the duration's ghost, and the Rx thread ghosts = port values = package ghosts
+  obtain ⟨hla, hsd, -, -, -, hpb, -, hbr, hvt, -, -, -, -, -, hpbv, hbrv, hvtv, -, -, -, -, -, ho⟩ := hP
+  rw [← hla, ← hsd, ← hpbv, ← hbrv, ← hvtv, ← hpb, ← hbr, ← hvt]; exact ho
 
 /-- <<M(operation_subsystem.operation_process.operation_threads.patient_bolus_checker.bolus_withheld)>> -> <<M(safety_subsystem.from_operation.bolus_withheld)>> for connection o_s_6: operation_subsystem.operation_process.operation_threads.patient_bolus_checker.bolus_withheld to safety_subsystem.from_operation.bolus_withheld
 
 `P implies Q` at every instant `now`.
 
 ```
-P [2029] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2273] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
@@ -556,7 +730,7 @@ P [2029] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
                 realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))) >>
 S [129] ->
-Q [526] << (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+Q [542] << (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
                realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
                realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 ``` -/
@@ -595,7 +769,9 @@ theorem o_s_6 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) : holds (cond% << o
 
 ```
 Values: o_s
-P [376] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [404] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+           and (realOf(I[[rate_controller::square_duration,now]]) =
+               realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
            and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
            and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 ..
@@ -624,7 +800,11 @@ P [376] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]))
            and (realOf(I[[vtbi::itm::value,now]]) =
                realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
+           and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
            and (realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000))
+           and (realOf(I[[iPCA_Properties::Max_Rate,now]]) = (1 / 6000000))
+           and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
            and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
            and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
                or I[[rate_controller::la,now]] = LastAction::StopButton
@@ -640,7 +820,7 @@ P [376] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                (I[[rate_controller::la,now]] = LastAction::StartPriming) then PumpingMode::Priming
                else PumpingMode::Basal)) >>
 S [129] ->
-Q [532] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+Q [548] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
                then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
@@ -667,6 +847,7 @@ theorem o_s_9_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))))
     implies
     (((I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+      and (realOf(I[[rate_controller::square_duration,now]]) = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
       and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
       and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
       and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]])
@@ -685,7 +866,11 @@ theorem o_s_9_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (realOf(I[[patient_bolus_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]))
       and (realOf(I[[basal_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]))
       and (realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
+      and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+      realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
       and (realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000))
+      and (realOf(I[[iPCA_Properties::Max_Rate,now]]) = (1 / 6000000))
+      and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
       and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
       and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
       or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
@@ -710,7 +895,7 @@ theorem o_s_9_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       else PumpingMode::Basal))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- AXIOM_LA:  la is LAST_ACTION_A
-  obtain ⟨hla, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, ho⟩ := hP
+  obtain ⟨hla, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, ho⟩ := hP
   rw [← hla]; exact ho
 
 /-- value(operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate)>> -> <<o_sa = value(sensors_actuators.pump.rate)>> for connection o_sa: operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate to sensors_actuators.pump.rate
@@ -719,7 +904,9 @@ theorem o_s_9_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 
 ```
 Values: o_sa
-P [371] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [399] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+           and (realOf(I[[rate_controller::square_duration,now]]) =
+               realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
            and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
            and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 ..
@@ -748,7 +935,11 @@ P [371] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]))
            and (realOf(I[[vtbi::itm::value,now]]) =
                realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
+           and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
            and (realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000))
+           and (realOf(I[[iPCA_Properties::Max_Rate,now]]) = (1 / 6000000))
+           and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
            and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
            and (o_sa = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
                or I[[rate_controller::la,now]] = LastAction::StopButton
@@ -758,10 +949,22 @@ P [371] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
                then realOf(I[[iPCA_Properties::KVO_Rate,now]])
                else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
-               then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]])
+               then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+               realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+               realOf(I[[iPCA_Properties::Max_Rate,now]])
+               then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+               realOf(I[[rate_controller::BASAL_RATE,now]])
+               else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
                or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
-               then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]])
+               then (if realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) /
+               realOf(I[[rate_controller::square_duration,now]]) +
+               realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+               realOf(I[[iPCA_Properties::Max_Rate,now]])
+               then realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) /
+               realOf(I[[rate_controller::square_duration,now]]) +
+               realOf(I[[rate_controller::BASAL_RATE,now]])
+               else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                else realOf(I[[rate_controller::BASAL_RATE,now]]))) >>
@@ -774,10 +977,22 @@ Q [201] << o_sa = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::Saf
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
                then realOf(I[[iPCA_Properties::KVO_Rate,now]])
                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
-               then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+               then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+               realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+               realOf(I[[iPCA_Properties::Max_Rate,now]])
+               then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+               realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+               else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-               then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
+               then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+               realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+               realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+               realOf(I[[iPCA_Properties::Max_Rate,now]])
+               then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+               realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+               realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+               else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])) >>
@@ -794,6 +1009,7 @@ theorem o_sa_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))))
     implies
     (((I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+      and (realOf(I[[rate_controller::square_duration,now]]) = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
       and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
       and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
       and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]])
@@ -812,19 +1028,28 @@ theorem o_sa_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (realOf(I[[patient_bolus_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]))
       and (realOf(I[[basal_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]))
       and (realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
+      and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+      realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
       and (realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000))
+      and (realOf(I[[iPCA_Properties::Max_Rate,now]]) = (1 / 6000000))
+      and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
       and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
       and (o_sa = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
       or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
       then 0 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
-      then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]])
+      then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) + realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+      realOf(I[[iPCA_Properties::Max_Rate,now]]) then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) else realOf(I[[iPCA_Properties::Max_Rate,now]]))
       else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
       or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
-      then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]]) else if
-      (I[[rate_controller::la,now]] = LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
-      else realOf(I[[rate_controller::BASAL_RATE,now]]))))
+      then (if realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) / realOf(I[[rate_controller::square_duration,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) <= realOf(I[[iPCA_Properties::Max_Rate,now]])
+      then realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) / realOf(I[[rate_controller::square_duration,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) else realOf(I[[iPCA_Properties::Max_Rate,now]]))
+      else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
+      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[rate_controller::BASAL_RATE,now]]))))
     implies
     (o_sa = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
@@ -833,16 +1058,22 @@ theorem o_sa_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
-      LastAction::PatientButton) then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-      then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if
-      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
-      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))) >>) := by
+      LastAction::PatientButton) then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+      realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <= realOf(I[[iPCA_Properties::Max_Rate,now]])
+      then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartSquareBolus or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+      then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+      realOf(I[[iPCA_Properties::Max_Rate,now]]) then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+      else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
-  -- AXIOM_LA, and the Rx thread ghosts = port values = package ghosts
-  obtain ⟨hla, -, -, -, hpb, hsb, hbr, -, -, -, -, -, hsbv, hpbv, hbrv, -, -, -, ho⟩ := hP
-  rw [← hla, ← hpbv, ← hsbv, ← hbrv, ← hpb, ← hsb, ← hbr]; exact ho
+  -- AXIOM_LA, the duration's ghost, and the Rx thread ghosts = port values = package ghosts
+  obtain ⟨hla, hsd, -, -, -, hpb, -, hbr, hvt, -, -, -, -, -, hpbv, hbrv, hvtv, -, -, -, -, -, ho⟩ := hP
+  rw [← hla, ← hsd, ← hpbv, ← hbrv, ← hvtv, ← hpb, ← hbr, ← hvt]; exact ho
 
 /-- operation_subsystem.operation_process.operation_threads.patient_bolus_checker.patient_button_request
 
@@ -851,7 +1082,7 @@ theorem o_sa_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 P [166] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 S [131] ->
-Q [2019] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
+Q [2263] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 ``` -/
 theorem o_sa_5 : holds (cond% << o_sa_5 :  :
     (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true)
@@ -867,7 +1098,7 @@ theorem o_sa_5 : holds (cond% << o_sa_5 :  :
 Values: s_p
 P [229] << s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
 S [139] ->
-Q [365] << s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
+Q [381] << s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
 ``` -/
 theorem s_p_5_value : holds (cond% << s_p_5_value :  :
     (s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))
@@ -881,9 +1112,9 @@ theorem s_p_5_value : holds (cond% << s_p_5_value :  :
 
 ```
 Values: s_p
-P [392] << s_p = I[[iPCA_Assertions::DOOR_OPEN,now]] >>
+P [408] << s_p = I[[iPCA_Assertions::DOOR_OPEN,now]] >>
 S [139] ->
-Q [373] << s_p = I[[iPCA_Assertions::DOOR_OPEN,now]] >>
+Q [389] << s_p = I[[iPCA_Assertions::DOOR_OPEN,now]] >>
 ``` -/
 theorem s_p_9_value : holds (cond% << s_p_9_value :  :
     (s_p = I[[iPCA_Assertions::DOOR_OPEN,now]])
@@ -1239,7 +1470,7 @@ namespace SYS_0.Operation_Process.i
 
 ```
 Values: gdr
-P [1519] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1763] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -1320,7 +1551,7 @@ P [1519] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (gdr = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
-S [495] ->
+S [493] ->
 Q [84] << gdr = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem gdr_value :
@@ -1413,8 +1644,8 @@ P [89] << ((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
               I[[iPCA_Assertions::DRUG_CODE,now]]))
           and (I[[iPCA_Properties::Drug_Library_Size,now]] = 500)
           and (I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
-S [497] ->
-Q [1524] << I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+S [495] ->
+Q [1768] << I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem tdr : holds (cond% << tdr : get_drug_record,load_drug_library~Occurrence :
     (((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
@@ -1449,8 +1680,8 @@ P [95] << ((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
                       j < ((valNat(I[[iPCA_Properties::Drug_Library_Size,now]])))
                           and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
                           I[[iPCA_Assertions::DRUG_CODE,now]])) >>
-S [499] ->
-Q [1530] << (not (exists j~Nat that
+S [497] ->
+Q [1774] << (not (exists j~Nat that
                     j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                         and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
                         I[[iPCA_Assertions::DRUG_CODE,now]])) >>
@@ -1478,8 +1709,8 @@ theorem ndf_2 : holds (cond% << ndf_2 : get_drug_record,load_drug_library~Occurr
 Values: le
 P [74] << (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
           and (le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]) >>
-S [506] ->
-Q [1101] << le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
+S [504] ->
+Q [1093] << le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
 ``` -/
 theorem le_value : holds (cond% << le_value : prescription_okay~Occurrence :
     ((prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
@@ -1500,8 +1731,8 @@ namespace SYS_0.Operation_Thread_Group.i
 ```
 P [62] << (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
           and (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
-S [809] ->
-Q [383] << (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
+S [805] ->
+Q [411] << (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
 ``` -/
 theorem bi : holds (cond% << bi : prescription_okay~Occurrence :
     ((prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
@@ -1515,7 +1746,7 @@ theorem bi : holds (cond% << bi : prescription_okay~Occurrence :
 `P implies Q` at every instant `now`.
 
 ```
-P [2024] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2268] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
@@ -1537,8 +1768,8 @@ P [2024] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 and not (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
                 realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
                 realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))) >>
-S [820] ->
-Q [414] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
+S [816] ->
+Q [447] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 ``` -/
 theorem rcprnts (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << rcprnts : patient_button_request~Occurrence :
@@ -1591,10 +1822,22 @@ P [31] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
               or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
               then realOf(I[[iPCA_Properties::KVO_Rate,now]])
               else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
-              then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]])
+              then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+              realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+              realOf(I[[iPCA_Properties::Max_Rate,now]])
+              then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+              realOf(I[[rate_controller::BASAL_RATE,now]])
+              else realOf(I[[iPCA_Properties::Max_Rate,now]]))
               else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
               or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
-              then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]])
+              then (if realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) /
+              realOf(I[[rate_controller::square_duration,now]]) +
+              realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+              realOf(I[[iPCA_Properties::Max_Rate,now]])
+              then realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) /
+              realOf(I[[rate_controller::square_duration,now]]) +
+              realOf(I[[rate_controller::BASAL_RATE,now]])
+              else realOf(I[[iPCA_Properties::Max_Rate,now]]))
               else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
               then realOf(I[[iPCA_Properties::Prime_Rate,now]])
               else realOf(I[[rate_controller::BASAL_RATE,now]])))^0)
@@ -1605,8 +1848,8 @@ P [31] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
           and (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
               (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
               realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
-S [853] ->
-Q [433] << (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+S [848] ->
+Q [469] << (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
                (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
                realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 ``` -/
@@ -1621,13 +1864,18 @@ theorem pom : holds (cond% << pom :  :
       then 0 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
-      then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]])
+      then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) + realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+      realOf(I[[iPCA_Properties::Max_Rate,now]]) then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) else realOf(I[[iPCA_Properties::Max_Rate,now]]))
       else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
       or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
-      then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]]) else if
-      (I[[rate_controller::la,now]] = LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
-      else realOf(I[[rate_controller::BASAL_RATE,now]])))^0) and
-      (realOf(I[[max_drug_per_hour::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0)
+      then (if realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) / realOf(I[[rate_controller::square_duration,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) <= realOf(I[[iPCA_Properties::Max_Rate,now]])
+      then realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) / realOf(I[[rate_controller::square_duration,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) else realOf(I[[iPCA_Properties::Max_Rate,now]]))
+      else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
+      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[rate_controller::BASAL_RATE,now]])))^0)
+      and (realOf(I[[max_drug_per_hour::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0)
       and (realOf(I[[iPCA_Properties::Near_Max_Drug_Per_Hour_Factor,now]]) = 0.95)
       and (I[[iPCA_Properties::Samples_Per_Hour,now]] = 3600) and
       (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
@@ -1643,7 +1891,9 @@ theorem pom : holds (cond% << pom :  :
 
 ```
 Values: ifl
-P [371] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [399] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+           and (realOf(I[[rate_controller::square_duration,now]]) =
+               realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
            and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
            and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 ..
@@ -1672,7 +1922,11 @@ P [371] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]))
            and (realOf(I[[vtbi::itm::value,now]]) =
                realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
+           and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
            and (realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000))
+           and (realOf(I[[iPCA_Properties::Max_Rate,now]]) = (1 / 6000000))
+           and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
            and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
            and (ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
                or I[[rate_controller::la,now]] = LastAction::StopButton
@@ -1682,14 +1936,26 @@ P [371] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
                then realOf(I[[iPCA_Properties::KVO_Rate,now]])
                else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
-               then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]])
+               then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+               realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+               realOf(I[[iPCA_Properties::Max_Rate,now]])
+               then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+               realOf(I[[rate_controller::BASAL_RATE,now]])
+               else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
                or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
-               then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]])
+               then (if realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) /
+               realOf(I[[rate_controller::square_duration,now]]) +
+               realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+               realOf(I[[iPCA_Properties::Max_Rate,now]])
+               then realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) /
+               realOf(I[[rate_controller::square_duration,now]]) +
+               realOf(I[[rate_controller::BASAL_RATE,now]])
+               else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                else realOf(I[[rate_controller::BASAL_RATE,now]]))) >>
-S [860] ->
+S [855] ->
 Q [44] << ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
               or I[[rate_controller::la,now]] = LastAction::StopButton
               or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
@@ -1698,10 +1964,22 @@ Q [44] << ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
               or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
               then realOf(I[[iPCA_Properties::KVO_Rate,now]])
               else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
-              then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]])
+              then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+              realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+              realOf(I[[iPCA_Properties::Max_Rate,now]])
+              then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+              realOf(I[[rate_controller::BASAL_RATE,now]])
+              else realOf(I[[iPCA_Properties::Max_Rate,now]]))
               else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
               or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
-              then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]])
+              then (if realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) /
+              realOf(I[[rate_controller::square_duration,now]]) +
+              realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+              realOf(I[[iPCA_Properties::Max_Rate,now]])
+              then realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) /
+              realOf(I[[rate_controller::square_duration,now]]) +
+              realOf(I[[rate_controller::BASAL_RATE,now]])
+              else realOf(I[[iPCA_Properties::Max_Rate,now]]))
               else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
               then realOf(I[[iPCA_Properties::Prime_Rate,now]])
               else realOf(I[[rate_controller::BASAL_RATE,now]])) >>
@@ -1718,6 +1996,7 @@ theorem ifl_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))))
     implies
     (((I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+      and (realOf(I[[rate_controller::square_duration,now]]) = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
       and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
       and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
       and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]])
@@ -1736,31 +2015,45 @@ theorem ifl_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (realOf(I[[patient_bolus_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]))
       and (realOf(I[[basal_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]))
       and (realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
+      and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+      realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
       and (realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000))
+      and (realOf(I[[iPCA_Properties::Max_Rate,now]]) = (1 / 6000000))
+      and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
       and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
       and (ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
       or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
       then 0 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
-      then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]])
+      then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) + realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+      realOf(I[[iPCA_Properties::Max_Rate,now]]) then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) else realOf(I[[iPCA_Properties::Max_Rate,now]]))
       else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
       or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
-      then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]]) else if
-      (I[[rate_controller::la,now]] = LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
-      else realOf(I[[rate_controller::BASAL_RATE,now]]))))
+      then (if realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) / realOf(I[[rate_controller::square_duration,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) <= realOf(I[[iPCA_Properties::Max_Rate,now]])
+      then realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) / realOf(I[[rate_controller::square_duration,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) else realOf(I[[iPCA_Properties::Max_Rate,now]]))
+      else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
+      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[rate_controller::BASAL_RATE,now]]))))
     implies
     (ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
       or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
       then 0 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
-      then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]])
+      then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) + realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+      realOf(I[[iPCA_Properties::Max_Rate,now]]) then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) else realOf(I[[iPCA_Properties::Max_Rate,now]]))
       else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
       or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
-      then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]]) else if
-      (I[[rate_controller::la,now]] = LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
-      else realOf(I[[rate_controller::BASAL_RATE,now]])))) >>) := by
+      then (if realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) / realOf(I[[rate_controller::square_duration,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) <= realOf(I[[iPCA_Properties::Max_Rate,now]])
+      then realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) / realOf(I[[rate_controller::square_duration,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) else realOf(I[[iPCA_Properties::Max_Rate,now]]))
+      else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
+      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[rate_controller::BASAL_RATE,now]])))) >>) := by
   po_last
 
 /-- Operation_Thread_Group.i: <<mdh = value(prescription_checker.max_drug_per_hour)>> -> <<mdh = value(max_drug_watcher.max_drug_per_hour)>> for connection mdh: prescription_checker.max_drug_per_hour to max_drug_watcher.max_drug_per_hour
@@ -1769,7 +2062,7 @@ theorem ifl_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 
 ```
 Values: mdh
-P [1511] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1755] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -1850,7 +2143,7 @@ P [1511] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (mdh = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
-S [862] ->
+S [857] ->
 Q [48] << mdh = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 ``` -/
 theorem mdh_value :
@@ -1932,7 +2225,7 @@ theorem mdh_value :
 
 ```
 Values: pbr
-P [1495] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1739] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -2013,8 +2306,8 @@ P [1495] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])) >>
-S [866] ->
-Q [394] << pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
+S [861] ->
+Q [422] << pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
 ``` -/
 theorem pbr_value :
     holds (cond% << pbr_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -2095,7 +2388,7 @@ theorem pbr_value :
 
 ```
 Values: sbr
-P [1490] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1734] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -2176,8 +2469,8 @@ P [1490] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])) >>
-S [868] ->
-Q [390] << sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
+S [863] ->
+Q [418] << sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
 ``` -/
 theorem sbr_value :
     holds (cond% << sbr_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -2258,7 +2551,7 @@ theorem sbr_value :
 
 ```
 Values: bar
-P [1500] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1744] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -2339,8 +2632,8 @@ P [1500] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]])) >>
-S [870] ->
-Q [398] << bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
+S [865] ->
+Q [426] << bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
 ``` -/
 theorem bar_value :
     holds (cond% << bar_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -2421,7 +2714,7 @@ theorem bar_value :
 
 ```
 Values: vtb
-P [1485] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1729] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -2502,8 +2795,8 @@ P [1485] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])) >>
-S [872] ->
-Q [402] << vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+S [867] ->
+Q [430] << vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 ``` -/
 theorem vtb_value :
     holds (cond% << vtb_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -2578,13 +2871,176 @@ theorem vtb_value :
     (vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])) >>) := by
   po_last
 
+/-- Operation_Thread_Group.i: <<mtbr = value(prescription_checker.minimum_time_between_bolus)>> -> <<mtbr = value(rate_controller.minimum_time_between_bolus)>> for connection mtbr: prescription_checker.minimum_time_between_bolus to rate_controller.minimum_time_between_bolus
+
+`P implies Q` at every instant `now`.
+
+```
+Values: mtbr
+P [1749] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+                implies ((I[[prescription_checker::myRx::code,now]] =
+                I[[prescription_checker::myDrugRecord::code,now]]
+                and I[[prescription_checker::myRx::drug_name,now]] =
+                I[[prescription_checker::myDrugRecord::name,now]]
+                and I[[prescription_checker::myRx::concentration,now]] =
+                I[[prescription_checker::myDrugRecord::concentration,now]])
+                and not (not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+                realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
+                and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
+                realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
+                and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) >=
+                realOf(I[[prescription_checker::myDrugRecord::basal_rate_lower_hard,now]])
+                and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) <=
+                realOf(I[[prescription_checker::myDrugRecord::basal_rate_upper_hard,now]])
+                and realOf(I[[prescription_checker::myRx::patient_bolus_rate,now]]) <=
+                realOf(I[[prescription_checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+                and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
+                or not (not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+                realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_soft,now]])
+                and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
+                realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_soft,now]])
+                and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) >=
+                realOf(I[[prescription_checker::myDrugRecord::basal_rate_lower_soft,now]])
+                and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) <=
+                realOf(I[[prescription_checker::myDrugRecord::basal_rate_upper_soft,now]])
+                and realOf(I[[prescription_checker::myRx::patient_bolus_rate,now]]) <=
+             realOf(I[[prescription_checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
+                and (((I[[prescription_checker::myRx::code,now]] =
+                I[[prescription_checker::myDrugRecord::code,now]]
+                and I[[prescription_checker::myRx::drug_name,now]] =
+                I[[prescription_checker::myDrugRecord::name,now]]
+                and I[[prescription_checker::myRx::concentration,now]] =
+                I[[prescription_checker::myDrugRecord::concentration,now]])
+                and not (not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+                realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
+                and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
+                realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
+                and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) >=
+                realOf(I[[prescription_checker::myDrugRecord::basal_rate_lower_hard,now]])
+                and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) <=
+                realOf(I[[prescription_checker::myDrugRecord::basal_rate_upper_hard,now]])
+                and realOf(I[[prescription_checker::myRx::patient_bolus_rate,now]]) <=
+                realOf(I[[prescription_checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+                and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
+                or not (not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+                realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_soft,now]])
+                and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
+                realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_soft,now]])
+                and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) >=
+                realOf(I[[prescription_checker::myDrugRecord::basal_rate_lower_soft,now]])
+                and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) <=
+                realOf(I[[prescription_checker::myDrugRecord::basal_rate_upper_soft,now]])
+                and realOf(I[[prescription_checker::myRx::patient_bolus_rate,now]]) <=
+              realOf(I[[prescription_checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
+                implies I[[iPCA_Assertions::RxOKAY,now]] = true))
+            and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
+                I[[prescription_checker::myDrugRecord::square_bolus_rate_typical,now]]
+                and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] =
+                I[[prescription_checker::myRx::patient_bolus_rate,now]]
+                and I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] =
+                I[[prescription_checker::myRx::max_drug_per_hour,now]]
+                and I[[iPCA_Assertions::BASAL_RATE,now]] =
+                I[[prescription_checker::myRx::basal_flow_rate,now]]
+                and I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] =
+                I[[prescription_checker::myRx::vtbi,now]]
+                and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
+                I[[prescription_checker::myRx::minimum_time_between_bolus,now]])
+            and (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
+            and (the_drug_record@now implies (I[[the_drug_record::itm::value::code,now]] =
+                I[[iPCA_Assertions::DRUG_CODE,now]]))
+            and (drug_not_in_library@now implies ((not (exists j~Nat that
+                  j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+                      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
+                      I[[iPCA_Assertions::DRUG_CODE,now]]))))
+            and (confirm_soft_limit_exception@now implies
+                (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true))
+            and (reject_soft_limit_exception@now implies
+                (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
+            and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
+            and (mtbr = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
+S [868] ->
+Q [435] << mtbr = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
+``` -/
+theorem mtbr_value :
+    holds (cond% << mtbr_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
+    (((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[prescription_checker::myRx::code,now]] =
+      I[[prescription_checker::myDrugRecord::code,now]] and I[[prescription_checker::myRx::drug_name,now]] =
+      I[[prescription_checker::myDrugRecord::name,now]] and I[[prescription_checker::myRx::concentration,now]] =
+      I[[prescription_checker::myDrugRecord::concentration,now]])
+      and not (not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+      realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
+      and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
+      realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
+      and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) >=
+      realOf(I[[prescription_checker::myDrugRecord::basal_rate_lower_hard,now]])
+      and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) <=
+      realOf(I[[prescription_checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[prescription_checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[prescription_checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+      and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
+      or not (not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+      realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_soft,now]])
+      and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
+      realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_soft,now]])
+      and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) >=
+      realOf(I[[prescription_checker::myDrugRecord::basal_rate_lower_soft,now]])
+      and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) <=
+      realOf(I[[prescription_checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[prescription_checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[prescription_checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))
+      and (((I[[prescription_checker::myRx::code,now]] = I[[prescription_checker::myDrugRecord::code,now]]
+      and I[[prescription_checker::myRx::drug_name,now]] = I[[prescription_checker::myDrugRecord::name,now]]
+      and I[[prescription_checker::myRx::concentration,now]] =
+      I[[prescription_checker::myDrugRecord::concentration,now]])
+      and not (not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+      realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
+      and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
+      realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
+      and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) >=
+      realOf(I[[prescription_checker::myDrugRecord::basal_rate_lower_hard,now]])
+      and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) <=
+      realOf(I[[prescription_checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[prescription_checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[prescription_checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+      and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
+      or not (not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+      realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_soft,now]])
+      and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
+      realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_soft,now]])
+      and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) >=
+      realOf(I[[prescription_checker::myDrugRecord::basal_rate_lower_soft,now]])
+      and realOf(I[[prescription_checker::myRx::basal_flow_rate,now]]) <=
+      realOf(I[[prescription_checker::myDrugRecord::basal_rate_upper_soft,now]])
+      and realOf(I[[prescription_checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[prescription_checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))))
+      implies I[[iPCA_Assertions::RxOKAY,now]] = true)) and (I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
+      I[[prescription_checker::myDrugRecord::square_bolus_rate_typical,now]]
+      and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] = I[[prescription_checker::myRx::patient_bolus_rate,now]]
+      and I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] = I[[prescription_checker::myRx::max_drug_per_hour,now]]
+      and I[[iPCA_Assertions::BASAL_RATE,now]] = I[[prescription_checker::myRx::basal_flow_rate,now]]
+      and I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] = I[[prescription_checker::myRx::vtbi,now]]
+      and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
+      I[[prescription_checker::myRx::minimum_time_between_bolus,now]])
+      and (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
+      and (the_drug_record@now implies (I[[the_drug_record::itm::value::code,now]] =
+      I[[iPCA_Assertions::DRUG_CODE,now]])) and (drug_not_in_library@now
+      implies ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))))
+      and (confirm_soft_limit_exception@now implies (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true))
+      and (reject_soft_limit_exception@now implies (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
+      and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
+      and (mtbr = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])))
+    implies
+    (mtbr = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>) := by
+  po_last
+
 /-- Operation_Thread_Group.i: <<mtbb = value(prescription_checker.minimum_time_between_bolus)>> -> <<mtbb = value(patient_bolus_checker.minimum_time_between_bolus)>> for connection mtbb: prescription_checker.minimum_time_between_bolus to patient_bolus_checker.minimum_time_between_bolus
 
 `P implies Q` at every instant `now`.
 
 ```
 Values: mtbb
-P [1505] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1749] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -2665,8 +3121,8 @@ P [1505] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
-S [874] ->
-Q [2000] << mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
+S [871] ->
+Q [2244] << mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 ``` -/
 theorem mtbb_value :
     holds (cond% << mtbb_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -2747,7 +3203,7 @@ theorem mtbb_value :
 
 ```
 Values: pvt
-P [1485] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1729] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -2828,8 +3284,8 @@ P [1485] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])) >>
-S [876] ->
-Q [2005] << pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+S [873] ->
+Q [2249] << pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 ``` -/
 theorem pvt_value :
     holds (cond% << pvt_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -2910,7 +3366,7 @@ theorem pvt_value :
 
 ```
 Values: pmd
-P [1511] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1755] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -2991,8 +3447,8 @@ P [1511] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
-S [878] ->
-Q [2010] << pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
+S [875] ->
+Q [2254] << pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 ``` -/
 theorem pmd_value :
     holds (cond% << pmd_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -3089,10 +3545,22 @@ P [35] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
               or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
               then realOf(I[[iPCA_Properties::KVO_Rate,now]])
               else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
-              then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]])
+              then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+              realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+              realOf(I[[iPCA_Properties::Max_Rate,now]])
+              then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+              realOf(I[[rate_controller::BASAL_RATE,now]])
+              else realOf(I[[iPCA_Properties::Max_Rate,now]]))
               else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
               or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
-              then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]])
+              then (if realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) /
+              realOf(I[[rate_controller::square_duration,now]]) +
+              realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+              realOf(I[[iPCA_Properties::Max_Rate,now]])
+              then realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) /
+              realOf(I[[rate_controller::square_duration,now]]) +
+              realOf(I[[rate_controller::BASAL_RATE,now]])
+              else realOf(I[[iPCA_Properties::Max_Rate,now]]))
               else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
               then realOf(I[[iPCA_Properties::Prime_Rate,now]])
               else realOf(I[[rate_controller::BASAL_RATE,now]])))^0)
@@ -3101,8 +3569,8 @@ P [35] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
           and (realOf(I[[iPCA_Properties::Near_Max_Drug_Per_Hour_Factor,now]]) = 0.95)
           and (I[[iPCA_Properties::Samples_Per_Hour,now]] = 3600)
           and (dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]])) >>
-S [881] ->
-Q [2015] << dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) >>
+S [878] ->
+Q [2259] << dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) >>
 ``` -/
 theorem dlh_value : holds (cond% << dlh_value :  :
     ((realOf(I[[infusion_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^0)
@@ -3115,13 +3583,18 @@ theorem dlh_value : holds (cond% << dlh_value :  :
       then 0 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
-      then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]])
+      then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) + realOf(I[[rate_controller::BASAL_RATE,now]]) <=
+      realOf(I[[iPCA_Properties::Max_Rate,now]]) then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) else realOf(I[[iPCA_Properties::Max_Rate,now]]))
       else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
       or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
-      then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]]) else if
-      (I[[rate_controller::la,now]] = LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
-      else realOf(I[[rate_controller::BASAL_RATE,now]])))^0) and
-      (realOf(I[[max_drug_per_hour::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0)
+      then (if realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) / realOf(I[[rate_controller::square_duration,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) <= realOf(I[[iPCA_Properties::Max_Rate,now]])
+      then realOf(I[[rate_controller::PRESCRIBED_VTBI,now]]) / realOf(I[[rate_controller::square_duration,now]]) +
+      realOf(I[[rate_controller::BASAL_RATE,now]]) else realOf(I[[iPCA_Properties::Max_Rate,now]]))
+      else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
+      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[rate_controller::BASAL_RATE,now]])))^0)
+      and (realOf(I[[max_drug_per_hour::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0)
       and (realOf(I[[iPCA_Properties::Near_Max_Drug_Per_Hour_Factor,now]]) = 0.95)
       and (I[[iPCA_Properties::Samples_Per_Hour,now]] = 3600) and
       (dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]])))
@@ -3134,7 +3607,7 @@ theorem dlh_value : holds (cond% << dlh_value :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1480] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1724] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -3215,7 +3688,7 @@ P [1480] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
-S [900] ->
+S [897] ->
 Q [52] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem rxok :
@@ -3592,10 +4065,22 @@ P [3929] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
                 then realOf(I[[iPCA_Properties::KVO_Rate,now]])
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
-                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+                then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+                realOf(I[[iPCA_Properties::Max_Rate,now]])
+                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+                else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-                then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
+                then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+                realOf(I[[iPCA_Properties::Max_Rate,now]])
+                then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+                else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
                 then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                 else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
@@ -3732,13 +4217,19 @@ theorem baso : holds (cond% << baso :  :
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
-      LastAction::PatientButton) then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-      then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if
-      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
-      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
-      and (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+      LastAction::PatientButton) then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+      realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <= realOf(I[[iPCA_Properties::Max_Rate,now]])
+      then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartSquareBolus or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+      then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+      realOf(I[[iPCA_Properties::Max_Rate,now]]) then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+      else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0) and
+      (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
       and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
       LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
@@ -3952,10 +4443,22 @@ P [3933] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
                 then realOf(I[[iPCA_Properties::KVO_Rate,now]])
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
-                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+                then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+                realOf(I[[iPCA_Properties::Max_Rate,now]])
+                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+                else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-                then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
+                then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+                realOf(I[[iPCA_Properties::Max_Rate,now]])
+                then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+                else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
                 then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                 else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
@@ -4092,13 +4595,19 @@ theorem bolo : holds (cond% << bolo :  :
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
-      LastAction::PatientButton) then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-      then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if
-      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
-      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
-      and (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+      LastAction::PatientButton) then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+      realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <= realOf(I[[iPCA_Properties::Max_Rate,now]])
+      then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartSquareBolus or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+      then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+      realOf(I[[iPCA_Properties::Max_Rate,now]]) then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+      else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0) and
+      (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
       and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
       LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
@@ -4312,10 +4821,22 @@ P [3937] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
                 then realOf(I[[iPCA_Properties::KVO_Rate,now]])
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
-                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+                then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+                realOf(I[[iPCA_Properties::Max_Rate,now]])
+                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+                else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-                then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
+                then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+                realOf(I[[iPCA_Properties::Max_Rate,now]])
+                then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+                else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
                 then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                 else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
@@ -4452,13 +4973,19 @@ theorem sbo : holds (cond% << sbo :  :
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
-      LastAction::PatientButton) then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-      then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if
-      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
-      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
-      and (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+      LastAction::PatientButton) then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+      realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <= realOf(I[[iPCA_Properties::Max_Rate,now]])
+      then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartSquareBolus or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+      then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+      realOf(I[[iPCA_Properties::Max_Rate,now]]) then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+      else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0) and
+      (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
       and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
       LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
@@ -4672,10 +5199,22 @@ P [3941] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
                 then realOf(I[[iPCA_Properties::KVO_Rate,now]])
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
-                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+                then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+                realOf(I[[iPCA_Properties::Max_Rate,now]])
+                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+                else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-                then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
+                then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+                realOf(I[[iPCA_Properties::Max_Rate,now]])
+                then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+                else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
                 then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                 else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
@@ -4812,13 +5351,19 @@ theorem basu : holds (cond% << basu :  :
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
-      LastAction::PatientButton) then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-      then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if
-      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
-      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
-      and (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+      LastAction::PatientButton) then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+      realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <= realOf(I[[iPCA_Properties::Max_Rate,now]])
+      then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartSquareBolus or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+      then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+      realOf(I[[iPCA_Properties::Max_Rate,now]]) then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+      else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0) and
+      (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
       and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
       LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
@@ -5032,10 +5577,22 @@ P [3945] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
                 then realOf(I[[iPCA_Properties::KVO_Rate,now]])
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
-                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+                then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+                realOf(I[[iPCA_Properties::Max_Rate,now]])
+                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+                else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-                then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
+                then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+                realOf(I[[iPCA_Properties::Max_Rate,now]])
+                then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+                else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
                 then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                 else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
@@ -5172,13 +5729,19 @@ theorem bolu : holds (cond% << bolu :  :
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
-      LastAction::PatientButton) then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-      then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if
-      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
-      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
-      and (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+      LastAction::PatientButton) then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+      realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <= realOf(I[[iPCA_Properties::Max_Rate,now]])
+      then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartSquareBolus or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+      then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+      realOf(I[[iPCA_Properties::Max_Rate,now]]) then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+      else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0) and
+      (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
       and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
       LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
@@ -5392,10 +5955,22 @@ P [3949] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
                 then realOf(I[[iPCA_Properties::KVO_Rate,now]])
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
-                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+                then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+                realOf(I[[iPCA_Properties::Max_Rate,now]])
+                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+                else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-                then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
+                then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+                realOf(I[[iPCA_Properties::Max_Rate,now]])
+                then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) +
+                realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+                else realOf(I[[iPCA_Properties::Max_Rate,now]]))
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
                 then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                 else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
@@ -5532,13 +6107,19 @@ theorem sbu : holds (cond% << sbu :  :
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
-      LastAction::PatientButton) then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
-      then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if
-      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
-      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
-      and (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+      LastAction::PatientButton) then (if realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) +
+      realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <= realOf(I[[iPCA_Properties::Max_Rate,now]])
+      then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartSquareBolus or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+      then (if realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) <=
+      realOf(I[[iPCA_Properties::Max_Rate,now]]) then realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) /
+      realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) + realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
+      else realOf(I[[iPCA_Properties::Max_Rate,now]])) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+      else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0) and
+      (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
       and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
       LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off

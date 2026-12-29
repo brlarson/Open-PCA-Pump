@@ -328,6 +328,7 @@ theorem enum_iff (a b : String) :
   ⟨fun e => (enumItem_injective _ _ _ _ e).2, fun e => e ▸ rfl⟩
 
 theorem lt_natCast (a : ℕ) (b : ℝ) : Assert.DSLLt.lt a b = ((a : ℝ) < b) := rfl
+theorem le_natCast (a : ℝ) (b : ℕ) : Assert.DSLLe.le a b = (a ≤ (b : ℝ)) := rfl
 
 /-- Something waits in the buffer. -/
 theorem waiting (t : Time) : ∃ v : Item, Assert.DSLMem.mem v (there t) := there_nonempty t
@@ -336,11 +337,12 @@ open ModelExists in
 /-- `holds_at T story [...]`:  the conditions `...` hold at an instant of `story`:  their
 connectives, their events, their features' values then. -/
 macro "holds_at " T:ident st:ident "[" ds:ident,* "]" : tactic => `(tactic|
-  (simp only [$[$ds:ident],*, conj_iff, disj_iff, eq_iff, neg_iff, lt_iff, lt_natCast, event_no,
+  (simp only [$[$ds:ident],*, conj_iff, disj_iff, eq_iff, neg_iff, lt_iff, lt_natCast, le_iff,
+     le_natCast, event_no,
      event_dispatch, rateControllerEnv]
    try simp [Get, GetIn, interpValAt, access_obj, look, port, dispatchPort, ghosts, properties,
      rateController, $st:ident, waiting, yes, no, real, int, const, const_apply, basal, pbr, sbr,
-     vtb, realOf_ofReal, mode, modeFor]
+     vtb, mtbb, sdur, realOf_ofReal, mode, modeFor]
    try norm_num [mlph, ml, change_before, change_after, tick $T, tick_instant $T, moment_lt $T,
      moment_seconds $T, during_birth $T, during_end $T, enum_iff, const_apply, realOf_ofReal]
    try simp))

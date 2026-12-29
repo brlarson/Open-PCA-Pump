@@ -52,9 +52,11 @@ structure Env where
   KVO_Rate : KerML.Root.Element
   iPCA_Properties : Occurrence
   PATIENT_BOLUS_RATE : KerML.Root.Element
-  SQUARE_BOLUS_RATE : KerML.Root.Element
-  Prime_Rate : KerML.Root.Element
   BASAL_RATE : KerML.Root.Element
+  Max_Rate : KerML.Root.Element
+  PRESCRIBED_VTBI : KerML.Root.Element
+  SQUARE_BOLUS_DURATION : KerML.Root.Element
+  Prime_Rate : KerML.Root.Element
   max_drug_per_hour : Occurrence
   Near_Max_Drug_Per_Hour_Factor : KerML.Root.Element
   Samples_Per_Hour : KerML.Root.Element
@@ -81,19 +83,26 @@ structure Env where
     (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm"))
     (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction"
     "TooMuchJuice"))) then realOf (Get iPCA_Properties KVO_Rate condNow) else if Assert.DSLEq.eq
-    (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction" "PatientButton") then realOf
-    (Get iPCA_Assertions PATIENT_BOLUS_RATE condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction" "StartSquareBolus"))
+    (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction" "PatientButton") then if
+    Assert.DSLLe.le (realOf (Get iPCA_Assertions PATIENT_BOLUS_RATE condNow) + realOf (Get
+    iPCA_Assertions BASAL_RATE condNow)) (realOf (Get iPCA_Properties Max_Rate condNow)) then realOf
+    (Get iPCA_Assertions PATIENT_BOLUS_RATE condNow) + realOf (Get iPCA_Assertions BASAL_RATE
+    condNow) else realOf (Get iPCA_Properties Max_Rate condNow) else if Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction"
-    "ResumeSquareBolus")) then realOf (Get iPCA_Assertions SQUARE_BOLUS_RATE condNow) else if
-    Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction"
-    "StartPriming") then realOf (Get iPCA_Properties Prime_Rate condNow) else realOf (Get
-    iPCA_Assertions BASAL_RATE condNow)) (ago Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (GetIn max_drug_per_hour itm value condNow)) ((fun (condNow : Time) =>
-    realOf (Get iPCA_Assertions MAX_DRUG_PER_HOUR condNow)) (ago Period condNow (0 : ℕ))))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get iPCA_Properties Near_Max_Drug_Per_Hour_Factor
-    condNow)) (0.95 : ℝ)) (Assert.DSLEq.eq (Get iPCA_Properties Samples_Per_Hour condNow) (3600 :
-    Set Item))))))))
+    "StartSquareBolus")) (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem
+    "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get iPCA_Assertions
+    PRESCRIBED_VTBI condNow) / realOf (Get iPCA_Assertions SQUARE_BOLUS_DURATION condNow) + realOf
+    (Get iPCA_Assertions BASAL_RATE condNow)) (realOf (Get iPCA_Properties Max_Rate condNow)) then
+    realOf (Get iPCA_Assertions PRESCRIBED_VTBI condNow) / realOf (Get iPCA_Assertions
+    SQUARE_BOLUS_DURATION condNow) + realOf (Get iPCA_Assertions BASAL_RATE condNow) else realOf
+    (Get iPCA_Properties Max_Rate condNow) else if Assert.DSLEq.eq (Get iPCA_Assertions
+    LAST_ACTION_A condNow) (enumItem "LastAction" "StartPriming") then realOf (Get iPCA_Properties
+    Prime_Rate condNow) else realOf (Get iPCA_Assertions BASAL_RATE condNow)) (ago Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn max_drug_per_hour itm value
+    condNow)) ((fun (condNow : Time) => realOf (Get iPCA_Assertions MAX_DRUG_PER_HOUR condNow)) (ago
+    Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get iPCA_Properties
+    Near_Max_Drug_Per_Hour_Factor condNow)) (0.95 : ℝ)) (Assert.DSLEq.eq (Get iPCA_Properties
+    Samples_Per_Hour condNow) (3600 : Set Item))))))))
 
 /-! ## Its conditions, as `cond%` elaborates them -/
 
@@ -654,12 +663,12 @@ open MDW_2.Max_Drug_Per_Hour_Watcher.i in
 section
 theorem «tri:at_max.1» (e : Env) (a : Occurrence) (h : «sem:at_max.1» e a) :
     Triple («at_max/P» e) a («at_max.1/Q» e) :=
-  reduce_assignment h (fun t h => («at_max.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («at_max.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:at_max.2» (e : Env) (a : Occurrence) (h : «sem:at_max.2» e a) :
     Triple («at_max.1/Q» e) a (M_check_max e) :=
   (reduce_send_event_port (M := («at_max.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («at_max.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («at_max.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:at_max» (e : Env) (a : Occurrence) (h : «sem:at_max» e a) :
     Triple («at_max/P» e) a (M_check_max e) :=
@@ -670,12 +679,12 @@ theorem «tri:at_max» (e : Env) (a : Occurrence) (h : «sem:at_max» e a) :
 
 theorem «tri:near_max.1» (e : Env) (a : Occurrence) (h : «sem:near_max.1» e a) :
     Triple («near_max/P» e) a («near_max.1/Q» e) :=
-  reduce_assignment h (fun t h => («near_max.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («near_max.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:near_max.2» (e : Env) (a : Occurrence) (h : «sem:near_max.2» e a) :
     Triple («near_max.1/Q» e) a (M_check_max e) :=
   (reduce_send_event_port (M := («near_max.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («near_max.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («near_max.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:near_max» (e : Env) (a : Occurrence) (h : «sem:near_max» e a) :
     Triple («near_max/P» e) a (M_check_max e) :=
@@ -686,23 +695,23 @@ theorem «tri:near_max» (e : Env) (a : Occurrence) (h : «sem:near_max» e a) :
 
 theorem «tri:fill.1» (e : Env) (a : Occurrence) (h : «sem:fill.1» e a) :
     Triple («fill/P» e) a («fill.1/Q» e) :=
-  reduce_assignment h (fun t h => («fill.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («fill.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:fill.2» (e : Env) (a : Occurrence) (h : «sem:fill.2» e a) :
     Triple («fill.1/Q» e) a («fill.2/Q» e) :=
-  reduce_assignment h (fun t h => («fill.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («fill.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:fill.3» (e : Env) (a : Occurrence) (h : «sem:fill.3» e a) :
     Triple («fill.2/Q» e) a («fill.1/Q» e) :=
-  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («fill.3.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («fill.3.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:fill.4» (e : Env) (a : Occurrence) (h : «sem:fill.4» e a) :
     Triple («fill.1/Q» e) a («fill.4/Q» e) :=
-  reduce_assignment h (fun t h => («fill.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («fill.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:fill.5» (e : Env) (a : Occurrence) (h : «sem:fill.5» e a) :
     Triple («fill.4/Q» e) a (M_watching e) :=
-  reduce_assignment h (fun t h => («fill.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («fill.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:fill» (e : Env) (a : Occurrence) (h : «sem:fill» e a) :
     Triple («fill/P» e) a (M_watching e) :=
@@ -713,19 +722,19 @@ theorem «tri:fill» (e : Env) (a : Occurrence) (h : «sem:fill» e a) :
 
 theorem «tri:slide.1» (e : Env) (a : Occurrence) (h : «sem:slide.1» e a) :
     Triple («slide/P» e) a («slide.1/Q» e) :=
-  reduce_assignment h (fun t h => («slide.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («slide.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:slide.2» (e : Env) (a : Occurrence) (h : «sem:slide.2» e a) :
     Triple («slide.1/Q» e) a («slide.2/Q» e) :=
-  reduce_assignment h (fun t h => («slide.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («slide.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:slide.3» (e : Env) (a : Occurrence) (h : «sem:slide.3» e a) :
     Triple («slide.2/Q» e) a («slide.1/Q» e) :=
-  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («slide.3.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+  (reduce_send_data_port (V := fun _ => True) h (fun _ _ => trivial) (fun t h => («slide.3.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:slide.4» (e : Env) (a : Occurrence) (h : «sem:slide.4» e a) :
     Triple («slide.1/Q» e) a (M_watching e) :=
-  reduce_assignment h (fun t h => («slide.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («slide.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:slide» (e : Env) (a : Occurrence) (h : «sem:slide» e a) :
     Triple («slide/P» e) a (M_watching e) :=
@@ -739,7 +748,7 @@ sends, with the port's guaranty true when the send starts -/
 
 theorem «out:at_max.2@at_max.2» (e : Env) (a : Occurrence) (h : «sem:at_max.2» e a) (hP : («at_max.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.at_max_drug_per_hour (effectiveEnd snd) ∧ («at_max_drug_per_hour/M» e) (birth snd) :=
-  ⟨a, h.2, («at_max.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («at_max.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:at_max.2@at_max» (e : Env) (a : Occurrence) (h : «sem:at_max» e a) (hP : («at_max/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.at_max_drug_per_hour (effectiveEnd snd) ∧ («at_max_drug_per_hour/M» e) (birth snd) :=
@@ -750,7 +759,7 @@ theorem «out:at_max.2@at_max» (e : Env) (a : Occurrence) (h : «sem:at_max» e
 
 theorem «out:near_max.2@near_max.2» (e : Env) (a : Occurrence) (h : «sem:near_max.2» e a) (hP : («near_max.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.near_max_drug_per_hour (effectiveEnd snd) ∧ («near_max_drug_per_hour/M» e) (birth snd) :=
-  ⟨a, h.2, («near_max.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («near_max.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:near_max.2@near_max» (e : Env) (a : Occurrence) (h : «sem:near_max» e a) (hP : («near_max/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.near_max_drug_per_hour (effectiveEnd snd) ∧ («near_max_drug_per_hour/M» e) (birth snd) :=
@@ -761,7 +770,7 @@ theorem «out:near_max.2@near_max» (e : Env) (a : Occurrence) (h : «sem:near_m
 
 theorem «out:fill.3@fill.3» (e : Env) (a : Occurrence) (h : «sem:fill.3» e a) (hP : («fill.2/Q» e) (birth a)) :
     ∃ snd : Occurrence, («drug_in_last_hour/V» e) (birth snd) :=
-  ⟨a, («fill.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («fill.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:fill.3@fill» (e : Env) (a : Occurrence) (h : «sem:fill» e a) (hP : («fill/P» e) (birth a)) :
     ∃ snd : Occurrence, («drug_in_last_hour/V» e) (birth snd) :=
@@ -773,7 +782,7 @@ theorem «out:fill.3@fill» (e : Env) (a : Occurrence) (h : «sem:fill» e a) (h
 
 theorem «out:slide.3@slide.3» (e : Env) (a : Occurrence) (h : «sem:slide.3» e a) (hP : («slide.2/Q» e) (birth a)) :
     ∃ snd : Occurrence, («drug_in_last_hour/V» e) (birth snd) :=
-  ⟨a, («slide.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («slide.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:slide.3@slide» (e : Env) (a : Occurrence) (h : «sem:slide» e a) (hP : («slide/P» e) (birth a)) :
     ∃ snd : Occurrence, («drug_in_last_hour/V» e) (birth snd) :=
@@ -896,21 +905,21 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     Triple ((machine e).pre τ o) a (assertion e (target τ)) := by
   cases τ
   · -- begin:  powerOn -> watching
-    exact triple_no_effect hp (fun t h => (begin _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.1))
+    exact triple_no_effect hp (fun t h => (begin _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.1))
   · -- each_second:  watching -> check_max
-    exact triple_no_effect hp (fun t h => (each_second _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (each_second _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- at_max:  check_max -> check_near
     obtain ⟨eff, hc, he, hs⟩ := hp
     have hpre : ∀ t, (machine e).pre Trans.at_max o t → («at_max/P» e) t := fun t h => h
     exact fun hP => he ▸ «tri:at_max» e eff hs (hc (hpre _ hP))
   · -- below_max:  check_max -> check_near
-    exact triple_no_effect hp (fun t h => (below_max _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (below_max _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- near_max:  check_near -> sample
     obtain ⟨eff, hc, he, hs⟩ := hp
     have hpre : ∀ t, (machine e).pre Trans.near_max o t → («near_max/P» e) t := fun t h => h
     exact fun hP => he ▸ «tri:near_max» e eff hs (hc (hpre _ hP))
   · -- below_near:  check_near -> sample
-    exact triple_no_effect hp (fun t h => (below_near _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (below_near _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- fill:  sample -> watching
     obtain ⟨eff, hc, he, hs⟩ := hp
     have hpre : ∀ t, (machine e).pre Trans.fill o t → («fill/P» e) t := fun t h => h
@@ -927,7 +936,7 @@ theorem vcs (e : Env) : VCs (machine e) where
   invariant s hs t hM := by
     cases s
     · exact hs.elim
-    · exact (watching_invariant _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · exact (watching_invariant _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
     · exact hs.elim
     · exact hs.elim
     · exact hs.elim
@@ -935,15 +944,15 @@ theorem vcs (e : Env) : VCs (machine e) where
     cases s
     · exact ⟨.begin, rfl, fun _ => trivial⟩
     · exact hs.elim
-    · have h : («check_max/serban» e) t := (check_max_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («check_max/serban» e) t := (check_max_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h
       · exact ⟨.at_max, rfl, fun _ => h⟩
       · exact ⟨.below_max, rfl, fun _ => h⟩
-    · have h : («check_near/serban» e) t := (check_near_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («check_near/serban» e) t := (check_near_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h
       · exact ⟨.near_max, rfl, fun _ => h⟩
       · exact ⟨.below_near, rfl, fun _ => h⟩
-    · have h : («sample/serban» e) t := (sample_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («sample/serban» e) t := (sample_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h
       · exact ⟨.fill, rfl, fun _ => h⟩
       · exact ⟨.slide, rfl, fun _ => h⟩

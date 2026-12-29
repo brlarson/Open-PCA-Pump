@@ -34,6 +34,9 @@ package iPCA_Communication {
     action forward_to_comm_pump_at_KVO_rate : Forward {
       in :>> port_item = to_comm.pump_at_KVO_rate.itm;
     }
+    action forward_to_comm_clinician_bolus_duration : Forward {
+      in :>> port_item = to_comm.clinician_bolus_duration.itm;
+    }
   }
 
   // SFS (2026-12-16):  the maintenance processor with the iPCA maintenance feature group (AADL has
@@ -66,6 +69,9 @@ package iPCA_Communication {
     action forward_to_comm_pump_at_KVO_rate : Forward {
       in :>> port_item = to_comm.pump_at_KVO_rate.itm;
     }
+    action forward_to_comm_clinician_bolus_duration : Forward {
+      in :>> port_item = to_comm.clinician_bolus_duration.itm;
+    }
   }
 
   #blackbox part def iPCA_Network_Interface_Thread :> Comm::Network_Interface_Thread {
@@ -91,14 +97,11 @@ package iPCA_Communication {
   //					--from patient bolus checker
   //			door_open: in data port Base_Types::Boolean;
   //					--control panel
-  //--    pause_infusion: in event port;
-  //--    resume_infusion: in event port;
   //                        alarm_inactivation: in data port iPCA_Types::Alarm_Signal;
   //--"On","Alarm_Off","Alarm_Paused","Audio_Off","Audio_Paused"
   //					--from Max_Drug_Per_Hour_Watcher
   //--    Near_Max_Drug_Per_Hour: in event port  --near maximum drug infused in any hour
   //--      {BLESS::Assertion => "<<PATIENT_NEAR_MAX_DRUG_PER_HOUR()>>";};
-  //			network_stop_pump: out event port;
   //					--signals received by rate controller, or control panel
   //					--pump control
   //			prescription_okay: in event port --the prescription approved for infusion

@@ -111,6 +111,8 @@ structure RCWiring (er : PCA.Env) (eg : SYS.Operation_Thread_Group_i.Env) : Prop
   la : eg.la = er.la
   iPCA_Assertions : eg.iPCA_Assertions = er.iPCA_Assertions
   LAST_ACTION_A : eg.LAST_ACTION_A = er.LAST_ACTION_A
+  square_duration : eg.square_duration = er.square_duration
+  SQUARE_BOLUS_DURATION : eg.SQUARE_BOLUS_DURATION = er.SQUARE_BOLUS_DURATION
   begin_infusion : eg.begin_infusion = er.begin_infusion
   RxOKAY : eg.RxOKAY = er.RxOKAY
   patient_request_not_too_soon : eg.patient_request_not_too_soon = er.patient_request_not_too_soon
@@ -131,7 +133,11 @@ structure RCWiring (er : PCA.Env) (eg : SYS.Operation_Thread_Group_i.Env) : Prop
   basal_rate : eg.basal_rate = er.basal_rate
   PRESCRIBED_VTBI : eg.PRESCRIBED_VTBI = er.PRESCRIBED_VTBI
   vtbi : eg.vtbi = er.vtbi
+  minimum_time_between_bolus : eg.minimum_time_between_bolus = er.minimum_time_between_bolus
+  MINIMUM_TIME_BETWEEN_BOLUS : eg.MINIMUM_TIME_BETWEEN_BOLUS = er.MINIMUM_TIME_BETWEEN_BOLUS
   Prime_Rate : eg.Prime_Rate = er.Prime_Rate
+  Max_Rate : eg.Max_Rate = er.Max_Rate
+  Maximum_Bolus_Duration : eg.Maximum_Bolus_Duration = er.Maximum_Bolus_Duration
   KVO_Rate : eg.KVO_Rate = er.KVO_Rate
 
 /-- What Prescription_Checker's `patient_bolus_rate` says of the value it puts out, with its assumptions (which hold at
@@ -431,14 +437,15 @@ theorem ifl_value_source (w : RCWiring er eg) {t : Time} (hV : PCA.«infusion_fl
       w.patient_request_not_too_soon, w.PATIENT_REQUEST_NOT_TOO_SOON, w.at_max_drug_per_hour,
       w.MAX_DRUG_PER_HOUR, w.iPCA_Properties, w.Samples_Per_Hour, w.INFUSION_RATE, w.Period,
       w.PATIENT_BOLUS_RATE, w.patient_bolus_rate, w.itm, w.value, w.SQUARE_BOLUS_RATE,
-      w.square_bolus_rate, w.BASAL_RATE, w.basal_rate, w.PRESCRIBED_VTBI, w.vtbi, w.Prime_Rate,
-      w.KVO_Rate]
+      w.square_bolus_rate, w.BASAL_RATE, w.basal_rate, w.PRESCRIBED_VTBI, w.vtbi,
+      w.square_duration, w.SQUARE_BOLUS_DURATION, w.minimum_time_between_bolus,
+      w.MINIMUM_TIME_BETWEEN_BOLUS, w.Prime_Rate, w.Max_Rate, w.Maximum_Bolus_Duration, w.KVO_Rate]
   simp only [PO.dsl_and] at hA ⊢
   casesm* _ ∧ _
   and_intros <;> first | assumption | exact hV
 
 /-- **Rate_Controller's `infusion_flow_rate` reaches Max_Drug_Per_Hour_Watcher's infusion_flow_rate.**  In every run of Rate_Controller that starts in
-`powerOn` with its assertion true, whenever it takes `rxpri`, `prd_end_priming`, `prd_timeout`, `pri`, `sap`, `patient_button`, `vtbi_delivered`, `square_bolus`, `square_delivered`, `pb_square`, `pb_square_delivered`, `alarm_halt_ButtonDuringSquare_hw_detected_failure`, `alarm_halt_ButtonDuringSquare_stop_pumping_completely`, `alarm_halt_PumpCCBRate_hw_detected_failure`, `alarm_halt_PumpCCBRate_stop_pumping_completely`, `alarm_halt_PumpBasalRate_hw_detected_failure`, `alarm_halt_PumpBasalRate_stop_pumping_completely`, `alarm_halt_PumpPatientButtonVTBI_hw_detected_failure`, `alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely`, `alarm_kvo_ButtonDuringSquare`, `alarm_kvo_PumpCCBRate`, `alarm_kvo_PumpBasalRate`, `alarm_kvo_PumpPatientButtonVTBI`, `stop_PumpBasalRate`, `stop_PumpPatientButtonVTBI`, `stop_PumpCCBRate`, `stop_ButtonDuringSquare`, `stop_PumpKVORate`, `alarm_halt_WaitForStart_hw_detected_failure`, `alarm_halt_WaitForStart_stop_pumping_completely`, `network_kvo_PumpBasalRate`, `network_kvo_PumpPatientButtonVTBI`, `network_kvo_PumpCCBRate`, `network_kvo_ButtonDuringSquare`, `resume_network_kvo`, `alarm_kvo_PumpNetworkKVORate`, `alarm_halt_PumpNetworkKVORate_hw_detected_failure`, `alarm_halt_PumpNetworkKVORate_stop_pumping_completely`, `stop_PumpNetworkKVORate`, it sends at `infusion_flow_rate`, and when the
+`powerOn` with its assertion true, whenever it takes `rxpri`, `prd_end_priming`, `prd_timeout`, `pri`, `sap`, `patient_button`, `vtbi_delivered`, `square_bolus`, `square_delivered`, `pb_square`, `pb_square_delivered`, `alarm_halt_ButtonDuringSquare_hw_detected_failure`, `alarm_halt_ButtonDuringSquare_stop_pumping_completely`, `alarm_halt_PumpCCBRate_hw_detected_failure`, `alarm_halt_PumpCCBRate_stop_pumping_completely`, `alarm_halt_PumpBasalRate_hw_detected_failure`, `alarm_halt_PumpBasalRate_stop_pumping_completely`, `alarm_halt_PumpPatientButtonVTBI_hw_detected_failure`, `alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely`, `alarm_kvo_ButtonDuringSquare`, `alarm_kvo_PumpCCBRate`, `alarm_kvo_PumpBasalRate`, `alarm_kvo_PumpPatientButtonVTBI`, `stop_PumpBasalRate`, `stop_PumpPatientButtonVTBI`, `stop_PumpCCBRate`, `stop_ButtonDuringSquare`, `stop_PumpKVORate`, `alarm_halt_WaitForStart_hw_detected_failure`, `alarm_halt_WaitForStart_stop_pumping_completely`, `alarm_halt_Priming_hw_detected_failure`, `alarm_halt_Priming_stop_pumping_completely`, `alarm_halt_PumpKVORate_hw_detected_failure`, `alarm_halt_PumpKVORate_stop_pumping_completely`, `alarm_kvo_WaitForStart`, `alarm_kvo_Priming`, `network_kvo_PumpBasalRate`, `network_kvo_PumpPatientButtonVTBI`, `network_kvo_PumpCCBRate`, `network_kvo_ButtonDuringSquare`, `resume_network_kvo`, `alarm_kvo_PumpNetworkKVORate`, `alarm_halt_PumpNetworkKVORate_hw_detected_failure`, `alarm_halt_PumpNetworkKVORate_stop_pumping_completely`, `stop_PumpNetworkKVORate`, it sends at `infusion_flow_rate`, and when the
 send starts what Max_Drug_Per_Hour_Watcher's infusion_flow_rate assumes of the value holds (`ifl_value`'s target end). -/
 theorem ifl_value_reaches (w : RCWiring er eg) {n : ℕ} (r : Run (PCA.machine er) n)
     (hinit : 0 < n → r.state 0 = PCA.State.powerOn ∧ PCA.assertion er .powerOn (birth (r.perf 0)))
@@ -473,6 +480,12 @@ theorem ifl_value_reaches (w : RCWiring er eg) {n : ℕ} (r : Run (PCA.machine e
       r.step i = PCA.Trans.stop_PumpKVORate ∨
       r.step i = PCA.Trans.alarm_halt_WaitForStart_hw_detected_failure ∨
       r.step i = PCA.Trans.alarm_halt_WaitForStart_stop_pumping_completely ∨
+      r.step i = PCA.Trans.alarm_halt_Priming_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_Priming_stop_pumping_completely ∨
+      r.step i = PCA.Trans.alarm_halt_PumpKVORate_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_PumpKVORate_stop_pumping_completely ∨
+      r.step i = PCA.Trans.alarm_kvo_WaitForStart ∨
+      r.step i = PCA.Trans.alarm_kvo_Priming ∨
       r.step i = PCA.Trans.network_kvo_PumpBasalRate ∨
       r.step i = PCA.Trans.network_kvo_PumpPatientButtonVTBI ∨
       r.step i = PCA.Trans.network_kvo_PumpCCBRate ∨
@@ -484,7 +497,7 @@ theorem ifl_value_reaches (w : RCWiring er eg) {n : ℕ} (r : Run (PCA.machine e
       r.step i = PCA.Trans.stop_PumpNetworkKVORate) :
     ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target eg .ifl_value (realOf (GetIn er.infusion_flow_rate er.itm er.value (birth snd))) (birth snd) := by
   obtain ⟨snd, hV⟩ : ∃ snd : Occurrence, PCA.«infusion_flow_rate/V» er (birth snd) := by
-    rcases hτ with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+    rcases hτ with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
     · exact PCA.«sends:rxpri.4» er r hinit hi h
     · exact PCA.«sends:prd_end_priming.4» er r hinit hi h
     · exact PCA.«sends:prd_timeout.3» er r hinit hi h
@@ -492,10 +505,10 @@ theorem ifl_value_reaches (w : RCWiring er eg) {n : ℕ} (r : Run (PCA.machine e
     · exact PCA.«sends:sap.4» er r hinit hi h
     · exact PCA.«sends:patient_button.4» er r hinit hi h
     · exact PCA.«sends:vtbi_delivered.3» er r hinit hi h
-    · exact PCA.«sends:square_bolus.4» er r hinit hi h
+    · exact PCA.«sends:square_bolus.5» er r hinit hi h
     · exact PCA.«sends:square_delivered.3» er r hinit hi h
-    · exact PCA.«sends:pb_square.4» er r hinit hi h
-    · exact PCA.«sends:pb_square_delivered.3» er r hinit hi h
+    · exact PCA.«sends:pb_square.5» er r hinit hi h
+    · exact PCA.«sends:pb_square_delivered.4» er r hinit hi h
     · exact PCA.«sends:alarm_halt_ButtonDuringSquare_hw_detected_failure.4» er r hinit hi h
     · exact PCA.«sends:alarm_halt_ButtonDuringSquare_stop_pumping_completely.4» er r hinit hi h
     · exact PCA.«sends:alarm_halt_PumpCCBRate_hw_detected_failure.4» er r hinit hi h
@@ -515,6 +528,12 @@ theorem ifl_value_reaches (w : RCWiring er eg) {n : ℕ} (r : Run (PCA.machine e
     · exact PCA.«sends:stop_PumpKVORate.4» er r hinit hi h
     · exact PCA.«sends:alarm_halt_WaitForStart_hw_detected_failure.4» er r hinit hi h
     · exact PCA.«sends:alarm_halt_WaitForStart_stop_pumping_completely.4» er r hinit hi h
+    · exact PCA.«sends:alarm_halt_Priming_hw_detected_failure.4» er r hinit hi h
+    · exact PCA.«sends:alarm_halt_Priming_stop_pumping_completely.4» er r hinit hi h
+    · exact PCA.«sends:alarm_halt_PumpKVORate_hw_detected_failure.4» er r hinit hi h
+    · exact PCA.«sends:alarm_halt_PumpKVORate_stop_pumping_completely.4» er r hinit hi h
+    · exact PCA.«sends:alarm_kvo_WaitForStart.4» er r hinit hi h
+    · exact PCA.«sends:alarm_kvo_Priming.4» er r hinit hi h
     · exact PCA.«sends:network_kvo_PumpBasalRate.4» er r hinit hi h
     · exact PCA.«sends:network_kvo_PumpPatientButtonVTBI.4» er r hinit hi h
     · exact PCA.«sends:network_kvo_PumpCCBRate.4» er r hinit hi h

@@ -169,6 +169,7 @@ package PCASpecifications {
     ref requirement :>> nlRequirement = PCARequirements::device_parameters;
     attribute :>> proof = "PC.PC_correct";
     attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.mtbb_value",
+        "SYS_0.Operation_Thread_Group.i.mtbr_value",
         "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct",
         "Values.mtbb_value_source",
         "Values.mtbb_value_reaches");
@@ -246,8 +247,8 @@ package PCASpecifications {
 
   requirement Rate_Controller_infusion_flow_rate : Specification {
     @Assert{k=AssertKind::value; f="<< infusion_flow_rateValue : := PUMP_RATE() >>";}
-    // iPCA_Operation_Threads.sysml:  the pump rate:  0 halted, KVO, or the prescribed basal or
-    // bolus rate (PUMP_RATE)
+    // iPCA_Operation_Threads.sysml:  the pump rate:  0 halted, KVO, or the prescribed basal rate,
+    // with a bolus's rate added to it (PUMP_RATE)
     subject design = iPCA_Operation_Threads::Rate_Controller::infusion_flow_rate meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::pca_pump_function;
     attribute :>> proof = "PCA.PCA_correct";
@@ -275,6 +276,17 @@ package PCASpecifications {
         "SYS.PCA_Function_i.PCA_Function_i_correct",
         "FlowCheck.mode_source",
         "FlowCheck.mode_reaches_check");
+  }
+
+  requirement Rate_Controller_bolus_refused : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< not BOLUS_DURATION_IN_LIMITS() >>";}
+    // iPCA_Operation_Threads.sysml:  a clinician's bolus is refused only if its duration is outside
+    // the limits (2026-12-29)
+    subject design = iPCA_Operation_Threads::Rate_Controller::bolus_refused meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::maximum_clinician_chosen_duration;
+    attribute :>> proof = "PCA.PCA_correct";
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_9",
+        "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 
   requirement Patient_Bolus_Checker_LPB : Specification {
@@ -396,7 +408,7 @@ package PCASpecifications {
     // iPCA_Control_Panel.sysml
     subject design = iPCA_Control_Panel::UI_Thread::confirm_soft_limit_exception meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::soft_limit_confirmation;
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_17",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_16",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 
@@ -406,7 +418,7 @@ package PCASpecifications {
     // iPCA_Control_Panel.sysml
     subject design = iPCA_Control_Panel::UI_Thread::reject_soft_limit_exception meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::soft_limit_confirmation;
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_19",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_18",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 

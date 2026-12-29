@@ -169,10 +169,12 @@ package iPCA_Feature_Groups {
     port patient_request_too_soon : EventPort {
       @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_TOO_SOON(now) >>";}
     }
+    port bolus_refused : EventPort {
+      doc /* a clinician's bolus refused, its duration outside the limits (2026-12-29) */
+      @Assert{k=AssertKind::guaranty; f="<< not BOLUS_DURATION_IN_LIMITS() >>";}
+    }
     port at_max_drug_per_hour : EventPort { doc /* too much juice */ }
     //physical interface to the user/clinician; includes displays, buttons, speakers, etc.
-    port pause_infusion : '~EventPort';
-    port resume_infusion : '~EventPort';
     port clinician_request_bolus : '~EventPort' {
       doc /* square bolus request from control panel */
     }
@@ -218,9 +220,11 @@ package iPCA_Feature_Groups {
     port patient_request_too_soon : '~EventPort' {
       @Assert{k=AssertKind::guaranty; f="<< PATIENT_REQUEST_TOO_SOON(now) >>";}
     }
+    port bolus_refused : '~EventPort' {
+      doc /* a clinician's bolus refused, its duration outside the limits (2026-12-29) */
+      @Assert{k=AssertKind::guaranty; f="<< not BOLUS_DURATION_IN_LIMITS() >>";}
+    }
     port at_max_drug_per_hour : '~EventPort' { doc /* too much juice */ }
-    port pause_infusion : EventPort;
-    port resume_infusion : EventPort;
     port clinician_request_bolus : EventPort {
       doc /* square bolus request from control panel */
     }
@@ -268,12 +272,10 @@ package iPCA_Feature_Groups {
       connect source.patient_request_not_too_soon to target.patient_request_not_too_soon;
     interface patient_request_too_soon : EventConnection
       connect source.patient_request_too_soon to target.patient_request_too_soon;
+    interface bolus_refused : EventConnection
+      connect source.bolus_refused to target.bolus_refused;
     interface at_max_drug_per_hour : EventConnection
       connect source.at_max_drug_per_hour to target.at_max_drug_per_hour;
-    interface pause_infusion : EventConnection
-      connect target.pause_infusion to source.pause_infusion;
-    interface resume_infusion : EventConnection
-      connect target.resume_infusion to source.resume_infusion;
     interface clinician_request_bolus : EventConnection
       connect target.clinician_request_bolus to source.clinician_request_bolus;
     interface clinician_bolus_duration : EventDataConnection
@@ -310,6 +312,10 @@ package iPCA_Feature_Groups {
       doc /* "On","Alarm_Off","Alarm_Paused","Audio_Off","Audio_Paused" */
     }
     port pump_at_KVO_rate : '~EventPort';
+    port clinician_bolus_duration : Physical_Types::'~MinuteEventPort' {
+      doc /* the duration of a clinician's bolus, set at a clinician console (R5.7.0(3);
+        * 2026-12-29) */
+    }
     port halt : '~EventPort';
   }
   port def '~Network_iPCA' :> FG::'~Operation_Comm' {
@@ -317,6 +323,10 @@ package iPCA_Feature_Groups {
       doc /* "On","Alarm_Off","Alarm_Paused","Audio_Off","Audio_Paused" */
     }
     port pump_at_KVO_rate : EventPort;
+    port clinician_bolus_duration : Physical_Types::MinuteEventPort {
+      doc /* the duration of a clinician's bolus, set at a clinician console (R5.7.0(3);
+        * 2026-12-29) */
+    }
     port halt : EventPort;
   }
   interface def Network_iPCA_Connection :> FG::Operation_Comm_Connection {
@@ -328,6 +338,8 @@ package iPCA_Feature_Groups {
       connect target.alarm_inactivation to source.alarm_inactivation;
     interface pump_at_KVO_rate : EventConnection
       connect target.pump_at_KVO_rate to source.pump_at_KVO_rate;
+    interface clinician_bolus_duration : EventDataConnection
+      connect target.clinician_bolus_duration to source.clinician_bolus_duration;
     interface halt : EventConnection connect target.halt to source.halt;
   }
   interface def '~Network_iPCA_ConnectionOut' :> FG::'~Operation_Comm_ConnectionOut' {
@@ -339,6 +351,8 @@ package iPCA_Feature_Groups {
       connect source.alarm_inactivation to target.alarm_inactivation;
     interface pump_at_KVO_rate : EventConnectionOut
       connect source.pump_at_KVO_rate to target.pump_at_KVO_rate;
+    interface clinician_bolus_duration : EventDataConnectionOut
+      connect source.clinician_bolus_duration to target.clinician_bolus_duration;
     interface halt : EventConnectionOut connect source.halt to target.halt;
   }
   interface def '~Network_iPCA_ConnectionIn' :> FG::'~Operation_Comm_ConnectionIn' {
@@ -350,6 +364,8 @@ package iPCA_Feature_Groups {
       connect target.alarm_inactivation to source.alarm_inactivation;
     interface pump_at_KVO_rate : EventConnectionOut
       connect target.pump_at_KVO_rate to source.pump_at_KVO_rate;
+    interface clinician_bolus_duration : EventDataConnectionOut
+      connect target.clinician_bolus_duration to source.clinician_bolus_duration;
     interface halt : EventConnectionOut connect target.halt to source.halt;
   }
 

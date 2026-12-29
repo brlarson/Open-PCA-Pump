@@ -9524,7 +9524,7 @@ Q [3893] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
 [432] << door_openValue : := I[[iPCA_Assertions::DOOR_OPEN,now]] >>
 
 -- ALARM_TYPE:  on iPCA_Assertions, for Alarm_Thread.i, value
-[176] << ALARM_TYPE : returns AlarmType := if I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true
+[177] << ALARM_TYPE : returns AlarmType := if I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true
              then AlarmType::Pump_Overheated else if BTTY_FAIL() then AlarmType::Defective_Battery
              else if LOW_BATTERY() then AlarmType::Low_Battery
              else if I[[iPCA_Assertions::POST_FAIL,now]] = true then AlarmType::POST_Failure
@@ -9545,7 +9545,7 @@ Q [3893] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
              then AlarmType::square_bolus_overinfusion else AlarmType::No_Alarm >>
 
 -- WARNING_TYPE:  on iPCA_Assertions, for Alarm_Thread.i, value
-[196] << WARNING_TYPE : returns WarningType := if I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true
+[197] << WARNING_TYPE : returns WarningType := if I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true
              or I[[iPCA_Assertions::BOLUS_WITHHELD,now]] = true
              then WarningType::at_max_drug_per_hour
              else if I[[iPCA_Assertions::SOFT_LIMIT,now]] = true then WarningType::Soft_Limit
@@ -9566,7 +9566,7 @@ Q [3893] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
              then WarningType::Priming_Failure else WarningType::No_Warning >>
 
 -- STOP_PUMP:  on iPCA_Assertions, for Alarm_Thread.i
-[215] << STOP_PUMP : : I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true or BTTY_FAIL()
+[216] << STOP_PUMP : : I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true or BTTY_FAIL()
              or I[[iPCA_Assertions::TM_FAIL,now]] = true
              or I[[iPCA_Assertions::RAM_FAIL,now]] = true
              or I[[iPCA_Assertions::ROM_FAIL,now]] = true
@@ -9577,26 +9577,26 @@ Q [3893] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
              or I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>
 
 -- PUMP_KVO:  on iPCA_Assertions, for Alarm_Thread.i
-[225] << PUMP_KVO : : I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true
+[226] << PUMP_KVO : : I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true
              or I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true
              or I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true
              or I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true or LOW_BATTERY() >>
 
 -- LOW_BATTERY:  on iPCA_Assertions, for Alarm_Thread.i
-[285] << LOW_BATTERY : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+[307] << LOW_BATTERY : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
              realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]]) >>
 
 -- BTTY_FAIL:  on iPCA_Assertions, for Alarm_Thread.i
-[287] << BTTY_FAIL : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+[309] << BTTY_FAIL : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
              realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]) >>
 
 -- VOLTAGE_OOR:  on iPCA_Assertions, for Alarm_Thread.i
-[289] << VOLTAGE_OOR : : realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
+[311] << VOLTAGE_OOR : : realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
              realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]])
              or realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >
              realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]) >>
 
 -- BOLUS_PASSES_MAX_DRUG_PER_HOUR:  on iPCA_Assertions, for Alarm_Thread.i
-[301] << BOLUS_PASSES_MAX_DRUG_PER_HOUR : : realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+[323] << BOLUS_PASSES_MAX_DRUG_PER_HOUR : : realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
              realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
              realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>

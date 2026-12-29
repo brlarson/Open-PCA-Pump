@@ -135,15 +135,16 @@ noncomputable def modeFor (a : Set Item) : Set Item :=
   else enumItem "PumpingMode" "Basal"
 
 open Classical in
-/-- The infusion rate for a last action, with this pump's prescription. -/
+/-- The infusion rate for a last action, with this pump's prescription:  a patient's bolus at 60 ml
+per hour and a clinician's of 1 ml over 900 s, 4 ml per hour, are each with the basal 2. -/
 noncomputable def rateFor (a : Set Item) : ℝ :=
   if a = enumItem "LastAction" "SafetyStopPump" ∨ a = enumItem "LastAction" "StopButton" ∨
     a = enumItem "LastAction" "EndPriming" then 0
   else if a = enumItem "LastAction" "KVOcommand" ∨ a = enumItem "LastAction" "KVOalarm" ∨
     a = enumItem "LastAction" "TooMuchJuice" then mlph 1
-  else if a = enumItem "LastAction" "PatientButton" then mlph 60
+  else if a = enumItem "LastAction" "PatientButton" then mlph 62
   else if a = enumItem "LastAction" "StartSquareBolus" ∨
-    a = enumItem "LastAction" "ResumeSquareBolus" then mlph 30
+    a = enumItem "LastAction" "ResumeSquareBolus" then mlph 6
   else if a = enumItem "LastAction" "StartPriming" then mlph 600
   else mlph 2
 
@@ -155,8 +156,8 @@ theorem action_iff (a b : String) :
 /-- What may differ from one use of the pump to another, or change in one:  when the ports
 Rate_Controller dispatches on have events (`...At`, in seconds), and what waits in their buffers;
 when the pump overheats, so that Alarm_Thread stops it;  the patient's button;  and what
-Rate_Controller computes:  its last action, the infusion rate it commands and the durations of a
-bolus.  The assumptions constrain the button and the overheating, and, at each whole second, when
+Rate_Controller computes:  its last action, the infusion rate it commands, the duration of a
+patient's bolus, what remains of a clinician's, and when that last began or resumed.  The assumptions constrain the button and the overheating, and, at each whole second, when
 Max_Drug_Per_Hour_Watcher samples it, the rate:  it is the one for the last action.  There is a
 `Model` for each `Story` (`model h S`);  the other values are constant. -/
 structure Story where
@@ -176,7 +177,8 @@ structure Story where
   lastAction : Occurrence
   rate : Occurrence
   pbDuration : Occurrence
-  squareDuration : Occurrence
+  squareRemaining : Occurrence
+  tla : Occurrence
   /-- a request is the patient's button pressed, and not within 15 minutes after another -/
   request_ok : ∀ t : Time, seconds t ∈ requestAt → button t = trueItem ∧
     ∀ u : Time, seconds t - 900 < seconds u → seconds u < seconds t → button u ≠ trueItem
@@ -189,8 +191,11 @@ structure Story where
 
 noncomputable def basal : Occurrence := real (mlph 2)
 noncomputable def pbr : Occurrence := real (mlph 60)
-noncomputable def sbr : Occurrence := real (mlph 30)
+noncomputable def sbr : Occurrence := real (mlph 4)
 noncomputable def vtb : Occurrence := real (ml 1)
+/-- A clinician's bolus lasts 900 s:  1 ml at the typical rate, and the least it may last.  No
+clinician chooses another. -/
+noncomputable def sdur : Occurrence := real 900
 noncomputable def mdh : Occurrence := real (ml 10)
 noncomputable def mtbb : Occurrence := real 900
 noncomputable def drugCode : Occurrence := int 42
@@ -212,7 +217,8 @@ noncomputable def steady : Story where
   lastAction := const (enumItem "LastAction" "ResumeBasal")
   rate := basal
   pbDuration := real 60
-  squareDuration := real 120
+  squareRemaining := real 900
+  tla := real 0
   request_ok := fun t ht => ⟨rfl, fun u _ hu => by
     have ht : seconds t = 0 := ht
     linarith [seconds_nonneg u]⟩
@@ -252,6 +258,7 @@ noncomputable def ghosts : Occurrence :=
   obj h [("RxOKAY", yes), ("PATIENT_BUTTON_REQUEST", S.button), ("PUMP_OVERHEATED", S.overheated),
     ("MINIMUM_TIME_BETWEEN_BOLUS", mtbb), ("LAST_ACTION_A", S.lastAction),
     ("MAX_DRUG_PER_HOUR", mdh), ("PATIENT_BOLUS_RATE", pbr), ("SQUARE_BOLUS_RATE", sbr),
+    ("SQUARE_BOLUS_DURATION", sdur),
     ("BASAL_RATE", basal), ("PRESCRIBED_VTBI", vtb), ("INFUSION_RATE", S.rate),
     ("DRUG_LIBRARY", library h), ("DRUG_CODE", drugCode), ("PATIENT_PRESCRIPTION", rx h),
     ("EVENT_LOG", eventLog h), ("NEW_EVENT_RECORD", newEvent),
@@ -260,7 +267,8 @@ noncomputable def ghosts : Occurrence :=
 
 /-- `iPCA_Properties`. -/
 noncomputable def properties : Occurrence :=
-  obj h [("Prime_Rate", real (mlph 600)), ("KVO_Rate", real (mlph 1)), ("Samples_Per_Hour", int 3600),
+  obj h [("Prime_Rate", real (mlph 600)), ("Max_Rate", real (mlph 600)),
+    ("Maximum_Bolus_Duration", real 21600), ("KVO_Rate", real (mlph 1)), ("Samples_Per_Hour", int 3600),
     ("Near_Max_Drug_Per_Hour_Factor", real 0.95),
     ("Drug_Library_Size", int 500), ("Event_Log_Size", int 1500), ("Defective_Battery_Voltage", real 0.5),
     ("Low_Battery_Voltage", real 1.5), ("Minimum_Power_Voltage", real 4),
@@ -272,7 +280,8 @@ noncomputable def properties : Occurrence :=
 
 noncomputable def rateController : Occurrence :=
   obj h [("la", S.lastAction), ("pb_duration", S.pbDuration),
-    ("square_duration", S.squareDuration), ("PATIENT_BOLUS_RATE", pbr), ("SQUARE_BOLUS_RATE", sbr),
+    ("square_duration", sdur), ("square_remaining", S.squareRemaining), ("tla", S.tla),
+    ("PATIENT_BOLUS_RATE", pbr), ("SQUARE_BOLUS_RATE", sbr),
     ("BASAL_RATE", basal), ("PRESCRIBED_VTBI", vtb)]
 noncomputable def bolusChecker : Occurrence :=
   obj h [("MINIMUM_TIME_BETWEEN_BOLUS", mtbb), ("bolus_allowed", yes)]
@@ -437,7 +446,7 @@ macro "assumption_holds" : tactic => `(tactic|
      event_dispatch, event_at, not_never, false_and, not_false_iff, false_implies, true_and, and_true]
    simp [Get, GetIn, GetSeqIn, interpValAt, access_obj, look, port, dispatchPort, ghosts, properties,
      rateController, bolusChecker, prescriptionChecker, libraryThread, loggerThread, powerControl,
-     rx, record, library, eventLog, newEvent, yes, no, real, int, const, const_apply, basal, pbr, sbr, vtb, mdh,
+     rx, record, library, eventLog, newEvent, yes, no, real, int, const, const_apply, basal, pbr, sbr, vtb, sdur, mdh,
      mtbb, drugCode, realOf_ofReal, valNat_ofInt, intLe_ofInt,
      trueItem_ne_falseItem.symm]))
 
@@ -458,7 +467,11 @@ noncomputable def rateControllerEnv : PCA.Env :=
     BASAL_RATE := el "BASAL_RATE", basal_rate := port h never basal,
     PRESCRIBED_VTBI := el "PRESCRIBED_VTBI", vtbi := port h never vtb, Prime_Rate := el "Prime_Rate",
     KVO_Rate := el "KVO_Rate", pb_duration := el "pb_duration",
-    square_duration := el "square_duration", incomingBuffer := el "incomingBuffer",
+    square_duration := el "square_duration", square_remaining := el "square_remaining",
+    SQUARE_BOLUS_DURATION := el "SQUARE_BOLUS_DURATION", Max_Rate := el "Max_Rate",
+    Maximum_Bolus_Duration := el "Maximum_Bolus_Duration",
+    minimum_time_between_bolus := port h never mtbb, cp_bolus_duration := port h never sdur,
+    bolus_refused := port h never no, incomingBuffer := el "incomingBuffer",
     elements := el "elements", begin_priming := dispatchPort h S.primingAt S.priming, end_priming := port h never no,
     halt_infusion := port h never no, network_KVO_rate := port h never no,
     hw_detected_failure := port h never no, stop_pumping_completely := port h S.alarmAt no,
@@ -628,7 +641,9 @@ noncomputable def watcherEnv : MDW.Env :=
     MAX_DRUG_PER_HOUR := el "MAX_DRUG_PER_HOUR", num_samples := el "num_samples",
     Max_Drug_Per_Hour_Watcher := watcher h, LAST_ACTION_A := el "LAST_ACTION_A",
     KVO_Rate := el "KVO_Rate", iPCA_Properties := properties h,
-    PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE", SQUARE_BOLUS_RATE := el "SQUARE_BOLUS_RATE",
+    PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE",
+    Max_Rate := el "Max_Rate", PRESCRIBED_VTBI := el "PRESCRIBED_VTBI",
+    SQUARE_BOLUS_DURATION := el "SQUARE_BOLUS_DURATION",
     Prime_Rate := el "Prime_Rate", BASAL_RATE := el "BASAL_RATE",
     max_drug_per_hour := port h never mdh, DRUG_IN_LAST_HOUR := el "DRUG_IN_LAST_HOUR",
     drug_in_last_hour := port h never (real 0),
@@ -647,7 +662,10 @@ noncomputable def watcherEnv : MDW.Env :=
       · simp [watcher, access_obj, look, int, const, const_apply]
         exact intLe_ofInt.mpr le_rfl
       unfold rateFor
-      split_ifs <;> rfl }
+      split_ifs <;> first
+        | rfl
+        | (norm_num [mlph, ml]; done)
+        | (rename_i h'; exact absurd (by norm_num [mlph, ml]) h') }
 
 /-- A period's start is that of the period at its start. -/
 theorem ago_ago {P : ℝ} (hP : 0 < P) (t : Time) : ago P (ago P t 0) 0 = ago P t 0 := by
@@ -670,8 +688,10 @@ noncomputable def checkerEnv : FRC.Env :=
     BOLUS_UNDER_INFUSION := el "BOLUS_UNDER_INFUSION",
     SQUARE_OVER_INFUSION := el "SQUARE_OVER_INFUSION",
     SQUARE_UNDER_INFUSION := el "SQUARE_UNDER_INFUSION", LAST_ACTION_A := el "LAST_ACTION_A",
-    PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE", SQUARE_BOLUS_RATE := el "SQUARE_BOLUS_RATE",
+    PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE",
     BASAL_RATE := el "BASAL_RATE", MEASURED_FLOW_RATE := el "MEASURED_FLOW_RATE",
+    Max_Rate := el "Max_Rate", PRESCRIBED_VTBI := el "PRESCRIBED_VTBI",
+    SQUARE_BOLUS_DURATION := el "SQUARE_BOLUS_DURATION",
     KVO_Rate := el "KVO_Rate", Prime_Rate := el "Prime_Rate", itm := el "itm",
     value := el "value", last_mode := el "last_mode", last_setting := el "last_setting",
     MODE := el "MODE", SETTING := el "SETTING", MEASURED := el "MEASURED",
@@ -728,7 +748,10 @@ noncomputable def checkerEnv : FRC.Env :=
         rfl, by norm_num [mlph], rfl, rfl⟩
       · rw [← hr]
         unfold rateFor
-        split_ifs <;> rfl
+        split_ifs <;> first
+          | rfl
+          | (norm_num [mlph, ml]; done)
+          | (rename_i h'; exact absurd (by norm_num [mlph, ml]) h')
       · unfold modeFor
         split_ifs <;> rfl }
 
@@ -755,6 +778,9 @@ noncomputable def pcaFunctionEnv : SYS.PCA_Function_i.Env :=
     basal_rate := port h never basal, PRESCRIBED_VTBI := el "PRESCRIBED_VTBI", vtbi := port h never vtb,
     max_drug_per_hour := port h never mdh, drug_in_last_hour := port h never (real 0),
     DRUG_IN_LAST_HOUR := el "DRUG_IN_LAST_HOUR",
+    Max_Rate := el "Max_Rate", Maximum_Bolus_Duration := el "Maximum_Bolus_Duration",
+    square_duration := el "square_duration", SQUARE_BOLUS_DURATION := el "SQUARE_BOLUS_DURATION",
+    bolus_refused := port h never no,
     Prime_Rate := el "Prime_Rate", KVO_Rate := el "KVO_Rate", DOOR_OPEN := el "DOOR_OPEN",
     PUMP_OVERHEATED := el "PUMP_OVERHEATED", BATTERY_VOLTAGE := el "BATTERY_VOLTAGE",
     Defective_Battery_Voltage := el "Defective_Battery_Voltage",
@@ -802,6 +828,8 @@ noncomputable def threadGroupEnv : SYS.Operation_Thread_Group_i.Env :=
     Near_Max_Drug_Per_Hour_Factor := el "Near_Max_Drug_Per_Hour_Factor",
     KVO_Rate := el "KVO_Rate", iPCA_Properties := properties h,
     PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE", SQUARE_BOLUS_RATE := el "SQUARE_BOLUS_RATE",
+    Max_Rate := el "Max_Rate", Maximum_Bolus_Duration := el "Maximum_Bolus_Duration",
+    square_duration := el "square_duration", SQUARE_BOLUS_DURATION := el "SQUARE_BOLUS_DURATION",
     Prime_Rate := el "Prime_Rate", BASAL_RATE := el "BASAL_RATE",
     max_drug_per_hour := port h never mdh, MAX_DRUG_PER_HOUR := el "MAX_DRUG_PER_HOUR",
     Samples_Per_Hour := el "Samples_Per_Hour", Period := 1, INFUSION_RATE := el "INFUSION_RATE",
@@ -902,8 +930,10 @@ noncomputable def alarmProcessEnv : SYS.PCA_Alarm_Process_i.Env :=
     BOLUS_UNDER_INFUSION := el "BOLUS_UNDER_INFUSION",
     SQUARE_OVER_INFUSION := el "SQUARE_OVER_INFUSION",
     SQUARE_UNDER_INFUSION := el "SQUARE_UNDER_INFUSION", LAST_ACTION_A := el "LAST_ACTION_A",
-    PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE", SQUARE_BOLUS_RATE := el "SQUARE_BOLUS_RATE",
+    PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE",
     BASAL_RATE := el "BASAL_RATE", MEASURED_FLOW_RATE := el "MEASURED_FLOW_RATE",
+    Max_Rate := el "Max_Rate", PRESCRIBED_VTBI := el "PRESCRIBED_VTBI",
+    SQUARE_BOLUS_DURATION := el "SQUARE_BOLUS_DURATION",
     KVO_Rate := el "KVO_Rate", Prime_Rate := el "Prime_Rate", itm := el "itm",
     value := el "value", last_mode := el "last_mode", last_setting := el "last_setting",
     MODE := el "MODE", SETTING := el "SETTING", MEASURED := el "MEASURED",
@@ -1024,7 +1054,7 @@ theorem no_model [PortEventFn] [ArrivalFn]
   refine ⟨fun M => ?_⟩
   have hA := M.pca.assume start
   simp only [conj_iff, eq_iff] at hA
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hK⟩ := hA
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hK⟩ := hA
   have he : ¬ ∃ r : ℝ, (∅ : Set Item) = ofReal r := fun ⟨_, hr⟩ =>
     (Set.singleton_ne_empty _) hr.symm
   rw [Get, interpValAt, h0, realOf, dite_eq_right he] at hK

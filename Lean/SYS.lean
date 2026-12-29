@@ -14,7 +14,7 @@ set_option linter.unusedVariables false
 Written by the SFS Proof Assistant's `Composite.py` from `SYS_0.po`, its obligations proved in
 `SYS_0.lean`:  regenerate it, rather than edit it, when they change.
 
-Each component with a connection obligation (9, 51 connections) is correct, as
+Each component with a connection obligation (9, 53 connections) is correct, as
 `PO.Composite` says (VCgen's compositional VCs):  at every instant, what each connection's source
 end asserts -- a subcomponent's guaranty, with its assumptions, or a value sent -- its target end
 may rely on -- the connected subcomponent's assumption, or the value expected.  For each:
@@ -256,15 +256,14 @@ structure Env where
   MAX_DRUG_PER_HOUR : KerML.Root.Element
   drug_in_last_hour : Occurrence
   DRUG_IN_LAST_HOUR : KerML.Root.Element
-  patient_request_not_too_soon : Occurrence
-  patient_request_too_soon : Occurrence
-  prescription : Occurrence
-  CLINICIAN_APPROVED_SOFT_LIMIT : KerML.Root.Element
   at_max_drug_per_hour : Occurrence
   begin_infusion : Occurrence
+  patient_request_not_too_soon : Occurrence
   la : KerML.Root.Element
   rate_controller : Occurrence
   LAST_ACTION_A : KerML.Root.Element
+  square_duration : KerML.Root.Element
+  SQUARE_BOLUS_DURATION : KerML.Root.Element
   RxOKAY : KerML.Root.Element
   Samples_Per_Hour : KerML.Root.Element
   iPCA_Properties : Occurrence
@@ -277,7 +276,13 @@ structure Env where
   BASAL_RATE : KerML.Root.Element
   basal_rate : Occurrence
   Prime_Rate : KerML.Root.Element
+  Max_Rate : KerML.Root.Element
+  Maximum_Bolus_Duration : KerML.Root.Element
   KVO_Rate : KerML.Root.Element
+  bolus_refused : Occurrence
+  patient_request_too_soon : Occurrence
+  prescription : Occurrence
+  CLINICIAN_APPROVED_SOFT_LIMIT : KerML.Root.Element
   MEASURED_FLOW_RATE : KerML.Root.Element
   DOOR_OPEN : KerML.Root.Element
   PUMP_OVERHEATED : KerML.Root.Element
@@ -362,10 +367,12 @@ inductive Conn
   | o_g_7
   /-- `operation_subsystem.operation_process.operation_threads.patient_bolus_checker.patient_request_too_soon to gui_subsystem.control_panel.ui_process.ui_thread.patient_request_too_soon` -/
   | o_g_8
+  /-- `operation_subsystem.operation_process.operation_threads.rate_controller.bolus_refused to gui_subsystem.control_panel.ui_process.ui_thread.bolus_refused` -/
+  | o_g_9
   /-- `gui_subsystem.control_panel.ui_process.ui_thread.confirm_soft_limit_exception to operation_subsystem.operation_process.operation_threads.prescription_checker.confirm_soft_limit_exception` -/
-  | o_g_17
+  | o_g_16
   /-- `gui_subsystem.control_panel.ui_process.ui_thread.reject_soft_limit_exception to operation_subsystem.operation_process.operation_threads.prescription_checker.reject_soft_limit_exception` -/
-  | o_g_19
+  | o_g_18
   /-- `operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate to safety_subsystem.from_operation.infusion_flow_rate` -/
   | o_s_1_value
   /-- `operation_subsystem.operation_process.operation_threads.patient_bolus_checker.bolus_withheld to safety_subsystem.from_operation.bolus_withheld` -/
@@ -398,8 +405,9 @@ def Val : Conn → Type
   | .mo_t_c_1_value => Set Item
   | .o_g_7 => Unit
   | .o_g_8 => Unit
-  | .o_g_17 => Unit
-  | .o_g_19 => Unit
+  | .o_g_9 => Unit
+  | .o_g_16 => Unit
+  | .o_g_18 => Unit
   | .o_s_1_value => ℝ
   | .o_s_6 => Unit
   | .o_s_9_value => Set Item
@@ -471,7 +479,51 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     e.patient_bolus_checker e.last_patient_bolus condNow))) (Assert.DSLLe.le (seconds condNow -
     realOf (Get e.patient_bolus_checker e.MINIMUM_TIME_BETWEEN_BOLUS condNow)) (seconds (instantOf
     (Get e.patient_bolus_checker e.last_patient_bolus condNow))))))))))))))
-  | .o_g_17, _ => fun condNow =>
+  | .o_g_9, _ => fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.rate_controller
+    e.square_duration condNow)) (realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow)))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_infusion) condNow → Assert.DSLEq.eq
+    (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow → e.PATIENT_REQUEST_NOT_TOO_SOON
+    condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour) condNow →
+    Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (∑' (i : ℕ), {i : ℕ
+    | i ∈ Set.Icc (1 : ℕ) (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator
+    (fun (i : ℕ) => (fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow))
+    (ago e.Period condNow i)) i)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller
+    e.PATIENT_BOLUS_RATE condNow) (GetIn e.patient_bolus_rate e.itm e.value condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE condNow) (GetIn
+    e.square_bolus_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.rate_controller e.BASAL_RATE condNow) (GetIn e.basal_rate e.itm e.value condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI condNow) (GetIn
+    e.vtbi e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller
+    e.PATIENT_BOLUS_RATE condNow) (Get e.rate_controller e.PATIENT_BOLUS_RATE (instant (seconds
+    condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE
+    condNow) (Get e.rate_controller e.SQUARE_BOLUS_RATE (instant (seconds condNow))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.BASAL_RATE condNow) (Get
+    e.rate_controller e.BASAL_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI condNow) (Get e.rate_controller
+    e.PRESCRIBED_VTBI (instant (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf
+    (GetIn e.square_bolus_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn
+    e.patient_bolus_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
+    condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.basal_rate e.itm e.value
+    condNow)) (realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.vtbi e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
+    e.PRESCRIBED_VTBI condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn
+    e.minimum_time_between_bolus e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
+    e.MINIMUM_TIME_BETWEEN_BOLUS condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.iPCA_Properties e.Prime_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (realOf (Get e.iPCA_Properties e.Max_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Maximum_Bolus_Duration condNow)) (21600 : ℝ))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 /
+    3600000000 : ℝ)) (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (realOf (Get
+    e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (Get e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow)) (realOf (Get
+    e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow))) (Assert.DSLLe.le (realOf (Get
+    e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow)) (realOf (Get e.iPCA_Properties
+    e.Maximum_Bolus_Duration condNow)))))))))))))))))))))))))))
+  | .o_g_16, _ => fun condNow =>
     Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow →
     e.PATIENT_REQUEST_NOT_TOO_SOON condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
     e.patient_request_too_soon) condNow → Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
@@ -479,10 +531,16 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (instantOf (Get e.iPCA_Assertions e.LAST_PATIENT_BOLUS condNow))) (Assert.DSLLe.le (seconds
     condNow - realOf (Get e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow)) (seconds
     (instantOf (Get e.iPCA_Assertions e.LAST_PATIENT_BOLUS condNow)))))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (GetIn e.prescription e.itm e.value condNow) (Get e.iPCA_Assertions
-    e.PATIENT_PRESCRIPTION condNow)) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem)))
-  | .o_g_19, _ => fun condNow =>
+    (interpAt (Assert.DSLCond.toCond e.bolus_refused) condNow → Assert.DSLNot.neg
+    (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (Get
+    e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow)) (realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow))) (Assert.DSLLe.le (realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow)) (realOf (Get e.iPCA_Properties e.Maximum_Bolus_Duration
+    condNow)))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.prescription e.itm e.value condNow)
+    (Get e.iPCA_Assertions e.PATIENT_PRESCRIPTION condNow)) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem))))
+  | .o_g_18, _ => fun condNow =>
     Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow →
     e.PATIENT_REQUEST_NOT_TOO_SOON condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
     e.patient_request_too_soon) condNow → Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
@@ -490,57 +548,77 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (instantOf (Get e.iPCA_Assertions e.LAST_PATIENT_BOLUS condNow))) (Assert.DSLLe.le (seconds
     condNow - realOf (Get e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow)) (seconds
     (instantOf (Get e.iPCA_Assertions e.LAST_PATIENT_BOLUS condNow)))))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (GetIn e.prescription e.itm e.value condNow) (Get e.iPCA_Assertions
-    e.PATIENT_PRESCRIPTION condNow)) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) falseItem)))
+    (interpAt (Assert.DSLCond.toCond e.bolus_refused) condNow → Assert.DSLNot.neg
+    (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (Get
+    e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow)) (realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow))) (Assert.DSLLe.le (realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow)) (realOf (Get e.iPCA_Properties e.Maximum_Bolus_Duration
+    condNow)))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.prescription e.itm e.value condNow)
+    (Get e.iPCA_Assertions e.PATIENT_PRESCRIPTION condNow)) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) falseItem))))
   | .o_s_1_value, val => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_infusion)
-    condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLAnd.conj
-    (interpAt (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow →
-    e.PATIENT_REQUEST_NOT_TOO_SOON condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
-    e.at_max_drug_per_hour) condNow → Assert.DSLLe.le (realOf (Get e.iPCA_Assertions
-    e.MAX_DRUG_PER_HOUR condNow)) (∑' (i : ℕ), {i : ℕ | i ∈ Set.Icc (1 : ℕ) (valNat (Get
-    e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator (fun (i : ℕ) => (fun (condNow : Time)
-    => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow)) (ago e.Period condNow i)) i))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) (GetIn
-    e.patient_bolus_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.rate_controller e.SQUARE_BOLUS_RATE condNow) (GetIn e.square_bolus_rate e.itm e.value
-    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.BASAL_RATE condNow)
-    (GetIn e.basal_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.rate_controller e.PRESCRIBED_VTBI condNow) (GetIn e.vtbi e.itm e.value condNow))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) (Get
-    e.rate_controller e.PATIENT_BOLUS_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE condNow) (Get e.rate_controller
-    e.SQUARE_BOLUS_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.rate_controller e.BASAL_RATE condNow) (Get e.rate_controller e.BASAL_RATE (instant (seconds
-    condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI
-    condNow) (Get e.rate_controller e.PRESCRIBED_VTBI (instant (seconds condNow))))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.square_bolus_rate e.itm e.value condNow))
-    (realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (GetIn e.patient_bolus_rate e.itm e.value condNow)) (realOf (Get
-    e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf
-    (GetIn e.basal_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions e.BASAL_RATE
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.vtbi e.itm e.value condNow))
-    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (realOf (Get e.iPCA_Properties e.Prime_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 / 3600000000 : ℝ))
-    (Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
-    e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
-    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
-    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
-    else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "PatientButton") then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
-    "LastAction" "ResumeSquareBolus")) then realOf (Get e.rate_controller e.SQUARE_BOLUS_RATE
+    e.LAST_ACTION_A condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.rate_controller
+    e.square_duration condNow)) (realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow)))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_infusion) condNow → Assert.DSLEq.eq
+    (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow → e.PATIENT_REQUEST_NOT_TOO_SOON
+    condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour) condNow →
+    Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (∑' (i : ℕ), {i : ℕ
+    | i ∈ Set.Icc (1 : ℕ) (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator
+    (fun (i : ℕ) => (fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow))
+    (ago e.Period condNow i)) i)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller
+    e.PATIENT_BOLUS_RATE condNow) (GetIn e.patient_bolus_rate e.itm e.value condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE condNow) (GetIn
+    e.square_bolus_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.rate_controller e.BASAL_RATE condNow) (GetIn e.basal_rate e.itm e.value condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI condNow) (GetIn
+    e.vtbi e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller
+    e.PATIENT_BOLUS_RATE condNow) (Get e.rate_controller e.PATIENT_BOLUS_RATE (instant (seconds
+    condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE
+    condNow) (Get e.rate_controller e.SQUARE_BOLUS_RATE (instant (seconds condNow))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.BASAL_RATE condNow) (Get
+    e.rate_controller e.BASAL_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI condNow) (Get e.rate_controller
+    e.PRESCRIBED_VTBI (instant (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf
+    (GetIn e.square_bolus_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn
+    e.patient_bolus_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
+    condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.basal_rate e.itm e.value
+    condNow)) (realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.vtbi e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
+    e.PRESCRIBED_VTBI condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn
+    e.minimum_time_between_bolus e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
+    e.MINIMUM_TIME_BETWEEN_BOLUS condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.iPCA_Properties e.Prime_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (realOf (Get e.iPCA_Properties e.Max_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Maximum_Bolus_Duration condNow)) (21600 : ℝ))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 /
+    3600000000 : ℝ)) (Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton"))
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming")))
+    then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
+    e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la
+    condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate
     condNow) else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
-    e.rate_controller e.BASAL_RATE condNow))))))))))))))))))))
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.rate_controller e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get
+    e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.rate_controller e.square_duration
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.rate_controller e.square_duration condNow) + realOf (Get e.rate_controller e.BASAL_RATE
+    condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get
+    e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get e.rate_controller e.BASAL_RATE
+    condNow))))))))))))))))))))))))
   | .o_s_6, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.patient_bolus_checker e.last_patient_bolus condNow)
     (Get e.iPCA_Assertions e.LAST_PATIENT_BOLUS condNow)) (Assert.DSLAnd.conj (interpAt
@@ -565,42 +643,48 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     condNow))))))))))))
   | .o_s_9_value, val => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_infusion)
-    condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLAnd.conj
-    (interpAt (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow →
-    e.PATIENT_REQUEST_NOT_TOO_SOON condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
-    e.at_max_drug_per_hour) condNow → Assert.DSLLe.le (realOf (Get e.iPCA_Assertions
-    e.MAX_DRUG_PER_HOUR condNow)) (∑' (i : ℕ), {i : ℕ | i ∈ Set.Icc (1 : ℕ) (valNat (Get
-    e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator (fun (i : ℕ) => (fun (condNow : Time)
-    => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow)) (ago e.Period condNow i)) i))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) (GetIn
-    e.patient_bolus_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.rate_controller e.SQUARE_BOLUS_RATE condNow) (GetIn e.square_bolus_rate e.itm e.value
-    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.BASAL_RATE condNow)
-    (GetIn e.basal_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.rate_controller e.PRESCRIBED_VTBI condNow) (GetIn e.vtbi e.itm e.value condNow))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) (Get
-    e.rate_controller e.PATIENT_BOLUS_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE condNow) (Get e.rate_controller
-    e.SQUARE_BOLUS_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.rate_controller e.BASAL_RATE condNow) (Get e.rate_controller e.BASAL_RATE (instant (seconds
-    condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI
-    condNow) (Get e.rate_controller e.PRESCRIBED_VTBI (instant (seconds condNow))))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.square_bolus_rate e.itm e.value condNow))
-    (realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (GetIn e.patient_bolus_rate e.itm e.value condNow)) (realOf (Get
-    e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf
-    (GetIn e.basal_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions e.BASAL_RATE
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.vtbi e.itm e.value condNow))
-    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (realOf (Get e.iPCA_Properties e.Prime_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 / 3600000000 : ℝ))
-    (Assert.DSLEq.eq (show Set Item from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton"))
-    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming")))
-    then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    e.LAST_ACTION_A condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.rate_controller
+    e.square_duration condNow)) (realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow)))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_infusion) condNow → Assert.DSLEq.eq
+    (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow → e.PATIENT_REQUEST_NOT_TOO_SOON
+    condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour) condNow →
+    Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (∑' (i : ℕ), {i : ℕ
+    | i ∈ Set.Icc (1 : ℕ) (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator
+    (fun (i : ℕ) => (fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow))
+    (ago e.Period condNow i)) i)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller
+    e.PATIENT_BOLUS_RATE condNow) (GetIn e.patient_bolus_rate e.itm e.value condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE condNow) (GetIn
+    e.square_bolus_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.rate_controller e.BASAL_RATE condNow) (GetIn e.basal_rate e.itm e.value condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI condNow) (GetIn
+    e.vtbi e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller
+    e.PATIENT_BOLUS_RATE condNow) (Get e.rate_controller e.PATIENT_BOLUS_RATE (instant (seconds
+    condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE
+    condNow) (Get e.rate_controller e.SQUARE_BOLUS_RATE (instant (seconds condNow))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.BASAL_RATE condNow) (Get
+    e.rate_controller e.BASAL_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI condNow) (Get e.rate_controller
+    e.PRESCRIBED_VTBI (instant (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf
+    (GetIn e.square_bolus_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn
+    e.patient_bolus_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
+    condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.basal_rate e.itm e.value
+    condNow)) (realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.vtbi e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
+    e.PRESCRIBED_VTBI condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn
+    e.minimum_time_between_bolus e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
+    e.MINIMUM_TIME_BETWEEN_BOLUS condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.iPCA_Properties e.Prime_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (realOf (Get e.iPCA_Properties e.Max_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Maximum_Bolus_Duration condNow)) (21600 : ℝ))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 /
+    3600000000 : ℝ)) (Assert.DSLEq.eq (show Set Item from val) (if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "SafetyStopPump"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    "StopButton")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    "EndPriming"))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq
+    (Get e.rate_controller e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "KVOalarm"))
     (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "TooMuchJuice")))
     then enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
@@ -609,55 +693,69 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
     "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode" "Clinician_Bolus" else if
     Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "StartPriming") then
-    enumItem "PumpingMode" "Priming" else enumItem "PumpingMode" "Basal")))))))))))))))))))
+    enumItem "PumpingMode" "Priming" else enumItem "PumpingMode" "Basal")))))))))))))))))))))))
   | .o_sa_1_value, val => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_infusion)
-    condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLAnd.conj
-    (interpAt (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow →
-    e.PATIENT_REQUEST_NOT_TOO_SOON condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
-    e.at_max_drug_per_hour) condNow → Assert.DSLLe.le (realOf (Get e.iPCA_Assertions
-    e.MAX_DRUG_PER_HOUR condNow)) (∑' (i : ℕ), {i : ℕ | i ∈ Set.Icc (1 : ℕ) (valNat (Get
-    e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator (fun (i : ℕ) => (fun (condNow : Time)
-    => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow)) (ago e.Period condNow i)) i))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) (GetIn
-    e.patient_bolus_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.rate_controller e.SQUARE_BOLUS_RATE condNow) (GetIn e.square_bolus_rate e.itm e.value
-    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.BASAL_RATE condNow)
-    (GetIn e.basal_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.rate_controller e.PRESCRIBED_VTBI condNow) (GetIn e.vtbi e.itm e.value condNow))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) (Get
-    e.rate_controller e.PATIENT_BOLUS_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE condNow) (Get e.rate_controller
-    e.SQUARE_BOLUS_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.rate_controller e.BASAL_RATE condNow) (Get e.rate_controller e.BASAL_RATE (instant (seconds
-    condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI
-    condNow) (Get e.rate_controller e.PRESCRIBED_VTBI (instant (seconds condNow))))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.square_bolus_rate e.itm e.value condNow))
-    (realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (GetIn e.patient_bolus_rate e.itm e.value condNow)) (realOf (Get
-    e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf
-    (GetIn e.basal_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions e.BASAL_RATE
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.vtbi e.itm e.value condNow))
-    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (realOf (Get e.iPCA_Properties e.Prime_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 / 3600000000 : ℝ))
-    (Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
-    e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
-    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
-    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
-    else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "PatientButton") then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
-    "LastAction" "ResumeSquareBolus")) then realOf (Get e.rate_controller e.SQUARE_BOLUS_RATE
+    e.LAST_ACTION_A condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.rate_controller
+    e.square_duration condNow)) (realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow)))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_infusion) condNow → Assert.DSLEq.eq
+    (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow → e.PATIENT_REQUEST_NOT_TOO_SOON
+    condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour) condNow →
+    Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (∑' (i : ℕ), {i : ℕ
+    | i ∈ Set.Icc (1 : ℕ) (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator
+    (fun (i : ℕ) => (fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow))
+    (ago e.Period condNow i)) i)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller
+    e.PATIENT_BOLUS_RATE condNow) (GetIn e.patient_bolus_rate e.itm e.value condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE condNow) (GetIn
+    e.square_bolus_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.rate_controller e.BASAL_RATE condNow) (GetIn e.basal_rate e.itm e.value condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI condNow) (GetIn
+    e.vtbi e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller
+    e.PATIENT_BOLUS_RATE condNow) (Get e.rate_controller e.PATIENT_BOLUS_RATE (instant (seconds
+    condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE
+    condNow) (Get e.rate_controller e.SQUARE_BOLUS_RATE (instant (seconds condNow))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.BASAL_RATE condNow) (Get
+    e.rate_controller e.BASAL_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI condNow) (Get e.rate_controller
+    e.PRESCRIBED_VTBI (instant (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf
+    (GetIn e.square_bolus_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn
+    e.patient_bolus_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
+    condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.basal_rate e.itm e.value
+    condNow)) (realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.vtbi e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
+    e.PRESCRIBED_VTBI condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn
+    e.minimum_time_between_bolus e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
+    e.MINIMUM_TIME_BETWEEN_BOLUS condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.iPCA_Properties e.Prime_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (realOf (Get e.iPCA_Properties e.Max_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Maximum_Bolus_Duration condNow)) (21600 : ℝ))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 /
+    3600000000 : ℝ)) (Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton"))
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming")))
+    then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
+    e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la
+    condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate
     condNow) else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
-    e.rate_controller e.BASAL_RATE condNow))))))))))))))))))))
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.rate_controller e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get
+    e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.rate_controller e.square_duration
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.rate_controller e.square_duration condNow) + realOf (Get e.rate_controller e.BASAL_RATE
+    condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get
+    e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get e.rate_controller e.BASAL_RATE
+    condNow))))))))))))))))))))))))
   | .o_sa_5, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.PATIENT_BUTTON_REQUEST condNow) trueItem
   | .s_p_5_value, val => fun condNow =>
@@ -798,9 +896,16 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     e.LAST_PATIENT_BOLUS condNow))) (Assert.DSLLe.le (seconds condNow - realOf (Get
     e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow)) (seconds (instantOf (Get
     e.iPCA_Assertions e.LAST_PATIENT_BOLUS condNow)))))
-  | .o_g_17, _ => fun condNow =>
+  | .o_g_9, _ => fun condNow =>
+    Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (Get
+    e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow)) (realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow))) (Assert.DSLLe.le (realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow)) (realOf (Get e.iPCA_Properties e.Maximum_Bolus_Duration
+    condNow)))))
+  | .o_g_16, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem
-  | .o_g_19, _ => fun condNow =>
+  | .o_g_18, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) falseItem
   | .o_s_1_value, val => fun condNow =>
     Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
@@ -813,13 +918,21 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
     (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
     else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "PatientButton") then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get e.iPCA_Assertions
-    e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate
-    condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow))
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le
+    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf
+    (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow))
   | .o_s_6, _ => fun condNow =>
     Assert.DSLLt.lt (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (realOf (Get
     e.iPCA_Assertions e.DRUG_IN_LAST_HOUR condNow) + realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
@@ -853,13 +966,21 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
     (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
     else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "PatientButton") then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get e.iPCA_Assertions
-    e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate
-    condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow))
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le
+    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf
+    (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow))
   | .o_sa_5, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.PATIENT_BUTTON_REQUEST condNow) trueItem
   | .s_p_5_value, val => fun condNow =>
@@ -975,24 +1096,36 @@ theorem vcs (e : Env) :
         e.patient_bolus_checker e.LAST_PATIENT_BOLUS e.itm e.value e.minimum_time_between_bolus
         e.bolus_allowed e.vtbi e.PRESCRIBED_VTBI e.max_drug_per_hour e.MAX_DRUG_PER_HOUR
         e.drug_in_last_hour e.DRUG_IN_LAST_HOUR t (e.assume t) h
-    | o_g_17 =>
-      exact SYS_0.PCA_Function.i.o_g_17 e.PATIENT_REQUEST_NOT_TOO_SOON e.patient_request_not_too_soon
-        e.patient_request_too_soon e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions
-        e.MINIMUM_TIME_BETWEEN_BOLUS e.LAST_PATIENT_BOLUS e.itm e.value e.prescription
+    | o_g_9 =>
+      exact SYS_0.PCA_Function.i.o_g_9 e.PATIENT_REQUEST_NOT_TOO_SOON e.at_max_drug_per_hour
+        e.begin_infusion e.patient_request_not_too_soon e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions
+        e.MINIMUM_TIME_BETWEEN_BOLUS e.la e.rate_controller e.LAST_ACTION_A e.square_duration
+        e.SQUARE_BOLUS_DURATION e.RxOKAY e.Samples_Per_Hour e.iPCA_Properties e.Period
+        e.INFUSION_RATE e.MAX_DRUG_PER_HOUR e.PATIENT_BOLUS_RATE e.itm e.value e.patient_bolus_rate
+        e.SQUARE_BOLUS_RATE e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi
+        e.minimum_time_between_bolus e.Prime_Rate e.Max_Rate e.Maximum_Bolus_Duration e.KVO_Rate t
+        (e.assume t) h
+    | o_g_16 =>
+      exact SYS_0.PCA_Function.i.o_g_16 e.PATIENT_REQUEST_NOT_TOO_SOON e.bolus_refused
+        e.patient_request_not_too_soon e.patient_request_too_soon e.PATIENT_BUTTON_REQUEST
+        e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS e.LAST_PATIENT_BOLUS e.SQUARE_BOLUS_DURATION
+        e.Maximum_Bolus_Duration e.iPCA_Properties e.itm e.value e.prescription
         e.PATIENT_PRESCRIPTION e.CLINICIAN_APPROVED_SOFT_LIMIT t (e.assume t) h
-    | o_g_19 =>
-      exact SYS_0.PCA_Function.i.o_g_19 e.PATIENT_REQUEST_NOT_TOO_SOON e.patient_request_not_too_soon
-        e.patient_request_too_soon e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions
-        e.MINIMUM_TIME_BETWEEN_BOLUS e.LAST_PATIENT_BOLUS e.itm e.value e.prescription
+    | o_g_18 =>
+      exact SYS_0.PCA_Function.i.o_g_18 e.PATIENT_REQUEST_NOT_TOO_SOON e.bolus_refused
+        e.patient_request_not_too_soon e.patient_request_too_soon e.PATIENT_BUTTON_REQUEST
+        e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS e.LAST_PATIENT_BOLUS e.SQUARE_BOLUS_DURATION
+        e.Maximum_Bolus_Duration e.iPCA_Properties e.itm e.value e.prescription
         e.PATIENT_PRESCRIPTION e.CLINICIAN_APPROVED_SOFT_LIMIT t (e.assume t) h
     | o_s_1_value =>
       exact SYS_0.PCA_Function.i.o_s_1_value e.PATIENT_REQUEST_NOT_TOO_SOON e.at_max_drug_per_hour
         e.begin_infusion e.patient_request_not_too_soon e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions
-        e.MINIMUM_TIME_BETWEEN_BOLUS e.la e.rate_controller e.LAST_ACTION_A e.RxOKAY
-        e.Samples_Per_Hour e.iPCA_Properties e.Period e.INFUSION_RATE e.MAX_DRUG_PER_HOUR
-        e.PATIENT_BOLUS_RATE e.itm e.value e.patient_bolus_rate e.SQUARE_BOLUS_RATE
-        e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi e.Prime_Rate
-        e.KVO_Rate v t (e.assume t) h
+        e.MINIMUM_TIME_BETWEEN_BOLUS e.la e.rate_controller e.LAST_ACTION_A e.square_duration
+        e.SQUARE_BOLUS_DURATION e.RxOKAY e.Samples_Per_Hour e.iPCA_Properties e.Period
+        e.INFUSION_RATE e.MAX_DRUG_PER_HOUR e.PATIENT_BOLUS_RATE e.itm e.value e.patient_bolus_rate
+        e.SQUARE_BOLUS_RATE e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi
+        e.minimum_time_between_bolus e.Prime_Rate e.Max_Rate e.Maximum_Bolus_Duration e.KVO_Rate v t
+        (e.assume t) h
     | o_s_6 =>
       exact SYS_0.PCA_Function.i.o_s_6 e.PATIENT_REQUEST_NOT_TOO_SOON e.patient_button_request
         e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS e.last_patient_bolus
@@ -1002,19 +1135,21 @@ theorem vcs (e : Env) :
     | o_s_9_value =>
       exact SYS_0.PCA_Function.i.o_s_9_value e.PATIENT_REQUEST_NOT_TOO_SOON e.at_max_drug_per_hour
         e.begin_infusion e.patient_request_not_too_soon e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions
-        e.MINIMUM_TIME_BETWEEN_BOLUS e.la e.rate_controller e.LAST_ACTION_A e.RxOKAY
-        e.Samples_Per_Hour e.iPCA_Properties e.Period e.INFUSION_RATE e.MAX_DRUG_PER_HOUR
-        e.PATIENT_BOLUS_RATE e.itm e.value e.patient_bolus_rate e.SQUARE_BOLUS_RATE
-        e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi e.Prime_Rate
-        e.KVO_Rate v t (e.assume t) h
+        e.MINIMUM_TIME_BETWEEN_BOLUS e.la e.rate_controller e.LAST_ACTION_A e.square_duration
+        e.SQUARE_BOLUS_DURATION e.RxOKAY e.Samples_Per_Hour e.iPCA_Properties e.Period
+        e.INFUSION_RATE e.MAX_DRUG_PER_HOUR e.PATIENT_BOLUS_RATE e.itm e.value e.patient_bolus_rate
+        e.SQUARE_BOLUS_RATE e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi
+        e.minimum_time_between_bolus e.Prime_Rate e.Max_Rate e.Maximum_Bolus_Duration e.KVO_Rate v t
+        (e.assume t) h
     | o_sa_1_value =>
       exact SYS_0.PCA_Function.i.o_sa_1_value e.PATIENT_REQUEST_NOT_TOO_SOON e.at_max_drug_per_hour
         e.begin_infusion e.patient_request_not_too_soon e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions
-        e.MINIMUM_TIME_BETWEEN_BOLUS e.la e.rate_controller e.LAST_ACTION_A e.RxOKAY
-        e.Samples_Per_Hour e.iPCA_Properties e.Period e.INFUSION_RATE e.MAX_DRUG_PER_HOUR
-        e.PATIENT_BOLUS_RATE e.itm e.value e.patient_bolus_rate e.SQUARE_BOLUS_RATE
-        e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi e.Prime_Rate
-        e.KVO_Rate v t (e.assume t) h
+        e.MINIMUM_TIME_BETWEEN_BOLUS e.la e.rate_controller e.LAST_ACTION_A e.square_duration
+        e.SQUARE_BOLUS_DURATION e.RxOKAY e.Samples_Per_Hour e.iPCA_Properties e.Period
+        e.INFUSION_RATE e.MAX_DRUG_PER_HOUR e.PATIENT_BOLUS_RATE e.itm e.value e.patient_bolus_rate
+        e.SQUARE_BOLUS_RATE e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi
+        e.minimum_time_between_bolus e.Prime_Rate e.Max_Rate e.Maximum_Bolus_Duration e.KVO_Rate v t
+        (e.assume t) h
     | o_sa_5 =>
       exact SYS_0.PCA_Function.i.o_sa_5 e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions t h
     | s_p_5_value =>
@@ -1368,18 +1503,22 @@ structure Env where
   KVO_Rate : KerML.Root.Element
   iPCA_Properties : Occurrence
   PATIENT_BOLUS_RATE : KerML.Root.Element
-  SQUARE_BOLUS_RATE : KerML.Root.Element
-  Prime_Rate : KerML.Root.Element
   BASAL_RATE : KerML.Root.Element
+  Max_Rate : KerML.Root.Element
+  square_duration : KerML.Root.Element
+  Prime_Rate : KerML.Root.Element
   Near_Max_Drug_Per_Hour_Factor : KerML.Root.Element
   Samples_Per_Hour : KerML.Root.Element
   at_max_drug_per_hour : Occurrence
   begin_infusion : Occurrence
   patient_request_not_too_soon : Occurrence
   LAST_ACTION_A : KerML.Root.Element
+  SQUARE_BOLUS_DURATION : KerML.Root.Element
   patient_bolus_rate : Occurrence
+  SQUARE_BOLUS_RATE : KerML.Root.Element
   square_bolus_rate : Occurrence
   basal_rate : Occurrence
+  Maximum_Bolus_Duration : KerML.Root.Element
   confirm_soft_limit_exception : Occurrence
   drug_not_in_library : Occurrence
   reject_soft_limit_exception : Occurrence
@@ -1445,6 +1584,8 @@ inductive Conn
   | bar_value
   /-- `prescription_checker.vtbi to rate_controller.vtbi` -/
   | vtb_value
+  /-- `prescription_checker.minimum_time_between_bolus to rate_controller.minimum_time_between_bolus` -/
+  | mtbr_value
   /-- `prescription_checker.minimum_time_between_bolus to patient_bolus_checker.minimum_time_between_bolus` -/
   | mtbb_value
   /-- `prescription_checker.vtbi to patient_bolus_checker.vtbi` -/
@@ -1467,6 +1608,7 @@ def Val : Conn → Type
   | .sbr_value => ℝ
   | .bar_value => ℝ
   | .vtb_value => ℝ
+  | .mtbr_value => ℝ
   | .mtbb_value => ℝ
   | .pvt_value => ℝ
   | .pmd_value => ℝ
@@ -1519,70 +1661,92 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     e.rate_controller e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get
     e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq (Get e.rate_controller e.la
-    condNow) (enumItem "LastAction" "PatientButton") then realOf (Get e.rate_controller
-    e.PATIENT_BOLUS_RATE condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
-    e.la condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get
-    e.rate_controller e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.rate_controller
-    e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties
-    e.Prime_Rate condNow) else realOf (Get e.rate_controller e.BASAL_RATE condNow)) (ago e.Period
-    condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.max_drug_per_hour e.itm
-    e.value condNow)) ((fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR
-    condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
-    e.iPCA_Properties e.Near_Max_Drug_Per_Hour_Factor condNow)) (0.95 : ℝ)) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (Get e.iPCA_Properties e.Samples_Per_Hour condNow) (3600 : Set Item))
-    (Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (∑' (i : ℕ), {i :
-    ℕ | i ∈ Set.Icc (1 : ℕ) (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator
-    (fun (i : ℕ) => (fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow))
-    (ago e.Period condNow i)) i)))))))))
-  | .ifl_value, val => fun condNow =>
-    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_infusion)
-    condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLAnd.conj
-    (interpAt (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow →
-    e.PATIENT_REQUEST_NOT_TOO_SOON condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
-    e.at_max_drug_per_hour) condNow → Assert.DSLLe.le (realOf (Get e.iPCA_Assertions
-    e.MAX_DRUG_PER_HOUR condNow)) (∑' (i : ℕ), {i : ℕ | i ∈ Set.Icc (1 : ℕ) (valNat (Get
-    e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator (fun (i : ℕ) => (fun (condNow : Time)
-    => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow)) (ago e.Period condNow i)) i))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) (GetIn
-    e.patient_bolus_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.rate_controller e.SQUARE_BOLUS_RATE condNow) (GetIn e.square_bolus_rate e.itm e.value
-    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.BASAL_RATE condNow)
-    (GetIn e.basal_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.rate_controller e.PRESCRIBED_VTBI condNow) (GetIn e.vtbi e.itm e.value condNow))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) (Get
-    e.rate_controller e.PATIENT_BOLUS_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE condNow) (Get e.rate_controller
-    e.SQUARE_BOLUS_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.rate_controller e.BASAL_RATE condNow) (Get e.rate_controller e.BASAL_RATE (instant (seconds
-    condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI
-    condNow) (Get e.rate_controller e.PRESCRIBED_VTBI (instant (seconds condNow))))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.square_bolus_rate e.itm e.value condNow))
-    (realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (GetIn e.patient_bolus_rate e.itm e.value condNow)) (realOf (Get
-    e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf
-    (GetIn e.basal_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions e.BASAL_RATE
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.vtbi e.itm e.value condNow))
-    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (realOf (Get e.iPCA_Properties e.Prime_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 / 3600000000 : ℝ))
-    (Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
-    e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
-    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
-    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
-    else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "PatientButton") then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
-    "LastAction" "ResumeSquareBolus")) then realOf (Get e.rate_controller e.SQUARE_BOLUS_RATE
+    condNow) (enumItem "LastAction" "PatientButton") then if Assert.DSLLe.le (realOf (Get
+    e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.rate_controller e.BASAL_RATE
+    condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.rate_controller
+    e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow) else realOf
+    (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq
+    (Get e.rate_controller e.la condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if
+    Assert.DSLLe.le (realOf (Get e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.rate_controller e.square_duration condNow) + realOf (Get e.rate_controller e.BASAL_RATE
+    condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.rate_controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.rate_controller e.square_duration condNow) + realOf
+    (Get e.rate_controller e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
     condNow) else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
     "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
-    e.rate_controller e.BASAL_RATE condNow))))))))))))))))))))
+    e.rate_controller e.BASAL_RATE condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.max_drug_per_hour e.itm e.value condNow)) ((fun (condNow :
+    Time) => realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (ago e.Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
+    e.Near_Max_Drug_Per_Hour_Factor condNow)) (0.95 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Properties e.Samples_Per_Hour condNow) (3600 : Set Item)) (Assert.DSLLe.le (realOf (Get
+    e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (∑' (i : ℕ), {i : ℕ | i ∈ Set.Icc (1 : ℕ)
+    (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator (fun (i : ℕ) => (fun
+    (condNow : Time) => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow)) (ago e.Period
+    condNow i)) i)))))))))
+  | .ifl_value, val => fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.rate_controller
+    e.square_duration condNow)) (realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow)))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_infusion) condNow → Assert.DSLEq.eq
+    (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow → e.PATIENT_REQUEST_NOT_TOO_SOON
+    condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour) condNow →
+    Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (∑' (i : ℕ), {i : ℕ
+    | i ∈ Set.Icc (1 : ℕ) (valNat (Get e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator
+    (fun (i : ℕ) => (fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow))
+    (ago e.Period condNow i)) i)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller
+    e.PATIENT_BOLUS_RATE condNow) (GetIn e.patient_bolus_rate e.itm e.value condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE condNow) (GetIn
+    e.square_bolus_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.rate_controller e.BASAL_RATE condNow) (GetIn e.basal_rate e.itm e.value condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI condNow) (GetIn
+    e.vtbi e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller
+    e.PATIENT_BOLUS_RATE condNow) (Get e.rate_controller e.PATIENT_BOLUS_RATE (instant (seconds
+    condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE
+    condNow) (Get e.rate_controller e.SQUARE_BOLUS_RATE (instant (seconds condNow))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.BASAL_RATE condNow) (Get
+    e.rate_controller e.BASAL_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI condNow) (Get e.rate_controller
+    e.PRESCRIBED_VTBI (instant (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf
+    (GetIn e.square_bolus_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn
+    e.patient_bolus_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
+    condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.basal_rate e.itm e.value
+    condNow)) (realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.vtbi e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
+    e.PRESCRIBED_VTBI condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn
+    e.minimum_time_between_bolus e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions
+    e.MINIMUM_TIME_BETWEEN_BOLUS condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
+    e.iPCA_Properties e.Prime_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (realOf (Get e.iPCA_Properties e.Max_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Maximum_Bolus_Duration condNow)) (21600 : ℝ))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 /
+    3600000000 : ℝ)) (Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton"))
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming")))
+    then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
+    e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la
+    condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate
+    condNow) else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.rate_controller e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get
+    e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.rate_controller e.square_duration
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.rate_controller e.square_duration condNow) + realOf (Get e.rate_controller e.BASAL_RATE
+    condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get
+    e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get e.rate_controller e.BASAL_RATE
+    condNow))))))))))))))))))))))))
   | .mdh_value, val => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow)
     trueItem → Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.prescription_checker
@@ -2033,6 +2197,96 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.prescription e.itm e.value condNow) (Get
     e.iPCA_Assertions e.PATIENT_PRESCRIPTION condNow)) (Assert.DSLEq.eq (show ℝ from val) (realOf
     (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow))))))))))
+  | .mtbr_value, val => fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow)
+    trueItem → Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.prescription_checker
+    e.myRx e.code condNow) (GetIn e.prescription_checker e.myDrugRecord e.code condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.prescription_checker e.myRx e.drug_name condNow)
+    (GetIn e.prescription_checker e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn
+    e.prescription_checker e.myRx e.concentration condNow) (GetIn e.prescription_checker
+    e.myDrugRecord e.concentration condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.prescription_checker
+    e.myDrugRecord e.vtbi_lower_hard condNow)) (realOf (GetIn e.prescription_checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.prescription_checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.prescription_checker
+    e.myDrugRecord e.vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.prescription_checker e.myDrugRecord e.basal_rate_lower_hard condNow)) (realOf (GetIn
+    e.prescription_checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.prescription_checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.prescription_checker e.myDrugRecord e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.prescription_checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.prescription_checker e.myDrugRecord e.patient_bolus_rate_upper_hard condNow)))))))))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT
+    condNow) trueItem) (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.prescription_checker e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn
+    e.prescription_checker e.myRx e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.prescription_checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn
+    e.prescription_checker e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.prescription_checker e.myDrugRecord e.basal_rate_lower_soft
+    condNow)) (realOf (GetIn e.prescription_checker e.myRx e.basal_flow_rate condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.prescription_checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.prescription_checker e.myDrugRecord
+    e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le (realOf (GetIn e.prescription_checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.prescription_checker e.myDrugRecord
+    e.patient_bolus_rate_upper_soft condNow)))))))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (GetIn e.prescription_checker e.myRx e.code condNow) (GetIn
+    e.prescription_checker e.myDrugRecord e.code condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (GetIn e.prescription_checker e.myRx e.drug_name condNow) (GetIn e.prescription_checker
+    e.myDrugRecord e.name condNow)) (Assert.DSLEq.eq (GetIn e.prescription_checker e.myRx
+    e.concentration condNow) (GetIn e.prescription_checker e.myDrugRecord e.concentration
+    condNow)))) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLNot.neg (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (realOf (GetIn e.prescription_checker e.myDrugRecord e.vtbi_lower_hard
+    condNow)) (realOf (GetIn e.prescription_checker e.myRx e.vtbi_feature condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.prescription_checker e.myRx e.vtbi_feature
+    condNow)) (realOf (GetIn e.prescription_checker e.myDrugRecord e.vtbi_upper_hard condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.prescription_checker e.myDrugRecord
+    e.basal_rate_lower_hard condNow)) (realOf (GetIn e.prescription_checker e.myRx e.basal_flow_rate
+    condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.prescription_checker e.myRx
+    e.basal_flow_rate condNow)) (realOf (GetIn e.prescription_checker e.myDrugRecord
+    e.basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf (GetIn e.prescription_checker e.myRx
+    e.patient_bolus_rate_feature condNow)) (realOf (GetIn e.prescription_checker e.myDrugRecord
+    e.patient_bolus_rate_upper_hard condNow))))))))) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLNot.neg
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.prescription_checker
+    e.myDrugRecord e.vtbi_lower_soft condNow)) (realOf (GetIn e.prescription_checker e.myRx
+    e.vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.prescription_checker e.myRx e.vtbi_feature condNow)) (realOf (GetIn e.prescription_checker
+    e.myDrugRecord e.vtbi_upper_soft condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    e.prescription_checker e.myDrugRecord e.basal_rate_lower_soft condNow)) (realOf (GetIn
+    e.prescription_checker e.myRx e.basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.prescription_checker e.myRx e.basal_flow_rate condNow)) (realOf (GetIn
+    e.prescription_checker e.myDrugRecord e.basal_rate_upper_soft condNow))) (Assert.DSLLe.le
+    (realOf (GetIn e.prescription_checker e.myRx e.patient_bolus_rate_feature condNow)) (realOf
+    (GetIn e.prescription_checker e.myDrugRecord e.patient_bolus_rate_upper_soft condNow)))))))))))
+    → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem)) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow) (GetIn
+    e.prescription_checker e.myDrugRecord e.square_bolus_rate_typical condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) (GetIn
+    e.prescription_checker e.myRx e.patient_bolus_rate_feature condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow) (GetIn
+    e.prescription_checker e.myRx e.max_drug_per_hour_feature condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_RATE condNow) (GetIn e.prescription_checker
+    e.myRx e.basal_flow_rate condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.PRESCRIBED_VTBI condNow) (GetIn e.prescription_checker e.myRx e.vtbi_feature condNow))
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow) (GetIn
+    e.prescription_checker e.myRx e.minimum_time_between_bolus_feature condNow)))))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (interpValAt (featureAccess (featureAccess (featureAccess
+    e.prescription e.itm) e.value) e.code).valueAt condNow) (Get e.iPCA_Assertions e.DRUG_CODE
+    condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.the_drug_record) condNow →
+    Assert.DSLEq.eq (interpValAt (featureAccess (featureAccess (featureAccess e.the_drug_record
+    e.itm) e.value) e.code).valueAt condNow) (Get e.iPCA_Assertions e.DRUG_CODE condNow))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.drug_not_in_library) condNow →
+    Assert.DSLNot.neg (∃ (j : ℕ), Assert.DSLAnd.conj (Assert.DSLLt.lt j (valNat (Get
+    e.iPCA_Properties e.Drug_Library_Size condNow))) (Assert.DSLEq.eq (seqIndex (seqAt
+    (featureAccess (featureAccess (featureAccess e.iPCA_Assertions e.DRUG_LIBRARY) e.records)
+    e.code) condNow) (j + (1 : ℕ))) (Get e.iPCA_Assertions e.DRUG_CODE condNow))))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.confirm_soft_limit_exception) condNow →
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem)
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.reject_soft_limit_exception) condNow →
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) falseItem)
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.prescription e.itm e.value condNow) (Get
+    e.iPCA_Assertions e.PATIENT_PRESCRIPTION condNow)) (Assert.DSLEq.eq (show ℝ from val) (realOf
+    (Get e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow))))))))))
   | .mtbb_value, val => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow)
     trueItem → Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.prescription_checker
@@ -2321,20 +2575,27 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     e.rate_controller e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get
     e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq (Get e.rate_controller e.la
-    condNow) (enumItem "LastAction" "PatientButton") then realOf (Get e.rate_controller
-    e.PATIENT_BOLUS_RATE condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
-    e.la condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get
-    e.rate_controller e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.rate_controller
-    e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties
-    e.Prime_Rate condNow) else realOf (Get e.rate_controller e.BASAL_RATE condNow)) (ago e.Period
-    condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.max_drug_per_hour e.itm
-    e.value condNow)) ((fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR
-    condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
-    e.iPCA_Properties e.Near_Max_Drug_Per_Hour_Factor condNow)) (0.95 : ℝ)) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (Get e.iPCA_Properties e.Samples_Per_Hour condNow) (3600 : Set Item))
-    (Assert.DSLEq.eq (show ℝ from val) (realOf (Get e.iPCA_Assertions e.DRUG_IN_LAST_HOUR
-    condNow))))))))))
+    condNow) (enumItem "LastAction" "PatientButton") then if Assert.DSLLe.le (realOf (Get
+    e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.rate_controller e.BASAL_RATE
+    condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.rate_controller
+    e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow) else realOf
+    (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq
+    (Get e.rate_controller e.la condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if
+    Assert.DSLLe.le (realOf (Get e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.rate_controller e.square_duration condNow) + realOf (Get e.rate_controller e.BASAL_RATE
+    condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.rate_controller
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.rate_controller e.square_duration condNow) + realOf
+    (Get e.rate_controller e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.rate_controller e.BASAL_RATE condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.max_drug_per_hour e.itm e.value condNow)) ((fun (condNow :
+    Time) => realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (ago e.Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
+    e.Near_Max_Drug_Per_Hour_Factor condNow)) (0.95 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Properties e.Samples_Per_Hour condNow) (3600 : Set Item)) (Assert.DSLEq.eq (show ℝ from
+    val) (realOf (Get e.iPCA_Assertions e.DRUG_IN_LAST_HOUR condNow))))))))))
   | .rxok, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow)
     trueItem → Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.prescription_checker
@@ -2447,13 +2708,21 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
     (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
     else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "PatientButton") then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
-    "LastAction" "ResumeSquareBolus")) then realOf (Get e.rate_controller e.SQUARE_BOLUS_RATE
-    condNow) else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
-    e.rate_controller e.BASAL_RATE condNow))
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.rate_controller e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get
+    e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.rate_controller e.square_duration
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.rate_controller e.square_duration condNow) + realOf (Get e.rate_controller e.BASAL_RATE
+    condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get
+    e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get e.rate_controller e.BASAL_RATE
+    condNow))
   | .mdh_value, val => fun condNow =>
     Assert.DSLEq.eq (show ℝ from val) (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow))
   | .pbr_value, val => fun condNow =>
@@ -2464,6 +2733,9 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     Assert.DSLEq.eq (show ℝ from val) (realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow))
   | .vtb_value, val => fun condNow =>
     Assert.DSLEq.eq (show ℝ from val) (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow))
+  | .mtbr_value, val => fun condNow =>
+    Assert.DSLEq.eq (show ℝ from val) (realOf (Get e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS
+    condNow))
   | .mtbb_value, val => fun condNow =>
     Assert.DSLEq.eq (show ℝ from val) (realOf (Get e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS
     condNow))
@@ -2501,16 +2773,18 @@ theorem vcs (e : Env) :
       exact SYS_0.Operation_Thread_Group.i.pom e.itm e.value e.infusion_flow_rate e.Period
         e.INFUSION_RATE e.iPCA_Assertions e.MAX_DRUG_PER_HOUR e.DRUG_IN_LAST_HOUR e.total
         e.max_drug_watcher e.num_samples e.la e.rate_controller e.KVO_Rate e.iPCA_Properties
-        e.PATIENT_BOLUS_RATE e.SQUARE_BOLUS_RATE e.Prime_Rate e.BASAL_RATE e.max_drug_per_hour
-        e.Near_Max_Drug_Per_Hour_Factor e.Samples_Per_Hour t h
+        e.PATIENT_BOLUS_RATE e.BASAL_RATE e.Max_Rate e.PRESCRIBED_VTBI e.square_duration
+        e.Prime_Rate e.max_drug_per_hour e.Near_Max_Drug_Per_Hour_Factor e.Samples_Per_Hour t h
     | ifl_value =>
       exact SYS_0.Operation_Thread_Group.i.ifl_value e.PATIENT_REQUEST_NOT_TOO_SOON
         e.at_max_drug_per_hour e.begin_infusion e.patient_request_not_too_soon
         e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS e.la
-        e.rate_controller e.LAST_ACTION_A e.RxOKAY e.Samples_Per_Hour e.iPCA_Properties e.Period
-        e.INFUSION_RATE e.MAX_DRUG_PER_HOUR e.PATIENT_BOLUS_RATE e.itm e.value e.patient_bolus_rate
-        e.SQUARE_BOLUS_RATE e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi
-        e.Prime_Rate e.KVO_Rate v t (e.assume t) h
+        e.rate_controller e.LAST_ACTION_A e.square_duration e.SQUARE_BOLUS_DURATION e.RxOKAY
+        e.Samples_Per_Hour e.iPCA_Properties e.Period e.INFUSION_RATE e.MAX_DRUG_PER_HOUR
+        e.PATIENT_BOLUS_RATE e.itm e.value e.patient_bolus_rate e.SQUARE_BOLUS_RATE
+        e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi
+        e.minimum_time_between_bolus e.Prime_Rate e.Max_Rate e.Maximum_Bolus_Duration e.KVO_Rate v t
+        (e.assume t) h
     | mdh_value =>
       exact SYS_0.Operation_Thread_Group.i.mdh_value e.confirm_soft_limit_exception
         e.drug_not_in_library e.reject_soft_limit_exception e.the_drug_record e.RxOKAY
@@ -2576,6 +2850,19 @@ theorem vcs (e : Env) :
         e.PRESCRIBED_VTBI e.MINIMUM_TIME_BETWEEN_BOLUS e.minimum_time_between_bolus_feature e.itm
         e.value e.prescription e.DRUG_CODE e.Drug_Library_Size e.iPCA_Properties e.DRUG_LIBRARY
         e.records e.PATIENT_PRESCRIPTION v t h
+    | mtbr_value =>
+      exact SYS_0.Operation_Thread_Group.i.mtbr_value e.confirm_soft_limit_exception
+        e.drug_not_in_library e.reject_soft_limit_exception e.the_drug_record e.RxOKAY
+        e.iPCA_Assertions e.myRx e.code e.prescription_checker e.myDrugRecord e.drug_name e.name
+        e.concentration e.vtbi_feature e.vtbi_lower_hard e.vtbi_upper_hard e.basal_flow_rate
+        e.basal_rate_lower_hard e.basal_rate_upper_hard e.patient_bolus_rate_feature
+        e.patient_bolus_rate_upper_hard e.CLINICIAN_APPROVED_SOFT_LIMIT e.vtbi_lower_soft
+        e.vtbi_upper_soft e.basal_rate_lower_soft e.basal_rate_upper_soft
+        e.patient_bolus_rate_upper_soft e.SQUARE_BOLUS_RATE e.square_bolus_rate_typical
+        e.PATIENT_BOLUS_RATE e.MAX_DRUG_PER_HOUR e.max_drug_per_hour_feature e.BASAL_RATE
+        e.PRESCRIBED_VTBI e.MINIMUM_TIME_BETWEEN_BOLUS e.minimum_time_between_bolus_feature e.itm
+        e.value e.prescription e.DRUG_CODE e.Drug_Library_Size e.iPCA_Properties e.DRUG_LIBRARY
+        e.records e.PATIENT_PRESCRIPTION v t h
     | mtbb_value =>
       exact SYS_0.Operation_Thread_Group.i.mtbb_value e.confirm_soft_limit_exception
         e.drug_not_in_library e.reject_soft_limit_exception e.the_drug_record e.RxOKAY
@@ -2619,8 +2906,8 @@ theorem vcs (e : Env) :
       exact SYS_0.Operation_Thread_Group.i.dlh_value e.itm e.value e.infusion_flow_rate e.Period
         e.INFUSION_RATE e.iPCA_Assertions e.MAX_DRUG_PER_HOUR e.DRUG_IN_LAST_HOUR e.total
         e.max_drug_watcher e.num_samples e.la e.rate_controller e.KVO_Rate e.iPCA_Properties
-        e.PATIENT_BOLUS_RATE e.SQUARE_BOLUS_RATE e.Prime_Rate e.BASAL_RATE e.max_drug_per_hour
-        e.Near_Max_Drug_Per_Hour_Factor e.Samples_Per_Hour v t h
+        e.PATIENT_BOLUS_RATE e.BASAL_RATE e.Max_Rate e.PRESCRIBED_VTBI e.square_duration
+        e.Prime_Rate e.max_drug_per_hour e.Near_Max_Drug_Per_Hour_Factor e.Samples_Per_Hour v t h
     | rxok =>
       exact SYS_0.Operation_Thread_Group.i.rxok e.confirm_soft_limit_exception e.drug_not_in_library
         e.reject_soft_limit_exception e.the_drug_record e.RxOKAY e.iPCA_Assertions e.myRx e.code
@@ -2844,9 +3131,11 @@ structure Env where
   LAST_ACTION_A : KerML.Root.Element
   KVO_Rate : KerML.Root.Element
   PATIENT_BOLUS_RATE : KerML.Root.Element
-  SQUARE_BOLUS_RATE : KerML.Root.Element
-  Prime_Rate : KerML.Root.Element
   BASAL_RATE : KerML.Root.Element
+  Max_Rate : KerML.Root.Element
+  PRESCRIBED_VTBI : KerML.Root.Element
+  SQUARE_BOLUS_DURATION : KerML.Root.Element
+  Prime_Rate : KerML.Root.Element
   MEASURED_FLOW_RATE : KerML.Root.Element
 
 /-- Its connections with a VC (one whose target end asserts nothing is trivially true). -/
@@ -3032,35 +3321,43 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
     "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "PatientButton") then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) else if
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le
+    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf
+    (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow)) ((fun (condNow :
+    Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE condNow)) (ago e.Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.pumping_mode e.itm e.value condNow)
+    ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
+    "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
     Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
     "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get e.iPCA_Assertions
-    e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate
-    condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow
-    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm
-    e.value condNow)) ((fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE
-    condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
-    e.pumping_mode e.itm e.value condNow) ((fun (condNow : Time) => if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode"
-    "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
-    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
-    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
-    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
-    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
-    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode"
+    "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem
+    "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (1 /
+    7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
     e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item)) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get e.iPCA_Properties e.Free_Flow_Factor condNow) (2 : Set Item))
@@ -3227,35 +3524,43 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
     "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "PatientButton") then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) else if
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le
+    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf
+    (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow)) ((fun (condNow :
+    Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE condNow)) (ago e.Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.pumping_mode e.itm e.value condNow)
+    ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
+    "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
     Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
     "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get e.iPCA_Assertions
-    e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate
-    condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow
-    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm
-    e.value condNow)) ((fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE
-    condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
-    e.pumping_mode e.itm e.value condNow) ((fun (condNow : Time) => if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode"
-    "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
-    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
-    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
-    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
-    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
-    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode"
+    "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem
+    "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (1 /
+    7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
     e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item)) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get e.iPCA_Properties e.Free_Flow_Factor condNow) (2 : Set Item))
@@ -3422,35 +3727,43 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
     "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "PatientButton") then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) else if
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le
+    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf
+    (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow)) ((fun (condNow :
+    Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE condNow)) (ago e.Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.pumping_mode e.itm e.value condNow)
+    ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
+    "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
     Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
     "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get e.iPCA_Assertions
-    e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate
-    condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow
-    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm
-    e.value condNow)) ((fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE
-    condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
-    e.pumping_mode e.itm e.value condNow) ((fun (condNow : Time) => if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode"
-    "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
-    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
-    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
-    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
-    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
-    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode"
+    "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem
+    "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (1 /
+    7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
     e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item)) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get e.iPCA_Properties e.Free_Flow_Factor condNow) (2 : Set Item))
@@ -3617,35 +3930,43 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
     "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "PatientButton") then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) else if
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le
+    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf
+    (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow)) ((fun (condNow :
+    Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE condNow)) (ago e.Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.pumping_mode e.itm e.value condNow)
+    ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
+    "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
     Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
     "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get e.iPCA_Assertions
-    e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate
-    condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow
-    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm
-    e.value condNow)) ((fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE
-    condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
-    e.pumping_mode e.itm e.value condNow) ((fun (condNow : Time) => if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode"
-    "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
-    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
-    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
-    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
-    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
-    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode"
+    "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem
+    "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (1 /
+    7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
     e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item)) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get e.iPCA_Properties e.Free_Flow_Factor condNow) (2 : Set Item))
@@ -3812,35 +4133,43 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
     "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "PatientButton") then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) else if
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le
+    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf
+    (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow)) ((fun (condNow :
+    Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE condNow)) (ago e.Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.pumping_mode e.itm e.value condNow)
+    ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
+    "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
     Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
     "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get e.iPCA_Assertions
-    e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate
-    condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow
-    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm
-    e.value condNow)) ((fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE
-    condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
-    e.pumping_mode e.itm e.value condNow) ((fun (condNow : Time) => if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode"
-    "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
-    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
-    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
-    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
-    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
-    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode"
+    "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem
+    "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (1 /
+    7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
     e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item)) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get e.iPCA_Properties e.Free_Flow_Factor condNow) (2 : Set Item))
@@ -4007,35 +4336,43 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
     "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "PatientButton") then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) else if
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le
+    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf
+    (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow)) ((fun (condNow :
+    Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE condNow)) (ago e.Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.pumping_mode e.itm e.value condNow)
+    ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
+    "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
     Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
     "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get e.iPCA_Assertions
-    e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate
-    condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow
-    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm
-    e.value condNow)) ((fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE
-    condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
-    e.pumping_mode e.itm e.value condNow) ((fun (condNow : Time) => if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode"
-    "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
-    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
-    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
-    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
-    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
-    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode"
+    "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem
+    "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (1 /
+    7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
     e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item)) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get e.iPCA_Properties e.Free_Flow_Factor condNow) (2 : Set Item))
@@ -4081,8 +4418,8 @@ theorem vcs (e : Env) :
         e.Patient_Bolus_Flow_Periods e.BOLUS_UNDER_INFUSION e.SQUARE_OVER_INFUSION
         e.Clinician_Bolus_Flow_Periods e.SQUARE_UNDER_INFUSION e.itm e.value e.downstream_flow_rate
         e.infusion_flow_rate e.pumping_mode e.num_settled e.num_over e.num_under e.LAST_ACTION_A
-        e.KVO_Rate e.PATIENT_BOLUS_RATE e.SQUARE_BOLUS_RATE e.Prime_Rate e.BASAL_RATE
-        e.MEASURED_FLOW_RATE t h
+        e.KVO_Rate e.PATIENT_BOLUS_RATE e.BASAL_RATE e.Max_Rate e.PRESCRIBED_VTBI
+        e.SQUARE_BOLUS_DURATION e.Prime_Rate e.MEASURED_FLOW_RATE t h
     | bolo =>
       exact SYS_0.PCA_Alarm_Process.i.bolo e.BASAL_OVER_INFUSION e.iPCA_Assertions e.last_mode
         e.flow_rate e.Basal_Flow_Periods e.iPCA_Properties e.Period e.MODE e.SETTING e.last_setting
@@ -4091,8 +4428,8 @@ theorem vcs (e : Env) :
         e.Patient_Bolus_Flow_Periods e.BOLUS_UNDER_INFUSION e.SQUARE_OVER_INFUSION
         e.Clinician_Bolus_Flow_Periods e.SQUARE_UNDER_INFUSION e.itm e.value e.downstream_flow_rate
         e.infusion_flow_rate e.pumping_mode e.num_settled e.num_over e.num_under e.LAST_ACTION_A
-        e.KVO_Rate e.PATIENT_BOLUS_RATE e.SQUARE_BOLUS_RATE e.Prime_Rate e.BASAL_RATE
-        e.MEASURED_FLOW_RATE t h
+        e.KVO_Rate e.PATIENT_BOLUS_RATE e.BASAL_RATE e.Max_Rate e.PRESCRIBED_VTBI
+        e.SQUARE_BOLUS_DURATION e.Prime_Rate e.MEASURED_FLOW_RATE t h
     | sbo =>
       exact SYS_0.PCA_Alarm_Process.i.sbo e.BASAL_OVER_INFUSION e.iPCA_Assertions e.last_mode
         e.flow_rate e.Basal_Flow_Periods e.iPCA_Properties e.Period e.MODE e.SETTING e.last_setting
@@ -4101,8 +4438,8 @@ theorem vcs (e : Env) :
         e.Patient_Bolus_Flow_Periods e.BOLUS_UNDER_INFUSION e.SQUARE_OVER_INFUSION
         e.Clinician_Bolus_Flow_Periods e.SQUARE_UNDER_INFUSION e.itm e.value e.downstream_flow_rate
         e.infusion_flow_rate e.pumping_mode e.num_settled e.num_over e.num_under e.LAST_ACTION_A
-        e.KVO_Rate e.PATIENT_BOLUS_RATE e.SQUARE_BOLUS_RATE e.Prime_Rate e.BASAL_RATE
-        e.MEASURED_FLOW_RATE t h
+        e.KVO_Rate e.PATIENT_BOLUS_RATE e.BASAL_RATE e.Max_Rate e.PRESCRIBED_VTBI
+        e.SQUARE_BOLUS_DURATION e.Prime_Rate e.MEASURED_FLOW_RATE t h
     | basu =>
       exact SYS_0.PCA_Alarm_Process.i.basu e.BASAL_OVER_INFUSION e.iPCA_Assertions e.last_mode
         e.flow_rate e.Basal_Flow_Periods e.iPCA_Properties e.Period e.MODE e.SETTING e.last_setting
@@ -4111,8 +4448,8 @@ theorem vcs (e : Env) :
         e.Patient_Bolus_Flow_Periods e.BOLUS_UNDER_INFUSION e.SQUARE_OVER_INFUSION
         e.Clinician_Bolus_Flow_Periods e.SQUARE_UNDER_INFUSION e.itm e.value e.downstream_flow_rate
         e.infusion_flow_rate e.pumping_mode e.num_settled e.num_over e.num_under e.LAST_ACTION_A
-        e.KVO_Rate e.PATIENT_BOLUS_RATE e.SQUARE_BOLUS_RATE e.Prime_Rate e.BASAL_RATE
-        e.MEASURED_FLOW_RATE t h
+        e.KVO_Rate e.PATIENT_BOLUS_RATE e.BASAL_RATE e.Max_Rate e.PRESCRIBED_VTBI
+        e.SQUARE_BOLUS_DURATION e.Prime_Rate e.MEASURED_FLOW_RATE t h
     | bolu =>
       exact SYS_0.PCA_Alarm_Process.i.bolu e.BASAL_OVER_INFUSION e.iPCA_Assertions e.last_mode
         e.flow_rate e.Basal_Flow_Periods e.iPCA_Properties e.Period e.MODE e.SETTING e.last_setting
@@ -4121,8 +4458,8 @@ theorem vcs (e : Env) :
         e.Patient_Bolus_Flow_Periods e.BOLUS_UNDER_INFUSION e.SQUARE_OVER_INFUSION
         e.Clinician_Bolus_Flow_Periods e.SQUARE_UNDER_INFUSION e.itm e.value e.downstream_flow_rate
         e.infusion_flow_rate e.pumping_mode e.num_settled e.num_over e.num_under e.LAST_ACTION_A
-        e.KVO_Rate e.PATIENT_BOLUS_RATE e.SQUARE_BOLUS_RATE e.Prime_Rate e.BASAL_RATE
-        e.MEASURED_FLOW_RATE t h
+        e.KVO_Rate e.PATIENT_BOLUS_RATE e.BASAL_RATE e.Max_Rate e.PRESCRIBED_VTBI
+        e.SQUARE_BOLUS_DURATION e.Prime_Rate e.MEASURED_FLOW_RATE t h
     | sbu =>
       exact SYS_0.PCA_Alarm_Process.i.sbu e.BASAL_OVER_INFUSION e.iPCA_Assertions e.last_mode
         e.flow_rate e.Basal_Flow_Periods e.iPCA_Properties e.Period e.MODE e.SETTING e.last_setting
@@ -4131,8 +4468,8 @@ theorem vcs (e : Env) :
         e.Patient_Bolus_Flow_Periods e.BOLUS_UNDER_INFUSION e.SQUARE_OVER_INFUSION
         e.Clinician_Bolus_Flow_Periods e.SQUARE_UNDER_INFUSION e.itm e.value e.downstream_flow_rate
         e.infusion_flow_rate e.pumping_mode e.num_settled e.num_over e.num_under e.LAST_ACTION_A
-        e.KVO_Rate e.PATIENT_BOLUS_RATE e.SQUARE_BOLUS_RATE e.Prime_Rate e.BASAL_RATE
-        e.MEASURED_FLOW_RATE t h
+        e.KVO_Rate e.PATIENT_BOLUS_RATE e.BASAL_RATE e.Max_Rate e.PRESCRIBED_VTBI
+        e.SQUARE_BOLUS_DURATION e.Prime_Rate e.MEASURED_FLOW_RATE t h
 
 /-- **`PCA_Alarm_Process.i` is correct.**  At every instant, what each connection's source end
 asserts, its target end may rely on. -/

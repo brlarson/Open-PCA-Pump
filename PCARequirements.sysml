@@ -77,6 +77,9 @@ package PCARequirements {
    *   - hard limit (R5.5.0(10)) rejects the prescription;  EC3.3 uses the drug library's typical
    *     value;  so does EC2.4 when the clinician rejects a soft limit;  the use case maps fail
    *     initialization in both;
+   *   - a clinician's bolus whose duration is outside its limits (R4.3.0(5), (6)):  nothing says
+   *     what the pump does.  Decided (2026-12-29):  it is refused, basal infusion goes on, and the
+   *     control panel says so;
    *   - alert-stop-start sequence (R5.5.0(18), EC23) stops infusion;  the alarm table's pump rate
    *     for it is KVO;  low-reservoir warning's is KVO, EC20.3's basal;  EC7 requires infusion
    *     halted, EC7.3 and the table KVO;

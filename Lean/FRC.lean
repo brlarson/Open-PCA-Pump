@@ -70,9 +70,11 @@ structure Env where
   LAST_ACTION_A : KerML.Root.Element
   KVO_Rate : KerML.Root.Element
   PATIENT_BOLUS_RATE : KerML.Root.Element
-  SQUARE_BOLUS_RATE : KerML.Root.Element
-  Prime_Rate : KerML.Root.Element
   BASAL_RATE : KerML.Root.Element
+  Max_Rate : KerML.Root.Element
+  PRESCRIBED_VTBI : KerML.Root.Element
+  SQUARE_BOLUS_DURATION : KerML.Root.Element
+  Prime_Rate : KerML.Root.Element
   MEASURED_FLOW_RATE : KerML.Root.Element
   period_s : KerML.Root.Element
   basal_overinfusion : Occurrence
@@ -240,30 +242,38 @@ structure Env where
     LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get iPCA_Assertions
     LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get iPCA_Properties
     KVO_Rate condNow) else if Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem
-    "LastAction" "PatientButton") then realOf (Get iPCA_Assertions PATIENT_BOLUS_RATE condNow) else
-    if Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem
-    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow)
-    (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get iPCA_Assertions SQUARE_BOLUS_RATE
-    condNow) else if Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem
-    "LastAction" "StartPriming") then realOf (Get iPCA_Properties Prime_Rate condNow) else realOf
-    (Get iPCA_Assertions BASAL_RATE condNow)) (ago Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (GetIn downstream_flow_rate itm value condNow)) ((fun (condNow : Time)
-    => realOf (Get iPCA_Assertions MEASURED_FLOW_RATE condNow)) (ago Period condNow (0 : ℕ))))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn pumping_mode itm value condNow) ((fun (condNow :
-    Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow)
-    (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq
-    (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem
-    "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions
-    LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq
-    (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq
-    (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
-    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow)
-    (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
+    "LastAction" "PatientButton") then if Assert.DSLLe.le (realOf (Get iPCA_Assertions
+    PATIENT_BOLUS_RATE condNow) + realOf (Get iPCA_Assertions BASAL_RATE condNow)) (realOf (Get
+    iPCA_Properties Max_Rate condNow)) then realOf (Get iPCA_Assertions PATIENT_BOLUS_RATE condNow)
+    + realOf (Get iPCA_Assertions BASAL_RATE condNow) else realOf (Get iPCA_Properties Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get
+    iPCA_Assertions PRESCRIBED_VTBI condNow) / realOf (Get iPCA_Assertions SQUARE_BOLUS_DURATION
+    condNow) + realOf (Get iPCA_Assertions BASAL_RATE condNow)) (realOf (Get iPCA_Properties
+    Max_Rate condNow)) then realOf (Get iPCA_Assertions PRESCRIBED_VTBI condNow) / realOf (Get
+    iPCA_Assertions SQUARE_BOLUS_DURATION condNow) + realOf (Get iPCA_Assertions BASAL_RATE condNow)
+    else realOf (Get iPCA_Properties Max_Rate condNow) else if Assert.DSLEq.eq (Get iPCA_Assertions
+    LAST_ACTION_A condNow) (enumItem "LastAction" "StartPriming") then realOf (Get iPCA_Properties
+    Prime_Rate condNow) else realOf (Get iPCA_Assertions BASAL_RATE condNow)) (ago Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn downstream_flow_rate itm value
+    condNow)) ((fun (condNow : Time) => realOf (Get iPCA_Assertions MEASURED_FLOW_RATE condNow))
+    (ago Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn pumping_mode itm
+    value condNow) ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem
+    "LastAction" "StopButton")) (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow)
+    (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if
     Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem
-    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow)
-    (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode" "Clinician_Bolus" else
-    if Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction"
+    "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions
+    LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get iPCA_Assertions
+    LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
+    "KVO" else if Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction"
+    "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StartSquareBolus")) (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem
+    "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode" "Clinician_Bolus" else if
+    Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction"
     "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem "PumpingMode" "Basal") (ago
     Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get iPCA_Properties
     Commanded_Drug_Flow_Rate_Tolerance condNow)) (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj
@@ -2888,23 +2898,23 @@ open FRC_2.Flow_Rate_Checker.i in
 section
 theorem «tri:changed.1» (e : Env) (a : Occurrence) (h : «sem:changed.1» e a) :
     Triple («changed/P» e) a («changed.1/Q» e) :=
-  reduce_assignment h (fun t h => («changed.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («changed.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:changed.2» (e : Env) (a : Occurrence) (h : «sem:changed.2» e a) :
     Triple («changed.1/Q» e) a («changed.2/Q» e) :=
-  reduce_assignment h (fun t h => («changed.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («changed.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:changed.3» (e : Env) (a : Occurrence) (h : «sem:changed.3» e a) :
     Triple («changed.2/Q» e) a («changed.3/Q» e) :=
-  reduce_assignment h (fun t h => («changed.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («changed.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:changed.4» (e : Env) (a : Occurrence) (h : «sem:changed.4» e a) :
     Triple («changed.3/Q» e) a («changed.4/Q» e) :=
-  reduce_assignment h (fun t h => («changed.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («changed.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:changed.5» (e : Env) (a : Occurrence) (h : «sem:changed.5» e a) :
     Triple («changed.4/Q» e) a (M_count e) :=
-  reduce_assignment h (fun t h => («changed.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («changed.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:changed» (e : Env) (a : Occurrence) (h : «sem:changed» e a) :
     Triple («changed/P» e) a (M_count e) :=
@@ -2915,15 +2925,15 @@ theorem «tri:changed» (e : Env) (a : Occurrence) (h : «sem:changed» e a) :
 
 theorem «tri:too_much.1» (e : Env) (a : Occurrence) (h : «sem:too_much.1» e a) :
     Triple («too_much/P» e) a («too_much.1/Q» e) :=
-  reduce_assignment h (fun t h => («too_much.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («too_much.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:too_much.2» (e : Env) (a : Occurrence) (h : «sem:too_much.2» e a) :
     Triple («too_much.1/Q» e) a («too_much.2/Q» e) :=
-  reduce_assignment h (fun t h => («too_much.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («too_much.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:too_much.3» (e : Env) (a : Occurrence) (h : «sem:too_much.3» e a) :
     Triple («too_much.2/Q» e) a (M_judge e) :=
-  reduce_assignment h (fun t h => («too_much.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («too_much.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:too_much» (e : Env) (a : Occurrence) (h : «sem:too_much» e a) :
     Triple («too_much/P» e) a (M_judge e) :=
@@ -2934,15 +2944,15 @@ theorem «tri:too_much» (e : Env) (a : Occurrence) (h : «sem:too_much» e a) :
 
 theorem «tri:too_little.1» (e : Env) (a : Occurrence) (h : «sem:too_little.1» e a) :
     Triple («too_little/P» e) a («too_little.1/Q» e) :=
-  reduce_assignment h (fun t h => («too_little.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («too_little.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:too_little.2» (e : Env) (a : Occurrence) (h : «sem:too_little.2» e a) :
     Triple («too_little.1/Q» e) a («too_little.2/Q» e) :=
-  reduce_assignment h (fun t h => («too_little.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («too_little.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:too_little.3» (e : Env) (a : Occurrence) (h : «sem:too_little.3» e a) :
     Triple («too_little.2/Q» e) a (M_judge e) :=
-  reduce_assignment h (fun t h => («too_little.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («too_little.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:too_little» (e : Env) (a : Occurrence) (h : «sem:too_little» e a) :
     Triple («too_little/P» e) a (M_judge e) :=
@@ -2953,15 +2963,15 @@ theorem «tri:too_little» (e : Env) (a : Occurrence) (h : «sem:too_little» e 
 
 theorem «tri:in_tolerance.1» (e : Env) (a : Occurrence) (h : «sem:in_tolerance.1» e a) :
     Triple («in_tolerance/P» e) a («in_tolerance.1/Q» e) :=
-  reduce_assignment h (fun t h => («in_tolerance.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («in_tolerance.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:in_tolerance.2» (e : Env) (a : Occurrence) (h : «sem:in_tolerance.2» e a) :
     Triple («in_tolerance.1/Q» e) a («in_tolerance.2/Q» e) :=
-  reduce_assignment h (fun t h => («in_tolerance.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («in_tolerance.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:in_tolerance.3» (e : Env) (a : Occurrence) (h : «sem:in_tolerance.3» e a) :
     Triple («in_tolerance.2/Q» e) a (M_judge e) :=
-  reduce_assignment h (fun t h => («in_tolerance.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («in_tolerance.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:in_tolerance» (e : Env) (a : Occurrence) (h : «sem:in_tolerance» e a) :
     Triple («in_tolerance/P» e) a (M_judge e) :=
@@ -2973,7 +2983,7 @@ theorem «tri:in_tolerance» (e : Env) (a : Occurrence) (h : «sem:in_tolerance�
 theorem «tri:basal_over.1» (e : Env) (a : Occurrence) (h : «sem:basal_over.1» e a) :
     Triple («basal_over/P» e) a (M_checking e) :=
   (reduce_send_event_port (M := («basal_over/P» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («basal_over.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («basal_over.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:basal_over» (e : Env) (a : Occurrence) (h : «sem:basal_over» e a) :
     Triple («basal_over/P» e) a (M_checking e) :=
@@ -2985,7 +2995,7 @@ theorem «tri:basal_over» (e : Env) (a : Occurrence) (h : «sem:basal_over» e 
 theorem «tri:basal_under.1» (e : Env) (a : Occurrence) (h : «sem:basal_under.1» e a) :
     Triple («basal_under/P» e) a (M_checking e) :=
   (reduce_send_event_port (M := («basal_under/P» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («basal_under.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («basal_under.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:basal_under» (e : Env) (a : Occurrence) (h : «sem:basal_under» e a) :
     Triple («basal_under/P» e) a (M_checking e) :=
@@ -2997,7 +3007,7 @@ theorem «tri:basal_under» (e : Env) (a : Occurrence) (h : «sem:basal_under» 
 theorem «tri:bolus_over.1» (e : Env) (a : Occurrence) (h : «sem:bolus_over.1» e a) :
     Triple («bolus_over/P» e) a (M_checking e) :=
   (reduce_send_event_port (M := («bolus_over/P» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («bolus_over.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («bolus_over.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:bolus_over» (e : Env) (a : Occurrence) (h : «sem:bolus_over» e a) :
     Triple («bolus_over/P» e) a (M_checking e) :=
@@ -3009,7 +3019,7 @@ theorem «tri:bolus_over» (e : Env) (a : Occurrence) (h : «sem:bolus_over» e 
 theorem «tri:bolus_under.1» (e : Env) (a : Occurrence) (h : «sem:bolus_under.1» e a) :
     Triple («bolus_under/P» e) a (M_checking e) :=
   (reduce_send_event_port (M := («bolus_under/P» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («bolus_under.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («bolus_under.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:bolus_under» (e : Env) (a : Occurrence) (h : «sem:bolus_under» e a) :
     Triple («bolus_under/P» e) a (M_checking e) :=
@@ -3021,7 +3031,7 @@ theorem «tri:bolus_under» (e : Env) (a : Occurrence) (h : «sem:bolus_under» 
 theorem «tri:square_bolus_over.1» (e : Env) (a : Occurrence) (h : «sem:square_bolus_over.1» e a) :
     Triple («square_bolus_over/P» e) a (M_checking e) :=
   (reduce_send_event_port (M := («square_bolus_over/P» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («square_bolus_over.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («square_bolus_over.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:square_bolus_over» (e : Env) (a : Occurrence) (h : «sem:square_bolus_over» e a) :
     Triple («square_bolus_over/P» e) a (M_checking e) :=
@@ -3033,7 +3043,7 @@ theorem «tri:square_bolus_over» (e : Env) (a : Occurrence) (h : «sem:square_b
 theorem «tri:square_bolus_under.1» (e : Env) (a : Occurrence) (h : «sem:square_bolus_under.1» e a) :
     Triple («square_bolus_under/P» e) a (M_checking e) :=
   (reduce_send_event_port (M := («square_bolus_under/P» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («square_bolus_under.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («square_bolus_under.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:square_bolus_under» (e : Env) (a : Occurrence) (h : «sem:square_bolus_under» e a) :
     Triple («square_bolus_under/P» e) a (M_checking e) :=
@@ -3047,7 +3057,7 @@ sends, with the port's guaranty true when the send starts -/
 
 theorem «out:basal_over.1@basal_over.1» (e : Env) (a : Occurrence) (h : «sem:basal_over.1» e a) (hP : («basal_over/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.basal_overinfusion (effectiveEnd snd) ∧ («basal_overinfusion/M» e) (birth snd) :=
-  ⟨a, h.2, («basal_over.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («basal_over.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:basal_over.1@basal_over» (e : Env) (a : Occurrence) (h : «sem:basal_over» e a) (hP : («basal_over/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.basal_overinfusion (effectiveEnd snd) ∧ («basal_overinfusion/M» e) (birth snd) :=
@@ -3057,7 +3067,7 @@ theorem «out:basal_over.1@basal_over» (e : Env) (a : Occurrence) (h : «sem:ba
 
 theorem «out:basal_under.1@basal_under.1» (e : Env) (a : Occurrence) (h : «sem:basal_under.1» e a) (hP : («basal_under/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.basal_underinfusion (effectiveEnd snd) ∧ («basal_underinfusion/M» e) (birth snd) :=
-  ⟨a, h.2, («basal_under.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («basal_under.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:basal_under.1@basal_under» (e : Env) (a : Occurrence) (h : «sem:basal_under» e a) (hP : («basal_under/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.basal_underinfusion (effectiveEnd snd) ∧ («basal_underinfusion/M» e) (birth snd) :=
@@ -3067,7 +3077,7 @@ theorem «out:basal_under.1@basal_under» (e : Env) (a : Occurrence) (h : «sem:
 
 theorem «out:bolus_over.1@bolus_over.1» (e : Env) (a : Occurrence) (h : «sem:bolus_over.1» e a) (hP : («bolus_over/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.bolus_overinfusion (effectiveEnd snd) ∧ («bolus_overinfusion/M» e) (birth snd) :=
-  ⟨a, h.2, («bolus_over.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («bolus_over.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:bolus_over.1@bolus_over» (e : Env) (a : Occurrence) (h : «sem:bolus_over» e a) (hP : («bolus_over/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.bolus_overinfusion (effectiveEnd snd) ∧ («bolus_overinfusion/M» e) (birth snd) :=
@@ -3077,7 +3087,7 @@ theorem «out:bolus_over.1@bolus_over» (e : Env) (a : Occurrence) (h : «sem:bo
 
 theorem «out:bolus_under.1@bolus_under.1» (e : Env) (a : Occurrence) (h : «sem:bolus_under.1» e a) (hP : («bolus_under/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.bolus_underinfusion (effectiveEnd snd) ∧ («bolus_underinfusion/M» e) (birth snd) :=
-  ⟨a, h.2, («bolus_under.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («bolus_under.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:bolus_under.1@bolus_under» (e : Env) (a : Occurrence) (h : «sem:bolus_under» e a) (hP : («bolus_under/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.bolus_underinfusion (effectiveEnd snd) ∧ («bolus_underinfusion/M» e) (birth snd) :=
@@ -3087,7 +3097,7 @@ theorem «out:bolus_under.1@bolus_under» (e : Env) (a : Occurrence) (h : «sem:
 
 theorem «out:square_bolus_over.1@square_bolus_over.1» (e : Env) (a : Occurrence) (h : «sem:square_bolus_over.1» e a) (hP : («square_bolus_over/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.square_bolus_overinfusion (effectiveEnd snd) ∧ («square_bolus_overinfusion/M» e) (birth snd) :=
-  ⟨a, h.2, («square_bolus_over.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («square_bolus_over.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:square_bolus_over.1@square_bolus_over» (e : Env) (a : Occurrence) (h : «sem:square_bolus_over» e a) (hP : («square_bolus_over/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.square_bolus_overinfusion (effectiveEnd snd) ∧ («square_bolus_overinfusion/M» e) (birth snd) :=
@@ -3097,7 +3107,7 @@ theorem «out:square_bolus_over.1@square_bolus_over» (e : Env) (a : Occurrence)
 
 theorem «out:square_bolus_under.1@square_bolus_under.1» (e : Env) (a : Occurrence) (h : «sem:square_bolus_under.1» e a) (hP : («square_bolus_under/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.square_bolus_underinfusion (effectiveEnd snd) ∧ («square_bolus_underinfusion/M» e) (birth snd) :=
-  ⟨a, h.2, («square_bolus_under.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («square_bolus_under.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:square_bolus_under.1@square_bolus_under» (e : Env) (a : Occurrence) (h : «sem:square_bolus_under» e a) (hP : («square_bolus_under/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.square_bolus_underinfusion (effectiveEnd snd) ∧ («square_bolus_underinfusion/M» e) (birth snd) :=
@@ -3305,11 +3315,11 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     Triple ((machine e).pre τ o) a (assertion e (target τ)) := by
   cases τ
   · -- begin:  powerOn -> checking
-    exact triple_no_effect hp (fun t h => (begin _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.1))
+    exact triple_no_effect hp (fun t h => (begin _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.1))
   · -- each_period:  checking -> compare
-    exact triple_no_effect hp (fun t h => (each_period _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (each_period _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- same:  compare -> count
-    exact triple_no_effect hp (fun t h => (same _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (same _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- changed:  compare -> count
     obtain ⟨eff, hc, he, hs⟩ := hp
     have hpre : ∀ t, (machine e).pre Trans.changed o t → («changed/P» e) t := fun t h => h
@@ -3327,13 +3337,13 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     have hpre : ∀ t, (machine e).pre Trans.in_tolerance o t → («in_tolerance/P» e) t := fun t h => h
     exact fun hP => he ▸ «tri:in_tolerance» e eff hs (hc (hpre _ hP))
   · -- is_basal:  judge -> judge_basal
-    exact triple_no_effect hp (fun t h => (is_basal _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (is_basal _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- is_bolus:  judge -> judge_bolus
-    exact triple_no_effect hp (fun t h => (is_bolus _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (is_bolus _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- is_square_bolus:  judge -> judge_square_bolus
-    exact triple_no_effect hp (fun t h => (is_square_bolus _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (is_square_bolus _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- unchecked:  judge -> no_fault
-    exact triple_no_effect hp (fun t h => (unchecked _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (unchecked _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- basal_over:  judge_basal -> checking
     obtain ⟨eff, hc, he, hs⟩ := hp
     have hpre : ∀ t, (machine e).pre Trans.basal_over o t → («basal_over/P» e) t := fun t h => h
@@ -3343,7 +3353,7 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     have hpre : ∀ t, (machine e).pre Trans.basal_under o t → («basal_under/P» e) t := fun t h => h
     exact fun hP => he ▸ «tri:basal_under» e eff hs (hc (hpre _ hP))
   · -- basal_well:  judge_basal -> no_fault
-    exact triple_no_effect hp (fun t h => (basal_well _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (basal_well _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- bolus_over:  judge_bolus -> checking
     obtain ⟨eff, hc, he, hs⟩ := hp
     have hpre : ∀ t, (machine e).pre Trans.bolus_over o t → («bolus_over/P» e) t := fun t h => h
@@ -3353,7 +3363,7 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     have hpre : ∀ t, (machine e).pre Trans.bolus_under o t → («bolus_under/P» e) t := fun t h => h
     exact fun hP => he ▸ «tri:bolus_under» e eff hs (hc (hpre _ hP))
   · -- bolus_well:  judge_bolus -> no_fault
-    exact triple_no_effect hp (fun t h => (bolus_well _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (bolus_well _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- square_bolus_over:  judge_square_bolus -> checking
     obtain ⟨eff, hc, he, hs⟩ := hp
     have hpre : ∀ t, (machine e).pre Trans.square_bolus_over o t → («square_bolus_over/P» e) t := fun t h => h
@@ -3363,9 +3373,9 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     have hpre : ∀ t, (machine e).pre Trans.square_bolus_under o t → («square_bolus_under/P» e) t := fun t h => h
     exact fun hP => he ▸ «tri:square_bolus_under» e eff hs (hc (hpre _ hP))
   · -- square_bolus_well:  judge_square_bolus -> no_fault
-    exact triple_no_effect hp (fun t h => (square_bolus_well _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (square_bolus_well _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- checked:  no_fault -> checking
-    exact triple_no_effect hp (fun t h => (checked _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.1))
+    exact triple_no_effect hp (fun t h => (checked _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.1))
 
 open FRC_2.Flow_Rate_Checker.i in
 /-- Flow_Rate_Checker.i's verification conditions hold. -/
@@ -3386,32 +3396,32 @@ theorem vcs (e : Env) : VCs (machine e) where
     cases s
     · exact ⟨.begin, rfl, fun _ => trivial⟩
     · exact hs.elim
-    · have h : («compare/serban» e) t := (compare_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («compare/serban» e) t := (compare_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h
       · exact ⟨.same, rfl, fun _ => h⟩
       · exact ⟨.changed, rfl, fun _ => h⟩
-    · have h : («count/serban» e) t := (count_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («count/serban» e) t := (count_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h | h
       · exact ⟨.too_much, rfl, fun _ => h⟩
       · exact ⟨.too_little, rfl, fun _ => h⟩
       · exact ⟨.in_tolerance, rfl, fun _ => h⟩
-    · have h : («judge/serban» e) t := (judge_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («judge/serban» e) t := (judge_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h | h | h
       · exact ⟨.is_basal, rfl, fun _ => h⟩
       · exact ⟨.is_bolus, rfl, fun _ => h⟩
       · exact ⟨.is_square_bolus, rfl, fun _ => h⟩
       · exact ⟨.unchecked, rfl, fun _ => h⟩
-    · have h : («judge_basal/serban» e) t := (judge_basal_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («judge_basal/serban» e) t := (judge_basal_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h | h
       · exact ⟨.basal_over, rfl, fun _ => h⟩
       · exact ⟨.basal_under, rfl, fun _ => h⟩
       · exact ⟨.basal_well, rfl, fun _ => h⟩
-    · have h : («judge_bolus/serban» e) t := (judge_bolus_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («judge_bolus/serban» e) t := (judge_bolus_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h | h
       · exact ⟨.bolus_over, rfl, fun _ => h⟩
       · exact ⟨.bolus_under, rfl, fun _ => h⟩
       · exact ⟨.bolus_well, rfl, fun _ => h⟩
-    · have h : («judge_square_bolus/serban» e) t := (judge_square_bolus_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («judge_square_bolus/serban» e) t := (judge_square_bolus_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h | h
       · exact ⟨.square_bolus_over, rfl, fun _ => h⟩
       · exact ⟨.square_bolus_under, rfl, fun _ => h⟩

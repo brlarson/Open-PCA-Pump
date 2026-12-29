@@ -97,6 +97,8 @@ package iPCA_Properties {
     doc /* AADL 10 mlPerMinute */ }
   attribute Patient_Button_Rate : iPCA_Types::FlowRate = Patient_Button_Rate_Constant {
     doc /* patient button rate, effectively max rate;  applies to all */ }
+  attribute Maximum_Bolus_Duration : DurationValue = 21600 [SI::s] {
+    doc /* 6 hours, the longest a clinician's bolus may take (R4.3.0(5), Delta_ccb_max;  2026-12-29) */ }
   attribute Service_Thread_Period : DurationValue = 1 [SI::s] {
     doc /* background thread dispatch period */ }
   attribute Service_Thread_Period_s : Domain::DurationInSeconds = 1.0 as Domain::DurationInSeconds;

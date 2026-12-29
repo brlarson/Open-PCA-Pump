@@ -6,8 +6,8 @@ package PCAVerification {
    * How each numbered requirement of PCARequirements is to be verified.  Each case is a VCP (the
    * SFS library's Verification Capture Point):  its subject, the pump;  actualValue, what is found;
    * criterion, what decides whether it passes;  and the verdict.  Its short name is the
-   * requirement's number with V for R (V4.1.0(5) verifies R4.1.0(5)), and a suffix where a
-   * requirement needs several.  Its doc gives the procedure.
+   * requirement's number with V for R (V4.1.0(5) verifies R4.1.0(5), VA(1) RA(1)), and a suffix
+   * where a requirement needs several.  Its doc gives the procedure.
    *
    * The criterion's bounds are the Requirements', written here rather than taken from the design,
    * so a design that departs from them fails.  Where the Requirements bound a value by the
@@ -20,7 +20,7 @@ package PCAVerification {
    *     not at all, which says only that it has not passed;
    *   - the flow at the pump's drug outlet, pump.act.drug_outlet, whose samples the test takes;
    *   - a value of the design (iPCA_Properties), in the cases named _design:  these have a verdict
-   *     now, by analysis;  see their docs for the three that fail.
+   *     now, by analysis, and all pass.
    *
    * VCP's proof names the Lean theorems (Lean/, checked by "lake build") that bear on the
    * requirement, in full, and its po the proof obligations they rest on, by file and name
@@ -272,8 +272,7 @@ package PCAVerification {
   }
 
   verification <'V4.1.0(3)-design'> verify_basal_infusion_flow_tolerance_design : PCA_VCP {
-    doc /* The tolerance the design allows the mechanical pump is within the requirement's.
-      * Gap:  the design allows 1.0 ml/hr, twice the requirement's 0.5, so this case fails. */
+    doc /* The tolerance the design allows the mechanical pump is within the requirement's. */
     @VerificationMethod { kind = VerificationMethodKind::analyze; }
     objective { verify PCARequirements::basal_infusion_flow_tolerance; }
     attribute :>> actualValue : iPCA_Types::FlowRate =
@@ -286,8 +285,8 @@ package PCAVerification {
   verification <'V4.1.0(4)'> verify_alarm_stops_basal_rate : PCA_VCP {
     doc /* During basal infusion, raise each alarm of Table PCA Pump Alarm Priority and Alarm Pump
       * Rate whose pump rate is off or KVO.  actualValue:  the flow at the drug outlet once the
-      * alarm has sounded, 0 or KVO.  1.5 ml/hr is the KVO rate, 1, and the basal tolerance,
-      * 0.5, the Requirements giving KVO none of its own.
+      * alarm has sounded, 0 or KVO.  1.5 ml/hr is the KVO rate, 1, and its tolerance, 0.5
+      * (R4.1.0(5)).
       * Proved:  from each state in which the pump infuses, Rate_Controller commands 0 on
       * stop_pumping_completely or hw_detected_failure and the KVO rate on pump_at_KVO_rate;
       * and what Alarm_Thread sends to stop the pump arrives at it. */
@@ -313,14 +312,13 @@ package PCAVerification {
       * alarm stops the flow.
       * Proved:  from each state in which the pump infuses, Rate_Controller commands KVO_Rate on
       * pump_at_KVO_rate, and that is the rate infused, if the mechanical pump infuses at the
-      * rate it is given.
-      * Gap:  the design commands exactly the minimum, and allows the mechanical pump 1.0 ml/hr
-      * of error (Commanded_Drug_Flow_Rate_Tolerance), so the flow could be as low as 0. */
+      * rate it is given.  0.5 ml/hr is F_KVO, 1, less its tolerance, 0.5, which is also the
+      * error the design allows the mechanical pump (Commanded_Drug_Flow_Rate_Tolerance). */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::minimum_KVO_flow_rate; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : MinimumCriterion {
-      attribute :>> lowerBound : iPCA_Types::FlowRate = 1.0 [SI::mL/SI::h];
+      attribute :>> lowerBound : iPCA_Types::FlowRate = 0.5 [SI::mL/SI::h];
     }
     attribute :>> proof = ("PCA.PCA_correct",
         "InfusionRate.rate_reaches_patient");
@@ -333,7 +331,7 @@ package PCAVerification {
   }
 
   verification <'V4.1.0(5)-design'> verify_minimum_KVO_flow_rate_design : PCA_VCP {
-    doc /* The design's KVO rate is at least the minimum. */
+    doc /* The KVO rate the design commands is at least F_KVO, before any tolerance. */
     @VerificationMethod { kind = VerificationMethodKind::analyze; }
     objective { verify PCARequirements::minimum_KVO_flow_rate; }
     attribute :>> actualValue : iPCA_Types::FlowRate = iPCA_Properties::KVO_Rate;
@@ -523,7 +521,7 @@ package PCAVerification {
     doc /* During a patient's bolus, alone and during a clinician's, raise each alarm of Table PCA
       * Pump Alarm Priority and Alarm Pump Rate whose pump rate is off or KVO.  actualValue:
       * the flow at the drug outlet once the alarm has sounded, 0 or KVO.  1.5 ml/hr is the KVO
-      * rate, 1, and the basal tolerance, 0.5, the Requirements giving KVO none of its own.
+      * rate, 1, and its tolerance, 0.5 (R4.1.0(5)).
       * Proved:  from each state in which the pump infuses, Rate_Controller commands 0 on
       * stop_pumping_completely or hw_detected_failure and the KVO rate on pump_at_KVO_rate;
       * and what Alarm_Thread sends to stop the pump arrives at it. */
@@ -630,7 +628,7 @@ package PCAVerification {
     doc /* During a clinician's bolus, alone and during a patient's, raise each alarm of Table PCA
       * Pump Alarm Priority and Alarm Pump Rate whose pump rate is off or KVO.  actualValue:
       * the flow at the drug outlet once the alarm has sounded, 0 or KVO.  1.5 ml/hr is the KVO
-      * rate, 1, and the basal tolerance, 0.5, the Requirements giving KVO none of its own.
+      * rate, 1, and its tolerance, 0.5 (R4.1.0(5)).
       * Proved:  from each state in which the pump infuses, Rate_Controller commands 0 on
       * stop_pumping_completely or hw_detected_failure and the KVO rate on pump_at_KVO_rate;
       * and what Alarm_Thread sends to stop the pump arrives at it. */
@@ -723,8 +721,7 @@ package PCAVerification {
   }
 
   verification <'V5.1.0(1)-design'> verify_measure_drug_flow_design : PCA_VCP {
-    doc /* The tolerance the design allows its flow sensors is within the requirement's.
-      * Gap:  the design allows 1.0 ml/hr, ten times the requirement's 0.1, so this case fails. */
+    doc /* The tolerance the design allows its flow sensors is within the requirement's. */
     @VerificationMethod { kind = VerificationMethodKind::analyze; }
     objective { verify PCARequirements::measure_drug_flow; }
     attribute :>> actualValue : iPCA_Types::FlowRate =
@@ -1643,8 +1640,9 @@ package PCAVerification {
       * is there.
       * Proved:  Event_Logger_Thread's log has every event it was sent, in order, and is what it
       * puts out.
-      * Gap:  nothing is sent to it:  its one source, Boss_Thread, never sends via log_event, so
-      * in the design the log stays empty. */
+      * Gap:  its one source, Boss_Thread, sends a record of each step of the infusion and each
+      * failure it handles, but nothing else does, so boluses, alarms, warnings and rate changes
+      * are not logged. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::event_log; }
     attribute :>> actualValue : Boolean;
@@ -1695,10 +1693,11 @@ package PCAVerification {
   }
 
   verification <'V5.6.0(6)'> verify_event_log_size : PCA_VCP {
-    doc /* Log typical events.  actualValue:  the time covered by the log when it first overwrites
-      * its oldest record.
-      * Gap:  the design keeps Event_Log_Size records, 1500, which is 50 a day;  the
-      * Requirements do not say how many are typical. */
+    doc /* Log typical events, 50 a day.  actualValue:  the time covered by the log when it first
+      * overwrites its oldest record.  The design keeps Event_Log_Size records, 1500 (decided
+      * 2026-12-29), which is 30 days of 50.
+      * Gap:  Event_Logger_Thread does not overwrite the oldest:  it goes on adding records, past
+      * the 1500 its log may hold. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
     objective { verify PCARequirements::event_log_size; }
     attribute :>> actualValue : ISQBase::DurationValue;
@@ -1718,8 +1717,8 @@ package PCAVerification {
   }
 
   verification <'V5.6.0(7)-design'> verify_fault_log_size_design : PCA_VCP {
-    doc /* The design's fault log holds enough records.
-      * Gap:  it holds 150 (FaultLog's records are 0..150 too), so this case fails. */
+    doc /* The design's fault log holds enough records:  1000 (FaultLog's records are 0..1000
+      * too), so this case passes. */
     @VerificationMethod { kind = VerificationMethodKind::analyze; }
     objective { verify PCARequirements::fault_log_size; }
     attribute :>> actualValue : Natural = iPCA_Properties::Fault_Log_Size;
@@ -1770,8 +1769,8 @@ package PCAVerification {
 
   verification <'V5.7.0(4)'> verify_network_KVO_rate : PCA_VCP {
     doc /* Command KVO through the network interface during infusion.  actualValue:  the flow at
-      * the drug outlet.  1.5 ml/hr is the KVO rate, 1, and the basal tolerance, 0.5, the
-      * Requirements giving KVO none of its own.
+      * the drug outlet.  1.5 ml/hr is the KVO rate, 1, and its tolerance, 0.5
+      * (R4.1.0(5)).
       * Proved:  from each state in which the pump infuses, Rate_Controller commands the KVO
       * rate when network_KVO_rate arrives, to which the network's command is connected. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
@@ -1827,16 +1826,15 @@ package PCAVerification {
 
   verification <'V5.8.0(3)'> verify_reservoir_tolerance : PCA_VCP {
     doc /* Compare the pump's measured volume with the reservoir's, from full to empty.
-      * actualValue:  the volume the pump measures.
-      * Gap:  this tolerance is no less than the thresholds of the low-reservoir warning, 1 ml,
-      * and the empty-reservoir alarm, 0.5 ml, so a pump that passes may still warn late or not
-      * at all. */
+      * actualValue:  the volume the pump measures.  Within 0.1 ml, the low-reservoir warning,
+      * due at 1 ml measured, comes with 0.9 to 1.1 ml left, and the empty-reservoir alarm, due
+      * at 0.5 ml, with 0.4 to 0.6. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
     objective { verify PCARequirements::reservoir_tolerance; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
     constraint :>> criterion : ToleranceCriterion {
       attribute :>> nominal : iPCA_Types::DrugVolume = referenceVolume;
-      attribute :>> tolerance : iPCA_Types::DrugVolume = 1.0 [SI::mL];
+      attribute :>> tolerance : iPCA_Types::DrugVolume = 0.1 [SI::mL];
     }
   }
 
@@ -2561,6 +2559,103 @@ package PCAVerification {
       * all or none. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
     objective { verify PCARequirements::provisioning_unitarily; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+
+  // Added requirements, not numbered in the Requirements
+  verification <'VA(1)'> verify_prime_pump : PCA_VCP {
+    doc /* Prime the pump, pressing the stop button within 6 seconds.  Expected:  drug flows from the
+      * start button until the stop button, and no air is left in the tube and needle.
+      * Proved:  on begin_priming, Rate_Controller commands the priming rate, and on end_priming,
+      * 0.  That Boss_Thread sends them on the buttons is checked against UC1, not proved. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::prime_pump; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "PCA.PCA_correct";
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::rxpri",
+        "PO/PCA_0.po Rate_Controller.i::prd_end_priming");
+  }
+
+  verification <'VA(2)'> verify_priming_failure_alarm : PCA_VCP {
+    doc /* Prime the pump, pressing the stop button after ever longer times, or never.  actualValue:
+      * the time from the start of priming to the stop button;  alarmed:  the pump stops, the
+      * priming failure alarm is issued and recorded, and the start button does not infuse.
+      * Proved:  6 seconds after begin_priming, without end_priming, Rate_Controller commands 0;
+      * on priming_failure, in normal, Alarm_Thread issues its warning.
+      * Gap:  Alarm_Thread, in any state but normal, does not hear priming_failure, and it never
+      * sends the failure to the fault log. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::priming_failure_alarm; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 6 [SI::s];
+    }
+    attribute :>> proof = ("PCA.PCA_correct",
+        "PrimeTimeout.takes_prd_timeout",
+        "AT.AT_correct");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::prd_timeout",
+        "PO/AT_0.po Alarm_Thread.i::pf");
+  }
+
+  verification <'VA(3)'> verify_flush_pump : PCA_VCP {
+    doc /* Stop infusion, remove the needle and tube, replace the drug with flushing liquid, and
+      * press the flush button.  Expected:  the liquid flows until the stop button is pressed.
+      * Gap:  the design cannot:  it has no flush button, and Boss_Thread goes from removing the
+      * vial to turning off. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::flush_pump; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'VA(4)-initialization'> verify_inactivity_timeout_initialization : PCA_VCP {
+    doc /* Pause for ever longer times between the clinician's authentication and the start of
+      * infusion.  actualValue:  the pause;  alarmed:  the long pause warning is issued,
+      * "inactivity timeout" is displayed for 3 seconds, and the clinician must be authenticated
+      * again.
+      * Gap:  the design has no timer for it. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::inactivity_timeout; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 3 [SI::min];
+    }
+  }
+
+  verification <'VA(4)-bolus'> verify_inactivity_timeout_bolus : PCA_VCP {
+    doc /* Pause for ever longer times between the clinician's authentication for a bolus and its
+      * start.  actualValue:  the pause;  alarmed:  the long pause warning is issued,
+      * "inactivity timeout" is displayed for 3 seconds, and the clinician must be authenticated
+      * again.
+      * Gap:  the design has no timer for it. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::inactivity_timeout; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 3 [SI::min];
+    }
+  }
+
+  verification <'VA(5)'> verify_power_supply_failure_alarm : PCA_VCP {
+    doc /* Fail the power supply.  Expected:  the power supply failure alarm is issued.
+      * Gap:  the design has no such alarm:  Power_Control reports only that the supply's voltage
+      * is out of range, which Alarm_Thread never reads. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::power_supply_failure_alarm; }
+    attribute :>> actualValue : Boolean;
+    constraint :>> criterion : ObservedCriterion;
+  }
+
+  verification <'VA(6)'> verify_battery_backup_warning : PCA_VCP {
+    doc /* Interrupt the mains during infusion.  Expected:  the battery-backup warning is issued, and
+      * the infusion rate does not change.
+      * Gap:  the design has no such warning:  Power_Control tells the control panel that the
+      * battery is in use, but not Alarm_Thread. */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    objective { verify PCARequirements::battery_backup_warning; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }

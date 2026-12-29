@@ -53,7 +53,7 @@ The model can also be checked against the standard library, OMG's `sysml.library
 changes to it. It still needs twelve of the SFS library's own files, four small edits, and
 AADL-Library, AADL++ and `AssurancePremis` as before.
 
-This changes two of the model's files, so do it in a second clone. The commands are for macOS or
+This changes three of the model's files, so do it in a second clone. The commands are for macOS or
 Linux.
 
 1. Clone the pump again, beside the first, and work in that folder:
@@ -78,9 +78,9 @@ Linux.
        perl -ni -e 'print unless /:>> waitsForGuard = true;/' ../SFS-additions/FlatStates.sysml
 
 4. In the pump, convert the clock's time to an `Instant`. In SFS, `Clock::currentTime` is one; in
-   the standard library it is a number. Only `Patient_Bolus_Checker.i` reads it, in three places:
+   the standard library it is a number. `Patient_Bolus_Checker.i` and `Boss_Thread.i` read it:
 
-       perl -pi -e 's/localClock\.currentTime/instant(localClock.currentTime as TimeInSeconds)/ unless /being now/' iPCA_Operation_Threads.sysml
+       perl -pi -e 's/localClock\.currentTime/instant(localClock.currentTime as TimeInSeconds)/ unless /being now/' iPCA_Operation_Threads.sysml iPCA_Boss.sysml
 
 5. In `syside.toml`, delete the `std` line, so that Syside uses the standard library that comes with
    it, and add the new folder to `include`:

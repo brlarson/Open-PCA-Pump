@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<urn:URNspec xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ucm.map="http:///ucm/map.ecore" xmlns:urn="http:///urn.ecore" name="URNspec" author="Brian Larson" created="December 10, 2026, 9:30:21&#x202f;AM CST" modified="December 10, 2026, 11:25:39&#x202f;AM CST" specVersion="420" urnVersion="1.27" nextGlobalID="6430">
+<urn:URNspec xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ucm.map="http:///ucm/map.ecore" xmlns:urn="http:///urn.ecore" name="URNspec" author="Brian Larson" created="December 10, 2026, 9:30:21&#x202f;AM CST" modified="December 10, 2026, 11:25:39&#x202f;AM CST" specVersion="420" urnVersion="1.27" nextGlobalID="6433">
   <ucmspec>
     <scenarioGroups name="PCA Scenarios" id="5">
       <scenarios name="Operate UC1.15" id="6" description="normal operation">
+        <initializations value="true" variable="6432"/>
         <initializations value="true" variable="6429"/>
         <preconditions label="" expression="true" description=""/>
         <postconditions label="" expression="true" description=""/>
@@ -45,6 +46,7 @@
         <endPoints enabled="true" mandatory="true" endPoint="207"/>
       </scenarios>
       <scenarios name="Initialize UC1.2-14" id="2291" description="Steps 2 through 14">
+        <initializations value="false" variable="6432"/>
         <initializations value="true" variable="6429"/>
         <preconditions label="" expression="Power=On" description=""/>
         <initializations value="false" variable="724"/>
@@ -101,6 +103,7 @@
         <endPoints enabled="true" mandatory="true" endPoint="509"/>
       </scenarios>
       <scenarios name="UC1" id="2608" description="Normal Operation">
+        <initializations value="false" variable="6432"/>
         <initializations value="true" variable="6429"/>
         <preconditions label="" expression="Power=Off" description=""/>
         <initializations value="false" variable="724"/>
@@ -135,6 +138,7 @@
         <endPoints enabled="true" mandatory="true" endPoint="13"/>
       </scenarios>
       <scenarios name="UC2" id="3541">
+        <initializations value="true" variable="6432"/>
         <initializations value="0" variable="1980"/>
         <initializations value="2" variable="1981"/>
         <initializations value="true" variable="1991"/>
@@ -166,6 +170,7 @@
         <endPoints enabled="true" mandatory="true" endPoint="207"/>
       </scenarios>
       <scenarios name="UC3" id="3546">
+        <initializations value="true" variable="6432"/>
         <initializations value="3" variable="1980"/>
         <initializations value="4" variable="1981"/>
         <initializations value="true" variable="1991"/>
@@ -267,16 +272,16 @@
     <variables name="maximum_safe_dose" id="3647"/>
     <variables name="ICE_detected_hazard" id="3660"/>
     <variables name="safe_to_resume" id="3820"/>
-    <variables name="prior_pump_rate" id="3846" type="enumeration" enumerationType="1826"/>
     <variables name="alarm_inactivation" id="3869" type="enumeration" enumerationType="3868"/>
     <variables name="inactivation_choice" id="4187" type="enumeration" enumerationType="3868"/>
     <variables name="flushed" id="6068"/>
     <variables name="flushing_liquid" id="6075"/>
     <variables name="drug_in_library" id="6429"/>
+    <variables name="Rx_ready" id="6432"/>
     <enumerationTypes name="msg" id="760" values="Touch_Screen_After_Beep,Scan_Your_Badge,Clinician_Not_Authenticated,Scan_Patient_Wristband,Patient_Not_Authenticated,Scan_Drug_Label,Rx_Not_Authenticated,Rx_Exceeds_Hard_Limit,Rx_Exceeds_Soft_Limit,Use_Rx_Anyway,Rx_Approved,Prime_Pump,Prime_Failed,Infusing_Basal_Rate,Infusing_Patient_Bolus,Infusing_Clinician_Bolus,Infusing_KVO_Rate,Drug_Request_Too_Soon" instances="761"/>
     <enumerationTypes name="door" id="1772" values="Open,Closed" instances="1773"/>
     <enumerationTypes name="phases" id="1824" values="Initializing,Operating,Terminating" instances="1825"/>
-    <enumerationTypes name="Infusion_Rate" id="1826" values="zero,KVO,basal,square,bolus,WRONG" instances="2603 3846"/>
+    <enumerationTypes name="Infusion_Rate" id="1826" values="zero,KVO,basal,square,bolus,WRONG" instances="2603"/>
     <enumerationTypes name="Sounds" id="1850" values="Silence,Ping,Squawk,Low_Priority,Medium_Priority,High_Priority" instances="1851"/>
     <enumerationTypes name="OnOff" id="2604" values="On,Off" instances="2605"/>
     <enumerationTypes name="Inactivations" id="3868" values="normal,no_alarm,suspended_alarm,no_sound,suspended_sound" instances="3869 4187"/>
@@ -351,14 +356,14 @@
     <responsibilities name="UC7 Resume Infusion After Stop" id="3409" description="" expression="" respRefs="3410"/>
     <responsibilities name="UC4.2 issue &#xA;Clinician Console  &#xA;alarm/warning" id="3695" description="" expression="" respRefs="3696"/>
     <responsibilities name="U4.3 Control Application&#xA;signals PCA pump" id="3697" description="" expression="" respRefs="3698"/>
-    <responsibilities name="UC4.4 pump KVO rate" id="3701" description="" expression="prior_pump_rate:=pump_rate;&#xA;pump_rate:=KVO;" respRefs="3702"/>
+    <responsibilities name="UC4.4 pump KVO rate" id="3701" description="" expression="pump_rate:=KVO;" respRefs="3702"/>
     <responsibilities name="U4.5 Signal Control&#xA;Application of KVO" id="3707" description="" expression="pump_rate:=KVO;" respRefs="3708"/>
     <responsibilities name="UC4.6 Display &#xA;&quot;Hazard Detected &#xA;by Control Application, &#xA;pump rate=KVO&quot;" id="3711" description="" expression="" respRefs="3712"/>
     <responsibilities name="UC5.1 Clinician Check Patient" id="3799" description="" expression="" respRefs="3800"/>
     <responsibilities name="U5.2 Determine if Safe to Resume" id="3803" description="" expression="" respRefs="3804"/>
     <responsibilities name="UC5.3 Clear Control&#xA;Application Alarm" id="3832" description="" expression="" respRefs="3833"/>
-    <responsibilities name="UC5.4 tell pump to resume" id="3836" description="" expression="" respRefs="3837"/>
-    <responsibilities name="U5.5 Resume Prescribed Infusion" id="3840" description="" expression="pump_rate:=prior_pump_rate;" respRefs="3841"/>
+    <responsibilities name="UC5.4 press Start button" id="3836" description="" expression="" respRefs="3837"/>
+    <responsibilities name="U5.5 Resume Prescribed Infusion" id="3840" description="" expression="pump_rate:=basal;" respRefs="3841"/>
     <responsibilities name="U5.6 Tell Control Application&#xA; infusion resumed" id="3842" description="" expression="" respRefs="3843"/>
     <responsibilities name="U5.7 Indicate Normal &#xA;Operation&#xA;on Clinician Console" id="3847" description="" expression="" respRefs="3848"/>
     <responsibilities name="UC6.1 Command Inactivation" id="3977" description="" expression="" respRefs="3978"/>
@@ -425,6 +430,7 @@
     <responsibilities name="Issue air-in-line&#xA;embolism alarm" id="6331" respRefs="6332"/>
     <responsibilities name="EC12.2 Alarm sounded and&#xA;displayed on clinician console" id="6357" respRefs="6358"/>
     <responsibilities name="EC12.2 Alarm sounded and&#xA;displayed on control panel" id="6363" respRefs="6364"/>
+    <responsibilities name="UC1.9 get ready to infuse" id="6430" description="" expression="Rx_ready:=true;" respRefs="6431"/>
     <specDiagrams xsi:type="ucm.map:UCMmap" name="UC1" id="2" description="Normal Operation of PCA Pump (UC1)">
       <nodes xsi:type="ucm.map:StartPoint" name="power-off" id="11" description="precondition of use case 1" x="85" y="194" succ="//@urndef/@specDiagrams.0/@connections.0" scenarioStartPoints="//@ucmspec/@scenarioGroups.0/@scenarios.4/@startPoints.0">
         <label/>
@@ -526,7 +532,7 @@
       </nodes>
       <nodes xsi:type="ucm.map:EndPoint" name="UC1.2-14 end" id="61" description="end of initialization" x="325" y="688" pred="//@urndef/@specDiagrams.1/@connections.13" outBindings="//@urndef/@specDiagrams.0/@nodes.2/@bindings.0/@out.0">
         <label deltaX="-58" deltaY="-25"/>
-        <postcondition deltaX="-18" deltaY="-47" label="finish initialization" expression="Power=On and not POSTfail and not AudioFail and Rx_ok and &#xA;clinician_ok and door=Closed and hard_ok and needle_in_vein and&#xA;patient_ok and phase=Operating and primed and tube_attached and &#xA;vial_inserted and pump_rate=basal" description=""/>
+        <postcondition deltaX="-18" deltaY="-47" label="finish initialization" expression="Power=On and not POSTfail and not AudioFail and Rx_ok and &#xA;clinician_ok and door=Closed and hard_ok and needle_in_vein and&#xA;patient_ok and phase=Operating and primed and tube_attached and &#xA;vial_inserted and pump_rate=basal and Rx_ready" description=""/>
       </nodes>
       <nodes xsi:type="ucm.map:Stub" name="POST" id="76" description="Power-On Self-Test" x="806" y="94" contRef="53" succ="//@urndef/@specDiagrams.1/@connections.1 //@urndef/@specDiagrams.1/@connections.40" pred="//@urndef/@specDiagrams.1/@connections.30">
         <label deltaX="3" deltaY="1"/>
@@ -605,7 +611,7 @@
       <nodes xsi:type="ucm.map:OrFork" name="Check Clinician Authentication" id="783" x="911" y="262" contRef="53" succ="//@urndef/@specDiagrams.1/@connections.18 //@urndef/@specDiagrams.1/@connections.19" pred="//@urndef/@specDiagrams.1/@connections.3"/>
       <nodes xsi:type="ucm.map:EndPoint" name="Initialization Failure" id="785" x="1305" y="192" pred="//@urndef/@specDiagrams.1/@connections.24" outBindings="//@urndef/@specDiagrams.0/@nodes.2/@bindings.0/@out.1" scenarioEndPoints="//@ucmspec/@scenarioGroups.0/@scenarios.2/@endPoints.0">
         <label/>
-        <postcondition deltaX="-40" deltaY="-20" label="" expression="!clinician_authentic or !patient_authentic or !Rx_authentic or !hard_ok&#xA;or (soft_limit and !approve_soft_limit) or POSTfail or AudioFail or !primed" description=""/>
+        <postcondition deltaX="-40" deltaY="-20" label="" expression="!drug_in_library or !clinician_authentic or !patient_authentic or !Rx_authentic or !hard_ok&#xA;or (soft_limit and !approve_soft_limit) or POSTfail or AudioFail or !primed" description=""/>
       </nodes>
       <nodes xsi:type="ucm.map:RespRef" name="RespRef792" id="792" x="1038" y="247" contRef="53" succ="//@urndef/@specDiagrams.1/@connections.20" pred="//@urndef/@specDiagrams.1/@connections.19" respDef="791">
         <label/>
@@ -788,7 +794,7 @@
     <specDiagrams xsi:type="ucm.map:UCMmap" name="operate" id="204" description="use case 1 step 15" parentStub="//@urndef/@specDiagrams.0/@nodes.3/@bindings.0">
       <nodes xsi:type="ucm.map:StartPoint" name="initialize finished" id="205" description="Begin basal-rate infusion" x="-49" y="275" succ="//@urndef/@specDiagrams.3/@connections.0" inBindings="//@urndef/@specDiagrams.0/@nodes.3/@bindings.0/@in.0" scenarioStartPoints="//@ucmspec/@scenarioGroups.0/@scenarios.0/@startPoints.0 //@ucmspec/@scenarioGroups.0/@scenarios.5/@startPoints.0 //@ucmspec/@scenarioGroups.0/@scenarios.6/@startPoints.0">
         <label/>
-        <precondition deltaX="21" deltaY="-49" label="begin operating" expression="Power=On and not POSTfail and not AudioFail and Rx_ok and &#xA;clinician_ok and door=Closed and hard_ok and needle_in_vein and&#xA;patient_ok and phase=Operating and primed and tube_attached and &#xA;vial_inserted and pump_rate=basal" description=""/>
+        <precondition deltaX="21" deltaY="-49" label="begin operating" expression="Power=On and not POSTfail and not AudioFail and Rx_ok and &#xA;clinician_ok and door=Closed and hard_ok and needle_in_vein and&#xA;patient_ok and phase=Operating and primed and tube_attached and &#xA;vial_inserted and pump_rate=basal and Rx_ready" description=""/>
       </nodes>
       <nodes xsi:type="ucm.map:EndPoint" name="UC1.16-19" id="207" description="stop button pressed" x="429" y="248" pred="//@urndef/@specDiagrams.3/@connections.1" outBindings="//@urndef/@specDiagrams.0/@nodes.3/@bindings.0/@out.0" scenarioEndPoints="//@ucmspec/@scenarioGroups.0/@scenarios.0/@endPoints.0 //@ucmspec/@scenarioGroups.0/@scenarios.5/@endPoints.0 //@ucmspec/@scenarioGroups.0/@scenarios.6/@endPoints.0">
         <label deltaX="31" deltaY="-2"/>
@@ -1144,7 +1150,7 @@
       </nodes>
       <nodes xsi:type="ucm.map:EndPoint" name="Hard or Soft Limit or Drug not in  Library" id="2374" x="816" y="117" pred="//@urndef/@specDiagrams.6/@connections.20" outBindings="//@urndef/@specDiagrams.1/@nodes.15/@bindings.0/@out.1">
         <label deltaX="4" deltaY="-3"/>
-        <postcondition deltaX="-40" deltaY="-20" label="" expression="(!hard_ok or (soft_limit and !approve_soft_limit)) and !Rx_ok" description=""/>
+        <postcondition deltaX="-40" deltaY="-20" label="" expression="(!drug_in_library or !hard_ok or (soft_limit and !approve_soft_limit)) and !Rx_ok" description=""/>
       </nodes>
       <nodes xsi:type="ucm.map:RespRef" name="RespRef2545" id="2545" x="818" y="274" contRef="4884" succ="//@urndef/@specDiagrams.6/@connections.5" pred="//@urndef/@specDiagrams.6/@connections.18" respDef="2544">
         <label deltaX="-53" deltaY="-39"/>
@@ -1167,13 +1173,16 @@
       <nodes xsi:type="ucm.map:DirectionArrow" name="DirectionArrow5997" id="5997" x="708" y="254" contRef="4884" succ="//@urndef/@specDiagrams.6/@connections.16" pred="//@urndef/@specDiagrams.6/@connections.3"/>
       <nodes xsi:type="ucm.map:DirectionArrow" name="DirectionArrow5998" id="5998" x="703" y="319" contRef="4884" succ="//@urndef/@specDiagrams.6/@connections.17" pred="//@urndef/@specDiagrams.6/@connections.2"/>
       <nodes xsi:type="ucm.map:DirectionArrow" name="DirectionArrow5999" id="5999" x="790" y="302" contRef="4884" succ="//@urndef/@specDiagrams.6/@connections.18" pred="//@urndef/@specDiagrams.6/@connections.4"/>
-      <nodes xsi:type="ucm.map:DirectionArrow" name="DirectionArrow6000" id="6000" x="722" y="397" succ="//@urndef/@specDiagrams.6/@connections.19" pred="//@urndef/@specDiagrams.6/@connections.1"/>
+      <nodes xsi:type="ucm.map:DirectionArrow" name="DirectionArrow6000" id="6000" x="722" y="397" succ="//@urndef/@specDiagrams.6/@connections.19" pred="//@urndef/@specDiagrams.6/@connections.21"/>
       <nodes xsi:type="ucm.map:DirectionArrow" name="DirectionArrow6001" id="6001" x="807" y="158" contRef="4884" succ="//@urndef/@specDiagrams.6/@connections.20" pred="//@urndef/@specDiagrams.6/@connections.12"/>
-      <contRefs xsi:type="ucm.map:ComponentRef" name="ComponentRef4884" id="4884" x="489" y="142" width="452" height="237" contDef="48" nodes="646 648 5943 5966 5973 2545 2547 5991 5992 5994 5995 5997 5998 5999 6001">
+      <nodes xsi:type="ucm.map:RespRef" name="RespRef6431" id="6431" x="742" y="367" contRef="4884" succ="//@urndef/@specDiagrams.6/@connections.21" pred="//@urndef/@specDiagrams.6/@connections.1" respDef="6430">
+        <label deltaX="-74" deltaY="-30"/>
+      </nodes>
+      <contRefs xsi:type="ucm.map:ComponentRef" name="ComponentRef4884" id="4884" x="489" y="142" width="452" height="269" contDef="48" nodes="646 648 5943 5966 5973 2545 2547 5991 5992 5994 5995 5997 5998 5999 6001 6431">
         <label/>
       </contRefs>
       <connections xsi:type="ucm.map:NodeConnection" source="634" target="5943"/>
-      <connections xsi:type="ucm.map:NodeConnection" source="646" target="6000" outBindings="//@urndef/@specDiagrams.6/@nodes.2/@bindings.0/@out.0"/>
+      <connections xsi:type="ucm.map:NodeConnection" source="646" target="6431" outBindings="//@urndef/@specDiagrams.6/@nodes.2/@bindings.0/@out.0"/>
       <connections xsi:type="ucm.map:NodeConnection" source="648" target="5998" outBindings="//@urndef/@specDiagrams.6/@nodes.3/@bindings.0/@out.0"/>
       <connections xsi:type="ucm.map:NodeConnection" source="648" target="5997" outBindings="//@urndef/@specDiagrams.6/@nodes.3/@bindings.0/@out.1"/>
       <connections xsi:type="ucm.map:NodeConnection" source="646" target="5999" outBindings="//@urndef/@specDiagrams.6/@nodes.2/@bindings.0/@out.1"/>
@@ -1197,6 +1206,7 @@
       <connections xsi:type="ucm.map:NodeConnection" source="5999" target="2545"/>
       <connections xsi:type="ucm.map:NodeConnection" source="6000" target="635"/>
       <connections xsi:type="ucm.map:NodeConnection" source="6001" target="2374"/>
+      <connections xsi:type="ucm.map:NodeConnection" source="6431" target="6000"/>
     </specDiagrams>
     <specDiagrams xsi:type="ucm.map:UCMmap" name="UC2" id="341" description="Patient-Requested Bolus (UC2)" parentStub="//@urndef/@specDiagrams.3/@nodes.4/@bindings.0">
       <nodes xsi:type="ucm.map:StartPoint" name="patent presses button" id="342" description="Patient requested " x="146" y="198" contRef="2135" succ="//@urndef/@specDiagrams.7/@connections.0" inBindings="//@urndef/@specDiagrams.3/@nodes.4/@bindings.0/@in.0" scenarioStartPoints="//@ucmspec/@scenarioGroups.0/@scenarios.8/@startPoints.0">
@@ -1347,8 +1357,8 @@
       <nodes xsi:type="ucm.map:RespRef" name="RespRef3833" id="3833" x="700" y="355" contRef="3796" succ="//@urndef/@specDiagrams.9/@connections.11" pred="//@urndef/@specDiagrams.9/@connections.9" respDef="3832">
         <label/>
       </nodes>
-      <nodes xsi:type="ucm.map:RespRef" name="RespRef3837" id="3837" x="90" y="316" contRef="3666" succ="//@urndef/@specDiagrams.9/@connections.12" pred="//@urndef/@specDiagrams.9/@connections.11" respDef="3836">
-        <label deltaX="-23" deltaY="5"/>
+      <nodes xsi:type="ucm.map:RespRef" name="RespRef3837" id="3837" x="691" y="386" contRef="3796" succ="//@urndef/@specDiagrams.9/@connections.12" pred="//@urndef/@specDiagrams.9/@connections.11" respDef="3836">
+        <label deltaX="-53" deltaY="-31"/>
       </nodes>
       <nodes xsi:type="ucm.map:RespRef" name="RespRef3841" id="3841" x="390" y="402" contRef="494" succ="//@urndef/@specDiagrams.9/@connections.13" pred="//@urndef/@specDiagrams.9/@connections.12" respDef="3840">
         <label deltaX="-12" deltaY="13"/>
@@ -1365,10 +1375,10 @@
       <contRefs xsi:type="ucm.map:ComponentRef" name="ComponentRef494" id="494" x="279" y="57" width="252" height="418" contDef="493" nodes="3702 3708 3712 3717 3841 3843" parent="492">
         <label/>
       </contRefs>
-      <contRefs xsi:type="ucm.map:ComponentRef" name="ComponentRef3666" id="3666" x="17" y="42" width="184" height="446" contDef="3665" nodes="3670 3696 3698 3837 3848">
+      <contRefs xsi:type="ucm.map:ComponentRef" name="ComponentRef3666" id="3666" x="17" y="42" width="184" height="446" contDef="3665" nodes="3670 3696 3698 3848">
         <label/>
       </contRefs>
-      <contRefs xsi:type="ucm.map:ComponentRef" name="ComponentRef3796" id="3796" x="614" y="38" width="217" height="380" contDef="40" nodes="3800 3804 3814 3833">
+      <contRefs xsi:type="ucm.map:ComponentRef" name="ComponentRef3796" id="3796" x="614" y="38" width="217" height="380" contDef="40" nodes="3800 3804 3814 3833 3837">
         <label/>
       </contRefs>
       <connections xsi:type="ucm.map:NodeConnection" source="3670" target="3696"/>
@@ -1526,7 +1536,7 @@
     <specDiagrams xsi:type="ucm.map:UCMmap" name="UC9" id="1775" description="Prime the pump" parentStub="//@urndef/@specDiagrams.1/@nodes.12/@bindings.0">
       <nodes xsi:type="ucm.map:StartPoint" name="UC1.12start" id="1776" description="Beginning of Priming Process" x="80" y="193" succ="//@urndef/@specDiagrams.12/@connections.0" inBindings="//@urndef/@specDiagrams.1/@nodes.12/@bindings.0/@in.0">
         <label/>
-        <precondition deltaX="40" deltaY="-17" label="" expression="true"/>
+        <precondition deltaX="40" deltaY="-17" label="" expression="Rx_ready"/>
       </nodes>
       <nodes xsi:type="ucm.map:EndPoint" name="UC1.12end" id="1778" description="done priming" x="105" y="374" pred="//@urndef/@specDiagrams.12/@connections.8" outBindings="//@urndef/@specDiagrams.1/@nodes.12/@bindings.0/@out.0">
         <label/>

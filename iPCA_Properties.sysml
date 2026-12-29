@@ -49,18 +49,18 @@ package iPCA_Properties {
 
   // drug flow
 
-  attribute Commanded_Drug_Flow_Rate_Tolerance : iPCA_Types::FlowRate = 1.0 [SI::mL/SI::h] {
-    doc /* the pump must move fluid within this tolerance;  applies to
+  attribute Commanded_Drug_Flow_Rate_Tolerance : iPCA_Types::FlowRate = 0.5 [SI::mL/SI::h] {
+    doc /* the pump must move fluid within this tolerance (R4.1.0(3);  AADL's 1.0);  applies to
       * iPCA_Peripherals::Mechanical_Pump_func */ }
-  attribute Measured_Drug_Flow_Rate_Tolerance : iPCA_Types::FlowRate = 1.0 [SI::mL/SI::h] {
-    doc /* the flow sensors must be accurate to within this tolerance;  applies to
+  attribute Measured_Drug_Flow_Rate_Tolerance : iPCA_Types::FlowRate = 0.1 [SI::mL/SI::h] {
+    doc /* the flow sensors' accuracy must be within this (R5.1.0(1);  AADL's 1.0);  applies to
       * iPCA_Peripherals::Upstream_Monitor_func, iPCA_Peripherals::Downstream_Monitor_func */ }
   attribute Maximum_Drug_Per_Hour_Tolerance : iPCA_Types::DrugVolume = 3.0 [SI::mL] {
     doc /* buffer volume for max drug per hour to drop to KVO rate before exceeding;  applies to
       * iPCA_Operation_Threads::Max_Drug_Per_Hour_Watcher */ }
 
   attribute Drug_Library_Size : Natural = 500;
-  attribute Fault_Log_Size : Natural = 150 { doc /* maximum number of fault log records */ }
+  attribute Fault_Log_Size : Natural = 1000 { doc /* fault log records (R5.6.0(7));  AADL's 150 */ }
   attribute Event_Log_Size : Natural = 1500 { doc /* maximum number of event log records */ }
 
   attribute KVO_Rate_Constant : iPCA_Types::FlowRate = 1.0 [SI::mL/SI::h] { doc /* keep-vein-open rate */ }

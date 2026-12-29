@@ -240,13 +240,52 @@ package iPCA_Types {
   attribute def FaultLog {
     doc /* records of faults (BLESS fault_log, array [Fault_Log_Size] of fault_record;
       * Fault_Log) */
-    attribute records : FaultRecord[0..150] ordered nonunique;
+    attribute records : FaultRecord[0..1000] ordered nonunique;
   }
 
   attribute def EventRecord {
     doc /* record of an event for the log (BLESS event_record;  Event_Record, a union of
       * Start_Patient_Bolus_Event and Stop_Patient_Bolus_Event) */
     attribute time_stamp : Domain::TimeInSeconds;
+    attribute what : LoggedEvent { doc /* SFS new (2026-12-29):  what happened then */ }
+  }
+
+  enum def LoggedEvent {
+    doc /* SFS new (2026-12-29):  what an EventRecord records;  so far, what Boss_Thread, the event
+      * log's one source, senses or does */
+    enum Power_On { doc /* the power switch was pressed */ }
+    enum POST_Failed { doc /* power-on self-test failed */ }
+    enum POST_Passed { doc /* power-on self-test passed */ }
+    enum Audio_Confirmed { doc /* the clinician heard the beep and pressed stop */ }
+    enum Audio_Not_Confirmed { doc /* nobody pressed stop in time */ }
+    enum Badge_Scanned;
+    enum Clinician_Authenticated;
+    enum Clinician_Not_Authenticated;
+    enum Wristband_Scanned;
+    enum Patient_Authenticated;
+    enum Patient_Not_Authenticated;
+    enum Prescription_Scanned;
+    enum Prescription_Authenticated;
+    enum Prescription_Not_Authenticated;
+    enum Drug_Not_In_Library;
+    enum Hard_Limit_Violated;
+    enum Soft_Limit_Rejected { doc /* the clinician rejected a soft limit exception */ }
+    enum Prescription_Approved;
+    enum Door_Closed { doc /* the vial is inserted */ }
+    enum Ready_To_Prime { doc /* the time to attach the tube is over */ }
+    enum Priming_Started;
+    enum Priming_Stopped { doc /* by the stop button:  the pump is primed */ }
+    enum Priming_Failed { doc /* not stopped in time */ }
+    enum Infusion_Started;
+    enum Infusion_Stopped { doc /* by the stop button */ }
+    enum Infusion_Resumed { doc /* by the start button, after a stop */ }
+    enum Start_Pressed { doc /* while infusing:  resumes only from a KVO rate commanded over the network */ }
+    enum Infusion_Ended { doc /* stop pressed again after a stop */ }
+    enum Failure_Acknowledged { doc /* the stop button, pressed after a failure, ends the infusion */ }
+    enum Failure_Timed_Out { doc /* nobody pressed stop after a failure:  the infusion ends */ }
+    enum Needle_Removed;
+    enum Vial_Removed;
+    enum Turned_Off;
   }
 
   attribute def StartPatientBolusEvent { doc /* (Start_Patient_Bolus_Event) */ }

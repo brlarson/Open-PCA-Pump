@@ -179,9 +179,9 @@ package PCAScenarioVariables {
     }
 
     attribute Rx_ready : Boolean {
-      doc /* the pump is ready to infuse the approved prescription (added 2026-12-28;  no map has
-        * it):  Rate_Controller, told by Boss_Thread's begin_infusion on prescription_okay, past
-        * CheckPBR, in RxApproved, where it can be primed */
+      doc /* the pump is ready to infuse the approved prescription (added 2026-12-28;  to the
+        * maps, 2026-12-29):  Rate_Controller, told by Boss_Thread's begin_infusion on
+        * prescription_okay, past CheckPBR, in RxApproved, where it can be primed */
     }
 
     // preparing the infusion (UC1.10 .. UC1.14;  EC6)
@@ -208,10 +208,6 @@ package PCAScenarioVariables {
     // infusing (UC1.15, UC2, UC3, UC5, UC7;  EC1)
     attribute pump_rate : PumpingMode {
       doc /* UCM Infusion_Rate:  the value at Rate_Controller's Pumping_Mode */
-    }
-    attribute prior_pump_rate : PumpingMode {
-      doc /* the rate before a KVO rate commanded over the network (UC4.4).  The map resumes it;
-        * since 2026-12-28 the pump, and UC5.5, resume the basal rate */
     }
     attribute patient_bolus_request : Boolean = iPCA_Assertions::PATIENT_BUTTON_REQUEST {
       doc /* the event patient_button_request at Patient_Bolus_Checker (the patient button's

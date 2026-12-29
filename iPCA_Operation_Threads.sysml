@@ -507,7 +507,7 @@ package iPCA_Operation_Threads {
         }
         then WaitForStart;
 
-      transition prd_timeout : DispatchTransition  // priming done, wait for start (BLESS prd:  on dispatch end_priming or timeout (begin_priming) Prime_Time)
+      transition prd_timeout : DispatchTransition  // priming failed (Boss_Thread's EC6), stop pumping (BLESS prd:  on dispatch end_priming or timeout (begin_priming) Prime_Time)
         first Priming
         if Timeout(begin_priming, iPCA_Properties::Prime_Time_s)
         do action {

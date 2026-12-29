@@ -68,8 +68,8 @@ package iPCA_Boss {
       doc
       /*
        * SFS (2026-12-16):  what it sends is the new event record, as Event_Logger_Thread's
-       * log_event assumes (Operation_Process.i's le_value).  It holds of every send via
-       * log_event, there being none:  the state machine sends nothing via log_event.
+       * log_event assumes (Operation_Process.i's le_value).  The state machine makes each record
+       * and sends it at once (2026-12-29);  not proved, as nothing about this thread is.
        */
       @Assert{k=AssertKind::value; f="<< log_eventValue : := "+
         "I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>";}
@@ -108,6 +108,18 @@ package iPCA_Boss {
        *
        * UC1_13, the stop button while priming, sends end_priming (2026-12-28), as EC6 does:  the
        * annex only showed the next message, and priming went on until Rate_Controller's time-out.
+       *
+       * EC6, priming not stopped within Prime_Time_s, is a failure (decided 2026-12-29):  it sends
+       * priming_failure, for which Alarm_Thread, in normal, warns;  the annex only showed the
+       * message.  Rate_Controller stops pumping at the same time-out (prd_timeout), and as no state
+       * from there on heeds the start button, no infusion follows.
+       *
+       * Each transition sends one record of what it sensed or did via log_event (2026-12-29);  the
+       * annex sent none.  UC1_3 and UC1_17 don't:  each follows another at the same instant, and a
+       * second record then could overwrite the first at the logger's port.
+       *
+       * The time-outs are the annex's, and Prime_Time_s iPCA_Properties.aadl's.  Neither the
+       * Requirements nor the use case maps give their durations;  they are to be validated.
        *
        * Changed to conform to PCAUseCase's Normal_Operation (UC1, 2026-12-10;  BossConformance says where each state and
        * transition is in UC1):  the states of UC2, UC3 and
@@ -163,6 +175,9 @@ package iPCA_Boss {
           then send display_message.itm via display_message;
           then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence;
           then send sound_type.itm via sound_type;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Power_On);
+          then send log_event.itm via log_event;
           then done;
         }
         then EC4_POST;
@@ -178,6 +193,9 @@ package iPCA_Boss {
           then send display_message.itm via display_message;
           then assign sound_type.itm.value := iPCA_Types::PcaSound::Beep;
           then send sound_type.itm via sound_type;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::POST_Failed);
+          then send log_event.itm via log_event;
           then done;
         }
         then EC4_POST_fail;
@@ -189,6 +207,9 @@ package iPCA_Boss {
           first start;
           then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence;
           then send sound_type.itm via sound_type;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_17_display_remove_needle;
@@ -204,6 +225,9 @@ package iPCA_Boss {
           then send display_message.itm via display_message;
           then assign sound_type.itm.value := iPCA_Types::PcaSound::Beep;
           then send sound_type.itm via sound_type;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::POST_Passed);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_2_make_sound;
@@ -215,6 +239,9 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Audio_Confirmed);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_3_display_scan_badge;
@@ -228,6 +255,9 @@ package iPCA_Boss {
           then send display_message.itm via display_message;
           then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence;
           then send sound_type.itm via sound_type;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Audio_Not_Confirmed);
+          then send log_event.itm via log_event;
           then done;
         }
         then EC17_audio_fail;
@@ -239,6 +269,9 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_17_display_remove_needle;
@@ -246,6 +279,13 @@ package iPCA_Boss {
       transition EC17a_timeout : DispatchTransition
         first EC17_audio_fail
         if Timeout(post_done, 15.0)
+        do action {
+          first start;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+          then send log_event.itm via log_event;
+          then done;
+        }
         then UC1_17_display_remove_needle;
 
       transition UC1_3 : Transition  // scan badge
@@ -267,6 +307,9 @@ package iPCA_Boss {
           then accept AadlEvent via scan_done {
             @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
           then send new AadlEvent() via authenticate_clinician;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Badge_Scanned);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_4_authenticate_clinician;
@@ -281,6 +324,9 @@ package iPCA_Boss {
           then assign display_message.itm.value := iPCA_Types::Message::Scan_Wristband;
           then send display_message.itm via display_message;
           then send new AadlEvent() via do_scan;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Authenticated);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_5_display_scan_wristband;
@@ -294,6 +340,9 @@ package iPCA_Boss {
             @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
           then assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated;
           then send display_message.itm via display_message;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Not_Authenticated);
+          then send log_event.itm via log_event;
           then done;
         }
         then EC14_clinician_authentication_fail;
@@ -305,6 +354,9 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_17_display_remove_needle;
@@ -312,6 +364,13 @@ package iPCA_Boss {
       transition EC14a_timeout : DispatchTransition
         first EC14_clinician_authentication_fail
         if Timeout(authenticate_clinician, 90.0)
+        do action {
+          first start;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+          then send log_event.itm via log_event;
+          then done;
+        }
         then UC1_17_display_remove_needle;
 
       transition UC1_5 : DispatchTransition  // wristband scan
@@ -322,6 +381,9 @@ package iPCA_Boss {
           then accept AadlEvent via scan_done {
             @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
           then send new AadlEvent() via authenticate_patient;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Wristband_Scanned);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_6_authenticate_patient;
@@ -336,6 +398,9 @@ package iPCA_Boss {
           then assign display_message.itm.value := iPCA_Types::Message::Scan_Rx;
           then send display_message.itm via display_message;
           then send new AadlEvent() via do_scan;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Patient_Authenticated);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_7_display_scan_Rx;
@@ -349,6 +414,9 @@ package iPCA_Boss {
             @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
           then assign display_message.itm.value := iPCA_Types::Message::Patient_Not_Authenticated;
           then send display_message.itm via display_message;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Patient_Not_Authenticated);
+          then send log_event.itm via log_event;
           then done;
         }
         then EC15_patient_authentication_fail;
@@ -360,6 +428,9 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_17_display_remove_needle;
@@ -367,6 +438,13 @@ package iPCA_Boss {
       transition EC15a_timeout : DispatchTransition
         first EC15_patient_authentication_fail
         if Timeout(authenticate_patient, 90.0)
+        do action {
+          first start;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+          then send log_event.itm via log_event;
+          then done;
+        }
         then UC1_17_display_remove_needle;
 
       transition UC1_7 : DispatchTransition  // scan vial
@@ -377,6 +455,9 @@ package iPCA_Boss {
           then accept AadlEvent via scan_done {
             @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
           then send new AadlEvent() via authenticate_prescription;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Scanned);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_8_authenticate_Rx;
@@ -389,6 +470,9 @@ package iPCA_Boss {
           then accept AadlEvent via authentication_pass {
             @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
           then send new AadlEvent() via check_prescription;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Authenticated);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_9_drug_check;
@@ -402,6 +486,9 @@ package iPCA_Boss {
             @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
           then assign display_message.itm.value := iPCA_Types::Message::Prescription_Not_Authenticated;
           then send display_message.itm via display_message;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Not_Authenticated);
+          then send log_event.itm via log_event;
           then done;
         }
         then EC16_Rx_authentication_fail;
@@ -413,6 +500,9 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_17_display_remove_needle;
@@ -420,6 +510,13 @@ package iPCA_Boss {
       transition EC16a_timeout : DispatchTransition
         first EC16_Rx_authentication_fail
         if Timeout(authenticate_prescription, 90.0)
+        do action {
+          first start;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+          then send log_event.itm via log_event;
+          then done;
+        }
         then UC1_17_display_remove_needle;
 
       transition UC1_9a : DispatchTransition  // drug not in library
@@ -431,6 +528,9 @@ package iPCA_Boss {
             @Assert{k=AssertKind::post; f="<< drug_not_in_library@now >>";} }
           then assign display_message.itm.value := iPCA_Types::Message::drug_not_in_library;
           then send display_message.itm via display_message;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Drug_Not_In_Library);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_9_drug_not_in_library;
@@ -442,6 +542,9 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_17_display_remove_needle;
@@ -449,6 +552,13 @@ package iPCA_Boss {
       transition UC1_9b_timeout : DispatchTransition
         first UC1_9_drug_not_in_library
         if Timeout(check_prescription, 90.0)
+        do action {
+          first start;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+          then send log_event.itm via log_event;
+          then done;
+        }
         then UC1_17_display_remove_needle;
 
       transition EC3 : DispatchTransition  // check hard limits
@@ -460,6 +570,9 @@ package iPCA_Boss {
             @Assert{k=AssertKind::post; f="<< hard_limit_violated@now >>";} }
           then assign display_message.itm.value := iPCA_Types::Message::hard_limit_violated;
           then send display_message.itm via display_message;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Hard_Limit_Violated);
+          then send log_event.itm via log_event;
           then done;
         }
         then EC3_hard_limit_fail;
@@ -471,6 +584,9 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_17_display_remove_needle;
@@ -478,6 +594,13 @@ package iPCA_Boss {
       transition EC3a_timeout : DispatchTransition
         first EC3_hard_limit_fail
         if Timeout(hard_limit_violated, 90.0)
+        do action {
+          first start;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+          then send log_event.itm via log_event;
+          then done;
+        }
         then UC1_17_display_remove_needle;
 
       transition EC2 : DispatchTransition  // check soft limits
@@ -489,6 +612,9 @@ package iPCA_Boss {
             @Assert{k=AssertKind::post; f="<< reject_soft_limit_exception@now >>";} }
           then assign display_message.itm.value := iPCA_Types::Message::Soft_Limit_Rejected;
           then send display_message.itm via display_message;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Soft_Limit_Rejected);
+          then send log_event.itm via log_event;
           then done;
         }
         then EC2_soft_limit_rejected;
@@ -500,6 +626,9 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_17_display_remove_needle;
@@ -507,6 +636,13 @@ package iPCA_Boss {
       transition EC2a_timeout : DispatchTransition
         first EC2_soft_limit_rejected
         if Timeout(reject_soft_limit_exception, 90.0)
+        do action {
+          first start;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+          then send log_event.itm via log_event;
+          then done;
+        }
         then UC1_17_display_remove_needle;
 
       transition UC1_9c : DispatchTransition  // prescription approved:  tell rate controller, which gets it ready
@@ -519,6 +655,9 @@ package iPCA_Boss {
           then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_and_Close_Door;
           then send display_message.itm via display_message;
           then send new AadlEvent() via begin_infusion;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Approved);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_10_display_insert_vial;
@@ -532,6 +671,9 @@ package iPCA_Boss {
             @Assert{k=AssertKind::post; f="<< door_closed@now >>";} }
           then assign display_message.itm.value := iPCA_Types::Message::Attach_Tube;
           then send display_message.itm via display_message;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Door_Closed);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_11_display_attach_tube;
@@ -543,6 +685,9 @@ package iPCA_Boss {
           first start;
           then assign display_message.itm.value := iPCA_Types::Message::Press_start_to_begin_priming;
           then send display_message.itm via display_message;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Ready_To_Prime);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_12_display_prime_pump;
@@ -557,6 +702,9 @@ package iPCA_Boss {
           then assign display_message.itm.value := iPCA_Types::Message::Press_stop_to_end_priming;
           then send display_message.itm via display_message;
           then send new AadlEvent() via begin_priming;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Priming_Started);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_12_prime_start;
@@ -571,6 +719,9 @@ package iPCA_Boss {
           then assign display_message.itm.value := iPCA_Types::Message::Insert_Needle_Then_Press_Start;
           then send display_message.itm via display_message;
           then send new AadlEvent() via end_priming;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Priming_Stopped);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_13_display_insert_needle;
@@ -583,6 +734,10 @@ package iPCA_Boss {
           then assign display_message.itm.value := iPCA_Types::Message::Priming_Failure;
           then send display_message.itm via display_message;
           then send new AadlEvent() via end_priming;
+          then send new AadlEvent() via priming_failure;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Priming_Failed);
+          then send log_event.itm via log_event;
           then done;
         }
         then EC6_display_priming_fail;
@@ -594,6 +749,9 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_17_display_remove_needle;
@@ -601,6 +759,13 @@ package iPCA_Boss {
       transition EC6a_timeout : DispatchTransition
         first EC6_display_priming_fail
         if Timeout(begin_priming, 90.0)
+        do action {
+          first start;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+          then send log_event.itm via log_event;
+          then done;
+        }
         then UC1_17_display_remove_needle;
 
       transition UC1_15 : DispatchTransition  // start infusion
@@ -611,6 +776,9 @@ package iPCA_Boss {
           then accept AadlEvent via start_button_pressed {
             @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
           then send new AadlEvent() via begin_infusion;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Started);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_15_continue_basal;
@@ -623,6 +791,9 @@ package iPCA_Boss {
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then send new AadlEvent() via halt_infusion;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Stopped);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_16_stop_button_pressed;
@@ -635,6 +806,9 @@ package iPCA_Boss {
           then accept AadlEvent via start_button_pressed {
             @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
           then send new AadlEvent() via begin_infusion;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Resumed);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_15_continue_basal;
@@ -647,6 +821,9 @@ package iPCA_Boss {
           then accept AadlEvent via start_button_pressed {
             @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
           then send new AadlEvent() via begin_infusion;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Start_Pressed);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_15_continue_basal;
@@ -658,6 +835,9 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Ended);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_17_display_remove_needle;
@@ -683,6 +863,9 @@ package iPCA_Boss {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then assign display_message.itm.value := iPCA_Types::Message::Remove_Vial_Then_Press_Stop;
           then send display_message.itm via display_message;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Needle_Removed);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_18_display_remove_vial;
@@ -696,6 +879,9 @@ package iPCA_Boss {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then assign display_message.itm.value := iPCA_Types::Message::turn_off;
           then send display_message.itm via display_message;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Vial_Removed);
+          then send log_event.itm via log_event;
           then done;
         }
         then UC1_19_display_turn_off_pump;
@@ -707,6 +893,9 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via turn_off {
             @Assert{k=AssertKind::post; f="<< turn_off@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Turned_Off);
+          then send log_event.itm via log_event;
           then done;
         }
         then Power_Down;

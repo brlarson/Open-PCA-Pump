@@ -17,6 +17,8 @@ package PCARequirements {
    *     network_loss_reactivates_alarms);  R5.5.0(8) and R5.8.0(7) are "(removed)", and left out;
    *     R5.7.0(5), resuming infusion over the network, the Requirements have, but was removed here
    *     (2026-12-28):  infusion is resumed only at the pump, by the start button (R5.5.0(22));
+   *     R4.1.0(5), minimum KVO flow rate, is given a tolerance here (2026-12-29), basal infusion's;
+   *     and R5.8.0(3), reservoir tolerance, is narrowed from 1 ml to 0.1 (2026-12-29);
    *   - two requirements are named max dose warning (R4.2.0(5), R4.3.0(7)), and two empty-reservoir
    *     alarm (R5.8.0(10), R6.2.0(7)):  named here for the bolus and for what each says.
    *
@@ -62,10 +64,11 @@ package PCARequirements {
    * communication subsystem's NIC;  the security thread the security process's controller.
    * Labeling's requirements are allocated to labeling, not to the architecture, so nothing here.
    *
-   * What reading the Requirements against the use cases found (none changed here):
+   * What reading the Requirements against the use cases found (only the citations
+   * are corrected here, in each requirement's steps and the comment above them):
    *   - R4.1.0(3) cites UC1.12 (priming):  it bears on UC1.14-15, basal infusion;  R5.8.0(9) and
    *     (10) cite EC2 and EC3:  they are EC20 and EC21;  R6.2.0(8) cites EC23b:  it is EC22b;
-   *     R5.4.1(3) cites EC22, whose item a) is missing:  EC5 has its alarms;
+   *     (R5.4.1(3)'s EC22 is right, its item a);  this model had left that item out);
    *   - over- and under-infusion timing:  R5.4.0(4) and (5) say 1 minute for a patient-requested
    *     bolus, EC7 and EC8 10 seconds;  R5.4.0(6) and (7) 5 minutes for a clinician-requested
    *     bolus, EC7 and EC8 1 minute;
@@ -78,6 +81,7 @@ package PCARequirements {
    *   - the alarm table's power supply failure alarm, battery-backup warning and long pause
    *     warning have no requirement;  nor do EC6 (Pump Priming Failure) and EC24 (Inactivity
    *     Timeout), nor priming and flushing (UC8, UC9) beyond the buttons and pumping drug.
+   *     Written here (2026-12-29), RA(1) .. RA(6), A for added:  no number of the Requirements'.
    */
   private import iPCA_Medical_Device::PCA_Pump_System;
   private import Assert::Satisfies;
@@ -113,6 +117,7 @@ package PCARequirements {
   private alias EC21 for PCAUseCase::Reservoir_Empty;
   private alias EC22 for PCAUseCase::Diagnostic_Detected_Hazards;
   private alias EC23 for PCAUseCase::Alert_Stop_Start_Sequence;
+  private alias EC24 for PCAUseCase::Inactivity_Timeout;
 
   requirement def PCA_Requirement {
     doc /* a requirement of the Open PCA Pump */
@@ -138,6 +143,7 @@ package PCARequirements {
     require electrical_design;
     require biocompatible;
     require minimize_drug_leakage;
+    require flush_pump;
   }
 
   requirement g1_enough_drug : PCA_Requirement {
@@ -187,6 +193,7 @@ package PCARequirements {
     frame concern : PCAStakeholder::Air_In_Line_Halts;
     require air_in_line_alarm;
     require halt_pumping;
+    require prime_pump;
   }
 
   requirement g5_safe_on_failure : PCA_Requirement {
@@ -205,6 +212,7 @@ package PCARequirements {
     require complete_pump_stroke;
     require stand_alone;
     require component_failure;
+    require priming_failure_alarm;
   }
 
   requirement g6_as_prescribed : PCA_Requirement {
@@ -300,6 +308,8 @@ package PCARequirements {
     require battery_failure_alarm;
     require voltage_out_of_range_warning;
     require power_and_battery_failure;
+    require power_supply_failure_alarm;
+    require battery_backup_warning;
   }
 
   // 6.4 Diagnostics and Fail-Stop
@@ -326,6 +336,7 @@ package PCARequirements {
     require provisioning_jack;
     require provisioning_channel_disjointness;
     require provisioning_unitarily;
+    require inactivity_timeout;
   }
 
   // 8 Labeling of Nonfunctional Requirements
@@ -394,7 +405,7 @@ package PCARequirements {
   requirement <'R4.1.0(3)'> basal_infusion_flow_tolerance : PCA_Requirement {
     doc /* The pump shall deliver basal infusion at the prescribed basal rate within a basal
       * infusion flow tolerance of F_basal_tol = 0.5 ml/hr of the prescribed basal rate. */
-    // the Requirements cite UC1.12
+    // the Requirements cite UC1.12, priming, by mistake for UC1.14 and UC1.15, basal infusion
     @Upholds { steps = (UC1::uc1_14 meta SysML::Usage, UC1::uc1_15 meta SysML::Usage); }
   }
 
@@ -416,8 +427,9 @@ package PCARequirements {
     doc /* The pump shall maintain a minimum KVO flow rate of F_KVO = 1 ml/hr at all times during
       * infusion, even during alarms, unless the alarm also stops flow, or the stop button is
       * pressed. Table PCA Pump Alarm Priority and Alarm Pump Rate defines which alarms also stop
-      * drug flow completely. */
-    // the Requirements cite EC7.4
+      * drug flow completely.  The flow delivered may differ from F_KVO by a KVO flow tolerance of
+      * F_KVO_tol = 0.5 ml/hr. */
+    // the Requirements cite EC7.4;  its last sentence, the tolerance, is added here (2026-12-29)
     @Satisfies {
       steps = (EC7::ec7_3 meta SysML::Usage, EC13::s3 meta SysML::Usage,
         UC4::uc4_4 meta SysML::Usage);
@@ -688,6 +700,10 @@ package PCARequirements {
     require sound_alarm;
     require network_alarms;
     require alarm_inactivation;
+    require priming_failure_alarm;
+    require power_supply_failure_alarm;
+    require battery_backup_warning;
+    require inactivity_timeout;
   }
 
   requirement <'R5.4.0(2)'> basal_over_infusion_alarm : PCA_Requirement {
@@ -852,7 +868,7 @@ package PCARequirements {
       * alarms, then the pump rate will be off, otherwise the pump rate will continue at its
       * previous value. */
     // the Requirements cite EC22
-    @Satisfies { steps = EC5::s4 meta SysML::Usage; }
+    @Satisfies { steps = (EC22::sa meta SysML::Usage, EC5::s4 meta SysML::Usage); }
   }
 
   // 5.4.2 Alarm Visual
@@ -1198,6 +1214,8 @@ package PCARequirements {
   requirement <'R5.6.0(6)'> event_log_size : PCA_Requirement {
     doc /* The event log shall record 30 days of typical events before overwriting oldest event
       * records first. */
+    // the Requirements do not say how many events are typical:  the design's 1500 records, kept
+    // (decided 2026-12-29), take it to be at most 50 a day
   }
 
   requirement <'R5.6.0(7)'> fault_log_size : PCA_Requirement {
@@ -1279,7 +1297,9 @@ package PCARequirements {
   }
 
   requirement <'R5.8.0(3)'> reservoir_tolerance : PCA_Requirement {
-    doc /* The measured drug volume shall be within V_rt = 1 ml of the actual drug volume. */
+    doc /* The measured drug volume shall be within V_rt = 0.1 ml of the actual drug volume. */
+    // V_rt is 1 ml in the Requirements;  narrowed here (2026-12-29), as that is no less than the
+    // volumes of the low-reservoir warning, V_lra = 1 ml, and empty-reservoir alarm, V_ers = 0.5 ml
   }
 
   requirement <'R5.8.0(4)'> drug_label : PCA_Requirement {
@@ -1320,7 +1340,7 @@ package PCARequirements {
   requirement <'R5.8.0(9)'> low_reservoir_warning : PCA_Requirement {
     doc /* If the drug volume in the reservoir measures less than V_lra = 1 ml, and an infusion
       * is in progress, a low-reservoir warning shall be issued. */
-    // the Requirements cite EC2
+    // the Requirements cite EC2 by mistake for EC20
     @Satisfies { steps = (EC20::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage); }
     require reservoir_contents;
   }
@@ -1328,7 +1348,7 @@ package PCARequirements {
   requirement <'R5.8.0(10)'> empty_reservoir_alarm : PCA_Requirement {
     doc /* If the drug volume in the reservoir measures less than V_ers = 0.5 ml, and an infusion
       * is in progress, an empty-reservoir alarm shall be issued stopping the pump. */
-    // the Requirements cite EC3
+    // the Requirements cite EC3 by mistake for EC21
     @Satisfies {
       steps = (EC21::s1 meta SysML::Usage, EC21::s2 meta SysML::Usage, EC21::s3 meta SysML::Usage);
     }
@@ -1485,7 +1505,7 @@ package PCARequirements {
   requirement <'R6.2.0(8)'> open_door_alarm : PCA_Requirement {
     doc /* An open door alarm shall be triggered when the reservoir door is opened while the pump
       * is not stopped. */
-    // the Requirements cite EC23b
+    // the Requirements cite EC23b by mistake for EC22b
     @Satisfies { steps = EC22::sb meta SysML::Usage; }
   }
 
@@ -1729,6 +1749,67 @@ package PCARequirements {
 
   requirement <'R7.3.0(4)'> provisioning_unitarily : PCA_Requirement {
     doc /* Provisioning shall be a single, unitary block-transfer. */
+  }
+
+  // Added (2026-12-29):  not in the Requirements as requirements, but in their use cases, exception
+  // cases or alarm table
+
+  requirement <'RA(1)'> prime_pump : PCA_Requirement {
+    doc /* After the prescription is approved and the infusion tube is attached, and before the
+      * needle is inserted, the pump shall pump drug through the tube and needle, from the
+      * clinician's pressing of the start button until the clinician presses the stop button, to
+      * expel any residual air. */
+    // from UC9
+    @Satisfies {
+      steps = (UC9::uc9_2 meta SysML::Usage, UC9::uc9_3 meta SysML::Usage,
+        UC9::uc9_4 meta SysML::Usage, UC9::uc9_5 meta SysML::Usage);
+    }
+    require priming_failure_alarm;
+  }
+
+  requirement <'RA(2)'> priming_failure_alarm : PCA_Requirement {
+    doc /* If the stop button is not pressed within Delta_prime = 6 seconds of the start of
+      * priming, the pump shall stop pumping, issue a priming failure alarm, record it in the
+      * Fault Log, and not infuse. */
+    // from EC6;  the 6 seconds are the design's (iPCA_Properties::Prime_Time), to be validated.
+    // The alarm table has no priority for it;  the design makes it a warning, so LOW
+    @Satisfies {
+      steps = (EC6::ec6_1 meta SysML::Usage, EC6::ec6_2 meta SysML::Usage,
+        EC6::ec6_3 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage);
+    }
+  }
+
+  requirement <'RA(3)'> flush_pump : PCA_Requirement {
+    doc /* After infusion is stopped, the needle and infusion tube are removed, and flushing liquid
+      * replaces the drug in the reservoir, the pump shall pump the flushing liquid from the
+      * clinician's pressing of the flush button until the clinician presses the stop button. */
+    // from UC8
+    @Satisfies {
+      steps = (UC8::uc8_4 meta SysML::Usage, UC8::uc8_5 meta SysML::Usage);
+    }
+  }
+
+  requirement <'RA(4)'> inactivity_timeout : PCA_Requirement {
+    doc /* If the clinician, once authenticated, does nothing for Delta_to = 3 minutes before
+      * infusion starts, or before a clinician-requested bolus commences, the pump shall issue a
+      * long pause warning, display "inactivity timeout" for Delta_dt = 3 seconds, and require new
+      * clinician authentication. */
+    // from EC24, whose summary is "long pause after authentication":  the alarm table's long pause
+    // warning (R5.4.1(2):  LOW, KVO) is this timeout's (decided 2026-12-29)
+    @Satisfies { steps = EC24::s1 meta SysML::Usage; }
+  }
+
+  requirement <'RA(5)'> power_supply_failure_alarm : PCA_Requirement {
+    doc /* The PCA pump shall detect failure of its power supply and issue a power supply failure
+      * alarm. */
+    // from the alarm table (R5.4.1(2):  LOW, special pump rate, R5.4.1(3)'s) and EC22a
+    @Satisfies { steps = EC22::sa meta SysML::Usage; }
+  }
+
+  requirement <'RA(6)'> battery_backup_warning : PCA_Requirement {
+    doc /* While the battery supplies the pump, it shall issue a battery-backup warning, and infuse
+      * at its previous rate. */
+    // from the alarm table (R5.4.1(2):  LOW, previous pump rate)
   }
 
   // the requirements' allocation to the architecture (Requirements 9, Functional Architecture)
@@ -2022,5 +2103,31 @@ package PCARequirements {
 
     // error detector
     allocate hardware_detected_faults to pump.func.safety_subsystem.error_detect;
+
+    // the added requirements, RA(1) .. RA(6)
+    allocate prime_pump to
+      pump.func.operation_subsystem.operation_process.operation_threads.boss;
+    allocate prime_pump to
+      pump.func.operation_subsystem.operation_process.operation_threads.rate_controller;
+    allocate prime_pump to pump.func.sensors_actuators.pump;
+    allocate priming_failure_alarm to
+      pump.func.operation_subsystem.operation_process.operation_threads.boss;
+    allocate priming_failure_alarm to
+      pump.func.operation_subsystem.operation_process.operation_threads.rate_controller;
+    allocate priming_failure_alarm to pump.func.safety_subsystem.alarm_process.alarm_thr;
+    allocate flush_pump to
+      pump.func.operation_subsystem.operation_process.operation_threads.boss;
+    allocate flush_pump to
+      pump.func.operation_subsystem.operation_process.operation_threads.rate_controller;
+    allocate flush_pump to pump.func.gui_subsystem;
+    allocate flush_pump to pump.func.sensors_actuators.pump;
+    allocate inactivity_timeout to
+      pump.func.operation_subsystem.operation_process.operation_threads.boss;
+    allocate inactivity_timeout to pump.func.gui_subsystem;
+    allocate inactivity_timeout to pump.func.safety_subsystem.alarm_process.alarm_thr;
+    allocate power_supply_failure_alarm to pump.func.power_subsystem.pwr;
+    allocate power_supply_failure_alarm to pump.func.safety_subsystem.alarm_process.alarm_thr;
+    allocate battery_backup_warning to pump.func.power_subsystem.pwr;
+    allocate battery_backup_warning to pump.func.safety_subsystem.alarm_process.alarm_thr;
   }
 }

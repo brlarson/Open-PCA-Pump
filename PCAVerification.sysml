@@ -929,36 +929,59 @@ package PCAVerification {
     doc /* During basal infusion, make the delivered flow more than the setting by more than its
       * tolerance, for ever longer times.  actualValue:  how long;  alarmed:  the alarm is
       * issued.
-      * Proved:  when a basal over-infusion is reported to it in normal, Alarm_Thread issues the
-      * alarm and asks for the KVO rate.
-      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
-      * nothing measures how long the flow has been out of tolerance. */
+      * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a basal over-infusion if every
+      * sample over more than 5 minutes, the setting not changing, was more than 0.5 ml/hr over
+      * the setting; and if it reports none, there is none.  When it is reported to it in
+      * normal, Alarm_Thread issues the alarm and asks for the KVO rate.
+      * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
+      * periods;  while Alarm_Thread has another alarm or warning it does not hear of this one,
+      * which is reported at each period it lasts, until it is back in normal. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::basal_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 5 [SI::min];
     }
-    attribute :>> proof = "AT.AT_correct";
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::baso",
+    attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
+        "FlowCheck.mode_reaches_check", "FlowCheck.basal_over_reaches", "AT.AT_correct");
+    attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::basal_over",
+        "PO/FRC_0.po Flow_Rate_Checker.i::basal_well",
+        "PO/FRC_0.po Flow_Rate_Checker.i::same",
+        "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
+        "PO/SYS_0.po PCA_Function.i::o_s_1_value",
+        "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/AT_0.po Alarm_Thread.i::baso",
         "PO/SYS_0.po PCA_Alarm_Process.i::baso");
   }
 
   verification <'V5.4.0(2)-immediate'> verify_basal_over_infusion_alarm_immediate : PCA_VCP {
     doc /* Let the pump go into free flow during basal infusion.  actualValue:  how long it has;
       * alarmed:  the alarm is issued, immediately.
-      * Proved:  when a basal over-infusion is reported to it in normal, Alarm_Thread issues the
-      * alarm and asks for the KVO rate.
-      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
-      * nothing measures how long the flow has been out of tolerance. */
+      * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a basal over-infusion if the
+      * measured flow is more than twice the setting, and over tolerance, the mode and setting
+      * having been the same for 1 second; and if it reports none, there is none.  When it is
+      * reported to it in normal, Alarm_Thread issues the alarm and asks for the KVO rate.
+      * Limits:  a flow is not taken to be free in the first second after the mode or setting
+      * changes, for it takes time to follow (a design choice);  while Alarm_Thread has another
+      * alarm or warning it does not hear of this one, which is reported at each period it
+      * lasts, until it is back in normal. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::basal_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
     }
-    attribute :>> proof = "AT.AT_correct";
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::baso",
+    attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
+        "FlowCheck.mode_reaches_check", "FlowCheck.basal_over_reaches", "AT.AT_correct");
+    attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::basal_over",
+        "PO/FRC_0.po Flow_Rate_Checker.i::basal_well",
+        "PO/FRC_0.po Flow_Rate_Checker.i::same",
+        "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
+        "PO/SYS_0.po PCA_Function.i::o_s_1_value",
+        "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/AT_0.po Alarm_Thread.i::baso",
         "PO/SYS_0.po PCA_Alarm_Process.i::baso");
   }
 
@@ -966,36 +989,61 @@ package PCAVerification {
     doc /* During basal infusion, make the delivered flow less than the setting by more than its
       * tolerance, for ever longer times.  actualValue:  how long;  alarmed:  the warning is
       * issued.
-      * Proved:  when a basal under-infusion is reported to it in normal, Alarm_Thread issues
-      * the warning.
-      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
-      * nothing measures how long the flow has been out of tolerance. */
+      * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a basal under-infusion if every
+      * sample over more than 5 minutes, the setting not changing, was more than 0.5 ml/hr under
+      * the setting; and if it reports none, there is none.  When it is reported to it in
+      * normal, Alarm_Thread issues the warning.
+      * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
+      * periods;  no flow is that far under a setting of 0.5 ml/hr or less, for which only a
+      * stopped flow is reported;  while Alarm_Thread has another alarm or warning it does not
+      * hear of this one, which is reported at each period it lasts, until it is back in normal. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::basal_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 5 [SI::min];
     }
-    attribute :>> proof = "AT.AT_correct";
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::basu",
+    attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
+        "FlowCheck.mode_reaches_check", "FlowCheck.basal_under_reaches", "AT.AT_correct");
+    attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::basal_under",
+        "PO/FRC_0.po Flow_Rate_Checker.i::basal_well",
+        "PO/FRC_0.po Flow_Rate_Checker.i::same",
+        "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
+        "PO/SYS_0.po PCA_Function.i::o_s_1_value",
+        "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/AT_0.po Alarm_Thread.i::basu",
         "PO/SYS_0.po PCA_Alarm_Process.i::basu");
   }
 
   verification <'V5.4.0(3)-immediate'> verify_basal_under_infusion_warning_immediate : PCA_VCP {
     doc /* Stop the flow during basal infusion.  actualValue:  how long it has;  alarmed:  the
       * warning is issued, immediately.
-      * Proved:  when a basal under-infusion is reported to it in normal, Alarm_Thread issues
-      * the warning.
-      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
-      * nothing measures how long the flow has been out of tolerance. */
+      * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a basal under-infusion if the
+      * measured flow is none the sensor can tell, at most 0.1 ml/hr, when the setting is over
+      * 0.2 ml/hr, the mode and setting having been the same for 1 second; and if it reports
+      * none, there is none.  When it is reported to it in normal, Alarm_Thread issues the
+      * warning.
+      * Limits:  a flow is not taken to be stopped in the first second after the mode or setting
+      * changes, for it takes time to follow (a design choice);  while Alarm_Thread has another
+      * alarm or warning it does not hear of this one, which is reported at each period it
+      * lasts, until it is back in normal. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::basal_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
     }
-    attribute :>> proof = "AT.AT_correct";
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::basu",
+    attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
+        "FlowCheck.mode_reaches_check", "FlowCheck.basal_under_reaches", "AT.AT_correct");
+    attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::basal_under",
+        "PO/FRC_0.po Flow_Rate_Checker.i::basal_well",
+        "PO/FRC_0.po Flow_Rate_Checker.i::same",
+        "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
+        "PO/SYS_0.po PCA_Function.i::o_s_1_value",
+        "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/AT_0.po Alarm_Thread.i::basu",
         "PO/SYS_0.po PCA_Alarm_Process.i::basu");
   }
 
@@ -1003,36 +1051,59 @@ package PCAVerification {
     doc /* During patient's bolus infusion, make the delivered flow more than the setting by more
       * than its tolerance, for ever longer times.  actualValue:  how long;  alarmed:  the alarm
       * is issued.
-      * Proved:  when a patient's bolus over-infusion is reported to it in normal, Alarm_Thread
-      * issues the alarm and asks for the KVO rate.
-      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
-      * nothing measures how long the flow has been out of tolerance. */
+      * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a patient's bolus over-infusion
+      * if every sample over more than 10 seconds, the setting not changing, was more than 0.5
+      * ml/hr over the setting; and if it reports none, there is none.  When it is reported to
+      * it in normal, Alarm_Thread issues the alarm and asks for the KVO rate.
+      * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
+      * periods;  while Alarm_Thread has another alarm or warning it does not hear of this one,
+      * which is reported at each period it lasts, until it is back in normal. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::bolus_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
-      attribute :>> threshold : ISQBase::DurationValue = 1 [SI::min];
+      attribute :>> threshold : ISQBase::DurationValue = 10 [SI::s];
     }
-    attribute :>> proof = "AT.AT_correct";
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::bolo",
+    attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
+        "FlowCheck.mode_reaches_check", "FlowCheck.bolus_over_reaches", "AT.AT_correct");
+    attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::bolus_over",
+        "PO/FRC_0.po Flow_Rate_Checker.i::bolus_well",
+        "PO/FRC_0.po Flow_Rate_Checker.i::same",
+        "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
+        "PO/SYS_0.po PCA_Function.i::o_s_1_value",
+        "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/AT_0.po Alarm_Thread.i::bolo",
         "PO/SYS_0.po PCA_Alarm_Process.i::bolo");
   }
 
   verification <'V5.4.0(4)-immediate'> verify_bolus_over_infusion_alarm_immediate : PCA_VCP {
     doc /* Let the pump go into free flow during patient's bolus infusion.  actualValue:  how long
       * it has;  alarmed:  the alarm is issued, immediately.
-      * Proved:  when a patient's bolus over-infusion is reported to it in normal, Alarm_Thread
-      * issues the alarm and asks for the KVO rate.
-      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
-      * nothing measures how long the flow has been out of tolerance. */
+      * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a patient's bolus over-infusion
+      * if the measured flow is more than twice the setting, and over tolerance, the mode and
+      * setting having been the same for 1 second; and if it reports none, there is none.  When
+      * it is reported to it in normal, Alarm_Thread issues the alarm and asks for the KVO rate.
+      * Limits:  a flow is not taken to be free in the first second after the mode or setting
+      * changes, for it takes time to follow (a design choice);  while Alarm_Thread has another
+      * alarm or warning it does not hear of this one, which is reported at each period it
+      * lasts, until it is back in normal. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::bolus_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
     }
-    attribute :>> proof = "AT.AT_correct";
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::bolo",
+    attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
+        "FlowCheck.mode_reaches_check", "FlowCheck.bolus_over_reaches", "AT.AT_correct");
+    attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::bolus_over",
+        "PO/FRC_0.po Flow_Rate_Checker.i::bolus_well",
+        "PO/FRC_0.po Flow_Rate_Checker.i::same",
+        "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
+        "PO/SYS_0.po PCA_Function.i::o_s_1_value",
+        "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/AT_0.po Alarm_Thread.i::bolo",
         "PO/SYS_0.po PCA_Alarm_Process.i::bolo");
   }
 
@@ -1040,36 +1111,61 @@ package PCAVerification {
     doc /* During patient's bolus infusion, make the delivered flow less than the setting by more
       * than its tolerance, for ever longer times.  actualValue:  how long;  alarmed:  the
       * warning is issued.
-      * Proved:  when a patient's bolus under-infusion is reported to it in normal, Alarm_Thread
-      * issues the warning.
-      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
-      * nothing measures how long the flow has been out of tolerance. */
+      * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a patient's bolus under-
+      * infusion if every sample over more than 10 seconds, the setting not changing, was more
+      * than 0.5 ml/hr under the setting; and if it reports none, there is none.  When it is
+      * reported to it in normal, Alarm_Thread issues the warning.
+      * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
+      * periods;  no flow is that far under a setting of 0.5 ml/hr or less, for which only a
+      * stopped flow is reported;  while Alarm_Thread has another alarm or warning it does not
+      * hear of this one, which is reported at each period it lasts, until it is back in normal. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::bolus_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
-      attribute :>> threshold : ISQBase::DurationValue = 1 [SI::min];
+      attribute :>> threshold : ISQBase::DurationValue = 10 [SI::s];
     }
-    attribute :>> proof = "AT.AT_correct";
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::bolu",
+    attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
+        "FlowCheck.mode_reaches_check", "FlowCheck.bolus_under_reaches", "AT.AT_correct");
+    attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::bolus_under",
+        "PO/FRC_0.po Flow_Rate_Checker.i::bolus_well",
+        "PO/FRC_0.po Flow_Rate_Checker.i::same",
+        "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
+        "PO/SYS_0.po PCA_Function.i::o_s_1_value",
+        "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/AT_0.po Alarm_Thread.i::bolu",
         "PO/SYS_0.po PCA_Alarm_Process.i::bolu");
   }
 
   verification <'V5.4.0(5)-immediate'> verify_bolus_under_infusion_warning_immediate : PCA_VCP {
     doc /* Stop the flow during patient's bolus infusion.  actualValue:  how long it has;  alarmed:
       * the warning is issued, immediately.
-      * Proved:  when a patient's bolus under-infusion is reported to it in normal, Alarm_Thread
+      * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a patient's bolus under-
+      * infusion if the measured flow is none the sensor can tell, at most 0.1 ml/hr, when the
+      * setting is over 0.2 ml/hr, the mode and setting having been the same for 1 second; and
+      * if it reports none, there is none.  When it is reported to it in normal, Alarm_Thread
       * issues the warning.
-      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
-      * nothing measures how long the flow has been out of tolerance. */
+      * Limits:  a flow is not taken to be stopped in the first second after the mode or setting
+      * changes, for it takes time to follow (a design choice);  while Alarm_Thread has another
+      * alarm or warning it does not hear of this one, which is reported at each period it
+      * lasts, until it is back in normal. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::bolus_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
     }
-    attribute :>> proof = "AT.AT_correct";
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::bolu",
+    attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
+        "FlowCheck.mode_reaches_check", "FlowCheck.bolus_under_reaches", "AT.AT_correct");
+    attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::bolus_under",
+        "PO/FRC_0.po Flow_Rate_Checker.i::bolus_well",
+        "PO/FRC_0.po Flow_Rate_Checker.i::same",
+        "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
+        "PO/SYS_0.po PCA_Function.i::o_s_1_value",
+        "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/AT_0.po Alarm_Thread.i::bolu",
         "PO/SYS_0.po PCA_Alarm_Process.i::bolu");
   }
 
@@ -1077,36 +1173,60 @@ package PCAVerification {
     doc /* During clinician's bolus infusion, make the delivered flow more than the setting by more
       * than its tolerance, for ever longer times.  actualValue:  how long;  alarmed:  the alarm
       * is issued.
-      * Proved:  when a clinician's bolus over-infusion is reported to it in normal,
-      * Alarm_Thread issues the alarm and asks for the KVO rate.
-      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
-      * nothing measures how long the flow has been out of tolerance. */
+      * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a clinician's bolus over-
+      * infusion if every sample over more than 1 minute, the setting not changing, was more
+      * than 0.5 ml/hr over the setting; and if it reports none, there is none.  When it is
+      * reported to it in normal, Alarm_Thread issues the alarm and asks for the KVO rate.
+      * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
+      * periods;  while Alarm_Thread has another alarm or warning it does not hear of this one,
+      * which is reported at each period it lasts, until it is back in normal. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::square_bolus_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
-      attribute :>> threshold : ISQBase::DurationValue = 5 [SI::min];
+      attribute :>> threshold : ISQBase::DurationValue = 1 [SI::min];
     }
-    attribute :>> proof = "AT.AT_correct";
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::sbo",
+    attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
+        "FlowCheck.mode_reaches_check", "FlowCheck.square_bolus_over_reaches", "AT.AT_correct");
+    attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_over",
+        "PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_well",
+        "PO/FRC_0.po Flow_Rate_Checker.i::same",
+        "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
+        "PO/SYS_0.po PCA_Function.i::o_s_1_value",
+        "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/AT_0.po Alarm_Thread.i::sbo",
         "PO/SYS_0.po PCA_Alarm_Process.i::sbo");
   }
 
   verification <'V5.4.0(6)-immediate'> verify_square_bolus_over_infusion_alarm_immediate : PCA_VCP {
     doc /* Let the pump go into free flow during clinician's bolus infusion.  actualValue:  how
       * long it has;  alarmed:  the alarm is issued, immediately.
-      * Proved:  when a clinician's bolus over-infusion is reported to it in normal,
-      * Alarm_Thread issues the alarm and asks for the KVO rate.
-      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
-      * nothing measures how long the flow has been out of tolerance. */
+      * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a clinician's bolus over-
+      * infusion if the measured flow is more than twice the setting, and over tolerance, the
+      * mode and setting having been the same for 1 second; and if it reports none, there is
+      * none.  When it is reported to it in normal, Alarm_Thread issues the alarm and asks for
+      * the KVO rate.
+      * Limits:  a flow is not taken to be free in the first second after the mode or setting
+      * changes, for it takes time to follow (a design choice);  while Alarm_Thread has another
+      * alarm or warning it does not hear of this one, which is reported at each period it
+      * lasts, until it is back in normal. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::square_bolus_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
     }
-    attribute :>> proof = "AT.AT_correct";
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::sbo",
+    attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
+        "FlowCheck.mode_reaches_check", "FlowCheck.square_bolus_over_reaches", "AT.AT_correct");
+    attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_over",
+        "PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_well",
+        "PO/FRC_0.po Flow_Rate_Checker.i::same",
+        "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
+        "PO/SYS_0.po PCA_Function.i::o_s_1_value",
+        "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/AT_0.po Alarm_Thread.i::sbo",
         "PO/SYS_0.po PCA_Alarm_Process.i::sbo");
   }
 
@@ -1114,36 +1234,61 @@ package PCAVerification {
     doc /* During clinician's bolus infusion, make the delivered flow less than the setting by more
       * than its tolerance, for ever longer times.  actualValue:  how long;  alarmed:  the
       * warning is issued.
-      * Proved:  when a clinician's bolus under-infusion is reported to it in normal,
-      * Alarm_Thread issues the warning.
-      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
-      * nothing measures how long the flow has been out of tolerance. */
+      * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a clinician's bolus under-
+      * infusion if every sample over more than 1 minute, the setting not changing, was more
+      * than 0.5 ml/hr under the setting; and if it reports none, there is none.  When it is
+      * reported to it in normal, Alarm_Thread issues the warning.
+      * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
+      * periods;  no flow is that far under a setting of 0.5 ml/hr or less, for which only a
+      * stopped flow is reported;  while Alarm_Thread has another alarm or warning it does not
+      * hear of this one, which is reported at each period it lasts, until it is back in normal. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::square_bolus_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
-      attribute :>> threshold : ISQBase::DurationValue = 5 [SI::min];
+      attribute :>> threshold : ISQBase::DurationValue = 1 [SI::min];
     }
-    attribute :>> proof = "AT.AT_correct";
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::sbu",
+    attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
+        "FlowCheck.mode_reaches_check", "FlowCheck.square_bolus_under_reaches", "AT.AT_correct");
+    attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_under",
+        "PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_well",
+        "PO/FRC_0.po Flow_Rate_Checker.i::same",
+        "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
+        "PO/SYS_0.po PCA_Function.i::o_s_1_value",
+        "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/AT_0.po Alarm_Thread.i::sbu",
         "PO/SYS_0.po PCA_Alarm_Process.i::sbu");
   }
 
   verification <'V5.4.0(7)-immediate'> verify_square_bolus_under_infusion_warning_immediate : PCA_VCP {
     doc /* Stop the flow during clinician's bolus infusion.  actualValue:  how long it has;
       * alarmed:  the warning is issued, immediately.
-      * Proved:  when a clinician's bolus under-infusion is reported to it in normal,
-      * Alarm_Thread issues the warning.
-      * Gap:  Flow_Rate_Checker, which is to report it, has no behavior in the design, so
-      * nothing measures how long the flow has been out of tolerance. */
+      * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a clinician's bolus under-
+      * infusion if the measured flow is none the sensor can tell, at most 0.1 ml/hr, when the
+      * setting is over 0.2 ml/hr, the mode and setting having been the same for 1 second; and
+      * if it reports none, there is none.  When it is reported to it in normal, Alarm_Thread
+      * issues the warning.
+      * Limits:  a flow is not taken to be stopped in the first second after the mode or setting
+      * changes, for it takes time to follow (a design choice);  while Alarm_Thread has another
+      * alarm or warning it does not hear of this one, which is reported at each period it
+      * lasts, until it is back in normal. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::square_bolus_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
     }
-    attribute :>> proof = "AT.AT_correct";
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::sbu",
+    attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
+        "FlowCheck.mode_reaches_check", "FlowCheck.square_bolus_under_reaches", "AT.AT_correct");
+    attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_under",
+        "PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_well",
+        "PO/FRC_0.po Flow_Rate_Checker.i::same",
+        "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
+        "PO/SYS_0.po PCA_Function.i::o_s_1_value",
+        "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/AT_0.po Alarm_Thread.i::sbu",
         "PO/SYS_0.po PCA_Alarm_Process.i::sbu");
   }
 

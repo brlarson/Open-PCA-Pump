@@ -38,6 +38,9 @@ package iPCA_Assertions {
   #Ghost attribute INFUSION_RATE : iPCA_Types::FlowRate {
     doc /* actual rate of drug infusion into patient, must be within tolerance of commanded and
       * measured rates (quantity mlph) */ }
+  #Ghost attribute MEASURED_FLOW_RATE : iPCA_Types::FlowRate {
+    doc /* the flow the downstream monitor measures, to the patient (BLESS's MEASURED_FLOW_RATE, in a
+      * comment;  2026-12-29) */ }
   #Ghost attribute FAULT_LOG : iPCA_Types::FaultLog {
     doc /* contents of fault log held by fault_logger */ }
   #Ghost attribute EVENT_LOG : iPCA_Types::EventLog {
@@ -267,6 +270,12 @@ package iPCA_Assertions {
       * clinician-commanded infusion;  priming rate during pump priming;  basal rate otherwise
       * (BLESS's last case, BASAL_RATE_A(), is the else).  LAST_ACTION_A is la within
       * Rate_Controller */}
+  @Assert{k=AssertKind::value; n="PUMPING_MODE"; f="<< PUMPING_MODE : returns PumpingMode := "+
+    "if HALT() then PumpingMode::Off else if KVO_RATE() then PumpingMode::KVO "+
+    "else if PB_RATE() then PumpingMode::Patient_Bolus "+
+    "else if CCB_RATE() then PumpingMode::Clinician_Bolus "+
+    "else if PRIME_RATE() then PumpingMode::Priming else PumpingMode::Basal >>";
+    doc /* why the pump pumps at PUMP_RATE(), case by case (2026-12-29) */}
   @Assert{n="LAST_A"; f="<< LAST_A : : 0 = 1 >>";
     doc /* BLESS false */}
   @Assert{n="DRUG_RECORD_HAS_CODE"; f="<< DRUG_RECORD_HAS_CODE : d~Occurrence, drugRecord~AFeature, drugCode~Anything : "+

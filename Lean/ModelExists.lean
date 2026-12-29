@@ -122,6 +122,19 @@ noncomputable def mlph (x : ℝ) : ℝ := x / 3600000000
 noncomputable def ml (x : ℝ) : ℝ := x / 1000000
 
 open Classical in
+/-- Why the pump pumps as it does, for a last action. -/
+noncomputable def modeFor (a : Set Item) : Set Item :=
+  if a = enumItem "LastAction" "SafetyStopPump" ∨ a = enumItem "LastAction" "StopButton" ∨
+    a = enumItem "LastAction" "EndPriming" then enumItem "PumpingMode" "Off"
+  else if a = enumItem "LastAction" "KVOcommand" ∨ a = enumItem "LastAction" "KVOalarm" ∨
+    a = enumItem "LastAction" "TooMuchJuice" then enumItem "PumpingMode" "KVO"
+  else if a = enumItem "LastAction" "PatientButton" then enumItem "PumpingMode" "Patient_Bolus"
+  else if a = enumItem "LastAction" "StartSquareBolus" ∨
+    a = enumItem "LastAction" "ResumeSquareBolus" then enumItem "PumpingMode" "Clinician_Bolus"
+  else if a = enumItem "LastAction" "StartPriming" then enumItem "PumpingMode" "Priming"
+  else enumItem "PumpingMode" "Basal"
+
+open Classical in
 /-- The infusion rate for a last action, with this pump's prescription. -/
 noncomputable def rateFor (a : Set Item) : ℝ :=
   if a = enumItem "LastAction" "SafetyStopPump" ∨ a = enumItem "LastAction" "StopButton" ∨
@@ -170,6 +183,8 @@ structure Story where
   alarm_ok : ∀ t : Time, seconds t ∈ alarmAt → overheated t = trueItem
   /-- the rate at the last whole second, frozen at the watcher's port, changes only at ticks -/
   rate_sampled : Discrete fun t => rate (ago 1 t 0)
+  /-- so does the last action when the last 5 ms period started, for Flow_Rate_Checker's ports -/
+  action_sampled : Discrete fun t => lastAction (ago 0.005 t 0)
   rate_ok : ∀ t : Time, microstep t = 0 → realOf (rate t) = rateFor (lastAction t)
 
 noncomputable def basal : Occurrence := real (mlph 2)
@@ -203,6 +218,7 @@ noncomputable def steady : Story where
     linarith [seconds_nonneg u]⟩
   alarm_ok := fun _ _ => rfl
   rate_sampled := discrete_const _
+  action_sampled := discrete_const _
   rate_ok := fun t _ => (realOf_ofReal (mlph 2)).trans (by
     show mlph 2 = rateFor (enumItem "LastAction" "ResumeBasal")
     simp [rateFor, action_iff])
@@ -239,7 +255,7 @@ noncomputable def ghosts : Occurrence :=
     ("BASAL_RATE", basal), ("PRESCRIBED_VTBI", vtb), ("INFUSION_RATE", S.rate),
     ("DRUG_LIBRARY", library h), ("DRUG_CODE", drugCode), ("PATIENT_PRESCRIPTION", rx h),
     ("EVENT_LOG", eventLog h), ("NEW_EVENT_RECORD", newEvent),
-    ("DRUG_IN_LAST_HOUR", real 0),
+    ("DRUG_IN_LAST_HOUR", real 0), ("MEASURED_FLOW_RATE", S.rate),
     ("BATTERY_VOLTAGE", real 3.7), ("BATTERY_CURRENT", real 0.2), ("POWER_VOLTAGE", real 5)]
 
 /-- `iPCA_Properties`. -/
@@ -248,7 +264,11 @@ noncomputable def properties : Occurrence :=
     ("Near_Max_Drug_Per_Hour_Factor", real 0.95),
     ("Drug_Library_Size", int 500), ("Event_Log_Size", int 1500), ("Defective_Battery_Voltage", real 0.5),
     ("Low_Battery_Voltage", real 1.5), ("Minimum_Power_Voltage", real 4),
-    ("Maximum_Power_Voltage", real 6)]
+    ("Maximum_Power_Voltage", real 6),
+    ("Commanded_Drug_Flow_Rate_Tolerance", real (mlph 0.5)),
+    ("Measured_Drug_Flow_Rate_Tolerance", real (mlph 0.1)), ("Basal_Flow_Periods", int 60000),
+    ("Patient_Bolus_Flow_Periods", int 2000), ("Clinician_Bolus_Flow_Periods", int 12000),
+    ("Free_Flow_Factor", int 2), ("Flow_Settling_Periods", int 200)]
 
 noncomputable def rateController : Occurrence :=
   obj h [("la", S.lastAction), ("pb_duration", S.pbDuration),
@@ -269,6 +289,21 @@ noncomputable def watcher : Occurrence :=
 /-- The rate as Max_Drug_Per_Hour_Watcher's `infusion_flow_rate` has it:  frozen at its dispatch,
 each whole second. -/
 noncomputable def sampled : Occurrence := ⟨fun t => S.rate (ago 1 t 0), S.rate_sampled⟩
+
+/-- The rate and mode as Flow_Rate_Checker's ports have them:  frozen at its dispatch, each 5 ms. -/
+noncomputable def checked : Occurrence :=
+  ⟨fun t => ofReal (rateFor (S.lastAction (ago 0.005 t 0))),
+    S.action_sampled.map fun a => ofReal (rateFor a)⟩
+noncomputable def checkedMode : Occurrence :=
+  ⟨fun t => modeFor (S.lastAction (ago 0.005 t 0)), S.action_sampled.map modeFor⟩
+/-- What Rate_Controller sends:  the mode for its last action. -/
+noncomputable def mode : Occurrence :=
+  ⟨fun t => modeFor (S.lastAction t), S.lastAction.discrete.map modeFor⟩
+/-- The flow is always the rate commanded, so there is never a fault. -/
+noncomputable def flowChecker : Occurrence :=
+  obj h [("last_mode", checkedMode S), ("last_setting", checked S), ("MODE", checkedMode S),
+    ("SETTING", checked S), ("MEASURED", checked S), ("num_settled", int 1), ("num_over", int 0),
+    ("num_under", int 0)]
 
 /-! ## Events and arrivals -/
 
@@ -428,7 +463,7 @@ noncomputable def rateControllerEnv : PCA.Env :=
     halt_infusion := port h never no, network_KVO_rate := port h never no,
     hw_detected_failure := port h never no, stop_pumping_completely := port h S.alarmAt no,
     pump_at_KVO_rate := port h never no, cp_clinician_request_bolus := dispatchPort h S.bolusAt S.bolus,
-    infusion_flow_rate := port h never S.rate,
+    infusion_flow_rate := port h never S.rate, Pumping_Mode := port h never (mode S),
     assume := fun t => by
       refine ⟨equation h S, ?_⟩
       assumption_holds
@@ -614,6 +649,89 @@ noncomputable def watcherEnv : MDW.Env :=
       unfold rateFor
       split_ifs <;> rfl }
 
+/-- A period's start is that of the period at its start. -/
+theorem ago_ago {P : ℝ} (hP : 0 < P) (t : Time) : ago P (ago P t 0) 0 = ago P t 0 := by
+  have hs : seconds (ago P t 0) = ⌊seconds t / P⌋ * P := by
+    have e : (((⌊seconds t / P⌋ - (0 : ℕ) : ℤ) : ℝ) * P) = (⌊seconds t / P⌋ : ℝ) * P := by simp
+    rw [ago, e]
+    exact seconds_instant (mul_nonneg (by
+      exact_mod_cast Int.floor_nonneg.mpr (div_nonneg (seconds_nonneg t) hP.le)) hP.le)
+      (((le_div_iff₀ hP).mp (Int.floor_le _)).trans (seconds_le_now t))
+  conv_lhs => rw [ago, hs, mul_div_assoc, div_self hP.ne', mul_one, Int.floor_intCast]
+  rfl
+
+/-- `Flow_Rate_Checker`'s features and assumptions. -/
+noncomputable def checkerEnv : FRC.Env :=
+  { iPCA_Assertions := ghosts h S, Flow_Rate_Checker := flowChecker h S,
+    iPCA_Properties := properties h, Period := 0.005,
+    BASAL_OVER_INFUSION := el "BASAL_OVER_INFUSION",
+    BASAL_UNDER_INFUSION := el "BASAL_UNDER_INFUSION",
+    BOLUS_OVER_INFUSION := el "BOLUS_OVER_INFUSION",
+    BOLUS_UNDER_INFUSION := el "BOLUS_UNDER_INFUSION",
+    SQUARE_OVER_INFUSION := el "SQUARE_OVER_INFUSION",
+    SQUARE_UNDER_INFUSION := el "SQUARE_UNDER_INFUSION", LAST_ACTION_A := el "LAST_ACTION_A",
+    PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE", SQUARE_BOLUS_RATE := el "SQUARE_BOLUS_RATE",
+    BASAL_RATE := el "BASAL_RATE", MEASURED_FLOW_RATE := el "MEASURED_FLOW_RATE",
+    KVO_Rate := el "KVO_Rate", Prime_Rate := el "Prime_Rate", itm := el "itm",
+    value := el "value", last_mode := el "last_mode", last_setting := el "last_setting",
+    MODE := el "MODE", SETTING := el "SETTING", MEASURED := el "MEASURED",
+    num_settled := el "num_settled", num_over := el "num_over", num_under := el "num_under",
+    Basal_Flow_Periods := el "Basal_Flow_Periods",
+    Commanded_Drug_Flow_Rate_Tolerance := el "Commanded_Drug_Flow_Rate_Tolerance",
+    Flow_Settling_Periods := el "Flow_Settling_Periods",
+    Free_Flow_Factor := el "Free_Flow_Factor",
+    Measured_Drug_Flow_Rate_Tolerance := el "Measured_Drug_Flow_Rate_Tolerance",
+    Patient_Bolus_Flow_Periods := el "Patient_Bolus_Flow_Periods",
+    Clinician_Bolus_Flow_Periods := el "Clinician_Bolus_Flow_Periods",
+    period_s := el "period_s", basal_overinfusion := port h never no,
+    basal_underinfusion := port h never no, bolus_overinfusion := port h never no,
+    bolus_underinfusion := port h never no, square_bolus_overinfusion := port h never no,
+    square_bolus_underinfusion := port h never no,
+    infusion_flow_rate := port h never (checked S), pumping_mode := port h never (checkedMode S),
+    downstream_flow_rate := port h never (checked S),
+    assume := fun t => by
+      have hm := (S.rate_ok (ago 0.005 t 0) (microstep_ago 0.005 t 0)).symm
+      have hc : ∀ u, (checked S) u = ofReal (rateFor (S.lastAction (ago 0.005 u 0))) := fun _ => rfl
+      have hd : ∀ u, (checkedMode S) u = modeFor (S.lastAction (ago 0.005 u 0)) := fun _ => rfl
+      have ha : ago 0.005 (ago 0.005 t 0) 0 = ago 0.005 t 0 := ago_ago (by norm_num) t
+      have h5 : (0 : ℝ) < mlph 0.5 := by norm_num [mlph]
+      have h1 : (0 : ℝ) < mlph 0.1 := by norm_num [mlph]
+      have f1 : ∀ s ∈ ["MEASURED", "SETTING", "last_setting"], ∀ u,
+          (featureAccess (flowChecker h S) (el s)).valueAt u =
+            ofReal (rateFor (S.lastAction (ago 0.005 u 0))) := by
+        simp [flowChecker, access_obj, look, hc]
+      have f2 : ∀ s ∈ ["MODE", "last_mode"], ∀ u,
+          (featureAccess (flowChecker h S) (el s)).valueAt u =
+            modeFor (S.lastAction (ago 0.005 u 0)) := by
+        simp [flowChecker, access_obj, look, hd]
+      have f3 : ∀ s ∈ ["num_settled", "num_over", "num_under"],
+          IntLe 0 ((featureAccess (flowChecker h S) (el s)).valueAt t) := by
+        simp [flowChecker, access_obj, look, int, const, const_apply]
+        exact ⟨intLe_ofInt.mpr zero_le_one, intLe_ofInt.mpr le_rfl⟩
+      assumption_holds
+      simp only [f1 "MEASURED" (by simp), f1 "SETTING" (by simp), f1 "last_setting" (by simp),
+        f2 "MODE" (by simp), f2 "last_mode" (by simp), hc, hd, ha, realOf_ofReal, true_and]
+      generalize hr : rateFor (S.lastAction.valueAt (ago 0.005 t 0)) = r at *
+      have hO : ∀ n : ℕ, 0 < n → ∃ x : ℕ, Assert.DSLLt.lt x n ∧
+          rateFor (S.lastAction.valueAt (ago 0.005 (ago 0.005 t x) 0)) ≤ r + mlph 0.5 :=
+        fun n hn => ⟨0, hn, by rw [ha, hr]; linarith⟩
+      have hU : ∀ n : ℕ, 0 < n → ∃ x : ℕ, Assert.DSLLt.lt x n ∧
+          r ≤ rateFor (S.lastAction.valueAt (ago 0.005 (ago 0.005 t x) 0)) + mlph 0.5 :=
+        fun n hn => ⟨0, hn, by rw [ha, hr]; linarith⟩
+      refine ⟨fun _ => ⟨fun _ => hO _ (by norm_num), fun _ _ => by linarith⟩,
+        fun _ => ⟨fun _ => hU _ (by norm_num), fun _ _ => by linarith⟩,
+        fun _ => ⟨fun _ => hO _ (by norm_num), fun _ _ => by linarith⟩,
+        fun _ => ⟨fun _ => hU _ (by norm_num), fun _ _ => by linarith⟩,
+        fun _ => ⟨fun _ => hO _ (by norm_num), fun _ _ => by linarith⟩,
+        fun _ => ⟨fun _ => hU _ (by norm_num), fun _ _ => by linarith⟩,
+        f3 _ (by simp), f3 _ (by simp), f3 _ (by simp), ?_, hm, ?_, by norm_num [mlph], rfl, rfl,
+        rfl, by norm_num [mlph], rfl, rfl⟩
+      · rw [← hr]
+        unfold rateFor
+        split_ifs <;> rfl
+      · unfold modeFor
+        split_ifs <;> rfl }
+
 /-- `PCA_Function.i`'s features and assumptions. -/
 noncomputable def pcaFunctionEnv : SYS.PCA_Function_i.Env :=
   { itm := el "itm", value := el "value", code := el "code", cryp_o_sec := port h never no,
@@ -648,7 +766,7 @@ noncomputable def pcaFunctionEnv : SYS.PCA_Function_i.Env :=
     BASAL_OVER_INFUSION := el "BASAL_OVER_INFUSION",
     BOLUS_OVER_INFUSION := el "BOLUS_OVER_INFUSION",
     SQUARE_OVER_INFUSION := el "SQUARE_OVER_INFUSION", MAX_DOSE_INFUSED := el "MAX_DOSE_INFUSED",
-    BOLUS_WITHHELD := el "BOLUS_WITHHELD",
+    BOLUS_WITHHELD := el "BOLUS_WITHHELD", MEASURED_FLOW_RATE := el "MEASURED_FLOW_RATE",
     SOFT_LIMIT := el "SOFT_LIMIT", LOW_RESERVOIR := el "LOW_RESERVOIR",
     BASAL_UNDER_INFUSION := el "BASAL_UNDER_INFUSION",
     BOLUS_UNDER_INFUSION := el "BOLUS_UNDER_INFUSION",
@@ -776,12 +894,29 @@ noncomputable def ipcaSafetyEnv : SYS.iPCA_Safety_i.Env :=
 
 /-- `PCA_Alarm_Process.i`'s features and assumptions. -/
 noncomputable def alarmProcessEnv : SYS.PCA_Alarm_Process_i.Env :=
-  { BASAL_OVER_INFUSION := el "BASAL_OVER_INFUSION", iPCA_Assertions := ghosts h S,
-    BOLUS_OVER_INFUSION := el "BOLUS_OVER_INFUSION",
-    SQUARE_OVER_INFUSION := el "SQUARE_OVER_INFUSION",
+  { iPCA_Assertions := ghosts h S, flow_rate := flowChecker h S, iPCA_Properties := properties h,
+    Period := 0.005,
+    BASAL_OVER_INFUSION := el "BASAL_OVER_INFUSION",
     BASAL_UNDER_INFUSION := el "BASAL_UNDER_INFUSION",
+    BOLUS_OVER_INFUSION := el "BOLUS_OVER_INFUSION",
     BOLUS_UNDER_INFUSION := el "BOLUS_UNDER_INFUSION",
-    SQUARE_UNDER_INFUSION := el "SQUARE_UNDER_INFUSION" }
+    SQUARE_OVER_INFUSION := el "SQUARE_OVER_INFUSION",
+    SQUARE_UNDER_INFUSION := el "SQUARE_UNDER_INFUSION", LAST_ACTION_A := el "LAST_ACTION_A",
+    PATIENT_BOLUS_RATE := el "PATIENT_BOLUS_RATE", SQUARE_BOLUS_RATE := el "SQUARE_BOLUS_RATE",
+    BASAL_RATE := el "BASAL_RATE", MEASURED_FLOW_RATE := el "MEASURED_FLOW_RATE",
+    KVO_Rate := el "KVO_Rate", Prime_Rate := el "Prime_Rate", itm := el "itm",
+    value := el "value", last_mode := el "last_mode", last_setting := el "last_setting",
+    MODE := el "MODE", SETTING := el "SETTING", MEASURED := el "MEASURED",
+    num_settled := el "num_settled", num_over := el "num_over", num_under := el "num_under",
+    Basal_Flow_Periods := el "Basal_Flow_Periods",
+    Commanded_Drug_Flow_Rate_Tolerance := el "Commanded_Drug_Flow_Rate_Tolerance",
+    Flow_Settling_Periods := el "Flow_Settling_Periods",
+    Free_Flow_Factor := el "Free_Flow_Factor",
+    Measured_Drug_Flow_Rate_Tolerance := el "Measured_Drug_Flow_Rate_Tolerance",
+    Patient_Bolus_Flow_Periods := el "Patient_Bolus_Flow_Periods",
+    Clinician_Bolus_Flow_Periods := el "Clinician_Bolus_Flow_Periods",
+    infusion_flow_rate := port h never (checked S), pumping_mode := port h never (checkedMode S),
+    downstream_flow_rate := port h never (checked S) }
 
 /-! ## The whole system -/
 
@@ -805,6 +940,7 @@ noncomputable def model : WholeSystem.Model where
   fl := ledEnv h S
   pwc := powerEnv h S
   mdw := watcherEnv h S
+  frc := checkerEnv h S
   genericMedicalFunction := gmfEnv h S
   safety := safetyEnv h S
   context := contextEnv h S
@@ -842,6 +978,13 @@ noncomputable def model : WholeSystem.Model where
   rcWiring := by constructor <;> rfl
   mdwWiring := by constructor <;> rfl
   maxPath := (connected h never no no).1
+  frcWiring := by constructor <;> rfl
+  basoPath := (connected h never no no).1
+  basuPath := (connected h never no no).1
+  boloPath := (connected h never no no).1
+  boluPath := (connected h never no no).1
+  sboPath := (connected h never no no).1
+  sbuPath := (connected h never no no).1
 
 include h in
 /-- **A `Model` exists**, for some port events and arrivals, whenever feature access is rich:
@@ -854,7 +997,7 @@ theorem model_shares :
     let M := model h S
     ∀ o ∈ [M.pbc.iPCA_Assertions, M.pc.iPCA_Assertions, M.alarm.iPCA_Assertions,
       M.dl.iPCA_Assertions, M.el.iPCA_Assertions, M.fl.iPCA_Assertions, M.pwc.iPCA_Assertions,
-      M.mdw.iPCA_Assertions,
+      M.mdw.iPCA_Assertions, M.frc.iPCA_Assertions,
       M.genericMedicalFunction.iPCA_Assertions, M.safety.iPCA_Assertions,
       M.context.iPCA_Assertions, M.pcaFunction.iPCA_Assertions,
       M.operationProcess.iPCA_Assertions, M.operationThreadGroup.iPCA_Assertions,
@@ -862,7 +1005,7 @@ theorem model_shares :
       o = M.pca.iPCA_Assertions := by
   intro M o ho
   simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-  rcases ho with e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e <;> exact e
+  rcases ho with e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e <;> exact e
 
 /-- In the `steady` one Alarm_Thread sends `stop_pumping_completely`, and it arrives at the pump's
 `halt`. -/

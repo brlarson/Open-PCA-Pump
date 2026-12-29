@@ -1109,6 +1109,8 @@ package PCAUseCase {
       action ec7_1d { doc /* (d) patient-requested bolus flow rate goes into free flow, issue a
         * bolus over-infusion alarm immediately */ }
       then checked;
+      // "patient-requested bolus rate setting" is the map's (also EC8's (c));  the clinician's
+      // bolus rate is meant (R5.4.0(6), (7))
       action ec7_1e { doc /* (e) clinician-requested bolus flow rate exceeds the prescribed
         * patient-requested bolus rate setting by more than its allowed tolerance over a period
         * of more than 1 minutes the pump shall issue a square bolus over-infusion alarm */ }

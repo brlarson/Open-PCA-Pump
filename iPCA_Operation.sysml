@@ -254,6 +254,9 @@ package iPCA_Operation {
         connect operation_process.pumping_mode to to_safety.Pumping_Mode {
       //AADL:  port operation_process.Pumping_Mode -> to_safety.Pumping_Mode
     }
+    //the rate commanded, for Flow_Rate_Checker, which had no source (added 2026-12-29)
+    interface sfr : DataConnectionOut
+        connect operation_process.infusion_flow_rate to to_safety.infusion_flow_rate;
     //network communication
     // brl 5/16/2020 change to_comm to from_comm
     //     nai: port from_comm.alarm_inactivation -> operation_process.alarm_inactivation;
@@ -348,6 +351,9 @@ package iPCA_Operation {
     }
     action forward_to_safety_Pumping_Mode : Forward {
       in :>> port_item = to_safety.Pumping_Mode.itm;
+    }
+    action forward_to_safety_infusion_flow_rate : Forward {
+      in :>> port_item = to_safety.infusion_flow_rate.itm;
     }
     action forward_to_safety_at_max_drug_per_hour : Forward {
       in :>> port_item = to_safety.at_max_drug_per_hour.itm;

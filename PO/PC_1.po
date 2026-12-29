@@ -8,58 +8,58 @@ Occurrences Prescription_Checker.i : check_prescription, prescription, prescript
                                      soft_limit_warning, hard_limit_violated, quit, powerOn,
                                      WaitForRx, GettingDrugRecord, CheckRx, RxValid, HardLimitsMet,
                                      OutputRx, SoftLimit, BadRx, Done
-EventPort Prescription_Checker.i::prescription_okay [1308] << I[[iPCA_Assertions::RxOKAY,now]] =
+EventPort Prescription_Checker.i::prescription_okay [1480] << I[[iPCA_Assertions::RxOKAY,now]] =
                                                                   true >>
-EventPort Prescription_Checker.i::get_drug_record [1345]
-EventPort Prescription_Checker.i::soft_limit_warning [1377] << SOFT_LIMIT_VIOLATED() >>
-EventPort Prescription_Checker.i::hard_limit_violated [1383] << HARD_LIMIT_VIOLATED() >>
-DataPort Prescription_Checker.i::vtbi [1313] << realOf(I[[vtbi::itm::value,now]]) =
+EventPort Prescription_Checker.i::get_drug_record [1517]
+EventPort Prescription_Checker.i::soft_limit_warning [1549] << SOFT_LIMIT_VIOLATED() >>
+EventPort Prescription_Checker.i::hard_limit_violated [1555] << HARD_LIMIT_VIOLATED() >>
+DataPort Prescription_Checker.i::vtbi [1485] << realOf(I[[vtbi::itm::value,now]]) =
                                                    realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])
                                                     >>
-DataPort Prescription_Checker.i::square_bolus_rate [1318] << realOf(I[[square_bolus_rate::itm::value,now]])
+DataPort Prescription_Checker.i::square_bolus_rate [1490] << realOf(I[[square_bolus_rate::itm::value,now]])
                                                                  = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
                                                                  >>
-DataPort Prescription_Checker.i::patient_bolus_rate [1323] << realOf(I[[patient_bolus_rate::itm::value,now]])
+DataPort Prescription_Checker.i::patient_bolus_rate [1495] << realOf(I[[patient_bolus_rate::itm::value,now]])
                                                                   = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
                                                                   >>
-DataPort Prescription_Checker.i::basal_rate [1328] << realOf(I[[basal_rate::itm::value,now]]) =
+DataPort Prescription_Checker.i::basal_rate [1500] << realOf(I[[basal_rate::itm::value,now]]) =
                                                         realOf(I[[iPCA_Assertions::BASAL_RATE,now]])
                                                           >>
-DataPort Prescription_Checker.i::minimum_time_between_bolus [1333] << realOf(I[[minimum_time_between_bolus::itm::value,now]])
+DataPort Prescription_Checker.i::minimum_time_between_bolus [1505] << realOf(I[[minimum_time_between_bolus::itm::value,now]])
                                                                           = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])
                                                                           >>
-DataPort Prescription_Checker.i::max_drug_per_hour [1339] << realOf(I[[max_drug_per_hour::itm::value,now]])
+DataPort Prescription_Checker.i::max_drug_per_hour [1511] << realOf(I[[max_drug_per_hour::itm::value,now]])
                                                                  = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])
                                                                  >>
-Assume Prescription_Checker.i [1280] << AXIOM_Rx_EQUIV() >>
-Assume Prescription_Checker.i [1282] << AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
-Assume Prescription_Checker.i [1301] << I[[prescription::itm::value::code,now]] =
+Assume Prescription_Checker.i [1452] << AXIOM_Rx_EQUIV() >>
+Assume Prescription_Checker.i [1454] << AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
+Assume Prescription_Checker.i [1473] << I[[prescription::itm::value::code,now]] =
                                             I[[iPCA_Assertions::DRUG_CODE,now]] >>
-Assume Prescription_Checker.i [1352] << the_drug_record@now
+Assume Prescription_Checker.i [1524] << the_drug_record@now
                                             implies
                                             (I[[the_drug_record::itm::value::code,now]] =
                                             I[[iPCA_Assertions::DRUG_CODE,now]]) >>
-Assume Prescription_Checker.i [1358] << drug_not_in_library@now
+Assume Prescription_Checker.i [1530] << drug_not_in_library@now
                                             implies
                                           (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])))
                                             >>
-Assume Prescription_Checker.i [1367] << confirm_soft_limit_exception@now
+Assume Prescription_Checker.i [1539] << confirm_soft_limit_exception@now
                                             implies
                                             (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]]
                                             = true) >>
-Assume Prescription_Checker.i [1372] << reject_soft_limit_exception@now
+Assume Prescription_Checker.i [1544] << reject_soft_limit_exception@now
                                             implies
                                             (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]]
                                             = false) >>
-Assume Prescription_Checker.i [1299] << I[[prescription::itm::value,now]] =
+Assume Prescription_Checker.i [1471] << I[[prescription::itm::value,now]] =
                                             I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 
 -- Prescription_Checker.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   CheckRx, <<M(CheckRx)>> -> <<e1 or e2 or . . . en>>
 Theorem Prescription_Checker.i::CheckRx_serban
-P [1400] << true >>
-S [1400] ->
-Q [1466] << (((I[[Prescription_Checker::myRx::code,now]] =
+P [1572] << true >>
+S [1572] ->
+Q [1638] << (((I[[Prescription_Checker::myRx::code,now]] =
                 I[[Prescription_Checker::myDrugRecord::code,now]])
                 and (I[[Prescription_Checker::myRx::drug_name,now]] =
                 I[[Prescription_Checker::myDrugRecord::name,now]]))
@@ -75,9 +75,9 @@ Q [1466] << (((I[[Prescription_Checker::myRx::code,now]] =
 -- Prescription_Checker.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   RxValid, <<M(RxValid)>> -> <<e1 or e2 or . . . en>>
 Theorem Prescription_Checker.i::RxValid_serban
-P [1402] << Rx_VALID() >>
-S [1401] ->
-Q [1478] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+P [1574] << Rx_VALID() >>
+S [1573] ->
+Q [1650] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])))
@@ -102,10 +102,10 @@ Q [1478] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
 -- Prescription_Checker.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   HardLimitsMet, <<M(HardLimitsMet)>> -> <<e1 or e2 or . . . en>>
 Theorem Prescription_Checker.i::HardLimitsMet_serban
-P [1404] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1576] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
-S [1403] ->
-Q [1498] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+S [1575] ->
+Q [1670] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
@@ -131,7 +131,7 @@ Q [1498] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
 Theorem Prescription_Checker.i::getrx.1
 From: Prescription_Checker.i::getrx
 By: reduce succession
-P [1425] << (check_prescription@now and (exists v~Item that
+P [1597] << (check_prescription@now and (exists v~Item that
                                            v in
                                              I[[check_prescription::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(WaitForRx) ., now are
@@ -139,40 +139,40 @@ P [1425] << (check_prescription@now and (exists v~Item that
                          v in I[[check_prescription::incomingBuffer::elements,u]]))
                              or (quit@u and (exists v~Item that
                                                v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [1430] accept AadlEvent via check_prescription
-Q [1431] << check_prescription@now >>
+S [1602] accept AadlEvent via check_prescription
+Q [1603] << check_prescription@now >>
 
 -- Prescription_Checker.i: <<Q1>> S2 <<Q2>> in sequential composition for getrx
 Theorem Prescription_Checker.i::getrx.2
 From: Prescription_Checker.i::getrx
 By: reduce succession
-P [1431] << check_prescription@now >>
-S [1432] assign myRx := prescription.itm.value
-Q [1433] << AXIOM_Rx_DRUG_CODE() >>
+P [1603] << check_prescription@now >>
+S [1604] assign myRx := prescription.itm.value
+Q [1605] << AXIOM_Rx_DRUG_CODE() >>
 
 -- Prescription_Checker.i: <<Q2>> S3 <<Q3>> in sequential composition for getrx
 Theorem Prescription_Checker.i::getrx.3
 From: Prescription_Checker.i::getrx
 By: reduce succession
-P [1433] << AXIOM_Rx_DRUG_CODE() >>
-S [1434] assign get_drug_record.itm.value := myRx.code
-Q [1435] << AXIOM_Rx_DRUG_CODE() and I[[get_drug_record::itm::value,now]] =
+P [1605] << AXIOM_Rx_DRUG_CODE() >>
+S [1606] assign get_drug_record.itm.value := myRx.code
+Q [1607] << AXIOM_Rx_DRUG_CODE() and I[[get_drug_record::itm::value,now]] =
                 I[[iPCA_Assertions::DRUG_CODE,now]] >>
 
 -- Prescription_Checker.i: <<Q3>> S4 <<Q>> in sequential composition for getrx
 Theorem Prescription_Checker.i::getrx.4
 From: Prescription_Checker.i::getrx
 By: reduce succession
-P [1435] << AXIOM_Rx_DRUG_CODE() and I[[get_drug_record::itm::value,now]] =
+P [1607] << AXIOM_Rx_DRUG_CODE() and I[[get_drug_record::itm::value,now]] =
                 I[[iPCA_Assertions::DRUG_CODE,now]] >>
-S [1437] send get_drug_record.itm via get_drug_record
-Q [1399] << true >>
+S [1609] send get_drug_record.itm via get_drug_record
+Q [1571] << true >>
 
 -- Prescription_Checker.i: <<P>> S1 <<Q1>> in sequential composition for getdr
 Theorem Prescription_Checker.i::getdr.1
 From: Prescription_Checker.i::getdr
 By: reduce succession
-P [1442] << (the_drug_record@now and (exists v~Item that
+P [1614] << (the_drug_record@now and (exists v~Item that
                                         v in I[[the_drug_record::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(GettingDrugRecord) ., now are
                    not ((the_drug_record@u and (exists v~Item that
@@ -186,16 +186,16 @@ P [1442] << (the_drug_record@now and (exists v~Item that
                                                                       v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                           >>
-S [1447] accept AadlEvent via the_drug_record
-Q [1448] << the_drug_record@now >>
+S [1619] accept AadlEvent via the_drug_record
+Q [1620] << the_drug_record@now >>
 
 -- Prescription_Checker.i: <<Q1>> S2 <<Q2>> in sequential composition for getdr
 Theorem Prescription_Checker.i::getdr.2
 From: Prescription_Checker.i::getdr
 By: reduce succession
-P [1448] << the_drug_record@now >>
-S [1449] assign myDrugRecord := the_drug_record.itm.value
-Q [1450] << DRUG_RECORD_HAS_CODE() >>
+P [1620] << the_drug_record@now >>
+S [1621] assign myDrugRecord := the_drug_record.itm.value
+Q [1622] << DRUG_RECORD_HAS_CODE() >>
 
 -- Prescription_Checker.i: <<Q2>> -> <<Q>> in sequential composition for getdr
 --   trivially true:  Q is true
@@ -204,7 +204,7 @@ Q [1450] << DRUG_RECORD_HAS_CODE() >>
 Theorem Prescription_Checker.i::dnil.1
 From: Prescription_Checker.i::dnil
 By: reduce succession
-P [1455] << (drug_not_in_library@now and (exists v~Item that
+P [1627] << (drug_not_in_library@now and (exists v~Item that
                                             v in
                                             I[[drug_not_in_library::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(GettingDrugRecord) ., now are
@@ -219,47 +219,47 @@ P [1455] << (drug_not_in_library@now and (exists v~Item that
                                                                       v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                           >>
-S [1460] accept AadlEvent via drug_not_in_library
-Q [1461] << drug_not_in_library@now >>
+S [1632] accept AadlEvent via drug_not_in_library
+Q [1633] << drug_not_in_library@now >>
 
 -- Prescription_Checker.i: <<Q1>> -> <<Q>> in sequential composition for dnil
 Theorem Prescription_Checker.i::dnil.2
 From: Prescription_Checker.i::dnil
 By: reduce succession
-P [1461] << drug_not_in_library@now >>
-S [1462] ->
-Q [1413] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+P [1633] << drug_not_in_library@now >>
+S [1634] ->
+Q [1585] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 
 -- Prescription_Checker.i: <<M(CheckRx) and x>> -> <<M(RxValid)>> for check: CheckRx-[x]->RxValid{}
 Theorem Prescription_Checker.i::check
-P [1466] << ((I[[Prescription_Checker::myRx::code,now]] =
+P [1638] << ((I[[Prescription_Checker::myRx::code,now]] =
                 I[[Prescription_Checker::myDrugRecord::code,now]])
                 and (I[[Prescription_Checker::myRx::drug_name,now]] =
                 I[[Prescription_Checker::myDrugRecord::name,now]]))
                 and (I[[Prescription_Checker::myRx::concentration,now]] =
                 I[[Prescription_Checker::myDrugRecord::concentration,now]]) >>
-S [1466] ->
-Q [1402] << Rx_VALID() >>
+S [1638] ->
+Q [1574] << Rx_VALID() >>
 
 -- Prescription_Checker.i: <<M(CheckRx) and x>> -> <<M(BadRx)>> for badrx: CheckRx-[x]->BadRx{}
 Theorem Prescription_Checker.i::badrx
-P [1472] << not (((I[[Prescription_Checker::myRx::code,now]] =
+P [1644] << not (((I[[Prescription_Checker::myRx::code,now]] =
                 I[[Prescription_Checker::myDrugRecord::code,now]])
                 and (I[[Prescription_Checker::myRx::drug_name,now]] =
                 I[[Prescription_Checker::myDrugRecord::name,now]]))
                 and (I[[Prescription_Checker::myRx::concentration,now]] =
                 I[[Prescription_Checker::myDrugRecord::concentration,now]])) >>
-S [1472] ->
-Q [1413] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+S [1644] ->
+Q [1585] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 
 -- Prescription_Checker.i: <<M(RxValid) and x>> -> <<M(HardLimitsMet)>> for okhard:
 --   RxValid-[x]->HardLimitsMet{}
 Theorem Prescription_Checker.i::okhard
-P [1402] << Rx_VALID()
+P [1574] << Rx_VALID()
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
@@ -271,15 +271,15 @@ P [1402] << Rx_VALID()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
                 >>
-S [1478] ->
-Q [1404] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+S [1650] ->
+Q [1576] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
 
 -- Prescription_Checker.i: <<P>> -> <<P1>> in sequential composition for badhard
 Theorem Prescription_Checker.i::badhard.1
 From: Prescription_Checker.i::badhard
 By: reduce succession
-P [1402] << Rx_VALID()
+P [1574] << Rx_VALID()
             and (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
@@ -291,16 +291,16 @@ P [1402] << Rx_VALID()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]]))))
                 >>
-S [1492] ->
-Q [1493] << HARD_LIMIT_VIOLATED() >>
+S [1664] ->
+Q [1665] << HARD_LIMIT_VIOLATED() >>
 
 -- Prescription_Checker.i: <<P1>> S1 <<Q>> in sequential composition for badhard
 Theorem Prescription_Checker.i::badhard.2
 From: Prescription_Checker.i::badhard
 By: reduce succession
-P [1493] << HARD_LIMIT_VIOLATED() >>
-S [1492] send new AadlEvent() via hard_limit_violated
-Q [1413] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+P [1665] << HARD_LIMIT_VIOLATED() >>
+S [1664] send new AadlEvent() via hard_limit_violated
+Q [1585] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 
@@ -313,7 +313,7 @@ Q [1413] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_V
 Theorem Prescription_Checker.i::oksoft.1.1
 From: Prescription_Checker.i::oksoft.1
 By: reduce succession
-P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1576] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -326,14 +326,14 @@ P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
                 >>
-S [1515] send new AadlEvent() via prescription_okay
-Q [1514] << true >>
+S [1687] send new AadlEvent() via prescription_okay
+Q [1686] << true >>
 
 -- Prescription_Checker.i: <<P>> S1 <<Q1>> in sequential composition for oksoft.2
 Theorem Prescription_Checker.i::oksoft.2.1
 From: Prescription_Checker.i::oksoft.2
 By: reduce succession
-P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1576] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -346,22 +346,22 @@ P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
                 >>
-S [1522] assign vtbi.itm.value := myRx.vtbi
-Q [1523] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+S [1694] assign vtbi.itm.value := myRx.vtbi
+Q [1695] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
 
 -- Prescription_Checker.i: <<Q1>> S2 <<Q>> in sequential composition for oksoft.2
 Theorem Prescription_Checker.i::oksoft.2.2
 From: Prescription_Checker.i::oksoft.2
 By: reduce succession
-P [1523] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
-S [1524] send vtbi.itm via vtbi
-Q [1519] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+P [1695] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+S [1696] send vtbi.itm via vtbi
+Q [1691] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
 
 -- Prescription_Checker.i: <<P>> S1 <<Q1>> in sequential composition for oksoft.3
 Theorem Prescription_Checker.i::oksoft.3.1
 From: Prescription_Checker.i::oksoft.3
 By: reduce succession
-P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1576] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -374,22 +374,22 @@ P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
                 >>
-S [1531] assign square_bolus_rate.itm.value := myDrugRecord.square_bolus_rate_typical
-Q [1532] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
+S [1703] assign square_bolus_rate.itm.value := myDrugRecord.square_bolus_rate_typical
+Q [1704] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
 
 -- Prescription_Checker.i: <<Q1>> S2 <<Q>> in sequential composition for oksoft.3
 Theorem Prescription_Checker.i::oksoft.3.2
 From: Prescription_Checker.i::oksoft.3
 By: reduce succession
-P [1532] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
-S [1533] send square_bolus_rate.itm via square_bolus_rate
-Q [1528] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
+P [1704] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
+S [1705] send square_bolus_rate.itm via square_bolus_rate
+Q [1700] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
 
 -- Prescription_Checker.i: <<P>> S1 <<Q1>> in sequential composition for oksoft.4
 Theorem Prescription_Checker.i::oksoft.4.1
 From: Prescription_Checker.i::oksoft.4
 By: reduce succession
-P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1576] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -402,22 +402,22 @@ P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
                 >>
-S [1540] assign max_drug_per_hour.itm.value := myRx.max_drug_per_hour
-Q [1541] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
+S [1712] assign max_drug_per_hour.itm.value := myRx.max_drug_per_hour
+Q [1713] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
 
 -- Prescription_Checker.i: <<Q1>> S2 <<Q>> in sequential composition for oksoft.4
 Theorem Prescription_Checker.i::oksoft.4.2
 From: Prescription_Checker.i::oksoft.4
 By: reduce succession
-P [1541] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
-S [1542] send max_drug_per_hour.itm via max_drug_per_hour
-Q [1537] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
+P [1713] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
+S [1714] send max_drug_per_hour.itm via max_drug_per_hour
+Q [1709] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
 
 -- Prescription_Checker.i: <<P>> S1 <<Q1>> in sequential composition for oksoft.5
 Theorem Prescription_Checker.i::oksoft.5.1
 From: Prescription_Checker.i::oksoft.5
 By: reduce succession
-P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1576] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -430,25 +430,25 @@ P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
                 >>
-S [1549] assign patient_bolus_rate.itm.value := myRx.patient_bolus_rate
-Q [1550] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
+S [1721] assign patient_bolus_rate.itm.value := myRx.patient_bolus_rate
+Q [1722] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
                 >>
 
 -- Prescription_Checker.i: <<Q1>> S2 <<Q>> in sequential composition for oksoft.5
 Theorem Prescription_Checker.i::oksoft.5.2
 From: Prescription_Checker.i::oksoft.5
 By: reduce succession
-P [1550] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
+P [1722] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
                 >>
-S [1551] send patient_bolus_rate.itm via patient_bolus_rate
-Q [1546] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
+S [1723] send patient_bolus_rate.itm via patient_bolus_rate
+Q [1718] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
                 >>
 
 -- Prescription_Checker.i: <<P>> S1 <<Q1>> in sequential composition for oksoft.6
 Theorem Prescription_Checker.i::oksoft.6.1
 From: Prescription_Checker.i::oksoft.6
 By: reduce succession
-P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1576] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -461,22 +461,22 @@ P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
                 >>
-S [1558] assign basal_rate.itm.value := myRx.basal_flow_rate
-Q [1559] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
+S [1730] assign basal_rate.itm.value := myRx.basal_flow_rate
+Q [1731] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
 
 -- Prescription_Checker.i: <<Q1>> S2 <<Q>> in sequential composition for oksoft.6
 Theorem Prescription_Checker.i::oksoft.6.2
 From: Prescription_Checker.i::oksoft.6
 By: reduce succession
-P [1559] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
-S [1560] send basal_rate.itm via basal_rate
-Q [1555] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
+P [1731] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
+S [1732] send basal_rate.itm via basal_rate
+Q [1727] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
 
 -- Prescription_Checker.i: <<P>> S1 <<Q1>> in sequential composition for oksoft.7
 Theorem Prescription_Checker.i::oksoft.7.1
 From: Prescription_Checker.i::oksoft.7
 By: reduce succession
-P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1576] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -489,25 +489,25 @@ P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
                 >>
-S [1567] assign minimum_time_between_bolus.itm.value := myRx.minimum_time_between_bolus
-Q [1568] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+S [1739] assign minimum_time_between_bolus.itm.value := myRx.minimum_time_between_bolus
+Q [1740] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 
 -- Prescription_Checker.i: <<Q1>> S2 <<Q>> in sequential composition for oksoft.7
 Theorem Prescription_Checker.i::oksoft.7.2
 From: Prescription_Checker.i::oksoft.7
 By: reduce succession
-P [1568] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+P [1740] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
-S [1570] send minimum_time_between_bolus.itm via minimum_time_between_bolus
-Q [1564] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+S [1742] send minimum_time_between_bolus.itm via minimum_time_between_bolus
+Q [1736] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 
 -- Prescription_Checker.i: <<F and Q1 and ... and Qn>> -> <<Q>> for fork (ForkJoin) in oksoft
 Theorem Prescription_Checker.i::oksoft.8
 From: Prescription_Checker.i::oksoft
 By: reduce fork
-P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1576] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -529,14 +529,14 @@ P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
             and (I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]])
             and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
-S [1580] ->
-Q [1407] << Rx_APPROVED() >>
+S [1752] ->
+Q [1579] << Rx_APPROVED() >>
 
 -- Prescription_Checker.i: <<P>> -> <<P1>> in sequential composition for badsoft
 Theorem Prescription_Checker.i::badsoft.1
 From: Prescription_Checker.i::badsoft
 By: reduce succession
-P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1576] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -549,25 +549,25 @@ P [1404] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))
                 >>
-S [1592] ->
-Q [1593] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+S [1764] ->
+Q [1765] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
 
 -- Prescription_Checker.i: <<P1>> S1 <<Q>> in sequential composition for badsoft
 Theorem Prescription_Checker.i::badsoft.2
 From: Prescription_Checker.i::badsoft
 By: reduce succession
-P [1593] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1765] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
-S [1592] send new AadlEvent() via soft_limit_warning
-Q [1409] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+S [1764] send new AadlEvent() via soft_limit_warning
+Q [1581] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
 
 -- Prescription_Checker.i: <<P>> S1 <<Q1>> in sequential composition for yessoft
 Theorem Prescription_Checker.i::yessoft.1
 From: Prescription_Checker.i::yessoft
 By: reduce succession
-P [1409] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1581] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (confirm_soft_limit_exception@now and (exists v~Item that
                   v in I[[confirm_soft_limit_exception::incomingBuffer::elements,now]]))
@@ -579,8 +579,8 @@ P [1409] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not H
                                       I[[reject_soft_limit_exception::incomingBuffer::elements,u]]))
                                        or (quit@u and (exists v~Item that
                                              v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [1605] accept AadlEvent via confirm_soft_limit_exception
-Q [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+S [1777] accept AadlEvent via confirm_soft_limit_exception
+Q [1778] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
 
 -- Prescription_Checker.i: the branches of the fork in yessoft.2, okay, vtbi_out,
@@ -592,124 +592,124 @@ Q [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HA
 Theorem Prescription_Checker.i::yessoft.2.1.1
 From: Prescription_Checker.i::yessoft.2.1
 By: reduce succession
-P [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1778] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [1621] send new AadlEvent() via prescription_okay
-Q [1620] << true >>
+S [1793] send new AadlEvent() via prescription_okay
+Q [1792] << true >>
 
 -- Prescription_Checker.i: <<P>> S1 <<Q1>> in sequential composition for yessoft.2.2
 Theorem Prescription_Checker.i::yessoft.2.2.1
 From: Prescription_Checker.i::yessoft.2.2
 By: reduce succession
-P [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1778] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [1628] assign vtbi.itm.value := myRx.vtbi
-Q [1629] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+S [1800] assign vtbi.itm.value := myRx.vtbi
+Q [1801] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
 
 -- Prescription_Checker.i: <<Q1>> S2 <<Q>> in sequential composition for yessoft.2.2
 Theorem Prescription_Checker.i::yessoft.2.2.2
 From: Prescription_Checker.i::yessoft.2.2
 By: reduce succession
-P [1629] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
-S [1630] send vtbi.itm via vtbi
-Q [1625] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+P [1801] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+S [1802] send vtbi.itm via vtbi
+Q [1797] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
 
 -- Prescription_Checker.i: <<P>> S1 <<Q1>> in sequential composition for yessoft.2.3
 Theorem Prescription_Checker.i::yessoft.2.3.1
 From: Prescription_Checker.i::yessoft.2.3
 By: reduce succession
-P [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1778] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [1637] assign square_bolus_rate.itm.value := myDrugRecord.square_bolus_rate_typical
-Q [1638] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
+S [1809] assign square_bolus_rate.itm.value := myDrugRecord.square_bolus_rate_typical
+Q [1810] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
 
 -- Prescription_Checker.i: <<Q1>> S2 <<Q>> in sequential composition for yessoft.2.3
 Theorem Prescription_Checker.i::yessoft.2.3.2
 From: Prescription_Checker.i::yessoft.2.3
 By: reduce succession
-P [1638] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
-S [1639] send square_bolus_rate.itm via square_bolus_rate
-Q [1634] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
+P [1810] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
+S [1811] send square_bolus_rate.itm via square_bolus_rate
+Q [1806] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
 
 -- Prescription_Checker.i: <<P>> S1 <<Q1>> in sequential composition for yessoft.2.4
 Theorem Prescription_Checker.i::yessoft.2.4.1
 From: Prescription_Checker.i::yessoft.2.4
 By: reduce succession
-P [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1778] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [1646] assign max_drug_per_hour.itm.value := myRx.max_drug_per_hour
-Q [1647] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
+S [1818] assign max_drug_per_hour.itm.value := myRx.max_drug_per_hour
+Q [1819] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
 
 -- Prescription_Checker.i: <<Q1>> S2 <<Q>> in sequential composition for yessoft.2.4
 Theorem Prescription_Checker.i::yessoft.2.4.2
 From: Prescription_Checker.i::yessoft.2.4
 By: reduce succession
-P [1647] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
-S [1648] send max_drug_per_hour.itm via max_drug_per_hour
-Q [1643] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
+P [1819] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
+S [1820] send max_drug_per_hour.itm via max_drug_per_hour
+Q [1815] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
 
 -- Prescription_Checker.i: <<P>> S1 <<Q1>> in sequential composition for yessoft.2.5
 Theorem Prescription_Checker.i::yessoft.2.5.1
 From: Prescription_Checker.i::yessoft.2.5
 By: reduce succession
-P [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1778] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [1655] assign patient_bolus_rate.itm.value := myRx.patient_bolus_rate
-Q [1656] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
+S [1827] assign patient_bolus_rate.itm.value := myRx.patient_bolus_rate
+Q [1828] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
                 >>
 
 -- Prescription_Checker.i: <<Q1>> S2 <<Q>> in sequential composition for yessoft.2.5
 Theorem Prescription_Checker.i::yessoft.2.5.2
 From: Prescription_Checker.i::yessoft.2.5
 By: reduce succession
-P [1656] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
+P [1828] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
                 >>
-S [1657] send patient_bolus_rate.itm via patient_bolus_rate
-Q [1652] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
+S [1829] send patient_bolus_rate.itm via patient_bolus_rate
+Q [1824] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
                 >>
 
 -- Prescription_Checker.i: <<P>> S1 <<Q1>> in sequential composition for yessoft.2.6
 Theorem Prescription_Checker.i::yessoft.2.6.1
 From: Prescription_Checker.i::yessoft.2.6
 By: reduce succession
-P [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1778] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [1664] assign basal_rate.itm.value := myRx.basal_flow_rate
-Q [1665] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
+S [1836] assign basal_rate.itm.value := myRx.basal_flow_rate
+Q [1837] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
 
 -- Prescription_Checker.i: <<Q1>> S2 <<Q>> in sequential composition for yessoft.2.6
 Theorem Prescription_Checker.i::yessoft.2.6.2
 From: Prescription_Checker.i::yessoft.2.6
 By: reduce succession
-P [1665] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
-S [1666] send basal_rate.itm via basal_rate
-Q [1661] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
+P [1837] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
+S [1838] send basal_rate.itm via basal_rate
+Q [1833] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
 
 -- Prescription_Checker.i: <<P>> S1 <<Q1>> in sequential composition for yessoft.2.7
 Theorem Prescription_Checker.i::yessoft.2.7.1
 From: Prescription_Checker.i::yessoft.2.7
 By: reduce succession
-P [1606] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1778] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [1673] assign minimum_time_between_bolus.itm.value := myRx.minimum_time_between_bolus
-Q [1674] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+S [1845] assign minimum_time_between_bolus.itm.value := myRx.minimum_time_between_bolus
+Q [1846] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 
 -- Prescription_Checker.i: <<Q1>> S2 <<Q>> in sequential composition for yessoft.2.7
 Theorem Prescription_Checker.i::yessoft.2.7.2
 From: Prescription_Checker.i::yessoft.2.7
 By: reduce succession
-P [1674] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+P [1846] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
-S [1676] send minimum_time_between_bolus.itm via minimum_time_between_bolus
-Q [1670] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+S [1848] send minimum_time_between_bolus.itm via minimum_time_between_bolus
+Q [1842] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 
 -- Prescription_Checker.i: <<F and Q1 and ... and Qn>> -> <<Q>> for fork (ForkJoin) in yessoft.2
 Theorem Prescription_Checker.i::yessoft.2.8
 From: Prescription_Checker.i::yessoft.2
 By: reduce fork
-P [1606] << SOFT_LIMIT_VIOLATED()
+P [1778] << SOFT_LIMIT_VIOLATED()
             and Rx_VALID()
             and AXIOM_Rx_EQUIV()
             and (not HARD_LIMIT_VIOLATED())
@@ -725,14 +725,14 @@ P [1606] << SOFT_LIMIT_VIOLATED()
             and (I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]])
             and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
-S [1686] ->
-Q [1407] << Rx_APPROVED() >>
+S [1858] ->
+Q [1579] << Rx_APPROVED() >>
 
 -- Prescription_Checker.i: <<P>> S1 <<Q1>> in sequential composition for nosoft
 Theorem Prescription_Checker.i::nosoft.1
 From: Prescription_Checker.i::nosoft
 By: reduce succession
-P [1409] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1581] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (reject_soft_limit_exception@now and (exists v~Item that
                   v in I[[reject_soft_limit_exception::incomingBuffer::elements,now]]))
@@ -744,8 +744,8 @@ P [1409] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not H
                                       I[[reject_soft_limit_exception::incomingBuffer::elements,u]]))
                                        or (quit@u and (exists v~Item that
                                              v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [1698] accept AadlEvent via reject_soft_limit_exception
-Q [1699] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+S [1870] accept AadlEvent via reject_soft_limit_exception
+Q [1871] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and reject_soft_limit_exception@now >>
 
 -- Prescription_Checker.i: <<Q1>> -> <<Q>> in sequential composition for nosoft
@@ -755,15 +755,15 @@ Q [1699] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HA
 Theorem Prescription_Checker.i::quit_WaitForRx.1
 From: Prescription_Checker.i::quit_WaitForRx
 By: reduce succession
-P [1706] << (quit@now and (exists v~Item that
+P [1878] << (quit@now and (exists v~Item that
                              v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(WaitForRx) ., now are
                    not ((check_prescription@u and (exists v~Item that
                          v in I[[check_prescription::incomingBuffer::elements,u]]))
                              or (quit@u and (exists v~Item that
                                                v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [1711] accept AadlEvent via quit
-Q [1712] << quit@now >>
+S [1883] accept AadlEvent via quit
+Q [1884] << quit@now >>
 
 -- Prescription_Checker.i: <<Q1>> -> <<Q>> in sequential composition for quit_WaitForRx
 --   trivially true:  Q is true
@@ -772,7 +772,7 @@ Q [1712] << quit@now >>
 Theorem Prescription_Checker.i::quit_GettingDrugRecord.1
 From: Prescription_Checker.i::quit_GettingDrugRecord
 By: reduce succession
-P [1717] << (quit@now and (exists v~Item that
+P [1889] << (quit@now and (exists v~Item that
                              v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(GettingDrugRecord) ., now are
                    not ((the_drug_record@u and (exists v~Item that
@@ -786,8 +786,8 @@ P [1717] << (quit@now and (exists v~Item that
                                                                       v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                           >>
-S [1722] accept AadlEvent via quit
-Q [1723] << quit@now >>
+S [1894] accept AadlEvent via quit
+Q [1895] << quit@now >>
 
 -- Prescription_Checker.i: <<Q1>> -> <<Q>> in sequential composition for quit_GettingDrugRecord
 --   trivially true:  Q is true
@@ -796,14 +796,14 @@ Q [1723] << quit@now >>
 Theorem Prescription_Checker.i::quit_OutputRx.1
 From: Prescription_Checker.i::quit_OutputRx
 By: reduce succession
-P [1407] << Rx_APPROVED()
+P [1579] << Rx_APPROVED()
             and (quit@now and (exists v~Item that
                                  v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(OutputRx) ., now are
                    not (quit@u and (exists v~Item that
                                       v in I[[quit::incomingBuffer::elements,u]]))) >>
-S [1733] accept AadlEvent via quit
-Q [1734] << Rx_APPROVED() and quit@now >>
+S [1905] accept AadlEvent via quit
+Q [1906] << Rx_APPROVED() and quit@now >>
 
 -- Prescription_Checker.i: <<Q1>> -> <<Q>> in sequential composition for quit_OutputRx
 --   trivially true:  Q is true
@@ -812,7 +812,7 @@ Q [1734] << Rx_APPROVED() and quit@now >>
 Theorem Prescription_Checker.i::quit_SoftLimit.1
 From: Prescription_Checker.i::quit_SoftLimit
 By: reduce succession
-P [1409] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1581] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (quit@now and (exists v~Item that
                                  v in I[[quit::incomingBuffer::elements,now]]))
@@ -824,8 +824,8 @@ P [1409] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not H
                                       I[[reject_soft_limit_exception::incomingBuffer::elements,u]]))
                                        or (quit@u and (exists v~Item that
                                              v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [1744] accept AadlEvent via quit
-Q [1745] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+S [1916] accept AadlEvent via quit
+Q [1917] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and quit@now >>
 
 -- Prescription_Checker.i: <<Q1>> -> <<Q>> in sequential composition for quit_SoftLimit
@@ -835,7 +835,7 @@ Q [1745] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HA
 Theorem Prescription_Checker.i::quit_BadRx.1
 From: Prescription_Checker.i::quit_BadRx
 By: reduce succession
-P [1413] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+P [1585] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (quit@now and (exists v~Item that
@@ -843,8 +843,8 @@ P [1413] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_
             and (forall u~Instant in birth(BadRx) ., now are
                    not (quit@u and (exists v~Item that
                                       v in I[[quit::incomingBuffer::elements,u]]))) >>
-S [1757] accept AadlEvent via quit
-Q [1758] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+S [1929] accept AadlEvent via quit
+Q [1930] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
                 and quit@now >>
@@ -855,7 +855,7 @@ Q [1758] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_
 -- Labelled assertions
 
 -- Rx_VALID:  on Prescription_Checker, for Prescription_Checker.i
-[1228] << Rx_VALID : : I[[Prescription_Checker::myRx::code,now]] =
+[1400] << Rx_VALID : : I[[Prescription_Checker::myRx::code,now]] =
               I[[Prescription_Checker::myDrugRecord::code,now]]
               and I[[Prescription_Checker::myRx::drug_name,now]] =
               I[[Prescription_Checker::myDrugRecord::name,now]]
@@ -863,7 +863,7 @@ Q [1758] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_
               I[[Prescription_Checker::myDrugRecord::concentration,now]] >>
 
 -- HARD_LIMIT_VIOLATED:  on Prescription_Checker, for Prescription_Checker.i
-[1234] << HARD_LIMIT_VIOLATED : : not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+[1406] << HARD_LIMIT_VIOLATED : : not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
               realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
               and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
               realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])
@@ -875,7 +875,7 @@ Q [1758] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_
               realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])) >>
 
 -- SOFT_LIMIT_VIOLATED:  on Prescription_Checker, for Prescription_Checker.i
-[1246] << SOFT_LIMIT_VIOLATED : : not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+[1418] << SOFT_LIMIT_VIOLATED : : not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
               realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]])
               and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
               realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])
@@ -887,16 +887,16 @@ Q [1758] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_
               realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])) >>
 
 -- Rx_APPROVED:  on Prescription_Checker, for Prescription_Checker.i
-[1258] << Rx_APPROVED : : Rx_VALID() and not HARD_LIMIT_VIOLATED()
+[1430] << Rx_APPROVED : : Rx_VALID() and not HARD_LIMIT_VIOLATED()
               and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true
               or not SOFT_LIMIT_VIOLATED()) >>
 
 -- AXIOM_Rx_EQUIV:  on Prescription_Checker, for Prescription_Checker.i
-[1262] << AXIOM_Rx_EQUIV : : (I[[iPCA_Assertions::RxOKAY,now]] = true implies Rx_APPROVED())
+[1434] << AXIOM_Rx_EQUIV : : (I[[iPCA_Assertions::RxOKAY,now]] = true implies Rx_APPROVED())
               and (Rx_APPROVED() implies I[[iPCA_Assertions::RxOKAY,now]] = true) >>
 
 -- AXIOM_Rx_IS_INTENDED_PRESCRIPTION:  on Prescription_Checker, for Prescription_Checker.i
-[1266] << AXIOM_Rx_IS_INTENDED_PRESCRIPTION : : I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
+[1438] << AXIOM_Rx_IS_INTENDED_PRESCRIPTION : : I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] =
               I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]]
               and I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]] =
               I[[Prescription_Checker::myRx::patient_bolus_rate,now]]
@@ -910,39 +910,39 @@ Q [1758] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_
               I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]] >>
 
 -- AXIOM_Rx_DRUG_CODE:  on Prescription_Checker, for Prescription_Checker.i
-[1285] << AXIOM_Rx_DRUG_CODE : : I[[Prescription_Checker::myRx::code,now]] =
+[1457] << AXIOM_Rx_DRUG_CODE : : I[[Prescription_Checker::myRx::code,now]] =
               I[[iPCA_Assertions::DRUG_CODE,now]] >>
 
 -- NDF:  on Prescription_Checker, for Prescription_Checker.i
-[1287] << NDF : k~Nat : not (exists j~Nat that
+[1459] << NDF : k~Nat : not (exists j~Nat that
                                j < k and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j +
                                    1) = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
 
 -- DRUG_RECORD_HAS_CODE:  on Prescription_Checker, for Prescription_Checker.i
-[1291] << DRUG_RECORD_HAS_CODE : : I[[Prescription_Checker::myDrugRecord::code,now]] =
+[1463] << DRUG_RECORD_HAS_CODE : : I[[Prescription_Checker::myDrugRecord::code,now]] =
               I[[iPCA_Assertions::DRUG_CODE,now]] >>
 
 -- prescriptionValue:  on Prescription_Checker::prescription, for Prescription_Checker.i, value
-[1299] << prescriptionValue : := I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+[1471] << prescriptionValue : := I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 
 -- vtbiValue:  on Prescription_Checker::vtbi, for Prescription_Checker.i, value
-[1313] << vtbiValue : := realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+[1485] << vtbiValue : := realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 
 -- square_bolus_rateValue:  on Prescription_Checker::square_bolus_rate, for Prescription_Checker.i, value
-[1318] << square_bolus_rateValue : := realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
+[1490] << square_bolus_rateValue : := realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
 
 -- patient_bolus_rateValue:  on Prescription_Checker::patient_bolus_rate, for Prescription_Checker.i, value
-[1323] << patient_bolus_rateValue : := realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
+[1495] << patient_bolus_rateValue : := realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
 
 -- basal_rateValue:  on Prescription_Checker::basal_rate, for Prescription_Checker.i, value
-[1328] << basal_rateValue : := realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
+[1500] << basal_rateValue : := realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
 
 -- minimum_time_between_bolusValue:  on Prescription_Checker::minimum_time_between_bolus, for Prescription_Checker.i, value
-[1333] << minimum_time_between_bolusValue : :=
+[1505] << minimum_time_between_bolusValue : :=
               realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 
 -- max_drug_per_hourValue:  on Prescription_Checker::max_drug_per_hour, for Prescription_Checker.i, value
-[1339] << max_drug_per_hourValue : := realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
+[1511] << max_drug_per_hourValue : := realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 
 -- get_drug_recordValue:  on Prescription_Checker::get_drug_record, for Prescription_Checker.i, value
-[1347] << get_drug_recordValue : := I[[iPCA_Assertions::DRUG_CODE,now]] >>
+[1519] << get_drug_recordValue : := I[[iPCA_Assertions::DRUG_CODE,now]] >>

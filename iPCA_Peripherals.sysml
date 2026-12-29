@@ -226,6 +226,8 @@ package iPCA_Peripherals {
     port downstream_flow_rate : iPCA_Types::FlowRatePort {
       doc /* measured drug flow rate */
       //BLESS::Value => "<<returns quantity mlph := MEASURED_FLOW_RATE>>"
+      @Assert{k=AssertKind::value; f="<< downstream_flow_rateValue : := "+
+        "realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>";}
     }
     port downstream_occlusion : EventPort { doc /* downstream blockage detected */ }
     port bubble_detected : EventPort { doc /* bubble detected in line */ }

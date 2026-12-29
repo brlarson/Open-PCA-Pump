@@ -131,6 +131,7 @@ package iPCA_Types {
     enum Patient_Bolus;
     enum Clinician_Bolus;
     enum Basal;
+    enum Priming { doc /* added 2026-12-29:  Pumping_Mode's doc lists it, the BLESS type doesn't */ }
   }
   enum def InfusionType {
     doc /* used for over- and under-infusion alarms (BLESS infusion_mode;  Infusion_Type) */

@@ -69,9 +69,11 @@ package PCARequirements {
    *   - R4.1.0(3) cites UC1.12 (priming):  it bears on UC1.14-15, basal infusion;  R5.8.0(9) and
    *     (10) cite EC2 and EC3:  they are EC20 and EC21;  R6.2.0(8) cites EC23b:  it is EC22b;
    *     (R5.4.1(3)'s EC22 is right, its item a);  this model had left that item out);
-   *   - over- and under-infusion timing:  R5.4.0(4) and (5) say 1 minute for a patient-requested
+   *   - over- and under-infusion timing:  R5.4.0(4) and (5) said 1 minute for a patient-requested
    *     bolus, EC7 and EC8 10 seconds;  R5.4.0(6) and (7) 5 minutes for a clinician-requested
-   *     bolus, EC7 and EC8 1 minute;
+   *     bolus, EC7 and EC8 1 minute.  Decided (2026-12-29):  EC7's and EC8's, 10 seconds and 1
+   *     minute, which these four now say;  and free flow, which the Requirements don't define, is a
+   *     flow over twice the setting (iPCA_Properties::Free_Flow_Factor);
    *   - hard limit (R5.5.0(10)) rejects the prescription;  EC3.3 uses the drug library's typical
    *     value;  so does EC2.4 when the clinician rejects a soft limit;  the use case maps fail
    *     initialization in both;
@@ -736,9 +738,9 @@ package PCARequirements {
   requirement <'R5.4.0(4)'> bolus_over_infusion_alarm : PCA_Requirement {
     doc /* If delivered patient-requested bolus flow rate exceeds the prescribed
       * patient-requested bolus rate setting by more than its allowed tolerance over a period of
-      * more than 1 minutes, or immediately if the pump goes into free flow, the pump shall issue
+      * more than 10 seconds, or immediately if the pump goes into free flow, the pump shall issue
       * a bolus over-infusion alarm (EC7). */
-    // the Requirements cite EC7
+    // the Requirements cite EC7;  they say 1 minute (EC7's 10 seconds, decided 2026-12-29)
     @Satisfies {
       steps = (EC7::ec7_1::ec7_1c meta SysML::Usage, EC7::ec7_1::ec7_1d meta SysML::Usage);
     }
@@ -748,9 +750,9 @@ package PCARequirements {
 
   requirement <'R5.4.0(5)'> bolus_under_infusion_warning : PCA_Requirement {
     doc /* If delivered patient-requested bolus flow rate is less than the prescribed bolus rate
-      * setting by more than its allowed tolerance over a period of more than 1 minutes, or
+      * setting by more than its allowed tolerance over a period of more than 10 seconds, or
       * immediately if the flow stops, the pump shall issue a bolus under-infusion warning (EC8). */
-    // the Requirements cite EC8
+    // the Requirements cite EC8;  they say 1 minute (EC8's 10 seconds, decided 2026-12-29)
     @Satisfies { steps = EC8::ec8_1::ec8_1b meta SysML::Usage; }
     @Upholds { steps = UC2::uc2_3 meta SysML::Usage; }
     require measure_drug_flow;
@@ -758,10 +760,10 @@ package PCARequirements {
 
   requirement <'R5.4.0(6)'> square_bolus_over_infusion_alarm : PCA_Requirement {
     doc /* If delivered clinician-requested bolus flow rate exceeds the calculated square bolus
-      * rate by more than its allowed tolerance over a period of more than 5 minutes, or
+      * rate by more than its allowed tolerance over a period of more than 1 minute, or
       * immediately if the pump goes into free flow, the pump shall issue a square bolus
       * over-infusion alarm (EC7). */
-    // the Requirements cite EC7
+    // the Requirements cite EC7;  they say 5 minutes (EC7's 1 minute, decided 2026-12-29)
     @Satisfies {
       steps = (EC7::ec7_1::ec7_1e meta SysML::Usage, EC7::ec7_1::ec7_1f meta SysML::Usage);
     }
@@ -771,10 +773,10 @@ package PCARequirements {
 
   requirement <'R5.4.0(7)'> square_bolus_under_infusion_warning : PCA_Requirement {
     doc /* If delivered clinician-requested bolus flow rate is less than the calculated square
-      * bolus rate by more than its allowed tolerance over a period of more than 5 minutes, or
+      * bolus rate by more than its allowed tolerance over a period of more than 1 minute, or
       * immediately if the flow stops, the pump shall issue a square bolus under-infusion warning
       * (EC8). */
-    // the Requirements cite EC8
+    // the Requirements cite EC8;  they say 5 minutes (EC8's 1 minute, decided 2026-12-29)
     @Satisfies { steps = EC8::ec8_1::ec8_1c meta SysML::Usage; }
     @Upholds { steps = UC3::uc3_3 meta SysML::Usage; }
     require measure_drug_flow;

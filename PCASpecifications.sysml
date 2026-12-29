@@ -32,7 +32,7 @@ package PCASpecifications {
    * SendDataPort), and each transition, which must keep the invariant.  A specification with no
    * proof is of a part with no behavior the Proof Assistant proves:  a blackbox device
    * (Mechanical_Pump_func, the error detector, the patient button), a thread with no BLESS
-   * annex (UI_Thread, Flow_Rate_Checker), the security subsystem, or
+   * annex (UI_Thread), the security subsystem, or
    * Boss_Thread, checked for conformance to the use cases instead (BossConformance):  the
    * proofs rely on it, unproved.
    *
@@ -40,7 +40,7 @@ package PCASpecifications {
    * proving the assumption of the port at the connection's other end from the guaranty or
    * value, the correctness theorem of the component that owns the connection (SYS.lean), and
    * the whole-system theorems that carry it further (StopPump.lean, InfusionRate.lean,
-   * Values.lean).  WholeSystem.OpenPCA_correct, which every thread's and component's
+   * Values.lean, FlowCheck.lean).  WholeSystem.OpenPCA_correct, which every thread's and component's
    * correctness theorem goes into, depends on them all, and is not named on each.  A
    * specification with no usedBy is not relied on by another proof:  its port's connections
    * end at ports with no assumption (the boss, the alarm thread's warnings, the GUI).
@@ -259,7 +259,22 @@ package PCASpecifications {
         "InfusionRate.rate_reaches_patient_at",
         "InfusionRate.rate_reaches_patient",
         "Values.ifl_value_source",
-        "Values.ifl_value_reaches");
+        "Values.ifl_value_reaches",
+        "SYS_0.PCA_Function.i.o_s_1_value",
+        "FlowCheck.rate_source",
+        "FlowCheck.rate_reaches_check");
+  }
+
+  requirement Rate_Controller_Pumping_Mode : Specification {
+    @Assert{k=AssertKind::value; f="<< Pumping_ModeValue : := PUMPING_MODE() >>";}
+    // iPCA_Operation_Threads.sysml:  why the pump pumps at that rate, for Flow_Rate_Checker
+    subject design = iPCA_Operation_Threads::Rate_Controller::Pumping_Mode meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::basal_over_infusion_alarm;
+    attribute :>> proof = "PCA.PCA_correct";
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_9_value",
+        "SYS.PCA_Function_i.PCA_Function_i_correct",
+        "FlowCheck.mode_source",
+        "FlowCheck.mode_reaches_check");
   }
 
   requirement Patient_Bolus_Checker_LPB : Specification {
@@ -437,8 +452,10 @@ package PCASpecifications {
     // iPCA_Safety.sysml
     subject design = iPCA_Safety_Subsystem::Flow_Rate_Checker::basal_overinfusion meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::basal_over_infusion_alarm;
+    attribute :>> proof = "FRC.FRC_correct";
     attribute :>> usedBy = ("SYS_0.PCA_Alarm_Process.i.baso",
-        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct");
+        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct",
+        "FlowCheck.basal_over_reaches");
   }
 
   requirement Flow_Rate_Checker_bolus_overinfusion : Specification {
@@ -448,8 +465,10 @@ package PCASpecifications {
     // iPCA_Safety.sysml
     subject design = iPCA_Safety_Subsystem::Flow_Rate_Checker::bolus_overinfusion meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::bolus_over_infusion_alarm;
+    attribute :>> proof = "FRC.FRC_correct";
     attribute :>> usedBy = ("SYS_0.PCA_Alarm_Process.i.bolo",
-        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct");
+        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct",
+        "FlowCheck.bolus_over_reaches");
   }
 
   requirement Flow_Rate_Checker_square_bolus_overinfusion : Specification {
@@ -460,8 +479,10 @@ package PCASpecifications {
     subject design = iPCA_Safety_Subsystem::Flow_Rate_Checker::square_bolus_overinfusion
       meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::square_bolus_over_infusion_alarm;
+    attribute :>> proof = "FRC.FRC_correct";
     attribute :>> usedBy = ("SYS_0.PCA_Alarm_Process.i.sbo",
-        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct");
+        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct",
+        "FlowCheck.square_bolus_over_reaches");
   }
 
   requirement Flow_Rate_Checker_basal_underinfusion : Specification {
@@ -472,8 +493,10 @@ package PCASpecifications {
     subject design = iPCA_Safety_Subsystem::Flow_Rate_Checker::basal_underinfusion
       meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::basal_under_infusion_warning;
+    attribute :>> proof = "FRC.FRC_correct";
     attribute :>> usedBy = ("SYS_0.PCA_Alarm_Process.i.basu",
-        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct");
+        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct",
+        "FlowCheck.basal_under_reaches");
   }
 
   requirement Flow_Rate_Checker_bolus_underinfusion : Specification {
@@ -484,8 +507,10 @@ package PCASpecifications {
     subject design = iPCA_Safety_Subsystem::Flow_Rate_Checker::bolus_underinfusion
       meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::bolus_under_infusion_warning;
+    attribute :>> proof = "FRC.FRC_correct";
     attribute :>> usedBy = ("SYS_0.PCA_Alarm_Process.i.bolu",
-        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct");
+        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct",
+        "FlowCheck.bolus_under_reaches");
   }
 
   requirement Flow_Rate_Checker_square_bolus_underinfusion : Specification {
@@ -496,8 +521,10 @@ package PCASpecifications {
     subject design = iPCA_Safety_Subsystem::Flow_Rate_Checker::square_bolus_underinfusion
       meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::square_bolus_under_infusion_warning;
+    attribute :>> proof = "FRC.FRC_correct";
     attribute :>> usedBy = ("SYS_0.PCA_Alarm_Process.i.sbu",
-        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct");
+        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct",
+        "FlowCheck.square_bolus_under_reaches");
   }
 
   // Safety:  hardware fault detection

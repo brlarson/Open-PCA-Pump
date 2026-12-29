@@ -55,6 +55,18 @@ package iPCA_Properties {
   attribute Measured_Drug_Flow_Rate_Tolerance : iPCA_Types::FlowRate = 0.1 [SI::mL/SI::h] {
     doc /* the flow sensors' accuracy must be within this (R5.1.0(1);  AADL's 1.0);  applies to
       * iPCA_Peripherals::Upstream_Monitor_func, iPCA_Peripherals::Downstream_Monitor_func */ }
+  attribute Basal_Flow_Periods : Natural = 60000 {
+    doc /* 5 minutes, in PCA_Periods:  how long the basal flow may be out of tolerance (R5.4.0(2),
+      * (3));  applies to iPCA_Safety_Subsystem::Flow_Rate_Checker, as the next four do */ }
+  attribute Patient_Bolus_Flow_Periods : Natural = 2000 {
+    doc /* 10 seconds, in PCA_Periods:  a patient's bolus's (R5.4.0(4), (5);  decided 2026-12-29) */ }
+  attribute Clinician_Bolus_Flow_Periods : Natural = 12000 {
+    doc /* 1 minute, in PCA_Periods:  a clinician's bolus's (R5.4.0(6), (7);  decided 2026-12-29) */ }
+  attribute Free_Flow_Factor : Natural = 2 {
+    doc /* a flow over this many times its setting is free flow (decided 2026-12-29) */ }
+  attribute Flow_Settling_Periods : Natural = 200 {
+    doc /* 1 second, in PCA_Periods:  how long after a change of mode or setting before free flow and
+      * stopped flow are looked for, for the flow to follow it (a design choice, 2026-12-29) */ }
   attribute Maximum_Drug_Per_Hour_Tolerance : iPCA_Types::DrugVolume = 3.0 [SI::mL] {
     doc /* buffer volume for max drug per hour to drop to KVO rate before exceeding;  applies to
       * iPCA_Operation_Threads::Max_Drug_Per_Hour_Watcher */ }

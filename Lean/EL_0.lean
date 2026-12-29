@@ -22,14 +22,14 @@ namespace EL_0.Event_Logger_Thread.i
 `P implies Q` at every instant `now`.
 
 ```
-P [1162] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1168] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = false >>
-S [1161] ->
-Q [1125] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) >>
+S [1167] ->
+Q [1131] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) >>
 ``` -/
 theorem run_invariant : holds (cond% << run_invariant : log_event~Occurrence :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
@@ -55,14 +55,14 @@ theorem run_invariant : holds (cond% << run_invariant : log_event~Occurrence :
 `P implies Q` at every instant `now`.
 
 ```
-P [1168] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1174] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = true >>
-S [1167] ->
-Q [1212] << (I[[Event_Logger_Thread::event_count,now]] < 1500)
+S [1173] ->
+Q [1218] << (I[[Event_Logger_Thread::event_count,now]] < 1500)
             or (I[[Event_Logger_Thread::event_count,now]] = 1500) >>
 ``` -/
 theorem received_serban : holds (cond% << received_serban : log_event~Occurrence :
@@ -98,14 +98,14 @@ theorem received_serban : holds (cond% << received_serban : log_event~Occurrence
 `P implies Q` at every instant `now`.
 
 ```
-P [1156] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1162] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = false >>
-S [1177] ->
-Q [1162] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1183] ->
+Q [1168] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -141,7 +141,7 @@ Event_Logger_Thread.i: <<M(run) and x>> A <<M(received)>> for elt1: run-[x]->rec
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1162] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1168] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -156,7 +156,7 @@ P [1162] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                                                       v in
                                                   I[[get_event_log::incomingBuffer::elements,u]]))))
                                                           >>
-S [1185] first start;
+S [1191] first start;
          then accept AadlEvent via log_event {
            @Assert{k=AssertKind::post; f="<< "+
              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
@@ -180,7 +180,7 @@ S [1185] first start;
              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
              "I[[Event_Logger_Thread::pending,now]] = true >>";} }
          then done;
-Q [1168] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+Q [1174] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -200,14 +200,14 @@ Event_Logger_Thread.i: <<M(received) and x>> A <<M(run)>> for append: received-[
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1168] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1174] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = true)
             and (I[[Event_Logger_Thread::event_count,now]] < 1500) >>
-S [1216] first start;
+S [1222] first start;
          then assign log := (log, an_event) {
            @Assert{k=AssertKind::post; f="<< "+
              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) and "+
@@ -226,7 +226,7 @@ S [1216] first start;
              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
              "I[[Event_Logger_Thread::pending,now]] = false >>";} }
          then done;
-Q [1162] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+Q [1168] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -246,14 +246,14 @@ Event_Logger_Thread.i: <<M(received) and x>> A <<M(run)>> for overwrite: receive
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1168] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1174] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = true)
             and (I[[Event_Logger_Thread::event_count,now]] = 1500) >>
-S [1242] first start;
+S [1248] first start;
          then assign log := (tail(log), an_event) {
            @Assert{k=AssertKind::post; f="<< "+
              "ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
@@ -272,7 +272,7 @@ S [1242] first start;
              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
              "I[[Event_Logger_Thread::pending,now]] = false >>";} }
          then done;
-Q [1162] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+Q [1168] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -292,7 +292,7 @@ Event_Logger_Thread.i: <<M(run) and x>> A <<M(run)>> for elt2: run-[x]->run{A}
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1162] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1168] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -307,7 +307,7 @@ P [1162] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                                                       v in
                                                   I[[get_event_log::incomingBuffer::elements,u]]))))
                                                           >>
-S [1268] first start;
+S [1274] first start;
          then accept AadlEvent via get_event_log {
            @Assert{k=AssertKind::post; f="<< "+
              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
@@ -336,7 +336,7 @@ S [1268] first start;
              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
              "I[[Event_Logger_Thread::pending,now]] = false >>";} }
          then done;
-Q [1162] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+Q [1168] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=

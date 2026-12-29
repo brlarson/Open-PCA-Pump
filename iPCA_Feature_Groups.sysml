@@ -361,7 +361,10 @@ package iPCA_Feature_Groups {
     port low_reservoir : '~EventPort';
     port bubble : '~EventPort';
     port upstream_flow_rate : iPCA_Types::'~FlowRatePort';
-    port downstream_flow_rate : iPCA_Types::'~FlowRatePort';
+    port downstream_flow_rate : iPCA_Types::'~FlowRatePort' {
+      @Assert{k=AssertKind::value; f="<< downstream_flow_rateValue : := "+
+        "realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>";}
+    }
     port pump_too_hot : '~EventPort';
     port downstream_occlusion : '~EventPort';
     port upstream_occlusion : '~EventPort';
@@ -377,7 +380,10 @@ package iPCA_Feature_Groups {
     port low_reservoir : EventPort;
     port bubble : EventPort;
     port upstream_flow_rate : iPCA_Types::FlowRatePort;
-    port downstream_flow_rate : iPCA_Types::FlowRatePort;
+    port downstream_flow_rate : iPCA_Types::FlowRatePort {
+      @Assert{k=AssertKind::value; f="<< downstream_flow_rateValue : := "+
+        "realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>";}
+    }
     port pump_too_hot : EventPort;
     port downstream_occlusion : EventPort;
     port upstream_occlusion : EventPort;
@@ -485,7 +491,9 @@ package iPCA_Feature_Groups {
   // SFS (2026-12-16):  merged again, as before brl 5/16-17/2020 split it (for an analysis tool that
   // could not handle a feature group with members in both directions)
   port def Operation_Safety_iPCA :> FG::Operation_Safety {
-    port infusion_flow_rate : iPCA_Types::FlowRatePort;
+    port infusion_flow_rate : iPCA_Types::FlowRatePort {
+      @Assert{k=AssertKind::value; f="<< infusion_flow_rateValue : := PUMP_RATE() >>";}
+    }
     port priming_failure : EventPort;
     port drug_not_in_library : EventPort;
     port hard_limit_violated : EventPort;
@@ -498,6 +506,7 @@ package iPCA_Feature_Groups {
     port cp_reset_alarm : EventPort;
     port Pumping_Mode : iPCA_Types::PumpingModePort {
       doc /* off,KVO,patient-bolus,priming,clinician-bolus */
+      @Assert{k=AssertKind::value; f="<< Pumping_ModeValue : := PUMPING_MODE() >>";}
     }
     port Halt : '~EventPort';
     port pump_at_KVO_rate : '~EventPort';
@@ -506,7 +515,9 @@ package iPCA_Feature_Groups {
     port hw_detected_failure : '~EventPort';
   }
   port def '~Operation_Safety_iPCA' :> FG::'~Operation_Safety' {
-    port infusion_flow_rate : iPCA_Types::'~FlowRatePort';
+    port infusion_flow_rate : iPCA_Types::'~FlowRatePort' {
+      @Assert{k=AssertKind::value; f="<< infusion_flow_rateValue : := PUMP_RATE() >>";}
+    }
     port priming_failure : '~EventPort';
     port drug_not_in_library : '~EventPort';
     port hard_limit_violated : '~EventPort';
@@ -518,6 +529,7 @@ package iPCA_Feature_Groups {
     port cp_reset_alarm : '~EventPort';
     port Pumping_Mode : iPCA_Types::'~PumpingModePort' {
       doc /* off,KVO,patient-bolus,priming,clinician-bolus */
+      @Assert{k=AssertKind::value; f="<< Pumping_ModeValue : := PUMPING_MODE() >>";}
     }
     port Halt : EventPort;
     port pump_at_KVO_rate : EventPort;

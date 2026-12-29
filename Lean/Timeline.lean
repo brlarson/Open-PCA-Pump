@@ -202,6 +202,43 @@ theorem sampled_change {s : ℝ} (n : ℕ) {k : ℕ} (hn : s = n) (hs : s ∈ S)
   rw [key]
   exact (change _ _ _).discrete
 
+/-- The seconds at which the last period started. -/
+theorem seconds_ago_period {P : ℝ} (hP : 0 < P) (t : Time) :
+    seconds (ago P t 0) = ⌊seconds t / P⌋ * P := by
+  have e : (((⌊seconds t / P⌋ - (0 : ℕ) : ℤ) : ℝ) * P) = (⌊seconds t / P⌋ : ℝ) * P := by simp
+  rw [ago, e]
+  have h1 : (⌊seconds t / P⌋ : ℝ) * P ≤ seconds t := (le_div_iff₀ hP).mp (Int.floor_le _)
+  exact seconds_instant (mul_nonneg (by
+    exact_mod_cast Int.floor_nonneg.mpr (div_nonneg (seconds_nonneg t) hP.le)) hP.le)
+    (h1.trans (seconds_le_now t))
+
+include T in
+/-- As `sampled_change`, of what is sampled each period `P`. -/
+theorem sampled_change_period {P : ℝ} (hP : 0 < P) {s : ℝ} (n : ℕ) {k : ℕ} (hn : s = n * P)
+    (hs : s ∈ S) (hs' : s + P ∈ S) (h0 : 0 < k) (hk : k ≤ K) {A B : Occurrence}
+    (hA : Discrete fun t => A (ago P t 0)) (hB : Discrete fun t => B (ago P t 0)) :
+    Discrete fun t => (change (moment s k) A B) (ago P t 0) := by
+  classical
+  have key : (fun t => (change (moment s k) A B) (ago P t 0)) =
+      (change (moment (s + P) 0) ⟨_, hA⟩ ⟨_, hB⟩).valueAt := by
+    funext t
+    rw [change_dispatch T hs h0 hk (microstep_ago P t 0), seconds_ago_period hP]
+    have hiff : t < moment (s + P) 0 ↔ (⌊seconds t / P⌋ : ℝ) * P ≤ s := by
+      rw [← Subtype.coe_lt_coe, moment_val T hs' (Nat.zero_le _), Prod.Lex.lt_iff]
+      have h1 : (⌊seconds t / P⌋ : ℝ) * P ≤ s ↔ seconds t < s + P := by
+        rw [hn, mul_le_mul_iff_left₀ hP, show ((n : ℝ)) = ((n : ℤ) : ℝ) by simp, Int.cast_le,
+          ← Int.lt_add_one_iff, Int.floor_lt, div_lt_iff₀ hP]
+        push_cast
+        rw [add_mul, one_mul]
+      rw [h1]
+      exact or_iff_left fun h => Nat.not_lt_zero _ h.2
+    by_cases h : t < moment (s + P) 0
+    · rw [ite_eq_left (hiff.mp h)]; exact (change_before (A := ⟨_, hA⟩) (B := ⟨_, hB⟩) h).symm
+    · rw [ite_eq_right (mt hiff.mpr h)]
+      exact (change_after (A := ⟨_, hA⟩) (B := ⟨_, hB⟩) (tick T hs' (Nat.zero_le _)) h).symm
+  rw [key]
+  exact (change _ _ _).discrete
+
 /-- Something, whatever it is. -/
 noncomputable def there : Occurrence := .const Set.univ
 /-- Nothing. -/
@@ -303,7 +340,7 @@ macro "holds_at " T:ident st:ident "[" ds:ident,* "]" : tactic => `(tactic|
      event_dispatch, rateControllerEnv]
    try simp [Get, GetIn, interpValAt, access_obj, look, port, dispatchPort, ghosts, properties,
      rateController, $st:ident, waiting, yes, no, real, int, const, const_apply, basal, pbr, sbr,
-     vtb, realOf_ofReal]
+     vtb, realOf_ofReal, mode, modeFor]
    try norm_num [mlph, ml, change_before, change_after, tick $T, tick_instant $T, moment_lt $T,
      moment_seconds $T, during_birth $T, during_end $T, enum_iff, const_apply, realOf_ofReal]
    try simp))

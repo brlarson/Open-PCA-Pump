@@ -101,7 +101,7 @@ theorem «zero:stop_PumpBasalRate» {n : ℕ} (r : Run (machine e) n)
   obtain ⟨eff, hc, he, hs⟩ := hp
   have hpre : ∀ t, (machine e).pre Trans.stop_PumpBasalRate (r.stateOcc i) t → («stop_PumpBasalRate.1/Q» e) t := fun t h => («stop_PumpBasalRate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   have hP' := hc (hpre _ hP)
-  obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := hs
+  obtain ⟨a1, a2, a3, a4, -, -, hst, hc1, hc2, hc3, -, -, -, hs1, hs2, hs3, hs4, -, -⟩ := hs
   have p1 := hst ((fun _ h => h) _ hP')
   have p2 := hc1 («tri:stop_PumpBasalRate.1» e a1 hs1 p1)
   have p3 := hc2 («tri:stop_PumpBasalRate.2» e a2 hs2 p2)
@@ -122,7 +122,7 @@ theorem «zero:stop_PumpPatientButtonVTBI» {n : ℕ} (r : Run (machine e) n)
   obtain ⟨eff, hc, he, hs⟩ := hp
   have hpre : ∀ t, (machine e).pre Trans.stop_PumpPatientButtonVTBI (r.stateOcc i) t → («stop_PumpPatientButtonVTBI.1/Q» e) t := fun t h => («stop_PumpPatientButtonVTBI.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   have hP' := hc (hpre _ hP)
-  obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := hs
+  obtain ⟨a1, a2, a3, a4, -, -, hst, hc1, hc2, hc3, -, -, -, hs1, hs2, hs3, hs4, -, -⟩ := hs
   have p1 := hst ((fun _ h => h) _ hP')
   have p2 := hc1 («tri:stop_PumpPatientButtonVTBI.1» e a1 hs1 p1)
   have p3 := hc2 («tri:stop_PumpPatientButtonVTBI.2» e a2 hs2 p2)
@@ -143,7 +143,7 @@ theorem «zero:stop_PumpCCBRate» {n : ℕ} (r : Run (machine e) n)
   obtain ⟨eff, hc, he, hs⟩ := hp
   have hpre : ∀ t, (machine e).pre Trans.stop_PumpCCBRate (r.stateOcc i) t → («stop_PumpCCBRate.1/Q» e) t := fun t h => («stop_PumpCCBRate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   have hP' := hc (hpre _ hP)
-  obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := hs
+  obtain ⟨a1, a2, a3, a4, -, -, hst, hc1, hc2, hc3, -, -, -, hs1, hs2, hs3, hs4, -, -⟩ := hs
   have p1 := hst ((fun _ h => h) _ hP')
   have p2 := hc1 («tri:stop_PumpCCBRate.1» e a1 hs1 p1)
   have p3 := hc2 («tri:stop_PumpCCBRate.2» e a2 hs2 p2)
@@ -164,7 +164,7 @@ theorem «zero:stop_ButtonDuringSquare» {n : ℕ} (r : Run (machine e) n)
   obtain ⟨eff, hc, he, hs⟩ := hp
   have hpre : ∀ t, (machine e).pre Trans.stop_ButtonDuringSquare (r.stateOcc i) t → («stop_PumpPatientButtonVTBI.1/Q» e) t := fun t h => («stop_ButtonDuringSquare.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   have hP' := hc (hpre _ hP)
-  obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := hs
+  obtain ⟨a1, a2, a3, a4, -, -, hst, hc1, hc2, hc3, -, -, -, hs1, hs2, hs3, hs4, -, -⟩ := hs
   have p1 := hst ((fun _ h => h) _ hP')
   have p2 := hc1 («tri:stop_ButtonDuringSquare.1» e a1 hs1 p1)
   have p3 := hc2 («tri:stop_ButtonDuringSquare.2» e a2 hs2 p2)
@@ -185,7 +185,7 @@ theorem «zero:stop_PumpKVORate» {n : ℕ} (r : Run (machine e) n)
   obtain ⟨eff, hc, he, hs⟩ := hp
   have hpre : ∀ t, (machine e).pre Trans.stop_PumpKVORate (r.stateOcc i) t → («stop_PumpKVORate.1/Q» e) t := fun t h => («stop_PumpKVORate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   have hP' := hc (hpre _ hP)
-  obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := hs
+  obtain ⟨a1, a2, a3, a4, -, -, hst, hc1, hc2, hc3, -, -, -, hs1, hs2, hs3, hs4, -, -⟩ := hs
   have p1 := hst ((fun _ h => h) _ hP')
   have p2 := hc1 («tri:stop_PumpKVORate.1» e a1 hs1 p1)
   have p3 := hc2 («tri:stop_PumpKVORate.2» e a2 hs2 p2)
@@ -205,7 +205,7 @@ theorem «zero:stop_PumpNetworkKVORate» {n : ℕ} (r : Run (machine e) n)
   obtain ⟨eff, hc, he, hs⟩ := hp
   have hpre : ∀ t, (machine e).pre Trans.stop_PumpNetworkKVORate (r.stateOcc i) t → («stop_PumpKVORate.1/Q» e) t := fun t h => («stop_PumpNetworkKVORate.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   have hP' := hc (hpre _ hP)
-  obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := hs
+  obtain ⟨a1, a2, a3, a4, -, -, hst, hc1, hc2, hc3, -, -, -, hs1, hs2, hs3, hs4, -, -⟩ := hs
   have p1 := hst ((fun _ h => h) _ hP')
   have p2 := hc1 («tri:stop_PumpNetworkKVORate.1» e a1 hs1 p1)
   have p3 := hc2 («tri:stop_PumpNetworkKVORate.2» e a2 hs2 p2)

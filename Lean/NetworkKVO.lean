@@ -87,7 +87,7 @@ theorem resume_sends_basal {n : ℕ} (r : Run (machine e) n)
   obtain ⟨eff, hc, he, hs⟩ := hp
   have hpre : ∀ t, (machine e).pre Trans.resume_network_kvo (r.stateOcc i) t → («resume_network_kvo.1/Q» e) t := fun t h => («resume_network_kvo.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   have hP' := hc (hpre _ hP)
-  obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := hs
+  obtain ⟨a1, a2, a3, a4, -, -, hst, hc1, hc2, hc3, -, -, -, hs1, hs2, hs3, hs4, -, -⟩ := hs
   have p1 := hst ((fun _ h => h) _ hP')
   have p2 := hc1 («tri:resume_network_kvo.1» e a1 hs1 p1)
   have p3 := hc2 («tri:resume_network_kvo.2» e a2 hs2 p2)

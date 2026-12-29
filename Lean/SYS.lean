@@ -14,7 +14,7 @@ set_option linter.unusedVariables false
 Written by the SFS Proof Assistant's `Composite.py` from `SYS_0.po`, its obligations proved in
 `SYS_0.lean`:  regenerate it, rather than edit it, when they change.
 
-Each component with a connection obligation (9, 48 connections) is correct, as
+Each component with a connection obligation (9, 51 connections) is correct, as
 `PO.Composite` says (VCgen's compositional VCs):  at every instant, what each connection's source
 end asserts -- a subcomponent's guaranty, with its assumptions, or a value sent -- its target end
 may rely on -- the connected subcomponent's assumption, or the value expected.  For each:
@@ -278,6 +278,7 @@ structure Env where
   basal_rate : Occurrence
   Prime_Rate : KerML.Root.Element
   KVO_Rate : KerML.Root.Element
+  MEASURED_FLOW_RATE : KerML.Root.Element
   DOOR_OPEN : KerML.Root.Element
   PUMP_OVERHEATED : KerML.Root.Element
   BATTERY_VOLTAGE : KerML.Root.Element
@@ -365,12 +366,18 @@ inductive Conn
   | o_g_17
   /-- `gui_subsystem.control_panel.ui_process.ui_thread.reject_soft_limit_exception to operation_subsystem.operation_process.operation_threads.prescription_checker.reject_soft_limit_exception` -/
   | o_g_19
+  /-- `operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate to safety_subsystem.from_operation.infusion_flow_rate` -/
+  | o_s_1_value
   /-- `operation_subsystem.operation_process.operation_threads.patient_bolus_checker.bolus_withheld to safety_subsystem.from_operation.bolus_withheld` -/
   | o_s_6
+  /-- `operation_subsystem.operation_process.operation_threads.rate_controller.Pumping_Mode to safety_subsystem.from_operation.Pumping_Mode` -/
+  | o_s_9_value
   /-- `operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate to sensors_actuators.pump.rate` -/
   | o_sa_1_value
   /-- `sensors_actuators.button.request_bolus to operation_subsystem.operation_process.operation_threads.patient_bolus_checker.patient_button_request` -/
   | o_sa_5
+  /-- `sensors_actuators.downstream.downstream_flow_rate to safety_subsystem.to_peripherals.downstream_flow_rate` -/
+  | s_p_5_value
   /-- `sensors_actuators.from_safety.door_open to safety_subsystem.to_peripherals.door_open` -/
   | s_p_9_value
   /-- `safety_subsystem.alarm.alarm to communication_subsystem.alarm.alarm` -/
@@ -393,9 +400,12 @@ def Val : Conn → Type
   | .o_g_8 => Unit
   | .o_g_17 => Unit
   | .o_g_19 => Unit
+  | .o_s_1_value => ℝ
   | .o_s_6 => Unit
+  | .o_s_9_value => Set Item
   | .o_sa_1_value => ℝ
   | .o_sa_5 => Unit
+  | .s_p_5_value => ℝ
   | .s_p_9_value => Set Item
   | .sa_c_1_value => Set Item
   | .sa_c_2_value => Set Item
@@ -483,6 +493,54 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Assert.DSLEq.eq (GetIn e.prescription e.itm e.value condNow) (Get e.iPCA_Assertions
     e.PATIENT_PRESCRIPTION condNow)) (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) falseItem)))
+  | .o_s_1_value, val => fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_infusion)
+    condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow →
+    e.PATIENT_REQUEST_NOT_TOO_SOON condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.at_max_drug_per_hour) condNow → Assert.DSLLe.le (realOf (Get e.iPCA_Assertions
+    e.MAX_DRUG_PER_HOUR condNow)) (∑' (i : ℕ), {i : ℕ | i ∈ Set.Icc (1 : ℕ) (valNat (Get
+    e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator (fun (i : ℕ) => (fun (condNow : Time)
+    => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow)) (ago e.Period condNow i)) i))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) (GetIn
+    e.patient_bolus_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.rate_controller e.SQUARE_BOLUS_RATE condNow) (GetIn e.square_bolus_rate e.itm e.value
+    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.BASAL_RATE condNow)
+    (GetIn e.basal_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.rate_controller e.PRESCRIBED_VTBI condNow) (GetIn e.vtbi e.itm e.value condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) (Get
+    e.rate_controller e.PATIENT_BOLUS_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE condNow) (Get e.rate_controller
+    e.SQUARE_BOLUS_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.rate_controller e.BASAL_RATE condNow) (Get e.rate_controller e.BASAL_RATE (instant (seconds
+    condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI
+    condNow) (Get e.rate_controller e.PRESCRIBED_VTBI (instant (seconds condNow))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.square_bolus_rate e.itm e.value condNow))
+    (realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.patient_bolus_rate e.itm e.value condNow)) (realOf (Get
+    e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf
+    (GetIn e.basal_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions e.BASAL_RATE
+    condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.vtbi e.itm e.value condNow))
+    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (realOf (Get e.iPCA_Properties e.Prime_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 / 3600000000 : ℝ))
+    (Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
+    e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    "PatientButton") then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
+    "LastAction" "ResumeSquareBolus")) then realOf (Get e.rate_controller e.SQUARE_BOLUS_RATE
+    condNow) else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.rate_controller e.BASAL_RATE condNow))))))))))))))))))))
   | .o_s_6, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.patient_bolus_checker e.last_patient_bolus condNow)
     (Get e.iPCA_Assertions e.LAST_PATIENT_BOLUS condNow)) (Assert.DSLAnd.conj (interpAt
@@ -505,6 +563,53 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (realOf (Get e.iPCA_Assertions
     e.DRUG_IN_LAST_HOUR condNow) + realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
     condNow))))))))))))
+  | .o_s_9_value, val => fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_infusion)
+    condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow →
+    e.PATIENT_REQUEST_NOT_TOO_SOON condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.at_max_drug_per_hour) condNow → Assert.DSLLe.le (realOf (Get e.iPCA_Assertions
+    e.MAX_DRUG_PER_HOUR condNow)) (∑' (i : ℕ), {i : ℕ | i ∈ Set.Icc (1 : ℕ) (valNat (Get
+    e.iPCA_Properties e.Samples_Per_Hour condNow))}.indicator (fun (i : ℕ) => (fun (condNow : Time)
+    => realOf (Get e.iPCA_Assertions e.INFUSION_RATE condNow)) (ago e.Period condNow i)) i))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) (GetIn
+    e.patient_bolus_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.rate_controller e.SQUARE_BOLUS_RATE condNow) (GetIn e.square_bolus_rate e.itm e.value
+    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.BASAL_RATE condNow)
+    (GetIn e.basal_rate e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.rate_controller e.PRESCRIBED_VTBI condNow) (GetIn e.vtbi e.itm e.value condNow))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) (Get
+    e.rate_controller e.PATIENT_BOLUS_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.rate_controller e.SQUARE_BOLUS_RATE condNow) (Get e.rate_controller
+    e.SQUARE_BOLUS_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.rate_controller e.BASAL_RATE condNow) (Get e.rate_controller e.BASAL_RATE (instant (seconds
+    condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.PRESCRIBED_VTBI
+    condNow) (Get e.rate_controller e.PRESCRIBED_VTBI (instant (seconds condNow))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.square_bolus_rate e.itm e.value condNow))
+    (realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_RATE condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.patient_bolus_rate e.itm e.value condNow)) (realOf (Get
+    e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf
+    (GetIn e.basal_rate e.itm e.value condNow)) (realOf (Get e.iPCA_Assertions e.BASAL_RATE
+    condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.vtbi e.itm e.value condNow))
+    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (realOf (Get e.iPCA_Properties e.Prime_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 / 3600000000 : ℝ))
+    (Assert.DSLEq.eq (show Set Item from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton"))
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming")))
+    then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "KVOalarm"))
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "TooMuchJuice")))
+    then enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
+    "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode" "Clinician_Bolus" else if
+    Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "StartPriming") then
+    enumItem "PumpingMode" "Priming" else enumItem "PumpingMode" "Basal")))))))))))))))))))
   | .o_sa_1_value, val => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (Get e.iPCA_Assertions
     e.LAST_ACTION_A condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.begin_infusion)
@@ -555,6 +660,8 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     e.rate_controller e.BASAL_RATE condNow))))))))))))))))))))
   | .o_sa_5, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.PATIENT_BUTTON_REQUEST condNow) trueItem
+  | .s_p_5_value, val => fun condNow =>
+    Assert.DSLEq.eq (show ℝ from val) (realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE condNow))
   | .s_p_9_value, val => fun condNow =>
     Assert.DSLEq.eq (show Set Item from val) (Get e.iPCA_Assertions e.DOOR_OPEN condNow)
   | .sa_c_1_value, val => fun condNow =>
@@ -695,10 +802,46 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem
   | .o_g_19, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) falseItem
+  | .o_s_1_value, val => fun condNow =>
+    Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "PatientButton") then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate
+    condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow))
   | .o_s_6, _ => fun condNow =>
     Assert.DSLLt.lt (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (realOf (Get
     e.iPCA_Assertions e.DRUG_IN_LAST_HOUR condNow) + realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
     condNow))
+  | .o_s_9_value, val => fun condNow =>
+    Assert.DSLEq.eq (show Set Item from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
+    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
+    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
+    enumItem "PumpingMode" "Basal")
   | .o_sa_1_value, val => fun condNow =>
     Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
@@ -719,6 +862,8 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow))
   | .o_sa_5, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.PATIENT_BUTTON_REQUEST condNow) trueItem
+  | .s_p_5_value, val => fun condNow =>
+    Assert.DSLEq.eq (show ℝ from val) (realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE condNow))
   | .s_p_9_value, val => fun condNow =>
     Assert.DSLEq.eq (show Set Item from val) (Get e.iPCA_Assertions e.DOOR_OPEN condNow)
   | .sa_c_1_value, val => fun condNow =>
@@ -840,12 +985,28 @@ theorem vcs (e : Env) :
         e.patient_request_too_soon e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions
         e.MINIMUM_TIME_BETWEEN_BOLUS e.LAST_PATIENT_BOLUS e.itm e.value e.prescription
         e.PATIENT_PRESCRIPTION e.CLINICIAN_APPROVED_SOFT_LIMIT t (e.assume t) h
+    | o_s_1_value =>
+      exact SYS_0.PCA_Function.i.o_s_1_value e.PATIENT_REQUEST_NOT_TOO_SOON e.at_max_drug_per_hour
+        e.begin_infusion e.patient_request_not_too_soon e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions
+        e.MINIMUM_TIME_BETWEEN_BOLUS e.la e.rate_controller e.LAST_ACTION_A e.RxOKAY
+        e.Samples_Per_Hour e.iPCA_Properties e.Period e.INFUSION_RATE e.MAX_DRUG_PER_HOUR
+        e.PATIENT_BOLUS_RATE e.itm e.value e.patient_bolus_rate e.SQUARE_BOLUS_RATE
+        e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi e.Prime_Rate
+        e.KVO_Rate v t (e.assume t) h
     | o_s_6 =>
       exact SYS_0.PCA_Function.i.o_s_6 e.PATIENT_REQUEST_NOT_TOO_SOON e.patient_button_request
         e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS e.last_patient_bolus
         e.patient_bolus_checker e.LAST_PATIENT_BOLUS e.itm e.value e.minimum_time_between_bolus
         e.bolus_allowed e.vtbi e.PRESCRIBED_VTBI e.max_drug_per_hour e.MAX_DRUG_PER_HOUR
         e.drug_in_last_hour e.DRUG_IN_LAST_HOUR t (e.assume t) h
+    | o_s_9_value =>
+      exact SYS_0.PCA_Function.i.o_s_9_value e.PATIENT_REQUEST_NOT_TOO_SOON e.at_max_drug_per_hour
+        e.begin_infusion e.patient_request_not_too_soon e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions
+        e.MINIMUM_TIME_BETWEEN_BOLUS e.la e.rate_controller e.LAST_ACTION_A e.RxOKAY
+        e.Samples_Per_Hour e.iPCA_Properties e.Period e.INFUSION_RATE e.MAX_DRUG_PER_HOUR
+        e.PATIENT_BOLUS_RATE e.itm e.value e.patient_bolus_rate e.SQUARE_BOLUS_RATE
+        e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi e.Prime_Rate
+        e.KVO_Rate v t (e.assume t) h
     | o_sa_1_value =>
       exact SYS_0.PCA_Function.i.o_sa_1_value e.PATIENT_REQUEST_NOT_TOO_SOON e.at_max_drug_per_hour
         e.begin_infusion e.patient_request_not_too_soon e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions
@@ -856,6 +1017,8 @@ theorem vcs (e : Env) :
         e.KVO_Rate v t (e.assume t) h
     | o_sa_5 =>
       exact SYS_0.PCA_Function.i.o_sa_5 e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions t h
+    | s_p_5_value =>
+      exact SYS_0.PCA_Function.i.s_p_5_value v e.MEASURED_FLOW_RATE e.iPCA_Assertions t h
     | s_p_9_value =>
       exact SYS_0.PCA_Function.i.s_p_9_value v e.DOOR_OPEN e.iPCA_Assertions t h
     | sa_c_1_value =>
@@ -2650,11 +2813,41 @@ attribute [local instance 10000] Classical.propDecidable
 structure Env where
   BASAL_OVER_INFUSION : KerML.Root.Element
   iPCA_Assertions : Occurrence
-  BOLUS_OVER_INFUSION : KerML.Root.Element
-  SQUARE_OVER_INFUSION : KerML.Root.Element
+  last_mode : KerML.Root.Element
+  flow_rate : Occurrence
+  Basal_Flow_Periods : KerML.Root.Element
+  iPCA_Properties : Occurrence
+  Period : ℝ
+  MODE : KerML.Root.Element
+  SETTING : KerML.Root.Element
+  last_setting : KerML.Root.Element
+  MEASURED : KerML.Root.Element
+  Commanded_Drug_Flow_Rate_Tolerance : KerML.Root.Element
+  Flow_Settling_Periods : KerML.Root.Element
+  Free_Flow_Factor : KerML.Root.Element
   BASAL_UNDER_INFUSION : KerML.Root.Element
+  Measured_Drug_Flow_Rate_Tolerance : KerML.Root.Element
+  BOLUS_OVER_INFUSION : KerML.Root.Element
+  Patient_Bolus_Flow_Periods : KerML.Root.Element
   BOLUS_UNDER_INFUSION : KerML.Root.Element
+  SQUARE_OVER_INFUSION : KerML.Root.Element
+  Clinician_Bolus_Flow_Periods : KerML.Root.Element
   SQUARE_UNDER_INFUSION : KerML.Root.Element
+  itm : KerML.Root.Element
+  value : KerML.Root.Element
+  downstream_flow_rate : Occurrence
+  infusion_flow_rate : Occurrence
+  pumping_mode : Occurrence
+  num_settled : KerML.Root.Element
+  num_over : KerML.Root.Element
+  num_under : KerML.Root.Element
+  LAST_ACTION_A : KerML.Root.Element
+  KVO_Rate : KerML.Root.Element
+  PATIENT_BOLUS_RATE : KerML.Root.Element
+  SQUARE_BOLUS_RATE : KerML.Root.Element
+  Prime_Rate : KerML.Root.Element
+  BASAL_RATE : KerML.Root.Element
+  MEASURED_FLOW_RATE : KerML.Root.Element
 
 /-- Its connections with a VC (one whose target end asserts nothing is trivially true). -/
 inductive Conn
@@ -2683,17 +2876,1175 @@ def Val : Conn → Type
 /-- Each connection's source end's assertion (its theorem's `P`). -/
 def source (e : Env) : (k : Conn) → Val k → Condition
   | .baso, _ => fun condNow =>
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_OVER_INFUSION condNow) trueItem
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_OVER_INFUSION condNow)
+    trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Basal")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
+    (valNat (Get e.iPCA_Properties e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt (realOf (Get
+    e.flow_rate e.last_setting condNow) + realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLLt.lt
+    (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat (Get e.iPCA_Properties
+    e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BASAL_UNDER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Basal")) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
+    Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate
+    e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow)))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLe.le ((fun (condNow : Time) => realOf
+    (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ))) (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (Assert.DSLLt.lt (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow) * (2 : ℝ)) (realOf (Get
+    e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BOLUS_OVER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt (realOf
+    (Get e.flow_rate e.last_setting condNow) + realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLLt.lt
+    (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat (Get e.iPCA_Properties
+    e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BOLUS_UNDER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt ((fun
+    (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow) - realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt
+    s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago
+    e.Period condNow (0 : ℕ))) (realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance
+    condNow))) (Assert.DSLLt.lt (realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance
+    condNow) * (2 : ℝ)) (realOf (Get e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_OVER_INFUSION condNow) trueItem ↔
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Clinician_Bolus")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE
+    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago
+    e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (realOf (Get e.flow_rate
+    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period
+    condNow (0 : ℕ)))) (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat
+    (Get e.iPCA_Properties e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_UNDER_INFUSION condNow) trueItem ↔
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Clinician_Bolus")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE
+    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago
+    e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)
+    - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))))
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLe.le ((fun (condNow : Time) => realOf
+    (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ))) (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (Assert.DSLLt.lt (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow) * (2 : ℝ)) (realOf (Get
+    e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate
+    e.MEASURED condNow) (GetIn e.downstream_flow_rate e.itm e.value condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.flow_rate e.SETTING condNow) (GetIn e.infusion_flow_rate e.itm e.value
+    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.MODE condNow) (GetIn
+    e.pumping_mode e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_settled condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_over condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_under condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate
+    e.MEASURED condNow) ((fun (condNow : Time) => Get e.flow_rate e.MEASURED condNow) (ago e.Period
+    condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.SETTING condNow)
+    ((fun (condNow : Time) => Get e.flow_rate e.SETTING condNow) (ago e.Period condNow (0 : ℕ))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.MODE condNow) ((fun (condNow : Time) =>
+    Get e.flow_rate e.MODE condNow) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)) ((fun (condNow :
+    Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton"))
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "PatientButton") then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate
+    condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm
+    e.value condNow)) ((fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE
+    condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
+    e.pumping_mode e.itm e.value condNow) ((fun (condNow : Time) => if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode"
+    "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
+    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
+    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
+    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
+    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Properties e.Free_Flow_Factor condNow) (2 : Set Item))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow)) (1 / 36000000000 : ℝ)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) (2000 : Set Item))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods
+    condNow) (12000 : Set Item)) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_OVER_INFUSION
+    condNow) trueItem)))))))))))))))))))))))))
   | .bolo, _ => fun condNow =>
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.BOLUS_OVER_INFUSION condNow) trueItem
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_OVER_INFUSION condNow)
+    trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Basal")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
+    (valNat (Get e.iPCA_Properties e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt (realOf (Get
+    e.flow_rate e.last_setting condNow) + realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLLt.lt
+    (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat (Get e.iPCA_Properties
+    e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BASAL_UNDER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Basal")) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
+    Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate
+    e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow)))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLe.le ((fun (condNow : Time) => realOf
+    (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ))) (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (Assert.DSLLt.lt (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow) * (2 : ℝ)) (realOf (Get
+    e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BOLUS_OVER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt (realOf
+    (Get e.flow_rate e.last_setting condNow) + realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLLt.lt
+    (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat (Get e.iPCA_Properties
+    e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BOLUS_UNDER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt ((fun
+    (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow) - realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt
+    s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago
+    e.Period condNow (0 : ℕ))) (realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance
+    condNow))) (Assert.DSLLt.lt (realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance
+    condNow) * (2 : ℝ)) (realOf (Get e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_OVER_INFUSION condNow) trueItem ↔
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Clinician_Bolus")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE
+    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago
+    e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (realOf (Get e.flow_rate
+    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period
+    condNow (0 : ℕ)))) (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat
+    (Get e.iPCA_Properties e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_UNDER_INFUSION condNow) trueItem ↔
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Clinician_Bolus")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE
+    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago
+    e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)
+    - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))))
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLe.le ((fun (condNow : Time) => realOf
+    (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ))) (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (Assert.DSLLt.lt (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow) * (2 : ℝ)) (realOf (Get
+    e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate
+    e.MEASURED condNow) (GetIn e.downstream_flow_rate e.itm e.value condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.flow_rate e.SETTING condNow) (GetIn e.infusion_flow_rate e.itm e.value
+    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.MODE condNow) (GetIn
+    e.pumping_mode e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_settled condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_over condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_under condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate
+    e.MEASURED condNow) ((fun (condNow : Time) => Get e.flow_rate e.MEASURED condNow) (ago e.Period
+    condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.SETTING condNow)
+    ((fun (condNow : Time) => Get e.flow_rate e.SETTING condNow) (ago e.Period condNow (0 : ℕ))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.MODE condNow) ((fun (condNow : Time) =>
+    Get e.flow_rate e.MODE condNow) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)) ((fun (condNow :
+    Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton"))
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "PatientButton") then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate
+    condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm
+    e.value condNow)) ((fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE
+    condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
+    e.pumping_mode e.itm e.value condNow) ((fun (condNow : Time) => if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode"
+    "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
+    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
+    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
+    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
+    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Properties e.Free_Flow_Factor condNow) (2 : Set Item))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow)) (1 / 36000000000 : ℝ)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) (2000 : Set Item))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods
+    condNow) (12000 : Set Item)) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BOLUS_OVER_INFUSION
+    condNow) trueItem)))))))))))))))))))))))))
   | .sbo, _ => fun condNow =>
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_OVER_INFUSION condNow) trueItem
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_OVER_INFUSION condNow)
+    trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Basal")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
+    (valNat (Get e.iPCA_Properties e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt (realOf (Get
+    e.flow_rate e.last_setting condNow) + realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLLt.lt
+    (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat (Get e.iPCA_Properties
+    e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BASAL_UNDER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Basal")) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
+    Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate
+    e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow)))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLe.le ((fun (condNow : Time) => realOf
+    (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ))) (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (Assert.DSLLt.lt (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow) * (2 : ℝ)) (realOf (Get
+    e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BOLUS_OVER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt (realOf
+    (Get e.flow_rate e.last_setting condNow) + realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLLt.lt
+    (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat (Get e.iPCA_Properties
+    e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BOLUS_UNDER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt ((fun
+    (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow) - realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt
+    s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago
+    e.Period condNow (0 : ℕ))) (realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance
+    condNow))) (Assert.DSLLt.lt (realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance
+    condNow) * (2 : ℝ)) (realOf (Get e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_OVER_INFUSION condNow) trueItem ↔
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Clinician_Bolus")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE
+    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago
+    e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (realOf (Get e.flow_rate
+    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period
+    condNow (0 : ℕ)))) (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat
+    (Get e.iPCA_Properties e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_UNDER_INFUSION condNow) trueItem ↔
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Clinician_Bolus")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE
+    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago
+    e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)
+    - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))))
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLe.le ((fun (condNow : Time) => realOf
+    (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ))) (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (Assert.DSLLt.lt (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow) * (2 : ℝ)) (realOf (Get
+    e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate
+    e.MEASURED condNow) (GetIn e.downstream_flow_rate e.itm e.value condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.flow_rate e.SETTING condNow) (GetIn e.infusion_flow_rate e.itm e.value
+    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.MODE condNow) (GetIn
+    e.pumping_mode e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_settled condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_over condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_under condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate
+    e.MEASURED condNow) ((fun (condNow : Time) => Get e.flow_rate e.MEASURED condNow) (ago e.Period
+    condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.SETTING condNow)
+    ((fun (condNow : Time) => Get e.flow_rate e.SETTING condNow) (ago e.Period condNow (0 : ℕ))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.MODE condNow) ((fun (condNow : Time) =>
+    Get e.flow_rate e.MODE condNow) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)) ((fun (condNow :
+    Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton"))
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "PatientButton") then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate
+    condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm
+    e.value condNow)) ((fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE
+    condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
+    e.pumping_mode e.itm e.value condNow) ((fun (condNow : Time) => if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode"
+    "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
+    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
+    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
+    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
+    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Properties e.Free_Flow_Factor condNow) (2 : Set Item))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow)) (1 / 36000000000 : ℝ)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) (2000 : Set Item))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods
+    condNow) (12000 : Set Item)) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_OVER_INFUSION
+    condNow) trueItem)))))))))))))))))))))))))
   | .basu, _ => fun condNow =>
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_UNDER_INFUSION condNow) trueItem
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_OVER_INFUSION condNow)
+    trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Basal")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
+    (valNat (Get e.iPCA_Properties e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt (realOf (Get
+    e.flow_rate e.last_setting condNow) + realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLLt.lt
+    (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat (Get e.iPCA_Properties
+    e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BASAL_UNDER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Basal")) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
+    Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate
+    e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow)))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLe.le ((fun (condNow : Time) => realOf
+    (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ))) (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (Assert.DSLLt.lt (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow) * (2 : ℝ)) (realOf (Get
+    e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BOLUS_OVER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt (realOf
+    (Get e.flow_rate e.last_setting condNow) + realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLLt.lt
+    (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat (Get e.iPCA_Properties
+    e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BOLUS_UNDER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt ((fun
+    (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow) - realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt
+    s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago
+    e.Period condNow (0 : ℕ))) (realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance
+    condNow))) (Assert.DSLLt.lt (realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance
+    condNow) * (2 : ℝ)) (realOf (Get e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_OVER_INFUSION condNow) trueItem ↔
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Clinician_Bolus")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE
+    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago
+    e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (realOf (Get e.flow_rate
+    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period
+    condNow (0 : ℕ)))) (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat
+    (Get e.iPCA_Properties e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_UNDER_INFUSION condNow) trueItem ↔
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Clinician_Bolus")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE
+    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago
+    e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)
+    - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))))
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLe.le ((fun (condNow : Time) => realOf
+    (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ))) (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (Assert.DSLLt.lt (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow) * (2 : ℝ)) (realOf (Get
+    e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate
+    e.MEASURED condNow) (GetIn e.downstream_flow_rate e.itm e.value condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.flow_rate e.SETTING condNow) (GetIn e.infusion_flow_rate e.itm e.value
+    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.MODE condNow) (GetIn
+    e.pumping_mode e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_settled condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_over condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_under condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate
+    e.MEASURED condNow) ((fun (condNow : Time) => Get e.flow_rate e.MEASURED condNow) (ago e.Period
+    condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.SETTING condNow)
+    ((fun (condNow : Time) => Get e.flow_rate e.SETTING condNow) (ago e.Period condNow (0 : ℕ))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.MODE condNow) ((fun (condNow : Time) =>
+    Get e.flow_rate e.MODE condNow) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)) ((fun (condNow :
+    Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton"))
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "PatientButton") then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate
+    condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm
+    e.value condNow)) ((fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE
+    condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
+    e.pumping_mode e.itm e.value condNow) ((fun (condNow : Time) => if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode"
+    "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
+    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
+    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
+    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
+    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Properties e.Free_Flow_Factor condNow) (2 : Set Item))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow)) (1 / 36000000000 : ℝ)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) (2000 : Set Item))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods
+    condNow) (12000 : Set Item)) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_UNDER_INFUSION
+    condNow) trueItem)))))))))))))))))))))))))
   | .bolu, _ => fun condNow =>
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.BOLUS_UNDER_INFUSION condNow) trueItem
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_OVER_INFUSION condNow)
+    trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Basal")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
+    (valNat (Get e.iPCA_Properties e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt (realOf (Get
+    e.flow_rate e.last_setting condNow) + realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLLt.lt
+    (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat (Get e.iPCA_Properties
+    e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BASAL_UNDER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Basal")) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
+    Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate
+    e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow)))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLe.le ((fun (condNow : Time) => realOf
+    (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ))) (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (Assert.DSLLt.lt (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow) * (2 : ℝ)) (realOf (Get
+    e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BOLUS_OVER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt (realOf
+    (Get e.flow_rate e.last_setting condNow) + realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLLt.lt
+    (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat (Get e.iPCA_Properties
+    e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BOLUS_UNDER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt ((fun
+    (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow) - realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt
+    s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago
+    e.Period condNow (0 : ℕ))) (realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance
+    condNow))) (Assert.DSLLt.lt (realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance
+    condNow) * (2 : ℝ)) (realOf (Get e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_OVER_INFUSION condNow) trueItem ↔
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Clinician_Bolus")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE
+    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago
+    e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (realOf (Get e.flow_rate
+    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period
+    condNow (0 : ℕ)))) (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat
+    (Get e.iPCA_Properties e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_UNDER_INFUSION condNow) trueItem ↔
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Clinician_Bolus")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE
+    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago
+    e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)
+    - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))))
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLe.le ((fun (condNow : Time) => realOf
+    (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ))) (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (Assert.DSLLt.lt (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow) * (2 : ℝ)) (realOf (Get
+    e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate
+    e.MEASURED condNow) (GetIn e.downstream_flow_rate e.itm e.value condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.flow_rate e.SETTING condNow) (GetIn e.infusion_flow_rate e.itm e.value
+    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.MODE condNow) (GetIn
+    e.pumping_mode e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_settled condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_over condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_under condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate
+    e.MEASURED condNow) ((fun (condNow : Time) => Get e.flow_rate e.MEASURED condNow) (ago e.Period
+    condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.SETTING condNow)
+    ((fun (condNow : Time) => Get e.flow_rate e.SETTING condNow) (ago e.Period condNow (0 : ℕ))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.MODE condNow) ((fun (condNow : Time) =>
+    Get e.flow_rate e.MODE condNow) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)) ((fun (condNow :
+    Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton"))
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "PatientButton") then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate
+    condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm
+    e.value condNow)) ((fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE
+    condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
+    e.pumping_mode e.itm e.value condNow) ((fun (condNow : Time) => if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode"
+    "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
+    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
+    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
+    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
+    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Properties e.Free_Flow_Factor condNow) (2 : Set Item))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow)) (1 / 36000000000 : ℝ)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) (2000 : Set Item))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods
+    condNow) (12000 : Set Item)) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BOLUS_UNDER_INFUSION
+    condNow) trueItem)))))))))))))))))))))))))
   | .sbu, _ => fun condNow =>
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_UNDER_INFUSION condNow) trueItem
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_OVER_INFUSION condNow)
+    trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Basal")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
+    (valNat (Get e.iPCA_Properties e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt (realOf (Get
+    e.flow_rate e.last_setting condNow) + realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLLt.lt
+    (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat (Get e.iPCA_Properties
+    e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BASAL_UNDER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Basal")) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
+    Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate
+    e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow)))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLe.le ((fun (condNow : Time) => realOf
+    (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ))) (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (Assert.DSLLt.lt (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow) * (2 : ℝ)) (realOf (Get
+    e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BOLUS_OVER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt (realOf
+    (Get e.flow_rate e.last_setting condNow) + realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate
+    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLLt.lt
+    (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat (Get e.iPCA_Properties
+    e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.BOLUS_UNDER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get e.flow_rate e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow
+    (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time)
+    => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf
+    (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt ((fun
+    (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow) - realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt
+    s (valNat (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE condNow)
+    (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq
+    ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago
+    e.Period condNow (0 : ℕ))) (realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance
+    condNow))) (Assert.DSLLt.lt (realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance
+    condNow) * (2 : ℝ)) (realOf (Get e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_OVER_INFUSION condNow) trueItem ↔
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Clinician_Bolus")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE
+    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago
+    e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) + realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
+    realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (realOf (Get e.flow_rate
+    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow)) ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED condNow)) (ago e.Period
+    condNow (0 : ℕ)))) (Assert.DSLLt.lt (realOf (Get e.flow_rate e.last_setting condNow) * ↑(valNat
+    (Get e.iPCA_Properties e.Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_UNDER_INFUSION condNow) trueItem ↔
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.last_mode condNow) (enumItem
+    "PumpingMode" "Clinician_Bolus")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.flow_rate e.MODE
+    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.flow_rate e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.flow_rate e.SETTING condNow)) (ago
+    e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.flow_rate e.MEASURED
+    condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate e.last_setting condNow)
+    - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))))
+    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.iPCA_Properties
+    e.Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
+    : Time) => Get e.flow_rate e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.flow_rate e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.flow_rate e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.flow_rate
+    e.last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLe.le ((fun (condNow : Time) => realOf
+    (Get e.flow_rate e.MEASURED condNow)) (ago e.Period condNow (0 : ℕ))) (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (Assert.DSLLt.lt (realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow) * (2 : ℝ)) (realOf (Get
+    e.flow_rate e.last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate
+    e.MEASURED condNow) (GetIn e.downstream_flow_rate e.itm e.value condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.flow_rate e.SETTING condNow) (GetIn e.infusion_flow_rate e.itm e.value
+    condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.MODE condNow) (GetIn
+    e.pumping_mode e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_settled condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_over condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get
+    e.flow_rate e.num_under condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate
+    e.MEASURED condNow) ((fun (condNow : Time) => Get e.flow_rate e.MEASURED condNow) (ago e.Period
+    condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.SETTING condNow)
+    ((fun (condNow : Time) => Get e.flow_rate e.SETTING condNow) (ago e.Period condNow (0 : ℕ))))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.flow_rate e.MODE condNow) ((fun (condNow : Time) =>
+    Get e.flow_rate e.MODE condNow) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)) ((fun (condNow :
+    Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton"))
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "PatientButton") then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_RATE condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate
+    condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (ago e.Period condNow
+    (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.downstream_flow_rate e.itm
+    e.value condNow)) ((fun (condNow : Time) => realOf (Get e.iPCA_Assertions e.MEASURED_FLOW_RATE
+    condNow)) (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
+    e.pumping_mode e.itm e.value condNow) ((fun (condNow : Time) => if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode"
+    "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
+    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
+    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
+    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
+    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties
+    e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Properties e.Free_Flow_Factor condNow) (2 : Set Item))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow)) (1 / 36000000000 : ℝ)) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.iPCA_Properties e.Patient_Bolus_Flow_Periods condNow) (2000 : Set Item))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Properties e.Clinician_Bolus_Flow_Periods
+    condNow) (12000 : Set Item)) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_UNDER_INFUSION
+    condNow) trueItem)))))))))))))))))))))))))
 
 /-- Each connection's target end's assertion (its theorem's `Q`). -/
 def target (e : Env) : (k : Conn) → Val k → Condition
@@ -2723,17 +4074,65 @@ theorem vcs (e : Env) :
   connection k v t h := by
     cases k with
     | baso =>
-      exact SYS_0.PCA_Alarm_Process.i.baso e.BASAL_OVER_INFUSION e.iPCA_Assertions t h
+      exact SYS_0.PCA_Alarm_Process.i.baso e.BASAL_OVER_INFUSION e.iPCA_Assertions e.last_mode
+        e.flow_rate e.Basal_Flow_Periods e.iPCA_Properties e.Period e.MODE e.SETTING e.last_setting
+        e.MEASURED e.Commanded_Drug_Flow_Rate_Tolerance e.Flow_Settling_Periods e.Free_Flow_Factor
+        e.BASAL_UNDER_INFUSION e.Measured_Drug_Flow_Rate_Tolerance e.BOLUS_OVER_INFUSION
+        e.Patient_Bolus_Flow_Periods e.BOLUS_UNDER_INFUSION e.SQUARE_OVER_INFUSION
+        e.Clinician_Bolus_Flow_Periods e.SQUARE_UNDER_INFUSION e.itm e.value e.downstream_flow_rate
+        e.infusion_flow_rate e.pumping_mode e.num_settled e.num_over e.num_under e.LAST_ACTION_A
+        e.KVO_Rate e.PATIENT_BOLUS_RATE e.SQUARE_BOLUS_RATE e.Prime_Rate e.BASAL_RATE
+        e.MEASURED_FLOW_RATE t h
     | bolo =>
-      exact SYS_0.PCA_Alarm_Process.i.bolo e.BOLUS_OVER_INFUSION e.iPCA_Assertions t h
+      exact SYS_0.PCA_Alarm_Process.i.bolo e.BASAL_OVER_INFUSION e.iPCA_Assertions e.last_mode
+        e.flow_rate e.Basal_Flow_Periods e.iPCA_Properties e.Period e.MODE e.SETTING e.last_setting
+        e.MEASURED e.Commanded_Drug_Flow_Rate_Tolerance e.Flow_Settling_Periods e.Free_Flow_Factor
+        e.BASAL_UNDER_INFUSION e.Measured_Drug_Flow_Rate_Tolerance e.BOLUS_OVER_INFUSION
+        e.Patient_Bolus_Flow_Periods e.BOLUS_UNDER_INFUSION e.SQUARE_OVER_INFUSION
+        e.Clinician_Bolus_Flow_Periods e.SQUARE_UNDER_INFUSION e.itm e.value e.downstream_flow_rate
+        e.infusion_flow_rate e.pumping_mode e.num_settled e.num_over e.num_under e.LAST_ACTION_A
+        e.KVO_Rate e.PATIENT_BOLUS_RATE e.SQUARE_BOLUS_RATE e.Prime_Rate e.BASAL_RATE
+        e.MEASURED_FLOW_RATE t h
     | sbo =>
-      exact SYS_0.PCA_Alarm_Process.i.sbo e.SQUARE_OVER_INFUSION e.iPCA_Assertions t h
+      exact SYS_0.PCA_Alarm_Process.i.sbo e.BASAL_OVER_INFUSION e.iPCA_Assertions e.last_mode
+        e.flow_rate e.Basal_Flow_Periods e.iPCA_Properties e.Period e.MODE e.SETTING e.last_setting
+        e.MEASURED e.Commanded_Drug_Flow_Rate_Tolerance e.Flow_Settling_Periods e.Free_Flow_Factor
+        e.BASAL_UNDER_INFUSION e.Measured_Drug_Flow_Rate_Tolerance e.BOLUS_OVER_INFUSION
+        e.Patient_Bolus_Flow_Periods e.BOLUS_UNDER_INFUSION e.SQUARE_OVER_INFUSION
+        e.Clinician_Bolus_Flow_Periods e.SQUARE_UNDER_INFUSION e.itm e.value e.downstream_flow_rate
+        e.infusion_flow_rate e.pumping_mode e.num_settled e.num_over e.num_under e.LAST_ACTION_A
+        e.KVO_Rate e.PATIENT_BOLUS_RATE e.SQUARE_BOLUS_RATE e.Prime_Rate e.BASAL_RATE
+        e.MEASURED_FLOW_RATE t h
     | basu =>
-      exact SYS_0.PCA_Alarm_Process.i.basu e.BASAL_UNDER_INFUSION e.iPCA_Assertions t h
+      exact SYS_0.PCA_Alarm_Process.i.basu e.BASAL_OVER_INFUSION e.iPCA_Assertions e.last_mode
+        e.flow_rate e.Basal_Flow_Periods e.iPCA_Properties e.Period e.MODE e.SETTING e.last_setting
+        e.MEASURED e.Commanded_Drug_Flow_Rate_Tolerance e.Flow_Settling_Periods e.Free_Flow_Factor
+        e.BASAL_UNDER_INFUSION e.Measured_Drug_Flow_Rate_Tolerance e.BOLUS_OVER_INFUSION
+        e.Patient_Bolus_Flow_Periods e.BOLUS_UNDER_INFUSION e.SQUARE_OVER_INFUSION
+        e.Clinician_Bolus_Flow_Periods e.SQUARE_UNDER_INFUSION e.itm e.value e.downstream_flow_rate
+        e.infusion_flow_rate e.pumping_mode e.num_settled e.num_over e.num_under e.LAST_ACTION_A
+        e.KVO_Rate e.PATIENT_BOLUS_RATE e.SQUARE_BOLUS_RATE e.Prime_Rate e.BASAL_RATE
+        e.MEASURED_FLOW_RATE t h
     | bolu =>
-      exact SYS_0.PCA_Alarm_Process.i.bolu e.BOLUS_UNDER_INFUSION e.iPCA_Assertions t h
+      exact SYS_0.PCA_Alarm_Process.i.bolu e.BASAL_OVER_INFUSION e.iPCA_Assertions e.last_mode
+        e.flow_rate e.Basal_Flow_Periods e.iPCA_Properties e.Period e.MODE e.SETTING e.last_setting
+        e.MEASURED e.Commanded_Drug_Flow_Rate_Tolerance e.Flow_Settling_Periods e.Free_Flow_Factor
+        e.BASAL_UNDER_INFUSION e.Measured_Drug_Flow_Rate_Tolerance e.BOLUS_OVER_INFUSION
+        e.Patient_Bolus_Flow_Periods e.BOLUS_UNDER_INFUSION e.SQUARE_OVER_INFUSION
+        e.Clinician_Bolus_Flow_Periods e.SQUARE_UNDER_INFUSION e.itm e.value e.downstream_flow_rate
+        e.infusion_flow_rate e.pumping_mode e.num_settled e.num_over e.num_under e.LAST_ACTION_A
+        e.KVO_Rate e.PATIENT_BOLUS_RATE e.SQUARE_BOLUS_RATE e.Prime_Rate e.BASAL_RATE
+        e.MEASURED_FLOW_RATE t h
     | sbu =>
-      exact SYS_0.PCA_Alarm_Process.i.sbu e.SQUARE_UNDER_INFUSION e.iPCA_Assertions t h
+      exact SYS_0.PCA_Alarm_Process.i.sbu e.BASAL_OVER_INFUSION e.iPCA_Assertions e.last_mode
+        e.flow_rate e.Basal_Flow_Periods e.iPCA_Properties e.Period e.MODE e.SETTING e.last_setting
+        e.MEASURED e.Commanded_Drug_Flow_Rate_Tolerance e.Flow_Settling_Periods e.Free_Flow_Factor
+        e.BASAL_UNDER_INFUSION e.Measured_Drug_Flow_Rate_Tolerance e.BOLUS_OVER_INFUSION
+        e.Patient_Bolus_Flow_Periods e.BOLUS_UNDER_INFUSION e.SQUARE_OVER_INFUSION
+        e.Clinician_Bolus_Flow_Periods e.SQUARE_UNDER_INFUSION e.itm e.value e.downstream_flow_rate
+        e.infusion_flow_rate e.pumping_mode e.num_settled e.num_over e.num_under e.LAST_ACTION_A
+        e.KVO_Rate e.PATIENT_BOLUS_RATE e.SQUARE_BOLUS_RATE e.Prime_Rate e.BASAL_RATE
+        e.MEASURED_FLOW_RATE t h
 
 /-- **`PCA_Alarm_Process.i` is correct.**  At every instant, what each connection's source end
 asserts, its target end may rely on. -/

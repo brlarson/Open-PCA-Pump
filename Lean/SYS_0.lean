@@ -115,9 +115,9 @@ namespace SYS_0.PCA_Function.i
 `P implies Q` at every instant `now`.
 
 ```
-P [679] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+P [691] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 S [123] ->
-Q [1301] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+Q [1473] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem cryp_o_sec_7 : holds (cond% << cryp_o_sec_7 :  :
     (I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
@@ -131,9 +131,9 @@ theorem cryp_o_sec_7 : holds (cond% << cryp_o_sec_7 :  :
 
 ```
 Values: cryp_o_sec
-P [677] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+P [689] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 S [123] ->
-Q [1299] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+Q [1471] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 ``` -/
 theorem cryp_o_sec_7_value : holds (cond% << cryp_o_sec_7_value :  :
     (cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
@@ -146,9 +146,9 @@ theorem cryp_o_sec_7_value : holds (cond% << cryp_o_sec_7_value :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [679] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+P [691] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 S [123] ->
-Q [1301] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+Q [1473] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem cryp_o_sec_8 : holds (cond% << cryp_o_sec_8 :  :
     (I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
@@ -162,9 +162,9 @@ theorem cryp_o_sec_8 : holds (cond% << cryp_o_sec_8 :  :
 
 ```
 Values: cryp_o_sec
-P [677] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+P [689] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 S [123] ->
-Q [1299] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+Q [1471] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 ``` -/
 theorem cryp_o_sec_8_value : holds (cond% << cryp_o_sec_8_value :  :
     (cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
@@ -193,7 +193,7 @@ theorem mo_t_c_1_value : holds (cond% << mo_t_c_1_value :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1852] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2024] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
@@ -252,7 +252,7 @@ theorem o_g_7 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) : holds (cond% << o
 `P implies Q` at every instant `now`.
 
 ```
-P [1861] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2033] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
@@ -335,7 +335,7 @@ P [54] << (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOO
           and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
           and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true) >>
 S [127] ->
-Q [1367] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true >>
+Q [1539] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true >>
 ``` -/
 theorem o_g_17 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << o_g_17 : patient_request_not_too_soon,patient_request_too_soon~Occurrence :
@@ -373,7 +373,7 @@ P [63] << (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOO
           and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
           and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 S [127] ->
-Q [1372] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false >>
+Q [1544] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false >>
 ``` -/
 theorem o_g_19 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << o_g_19 : patient_request_not_too_soon,patient_request_too_soon~Occurrence :
@@ -397,12 +397,143 @@ theorem o_g_19 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false)) >>) := by
   po_last
 
+/-- value(operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate)>> -> <<o_s = value(safety_subsystem.from_operation.infusion_flow_rate)>> for connection o_s: operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate to safety_subsystem.from_operation.infusion_flow_rate
+
+`P implies Q` at every instant `now`.
+
+```
+Values: o_s
+P [371] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+           and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
+           and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
+           and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 ..
+               valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+               (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
+               realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
+           and (I[[rate_controller::PATIENT_BOLUS_RATE,now]] =
+               I[[patient_bolus_rate::itm::value,now]])
+           and (I[[rate_controller::SQUARE_BOLUS_RATE,now]] =
+               I[[square_bolus_rate::itm::value,now]])
+           and (I[[rate_controller::BASAL_RATE,now]] = I[[basal_rate::itm::value,now]])
+           and (I[[rate_controller::PRESCRIBED_VTBI,now]] = I[[vtbi::itm::value,now]])
+           and (I[[rate_controller::PATIENT_BOLUS_RATE,now]] =
+               I[[rate_controller::PATIENT_BOLUS_RATE,instant(seconds(now))]])
+           and (I[[rate_controller::SQUARE_BOLUS_RATE,now]] =
+               I[[rate_controller::SQUARE_BOLUS_RATE,instant(seconds(now))]])
+           and (I[[rate_controller::BASAL_RATE,now]] =
+               I[[rate_controller::BASAL_RATE,instant(seconds(now))]])
+           and (I[[rate_controller::PRESCRIBED_VTBI,now]] =
+               I[[rate_controller::PRESCRIBED_VTBI,instant(seconds(now))]])
+           and (realOf(I[[square_bolus_rate::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]))
+           and (realOf(I[[patient_bolus_rate::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]))
+           and (realOf(I[[basal_rate::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::BASAL_RATE,now]]))
+           and (realOf(I[[vtbi::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
+           and (realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000))
+           and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
+           and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
+               or I[[rate_controller::la,now]] = LastAction::StopButton
+               or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
+               else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+               or I[[rate_controller::la,now]] = LastAction::KVOalarm
+               or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
+               then realOf(I[[iPCA_Properties::KVO_Rate,now]])
+               else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
+               then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]])
+               else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
+               or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
+               then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]])
+               else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
+               then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+               else realOf(I[[rate_controller::BASAL_RATE,now]]))) >>
+S [129] ->
+Q [519] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+               else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
+               then realOf(I[[iPCA_Properties::KVO_Rate,now]])
+               else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
+               then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+               else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+               then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
+               else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+               then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+               else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])) >>
+``` -/
+theorem o_s_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
+    holds (cond% << o_s_1_value : at_max_drug_per_hour,begin_infusion,patient_request_not_too_soon~Occurrence :
+    ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
+      (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true and not
+      (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t)
+      and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
+      and ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true
+      and not (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      implies PATIENT_REQUEST_NOT_TOO_SOON(x)))))
+    implies
+    (((I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+      and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
+      and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
+      and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]])
+      that (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
+      realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])))) and
+      (I[[rate_controller::PATIENT_BOLUS_RATE,now]] = I[[patient_bolus_rate::itm::value,now]])
+      and (I[[rate_controller::SQUARE_BOLUS_RATE,now]] = I[[square_bolus_rate::itm::value,now]])
+      and (I[[rate_controller::BASAL_RATE,now]] = I[[basal_rate::itm::value,now]])
+      and (I[[rate_controller::PRESCRIBED_VTBI,now]] = I[[vtbi::itm::value,now]])
+      and (I[[rate_controller::PATIENT_BOLUS_RATE,now]] =
+      I[[rate_controller::PATIENT_BOLUS_RATE,instant(seconds(now))]])
+      and (I[[rate_controller::SQUARE_BOLUS_RATE,now]] = I[[rate_controller::SQUARE_BOLUS_RATE,instant(seconds(now))]])
+      and (I[[rate_controller::BASAL_RATE,now]] = I[[rate_controller::BASAL_RATE,instant(seconds(now))]])
+      and (I[[rate_controller::PRESCRIBED_VTBI,now]] = I[[rate_controller::PRESCRIBED_VTBI,instant(seconds(now))]])
+      and (realOf(I[[square_bolus_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]))
+      and (realOf(I[[patient_bolus_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]))
+      and (realOf(I[[basal_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]))
+      and (realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
+      and (realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000))
+      and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
+      and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
+      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
+      then 0 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+      or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
+      then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
+      then realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]])
+      else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
+      or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
+      then realOf(I[[rate_controller::SQUARE_BOLUS_RATE,now]]) else if
+      (I[[rate_controller::la,now]] = LastAction::StartPriming) then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+      else realOf(I[[rate_controller::BASAL_RATE,now]]))))
+    implies
+    (o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
+      then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::PatientButton) then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+      then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if
+      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))) >>) := by
+  simp only [holds, id]; intros; rename_i hA hP
+  -- AXIOM_LA, and the Rx thread ghosts = port values = package ghosts
+  obtain ⟨hla, -, -, -, hpb, hsb, hbr, -, -, -, -, -, hsbv, hpbv, hbrv, -, -, -, ho⟩ := hP
+  rw [← hla, ← hpbv, ← hsbv, ← hbrv, ← hpb, ← hsb, ← hbr]; exact ho
+
 /-- <<M(operation_subsystem.operation_process.operation_threads.patient_bolus_checker.bolus_withheld)>> -> <<M(safety_subsystem.from_operation.bolus_withheld)>> for connection o_s_6: operation_subsystem.operation_process.operation_threads.patient_bolus_checker.bolus_withheld to safety_subsystem.from_operation.bolus_withheld
 
 `P implies Q` at every instant `now`.
 
 ```
-P [1857] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2029] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
@@ -425,7 +556,7 @@ P [1857] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
                 realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))) >>
 S [129] ->
-Q [515] << (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+Q [526] << (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
                realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
                realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 ``` -/
@@ -458,13 +589,137 @@ theorem o_s_6 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) : holds (cond% << o
       realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])))) >>) := by
   po_last
 
+/-- PCA_Function.i: <<o_s = value(operation_subsystem.operation_process.operation_threads.rate_controller.Pumping_Mode)>> -> <<o_s = value(safety_subsystem.from_operation.Pumping_Mode)>> for connection o_s: operation_subsystem.operation_process.operation_threads.rate_controller.Pumping_Mode to safety_subsystem.from_operation.Pumping_Mode
+
+`P implies Q` at every instant `now`.
+
+```
+Values: o_s
+P [376] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+           and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
+           and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
+           and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 ..
+               valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+               (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
+               realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
+           and (I[[rate_controller::PATIENT_BOLUS_RATE,now]] =
+               I[[patient_bolus_rate::itm::value,now]])
+           and (I[[rate_controller::SQUARE_BOLUS_RATE,now]] =
+               I[[square_bolus_rate::itm::value,now]])
+           and (I[[rate_controller::BASAL_RATE,now]] = I[[basal_rate::itm::value,now]])
+           and (I[[rate_controller::PRESCRIBED_VTBI,now]] = I[[vtbi::itm::value,now]])
+           and (I[[rate_controller::PATIENT_BOLUS_RATE,now]] =
+               I[[rate_controller::PATIENT_BOLUS_RATE,instant(seconds(now))]])
+           and (I[[rate_controller::SQUARE_BOLUS_RATE,now]] =
+               I[[rate_controller::SQUARE_BOLUS_RATE,instant(seconds(now))]])
+           and (I[[rate_controller::BASAL_RATE,now]] =
+               I[[rate_controller::BASAL_RATE,instant(seconds(now))]])
+           and (I[[rate_controller::PRESCRIBED_VTBI,now]] =
+               I[[rate_controller::PRESCRIBED_VTBI,instant(seconds(now))]])
+           and (realOf(I[[square_bolus_rate::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]))
+           and (realOf(I[[patient_bolus_rate::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]))
+           and (realOf(I[[basal_rate::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::BASAL_RATE,now]]))
+           and (realOf(I[[vtbi::itm::value,now]]) =
+               realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
+           and (realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000))
+           and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
+           and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
+               or I[[rate_controller::la,now]] = LastAction::StopButton
+               or I[[rate_controller::la,now]] = LastAction::EndPriming) then PumpingMode::Off
+               else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+               or I[[rate_controller::la,now]] = LastAction::KVOalarm
+               or I[[rate_controller::la,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
+               else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
+               then PumpingMode::Patient_Bolus else if
+               (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
+               or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus)
+               then PumpingMode::Clinician_Bolus else if
+               (I[[rate_controller::la,now]] = LastAction::StartPriming) then PumpingMode::Priming
+               else PumpingMode::Basal)) >>
+S [129] ->
+Q [532] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+               then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+               LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+               LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+               LastAction::TooMuchJuice) then PumpingMode::KVO
+               else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
+               then PumpingMode::Patient_Bolus else if
+               (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+               then PumpingMode::Clinician_Bolus else if
+               (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+               then PumpingMode::Priming else PumpingMode::Basal) >>
+``` -/
+theorem o_s_9_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
+    holds (cond% << o_s_9_value : at_max_drug_per_hour,begin_infusion,patient_request_not_too_soon~Occurrence :
+    ((forall x~Instant are ((PATIENT_REQUEST_NOT_TOO_SOON(x) implies
+      (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true and not
+      (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t)
+      and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t))))
+      and ((I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = true
+      and not (exists t~Instant that seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) <
+      seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
+      implies PATIENT_REQUEST_NOT_TOO_SOON(x)))))
+    implies
+    (((I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+      and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
+      and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
+      and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]])
+      that (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
+      realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])))) and
+      (I[[rate_controller::PATIENT_BOLUS_RATE,now]] = I[[patient_bolus_rate::itm::value,now]])
+      and (I[[rate_controller::SQUARE_BOLUS_RATE,now]] = I[[square_bolus_rate::itm::value,now]])
+      and (I[[rate_controller::BASAL_RATE,now]] = I[[basal_rate::itm::value,now]])
+      and (I[[rate_controller::PRESCRIBED_VTBI,now]] = I[[vtbi::itm::value,now]])
+      and (I[[rate_controller::PATIENT_BOLUS_RATE,now]] =
+      I[[rate_controller::PATIENT_BOLUS_RATE,instant(seconds(now))]])
+      and (I[[rate_controller::SQUARE_BOLUS_RATE,now]] = I[[rate_controller::SQUARE_BOLUS_RATE,instant(seconds(now))]])
+      and (I[[rate_controller::BASAL_RATE,now]] = I[[rate_controller::BASAL_RATE,instant(seconds(now))]])
+      and (I[[rate_controller::PRESCRIBED_VTBI,now]] = I[[rate_controller::PRESCRIBED_VTBI,instant(seconds(now))]])
+      and (realOf(I[[square_bolus_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]))
+      and (realOf(I[[patient_bolus_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]))
+      and (realOf(I[[basal_rate::itm::value,now]]) = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]))
+      and (realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
+      and (realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000))
+      and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
+      and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
+      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
+      then PumpingMode::Off else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+      or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
+      then PumpingMode::KVO else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
+      then PumpingMode::Patient_Bolus else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
+      or I[[rate_controller::la,now]] = LastAction::ResumeSquareBolus) then PumpingMode::Clinician_Bolus
+      else if (I[[rate_controller::la,now]] = LastAction::StartPriming) then PumpingMode::Priming
+      else PumpingMode::Basal)))
+    implies
+    (o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton) then PumpingMode::Patient_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus) then PumpingMode::Clinician_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming) then PumpingMode::Priming
+      else PumpingMode::Basal))) >>) := by
+  simp only [holds, id]; intros; rename_i hA hP
+  -- AXIOM_LA:  la is LAST_ACTION_A
+  obtain ⟨hla, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, ho⟩ := hP
+  rw [← hla]; exact ho
+
 /-- value(operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate)>> -> <<o_sa = value(sensors_actuators.pump.rate)>> for connection o_sa: operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate to sensors_actuators.pump.rate
 
 `P implies Q` at every instant `now`.
 
 ```
 Values: o_sa
-P [358] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [371] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
            and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
            and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 ..
@@ -596,12 +851,28 @@ theorem o_sa_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 P [166] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 S [131] ->
-Q [1847] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
+Q [2019] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 ``` -/
 theorem o_sa_5 : holds (cond% << o_sa_5 :  :
     (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true)
     implies
     (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true) >>) := by
+  po_last
+
+/-- PCA_Function.i: <<s_p = value(sensors_actuators.downstream.downstream_flow_rate)>> -> <<s_p = value(safety_subsystem.to_peripherals.downstream_flow_rate)>> for connection s_p: sensors_actuators.downstream.downstream_flow_rate to safety_subsystem.to_peripherals.downstream_flow_rate
+
+`P implies Q` at every instant `now`.
+
+```
+Values: s_p
+P [229] << s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
+S [139] ->
+Q [365] << s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
+``` -/
+theorem s_p_5_value : holds (cond% << s_p_5_value :  :
+    (s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))
+    implies
+    (s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]])) >>) := by
   po_last
 
 /-- PCA_Function.i: <<s_p = value(sensors_actuators.from_safety.door_open)>> -> <<s_p = value(safety_subsystem.to_peripherals.door_open)>> for connection s_p: sensors_actuators.from_safety.door_open to safety_subsystem.to_peripherals.door_open
@@ -610,9 +881,9 @@ theorem o_sa_5 : holds (cond% << o_sa_5 :  :
 
 ```
 Values: s_p
-P [386] << s_p = I[[iPCA_Assertions::DOOR_OPEN,now]] >>
+P [392] << s_p = I[[iPCA_Assertions::DOOR_OPEN,now]] >>
 S [139] ->
-Q [370] << s_p = I[[iPCA_Assertions::DOOR_OPEN,now]] >>
+Q [373] << s_p = I[[iPCA_Assertions::DOOR_OPEN,now]] >>
 ``` -/
 theorem s_p_9_value : holds (cond% << s_p_9_value :  :
     (s_p = I[[iPCA_Assertions::DOOR_OPEN,now]])
@@ -968,7 +1239,7 @@ namespace SYS_0.Operation_Process.i
 
 ```
 Values: gdr
-P [1347] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1519] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -1049,7 +1320,7 @@ P [1347] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (gdr = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
-S [489] ->
+S [495] ->
 Q [84] << gdr = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem gdr_value :
@@ -1142,8 +1413,8 @@ P [89] << ((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
               I[[iPCA_Assertions::DRUG_CODE,now]]))
           and (I[[iPCA_Properties::Drug_Library_Size,now]] = 500)
           and (I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
-S [491] ->
-Q [1352] << I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+S [497] ->
+Q [1524] << I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem tdr : holds (cond% << tdr : get_drug_record,load_drug_library~Occurrence :
     (((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
@@ -1178,8 +1449,8 @@ P [95] << ((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
                       j < ((valNat(I[[iPCA_Properties::Drug_Library_Size,now]])))
                           and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
                           I[[iPCA_Assertions::DRUG_CODE,now]])) >>
-S [493] ->
-Q [1358] << (not (exists j~Nat that
+S [499] ->
+Q [1530] << (not (exists j~Nat that
                     j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                         and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
                         I[[iPCA_Assertions::DRUG_CODE,now]])) >>
@@ -1207,8 +1478,8 @@ theorem ndf_2 : holds (cond% << ndf_2 : get_drug_record,load_drug_library~Occurr
 Values: le
 P [74] << (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
           and (le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]) >>
-S [500] ->
-Q [1095] << le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
+S [506] ->
+Q [1101] << le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
 ``` -/
 theorem le_value : holds (cond% << le_value : prescription_okay~Occurrence :
     ((prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
@@ -1229,8 +1500,8 @@ namespace SYS_0.Operation_Thread_Group.i
 ```
 P [62] << (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
           and (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
-S [803] ->
-Q [367] << (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
+S [809] ->
+Q [383] << (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
 ``` -/
 theorem bi : holds (cond% << bi : prescription_okay~Occurrence :
     ((prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
@@ -1244,7 +1515,7 @@ theorem bi : holds (cond% << bi : prescription_okay~Occurrence :
 `P implies Q` at every instant `now`.
 
 ```
-P [1852] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2024] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
@@ -1266,8 +1537,8 @@ P [1852] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 and not (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
                 realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
                 realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))) >>
-S [814] ->
-Q [398] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
+S [820] ->
+Q [414] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 ``` -/
 theorem rcprnts (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << rcprnts : patient_button_request~Occurrence :
@@ -1334,8 +1605,8 @@ P [31] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
           and (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
               (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
               realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
-S [847] ->
-Q [417] << (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+S [853] ->
+Q [433] << (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
                (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
                realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 ``` -/
@@ -1372,7 +1643,7 @@ theorem pom : holds (cond% << pom :  :
 
 ```
 Values: ifl
-P [358] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [371] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
            and (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOON(now)))
            and (at_max_drug_per_hour@now implies ((((sumof i~Nat in 1 ..
@@ -1418,7 +1689,7 @@ P [358] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                else realOf(I[[rate_controller::BASAL_RATE,now]]))) >>
-S [854] ->
+S [860] ->
 Q [44] << ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
               or I[[rate_controller::la,now]] = LastAction::StopButton
               or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
@@ -1498,7 +1769,7 @@ theorem ifl_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 
 ```
 Values: mdh
-P [1339] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1511] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -1579,7 +1850,7 @@ P [1339] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (mdh = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
-S [856] ->
+S [862] ->
 Q [48] << mdh = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 ``` -/
 theorem mdh_value :
@@ -1661,7 +1932,7 @@ theorem mdh_value :
 
 ```
 Values: pbr
-P [1323] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1495] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -1742,8 +2013,8 @@ P [1323] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])) >>
-S [860] ->
-Q [378] << pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
+S [866] ->
+Q [394] << pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
 ``` -/
 theorem pbr_value :
     holds (cond% << pbr_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -1824,7 +2095,7 @@ theorem pbr_value :
 
 ```
 Values: sbr
-P [1318] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1490] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -1905,8 +2176,8 @@ P [1318] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])) >>
-S [862] ->
-Q [374] << sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
+S [868] ->
+Q [390] << sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
 ``` -/
 theorem sbr_value :
     holds (cond% << sbr_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -1987,7 +2258,7 @@ theorem sbr_value :
 
 ```
 Values: bar
-P [1328] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1500] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -2068,8 +2339,8 @@ P [1328] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]])) >>
-S [864] ->
-Q [382] << bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
+S [870] ->
+Q [398] << bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
 ``` -/
 theorem bar_value :
     holds (cond% << bar_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -2150,7 +2421,7 @@ theorem bar_value :
 
 ```
 Values: vtb
-P [1313] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1485] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -2231,8 +2502,8 @@ P [1313] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])) >>
-S [866] ->
-Q [386] << vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+S [872] ->
+Q [402] << vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 ``` -/
 theorem vtb_value :
     holds (cond% << vtb_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -2313,7 +2584,7 @@ theorem vtb_value :
 
 ```
 Values: mtbb
-P [1333] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1505] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -2394,8 +2665,8 @@ P [1333] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
-S [868] ->
-Q [1828] << mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
+S [874] ->
+Q [2000] << mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 ``` -/
 theorem mtbb_value :
     holds (cond% << mtbb_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -2476,7 +2747,7 @@ theorem mtbb_value :
 
 ```
 Values: pvt
-P [1313] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1485] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -2557,8 +2828,8 @@ P [1313] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])) >>
-S [870] ->
-Q [1833] << pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+S [876] ->
+Q [2005] << pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 ``` -/
 theorem pvt_value :
     holds (cond% << pvt_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -2639,7 +2910,7 @@ theorem pvt_value :
 
 ```
 Values: pmd
-P [1339] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1511] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -2720,8 +2991,8 @@ P [1339] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
-S [872] ->
-Q [1838] << pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
+S [878] ->
+Q [2010] << pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 ``` -/
 theorem pmd_value :
     holds (cond% << pmd_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception,the_drug_record~Occurrence :
@@ -2830,8 +3101,8 @@ P [35] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
           and (realOf(I[[iPCA_Properties::Near_Max_Drug_Per_Hour_Factor,now]]) = 0.95)
           and (I[[iPCA_Properties::Samples_Per_Hour,now]] = 3600)
           and (dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]])) >>
-S [875] ->
-Q [1843] << dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) >>
+S [881] ->
+Q [2015] << dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) >>
 ``` -/
 theorem dlh_value : holds (cond% << dlh_value :  :
     ((realOf(I[[infusion_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^0)
@@ -2863,7 +3134,7 @@ theorem dlh_value : holds (cond% << dlh_value :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1308] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1480] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -2944,7 +3215,7 @@ P [1308] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
-S [894] ->
+S [900] ->
 Q [52] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem rxok :
@@ -3134,12 +3405,357 @@ namespace SYS_0.PCA_Alarm_Process.i
 `P implies Q` at every instant `now`.
 
 ```
-P [3921] << I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true >>
+P [3929] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
+                      s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+                          implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                          I[[flow_rate::last_mode,now]]
+                          and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                          realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+                                    implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                    realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                    or (((forall s~Nat are
+                                            s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                + 1)
+                                                implies
+                                                ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                I[[flow_rate::last_mode,now]]
+                                                and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                = realOf(I[[flow_rate::last_setting,now]]))))
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
+                      s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+                          implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                          I[[flow_rate::last_mode,now]]
+                          and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                          realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+                                    implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                    realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                    or (((forall s~Nat are
+                                            s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                + 1)
+                                                implies
+                                                ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                I[[flow_rate::last_mode,now]]
+                                                and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                = realOf(I[[flow_rate::last_setting,now]]))))
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                * 2))))
+            and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+                             implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                     ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                       realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+                             implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                     ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                       realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   * 2))))
+            and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) +
+                             2)) implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                   ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                       realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) +
+                             2)) implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                   ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                       realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   * 2))))
+            and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
+            and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
+            and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]])
+            and (0 <= I[[flow_rate::num_settled,now]])
+            and (0 <= I[[flow_rate::num_over,now]])
+            and (0 <= I[[flow_rate::num_under,now]])
+            and (I[[flow_rate::MEASURED,now]] = (I[[flow_rate::MEASURED,now]])^0)
+            and (I[[flow_rate::SETTING,now]] = (I[[flow_rate::SETTING,now]])^0)
+            and (I[[flow_rate::MODE,now]] = (I[[flow_rate::MODE,now]])^0)
+            and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
+                ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
+                then realOf(I[[iPCA_Properties::KVO_Rate,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
+                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+                then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+                else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
+            and (realOf(I[[downstream_flow_rate::itm::value,now]]) =
+                (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+            and (I[[pumping_mode::itm::value,now]] =
+                ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+                then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::TooMuchJuice) then PumpingMode::KVO
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
+                then PumpingMode::Patient_Bolus else if
+                (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+                then PumpingMode::Clinician_Bolus else if
+                (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+                then PumpingMode::Priming else PumpingMode::Basal))^0)
+            and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
+                (1 / 7200000000))
+            and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
+            and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200)
+            and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
+            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) =
+                (1 / 36000000000))
+            and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
+            and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
+            and (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) >>
 S [246] ->
 Q [467] << I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true >>
 ``` -/
 theorem baso : holds (cond% << baso :  :
-    (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+    (((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are s <
+      (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are s <
+      (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
+      and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
+      and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]]) and (0 <= I[[flow_rate::num_settled,now]])
+      and (0 <= I[[flow_rate::num_over,now]]) and (0 <= I[[flow_rate::num_under,now]])
+      and (I[[flow_rate::MEASURED,now]] = (I[[flow_rate::MEASURED,now]])^0)
+      and (I[[flow_rate::SETTING,now]] = (I[[flow_rate::SETTING,now]])^0)
+      and (I[[flow_rate::MODE,now]] = (I[[flow_rate::MODE,now]])^0)
+      and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
+      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
+      then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::PatientButton) then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+      then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if
+      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
+      and (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+      and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton) then PumpingMode::Patient_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus) then PumpingMode::Clinician_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming) then PumpingMode::Priming
+      else PumpingMode::Basal))^0) and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
+      (1 / 7200000000)) and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
+      and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200) and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
+      and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) = (1 / 36000000000))
+      and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
+      and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
+      and (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true))
     implies
     (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) >>) := by
   po_last
@@ -3149,12 +3765,357 @@ theorem baso : holds (cond% << baso :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [3925] << I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true >>
+P [3933] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
+                      s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+                          implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                          I[[flow_rate::last_mode,now]]
+                          and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                          realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+                                    implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                    realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                    or (((forall s~Nat are
+                                            s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                + 1)
+                                                implies
+                                                ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                I[[flow_rate::last_mode,now]]
+                                                and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                = realOf(I[[flow_rate::last_setting,now]]))))
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
+                      s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+                          implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                          I[[flow_rate::last_mode,now]]
+                          and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                          realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+                                    implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                    realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                    or (((forall s~Nat are
+                                            s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                + 1)
+                                                implies
+                                                ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                I[[flow_rate::last_mode,now]]
+                                                and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                = realOf(I[[flow_rate::last_setting,now]]))))
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                * 2))))
+            and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+                             implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                     ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                       realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+                             implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                     ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                       realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   * 2))))
+            and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) +
+                             2)) implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                   ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                       realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) +
+                             2)) implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                   ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                       realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   * 2))))
+            and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
+            and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
+            and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]])
+            and (0 <= I[[flow_rate::num_settled,now]])
+            and (0 <= I[[flow_rate::num_over,now]])
+            and (0 <= I[[flow_rate::num_under,now]])
+            and (I[[flow_rate::MEASURED,now]] = (I[[flow_rate::MEASURED,now]])^0)
+            and (I[[flow_rate::SETTING,now]] = (I[[flow_rate::SETTING,now]])^0)
+            and (I[[flow_rate::MODE,now]] = (I[[flow_rate::MODE,now]])^0)
+            and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
+                ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
+                then realOf(I[[iPCA_Properties::KVO_Rate,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
+                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+                then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+                else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
+            and (realOf(I[[downstream_flow_rate::itm::value,now]]) =
+                (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+            and (I[[pumping_mode::itm::value,now]] =
+                ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+                then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::TooMuchJuice) then PumpingMode::KVO
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
+                then PumpingMode::Patient_Bolus else if
+                (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+                then PumpingMode::Clinician_Bolus else if
+                (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+                then PumpingMode::Priming else PumpingMode::Basal))^0)
+            and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
+                (1 / 7200000000))
+            and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
+            and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200)
+            and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
+            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) =
+                (1 / 36000000000))
+            and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
+            and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
+            and (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true) >>
 S [248] ->
 Q [471] << I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true >>
 ``` -/
 theorem bolo : holds (cond% << bolo :  :
-    (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
+    (((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are s <
+      (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are s <
+      (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
+      and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
+      and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]]) and (0 <= I[[flow_rate::num_settled,now]])
+      and (0 <= I[[flow_rate::num_over,now]]) and (0 <= I[[flow_rate::num_under,now]])
+      and (I[[flow_rate::MEASURED,now]] = (I[[flow_rate::MEASURED,now]])^0)
+      and (I[[flow_rate::SETTING,now]] = (I[[flow_rate::SETTING,now]])^0)
+      and (I[[flow_rate::MODE,now]] = (I[[flow_rate::MODE,now]])^0)
+      and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
+      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
+      then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::PatientButton) then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+      then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if
+      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
+      and (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+      and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton) then PumpingMode::Patient_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus) then PumpingMode::Clinician_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming) then PumpingMode::Priming
+      else PumpingMode::Basal))^0) and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
+      (1 / 7200000000)) and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
+      and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200) and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
+      and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) = (1 / 36000000000))
+      and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
+      and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
+      and (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true))
     implies
     (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true) >>) := by
   po_last
@@ -3164,12 +4125,357 @@ theorem bolo : holds (cond% << bolo :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [3929] << I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true >>
+P [3937] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
+                      s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+                          implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                          I[[flow_rate::last_mode,now]]
+                          and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                          realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+                                    implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                    realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                    or (((forall s~Nat are
+                                            s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                + 1)
+                                                implies
+                                                ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                I[[flow_rate::last_mode,now]]
+                                                and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                = realOf(I[[flow_rate::last_setting,now]]))))
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
+                      s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+                          implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                          I[[flow_rate::last_mode,now]]
+                          and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                          realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+                                    implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                    realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                    or (((forall s~Nat are
+                                            s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                + 1)
+                                                implies
+                                                ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                I[[flow_rate::last_mode,now]]
+                                                and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                = realOf(I[[flow_rate::last_setting,now]]))))
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                * 2))))
+            and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+                             implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                     ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                       realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+                             implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                     ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                       realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   * 2))))
+            and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) +
+                             2)) implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                   ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                       realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) +
+                             2)) implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                   ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                       realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   * 2))))
+            and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
+            and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
+            and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]])
+            and (0 <= I[[flow_rate::num_settled,now]])
+            and (0 <= I[[flow_rate::num_over,now]])
+            and (0 <= I[[flow_rate::num_under,now]])
+            and (I[[flow_rate::MEASURED,now]] = (I[[flow_rate::MEASURED,now]])^0)
+            and (I[[flow_rate::SETTING,now]] = (I[[flow_rate::SETTING,now]])^0)
+            and (I[[flow_rate::MODE,now]] = (I[[flow_rate::MODE,now]])^0)
+            and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
+                ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
+                then realOf(I[[iPCA_Properties::KVO_Rate,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
+                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+                then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+                else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
+            and (realOf(I[[downstream_flow_rate::itm::value,now]]) =
+                (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+            and (I[[pumping_mode::itm::value,now]] =
+                ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+                then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::TooMuchJuice) then PumpingMode::KVO
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
+                then PumpingMode::Patient_Bolus else if
+                (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+                then PumpingMode::Clinician_Bolus else if
+                (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+                then PumpingMode::Priming else PumpingMode::Basal))^0)
+            and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
+                (1 / 7200000000))
+            and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
+            and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200)
+            and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
+            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) =
+                (1 / 36000000000))
+            and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
+            and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
+            and (I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true) >>
 S [250] ->
 Q [475] << I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true >>
 ``` -/
 theorem sbo : holds (cond% << sbo :  :
-    (I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
+    (((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are s <
+      (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are s <
+      (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
+      and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
+      and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]]) and (0 <= I[[flow_rate::num_settled,now]])
+      and (0 <= I[[flow_rate::num_over,now]]) and (0 <= I[[flow_rate::num_under,now]])
+      and (I[[flow_rate::MEASURED,now]] = (I[[flow_rate::MEASURED,now]])^0)
+      and (I[[flow_rate::SETTING,now]] = (I[[flow_rate::SETTING,now]])^0)
+      and (I[[flow_rate::MODE,now]] = (I[[flow_rate::MODE,now]])^0)
+      and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
+      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
+      then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::PatientButton) then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+      then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if
+      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
+      and (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+      and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton) then PumpingMode::Patient_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus) then PumpingMode::Clinician_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming) then PumpingMode::Priming
+      else PumpingMode::Basal))^0) and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
+      (1 / 7200000000)) and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
+      and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200) and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
+      and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) = (1 / 36000000000))
+      and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
+      and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
+      and (I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true))
     implies
     (I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true) >>) := by
   po_last
@@ -3179,12 +4485,357 @@ theorem sbo : holds (cond% << sbo :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [3933] << I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true >>
+P [3941] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
+                      s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+                          implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                          I[[flow_rate::last_mode,now]]
+                          and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                          realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+                                    implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                    realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                    or (((forall s~Nat are
+                                            s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                + 1)
+                                                implies
+                                                ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                I[[flow_rate::last_mode,now]]
+                                                and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                = realOf(I[[flow_rate::last_setting,now]]))))
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
+                      s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+                          implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                          I[[flow_rate::last_mode,now]]
+                          and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                          realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+                                    implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                    realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                    or (((forall s~Nat are
+                                            s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                + 1)
+                                                implies
+                                                ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                I[[flow_rate::last_mode,now]]
+                                                and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                = realOf(I[[flow_rate::last_setting,now]]))))
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                * 2))))
+            and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+                             implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                     ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                       realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+                             implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                     ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                       realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   * 2))))
+            and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) +
+                             2)) implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                   ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                       realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) +
+                             2)) implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                   ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                       realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   * 2))))
+            and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
+            and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
+            and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]])
+            and (0 <= I[[flow_rate::num_settled,now]])
+            and (0 <= I[[flow_rate::num_over,now]])
+            and (0 <= I[[flow_rate::num_under,now]])
+            and (I[[flow_rate::MEASURED,now]] = (I[[flow_rate::MEASURED,now]])^0)
+            and (I[[flow_rate::SETTING,now]] = (I[[flow_rate::SETTING,now]])^0)
+            and (I[[flow_rate::MODE,now]] = (I[[flow_rate::MODE,now]])^0)
+            and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
+                ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
+                then realOf(I[[iPCA_Properties::KVO_Rate,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
+                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+                then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+                else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
+            and (realOf(I[[downstream_flow_rate::itm::value,now]]) =
+                (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+            and (I[[pumping_mode::itm::value,now]] =
+                ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+                then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::TooMuchJuice) then PumpingMode::KVO
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
+                then PumpingMode::Patient_Bolus else if
+                (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+                then PumpingMode::Clinician_Bolus else if
+                (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+                then PumpingMode::Priming else PumpingMode::Basal))^0)
+            and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
+                (1 / 7200000000))
+            and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
+            and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200)
+            and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
+            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) =
+                (1 / 36000000000))
+            and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
+            and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
+            and (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true) >>
 S [252] ->
 Q [479] << I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true >>
 ``` -/
 theorem basu : holds (cond% << basu :  :
-    (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true)
+    (((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are s <
+      (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are s <
+      (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
+      and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
+      and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]]) and (0 <= I[[flow_rate::num_settled,now]])
+      and (0 <= I[[flow_rate::num_over,now]]) and (0 <= I[[flow_rate::num_under,now]])
+      and (I[[flow_rate::MEASURED,now]] = (I[[flow_rate::MEASURED,now]])^0)
+      and (I[[flow_rate::SETTING,now]] = (I[[flow_rate::SETTING,now]])^0)
+      and (I[[flow_rate::MODE,now]] = (I[[flow_rate::MODE,now]])^0)
+      and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
+      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
+      then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::PatientButton) then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+      then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if
+      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
+      and (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+      and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton) then PumpingMode::Patient_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus) then PumpingMode::Clinician_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming) then PumpingMode::Priming
+      else PumpingMode::Basal))^0) and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
+      (1 / 7200000000)) and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
+      and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200) and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
+      and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) = (1 / 36000000000))
+      and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
+      and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
+      and (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
     implies
     (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true) >>) := by
   po_last
@@ -3194,12 +4845,357 @@ theorem basu : holds (cond% << basu :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [3937] << I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true >>
+P [3945] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
+                      s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+                          implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                          I[[flow_rate::last_mode,now]]
+                          and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                          realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+                                    implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                    realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                    or (((forall s~Nat are
+                                            s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                + 1)
+                                                implies
+                                                ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                I[[flow_rate::last_mode,now]]
+                                                and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                = realOf(I[[flow_rate::last_setting,now]]))))
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
+                      s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+                          implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                          I[[flow_rate::last_mode,now]]
+                          and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                          realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+                                    implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                    realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                    or (((forall s~Nat are
+                                            s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                + 1)
+                                                implies
+                                                ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                I[[flow_rate::last_mode,now]]
+                                                and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                = realOf(I[[flow_rate::last_setting,now]]))))
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                * 2))))
+            and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+                             implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                     ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                       realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+                             implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                     ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                       realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   * 2))))
+            and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) +
+                             2)) implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                   ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                       realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) +
+                             2)) implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                   ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                       realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   * 2))))
+            and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
+            and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
+            and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]])
+            and (0 <= I[[flow_rate::num_settled,now]])
+            and (0 <= I[[flow_rate::num_over,now]])
+            and (0 <= I[[flow_rate::num_under,now]])
+            and (I[[flow_rate::MEASURED,now]] = (I[[flow_rate::MEASURED,now]])^0)
+            and (I[[flow_rate::SETTING,now]] = (I[[flow_rate::SETTING,now]])^0)
+            and (I[[flow_rate::MODE,now]] = (I[[flow_rate::MODE,now]])^0)
+            and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
+                ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
+                then realOf(I[[iPCA_Properties::KVO_Rate,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
+                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+                then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+                else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
+            and (realOf(I[[downstream_flow_rate::itm::value,now]]) =
+                (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+            and (I[[pumping_mode::itm::value,now]] =
+                ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+                then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::TooMuchJuice) then PumpingMode::KVO
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
+                then PumpingMode::Patient_Bolus else if
+                (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+                then PumpingMode::Clinician_Bolus else if
+                (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+                then PumpingMode::Priming else PumpingMode::Basal))^0)
+            and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
+                (1 / 7200000000))
+            and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
+            and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200)
+            and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
+            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) =
+                (1 / 36000000000))
+            and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
+            and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
+            and (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true) >>
 S [254] ->
 Q [483] << I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true >>
 ``` -/
 theorem bolu : holds (cond% << bolu :  :
-    (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true)
+    (((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are s <
+      (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are s <
+      (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
+      and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
+      and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]]) and (0 <= I[[flow_rate::num_settled,now]])
+      and (0 <= I[[flow_rate::num_over,now]]) and (0 <= I[[flow_rate::num_under,now]])
+      and (I[[flow_rate::MEASURED,now]] = (I[[flow_rate::MEASURED,now]])^0)
+      and (I[[flow_rate::SETTING,now]] = (I[[flow_rate::SETTING,now]])^0)
+      and (I[[flow_rate::MODE,now]] = (I[[flow_rate::MODE,now]])^0)
+      and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
+      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
+      then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::PatientButton) then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+      then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if
+      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
+      and (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+      and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton) then PumpingMode::Patient_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus) then PumpingMode::Clinician_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming) then PumpingMode::Priming
+      else PumpingMode::Basal))^0) and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
+      (1 / 7200000000)) and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
+      and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200) and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
+      and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) = (1 / 36000000000))
+      and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
+      and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
+      and (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
     implies
     (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true) >>) := by
   po_last
@@ -3209,12 +5205,357 @@ theorem bolu : holds (cond% << bolu :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [3941] << I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true >>
+P [3949] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
+                      s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+                          implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                          I[[flow_rate::last_mode,now]]
+                          and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                          realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+                                    implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                    realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                    or (((forall s~Nat are
+                                            s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                + 1)
+                                                implies
+                                                ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                I[[flow_rate::last_mode,now]]
+                                                and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                = realOf(I[[flow_rate::last_setting,now]]))))
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
+                      s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+                          implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                          I[[flow_rate::last_mode,now]]
+                          and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                          realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+                                    implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                    realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                    or (((forall s~Nat are
+                                            s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                + 1)
+                                                implies
+                                                ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                I[[flow_rate::last_mode,now]]
+                                                and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                = realOf(I[[flow_rate::last_setting,now]]))))
+                                                and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                * 2))))
+            and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+                             implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                     ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                       realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+                             implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                     ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                       realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   * 2))))
+            and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) +
+                             2)) implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                   ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
+                                       realOf(I[[flow_rate::last_setting,now]]) +
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) +
+                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
+                                                   realOf(I[[flow_rate::last_setting,now]]) *
+                                              valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
+            and ((I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
+                iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+                and (((forall s~Nat are
+                         s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) +
+                             2)) implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                             I[[flow_rate::last_mode,now]]
+                             and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) =
+                             realOf(I[[flow_rate::last_setting,now]]))) and (forall s~Nat are
+                                   s <
+                                   ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))
+                                       + 2) implies
+                                       (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
+                                       realOf(I[[flow_rate::last_setting,now]]) -
+                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                                       or (((forall s~Nat are
+                                               s <
+                                            (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
+                                                   + 1)
+                                                   implies
+                                                   ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
+                                                   I[[flow_rate::last_mode,now]]
+                                                   and
+                                                   (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
+                                                   = realOf(I[[flow_rate::last_setting,now]]))))
+                                                   and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   and realOf(I[[flow_rate::last_setting,now]]) >
+                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                                   * 2))))
+            and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
+            and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
+            and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]])
+            and (0 <= I[[flow_rate::num_settled,now]])
+            and (0 <= I[[flow_rate::num_over,now]])
+            and (0 <= I[[flow_rate::num_under,now]])
+            and (I[[flow_rate::MEASURED,now]] = (I[[flow_rate::MEASURED,now]])^0)
+            and (I[[flow_rate::SETTING,now]] = (I[[flow_rate::SETTING,now]])^0)
+            and (I[[flow_rate::MODE,now]] = (I[[flow_rate::MODE,now]])^0)
+            and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
+                ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
+                then realOf(I[[iPCA_Properties::KVO_Rate,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
+                then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+                then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
+                else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
+            and (realOf(I[[downstream_flow_rate::itm::value,now]]) =
+                (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+            and (I[[pumping_mode::itm::value,now]] =
+                ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+                then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+                LastAction::TooMuchJuice) then PumpingMode::KVO
+                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton)
+                then PumpingMode::Patient_Bolus else if
+                (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+                then PumpingMode::Clinician_Bolus else if
+                (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+                then PumpingMode::Priming else PumpingMode::Basal))^0)
+            and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
+                (1 / 7200000000))
+            and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
+            and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200)
+            and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
+            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) =
+                (1 / 36000000000))
+            and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
+            and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
+            and (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true) >>
 S [256] ->
 Q [487] << I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true >>
 ``` -/
 theorem sbu : holds (cond% << sbu :  :
-    (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
+    (((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are s <
+      (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are s <
+      (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true) iff
+      (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) +
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 > realOf(I[[flow_rate::last_setting,now]]) *
+      valNat(I[[iPCA_Properties::Free_Flow_Factor,now]]))))) and
+      ((I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
+      iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
+      and (((forall s~Nat are s < (((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2))
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]])))
+      and (forall s~Nat are s < ((valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])) + 2)
+      implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) < realOf(I[[flow_rate::last_setting,now]]) -
+      realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+      or (((forall s~Nat are s < (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1)
+      implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) = I[[flow_rate::last_mode,now]]
+      and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0)) = realOf(I[[flow_rate::last_setting,now]]))))
+      and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
+      realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      and realOf(I[[flow_rate::last_setting,now]]) > realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+      * 2)))) and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
+      and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
+      and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]]) and (0 <= I[[flow_rate::num_settled,now]])
+      and (0 <= I[[flow_rate::num_over,now]]) and (0 <= I[[flow_rate::num_under,now]])
+      and (I[[flow_rate::MEASURED,now]] = (I[[flow_rate::MEASURED,now]])^0)
+      and (I[[flow_rate::SETTING,now]] = (I[[flow_rate::SETTING,now]])^0)
+      and (I[[flow_rate::MODE,now]] = (I[[flow_rate::MODE,now]])^0)
+      and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
+      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
+      then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::PatientButton) then realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus)
+      then realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) else if
+      (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming)
+      then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[iPCA_Assertions::BASAL_RATE,now]])))^0)
+      and (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
+      and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
+      LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton) then PumpingMode::Patient_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus) then PumpingMode::Clinician_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming) then PumpingMode::Priming
+      else PumpingMode::Basal))^0) and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
+      (1 / 7200000000)) and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
+      and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200) and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
+      and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) = (1 / 36000000000))
+      and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
+      and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
+      and (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
     implies
     (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true) >>) := by
   po_last

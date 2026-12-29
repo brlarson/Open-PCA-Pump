@@ -304,6 +304,9 @@ package iPCA_Operation_Threads {
      *     basal rate (resume_network_kvo, UC5), a bolus being abandoned, and stop waits for
      *     'start';  an alarm or warning leads where it does from the states that infuse, to
      *     PumpKVORate or PumpingSuspended, from which 'start' does not resume.
+     *   - Pumping_Mode, which no transition of the annex sends, is sent after each
+     *     infusion_flow_rate (2026-12-29), so Flow_Rate_Checker can tell a bolus from the basal
+     *     rate.
      * A formula writes an enumeration literal as SysML names it, LastAction::StartPriming (or
      * iPCA_Types::LastAction::StartPriming;  Lean SFS.enumItem).
      */
@@ -338,6 +341,16 @@ package iPCA_Operation_Threads {
       "PUMP_RATE() >>";
       doc /* the infusion flow rate put out is the one the last action calls for (2026-12-08):
         * what each assignment to infusion_flow_rate establishes, and its send puts out */}
+    @Assert{k=AssertKind::value; n="PUMPING_MODE"; f="<< PUMPING_MODE : returns PumpingMode := "+
+      "if HALT() then PumpingMode::Off else if KVO_RATE() then PumpingMode::KVO "+
+      "else if PB_RATE() then PumpingMode::Patient_Bolus "+
+      "else if CCB_RATE() then PumpingMode::Clinician_Bolus "+
+      "else if PRIME_RATE() then PumpingMode::Priming else PumpingMode::Basal >>";
+      doc /* the pumping mode of the last action, case by case as PUMP_RATE (iPCA_Assertions'
+        * PUMPING_MODE;  2026-12-29) */}
+    @Assert{n="MODE_OUT"; f="<< MODE_OUT : : I[[Pumping_Mode::itm::value,now]] = "+
+      "PUMPING_MODE() >>";
+      doc /* the pumping mode put out is the last action's (2026-12-29) */}
     @Assert{n="RxOKAY"; f="<< RxOKAY : : I[[iPCA_Assertions::RxOKAY,now]] = true >>";
       doc /* the prescription was approved (iPCA_Assertions' ghost RxOKAY) */}
     @Assert{n="PB_DURATION_A"; f="<< PB_DURATION_A : : realOf(I[[Rate_Controller::pb_duration,now]]) = "+
@@ -358,7 +371,10 @@ package iPCA_Operation_Threads {
       @Assert{k=AssertKind::value; f="<< infusion_flow_rateValue : := PUMP_RATE() >>";}
     }
     //pump mode
-    port Pumping_Mode : iPCA_Types::PumpingModePort;
+    port Pumping_Mode : iPCA_Types::PumpingModePort {
+      doc /* why it pumps at the rate it does, for Flow_Rate_Checker (2026-12-29) */
+      @Assert{k=AssertKind::value; f="<< Pumping_ModeValue : := PUMPING_MODE() >>";}
+    }
     //status (what rate being pumped)
     port system_status : iPCA_Types::StatusTypeEventPort;
     //from boss thread
@@ -526,7 +542,11 @@ package iPCA_Operation_Threads {
               "I[[Rate_Controller::la,now]] = LastAction::StartPriming and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate {
             @Assert{k=AssertKind::post; f="<< RxOKAY() and DURATIONS() and PRIME_RATE() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< RxOKAY() and DURATIONS() and PRIME_RATE() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Priming {
+            @Assert{k=AssertKind::post; f="<< RxOKAY() and DURATIONS() and PRIME_RATE() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then Priming;
@@ -544,7 +564,11 @@ package iPCA_Operation_Threads {
               "LastAction::EndPriming >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then WaitForStart;
@@ -559,7 +583,11 @@ package iPCA_Operation_Threads {
               "LastAction::EndPriming >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then WaitForStart;
@@ -576,7 +604,11 @@ package iPCA_Operation_Threads {
               "I[[Rate_Controller::la,now]] = LastAction::StartPriming >>";} }
           then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate {
             @Assert{k=AssertKind::post; f="<< PRIME_RATE() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Priming {
+            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then Priming;
@@ -593,7 +625,11 @@ package iPCA_Operation_Threads {
               "LastAction::StartButton and RxOKAY() and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := basal_rate.itm.value {
             @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Basal {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpBasalRate;
@@ -611,7 +647,11 @@ package iPCA_Operation_Threads {
               "LastAction::PatientButton and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := patient_bolus_rate.itm.value {
             @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Patient_Bolus {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpPatientButtonVTBI;
@@ -626,7 +666,11 @@ package iPCA_Operation_Threads {
               "LastAction::ResumeBasal and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := basal_rate.itm.value {
             @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Basal {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpBasalRate;
@@ -644,7 +688,11 @@ package iPCA_Operation_Threads {
               "LastAction::StartSquareBolus and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := square_bolus_rate.itm.value {
             @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Clinician_Bolus {
+            @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpCCBRate;
@@ -659,7 +707,11 @@ package iPCA_Operation_Threads {
               "LastAction::ResumeBasal and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := basal_rate.itm.value {
             @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Basal {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpBasalRate;
@@ -677,7 +729,11 @@ package iPCA_Operation_Threads {
               "LastAction::PatientButton and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := patient_bolus_rate.itm.value {
             @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Patient_Bolus {
+            @Assert{k=AssertKind::post; f="<< PB_RATE() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then ButtonDuringSquare;
@@ -692,7 +748,11 @@ package iPCA_Operation_Threads {
               "LastAction::ResumeSquareBolus and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := square_bolus_rate.itm.value {
             @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Clinician_Bolus {
+            @Assert{k=AssertKind::post; f="<< CCB_RATE() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpCCBRate;
@@ -710,7 +770,11 @@ package iPCA_Operation_Threads {
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpingSuspended;
@@ -728,7 +792,11 @@ package iPCA_Operation_Threads {
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpingSuspended;
@@ -746,7 +814,11 @@ package iPCA_Operation_Threads {
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpingSuspended;
@@ -764,7 +836,11 @@ package iPCA_Operation_Threads {
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpingSuspended;
@@ -782,7 +858,11 @@ package iPCA_Operation_Threads {
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpingSuspended;
@@ -800,7 +880,11 @@ package iPCA_Operation_Threads {
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpingSuspended;
@@ -818,7 +902,11 @@ package iPCA_Operation_Threads {
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpingSuspended;
@@ -836,7 +924,11 @@ package iPCA_Operation_Threads {
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpingSuspended;
@@ -854,7 +946,11 @@ package iPCA_Operation_Threads {
               "and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
             @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpKVORate;
@@ -872,7 +968,11 @@ package iPCA_Operation_Threads {
               "and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
             @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpKVORate;
@@ -890,7 +990,11 @@ package iPCA_Operation_Threads {
               "and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
             @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpKVORate;
@@ -908,7 +1012,11 @@ package iPCA_Operation_Threads {
               "and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
             @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpKVORate;
@@ -926,7 +1034,11 @@ package iPCA_Operation_Threads {
               "LastAction::StopButton and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then WaitForStart;
@@ -944,7 +1056,11 @@ package iPCA_Operation_Threads {
               "LastAction::StopButton and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then WaitForStart;
@@ -962,7 +1078,11 @@ package iPCA_Operation_Threads {
               "LastAction::StopButton and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then WaitForStart;
@@ -980,7 +1100,11 @@ package iPCA_Operation_Threads {
               "LastAction::StopButton and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then WaitForStart;
@@ -998,7 +1122,11 @@ package iPCA_Operation_Threads {
               "LastAction::StopButton and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpingSuspended;
@@ -1016,7 +1144,11 @@ package iPCA_Operation_Threads {
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpingSuspended;
@@ -1034,7 +1166,11 @@ package iPCA_Operation_Threads {
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpingSuspended;
@@ -1052,7 +1188,11 @@ package iPCA_Operation_Threads {
               "and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
             @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpNetworkKVORate;
@@ -1070,7 +1210,11 @@ package iPCA_Operation_Threads {
               "and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
             @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpNetworkKVORate;
@@ -1088,7 +1232,11 @@ package iPCA_Operation_Threads {
               "and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
             @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpNetworkKVORate;
@@ -1106,7 +1254,11 @@ package iPCA_Operation_Threads {
               "and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
             @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpNetworkKVORate;
@@ -1123,7 +1275,11 @@ package iPCA_Operation_Threads {
               "LastAction::StartButton and RxOKAY() and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := basal_rate.itm.value {
             @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Basal {
+            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpBasalRate;
@@ -1141,7 +1297,11 @@ package iPCA_Operation_Threads {
               "and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
             @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO {
+            @Assert{k=AssertKind::post; f="<< KVO_RATE() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpKVORate;
@@ -1159,7 +1319,11 @@ package iPCA_Operation_Threads {
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpingSuspended;
@@ -1177,7 +1341,11 @@ package iPCA_Operation_Threads {
               "LastAction::SafetyStopPump and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then PumpingSuspended;
@@ -1195,7 +1363,11 @@ package iPCA_Operation_Threads {
               "LastAction::StopButton and DURATIONS() >>";} }
           then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
             @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and RATE_OUT() >>";} }
-          then send infusion_flow_rate.itm via infusion_flow_rate;
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and DURATIONS() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
           then done;
         }
         then WaitForStart;

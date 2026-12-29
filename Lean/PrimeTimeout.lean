@@ -25,11 +25,12 @@ when the assignments to them are done.
 ## What it assumes
 
 - `Function.Surjective featureAccess`, as `ModelExists.model_exists` does.
-- `Ticks {0, 1, 6, 7} 21`:  recorded time goes past 7 seconds, and the ticks, the finitely many instants
-  at which an occurrence may change, include the first microsteps at 0 s and at 6 s, at which this
-  run's do, and at 1 s and 7 s, when Max_Drug_Per_Hour_Watcher first samples a new rate.  `now` and the ticks are opaque, so this cannot be proved of them, but it can be of
-  some ticks whenever enough time is recorded (`Timeline.ticks_possible`):  the hypothesis is
-  satisfiable.
+- `Ticks {0, 0.005, 1, 6, 6.005, 7} 24`:  recorded time goes past 7 seconds, and the ticks, the
+  finitely many instants at which an occurrence may change, include the first microsteps at 0 s and
+  at 6 s, at which this run's do, and when each new rate is first sampled:  1 s after, by
+  Max_Drug_Per_Hour_Watcher, and 5 ms after, by Flow_Rate_Checker.  `now` and the ticks are opaque,
+  so this cannot be proved of them, but it can be of some ticks whenever enough time is recorded
+  (`Timeline.ticks_possible`):  the hypothesis is satisfiable.
 
 That some such hypothesis is needed is `needs_six_seconds`:  if any run of `Rate_Controller`
 takes `prd_timeout`, at least 6 seconds are recorded.
@@ -41,9 +42,9 @@ namespace PrimeTimeout
 open ModelExists Timeline
 
 /-- The seconds at which something happens. -/
-noncomputable abbrev when_ : Finset ℝ := {0, 1, 6, 7}
+noncomputable abbrev when_ : Finset ℝ := {0, 0.005, 1, 6, 6.005, 7}
 
-variable (T : Ticks when_ 21)
+variable (T : Ticks when_ 24)
 
 /-- What happens, and when:  nothing has a value until it is assigned, but the last action and the
 rate, those of a stopped pump. -/
@@ -72,6 +73,12 @@ noncomputable def story : Story where
     refine sampled_change T 6 (by norm_num) (by simp) (by norm_num) (by simp) (by simp)
       (discrete_const (ofReal (mlph 600))) ?_
     exact discrete_const (ofReal 0)
+  action_sampled := by
+    refine sampled_change_period T (by norm_num) 0 (by norm_num) (by simp)
+      (by norm_num) (by simp) (by simp) (discrete_const _) ?_
+    refine sampled_change_period T (by norm_num) 1200 (by norm_num) (by simp)
+      (by norm_num) (by simp) (by simp) (discrete_const _) ?_
+    exact discrete_const _
   rate_ok := fun t ht => by
     iterate 2
       refine rate_change T (by simp) (by simp) (by simp) (by simp) (by simp) ht
@@ -98,19 +105,19 @@ theorem does_pbrok : PCA.«sem:pbrok» (env T h) (during 0 6 0 11) := by
     holds_at T story [PCA.«pbrok/P», PCA.«pbrok.1/Q», PCA.«pbrok.2/Q»]
 
 include T in
-theorem does_rxpri : PCA.«sem:rxpri» (env T h) (during 0 13 0 20) := by
-  refine ⟨during 0 14 0 14, during 0 15 0 16, during 0 17 0 18, during 0 19 0 19,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
-    holds_at T story [PCA.«rxpri.1/Q», PCA.«rxpri.2/Q», PCA.«rxpri.3/Q», PCA.M_Priming]
+theorem does_rxpri : PCA.«sem:rxpri» (env T h) (during 0 13 0 23) := by
+  refine ⟨during 0 14 0 14, during 0 15 0 16, during 0 17 0 18, during 0 19 0 19, during 0 20 0 21, during 0 22 0 22,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
+    holds_at T story [PCA.«rxpri.1/Q», PCA.«rxpri.2/Q», PCA.«rxpri.3/Q», PCA.«rxpri.4/Q», PCA.«rxpri.5/Q», PCA.M_Priming]
 
 include T in
-theorem does_prd_timeout : PCA.«sem:prd_timeout» (env T h) (during 6 1 6 7) := by
-  refine ⟨during 6 2 6 3, during 6 4 6 5, during 6 6 6 6, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+theorem does_prd_timeout : PCA.«sem:prd_timeout» (env T h) (during 6 1 6 10) := by
+  refine ⟨during 6 2 6 3, during 6 4 6 5, during 6 6 6 6, during 6 7 6 8, during 6 9 6 9, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     intro _ <;> holds_at T story [PCA.«prd_end_priming.2/W», PCA.«prd_end_priming.2/Q»,
-      PCA.«prd_end_priming.3/Q», PCA.M_WaitForStart]
+      PCA.«prd_end_priming.3/Q», PCA.«prd_end_priming.5/Q», PCA.M_WaitForStart]
 
 include T in
-theorem times_out {o : Occurrence} (ho : birth o = moment 0 21) :
+theorem times_out {o : Occurrence} (ho : birth o = moment 0 24) :
     PCA.X_prd_timeout (env T h) o (moment 6 0) := by
   have h6 : (6.0 : ℝ) = 6 := by norm_num
   rw [PCA.X_prd_timeout, h6]
@@ -141,9 +148,9 @@ def first : ℕ → ℕ
   | 1 => 1 | 2 => 5 | 3 => 12 | _ => 0
 /-- The microstep each is done at. -/
 def last : ℕ → ℕ
-  | 0 => 0 | 1 => 4 | 2 => 11 | 3 => 20 | _ => 7
+  | 0 => 0 | 1 => 4 | 2 => 11 | 3 => 23 | _ => 10
 
-theorem layout : Layout when_ 21 5 at_ first last where
+theorem layout : Layout when_ 24 5 at_ first last where
   mem := fun i hi => by interval_cases i <;> simp [at_]
   le := fun i hi => by interval_cases i <;> simp [first, last]
   room := fun i hi => by interval_cases i <;> simp [last]
@@ -174,9 +181,9 @@ noncomputable def run : Run (PCA.machine (env T h)) 5 where
       intro _; holds_at T story [PCA.«rxo.1/Q»]
     · refine ⟨during 0 6 0 11, ?_, he (by decide), does_pbrok T h⟩
       intro _; holds_at T story [PCA.«pbrok/P»]
-    · refine ⟨during 0 13 0 20, ?_, he (by decide), does_rxpri T h⟩
+    · refine ⟨during 0 13 0 23, ?_, he (by decide), does_rxpri T h⟩
       intro _; holds_at T story [PCA.«rxpri.1/Q»]
-    · refine ⟨during 6 1 6 7, ?_, he (by decide), does_prd_timeout T h⟩
+    · refine ⟨during 6 1 6 10, ?_, he (by decide), does_prd_timeout T h⟩
       intro _; holds_at T story [PCA.«prd_end_priming.2/W»]
   taken := fun i hi => by
     rw [perfs_birth T layout hi]
@@ -227,8 +234,8 @@ theorem takes_prd_timeout :
   have b0 : birth ((run T h).perf 0) = start :=
     (perfs_birth T layout (by decide)).trans moment_start
   have b4 : birth ((run T h).perf 4) = moment 6 0 := perfs_birth T layout (by decide)
-  have e4 : effectiveEnd ((run T h).perf 4) = moment 6 7 := perfs_end T layout (by decide)
-  have s4 : birth ((run T h).stateOcc 4) = moment 0 21 :=
+  have e4 : effectiveEnd ((run T h).perf 4) = moment 6 10 := perfs_end T layout (by decide)
+  have s4 : birth ((run T h).stateOcc 4) = moment 0 24 :=
     stateOccs_birth T layout (i := 3) (by decide)
   have hr : ∀ t, GetIn (env T h).infusion_flow_rate (env T h).itm (env T h).value t = (story T).rate t :=
     fun t => by simp [GetIn, interpValAt, rateControllerEnv, port, access_obj, look]

@@ -19,7 +19,7 @@ Assume Drug_Library_Thread.i [79] << load_drug_library@now
 Assume Drug_Library_Thread.i [84] << get_drug_record@now
                                          implies (I[[get_drug_record::itm::value,now]] =
                                          I[[iPCA_Assertions::DRUG_CODE,now]]) >>
-Assume Drug_Library_Thread.i [62] << I[[iPCA_Properties::Drug_Library_Size,now]] = 500 >>
+Assume Drug_Library_Thread.i [74] << I[[iPCA_Properties::Drug_Library_Size,now]] = 500 >>
 
 -- Drug_Library_Thread.i: <<M(wait)>> -> <<I>> from invariant I when complete state wait has
 --   Assertion <<M(wait)>> in its definition.
@@ -306,4 +306,4 @@ Q [276] << DLL() and quit@now >>
              valNat(I[[Drug_Library_Thread::k,now]]) >>
 
 -- DLS:  on iPCA_Assertions, for Drug_Library_Thread.i, value
-[284] << DLS : returns Nat := valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) >>
+[293] << DLS : returns Nat := valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) >>

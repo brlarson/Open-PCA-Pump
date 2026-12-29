@@ -3910,11 +3910,19 @@ package iPCA_Safety_Subsystem {
   //check for flow rate errors
   #blackbox part def Flow_Rate_Checker :> Thread {
     //flow information
-    port infusion_flow_rate : iPCA_Types::'~FlowRatePort' { doc /* intended */ }
+    port infusion_flow_rate : iPCA_Types::'~FlowRatePort' {
+      doc /* intended */
+      @Assert{k=AssertKind::value; f="<< infusion_flow_rateValue : := PUMP_RATE() >>";}
+    }
     port upstream_flow_rate : iPCA_Types::'~FlowRatePort' { doc /* measured */ }
-    port downstream_flow_rate : iPCA_Types::'~FlowRatePort' { doc /* measured */ }
+    port downstream_flow_rate : iPCA_Types::'~FlowRatePort' {
+      doc /* measured */
+      @Assert{k=AssertKind::value; f="<< downstream_flow_rateValue : := "+
+        "realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>";}
+    }
     port pumping_mode : iPCA_Types::'~PumpingModePort' {
       doc /* off,KVO,patient-bolus,priming,clinician-bolus */
+      @Assert{k=AssertKind::value; f="<< pumping_modeValue : := PUMPING_MODE() >>";}
     }
     //errors detected
     port basal_overinfusion : EventPort {
@@ -3946,6 +3954,438 @@ package iPCA_Safety_Subsystem {
     attribute period_s : Domain::DurationInSeconds = iPCA_Properties::PCA_Period_s { doc /* Period, in seconds */ }
   }
 
-  //THIS IS A GOOD OPPORTUNITY TO WRITE AND PROVE BLESS BEHAVIOR
-  #whitebox part def 'Flow_Rate_Checker.i' :> Flow_Rate_Checker;
+  #whitebox part def 'Flow_Rate_Checker.i' :> Flow_Rate_Checker {
+    doc
+    /*
+     * The checker compares the flow measured downstream of the pump, to the patient, with the rate
+     * commanded, every PCA_Period (5 ms), and tells Alarm_Thread of over- and under-infusion
+     * (R5.4.0(2) .. (7), EC7, EC8).  The AADL has no BLESS annex for it (a good opportunity to
+     * write and prove one);  this one is SFS's (2026-12-29), after Max_Drug_Per_Hour_Watcher's:
+     *   - it is out of tolerance when it differs from the setting by more than
+     *     Commanded_Drug_Flow_Rate_Tolerance, 0.5 ml/hr;  the sensors' own tolerance, 0.1, is not
+     *     added, so a flow just within its tolerance may be taken for one just out of it;
+     *   - it counts for how many samples on end the flow has been over tolerance (num_over), or
+     *     under it (num_under), and the mode and setting have been the same (num_settled);  a
+     *     sample back in tolerance, or a change of mode or setting, starts the count again;
+     *   - it reports a flow out of tolerance for more than 5 minutes (basal), 10 s (a patient's
+     *     bolus) or 1 minute (a clinician's bolus):  a count of n samples spans n - 1 periods;
+     *   - it reports at once a free flow, over twice the setting and over tolerance, and a stopped
+     *     flow, one the sensor can't tell from none, when the setting is one it can (over 0.2 ml/hr);
+     *     but not within Flow_Settling_Periods, 1 s, of a change of mode or setting, for the flow
+     *     takes time to follow:  from a bolus to the basal rate it would look like free flow;
+     *     (Its guards compare a difference with 0 because PO.lean takes a constant alone on one
+     *     side, printed 1 / 36000000000, for a natural number, 0);
+     *   - it reports at each period the fault lasts, not only the first:  Alarm_Thread takes it
+     *     up when it is back in normal;
+     *   - it checks the flow only in the three modes the Requirements name, not at the KVO rate,
+     *     priming or stopped;  it does not read upstream_flow_rate.
+     * d in its assertions is how many periods ago the latest sample was taken:  1 from the dispatch
+     * until this period's is counted, 0 after.
+     */
+    #Ghost attribute MEASURED : iPCA_Types::FlowRate = downstream_flow_rate.itm.value;
+    #Ghost attribute SETTING : iPCA_Types::FlowRate = infusion_flow_rate.itm.value;
+    #Ghost attribute MODE : iPCA_Types::PumpingMode = pumping_mode.itm.value;
+
+    @Assert{n="SAME"; f="<< SAME : k,d~Nat : forall s~Nat are s < k implies "+
+      "((I[[Flow_Rate_Checker::MODE,now]])^(-(s + d)) = I[[Flow_Rate_Checker::last_mode,now]] "+
+      "and (realOf(I[[Flow_Rate_Checker::SETTING,now]]))^(-(s + d)) = "+
+      "realOf(I[[Flow_Rate_Checker::last_setting,now]])) >>";
+      doc /* the k latest samples have the same mode and setting, last_mode and last_setting */}
+    @Assert{n="OVER"; f="<< OVER : k,d~Nat : SAME(k, d) and (forall s~Nat are s < k implies "+
+      "(realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^(-(s + d)) > "+
+      "realOf(I[[Flow_Rate_Checker::last_setting,now]]) + "+
+      "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])) >>";
+      doc /* and the flow is over tolerance in each */}
+    @Assert{n="UNDER"; f="<< UNDER : k,d~Nat : SAME(k, d) and (forall s~Nat are s < k implies "+
+      "(realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^(-(s + d)) < "+
+      "realOf(I[[Flow_Rate_Checker::last_setting,now]]) - "+
+      "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])) >>";
+      doc /* and the flow is under tolerance in each */}
+    @Assert{n="SETTLED"; f="<< SETTLED : d~Nat : "+
+      "SAME(valNat(I[[Flow_Rate_Checker::num_settled,now]]), d) and "+
+      "(I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Off or not "+
+      "SAME(valNat(I[[Flow_Rate_Checker::num_settled,now]]) + 1, d)) >>";
+      doc /* num_settled counts all the latest samples of the same mode and setting, but for Off, for which
+        * there may be more (before the first) */}
+    @Assert{n="OVERS"; f="<< OVERS : d~Nat : OVER(valNat(I[[Flow_Rate_Checker::num_over,now]]), d) "+
+      "and not OVER(valNat(I[[Flow_Rate_Checker::num_over,now]]) + 1, d) >>";
+      doc /* num_over counts all the latest samples over tolerance */}
+    @Assert{n="UNDERS"; f="<< UNDERS : d~Nat : "+
+      "UNDER(valNat(I[[Flow_Rate_Checker::num_under,now]]), d) and not "+
+      "UNDER(valNat(I[[Flow_Rate_Checker::num_under,now]]) + 1, d) >>";
+      doc /* num_under counts all the latest samples under tolerance */}
+    @Assert{n="COUNTS"; f="<< COUNTS : d~Nat : SETTLED(d) and OVERS(d) and UNDERS(d) >>";
+      doc /* the three counts are right, the latest sample d periods ago */}
+    @Assert{n="CURRENT"; f="<< CURRENT : : I[[Flow_Rate_Checker::MODE,now]] = "+
+      "I[[Flow_Rate_Checker::last_mode,now]] and realOf(I[[Flow_Rate_Checker::SETTING,now]]) = "+
+      "realOf(I[[Flow_Rate_Checker::last_setting,now]]) >>";
+      doc /* last_mode and last_setting are those at this dispatch */}
+    @Assert{n="CHANGED"; f="<< CHANGED : : not ((I[[Flow_Rate_Checker::MODE,now]])^(-1) = "+
+      "I[[Flow_Rate_Checker::MODE,now]] and (realOf(I[[Flow_Rate_Checker::SETTING,now]]))^(-1) "+
+      "= realOf(I[[Flow_Rate_Checker::SETTING,now]])) >>";
+      doc /* the mode or the setting is not that of a period ago */}
+    @Assert{n="STEADY"; f="<< STEADY : : "+
+      "SAME(valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1, 0) >>";
+      doc /* the mode and setting have been the same for the settling time */}
+    @Assert{n="OVER_FLOW"; f="<< OVER_FLOW : n~Nat : OVER(n + 2, 0) or (STEADY() and "+
+      "(realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^0 > "+
+      "realOf(I[[Flow_Rate_Checker::last_setting,now]]) + "+
+      "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) and "+
+      "(realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^0 > "+
+      "realOf(I[[Flow_Rate_Checker::last_setting,now]]) * "+
+      "valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])) >>";
+      doc /* over tolerance for more than n periods (n + 2 samples span n + 1), or in free flow */}
+    @Assert{n="UNDER_FLOW"; f="<< UNDER_FLOW : n~Nat : UNDER(n + 2, 0) or (STEADY() and "+
+      "(realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^0 <= "+
+      "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) and "+
+      "realOf(I[[Flow_Rate_Checker::last_setting,now]]) > "+
+      "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) * 2) >>";
+      doc /* under tolerance for more than n periods, or stopped */}
+    @Assert{k=AssertKind::'assume'; n="BASAL_OVER"; f="<< BASAL_OVER : : "+
+      "(I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff "+
+      "(I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal and "+
+      "OVER_FLOW(valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]]))) >>";
+      doc /* what the ghost BASAL_OVER_INFUSION is */}
+    @Assert{k=AssertKind::'assume'; n="BASAL_UNDER"; f="<< BASAL_UNDER : : "+
+      "(I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true) iff "+
+      "(I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal and "+
+      "UNDER_FLOW(valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]]))) >>";
+      doc /* what the ghost BASAL_UNDER_INFUSION is */}
+    @Assert{k=AssertKind::'assume'; n="BOLUS_OVER"; f="<< BOLUS_OVER : : "+
+      "(I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true) iff "+
+      "(I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus and "+
+      "OVER_FLOW(valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))) >>";
+      doc /* what the ghost BOLUS_OVER_INFUSION is */}
+    @Assert{k=AssertKind::'assume'; n="BOLUS_UNDER"; f="<< BOLUS_UNDER : : "+
+      "(I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true) iff "+
+      "(I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus and "+
+      "UNDER_FLOW(valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))) >>";
+      doc /* what the ghost BOLUS_UNDER_INFUSION is */}
+    @Assert{k=AssertKind::'assume'; n="SQUARE_OVER"; f="<< SQUARE_OVER : : "+
+      "(I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true) iff "+
+      "(I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus and "+
+      "OVER_FLOW(valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))) >>";
+      doc /* what the ghost SQUARE_OVER_INFUSION is */}
+    @Assert{k=AssertKind::'assume'; n="SQUARE_UNDER"; f="<< SQUARE_UNDER : : "+
+      "(I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true) iff "+
+      "(I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus and "+
+      "UNDER_FLOW(valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))) >>";
+      doc /* what the ghost SQUARE_UNDER_INFUSION is */}
+    @Assert{n="NO_FAULT"; f="<< NO_FAULT : : not "+
+      "(I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) and not "+
+      "(I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true) and not "+
+      "(I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true) and not "+
+      "(I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true) and not "+
+      "(I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true) and not "+
+      "(I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true) >>";
+      doc /* there is no over- or under-infusion to report */}
+
+    attribute last_mode : iPCA_Types::PumpingMode := iPCA_Types::PumpingMode::Off {
+      doc /* the latest sample's mode */ }
+    attribute last_setting : iPCA_Types::FlowRate := 0.0 [SI::mL/SI::h] {
+      doc /* the latest sample's setting */ }
+    attribute num_settled : Natural := 1 { doc /* how many samples on end had that mode and setting */ }
+    attribute num_over : Natural := 0 { doc /* how many of them on end were over tolerance */ }
+    attribute num_under : Natural := 0 { doc /* how many of them on end were under tolerance */ }
+
+    state Flow_Rate_CheckerStates : StateMachine {
+      state powerOn : InitialState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[Flow_Rate_Checker::last_mode,now]] = "+
+          "PumpingMode::Off and realOf(I[[Flow_Rate_Checker::last_setting,now]]) = 0 and "+
+          "valNat(I[[Flow_Rate_Checker::num_settled,now]]) = 1 and "+
+          "valNat(I[[Flow_Rate_Checker::num_over,now]]) = 0 and "+
+          "valNat(I[[Flow_Rate_Checker::num_under,now]]) = 0 and "+
+          "(I[[Flow_Rate_Checker::MODE,now]])^0 = PumpingMode::Off and "+
+          "(realOf(I[[Flow_Rate_Checker::SETTING,now]]))^0 = 0 and "+
+          "(realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^0 = 0 >>";
+          doc /* before operation starts, the pump is off and nothing flows */} }
+      state checking : CompleteState {  /* wait for the next period */
+        @Assert{k=AssertKind::stateAssertion; f="<< COUNTS(0) and "+
+          "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>";} }
+      state compare : ExecutionState {  /* the mode and setting, with the last sample's */
+        @Assert{k=AssertKind::stateAssertion; f="<< COUNTS(1) and "+
+          "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>";} }
+      state count : ExecutionState {  /* the flow, with its setting */
+        @Assert{k=AssertKind::stateAssertion; f="<< COUNTS(1) and CURRENT() >>";} }
+      state judge : ExecutionState {  /* by mode */
+        @Assert{k=AssertKind::stateAssertion; f="<< COUNTS(0) and "+
+          "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>";} }
+      state judge_basal : ExecutionState {  /* too long out of tolerance, free or stopped? */
+        @Assert{k=AssertKind::stateAssertion; f="<< COUNTS(0) and "+
+          "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and "+
+          "I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal >>";} }
+      state judge_bolus : ExecutionState {  /* too long out of tolerance, free or stopped? */
+        @Assert{k=AssertKind::stateAssertion; f="<< COUNTS(0) and "+
+          "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and "+
+          "I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus >>";} }
+      state judge_square_bolus : ExecutionState {  /* too long out of tolerance, free or stopped? */
+        @Assert{k=AssertKind::stateAssertion; f="<< COUNTS(0) and "+
+          "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and "+
+          "I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus >>";} }
+      state no_fault : ExecutionState {  /* nothing to report */
+        @Assert{k=AssertKind::stateAssertion; f="<< COUNTS(0) and "+
+          "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>";} }
+
+      entry; then powerOn;
+
+      transition begin : Transition
+        first powerOn
+        then checking;
+
+      transition each_period : DispatchTransition
+        first checking
+        if Elapsed(transitionLinkSource, period_s)
+        then compare;
+
+      transition same : Transition
+        first compare
+        if pumping_mode.itm.value == last_mode and infusion_flow_rate.itm.value == last_setting
+        then count;
+
+      transition changed : Transition  // a new mode or setting:  count again from this sample
+        first compare
+        if pumping_mode.itm.value != last_mode or infusion_flow_rate.itm.value != last_setting
+        do action {
+          first start;
+          then assign num_settled := 0 {
+            @Assert{k=AssertKind::post; f="<< CHANGED() and "+
+              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) = 0 >>";} }
+          then assign num_over := 0 {
+            @Assert{k=AssertKind::post; f="<< CHANGED() and "+
+              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) = 0 and "+
+              "valNat(I[[Flow_Rate_Checker::num_over,now]]) = 0 >>";} }
+          then assign num_under := 0 {
+            @Assert{k=AssertKind::post; f="<< CHANGED() and "+
+              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) = 0 and "+
+              "valNat(I[[Flow_Rate_Checker::num_over,now]]) = 0 and "+
+              "valNat(I[[Flow_Rate_Checker::num_under,now]]) = 0 >>";} }
+          then assign last_mode := pumping_mode.itm.value {
+            @Assert{k=AssertKind::post; f="<< CHANGED() and "+
+              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) = 0 and "+
+              "valNat(I[[Flow_Rate_Checker::num_over,now]]) = 0 and "+
+              "valNat(I[[Flow_Rate_Checker::num_under,now]]) = 0 and "+
+              "I[[Flow_Rate_Checker::MODE,now]] = I[[Flow_Rate_Checker::last_mode,now]] >>";} }
+          then assign last_setting := infusion_flow_rate.itm.value;
+          then done;
+        }
+        then count;
+
+      transition too_much : Transition  // the flow is over tolerance
+        first count
+        if downstream_flow_rate.itm.value >
+          last_setting + iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance
+        do action {
+          first start;
+          then assign num_settled := num_settled + 1 {
+            @Assert{k=AssertKind::post; f="<< SETTLED(0) and "+
+              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and "+
+              "UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) + "+
+              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) >>";} }
+          then assign num_over := num_over + 1 {
+            @Assert{k=AssertKind::post; f="<< SETTLED(0) and "+
+              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(0) and "+
+              "UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) + "+
+              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) >>";} }
+          then assign num_under := 0;
+          then done;
+        }
+        then judge;
+
+      transition too_little : Transition  // the flow is under tolerance
+        first count
+        if downstream_flow_rate.itm.value <
+          last_setting - iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance
+        do action {
+          first start;
+          then assign num_settled := num_settled + 1 {
+            @Assert{k=AssertKind::post; f="<< SETTLED(0) and "+
+              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and "+
+              "UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) < "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) - "+
+              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) >>";} }
+          then assign num_over := 0 {
+            @Assert{k=AssertKind::post; f="<< SETTLED(0) and "+
+              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(0) and "+
+              "UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) < "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) - "+
+              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) >>";} }
+          then assign num_under := num_under + 1;
+          then done;
+        }
+        then judge;
+
+      transition in_tolerance : Transition  // the flow is in tolerance
+        first count
+        if downstream_flow_rate.itm.value <=
+          last_setting + iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance and
+          downstream_flow_rate.itm.value >=
+          last_setting - iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance
+        do action {
+          first start;
+          then assign num_settled := num_settled + 1 {
+            @Assert{k=AssertKind::post; f="<< SETTLED(0) and "+
+              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and "+
+              "UNDERS(1) and not (realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) + "+
+              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])) and not "+
+              "(realOf(I[[Flow_Rate_Checker::MEASURED,now]]) < "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) - "+
+              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])) >>";} }
+          then assign num_over := 0 {
+            @Assert{k=AssertKind::post; f="<< SETTLED(0) and "+
+              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(0) and "+
+              "UNDERS(1) and not (realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) + "+
+              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])) and not "+
+              "(realOf(I[[Flow_Rate_Checker::MEASURED,now]]) < "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) - "+
+              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])) >>";} }
+          then assign num_under := 0;
+          then done;
+        }
+        then judge;
+
+      transition is_basal : Transition
+        first judge
+        if last_mode == iPCA_Types::PumpingMode::Basal
+        then judge_basal;
+
+      transition is_bolus : Transition
+        first judge
+        if last_mode == iPCA_Types::PumpingMode::Patient_Bolus
+        then judge_bolus;
+
+      transition is_square_bolus : Transition
+        first judge
+        if last_mode == iPCA_Types::PumpingMode::Clinician_Bolus
+        then judge_square_bolus;
+
+      transition unchecked : Transition  // off, KVO or priming
+        first judge
+        if last_mode != iPCA_Types::PumpingMode::Basal and
+          last_mode != iPCA_Types::PumpingMode::Patient_Bolus and
+          last_mode != iPCA_Types::PumpingMode::Clinician_Bolus
+        then no_fault;
+
+      transition basal_over : Transition
+        first judge_basal
+        if num_over > iPCA_Properties::Basal_Flow_Periods + 1 or
+          (num_settled > iPCA_Properties::Flow_Settling_Periods and num_over > 0 and
+          downstream_flow_rate.itm.value > last_setting * iPCA_Properties::Free_Flow_Factor)
+        do action {
+          first start;
+          then send new AadlEvent() via basal_overinfusion;
+          then done;
+        }
+        then checking;
+
+      transition basal_under : Transition
+        first judge_basal
+        if num_under > iPCA_Properties::Basal_Flow_Periods + 1 or
+          (num_settled > iPCA_Properties::Flow_Settling_Periods and downstream_flow_rate.itm.value -
+            iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance <= 0.0 [SI::mL/SI::h] and
+          last_setting - iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance * 2 >
+            0.0 [SI::mL/SI::h])
+        do action {
+          first start;
+          then send new AadlEvent() via basal_underinfusion;
+          then done;
+        }
+        then checking;
+
+      transition basal_well : Transition
+        first judge_basal
+        if num_over <= iPCA_Properties::Basal_Flow_Periods + 1 and
+          num_under <= iPCA_Properties::Basal_Flow_Periods + 1 and
+          (num_settled <= iPCA_Properties::Flow_Settling_Periods or
+            ((num_over == 0 or downstream_flow_rate.itm.value <= last_setting * iPCA_Properties::Free_Flow_Factor) and
+              (downstream_flow_rate.itm.value -
+                  iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance > 0.0 [SI::mL/SI::h] or
+                last_setting - iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance * 2 <=
+                  0.0 [SI::mL/SI::h])))
+        then no_fault;
+
+      transition bolus_over : Transition
+        first judge_bolus
+        if num_over > iPCA_Properties::Patient_Bolus_Flow_Periods + 1 or
+          (num_settled > iPCA_Properties::Flow_Settling_Periods and num_over > 0 and
+          downstream_flow_rate.itm.value > last_setting * iPCA_Properties::Free_Flow_Factor)
+        do action {
+          first start;
+          then send new AadlEvent() via bolus_overinfusion;
+          then done;
+        }
+        then checking;
+
+      transition bolus_under : Transition
+        first judge_bolus
+        if num_under > iPCA_Properties::Patient_Bolus_Flow_Periods + 1 or
+          (num_settled > iPCA_Properties::Flow_Settling_Periods and downstream_flow_rate.itm.value -
+            iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance <= 0.0 [SI::mL/SI::h] and
+          last_setting - iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance * 2 >
+            0.0 [SI::mL/SI::h])
+        do action {
+          first start;
+          then send new AadlEvent() via bolus_underinfusion;
+          then done;
+        }
+        then checking;
+
+      transition bolus_well : Transition
+        first judge_bolus
+        if num_over <= iPCA_Properties::Patient_Bolus_Flow_Periods + 1 and
+          num_under <= iPCA_Properties::Patient_Bolus_Flow_Periods + 1 and
+          (num_settled <= iPCA_Properties::Flow_Settling_Periods or
+            ((num_over == 0 or downstream_flow_rate.itm.value <= last_setting * iPCA_Properties::Free_Flow_Factor) and
+              (downstream_flow_rate.itm.value -
+                  iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance > 0.0 [SI::mL/SI::h] or
+                last_setting - iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance * 2 <=
+                  0.0 [SI::mL/SI::h])))
+        then no_fault;
+
+      transition square_bolus_over : Transition
+        first judge_square_bolus
+        if num_over > iPCA_Properties::Clinician_Bolus_Flow_Periods + 1 or
+          (num_settled > iPCA_Properties::Flow_Settling_Periods and num_over > 0 and
+          downstream_flow_rate.itm.value > last_setting * iPCA_Properties::Free_Flow_Factor)
+        do action {
+          first start;
+          then send new AadlEvent() via square_bolus_overinfusion;
+          then done;
+        }
+        then checking;
+
+      transition square_bolus_under : Transition
+        first judge_square_bolus
+        if num_under > iPCA_Properties::Clinician_Bolus_Flow_Periods + 1 or
+          (num_settled > iPCA_Properties::Flow_Settling_Periods and downstream_flow_rate.itm.value -
+            iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance <= 0.0 [SI::mL/SI::h] and
+          last_setting - iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance * 2 >
+            0.0 [SI::mL/SI::h])
+        do action {
+          first start;
+          then send new AadlEvent() via square_bolus_underinfusion;
+          then done;
+        }
+        then checking;
+
+      transition square_bolus_well : Transition
+        first judge_square_bolus
+        if num_over <= iPCA_Properties::Clinician_Bolus_Flow_Periods + 1 and
+          num_under <= iPCA_Properties::Clinician_Bolus_Flow_Periods + 1 and
+          (num_settled <= iPCA_Properties::Flow_Settling_Periods or
+            ((num_over == 0 or downstream_flow_rate.itm.value <= last_setting * iPCA_Properties::Free_Flow_Factor) and
+              (downstream_flow_rate.itm.value -
+                  iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance > 0.0 [SI::mL/SI::h] or
+                last_setting - iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance * 2 <=
+                  0.0 [SI::mL/SI::h])))
+        then no_fault;
+
+      transition checked : Transition
+        first no_fault
+        then checking;
+    }
+  }
 }

@@ -28,8 +28,8 @@ package PCAAssurance {
    *     PCAVerification that verify it, all of them;  a fact's reference to a test, or to proof,
    *     has the cases that carry the test out, or that cite the theorems.  They say how the fact
    *     is to be shown, not that it has been:  no test has been done, and where a case's doc has a
-   *     gap in the design, the design doesn't yet support the fact (Flow_Rate_Checker's
-   *     alarms, for example, which it can't yet raise);
+   *     gap in the design, the design doesn't yet support the fact (the inactivity timeout,
+   *     for example, for which it has no timer);
    *   - claim 2.2.E.3 has no command to resume infusion over the network, removed from the
    *     requirements (2026-12-28);
    *   - a claim whose strategy rests on facts citing requirements requires them, so it holds

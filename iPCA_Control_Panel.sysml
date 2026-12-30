@@ -80,6 +80,7 @@ package iPCA_Control_Panel {
     //actions
     port stop_button_pressed : EventPort { doc /* clinician pressed "stop" button */ }
     port start_button_pressed : EventPort { doc /* clinician pressed "start" button */ }
+    port flush_button_pressed : EventPort { doc /* clinician pressed "flush" button (UC8.4, 2026-12-29) */ }
     port clinician_request_bolus : EventPort { doc /* clinician requests square bolus */ }
     port bolus_duration : Physical_Types::MinuteEventPort {
       doc /* set square bolus time */ }
@@ -161,6 +162,7 @@ package iPCA_Control_Panel {
     //actions
     port stop_button_pressed : EventPort { doc /* clinician pressed "stop" button */ }
     port start_button_pressed : EventPort { doc /* clinician pressed "start" button */ }
+    port flush_button_pressed : EventPort { doc /* clinician pressed "flush" button (UC8.4, 2026-12-29) */ }
     port clinician_request_bolus : EventPort { doc /* clinician requests square bolus */ }
     port bolus_duration : Physical_Types::MinuteEventPort {
       doc /* set square bolus time */ }
@@ -219,6 +221,8 @@ package iPCA_Control_Panel {
         connect ui_thread.stop_button_pressed to stop_button_pressed;
     interface start_fl : EventConnectionOut
         connect ui_thread.start_button_pressed to start_button_pressed;
+    interface flush_fl : EventConnectionOut
+        connect ui_thread.flush_button_pressed to flush_button_pressed;
     interface crb : EventConnectionOut
         connect ui_thread.clinician_request_bolus to clinician_request_bolus;
     interface sdb : EventDataConnectionOut
@@ -272,6 +276,7 @@ package iPCA_Control_Panel {
     action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning.itm; }
     action forward_sound_type : Forward { in :>> port_item = sound_type.itm; }
     action forward_start_button_pressed : Forward { in :>> port_item = start_button_pressed.itm; }
+    action forward_flush_button_pressed : Forward { in :>> port_item = flush_button_pressed.itm; }
     action forward_stop_button_pressed : Forward { in :>> port_item = stop_button_pressed.itm; }
     action forward_system_status : Forward { in :>> port_item = system_status.itm; }
     action forward_turn_off : Forward { in :>> port_item = turn_off.itm; }
@@ -358,6 +363,7 @@ package iPCA_Control_Panel {
     //actions
     port stop_button_pressed : EventPort { doc /* clinician pressed "stop" button */ }
     port start_button_pressed : EventPort { doc /* clinician pressed "start" button */ }
+    port flush_button_pressed : EventPort { doc /* clinician pressed "flush" button (UC8.4, 2026-12-29) */ }
     port turn_off : EventPort { doc /* the "off" switch was pressed */ }
     port clinician_request_bolus : EventPort { doc /* clinician requests square bolus */ }
     port bolus_duration : Physical_Types::MinuteEventPort {
@@ -428,6 +434,8 @@ package iPCA_Control_Panel {
     interface spf : EventConnectionOut connect ui_process.stop_button_pressed to stop_button_pressed;
     interface stf : EventConnectionOut
         connect ui_process.start_button_pressed to start_button_pressed;
+    interface flf : EventConnectionOut
+        connect ui_process.flush_button_pressed to flush_button_pressed;
     interface crb : EventConnectionOut
         connect ui_process.clinician_request_bolus to clinician_request_bolus;
     interface sdb : EventDataConnectionOut
@@ -476,6 +484,7 @@ package iPCA_Control_Panel {
     action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning.itm; }
     action forward_sound_type : Forward { in :>> port_item = sound_type.itm; }
     action forward_start_button_pressed : Forward { in :>> port_item = start_button_pressed.itm; }
+    action forward_flush_button_pressed : Forward { in :>> port_item = flush_button_pressed.itm; }
     action forward_stop_button_pressed : Forward { in :>> port_item = stop_button_pressed.itm; }
     action forward_system_status : Forward { in :>> port_item = system_status.itm; }
     action forward_turn_off : Forward { in :>> port_item = turn_off.itm; }

@@ -276,6 +276,7 @@ package iPCA_Feature_Groups {
     }
     port stop_button_pressed : '~EventPort' { doc /* clinician pressed "stop" button */ }
     port start_button_pressed : '~EventPort' { doc /* clinician pressed "start" button */ }
+    port flush_button_pressed : '~EventPort' { doc /* clinician pressed "flush" button (UC8.4, 2026-12-29) */ }
     port confirm_soft_limit_exception : '~EventPort' {
       doc /* clinician confirmed prescription */
       @Assert{k=AssertKind::guaranty;
@@ -326,6 +327,7 @@ package iPCA_Feature_Groups {
     }
     port stop_button_pressed : EventPort { doc /* clinician pressed "stop" button */ }
     port start_button_pressed : EventPort { doc /* clinician pressed "start" button */ }
+    port flush_button_pressed : EventPort { doc /* clinician pressed "flush" button (UC8.4, 2026-12-29) */ }
     port confirm_soft_limit_exception : EventPort {
       doc /* clinician confirmed prescription */
       @Assert{k=AssertKind::guaranty;
@@ -377,6 +379,8 @@ package iPCA_Feature_Groups {
       connect target.stop_button_pressed to source.stop_button_pressed;
     interface start_button_pressed : EventConnection
       connect target.start_button_pressed to source.start_button_pressed;
+    interface flush_button_pressed : EventConnection
+      connect target.flush_button_pressed to source.flush_button_pressed;
     interface confirm_soft_limit_exception : EventConnection
       connect target.confirm_soft_limit_exception to source.confirm_soft_limit_exception;
     interface reject_soft_limit_exception : EventConnection

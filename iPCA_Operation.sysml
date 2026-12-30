@@ -102,6 +102,8 @@ package iPCA_Operation {
         connect to_user.start_button_pressed to operation_process.start_button_pressed {
       //AADL:  port from_user.start_button_pressed -> operation_process.start_button_pressed
     }
+    interface flush : EventConnectionIn
+        connect to_user.flush_button_pressed to operation_process.flush_button_pressed;
     interface stop : EventConnectionIn
         connect to_user.stop_button_pressed to operation_process.stop_button_pressed {
       //AADL:  port from_user.stop_button_pressed -> operation_process.stop_button_pressed
@@ -338,6 +340,9 @@ package iPCA_Operation {
     action forward_to_user_start_button_pressed : Forward {
       in :>> port_item = to_user.start_button_pressed.itm;
     }
+    action forward_to_user_flush_button_pressed : Forward {
+      in :>> port_item = to_user.flush_button_pressed.itm;
+    }
     action forward_to_user_stop_button_pressed : Forward {
       in :>> port_item = to_user.stop_button_pressed.itm;
     }
@@ -440,6 +445,7 @@ package iPCA_Operation {
     port reject_soft_limit_exception : '~EventPort' { doc /* clinician rejected prescription */ }
     port stop_button_pressed : '~EventPort' { doc /* clinician pressed "stop" button */ }
     port start_button_pressed : '~EventPort' { doc /* clinician pressed "start" button */ }
+    port flush_button_pressed : '~EventPort' { doc /* clinician pressed "flush" button (UC8.4, 2026-12-29) */ }
     port at_max_drug_per_hour : EventPort { doc /* too much juice */ }
     port bolus_withheld : EventPort {
       doc /* a patient's bolus withheld, which would pass the hourly limit (2026-12-29) */
@@ -536,6 +542,8 @@ package iPCA_Operation {
         connect operation_threads.soft_limit_warning to soft_limit_warning;
     interface start_ : EventConnectionIn
         connect start_button_pressed to operation_threads.start_button_pressed;
+    interface flush : EventConnectionIn
+        connect flush_button_pressed to operation_threads.flush_button_pressed;
     interface stop : EventConnectionIn
         connect stop_button_pressed to operation_threads.stop_button_pressed;
     //			ai: port alarm_inactivation -> operation_threads.alarm_inactivation;
@@ -651,6 +659,7 @@ package iPCA_Operation {
     action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning.itm; }
     action forward_sound_type : Forward { in :>> port_item = sound_type.itm; }
     action forward_start_button_pressed : Forward { in :>> port_item = start_button_pressed.itm; }
+    action forward_flush_button_pressed : Forward { in :>> port_item = flush_button_pressed.itm; }
     action forward_stop_button_pressed : Forward { in :>> port_item = stop_button_pressed.itm; }
     action forward_stop_pumping_completely : Forward {
       in :>> port_item = stop_pumping_completely.itm;
@@ -702,6 +711,7 @@ package iPCA_Operation {
     }
     port stop_button_pressed : '~EventPort' { doc /* clinician pressed "stop" button */ }
     port start_button_pressed : '~EventPort' { doc /* clinician pressed "start" button */ }
+    port flush_button_pressed : '~EventPort' { doc /* clinician pressed "flush" button (UC8.4, 2026-12-29) */ }
     port confirm_soft_limit_exception : '~EventPort' { doc /* clinician confirmed prescription */ }
     port reject_soft_limit_exception : '~EventPort' { doc /* clinician rejected prescription */ }
     port soft_limit_warning : EventPort {
@@ -792,6 +802,7 @@ package iPCA_Operation {
     interface pod : EventConnectionIn connect post_done to boss.post_done;
     interface pof : EventConnectionIn connect post_fail to boss.post_fail;
     interface stb : EventConnectionIn connect start_button_pressed to boss.start_button_pressed;
+    interface flb : EventConnectionIn connect flush_button_pressed to boss.flush_button_pressed;
     interface sop : EventConnectionIn connect stop_button_pressed to boss.stop_button_pressed;
     interface scd : EventConnectionIn connect scan_done to boss.scan_done;
     interface baf : EventConnectionIn connect authentication_fail to boss.authentication_fail;
@@ -816,6 +827,8 @@ package iPCA_Operation {
         connect boss.authenticate_prescription to authenticate_prescription;
     interface bpr : EventConnection connect boss.begin_priming to rate_controller.begin_priming;
     interface epr : EventConnection connect boss.end_priming to rate_controller.end_priming;
+    interface bfl : EventConnection connect boss.begin_flushing to rate_controller.begin_flushing;
+    interface efl : EventConnection connect boss.end_flushing to rate_controller.end_flushing;
     interface pf : EventConnectionOut connect boss.priming_failure to priming_failure;
     interface bi : EventConnection connect boss.begin_infusion to rate_controller.begin_infusion;
     interface hi : EventConnection connect boss.halt_infusion to rate_controller.halt_infusion;
@@ -1109,6 +1122,7 @@ package iPCA_Operation {
     action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning.itm; }
     action forward_sound_type : Forward { in :>> port_item = sound_type.itm; }
     action forward_start_button_pressed : Forward { in :>> port_item = start_button_pressed.itm; }
+    action forward_flush_button_pressed : Forward { in :>> port_item = flush_button_pressed.itm; }
     action forward_stop_button_pressed : Forward { in :>> port_item = stop_button_pressed.itm; }
     action forward_stop_pumping_completely : Forward {
       in :>> port_item = stop_pumping_completely.itm;

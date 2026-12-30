@@ -408,7 +408,7 @@ package PCASpecifications {
     // iPCA_Control_Panel.sysml
     subject design = iPCA_Control_Panel::UI_Thread::confirm_soft_limit_exception meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::soft_limit_confirmation;
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_19",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_20",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 
@@ -418,7 +418,7 @@ package PCASpecifications {
     // iPCA_Control_Panel.sysml
     subject design = iPCA_Control_Panel::UI_Thread::reject_soft_limit_exception meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::soft_limit_confirmation;
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_21",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_22",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 

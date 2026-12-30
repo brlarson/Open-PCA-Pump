@@ -186,7 +186,7 @@ package PCAScenarioVariables {
 
     // preparing the infusion (UC1.10 .. UC1.14;  EC6)
     attribute vial_inserted : Boolean {
-      doc /* Boss_Thread past UC1_10_display_insert_vial (door_closed), until UC1_18_display_remove_vial */
+      doc /* Boss_Thread past UC1_10_display_insert_vial (door_closed), until UC8_2_display_replace_vial */
     }
     attribute door_closed : Boolean = not iPCA_Assertions::DOOR_OPEN {
       doc /* UCM door (door), door=Closed:  Drug_Reservoir_func's door_open is false;  the event
@@ -310,10 +310,12 @@ package PCAScenarioVariables {
 
     // finishing (UC1.16 .. UC1.19)
     attribute flushing_liquid : Boolean {
-      doc /* none:  flushing liquid in the reservoir after the drug vial is removed */
+      doc /* flushing liquid in the reservoir after the drug vial is removed:  Boss_Thread in
+        * UC8_2_display_replace_vial, once the flush button is pressed, until
+        * UC1_18_display_remove_vial is left (2026-12-29);  nothing senses the liquid itself */
     }
     attribute flushed : Boolean {
-      doc /* none:  the infusion set flushed */
+      doc /* the pump flushed:  Boss_Thread past UC8_5_flushing (2026-12-29) */
     }
 
     // the scenarios' own bookkeeping, no equivalent

@@ -108,11 +108,16 @@ theorem rate_reaches_check (w : InfusionRate.Wiring er es) {n : ℕ} (r : Run (P
       r.step i = PCA.Trans.alarm_kvo_PumpNetworkKVORate ∨
       r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_hw_detected_failure ∨
       r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_stop_pumping_completely ∨
-      r.step i = PCA.Trans.stop_PumpNetworkKVORate) :
+      r.step i = PCA.Trans.stop_PumpNetworkKVORate ∨
+      r.step i = PCA.Trans.flush_WaitForStart ∨
+      r.step i = PCA.Trans.flush_PumpingSuspended ∨
+      r.step i = PCA.Trans.end_flush ∨
+      r.step i = PCA.Trans.alarm_halt_Flushing_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_Flushing_stop_pumping_completely) :
     ∃ snd : Occurrence, SYS.PCA_Function_i.target es .o_s_1_value
       (realOf (GetIn er.infusion_flow_rate er.itm er.value (birth snd))) (birth snd) := by
   obtain ⟨snd, hV⟩ : ∃ snd : Occurrence, PCA.«infusion_flow_rate/V» er (birth snd) := by
-    rcases hτ with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+    rcases hτ with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
     · exact PCA.«sends:rxpri.4» er r hinit hi h
     · exact PCA.«sends:prd_end_priming.4» er r hinit hi h
     · exact PCA.«sends:prd_timeout.3» er r hinit hi h
@@ -158,6 +163,11 @@ theorem rate_reaches_check (w : InfusionRate.Wiring er es) {n : ℕ} (r : Run (P
     · exact PCA.«sends:alarm_halt_PumpNetworkKVORate_hw_detected_failure.4» er r hinit hi h
     · exact PCA.«sends:alarm_halt_PumpNetworkKVORate_stop_pumping_completely.4» er r hinit hi h
     · exact PCA.«sends:stop_PumpNetworkKVORate.4» er r hinit hi h
+    · exact PCA.«sends:flush_WaitForStart.4» er r hinit hi h
+    · exact PCA.«sends:flush_PumpingSuspended.4» er r hinit hi h
+    · exact PCA.«sends:end_flush.4» er r hinit hi h
+    · exact PCA.«sends:alarm_halt_Flushing_hw_detected_failure.4» er r hinit hi h
+    · exact PCA.«sends:alarm_halt_Flushing_stop_pumping_completely.4» er r hinit hi h
   exact ⟨snd, SYS.PCA_Function_i.PCA_Function_i_correct es .o_s_1_value _ _ (rate_source w hV)⟩
 
 /-- What Rate_Controller's `Pumping_Mode` says of the value it puts out, with its assumptions, is
@@ -228,11 +238,16 @@ theorem mode_reaches_check (w : InfusionRate.Wiring er es) {n : ℕ} (r : Run (P
       r.step i = PCA.Trans.alarm_kvo_PumpNetworkKVORate ∨
       r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_hw_detected_failure ∨
       r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_stop_pumping_completely ∨
-      r.step i = PCA.Trans.stop_PumpNetworkKVORate) :
+      r.step i = PCA.Trans.stop_PumpNetworkKVORate ∨
+      r.step i = PCA.Trans.flush_WaitForStart ∨
+      r.step i = PCA.Trans.flush_PumpingSuspended ∨
+      r.step i = PCA.Trans.end_flush ∨
+      r.step i = PCA.Trans.alarm_halt_Flushing_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_Flushing_stop_pumping_completely) :
     ∃ snd : Occurrence, SYS.PCA_Function_i.target es .o_s_9_value
       (GetIn er.Pumping_Mode er.itm er.value (birth snd)) (birth snd) := by
   obtain ⟨snd, hV⟩ : ∃ snd : Occurrence, PCA.«Pumping_Mode/V» er (birth snd) := by
-    rcases hτ with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+    rcases hτ with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
     · exact PCA.«sends:rxpri.6» er r hinit hi h
     · exact PCA.«sends:prd_end_priming.6» er r hinit hi h
     · exact PCA.«sends:prd_timeout.5» er r hinit hi h
@@ -278,6 +293,11 @@ theorem mode_reaches_check (w : InfusionRate.Wiring er es) {n : ℕ} (r : Run (P
     · exact PCA.«sends:alarm_halt_PumpNetworkKVORate_hw_detected_failure.6» er r hinit hi h
     · exact PCA.«sends:alarm_halt_PumpNetworkKVORate_stop_pumping_completely.6» er r hinit hi h
     · exact PCA.«sends:stop_PumpNetworkKVORate.6» er r hinit hi h
+    · exact PCA.«sends:flush_WaitForStart.6» er r hinit hi h
+    · exact PCA.«sends:flush_PumpingSuspended.6» er r hinit hi h
+    · exact PCA.«sends:end_flush.6» er r hinit hi h
+    · exact PCA.«sends:alarm_halt_Flushing_hw_detected_failure.6» er r hinit hi h
+    · exact PCA.«sends:alarm_halt_Flushing_stop_pumping_completely.6» er r hinit hi h
   exact ⟨snd, SYS.PCA_Function_i.PCA_Function_i_correct es .o_s_9_value _ _ (mode_source w hV)⟩
 
 /-- The ghosts `PCA_Alarm_Process.i`'s connections from Flow_Rate_Checker assert at their target ends

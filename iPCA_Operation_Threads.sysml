@@ -262,10 +262,10 @@ package iPCA_Operation_Threads {
     doc
     /*
      * The rate controller sets the infusion flow rate:  0 after the safety architecture's
-     * stop, the stop button or the end of priming;  the KVO rate on command, for some alarms or
+     * stop, the stop button or the end of priming or flushing;  the KVO rate on command, for some alarms or
      * when the maximum drug per hour is exceeded;  the patient bolus rate during a patient
      * button bolus;  the vtbi over the chosen duration during a clinician-commanded bolus;  the
-     * prime rate while priming;  otherwise the basal rate (iPCA_Assertions' PUMP_RATE).  A
+     * prime rate while priming or flushing;  otherwise the basal rate (iPCA_Assertions' PUMP_RATE).  A
      * bolus is infused in addition to the basal rate, but at no more than the pump's maximum
      * (R4.2.0(2), R4.3.0(2)).
      *
@@ -326,6 +326,13 @@ package iPCA_Operation_Threads {
      *     stops, and at an alarm's KVO rate (alarm_halt_PumpKVORate_<p>;  2026-12-29).  A KVO rate
      *     commanded over the network while stopped changes nothing:  'start', the clinician's
      *     decision (UC5), resumes at the basal rate.
+     *   - flushing (UC8, 2026-12-29):  on begin_flushing, only from WaitForStart or PumpingSuspended,
+     *     stopped, the pump runs at the prime rate until end_flushing, or an alarm that stops it.
+     *     Its last actions are priming's, StartPriming and EndPriming, and so is its Pumping_Mode:
+     *     it pumps as priming does, and Flow_Rate_Checker checks neither.  An alarm's or a warning's
+     *     KVO rate does nothing:  the needle is out, so there is no vein to keep open.  It ends in
+     *     PumpingSuspended, from which there is only flushing again, so no 'start' infuses the
+     *     flushing liquid (Flushing.lean).
      *   - in ports pause_infusion, resume_infusion and network_stop_pump, which no transition read,
      *     are removed (2026-12-29).
      * A formula writes an enumeration literal as SysML names it, LastAction::StartPriming (or
@@ -345,7 +352,7 @@ package iPCA_Operation_Threads {
       "I[[Rate_Controller::la,now]] = LastAction::ResumeSquareBolus >>";
       doc /* clinician-commanded bolus start or resumption after patient bolus */}
     @Assert{n="PRIME_RATE"; f="<< PRIME_RATE : : I[[Rate_Controller::la,now]] = LastAction::StartPriming >>";
-      doc /* priming pump */}
+      doc /* priming pump, or flushing it */}
     @Assert{n="BASAL_RATE_A"; f="<< BASAL_RATE_A : : I[[Rate_Controller::la,now]] = LastAction::StartButton or "+
       "I[[Rate_Controller::la,now]] = LastAction::ResumeBasal or I[[Rate_Controller::la,now]] = "+
         "LastAction::SquareBolusDone >>";
@@ -412,6 +419,8 @@ package iPCA_Operation_Threads {
     }
     port begin_priming : '~EventPort' { doc /* clinician pressed "prime" button */ }
     port end_priming : '~EventPort' { doc /* clinician pressed "off" button */ }
+    port begin_flushing : '~EventPort' { doc /* clinician pressed "flush" button (2026-12-29) */ }
+    port end_flushing : '~EventPort' { doc /* clinician pressed "stop" button while flushing (2026-12-29) */ }
     port halt_infusion : '~EventPort' { doc /* clinician pressed "stop" button */ }
     //from prescription checker
     port square_bolus_rate : iPCA_Types::'~FlowRatePort' {
@@ -534,6 +543,8 @@ package iPCA_Operation_Threads {
         @Assert{k=AssertKind::stateAssertion; f="<< KVO_RATE() and PB_DURATION_A() >>";} }
       state PumpingSuspended : CompleteState {  /* pump halted */
         @Assert{k=AssertKind::stateAssertion; f="<< HALT() >>";} }
+      state Flushing : CompleteState {  /* pumping flushing liquid, the infusion ended (UC8.5) */
+        @Assert{k=AssertKind::stateAssertion; f="<< PRIME_RATE() >>";} }
       state Crash : FinalState;  /* abnormal termination */
       state Done : FinalState {  /* normal termination */
         @Assert{k=AssertKind::stateAssertion; f="<< HALT() >>";} }
@@ -1615,6 +1626,108 @@ package iPCA_Operation_Threads {
           then done;
         }
         then WaitForStart;
+
+      transition flush_WaitForStart : DispatchTransition  // clinician pressed 'flush', the infusion ended (UC8.4)
+        first WaitForStart
+        if Arrived(begin_flushing)
+        do action {
+          first start;
+          then accept AadlEvent via begin_flushing {
+            @Assert{k=AssertKind::post; f="<< HALT() and begin_flushing@now >>";} }
+          then assign la := iPCA_Types::LastAction::StartPriming {
+            @Assert{k=AssertKind::post; f="<< begin_flushing@now and "+
+              "I[[Rate_Controller::la,now]] = LastAction::StartPriming >>";} }
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate {
+            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< PRIME_RATE() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Priming {
+            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
+          then done;
+        }
+        then Flushing;
+
+      transition flush_PumpingSuspended : DispatchTransition  // the same, after an alarm stopped the pump
+        first PumpingSuspended
+        if Arrived(begin_flushing)
+        do action {
+          first start;
+          then accept AadlEvent via begin_flushing {
+            @Assert{k=AssertKind::post; f="<< HALT() and begin_flushing@now >>";} }
+          then assign la := iPCA_Types::LastAction::StartPriming {
+            @Assert{k=AssertKind::post; f="<< begin_flushing@now and "+
+              "I[[Rate_Controller::la,now]] = LastAction::StartPriming >>";} }
+          then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate {
+            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< PRIME_RATE() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Priming {
+            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
+          then done;
+        }
+        then Flushing;
+
+      transition end_flush : DispatchTransition  // clinician pressed 'stop':  flushed (UC8.5);  no infusion follows
+        first Flushing
+        if Arrived(end_flushing)
+        do action {
+          first start;
+          then accept AadlEvent via end_flushing {
+            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and end_flushing@now >>";} }
+          then assign la := iPCA_Types::LastAction::EndPriming {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::EndPriming >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+            @Assert{k=AssertKind::post; f="<< HALT() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
+          then done;
+        }
+        then PumpingSuspended;
+
+      transition alarm_halt_Flushing_hw_detected_failure : DispatchTransition  // alarm while flushing:  stop
+        first Flushing
+        if Arrived(hw_detected_failure)
+        do action {
+          first start;
+          then accept AadlEvent via hw_detected_failure {
+            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and hw_detected_failure@now >>";} }
+          then assign la := iPCA_Types::LastAction::SafetyStopPump {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+            @Assert{k=AssertKind::post; f="<< HALT() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
+          then done;
+        }
+        then PumpingSuspended;
+
+      transition alarm_halt_Flushing_stop_pumping_completely : DispatchTransition  // alarm while flushing:  stop
+        first Flushing
+        if Arrived(stop_pumping_completely)
+        do action {
+          first start;
+          then accept AadlEvent via stop_pumping_completely {
+            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and stop_pumping_completely@now >>";} }
+          then assign la := iPCA_Types::LastAction::SafetyStopPump {
+            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump >>";} }
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+            @Assert{k=AssertKind::post; f="<< HALT() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
+          then done;
+        }
+        then PumpingSuspended;
     }
     //annex EMV2 (error model, 13 lines) omitted:  AADL++ has no error model annex
   }

@@ -1805,7 +1805,7 @@ package PCARequirements {
     doc /* After infusion is stopped, the needle and infusion tube are removed, and flushing liquid
       * replaces the drug in the reservoir, the pump shall pump the flushing liquid from the
       * clinician's pressing of the flush button until the clinician presses the stop button. */
-    // from UC8
+    // from UC8.  It gives no rate:  flushing is at the prime rate (iPCA_Properties::Prime_Rate)
     @Satisfies {
       steps = (UC8::uc8_4 meta SysML::Usage, UC8::uc8_5 meta SysML::Usage);
     }

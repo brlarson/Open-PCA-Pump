@@ -351,9 +351,10 @@ theorem X_sap (ho : birth o = moment 6 11) : PCA.X_sap (env T h) o (moment 10 0)
   refine ⟨arrives T h (by simp) (by simp [story]), fun u hu => ?_⟩
   rw [ho] at hu
   obtain ⟨h1, h2⟩ := seconds_window T (by simp) (by simp) (by simp) hu
-  rintro (a | a | a | a | a)
+  rintro (a | a | a | a | a | a)
   · exact no_event h (by not_then) a
   · exact no_event h (by not_then) a
+  · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1
   · exact (event_no h no _).mp a.1

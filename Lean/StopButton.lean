@@ -20,8 +20,8 @@ in `powerOn` with its assertion true:
   is 0 (`«zero:stop_PumpBasalRate»`, ...:  by the send in its effect);
 - `stop_then`:  it leaves the pump in `WaitForStart`, where 'start' resumes infusion at the basal
   rate, or from `PumpKVORate`, an alarm's, in `PumpingSuspended`, both of which assert `HALT()`;
-- `suspended_stays`:  no transition leaves `PumpingSuspended`:  after a stop at the KVO rate, or an alarm
-  while stopped, 'start' does not resume.
+- `suspended_only_flushes`:  only flushing (UC8, 2026-12-29;  Flushing.lean) leaves `PumpingSuspended`:
+  after a stop at the KVO rate, or an alarm while stopped, 'start' does not resume.
 
 What this does not say:  that Boss_Thread sends `halt_infusion` (its state machine is not proved), how
 soon the pump then stops, or that a run takes `stop s`.
@@ -56,7 +56,7 @@ def Arrives (e : Env) (p : Occurrence) (t : Time) : Prop :=
   interpAt (Assert.DSLCond.toCond p) t ∧
     ∃ v : Item, Assert.DSLMem.mem v (GetIn p e.incomingBuffer e.elements t)
 
-/-- What is dispatched in each state that primes, waits for 'start' or infuses:  priming's or a
+/-- What is dispatched in each state that primes, waits for 'start' or flush, infuses or flushes:  priming's or a
 bolus's end, a request, a clinician's choice of duration, an alarm's or warning's event, the network's
 KVO rate, the stop button, or 'start'.  `o` is the state's occurrence:  a clinician's bolus ends when
 what remains of it has elapsed since the state was entered. -/
@@ -66,7 +66,10 @@ def Dispatches (e : Env) (o : Occurrence) (t : Time) : State → Prop
       Arrives e e.pump_at_KVO_rate t
   | .WaitForStart => Arrives e e.begin_priming t ∨ Arrives e e.begin_infusion t ∨
       Arrives e e.hw_detected_failure t ∨ Arrives e e.stop_pumping_completely t ∨
-      Arrives e e.pump_at_KVO_rate t
+      Arrives e e.pump_at_KVO_rate t ∨ Arrives e e.begin_flushing t
+  | .PumpingSuspended => Arrives e e.begin_flushing t
+  | .Flushing => Arrives e e.end_flushing t ∨ Arrives e e.hw_detected_failure t ∨
+      Arrives e e.stop_pumping_completely t
   | .PumpBasalRate => Arrives e e.patient_request_not_too_soon t ∨ Arrives e e.cp_bolus_duration t ∨
       Arrives e e.cp_clinician_request_bolus t ∨ Arrives e e.hw_detected_failure t ∨
       Arrives e e.stop_pumping_completely t ∨ Arrives e e.pump_at_KVO_rate t ∨
@@ -257,8 +260,9 @@ theorem alarm_while_stopped :
       source .alarm_halt_WaitForStart_stop_pumping_completely = .WaitForStart :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- No transition leaves a suspended pump:  stop, then start, does not get round an alarm that stopped it. -/
-theorem suspended_stays (τ : Trans) : source τ ≠ State.PumpingSuspended := by
-  cases τ <;> simp [source]
+/-- Only flushing leaves a suspended pump:  stop, then start, does not get round an alarm that stopped it. -/
+theorem suspended_only_flushes (τ : Trans) (h : source τ = State.PumpingSuspended) :
+    τ = .flush_PumpingSuspended ∧ target τ = .Flushing := by
+  cases τ <;> simp_all [source, target]
 
 end StopButton

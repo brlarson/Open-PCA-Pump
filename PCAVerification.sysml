@@ -1745,8 +1745,8 @@ package PCAVerification {
     attribute :>> po = ("PO/PC_0.po Prescription_Checker.i::badsoft",
         "PO/PC_0.po Prescription_Checker.i::yessoft",
         "PO/PC_0.po Prescription_Checker.i::nosoft",
-        "PO/SYS_0.po PCA_Function.i::o_g_19",
-        "PO/SYS_0.po PCA_Function.i::o_g_21");
+        "PO/SYS_0.po PCA_Function.i::o_g_20",
+        "PO/SYS_0.po PCA_Function.i::o_g_22");
   }
 
   verification <'V5.5.0(10)'> verify_hard_limit : PCA_VCP {
@@ -1909,7 +1909,7 @@ package PCAVerification {
       * begin_infusion, which Boss_Thread sends on the start button (its UC7), and then
       * Rate_Controller commands the basal rate.  Stopped at an alarm's or warning's KVO rate, or if
       * an alarm or warning whose pump rate is off or KVO comes while it is stopped, it stays
-      * suspended (decided 2026-12-29).
+      * suspended (decided 2026-12-29), but for flushing (UC8), which 'start' does not follow.
       * At a KVO rate commanded over the network (UC5), start resumes the basal rate too;  at an
       * alarm's or warning's KVO rate it does not, whichever came first.  To be tested as well.
       * The network's KVO command changes nothing while the pump is stopped, and start then
@@ -1923,7 +1923,7 @@ package PCAVerification {
       attribute :>> tolerance : iPCA_Types::FlowRate = 0.5 [SI::mL/SI::h];
     }
     attribute :>> proof = ("StopButton.stop_then",
-        "StopButton.suspended_stays",
+        "StopButton.suspended_only_flushes",
         "NetworkKVO.resume_ready",
         "NetworkKVO.resume_sends_basal",
         "NetworkKVO.alarms_heard",
@@ -2942,12 +2942,32 @@ package PCAVerification {
   verification <'VA(3)'> verify_flush_pump : PCA_VCP {
     doc /* Stop infusion, remove the needle and tube, replace the drug with flushing liquid, and
       * press the flush button.  Expected:  the liquid flows until the stop button is pressed.
-      * Gap:  the design cannot:  it has no flush button, and Boss_Thread goes from removing the
-      * vial to turning off. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * Proved:  once the pump is stopped, when Boss_Thread's begin_flushing, on the flush button,
+      * arrives, Rate_Controller may take a transition that commands the prime rate;  while
+      * flushing, on end_flushing, sent on the stop button, or an alarm that stops the pump, one
+      * that commands 0;  and once it has flushed, it never infuses again, whatever button is
+      * pressed, until it is turned off.  Boss_Thread conforms to UC1 (BossConformance), whose
+      * flushing its states UC8_2_display_replace_vial and UC8_5_flushing carry out.
+      * Not proved:  that Boss_Thread sends them, its state machine having no obligations.
+      * Limits:  nothing checks that the reservoir holds flushing liquid, not drug.  At the prime
+      * rate, Max_Drug_Per_Hour_Watcher counts the flushing liquid as drug, so a maximum dose
+      * warning may sound;  the flushing goes on.  After a failure before the prescription is
+      * approved, the pump does not flush, though the control panel says it does. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::flush_pump; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("Flushing.flush_ready",
+        "Flushing.flush_commands_prime_rate",
+        "Flushing.flush_ends",
+        "Flushing.flush_end_commands_zero",
+        "Flushing.never_infuses_after",
+        "PCA.PCA_correct");
+    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::flush_WaitForStart",
+        "PO/PCA_0.po Rate_Controller.i::flush_PumpingSuspended",
+        "PO/PCA_0.po Rate_Controller.i::end_flush",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure",
+        "PO/PCA_0.po Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely");
   }
 
   verification <'VA(4)-initialization'> verify_inactivity_timeout_initialization : PCA_VCP {

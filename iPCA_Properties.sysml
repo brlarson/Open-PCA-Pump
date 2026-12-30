@@ -106,7 +106,7 @@ package iPCA_Properties {
   attribute Max_Rate : iPCA_Types::FlowRate = 600.0 [SI::mL/SI::h] {
     doc /* max rate of infusion (AADL 10 mlPerMinute) */ }
   attribute Prime_Rate : iPCA_Types::FlowRate = Max_Rate {
-    doc /* rate of infusion during pump priming;  applies to all */ }
+    doc /* rate of infusion during pump priming, and flushing (2026-12-29);  applies to all */ }
   attribute Prime_Time_Constant : DurationValue = 6 [SI::s];
   attribute Prime_Time : DurationValue = Prime_Time_Constant {
     doc /* duration of priming;  applies to all */ }

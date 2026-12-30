@@ -312,7 +312,12 @@ structure Correct (M : Model) : Prop where
       r.step i = PCA.Trans.alarm_kvo_PumpNetworkKVORate ∨
       r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_hw_detected_failure ∨
       r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_stop_pumping_completely ∨
-      r.step i = PCA.Trans.stop_PumpNetworkKVORate) →
+      r.step i = PCA.Trans.stop_PumpNetworkKVORate ∨
+      r.step i = PCA.Trans.flush_WaitForStart ∨
+      r.step i = PCA.Trans.flush_PumpingSuspended ∨
+      r.step i = PCA.Trans.end_flush ∨
+      r.step i = PCA.Trans.alarm_halt_Flushing_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_Flushing_stop_pumping_completely) →
     ∃ snd : Occurrence,
       SYS.PCA_Function_i.target M.pcaFunction .o_sa_1_value
           (realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value (birth snd))) (birth snd) ∧
@@ -395,7 +400,12 @@ structure Correct (M : Model) : Prop where
       r.step i = PCA.Trans.alarm_kvo_PumpNetworkKVORate ∨
       r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_hw_detected_failure ∨
       r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_stop_pumping_completely ∨
-      r.step i = PCA.Trans.stop_PumpNetworkKVORate) →
+      r.step i = PCA.Trans.stop_PumpNetworkKVORate ∨
+      r.step i = PCA.Trans.flush_WaitForStart ∨
+      r.step i = PCA.Trans.flush_PumpingSuspended ∨
+      r.step i = PCA.Trans.end_flush ∨
+      r.step i = PCA.Trans.alarm_halt_Flushing_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_Flushing_stop_pumping_completely) →
     ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target M.operationThreadGroup .ifl_value (realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value (birth snd))) (birth snd)
   /-- PC's value sent across `mtbb_value` reaches its receiver -/
   mtbbValue : ∀ {n} (r : Run (PC.machine M.pc) n),
@@ -479,7 +489,12 @@ structure Correct (M : Model) : Prop where
       r.step i = PCA.Trans.alarm_kvo_PumpNetworkKVORate ∨
       r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_hw_detected_failure ∨
       r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_stop_pumping_completely ∨
-      r.step i = PCA.Trans.stop_PumpNetworkKVORate) →
+      r.step i = PCA.Trans.stop_PumpNetworkKVORate ∨
+      r.step i = PCA.Trans.flush_WaitForStart ∨
+      r.step i = PCA.Trans.flush_PumpingSuspended ∨
+      r.step i = PCA.Trans.end_flush ∨
+      r.step i = PCA.Trans.alarm_halt_Flushing_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_Flushing_stop_pumping_completely) →
     ∃ snd : Occurrence, SYS.PCA_Function_i.target M.pcaFunction .o_s_1_value
       (realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value (birth snd))) (birth snd)
   /-- the pumping mode Rate_Controller sets reaches the safety subsystem, for Flow_Rate_Checker -/
@@ -529,7 +544,12 @@ structure Correct (M : Model) : Prop where
       r.step i = PCA.Trans.alarm_kvo_PumpNetworkKVORate ∨
       r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_hw_detected_failure ∨
       r.step i = PCA.Trans.alarm_halt_PumpNetworkKVORate_stop_pumping_completely ∨
-      r.step i = PCA.Trans.stop_PumpNetworkKVORate) →
+      r.step i = PCA.Trans.stop_PumpNetworkKVORate ∨
+      r.step i = PCA.Trans.flush_WaitForStart ∨
+      r.step i = PCA.Trans.flush_PumpingSuspended ∨
+      r.step i = PCA.Trans.end_flush ∨
+      r.step i = PCA.Trans.alarm_halt_Flushing_hw_detected_failure ∨
+      r.step i = PCA.Trans.alarm_halt_Flushing_stop_pumping_completely) →
     ∃ snd : Occurrence, SYS.PCA_Function_i.target M.pcaFunction .o_s_9_value
       (GetIn M.pca.Pumping_Mode M.pca.itm M.pca.value (birth snd)) (birth snd)
   /-- a basal over-infusion Flow_Rate_Checker finds reaches Alarm_Thread -/

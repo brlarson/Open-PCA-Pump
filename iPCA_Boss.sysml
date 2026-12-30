@@ -31,6 +31,7 @@ package iPCA_Boss {
     port sound_type : iPCA_Types::PcaSoundEventPort { doc /* sound to be made by control panel */ }
     port stop_button_pressed : '~EventPort' { doc /* stop button was pressed */ }
     port start_button_pressed : '~EventPort' { doc /* start button was pressed */ }
+    port flush_button_pressed : '~EventPort' { doc /* flush button was pressed (UC8.4, 2026-12-29) */ }
     port do_scan : EventPort { doc /* tell scanner to scan */ }
     port scan_done : '~EventPort' { doc /* scan completed */ }
     port authenticate_clinician : EventPort { doc /* do clinican authentication */ }
@@ -56,6 +57,8 @@ package iPCA_Boss {
     port begin_priming : EventPort { doc /* start priming */ }
     port end_priming : EventPort { doc /* stop priming */ }
     port priming_failure : EventPort { doc /* priming not stopped in time */ }
+    port begin_flushing : EventPort { doc /* start flushing (UC8.4, 2026-12-29) */ }
+    port end_flushing : EventPort { doc /* stop flushing (UC8.5, 2026-12-29) */ }
     port begin_infusion : EventPort {
       doc /* the prescription is approved for infusion (UC1_9c), then start infusion (UC1_15, UC7),
         * or resume it after a KVO rate commanded over the network (UC5) */
@@ -114,6 +117,14 @@ package iPCA_Boss {
        * message.  Rate_Controller stops pumping at the same time-out (prd_timeout), and as no state
        * from there on heeds the start button, no infusion follows.
        *
+       * UC8, flushing (2026-12-29):  once the needle is removed, the control panel asks for flushing
+       * liquid in place of the drug's vial;  the flush button (UC8_4) sends begin_flushing, the stop
+       * button (UC8_5) end_flushing.  As in UC1, every path ends through flushing, even a failure before
+       * the pump is primed, which leaves nothing to flush:  Rate_Controller, without an approved
+       * prescription, does not pump then, though the message is the same.  UC8's step s4, scanning
+       * the flushing liquid, which the maps don't have, is the clinician's:  nothing here checks
+       * what is in the reservoir.
+       *
        * Each transition sends one record of what it sensed or did via log_event (2026-12-29);  the
        * annex sent none.  UC1_3 and UC1_17 don't:  each follows another at the same instant, and a
        * second record then could overwrite the first at the logger's port.
@@ -127,7 +138,7 @@ package iPCA_Boss {
        * UC1_12_prime_stop, UC1_14_display_press_start and UC7_resume_infusion_after_stop, none of
        * which had a transition, are removed;  so are the scan time-outs (BLESS scan_to), which UC1
        * has no step for;  a failure, and pressing stop again after a stop, end the infusion as UC1
-       * does, through UC1.17 (remove needle), UC1.18 (remove vial) and UC1.19 (turn off), each
+       * does, through UC1.17 (remove needle), UC1.18 (flush, remove vial) and UC1.19 (turn off), each
        * confirmed by the stop button, to Power_Down;  until then, a failure went straight to
        * UC1_19_display_turn_off_pump, which had no transition out, and the stopped pump to
        * Power_Down on turn_off.
@@ -161,6 +172,8 @@ package iPCA_Boss {
       state UC1_16_stop_button_pressed : CompleteState;
       state UC1_17_display_remove_needle : ExecutionState;
       state UC1_17_remove_needle : CompleteState;
+      state UC8_2_display_replace_vial : CompleteState;
+      state UC8_5_flushing : CompleteState;
       state UC1_18_display_remove_vial : CompleteState;
       state UC1_19_display_turn_off_pump : CompleteState;
       state Power_Down : FinalState;
@@ -854,17 +867,54 @@ package iPCA_Boss {
         }
         then UC1_17_remove_needle;
 
-      transition UC1_18 : DispatchTransition  // needle removed:  remove vial
+      transition UC1_18 : DispatchTransition  // needle removed:  replace the vial with flushing liquid
         first UC1_17_remove_needle
         if Arrived(stop_button_pressed)
         do action {
           first start;
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::Remove_Vial_Then_Press_Stop;
+          then assign display_message.itm.value :=
+            iPCA_Types::Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush;
           then send display_message.itm via display_message;
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
             seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Needle_Removed);
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC8_2_display_replace_vial;
+
+      transition UC8_4 : DispatchTransition  // flush button:  pump the flushing liquid
+        first UC8_2_display_replace_vial
+        if Arrived(flush_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via flush_button_pressed {
+            @Assert{k=AssertKind::post; f="<< flush_button_pressed@now >>";} }
+          then assign display_message.itm.value :=
+            iPCA_Types::Message::Flushing_Press_Stop_To_End;
+          then send display_message.itm via display_message;
+          then send new AadlEvent() via begin_flushing;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Flushing_Started);
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC8_5_flushing;
+
+      transition UC8_5 : DispatchTransition  // stop button:  flushed;  remove the flushing liquid
+        first UC8_5_flushing
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign display_message.itm.value :=
+            iPCA_Types::Message::Remove_Flushing_Liquid_Then_Press_Stop;
+          then send display_message.itm via display_message;
+          then send new AadlEvent() via end_flushing;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Flushing_Stopped);
           then send log_event.itm via log_event;
           then done;
         }

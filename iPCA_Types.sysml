@@ -98,6 +98,10 @@ package iPCA_Types {
     enum drug_not_in_library;
     enum Remove_Needle_Then_Press_Stop;
     enum Remove_Vial_Then_Press_Stop;
+    enum Replace_Vial_With_Flushing_Liquid_Then_Press_Flush {
+      doc /* added, as the next two, 2026-12-29:  UC8.2 */ }
+    enum Flushing_Press_Stop_To_End { doc /* UC8.5 */ }
+    enum Remove_Flushing_Liquid_Then_Press_Stop { doc /* UC8.6 */ }
     enum Press_Start_To_Begin_Bolus { doc /* added, as the next, 2026-12-29:  UC3.2 */ }
     enum Inactivity_Timeout { doc /* RA(4) */ }
   }
@@ -127,8 +131,8 @@ package iPCA_Types {
     enum ResumeBasal;
     enum StartSquareBolus;
     enum SquareBolusDone;
-    enum StartPriming;
-    enum EndPriming;
+    enum StartPriming { doc /* to prime, or to flush (2026-12-29):  both pump at Prime_Rate */ }
+    enum EndPriming { doc /* or flushing */ }
     enum StartButton;
   }
   enum def PumpingMode {
@@ -138,7 +142,8 @@ package iPCA_Types {
     enum Patient_Bolus;
     enum Clinician_Bolus;
     enum Basal;
-    enum Priming { doc /* added 2026-12-29:  Pumping_Mode's doc lists it, the BLESS type doesn't */ }
+    enum Priming {
+      doc /* added 2026-12-29:  Pumping_Mode's doc lists it, the BLESS type doesn't;  flushing too */ }
   }
   enum def InfusionType {
     doc /* used for over- and under-infusion alarms (BLESS infusion_mode;  Infusion_Type) */
@@ -296,7 +301,9 @@ package iPCA_Types {
     enum Failure_Acknowledged { doc /* the stop button, pressed after a failure, ends the infusion */ }
     enum Failure_Timed_Out { doc /* nobody pressed stop after a failure:  the infusion ends */ }
     enum Needle_Removed;
-    enum Vial_Removed;
+    enum Flushing_Started { doc /* the flush button was pressed */ }
+    enum Flushing_Stopped { doc /* by the stop button */ }
+    enum Vial_Removed { doc /* the flushing liquid that replaced it, too */ }
     enum Turned_Off;
   }
 

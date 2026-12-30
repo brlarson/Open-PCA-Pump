@@ -395,9 +395,9 @@ inductive Conn
   /-- `operation_subsystem.operation_process.operation_threads.rate_controller.bolus_refused to gui_subsystem.control_panel.ui_process.ui_thread.bolus_refused` -/
   | o_g_10
   /-- `gui_subsystem.control_panel.ui_process.ui_thread.confirm_soft_limit_exception to operation_subsystem.operation_process.operation_threads.prescription_checker.confirm_soft_limit_exception` -/
-  | o_g_19
+  | o_g_20
   /-- `gui_subsystem.control_panel.ui_process.ui_thread.reject_soft_limit_exception to operation_subsystem.operation_process.operation_threads.prescription_checker.reject_soft_limit_exception` -/
-  | o_g_21
+  | o_g_22
   /-- `operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate to safety_subsystem.from_operation.infusion_flow_rate` -/
   | o_s_1_value
   /-- `operation_subsystem.operation_process.operation_threads.patient_bolus_checker.bolus_withheld to safety_subsystem.from_operation.bolus_withheld` -/
@@ -433,8 +433,8 @@ def Val : Conn → Type
   | .o_g_8 => Unit
   | .o_g_9 => Unit
   | .o_g_10 => Unit
-  | .o_g_19 => Unit
-  | .o_g_21 => Unit
+  | .o_g_20 => Unit
+  | .o_g_22 => Unit
   | .o_s_1_value => ℝ
   | .o_s_6 => Unit
   | .o_s_9_value => Set Item
@@ -551,7 +551,7 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow))) (Assert.DSLLe.le (realOf (Get
     e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow)) (realOf (Get e.iPCA_Properties
     e.Maximum_Bolus_Duration condNow)))))))))))))))))))))))))))
-  | .o_g_19, _ => fun condNow =>
+  | .o_g_20, _ => fun condNow =>
     Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow →
     e.PATIENT_REQUEST_NOT_TOO_SOON condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
     e.patient_request_too_soon) condNow → Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
@@ -568,7 +568,7 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     condNow)))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.prescription e.itm e.value condNow)
     (Get e.iPCA_Assertions e.PATIENT_PRESCRIPTION condNow)) (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem))))
-  | .o_g_21, _ => fun condNow =>
+  | .o_g_22, _ => fun condNow =>
     Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow →
     e.PATIENT_REQUEST_NOT_TOO_SOON condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
     e.patient_request_too_soon) condNow → Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
@@ -1007,9 +1007,9 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     e.SQUARE_BOLUS_DURATION condNow))) (Assert.DSLLe.le (realOf (Get e.iPCA_Assertions
     e.SQUARE_BOLUS_DURATION condNow)) (realOf (Get e.iPCA_Properties e.Maximum_Bolus_Duration
     condNow)))))
-  | .o_g_19, _ => fun condNow =>
+  | .o_g_20, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem
-  | .o_g_21, _ => fun condNow =>
+  | .o_g_22, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) falseItem
   | .o_s_1_value, val => fun condNow =>
     Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
@@ -1231,14 +1231,14 @@ theorem vcs (e : Env) :
         e.SQUARE_BOLUS_RATE e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi
         e.minimum_time_between_bolus e.Prime_Rate e.Max_Rate e.Maximum_Bolus_Duration e.KVO_Rate t
         (e.assume t) h
-    | o_g_19 =>
-      exact SYS_0.PCA_Function.i.o_g_19 e.PATIENT_REQUEST_NOT_TOO_SOON e.bolus_refused
+    | o_g_20 =>
+      exact SYS_0.PCA_Function.i.o_g_20 e.PATIENT_REQUEST_NOT_TOO_SOON e.bolus_refused
         e.patient_request_not_too_soon e.patient_request_too_soon e.PATIENT_BUTTON_REQUEST
         e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS e.LAST_PATIENT_BOLUS e.SQUARE_BOLUS_DURATION
         e.Maximum_Bolus_Duration e.iPCA_Properties e.itm e.value e.prescription
         e.PATIENT_PRESCRIPTION e.CLINICIAN_APPROVED_SOFT_LIMIT t (e.assume t) h
-    | o_g_21 =>
-      exact SYS_0.PCA_Function.i.o_g_21 e.PATIENT_REQUEST_NOT_TOO_SOON e.bolus_refused
+    | o_g_22 =>
+      exact SYS_0.PCA_Function.i.o_g_22 e.PATIENT_REQUEST_NOT_TOO_SOON e.bolus_refused
         e.patient_request_not_too_soon e.patient_request_too_soon e.PATIENT_BUTTON_REQUEST
         e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS e.LAST_PATIENT_BOLUS e.SQUARE_BOLUS_DURATION
         e.Maximum_Bolus_Duration e.iPCA_Properties e.itm e.value e.prescription

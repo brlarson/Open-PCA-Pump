@@ -481,6 +481,7 @@ noncomputable def rateControllerEnv : PCA.Env :=
     minimum_time_between_bolus := port h never mtbb, cp_bolus_duration := port h never sdur,
     bolus_refused := port h never no, incomingBuffer := el "incomingBuffer",
     elements := el "elements", begin_priming := dispatchPort h S.primingAt S.priming, end_priming := port h never no,
+    begin_flushing := port h never no, end_flushing := port h never no,
     halt_infusion := port h never no, network_KVO_rate := port h never no,
     hw_detected_failure := port h never no, stop_pumping_completely := port h S.alarmAt no,
     pump_at_KVO_rate := port h never no, cp_clinician_request_bolus := dispatchPort h S.bolusAt S.bolus,

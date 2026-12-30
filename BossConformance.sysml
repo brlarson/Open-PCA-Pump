@@ -57,6 +57,8 @@ package BossConformance {
   @At about Boss::UC1_16_stop_button_pressed { node = UC1::resume_after_stop meta SysML::Usage; }
   @At about Boss::UC1_17_display_remove_needle { node = UC1::uc1_17 meta SysML::Usage; }
   @At about Boss::UC1_17_remove_needle { node = UC1::uc1_17 meta SysML::Usage; }
+  @At about Boss::UC8_2_display_replace_vial { node = UC1::uc8 meta SysML::Usage; }
+  @At about Boss::UC8_5_flushing { node = UC1::uc8 meta SysML::Usage; }
   @At about Boss::UC1_18_display_remove_vial { node = UC1::s18 meta SysML::Usage; }
   @At about Boss::UC1_19_display_turn_off_pump { node = UC1::uc1_19 meta SysML::Usage; }
   @At about Boss::Power_Down { node = UC1::done meta SysML::Usage; }
@@ -205,10 +207,12 @@ package BossConformance {
     doc /* no step:  it stays at UC1.17 (uc1_17), from showing remove needle to waiting for it;
       * UC1_18 carries out uc1_17 */
   }
-  @Takes about Boss::UC1_18 {
-    steps = UC1::uc1_17 meta SysML::Usage;
-    passes = UC1::uc8 meta SysML::Usage;
+  @Takes about Boss::UC1_18 { steps = UC1::uc1_17 meta SysML::Usage; }
+  @Takes about Boss::UC8_4 {
+    doc /* no step of UC1's:  it stays at uc8, UC8's step uc8_4, the flush button, from asking for
+      * flushing liquid (uc8_2) to pumping it (uc8_5);  UC8_5 carries out uc8 */
   }
+  @Takes about Boss::UC8_5 { steps = UC1::uc8 meta SysML::Usage; }
   @Takes about Boss::UC1_19 { steps = UC1::s18 meta SysML::Usage; }
   @Takes about Boss::UC1_19a { steps = UC1::uc1_19 meta SysML::Usage; }
 
@@ -339,6 +343,11 @@ package BossConformance {
     states = (Boss::UC1_17_display_remove_needle meta SysML::Usage,
       Boss::UC1_17_remove_needle meta SysML::Usage);
     transitions = Boss::UC1_18 meta SysML::Usage;
+  }
+  @CarriedOutBy about UC1::uc8 {
+    states = (Boss::UC8_2_display_replace_vial meta SysML::Usage,
+      Boss::UC8_5_flushing meta SysML::Usage);
+    transitions = Boss::UC8_5 meta SysML::Usage;
   }
   @CarriedOutBy about UC1::s18 {
     states = Boss::UC1_18_display_remove_vial meta SysML::Usage;

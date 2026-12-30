@@ -65,6 +65,8 @@ package iPCA_HMI {
         connect control_panel.stop_button_pressed to from_operation.stop_button_pressed;
     interface ui_start_button_pressed : EventConnectionOut
         connect control_panel.start_button_pressed to from_operation.start_button_pressed;
+    interface ui_flush_button_pressed : EventConnectionOut
+        connect control_panel.flush_button_pressed to from_operation.flush_button_pressed;
     interface ui_confirm_soft_limit_exception : EventConnectionOut
         connect control_panel.confirm_soft_limit_exception to from_operation.confirm_soft_limit_exception;
     interface ui_reject_soft_limit_exception : EventConnectionOut
@@ -137,6 +139,9 @@ package iPCA_HMI {
     }
     action forward_from_operation_start_button_pressed : Forward {
       in :>> port_item = from_operation.start_button_pressed.itm;
+    }
+    action forward_from_operation_flush_button_pressed : Forward {
+      in :>> port_item = from_operation.flush_button_pressed.itm;
     }
     action forward_from_operation_stop_button_pressed : Forward {
       in :>> port_item = from_operation.stop_button_pressed.itm;

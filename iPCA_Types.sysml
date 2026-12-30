@@ -26,15 +26,12 @@ package iPCA_Types {
   // the BLESS Typedef annex's enumerations
 
   enum def AlarmType {
-    doc /* alarms (BLESS alarms;  Alarm_Type) */
+    doc /* alarms (BLESS alarms;  Alarm_Type), but those for RAM, ROM, CPU and thread monitor
+      * failures (2026-12-30):  hardware halts the pump for them, with no alarm (R6.4.0(6)) */
     enum Pump_Overheated;
     enum Defective_Battery;
     enum Low_Battery;
     enum POST_Failure;
-    enum RAM_Failure;
-    enum ROM_failure;
-    enum CPU_Failure;
-    enum Thread_Monitor_Failure;
     enum Air_In_Line;
     enum upstream_occlusion;
     enum downstream_occlusion;

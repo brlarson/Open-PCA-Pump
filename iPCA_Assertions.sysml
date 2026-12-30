@@ -186,11 +186,7 @@ package iPCA_Assertions {
   @Assert{k=AssertKind::value; n="ALARM_TYPE"; f="<< ALARM_TYPE : returns AlarmType := if I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true then "+
     "AlarmType::Pump_Overheated else if BTTY_FAIL() then AlarmType::Defective_Battery else if "+
     "LOW_BATTERY() then AlarmType::Low_Battery else if I[[iPCA_Assertions::POST_FAIL,now]] = true "+
-    "then AlarmType::POST_Failure else if I[[iPCA_Assertions::RAM_FAIL,now]] = true then "+
-    "AlarmType::RAM_Failure else if I[[iPCA_Assertions::ROM_FAIL,now]] = true then "+
-    "AlarmType::ROM_failure else if I[[iPCA_Assertions::CPU_FAIL,now]] = true then "+
-    "AlarmType::CPU_Failure else if I[[iPCA_Assertions::TM_FAIL,now]] = true then "+
-    "AlarmType::Thread_Monitor_Failure else if I[[iPCA_Assertions::AIR_IN_LINE,now]] = true then "+
+    "then AlarmType::POST_Failure else if I[[iPCA_Assertions::AIR_IN_LINE,now]] = true then "+
     "AlarmType::Air_In_Line else if I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true then "+
     "AlarmType::upstream_occlusion else if I[[iPCA_Assertions::DOWNSTREAM_OCCLUSION,now]] = true "+
     "then AlarmType::downstream_occlusion else if I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = "+
@@ -205,7 +201,11 @@ package iPCA_Assertions {
     "AlarmType::No_Alarm >>";
     doc /* the meaning of each alarm type:  BLESS's enumeration-predicate mapping (a~alarms +=>
       * Pump_Overheated -> PUMP_OVERHEATED, ...), the first literal whose predicate holds; No_Alarm
-      * (NO_ALARM) last */}
+      * (NO_ALARM) last.  BLESS also had RAM_FAIL, ROM_FAIL, CPU_FAIL and TM_FAIL here, each with an
+      * alarm type of its own, removed 2026-12-30:  for them hardware halts the pump, lights the
+      * failure LED and logs the fault, with no alarm, as threads can't be assumed to be operating
+      * (R6.4.0(6)).  They are still conditions of HW_FAIL and STOP_PUMP:  the pump stops for
+      * them all the same */}
   @Assert{k=AssertKind::value; n="WARNING_TYPE"; f="<< WARNING_TYPE : returns WarningType := if I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true "+
     "or I[[iPCA_Assertions::BOLUS_WITHHELD,now]] = true "+
     "then WarningType::at_max_drug_per_hour else if I[[iPCA_Assertions::SOFT_LIMIT,now]] = true "+

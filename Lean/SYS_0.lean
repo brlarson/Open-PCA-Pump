@@ -42,7 +42,7 @@ namespace SYS_0.Safety.i
 `P implies Q` at every instant `now`.
 
 ```
-P [210] << (I[[i::itm::value,now]] = true implies (exists t~Instant that
+P [215] << (I[[i::itm::value,now]] = true implies (exists t~Instant that
                  t <= now and (I[[iPCA_Assertions::POST_FAIL,t]] = true
                      or I[[iPCA_Assertions::RAM_FAIL,t]] = true
                      or I[[iPCA_Assertions::ROM_FAIL,t]] = true
@@ -116,7 +116,7 @@ namespace SYS_0.PCA_Function.i
 
 ```
 P [832] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
-S [123] ->
+S [119] ->
 Q [1830] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem cryp_o_sec_8 : holds (cond% << cryp_o_sec_8 :  :
@@ -132,7 +132,7 @@ theorem cryp_o_sec_8 : holds (cond% << cryp_o_sec_8 :  :
 ```
 Values: cryp_o_sec
 P [830] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
-S [123] ->
+S [119] ->
 Q [1828] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 ``` -/
 theorem cryp_o_sec_8_value : holds (cond% << cryp_o_sec_8_value :  :
@@ -147,7 +147,7 @@ theorem cryp_o_sec_8_value : holds (cond% << cryp_o_sec_8_value :  :
 
 ```
 P [832] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
-S [123] ->
+S [119] ->
 Q [1830] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem cryp_o_sec_9 : holds (cond% << cryp_o_sec_9 :  :
@@ -163,7 +163,7 @@ theorem cryp_o_sec_9 : holds (cond% << cryp_o_sec_9 :  :
 ```
 Values: cryp_o_sec
 P [830] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
-S [123] ->
+S [119] ->
 Q [1828] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 ``` -/
 theorem cryp_o_sec_9_value : holds (cond% << cryp_o_sec_9_value :  :
@@ -179,7 +179,7 @@ theorem cryp_o_sec_9_value : holds (cond% << cryp_o_sec_9_value :  :
 ```
 Values: mo_t_c
 P [218] << mo_t_c = I[[iPCA_Assertions::DRUG_LIBRARY,now]] >>
-S [125] ->
+S [121] ->
 Q [79] << mo_t_c = I[[iPCA_Assertions::DRUG_LIBRARY,now]] >>
 ``` -/
 theorem mo_t_c_1_value : holds (cond% << mo_t_c_1_value :  :
@@ -215,7 +215,7 @@ P [2381] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 and not (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
                 realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
                 realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))) >>
-S [127] ->
+S [123] ->
 Q [89] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 ``` -/
 theorem o_g_8 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) : holds (cond% << o_g_8 : patient_button_request~Occurrence :
@@ -276,7 +276,7 @@ P [2390] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 and seconds(now) -
                 realOf(I[[patient_bolus_checker::MINIMUM_TIME_BETWEEN_BOLUS,now]]) <=
                 seconds(I[[patient_bolus_checker::last_patient_bolus,now]])) >>
-S [127] ->
+S [123] ->
 Q [92] << (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true
               and PATIENT_REQUEST_NOT_TOO_SOON(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
               and seconds(now) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) <=
@@ -368,7 +368,7 @@ P [471] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])
                and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) <=
                realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]))) >>
-S [127] ->
+S [123] ->
 Q [96] << not (realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) > 0
               and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) >=
               realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])
@@ -445,7 +445,7 @@ P [57] << (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOO
               realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]))))
           and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
           and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true) >>
-S [127] ->
+S [123] ->
 Q [1896] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true >>
 ``` -/
 theorem o_g_20 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -495,7 +495,7 @@ P [66] << (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOO
               realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]))))
           and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
           and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
-S [127] ->
+S [123] ->
 Q [1901] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false >>
 ``` -/
 theorem o_g_22 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -595,7 +595,7 @@ P [406] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                else realOf(I[[rate_controller::BASAL_RATE,now]]))) >>
-S [129] ->
+S [125] ->
 Q [639] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
@@ -729,7 +729,7 @@ P [2386] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 and (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
                 realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
                 realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))) >>
-S [129] ->
+S [125] ->
 Q [646] << (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
                realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
                realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
@@ -819,7 +819,7 @@ P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                then PumpingMode::Clinician_Bolus else if
                (I[[rate_controller::la,now]] = LastAction::StartPriming) then PumpingMode::Priming
                else PumpingMode::Basal)) >>
-S [129] ->
+S [125] ->
 Q [652] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
@@ -968,7 +968,7 @@ P [406] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                else realOf(I[[rate_controller::BASAL_RATE,now]]))) >>
-S [131] ->
+S [127] ->
 Q [210] << o_sa = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
@@ -1081,7 +1081,7 @@ theorem o_sa_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 
 ```
 P [171] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
-S [131] ->
+S [127] ->
 Q [2376] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 ``` -/
 theorem o_sa_5 : holds (cond% << o_sa_5 :  :
@@ -1097,7 +1097,7 @@ theorem o_sa_5 : holds (cond% << o_sa_5 :  :
 ```
 Values: s_p
 P [238] << s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
-S [139] ->
+S [135] ->
 Q [478] << s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
 ``` -/
 theorem s_p_5_value : holds (cond% << s_p_5_value :  :
@@ -1113,7 +1113,7 @@ theorem s_p_5_value : holds (cond% << s_p_5_value :  :
 ```
 Values: s_p
 P [506] << s_p = I[[iPCA_Assertions::DOOR_OPEN,now]] >>
-S [139] ->
+S [135] ->
 Q [486] << s_p = I[[iPCA_Assertions::DOOR_OPEN,now]] >>
 ``` -/
 theorem s_p_9_value : holds (cond% << s_p_9_value :  :
@@ -1136,11 +1136,6 @@ P [80] << sa_c = (if I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true
               (realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
               realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]])) then AlarmType::Low_Battery
               else if I[[iPCA_Assertions::POST_FAIL,now]] = true then AlarmType::POST_Failure
-              else if I[[iPCA_Assertions::RAM_FAIL,now]] = true then AlarmType::RAM_Failure
-              else if I[[iPCA_Assertions::ROM_FAIL,now]] = true then AlarmType::ROM_failure
-              else if I[[iPCA_Assertions::CPU_FAIL,now]] = true then AlarmType::CPU_Failure
-              else if I[[iPCA_Assertions::TM_FAIL,now]] = true
-              then AlarmType::Thread_Monitor_Failure
               else if I[[iPCA_Assertions::AIR_IN_LINE,now]] = true then AlarmType::Air_In_Line
               else if I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true
               then AlarmType::upstream_occlusion else if
@@ -1160,7 +1155,7 @@ P [80] << sa_c = (if I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true
               realOf(I[[iPCA_Properties::Alert_Sequence_Period_s,now]]))
               then AlarmType::Alert_Stop_Start else if I[[iPCA_Assertions::DOOR_OPEN,now]] = true
               then AlarmType::Open_Door else AlarmType::No_Alarm) >>
-S [141] ->
+S [137] ->
 Q [95] << sa_c = (if I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true
               then AlarmType::Pump_Overheated else if
               (realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -1169,11 +1164,6 @@ Q [95] << sa_c = (if I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true
               (realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
               realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]])) then AlarmType::Low_Battery
               else if I[[iPCA_Assertions::POST_FAIL,now]] = true then AlarmType::POST_Failure
-              else if I[[iPCA_Assertions::RAM_FAIL,now]] = true then AlarmType::RAM_Failure
-              else if I[[iPCA_Assertions::ROM_FAIL,now]] = true then AlarmType::ROM_failure
-              else if I[[iPCA_Assertions::CPU_FAIL,now]] = true then AlarmType::CPU_Failure
-              else if I[[iPCA_Assertions::TM_FAIL,now]] = true
-              then AlarmType::Thread_Monitor_Failure
               else if I[[iPCA_Assertions::AIR_IN_LINE,now]] = true then AlarmType::Air_In_Line
               else if I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true
               then AlarmType::upstream_occlusion else if
@@ -1201,10 +1191,6 @@ theorem sa_c_1_value : holds (cond% << sa_c_1_value :  :
       else if (realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]])) then AlarmType::Low_Battery
       else if I[[iPCA_Assertions::POST_FAIL,now]] = true then AlarmType::POST_Failure
-      else if I[[iPCA_Assertions::RAM_FAIL,now]] = true then AlarmType::RAM_Failure
-      else if I[[iPCA_Assertions::ROM_FAIL,now]] = true then AlarmType::ROM_failure
-      else if I[[iPCA_Assertions::CPU_FAIL,now]] = true then AlarmType::CPU_Failure
-      else if I[[iPCA_Assertions::TM_FAIL,now]] = true then AlarmType::Thread_Monitor_Failure
       else if I[[iPCA_Assertions::AIR_IN_LINE,now]] = true then AlarmType::Air_In_Line
       else if I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true then AlarmType::upstream_occlusion
       else if I[[iPCA_Assertions::DOWNSTREAM_OCCLUSION,now]] = true then AlarmType::downstream_occlusion
@@ -1224,10 +1210,6 @@ theorem sa_c_1_value : holds (cond% << sa_c_1_value :  :
       else if (realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]])) then AlarmType::Low_Battery
       else if I[[iPCA_Assertions::POST_FAIL,now]] = true then AlarmType::POST_Failure
-      else if I[[iPCA_Assertions::RAM_FAIL,now]] = true then AlarmType::RAM_Failure
-      else if I[[iPCA_Assertions::ROM_FAIL,now]] = true then AlarmType::ROM_failure
-      else if I[[iPCA_Assertions::CPU_FAIL,now]] = true then AlarmType::CPU_Failure
-      else if I[[iPCA_Assertions::TM_FAIL,now]] = true then AlarmType::Thread_Monitor_Failure
       else if I[[iPCA_Assertions::AIR_IN_LINE,now]] = true then AlarmType::Air_In_Line
       else if I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true then AlarmType::upstream_occlusion
       else if I[[iPCA_Assertions::DOWNSTREAM_OCCLUSION,now]] = true then AlarmType::downstream_occlusion
@@ -1273,7 +1255,7 @@ P [85] << sa_c = (if I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true
               else if (realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0)
               then WarningType::Battery_Backup else if I[[iPCA_Assertions::SECURITY_FAULT,now]] =
               true then WarningType::Security_Fault else WarningType::No_Warning) >>
-S [141] ->
+S [137] ->
 Q [99] << sa_c = (if I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true
               or I[[iPCA_Assertions::BOLUS_WITHHELD,now]] = true
               then WarningType::at_max_drug_per_hour
@@ -1342,7 +1324,7 @@ theorem sa_c_2_value : holds (cond% << sa_c_2_value :  :
 
 ```
 P [845] << I[[iPCA_Assertions::SECURITY_FAULT,now]] = true >>
-S [153] ->
+S [149] ->
 Q [627] << I[[iPCA_Assertions::SECURITY_FAULT,now]] = true >>
 ``` -/
 theorem sec_s : holds (cond% << sec_s :  :
@@ -4122,7 +4104,7 @@ namespace SYS_0.iPCA_Safety.i
 `P implies Q` at every instant `now`.
 
 ```
-P [210] << (I[[i::itm::value,now]] = true implies (exists t~Instant that
+P [215] << (I[[i::itm::value,now]] = true implies (exists t~Instant that
                  t <= now and (I[[iPCA_Assertions::POST_FAIL,t]] = true
                      or I[[iPCA_Assertions::RAM_FAIL,t]] = true
                      or I[[iPCA_Assertions::ROM_FAIL,t]] = true

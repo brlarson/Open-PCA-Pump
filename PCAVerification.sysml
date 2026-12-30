@@ -2774,18 +2774,26 @@ package PCAVerification {
   }
 
   verification <'V6.4.0(6)'> verify_hardware_detected_faults : PCA_VCP {
-    doc /* Introduce hardware faults that are not masked.  Expected:  a fault alarm, the pump
-      * stopped, a fault log record, and the reason displayed.
-      * Proved:  the error detector's halt arrives at the pump, and Rate_Controller commands 0
-      * on hw_detected_failure.  That the error detector, hardware, detects each fault is relied
-      * on. */
+    doc /* Introduce hardware faults that are not masked, stopping every thread among them.
+      * Expected:  the pump stopped, the indicator lit, and a fault log record.
+      * Proved:  the error detector's halt arrives at the pump, through no thread, and the LED is
+      * commanded on when the error detector's signal says that hardware has failed.  If it is
+      * still running, Rate_Controller commands 0 too.  That the error detector, hardware, detects
+      * each fault is relied on.
+      * By inspection:  the error detector tells the fault log itself, device to device. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::hardware_detected_faults; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("StopPump.error_detector_halts",
+        "FL.FL_correct",
+        "SYS.Safety_i.Safety_i_correct",
+        "SYS.iPCA_Safety_i.iPCA_Safety_i_correct",
         "PCA.PCA_correct");
     attribute :>> po = ("PO/SYS_0.po PCA_Function.i::ha_2",
+        "PO/FL_0.po Failure_LED.i::led1",
+        "PO/SYS_0.po Safety.i::i",
+        "PO/SYS_0.po iPCA_Safety.i::i",
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure",
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure",
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure",
@@ -2793,8 +2801,8 @@ package PCAVerification {
   }
 
   verification <'V6.4.0(7)'> verify_hardware_fault_indicator : PCA_VCP {
-    doc /* Introduce hardware faults that disable the control panel.  Expected:  the indicator
-      * lights.
+    doc /* Introduce hardware faults that disable the control panel, and some that don't.  Expected:
+      * the indicator lights for each.
       * Proved:  the LED is commanded on exactly when the error detector's signal says that
       * hardware has failed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }

@@ -36,30 +36,26 @@ package iPCA_Medical_Device {
     part board : iPCA_Hardware::'PCB_iPCA.i' :>> board;
     interface fill_drug_flow : DataConnectionIn connect fill_drug to board.fill_drug;
     //		dr_ou : port board.act.drug_outlet -> drug_outlet;
-    //this binds the abstract component for the patient button at the functional level
-    //to the CPAL device driver, and the physical button
-    //Actual_Function_Binding => (reference (board.button)) applies to
-    //func.sensors_actuators.button;  //reference (serv.cpal.cbd),
-    //drug reservoir binding
-    //Actual_Function_Binding => (reference (board.drug_reservoir)) applies to
-    //func.sensors_actuators.reservoir;  //reference (serv.cpal.cdrd),
-    //upstream monitor binding
-    //Actual_Function_Binding => (reference (board.upstream_monitor)) applies to
-    //func.sensors_actuators.upstream;  //reference (serv.cpal.cumd),
-    //downstream monitor binding
-    //Actual_Function_Binding => (reference (board.downstream_monitor)) applies to
-    //func.sensors_actuators.downstream;  //reference (serv.cpal.cdmd),
-    //mechanical pump binding
-    //Actual_Function_Binding => (reference (board.pump)) applies to func.sensors_actuators.pump;
-    ////reference (serv.cpal.cmpd),
-    // memory bindings
-    //Actual_Memory_Binding => (reference (board.cpu.ram)) applies to
-    //func.safety_subsystem.alarm_process, func.operation_subsystem.operation_process;
-    //processor bindings
-    //Actual_Processor_Binding => (reference (board.cpu)) applies to
-    //func.safety_subsystem.alarm_process.alarm_thr, func.safety_subsystem.alarm_process.flow_rate,
-    //func.operation_subsystem.operation_process;
-    //this binds all the operation threads to the CPU
+    // AADL's Actual_Function_Binding, Actual_Memory_Binding and Actual_Processor_Binding, as
+    // allocations (2026-12-29), unnamed, so that they add nothing to the proofs' occurrences
+    // each sensor and actuator to its device;  the platform's device drivers (serv.cpal.cbd,
+    // cdrd, cumd, cdmd and cmpd), which AADL names but does not bind to, are not among them
+    allocate func.sensors_actuators.button to board.button;
+    allocate func.sensors_actuators.reservoir to board.drug_reservoir;
+    allocate func.sensors_actuators.upstream to board.upstream_monitor;
+    allocate func.sensors_actuators.downstream to board.downstream_monitor;
+    allocate func.sensors_actuators.pump to board.pump;
+    // memory
+    allocate func.safety_subsystem.alarm_process to board.cpu.ram;
+    allocate func.operation_subsystem.operation_process to board.cpu.ram;
+    // the processor:  AADL binds alarm_thr, flow_rate and the operation process's threads;  the
+    // alarm process is bound whole here, so its two threads added since, signals and sequences,
+    // are too
+    allocate func.safety_subsystem.alarm_process to board.cpu;
+    allocate func.operation_subsystem.operation_process to board.cpu;
+    // not in AADL:  the user interface's thread, on the board's only processor for applications
+    allocate func.gui_subsystem.control_panel.ui_process to board.cpu.ram;
+    allocate func.gui_subsystem.control_panel.ui_process to board.cpu;
     //annex EMV2 (error model, 11 lines) omitted:  AADL++ has no error model annex
     // inherited feature-group connections, typed with iPCA ones (their members' flows)
     interface :>> a : iPCA_Feature_Groups::Actuation_iPCA_ConnectionOut connect func.act to act;

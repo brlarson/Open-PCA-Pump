@@ -7469,10 +7469,6 @@ Q [711] << true >>
              then AlarmType::Pump_Overheated else if BTTY_FAIL() then AlarmType::Defective_Battery
              else if LOW_BATTERY() then AlarmType::Low_Battery
              else if I[[iPCA_Assertions::POST_FAIL,now]] = true then AlarmType::POST_Failure
-             else if I[[iPCA_Assertions::RAM_FAIL,now]] = true then AlarmType::RAM_Failure
-             else if I[[iPCA_Assertions::ROM_FAIL,now]] = true then AlarmType::ROM_failure
-             else if I[[iPCA_Assertions::CPU_FAIL,now]] = true then AlarmType::CPU_Failure
-             else if I[[iPCA_Assertions::TM_FAIL,now]] = true then AlarmType::Thread_Monitor_Failure
              else if I[[iPCA_Assertions::AIR_IN_LINE,now]] = true then AlarmType::Air_In_Line
              else if I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true
              then AlarmType::upstream_occlusion else if

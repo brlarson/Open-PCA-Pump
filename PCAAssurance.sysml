@@ -41,6 +41,8 @@ package PCAAssurance {
    *     metaobject, where the pump has no such part;  for a package, the iPCA package, by its
    *     metaobject;
    *   - the BLESS proofs are now the SFS Proof Assistant's (PO, Lean);
+   *   - the FHA, FMEA and FTA, placeholders in PREMIS, cite those in Hazards, derived from
+   *     iPCA_Error_Model (2026-12-29);  the ETA and STPA are still placeholders;
    *   - where PREMIS had the placeholder Reference to requirements for mitigation, there is a
    *     reference to each requirement of PCARequirements that has the mitigation, or to the
    *     mechanical pump:  free flow, for one, is now met by the over-infusion alarms, not by the
@@ -276,7 +278,8 @@ package PCAAssurance {
         item 'Risk Analyses' : Information :> information {
           doc
           /*
-           * FMEA, FTA, residual risk, etc.
+           * FMEA, FTA, residual risk, etc.  FHA, FMEA and FTA are under Strategy 2.3
+           * (2026-12-29);  no residual risk has been assessed.
            */
         }
         item 'Correctness Proofs' : Information :> information {
@@ -4069,20 +4072,39 @@ package PCAAssurance {
                 item 'Functional Hazard Assessment (FHA)' : Information :> information {
                   doc
                   /*
-                   * Placeholder for actual analysis.
+                   * Derived from the pump's error model (2026-12-29), and not reviewed:  the severities are the
+                   * AADL model's, and two are unassigned.  Neither it nor the next two shows Claim 2.3, which
+                   * counts deaths in a million hours:  the failure rates in iPCA_Properties were chosen
+                   * arbitrarily, so no probability is computed.
                    */
+                  item 'Hazards: functional hazard assessment' : Reference :> evidence {
+                    :>> location = "Hazards/README.md, iPCA_Error_Model.sysml";
+                    ref :>> artifacts = iPCA_Error_Model meta KerML::Element;
+                  }
                 }
                 item 'Failure Modes and Effects Analysis (FMEA)' : Information :> information {
                   doc
                   /*
-                   * Placeholder for actual analysis.
+                   * Derived from the pump's error model (2026-12-29), and not reviewed:  each failure of a
+                   * component or a person, what comes of it, where the design is told of it, what it then does,
+                   * and the theorems that it does.
                    */
+                  item 'Hazards: failure modes and effects analysis' : Reference :> evidence {
+                    :>> location = "Hazards/README.md, iPCA_Error_Model.sysml";
+                    ref :>> artifacts = iPCA_Error_Model meta KerML::Element;
+                  }
                 }
                 item 'Fault Tree Analysis (FTA)' : Information :> information {
                   doc
                   /*
-                   * Placeholder for actual analysis.
+                   * Derived from the pump's error model (2026-12-29), and not reviewed:  a tree and its minimal
+                   * cut sets for each hazard, without probabilities.  Two failures of the mechanical pump, that it
+                   * does not obey or lets drug flow freely, suffice for an overdose.
                    */
+                  item 'Hazards: fault trees' : Reference :> evidence {
+                    :>> location = "Hazards/README.md, iPCA_Error_Model.sysml";
+                    ref :>> artifacts = iPCA_Error_Model meta KerML::Element;
+                  }
                 }
                 item 'Event Tree Analysis (ETA)' : Information :> information {
                   doc

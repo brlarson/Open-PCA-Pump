@@ -169,6 +169,8 @@ package Safety {
 
   //hardware-only logging of malfunctions
   #blackbox part def Fault_Logger :> Device {
+    doc /* hardware-only logging of malfunctions (AADL):  a device, since threads cannot be assumed
+      * to be operating after a hardware fault.  The event log, by contrast, is kept by a thread */
     port log_hard_fault : BLESS_Types::'~UntypedEventPort' {
       doc /* Error_Indication.hardware;  --record hardware-detected fault in the log */
     }
@@ -205,6 +207,9 @@ package Safety {
 
   //hardware error detection
   #blackbox part def Error_Detector :> Device {
+    doc /* detects hardware faults, then halts the pump, lights the LED and tells the fault log, all
+      * by hardware.  Deliberately it raises no alarm:  threads issue alarms, and cannot be assumed
+      * to be operating */
     port illuminate : BLESS_Types::BooleanPort {
       doc /* turn-on led */
       @Assert{k=AssertKind::guaranty; f="<< (I[[illuminate::itm::value,now]] = true implies "+

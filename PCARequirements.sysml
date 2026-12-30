@@ -19,6 +19,7 @@ package PCARequirements {
    *     (2026-12-28):  infusion is resumed only at the pump, by the start button (R5.5.0(22));
    *     R4.1.0(5), minimum KVO flow rate, is given a tolerance here (2026-12-29), basal infusion's;
    *     and R5.8.0(3), reservoir tolerance, is narrowed from 1 ml to 0.1 (2026-12-29);
+   *     R6.4.0(6) and (7), hardware-detected faults and their indicator, are reworded (2026-12-30);
    *   - two requirements are named max dose warning (R4.2.0(5), R4.3.0(7)), and two empty-reservoir
    *     alarm (R5.8.0(10), R6.2.0(7)):  named here for the bolus and for what each says.
    *
@@ -84,6 +85,10 @@ package PCARequirements {
    *     for it was KVO, and is off here (2026-12-29);  low-reservoir warning's is KVO, EC20.3's was
    *     basal.  Decided (2026-12-29):  KVO, which EC20 now says;  EC7 requires infusion halted,
    *     EC7.3 and the table KVO;
+   *   - hardware-detected faults (R6.4.0(6)) raised a fault alarm.  Decided (2026-12-30):  none, as
+   *     threads, which issue alarms, cannot be assumed to be operating;  hardware alone stops the
+   *     pump, lights the indicator and logs the fault.  So the alarms for RAM, ROM, CPU and thread
+   *     monitor failures are removed from the alarm table and EC5;
    *   - the open door alarm (R6.2.0(8), EC22b) is not in the alarm table.  Decided (2026-12-29):
    *     the infusion goes on at its rate, and the table has a row for it;
    *   - the alarm table's power supply failure alarm, battery-backup warning and long pause
@@ -703,7 +708,6 @@ package PCARequirements {
     require voltage_out_of_range_warning;
     require power_on_self_test;
     require periodic_self_tests;
-    require hardware_detected_faults;
     require alert_stop_start_sequence;
     require soft_limit_confirmation;
     require hard_limit;
@@ -839,10 +843,6 @@ package PCARequirements {
       * downstream occlusion alarm:  discomfort, immediate, MEDIUM, off;
       * upstream occlusion alarm:  discomfort, immediate, MEDIUM, off;
       * POST failure alarm:  discomfort, delayed, LOW, off;
-      * RAM failure alarm:  discomfort, delayed, LOW, off;
-      * ROM failure alarm:  discomfort, delayed, LOW, off;
-      * CPU failure alarm:  discomfort, delayed, LOW, off;
-      * thread monitor alarm:  discomfort, delayed, LOW, off;
       * battery failure alarm:  discomfort, delayed, LOW, special;
       * voltage out-of-range alarm:  discomfort, delayed, LOW, special;
       * power supply failure alarm:  discomfort, delayed, LOW, special;
@@ -858,7 +858,9 @@ package PCARequirements {
       * long pause warning:  discomfort, delayed, LOW, KVO. */
     // the rows for a patient's bolus withheld (R4.2.0(5)) and an open door (R6.2.0(8)) are added
     // here (2026-12-29);  the open door's harm and priority, given nowhere, are put as the least;
-    // the alert-stop-start sequence's pump rate was KVO:  R5.5.0(18) and EC23 stop the infusion
+    // the alert-stop-start sequence's pump rate was KVO:  R5.5.0(18) and EC23 stop the infusion;
+    // the rows for RAM, ROM, CPU and thread monitor failures are removed (2026-12-30):  hardware
+    // stops the pump for them, with no alarm (R6.4.0(6))
     @Satisfies {
       steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage,
         EC7::ec7_3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
@@ -1641,20 +1643,22 @@ package PCARequirements {
   }
 
   requirement <'R6.4.0(6)'> hardware_detected_faults : PCA_Requirement {
-    doc /* All unmasked hardware detected faults shall raise a fault alarm, stop pump, record it
-      * in the Fault Log, and display the reason for fault on the user interface. */
-    // the Requirements cite EC22
+    doc /* All unmasked hardware-detected faults shall stop the pump, illuminate the hardware
+      * fault indicator, and be recorded in the Fault Log, by hardware alone. Threads cannot be
+      * assumed to be operating, so no alarm is required. */
+    // the Requirements cite EC22;  they ask for a fault alarm, and the reason displayed on the user
+    // interface (reworded, decided 2026-12-30), so EC5.2, alarm sounded and displayed, isn't its
     @Satisfies {
-      steps = (EC5::s1 meta SysML::Usage, EC5::s2 meta SysML::Usage, EC5::s3 meta SysML::Usage,
-        EC5::s4 meta SysML::Usage);
+      steps = (EC5::s1 meta SysML::Usage, EC5::s3 meta SysML::Usage, EC5::s4 meta SysML::Usage);
     }
   }
 
   requirement <'R6.4.0(7)'> hardware_fault_indicator : PCA_Requirement {
-    doc /* Hardware faults that prevent operation of the Control Panel shall illuminate a
-      * hardware fault indicator (light-emitting diode). */
-    // the Requirements cite EC22f
-    @Satisfies { steps = EC22::sf meta SysML::Usage; }
+    doc /* Unmasked hardware-detected faults, whether or not they prevent operation of the Control
+      * Panel, shall illuminate a hardware fault indicator (light-emitting diode). */
+    // the Requirements cite EC22f;  they say only faults that prevent operation of the Control
+    // Panel (reworded, decided 2026-12-30)
+    @Satisfies { steps = (EC22::sf meta SysML::Usage, EC5::s1 meta SysML::Usage); }
   }
 
   // 6.5 Tamper-Resistant Door
@@ -1923,6 +1927,7 @@ package PCARequirements {
 
     // failure led
     allocate hardware_fault_indicator to pump.func.safety_subsystem.led;
+    allocate hardware_detected_faults to pump.func.safety_subsystem.led;
 
     // error detector
     allocate power_on_self_test to pump.func.safety_subsystem.error_detect;

@@ -472,7 +472,7 @@ package iPCA_Safety_Subsystem {
   //R6.2.0(7) empty-reservoir alarm
   //R6.2.0(8) reservoir door open alarm
   //R6.3.0(6) voltage out-of-range warning
-  //R6.4.0(6) unmasked faults
+  //not R6.4.0(6), hardware-detected faults:  threads can't be assumed to be operating
   #blackbox part def Alarm_Thread :> Thread {
     //alarms to control panel
     port alarm : iPCA_Types::AlarmTypeEventPort {

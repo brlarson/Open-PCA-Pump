@@ -27,7 +27,10 @@ package PCAUseCase {
    *   - infusion is not resumed over the network:  in UC5.4 the clinician presses the start button.
    *     It resumes at the basal rate, as after the stop button (UC7):  a bolus is abandoned;
    *   - EC20, reservoir low, limits the pump rate to KVO, as the alarm table (R5.4.1(2)) has it,
-   *     not to basal (2026-12-29).
+   *     not to basal (2026-12-29);
+   *   - EC5 has no alarm for a memory, processor or thread monitor fault, after which threads can't
+   *     be assumed to be operating:  hardware halts the pump, lights the hardware fault indicator
+   *     and logs the fault (2026-12-30).
    *
    * The exception cases (Requirements 3.2, Exception Cases:  EC1 .. EC24) are use case defs too,
    * the same way, their exception success scenario their steps (EC22's are lettered a .. f, as
@@ -1032,16 +1035,18 @@ package PCAUseCase {
     objective {
       frame concern g5 : Safe_On_Failure;
       assume constraint { doc /* normal operation */ }
-      require constraint { doc /* Alarm sounded and displayed */ }
+      require constraint { doc /* Alarm sounded and displayed, or, for a memory, processor or thread
+        * monitor fault, hardware fault indicator illuminated */ }
       require constraint { doc /* Infusion rate switched to KVO or halted */ }
     }
     first start;
-    then action s1 { doc /* Electronic fault detected:  (a) Random-access memory fault, issue RAM
-      * failure alarm;  (b) Read-only memory fault, issue ROM failure alarm;  (c) Microprocessor
-      * fault, issue CPU failure alarm;  (d) Thread monitor fault, issue thread monitor alarm;
-      * (e) Battery failure, issue battery failure alarm;  (f) Power supply voltage our of range,
+    then action s1 { doc /* Electronic fault detected:  (a) Random-access memory fault;
+      * (b) Read-only memory fault;  (c) Microprocessor fault;  (d) Thread monitor fault;  for (a)
+      * to (d), hardware illuminates the hardware fault indicator, and no alarm is issued;
+      * (e) Battery failure, issue battery failure alarm;  (f) Power supply voltage out of range,
       * issue voltage out-of-range alarm */ }
-    then action s2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
+    then action s2 { doc /* For (e) and (f), alarm sounded and displayed by Control Panel and
+      * Clinician Console */ }
     then action s3 { doc /* Failure recorded in Fault Log */ }
     then action s4 { doc /* Infusion halted or switched to infusion rate in Table PCA Pump Alarm
       * Priority and Alarm Pump Rate. */ }

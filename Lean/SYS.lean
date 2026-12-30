@@ -290,10 +290,6 @@ structure Env where
   Defective_Battery_Voltage : KerML.Root.Element
   Low_Battery_Voltage : KerML.Root.Element
   POST_FAIL : KerML.Root.Element
-  RAM_FAIL : KerML.Root.Element
-  ROM_FAIL : KerML.Root.Element
-  CPU_FAIL : KerML.Root.Element
-  TM_FAIL : KerML.Root.Element
   AIR_IN_LINE : KerML.Root.Element
   UPSTREAM_OCCLUSION : KerML.Root.Element
   DOWNSTREAM_OCCLUSION : KerML.Root.Element
@@ -365,6 +361,10 @@ structure Env where
   issued_bolus_under : KerML.Root.Element
   issued_square_bolus_under : KerML.Root.Element
   pumping_mode : Occurrence
+  TM_FAIL : KerML.Root.Element
+  RAM_FAIL : KerML.Root.Element
+  ROM_FAIL : KerML.Root.Element
+  CPU_FAIL : KerML.Root.Element
   assume : ∀ condNow : Time,
     (∀ (x : Time), Assert.DSLAnd.conj (PATIENT_REQUEST_NOT_TOO_SOON x → Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get iPCA_Assertions PATIENT_BUTTON_REQUEST x) trueItem) (Assert.DSLNot.neg (∃
@@ -799,11 +799,6 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     condNow)) (realOf (Get e.iPCA_Properties e.Low_Battery_Voltage condNow)) then enumItem
     "AlarmType" "Low_Battery" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.POST_FAIL condNow)
     trueItem then enumItem "AlarmType" "POST_Failure" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.RAM_FAIL condNow) trueItem then enumItem "AlarmType" "RAM_Failure" else if Assert.DSLEq.eq
-    (Get e.iPCA_Assertions e.ROM_FAIL condNow) trueItem then enumItem "AlarmType" "ROM_failure" else
-    if Assert.DSLEq.eq (Get e.iPCA_Assertions e.CPU_FAIL condNow) trueItem then enumItem "AlarmType"
-    "CPU_Failure" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.TM_FAIL condNow) trueItem then
-    enumItem "AlarmType" "Thread_Monitor_Failure" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.AIR_IN_LINE condNow) trueItem then enumItem "AlarmType" "Air_In_Line" else if Assert.DSLEq.eq
     (Get e.iPCA_Assertions e.UPSTREAM_OCCLUSION condNow) trueItem then enumItem "AlarmType"
     "upstream_occlusion" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.DOWNSTREAM_OCCLUSION
@@ -1100,11 +1095,6 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     condNow)) (realOf (Get e.iPCA_Properties e.Low_Battery_Voltage condNow)) then enumItem
     "AlarmType" "Low_Battery" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.POST_FAIL condNow)
     trueItem then enumItem "AlarmType" "POST_Failure" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.RAM_FAIL condNow) trueItem then enumItem "AlarmType" "RAM_Failure" else if Assert.DSLEq.eq
-    (Get e.iPCA_Assertions e.ROM_FAIL condNow) trueItem then enumItem "AlarmType" "ROM_failure" else
-    if Assert.DSLEq.eq (Get e.iPCA_Assertions e.CPU_FAIL condNow) trueItem then enumItem "AlarmType"
-    "CPU_Failure" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.TM_FAIL condNow) trueItem then
-    enumItem "AlarmType" "Thread_Monitor_Failure" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.AIR_IN_LINE condNow) trueItem then enumItem "AlarmType" "Air_In_Line" else if Assert.DSLEq.eq
     (Get e.iPCA_Assertions e.UPSTREAM_OCCLUSION condNow) trueItem then enumItem "AlarmType"
     "upstream_occlusion" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.DOWNSTREAM_OCCLUSION
@@ -1284,11 +1274,10 @@ theorem vcs (e : Env) :
       exact SYS_0.PCA_Function.i.s_p_9_value v e.DOOR_OPEN e.iPCA_Assertions t h
     | sa_c_1_value =>
       exact SYS_0.PCA_Function.i.sa_c_1_value v e.PUMP_OVERHEATED e.iPCA_Assertions e.BATTERY_VOLTAGE
-        e.Defective_Battery_Voltage e.iPCA_Properties e.Low_Battery_Voltage e.POST_FAIL e.RAM_FAIL
-        e.ROM_FAIL e.CPU_FAIL e.TM_FAIL e.AIR_IN_LINE e.UPSTREAM_OCCLUSION e.DOWNSTREAM_OCCLUSION
-        e.EMPTY_RESERVOIR e.BASAL_OVER_INFUSION e.BOLUS_OVER_INFUSION e.SQUARE_OVER_INFUSION
-        e.POWER_VOLTAGE e.Power_Failure_Voltage e.FIRST_OF_THREE e.Alert_Sequence_Period_s
-        e.DOOR_OPEN t h
+        e.Defective_Battery_Voltage e.iPCA_Properties e.Low_Battery_Voltage e.POST_FAIL
+        e.AIR_IN_LINE e.UPSTREAM_OCCLUSION e.DOWNSTREAM_OCCLUSION e.EMPTY_RESERVOIR
+        e.BASAL_OVER_INFUSION e.BOLUS_OVER_INFUSION e.SQUARE_OVER_INFUSION e.POWER_VOLTAGE
+        e.Power_Failure_Voltage e.FIRST_OF_THREE e.Alert_Sequence_Period_s e.DOOR_OPEN t h
     | sa_c_2_value =>
       exact SYS_0.PCA_Function.i.sa_c_2_value v e.MAX_DOSE_INFUSED e.iPCA_Assertions e.BOLUS_WITHHELD
         e.SOFT_LIMIT e.LOW_RESERVOIR e.BASAL_UNDER_INFUSION e.BOLUS_UNDER_INFUSION

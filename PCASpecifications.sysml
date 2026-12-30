@@ -432,7 +432,7 @@ package PCASpecifications {
     subject design = iPCA_Feature_Groups::Crypto_Control_iPCA::prescription meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::enter_prescription;
     attribute :>> usedBy = ("SYS_0.PCA_Function.i.cryp_o_sec_9",
-        "SYS_0.PCA_Function.i.cryp_o_sec_8",
+        "SYS_0.PCA_Function.i.cryp_o_sec_9",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 
@@ -452,6 +452,28 @@ package PCASpecifications {
     subject design = iPCA_Operation_Threads::Clinician_Bolus_Authorizer::long_pause meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::inactivity_timeout;
     attribute :>> proof = "CBA.CBA_correct";
+  }
+
+  requirement Reservoir_Volume_Tracker_low_reservoir : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true >>";}
+    // iPCA_Operation_Threads.sysml:  what is left, calculated, is under the limit
+    subject design = iPCA_Operation_Threads::Reservoir_Volume_Tracker::low_reservoir meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::low_reservoir_warning;
+    attribute :>> proof = "RVT.RVT_correct";
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_16",
+        "SYS.PCA_Function_i.PCA_Function_i_correct",
+        "ReservoirVolume.low_reaches");
+  }
+
+  requirement Reservoir_Volume_Tracker_empty_reservoir : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>";}
+    // iPCA_Operation_Threads.sysml:  what is left, calculated, is under the limit
+    subject design = iPCA_Operation_Threads::Reservoir_Volume_Tracker::empty_reservoir meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::empty_reservoir_alarm;
+    attribute :>> proof = "RVT.RVT_correct";
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_17",
+        "SYS.PCA_Function_i.PCA_Function_i_correct",
+        "ReservoirVolume.empty_reaches");
   }
 
   // Safety:  alarms and flow rate

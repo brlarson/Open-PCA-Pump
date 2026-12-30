@@ -81,6 +81,19 @@ package iPCA_Boss {
       "I[[log_event::itm::value,now]] >>";
       doc /* the ghost new event record is the one at log_event (2026-12-29):  this thread is the
         * only one that makes any */}
+    port vial_loaded : BLESS_Types::BooleanPort {
+      doc /* the drug's vial is in the reservoir, from the door's closing (UC1.10b) until it is to be
+        * replaced (UC8.2):  Reservoir_Volume_Tracker calculates what is left in it meanwhile
+        * (2026-12-30) */
+    }
+    port low_reservoir : '~EventPort' {
+      doc /* little drug is left (EC20, 2026-12-30) */
+      @Assert{k=AssertKind::'assume'; f="<< I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true >>";}
+    }
+    port empty_reservoir : '~EventPort' {
+      doc /* (almost) no drug is left (EC21, 2026-12-30) */
+      @Assert{k=AssertKind::'assume'; f="<< I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>";}
+    }
     attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Sporadic);
   }
 
@@ -129,6 +142,13 @@ package iPCA_Boss {
        * prescription, does not pump then, though the message is the same.  UC8's step s4, scanning
        * the flushing liquid, which the maps don't have, is the clinician's:  nothing here checks
        * what is in the reservoir.
+       *
+       * The reservoir (2026-12-30):  UC1_10 tells Reservoir_Volume_Tracker that the vial is in,
+       * UC1_18 that it is to be replaced.  While infusing, EC20, a low reservoir, is only logged:
+       * Alarm_Thread, told of it too, warns and drops the pump to the KVO rate.  EC21, an empty one,
+       * which Alarm_Thread stops the pump for, ends the infusion, as UC1 has it:  the start button
+       * would not resume it.  Either, if it comes before infusing begins or after a stop, waits at its
+       * port until UC1_15_continue_basal.
        *
        * Each transition sends one record of what it sensed or did via log_event (2026-12-29);  the
        * annex sent none.  UC1_3 and UC1_17 don't:  each follows another at the same instant, and a
@@ -204,6 +224,10 @@ package iPCA_Boss {
             @Assert{k=AssertKind::post; f="<< I[[sound_type::itm::value,now]] = PcaSound::Silence >>";} }
           then send sound_type.itm via sound_type {
             @Assert{k=AssertKind::post; f="<< I[[sound_type::itm::value,now]] = PcaSound::Silence >>";} }
+          then assign vial_loaded.itm.value := false {
+            @Assert{k=AssertKind::post; f="<< I[[vial_loaded::itm::value,now]] = false >>";} }
+          then send vial_loaded.itm via vial_loaded {
+            @Assert{k=AssertKind::post; f="<< I[[vial_loaded::itm::value,now]] = false >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
             seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Power_On) {
             @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Power_On >>";} }
@@ -784,6 +808,12 @@ package iPCA_Boss {
           then send display_message.itm via display_message {
             @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Attach_Tube and "+
               "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then assign vial_loaded.itm.value := true {
+            @Assert{k=AssertKind::post; f="<< I[[vial_loaded::itm::value,now]] = true and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send vial_loaded.itm via vial_loaded {
+            @Assert{k=AssertKind::post; f="<< I[[vial_loaded::itm::value,now]] = true and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
             seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Door_Closed) {
             @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Door_Closed and "+
@@ -994,6 +1024,38 @@ package iPCA_Boss {
         }
         then UC1_15_continue_basal;
 
+      transition EC20 : DispatchTransition  // low reservoir:  Alarm_Thread warns, and drops the rate to KVO
+        first UC1_15_continue_basal
+        if Arrived(low_reservoir)
+        do action {
+          first start;
+          then accept AadlEvent via low_reservoir {
+            @Assert{k=AssertKind::post; f="<< low_reservoir@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Reservoir_Low) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Low and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_15_continue_basal;
+
+      transition EC21 : DispatchTransition  // empty reservoir:  Alarm_Thread stops the pump;  end the infusion
+        first UC1_15_continue_basal
+        if Arrived(empty_reservoir)
+        do action {
+          first start;
+          then accept AadlEvent via empty_reservoir {
+            @Assert{k=AssertKind::post; f="<< empty_reservoir@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Reservoir_Empty) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Empty >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
       transition UC1_17a : DispatchTransition  // stop pressed again:  end the infusion
         first UC1_16_stop_button_pressed
         if Arrived(stop_button_pressed)
@@ -1036,6 +1098,10 @@ package iPCA_Boss {
             @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush >>";} }
           then send display_message.itm via display_message {
             @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush >>";} }
+          then assign vial_loaded.itm.value := false {
+            @Assert{k=AssertKind::post; f="<< I[[vial_loaded::itm::value,now]] = false >>";} }
+          then send vial_loaded.itm via vial_loaded {
+            @Assert{k=AssertKind::post; f="<< I[[vial_loaded::itm::value,now]] = false >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
             seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Needle_Removed) {
             @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Needle_Removed >>";} }

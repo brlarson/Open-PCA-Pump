@@ -253,10 +253,10 @@ package PCAScenarioVariables {
       doc /* the event downstream_occlusion from the downstream monitor (EC10) */
     }
     attribute reservoir_empty : Boolean = iPCA_Assertions::EMPTY_RESERVOIR {
-      doc /* the event empty_reservoir from the drug reservoir, empty_res at Alarm_Thread (EC21) */
+      doc /* the event empty_reservoir from Reservoir_Volume_Tracker, empty_res at Alarm_Thread (EC21) */
     }
     attribute reservoir_low : Boolean = iPCA_Assertions::LOW_RESERVOIR {
-      doc /* the event low_reservoir from the drug reservoir, low_res at Alarm_Thread (EC20) */
+      doc /* the event low_reservoir from Reservoir_Volume_Tracker, low_res at Alarm_Thread (EC20) */
     }
     attribute over_flow : Boolean = iPCA_Assertions::BASAL_OVER_INFUSION or
         iPCA_Assertions::BOLUS_OVER_INFUSION or iPCA_Assertions::SQUARE_OVER_INFUSION {

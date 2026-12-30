@@ -8,6 +8,8 @@ import EL
 import FL
 import PWC
 import MDW
+import RVT
+import ReservoirVolume
 import FRC
 import ASG
 import ASW
@@ -63,6 +65,9 @@ together what the other files prove:
 - **the clinician's way to infusing** (`PowerOn.lean`, 2026-12-29):  Boss_Thread infuses only by way of
   every step of UC1, and what it tells Rate_Controller, to prime, to infuse, to stop and to flush,
   arrives there, `RxOKAY` true when it says to infuse;
+- **a low or an empty reservoir** (`ReservoirVolume.lean`, 2026-12-30):  whenever
+  Reservoir_Volume_Tracker finds it, what Alarm_Thread's and Boss_Thread's ports assume holds when it
+  sends, and the event arrives at both;
 - **STOP_PUMP to the pump's `halt`** (`StopPump.lean`):  whenever Alarm_Thread finds one (its
   transitions `StopPump.stopping`), what the pump's `halt` assumes holds when it sends, and the
   event arrives there;  likewise the Error_Detector's `halt`, on its contract.
@@ -87,15 +92,19 @@ assumptions), how Alarm_Thread's are wired to `PCA_Function.i`'s, and the `halt`
   guaranty, 2026-12-08):  it infuses at the rate it is given (`Model.pump`, with that the value
   at its `rate` is the one sent:  the connections there are plain connections, whose data the
   model gives no semantics).  So are the battery and power supply (`Power.i`'s values) and
-  the downstream monitor (`PCA_Function.i`'s `s_p_5_value`), which the AADL gives no BLESS.  Their evidence is elsewhere:  device
+  the downstream monitor (`PCA_Function.i`'s `s_p_3_value`), which the AADL gives no BLESS.  Their evidence is elsewhere:  device
   specifications, the EMV2 analysis, the assurance case (PREMIS GSN 307).
 - **What Max_Drug_Per_Hour_Watcher samples.**  Its assumptions (`MDW.Env.assume`) say that the rate
   at its `infusion_flow_rate`, frozen at each dispatch, is the pump's `INFUSION_RATE` then, and that
   `MAX_DRUG_PER_HOUR` does not change between dispatches;  its `powerOn`, that nothing was infused
   before operation.  The drug it totals is 3600 samples, one a second, not an integral.
+- **What Reservoir_Volume_Tracker samples.**  Its assumptions (`RVT.Env.assume`) say that the flow at its
+  port, frozen at each dispatch, is the one measured then, and what `LOW_RESERVOIR` and
+  `EMPTY_RESERVOIR` are:  that less than 1 ml and 0.5 ml is left by its reckoning, not in the vial.
 - **What Flow_Rate_Checker samples.**  Its assumptions (`FRC.Env.assume`) say that the rate, mode and
   measured flow at its ports, frozen at each dispatch, are those then, and what each of the six
-  faults is (`BASAL_OVER_INFUSION` .. `SQUARE_UNDER_INFUSION`, in its samples, one each 5 ms);  its
+  faults is (`BASAL_OVER_INFUSION` .. `SQUARE_UNDER_INFUSION`, in its samples, one each 5 ms);  and that
+  no rate commanded is less than 0;  its
   `powerOn`, that the pump was off and nothing flowed before operation.
 - **The infusion rate** reaches the patient (`InfusionRate.lean`) on the pump's contract,
   which idealizes BLESS's "within tolerance of commanded and measured rates" to none.
@@ -135,6 +144,7 @@ structure Model where
   asw : ASW.Env
   cba : CBA.Env
   boss : BT.Env
+  tracker : RVT.Env
   /-- the components with subcomponents -/
   genericMedicalFunction : SYS.Generic_Medical_Function_i.Env
   safety : SYS.Safety_i.Env
@@ -183,6 +193,13 @@ structure Model where
   /-- what Boss_Thread tells Rate_Controller, by event connections, and the ghost `bi` reads -/
   bossPaths : PowerOn.Paths boss pca
   bossWiring : PowerOn.Wiring boss operationThreadGroup
+  /-- Reservoir_Volume_Tracker's `low_reservoir` and `empty_reservoir`, to Alarm_Thread and to
+  Boss_Thread -/
+  trackerWiring : ReservoirVolume.Wiring tracker operationThreadGroup pcaFunction
+  lowPath : ReservoirVolume.Path tracker.low_reservoir alarm.low_res
+  emptyPath : ReservoirVolume.Path tracker.empty_reservoir alarm.empty_res
+  lowToBoss : EventConnectionSemantics tracker.low_reservoir boss.low_reservoir
+  emptyToBoss : EventConnectionSemantics tracker.empty_reservoir boss.empty_reservoir
 
 /-- What it is for the Open PCA Pump to be correct. -/
 structure Correct (M : Model) : Prop where
@@ -243,6 +260,28 @@ structure Correct (M : Model) : Prop where
     (0 < n → r.state 0 = BT.State.UC1_1_press_power_switch ∧
       BT.assertion M.boss .UC1_1_press_power_switch (birth (r.perf 0))) →
       PO.Correct (BT.machine M.boss) r
+  /-- `Reservoir_Volume_Tracker`:  every run starting in `powerOn` with its assertion true -/
+  tracker : ∀ {n} (r : Run (RVT.machine M.tracker) n),
+    (0 < n → r.state 0 = RVT.State.powerOn ∧ RVT.assertion M.tracker .powerOn (birth (r.perf 0))) →
+      PO.Correct (RVT.machine M.tracker) r
+  /-- a low reservoir, by its reckoning, reaches Alarm_Thread, and Boss_Thread -/
+  lowReservoirReaches : ∀ {n} (r : Run (RVT.machine M.tracker) n),
+    (0 < n → r.state 0 = RVT.State.powerOn ∧ RVT.assertion M.tracker .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → r.step i = RVT.Trans.is_low →
+    ∃ snd : Occurrence,
+      (SYS.PCA_Function_i.target M.pcaFunction .o_s_16 () (birth snd) ∧
+        ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.alarm.low_res u) ∧
+      (SYS.Operation_Thread_Group_i.target M.operationThreadGroup .blr () (birth snd) ∧
+        ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.boss.low_reservoir u)
+  /-- and so does an empty one -/
+  emptyReservoirReaches : ∀ {n} (r : Run (RVT.machine M.tracker) n),
+    (0 < n → r.state 0 = RVT.State.powerOn ∧ RVT.assertion M.tracker .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = RVT.Trans.is_empty ∨ r.step i = RVT.Trans.low_is_empty) →
+    ∃ snd : Occurrence,
+      (SYS.PCA_Function_i.target M.pcaFunction .o_s_17 () (birth snd) ∧
+        ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.alarm.empty_res u) ∧
+      (SYS.Operation_Thread_Group_i.target M.operationThreadGroup .ber () (birth snd) ∧
+        ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.boss.empty_reservoir u)
   /-- Boss_Thread infuses only by way of every step of UC1, each with what it waits for -/
   onlyWay : ∀ {n} (r : Run (BT.machine M.boss) n), r.state 0 = BT.State.UC1_1_press_power_switch →
     ∀ {i}, i ≤ n → r.state i = BT.State.UC1_15_continue_basal →
@@ -669,6 +708,11 @@ theorem OpenPCA_correct (M : Model) : Correct M where
   fl r hinit := FL.FL_correct M.fl r hinit
   pwc r hinit := PWC.PWC_correct M.pwc r hinit
   mdw r hinit := MDW.MDW_correct M.mdw r hinit
+  tracker r hinit := RVT.RVT_correct M.tracker r hinit
+  lowReservoirReaches _ hinit _ hi h :=
+    ReservoirVolume.low_reaches M.trackerWiring M.lowPath M.lowToBoss hinit hi h
+  emptyReservoirReaches _ hinit _ hi h :=
+    ReservoirVolume.empty_reaches M.trackerWiring M.emptyPath M.emptyToBoss hinit hi h
   frc r hinit := FRC.FRC_correct M.frc r hinit
   asg r hinit := ASG.ASG_correct M.asg r hinit
   asw r hinit := ASW.ASW_correct M.asw r hinit

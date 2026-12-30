@@ -226,13 +226,15 @@ package iPCA_Error_Model {
   // -- the drug's path
 
   occurrence drug_runs_out : Failure {
-    doc /* The reservoir empties during an infusion.  Not a fault, but it begins one.  Not in EMV2 */
+    doc /* The reservoir empties during an infusion.  Not a fault, but it begins one.
+         * Reservoir_Volume_Tracker calculates what is left.  Not in EMV2 */
     ref :>> component = pump.board.drug_reservoir;
     ref :>> found_at = (pump.func.safety_subsystem.alarm_process.alarm_thr.low_res,
       pump.func.safety_subsystem.alarm_process.alarm_thr.empty_res);
     attribute :>> response = Response::Stops;
-    attribute :>> proof = ("StopPump.alarm_thread_halts", "HazardsAnswered.stops_within",
-      "HazardsAnswered.slows_within");
+    attribute :>> proof = ("RVT.RVT_correct", "ReservoirVolume.low_reaches",
+      "ReservoirVolume.empty_reaches", "StopPump.alarm_thread_halts",
+      "HazardsAnswered.stops_within", "HazardsAnswered.slows_within");
   }
   occurrence blocked_before_pump : Failure {
     doc /* The drug's path from the reservoir to the mechanical pump is blocked */
@@ -274,7 +276,8 @@ package iPCA_Error_Model {
     attribute :>> proof = ("StopPump.alarm_thread_halts", "HazardsAnswered.stops_within");
   }
   occurrence upstream_monitor_blind : Failure {
-    doc /* The upstream monitor does not report an occlusion */
+    doc /* The upstream monitor does not report an occlusion, or reports less flow than there is, by
+         * which Reservoir_Volume_Tracker has more drug left than there is */
     ref :>> component = pump.board.upstream_monitor;
     attribute :>> rate = iPCA_Properties::UpstreamMonitorFailureRate;
   }
@@ -286,20 +289,12 @@ package iPCA_Error_Model {
     attribute :>> response = Response::Stops;
     attribute :>> proof = ("StopPump.alarm_thread_halts", "HazardsAnswered.stops_within");
   }
-  occurrence reservoir_sensor_blind : Failure {
-    doc /* The reservoir does not report that it is low or empty */
-    ref :>> component = pump.board.drug_reservoir;
-    attribute :>> rate = iPCA_Properties::ReservoirFailureRate;
-  }
-  occurrence reservoir_sensor_false : Failure {
-    doc /* The reservoir reports that it is low or empty when it is not */
-    ref :>> component = pump.board.drug_reservoir;
-    attribute :>> rate = iPCA_Properties::ReservoirFalsePositiveRate;
-    ref :>> found_at = (pump.func.safety_subsystem.alarm_process.alarm_thr.low_res,
-      pump.func.safety_subsystem.alarm_process.alarm_thr.empty_res);
-    attribute :>> response = Response::Stops;
-    attribute :>> proof = ("StopPump.alarm_thread_halts", "HazardsAnswered.stops_within",
-      "HazardsAnswered.slows_within");
+  occurrence volume_drifts : Failure {
+    doc /* The volume calculated drifts from what is left in the reservoir.  No part fails:  the
+         * upstream monitor's tolerance, 1 % of the flow, is 0.3 ml after 30 ml.  Too high, the reservoir runs dry unwarned;
+         * too low, the pump slows and stops with drug left.  Not in EMV2 (added 2026-12-30, with
+         * Reservoir_Volume_Tracker, in place of the reservoir's sensor, which it never had) */
+    ref :>> component = pump.func.operation_subsystem.operation_process.operation_threads.reservoir_tracker;
   }
   occurrence patient_button_dead : Failure {
     doc /* The patient's button does nothing when pressed.  Nothing in the pump tests it */
@@ -395,6 +390,15 @@ package iPCA_Error_Model {
     doc /* Max_Drug_Per_Hour_Watcher stops */
     ref :>> component =
       pump.func.operation_subsystem.operation_process.operation_threads.max_drug_watcher;
+    attribute :>> rate = iPCA_Properties::ThreadFailureRate;
+    ref :>> found_at = pump.func.safety_subsystem.error_detect.halt;
+    attribute :>> response = Response::Stops;
+    attribute :>> proof = "StopPump.error_detector_halts";
+  }
+  occurrence reservoir_tracker_stops : Failure {
+    doc /* Reservoir_Volume_Tracker stops.  Not in EMV2:  added 2026-12-30 */
+    ref :>> component =
+      pump.func.operation_subsystem.operation_process.operation_threads.reservoir_tracker;
     attribute :>> rate = iPCA_Properties::ThreadFailureRate;
     ref :>> found_at = pump.func.safety_subsystem.error_detect.halt;
     attribute :>> response = Response::Stops;
@@ -527,6 +531,12 @@ package iPCA_Error_Model {
     ref :>> component = pump.board.fill_drug;
   }
 
+  occurrence vial_short : Human_Error {
+    doc /* The vial holds less than its label says, or one partly used is loaded again.  The pump takes
+         * the label's volume.  Not in EMV2 (added 2026-12-30) */
+    ref :>> component = pump.board.fill_drug;
+  }
+
   // -- outside the pump
 
   occurrence label_check_wrong : Failure {
@@ -642,7 +652,7 @@ package iPCA_Error_Model {
   connection : Alone connect drug_runs_out to halted_by_alarm;
   connection : Alone connect downstream_monitor_false to halted_by_alarm;
   connection : Alone connect upstream_monitor_false to halted_by_alarm;
-  connection : Alone connect reservoir_sensor_false to halted_by_alarm;
+  connection : Alone connect volume_drifts to halted_by_alarm;
   connection : Alone connect halted_by_alarm to under_infusion;
 
   occurrence halted_by_detector : Consequence {
@@ -654,6 +664,7 @@ package iPCA_Error_Model {
   connection : Alone connect memory_upset to halted_by_detector;
   connection : Alone connect rate_controller_stops to halted_by_detector;
   connection : Alone connect hourly_watcher_stops to halted_by_detector;
+  connection : Alone connect reservoir_tracker_stops to halted_by_detector;
   connection : Alone connect alarm_thread_stops to halted_by_detector;
   connection : Alone connect flow_checker_stops to halted_by_detector;
   connection : Alone connect user_interface_stops to halted_by_detector;
@@ -708,8 +719,15 @@ package iPCA_Error_Model {
 
   // -- air
 
+  occurrence empty_not_found : Consequence {
+    doc /* Reservoir_Volume_Tracker has more drug left than there is */ }
+  connection : Alone connect volume_drifts to empty_not_found;
+  connection : Alone connect vial_short to empty_not_found;
+  connection : Alone connect upstream_monitor_blind to empty_not_found;
+  connection : Together connect (reservoir_tracker_stops, error_detector_blind, empty_not_found);
+
   occurrence empty_not_answered : Consequence { doc /* The pump goes on with the reservoir empty */ }
-  connection : Alone connect reservoir_sensor_blind to empty_not_answered;
+  connection : Alone connect empty_not_found to empty_not_answered;
   connection : Alone connect alarms_lost to empty_not_answered;
   connection : Alone connect pump_does_not_obey to empty_not_answered;
 

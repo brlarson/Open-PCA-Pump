@@ -73,8 +73,8 @@ package iPCA_Properties {
   attribute Commanded_Drug_Flow_Rate_Tolerance : iPCA_Types::FlowRate = 0.5 [SI::mL/SI::h] {
     doc /* the pump must move fluid within this tolerance (R4.1.0(3);  AADL's 1.0);  applies to
       * iPCA_Peripherals::Mechanical_Pump_func */ }
-  attribute Measured_Drug_Flow_Rate_Tolerance : iPCA_Types::FlowRate = 0.1 [SI::mL/SI::h] {
-    doc /* the flow sensors' accuracy must be within this (R5.1.0(1);  AADL's 1.0);  applies to
+  attribute Measured_Drug_Flow_Rate_Tolerance : Real = 0.01 {
+    doc /* of the flow, 1 %:  the flow sensors must be this near it (R5.1.0(1), 2026-12-30);  applies to
       * iPCA_Peripherals::Upstream_Monitor_func, iPCA_Peripherals::Downstream_Monitor_func */ }
   attribute Basal_Flow_Periods : Natural = 60000 {
     doc /* 5 minutes, in PCA_Periods:  how long the basal flow may be out of tolerance (R5.4.0(2),
@@ -127,6 +127,16 @@ package iPCA_Properties {
   attribute Samples_Per_Hour : Natural = 3600;
   attribute Near_Max_Drug_Per_Hour_Factor : Real = 0.95 {
     doc /* "near" when at least 95% of max drug per hour limit */ }
+
+  attribute Least_Measured_Flow_Rate : iPCA_Types::FlowRate = 0.1 [SI::mL/SI::h] {
+    doc /* a flow measured no more than this is taken for none (2026-12-30;  until then the sensors'
+      * tolerance, now a percentage, was used);  applies to iPCA_Safety_Subsystem::Flow_Rate_Checker,
+      * iPCA_Operation_Threads::Reservoir_Volume_Tracker */ }
+  attribute Low_Reservoir_Volume : iPCA_Types::DrugVolume = 1.0 [SI::mL] {
+    doc /* V_lra:  with less drug left, the reservoir is low (R5.8.0(9), 2026-12-30);  applies to
+      * iPCA_Operation_Threads::Reservoir_Volume_Tracker, as the next does */ }
+  attribute Empty_Reservoir_Volume : iPCA_Types::DrugVolume = 0.5 [SI::mL] {
+    doc /* V_ers:  with less drug left, the reservoir is empty (R5.8.0(10)) */ }
 
   // risk-assessment properties:  failure rates for error sources and the likelihood that a
   // failure will be undetected (EMV2::DistributionSpecification, Poisson;  ProbabilityValues

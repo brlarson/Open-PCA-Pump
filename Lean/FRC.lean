@@ -49,10 +49,11 @@ structure Env where
   last_setting : KerML.Root.Element
   MEASURED : KerML.Root.Element
   Commanded_Drug_Flow_Rate_Tolerance : KerML.Root.Element
+  Measured_Drug_Flow_Rate_Tolerance : KerML.Root.Element
   Flow_Settling_Periods : KerML.Root.Element
   Free_Flow_Factor : KerML.Root.Element
   BASAL_UNDER_INFUSION : KerML.Root.Element
-  Measured_Drug_Flow_Rate_Tolerance : KerML.Root.Element
+  Least_Measured_Flow_Rate : KerML.Root.Element
   BOLUS_OVER_INFUSION : KerML.Root.Element
   Patient_Bolus_Flow_Periods : KerML.Root.Element
   BOLUS_UNDER_INFUSION : KerML.Root.Element
@@ -93,18 +94,21 @@ structure Env where
     (condNow : Time) => realOf (Get Flow_Rate_Checker SETTING condNow)) (ago Period condNow (s +
     (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s
     (valNat (Get iPCA_Properties Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt (realOf
-    (Get Flow_Rate_Checker last_setting condNow) + realOf (Get iPCA_Properties
-    Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get
-    Flow_Rate_Checker MEASURED condNow)) (ago Period condNow (s + (0 : ℕ)))))) (Assert.DSLAnd.conj
-    (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get iPCA_Properties Flow_Settling_Periods condNow) +
-    (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get Flow_Rate_Checker
-    MODE condNow) (ago Period condNow (s + (0 : ℕ)))) (Get Flow_Rate_Checker last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get Flow_Rate_Checker SETTING condNow)) (ago
-    Period condNow (s + (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting condNow))))
-    (Assert.DSLAnd.conj (Assert.DSLLt.lt (realOf (Get Flow_Rate_Checker last_setting condNow) +
-    realOf (Get iPCA_Properties Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time)
-    => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago Period condNow (0 : ℕ))))
-    (Assert.DSLLt.lt (realOf (Get Flow_Rate_Checker last_setting condNow) * ↑(valNat (Get
+    (Get Flow_Rate_Checker last_setting condNow) + (realOf (Get iPCA_Properties
+    Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get Flow_Rate_Checker last_setting
+    condNow) * realOf (Get iPCA_Properties Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun
+    (condNow : Time) => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago Period condNow (s +
+    (0 : ℕ)))))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get iPCA_Properties
+    Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
+    Time) => Get Flow_Rate_Checker MODE condNow) (ago Period condNow (s + (0 : ℕ)))) (Get
+    Flow_Rate_Checker last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    Flow_Rate_Checker SETTING condNow)) (ago Period condNow (s + (0 : ℕ)))) (realOf (Get
+    Flow_Rate_Checker last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (realOf (Get
+    Flow_Rate_Checker last_setting condNow) + (realOf (Get iPCA_Properties
+    Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get Flow_Rate_Checker last_setting
+    condNow) * realOf (Get iPCA_Properties Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun
+    (condNow : Time) => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago Period condNow
+    (0 : ℕ)))) (Assert.DSLLt.lt (realOf (Get Flow_Rate_Checker last_setting condNow) * ↑(valNat (Get
     iPCA_Properties Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get
     Flow_Rate_Checker MEASURED condNow)) (ago Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get iPCA_Assertions BASAL_UNDER_INFUSION condNow) trueItem ↔
@@ -117,42 +121,20 @@ structure Env where
     (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s
     (valNat (Get iPCA_Properties Basal_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt ((fun
     (condNow : Time) => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago Period condNow (s +
-    (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting condNow) - realOf (Get iPCA_Properties
-    Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
-    (valNat (Get iPCA_Properties Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj
-    (Assert.DSLEq.eq ((fun (condNow : Time) => Get Flow_Rate_Checker MODE condNow) (ago Period
-    condNow (s + (0 : ℕ)))) (Get Flow_Rate_Checker last_mode condNow)) (Assert.DSLEq.eq ((fun
-    (condNow : Time) => realOf (Get Flow_Rate_Checker SETTING condNow)) (ago Period condNow (s +
-    (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting condNow)))) (Assert.DSLAnd.conj
-    (Assert.DSLLe.le ((fun (condNow : Time) => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago
-    Period condNow (0 : ℕ))) (realOf (Get iPCA_Properties Measured_Drug_Flow_Rate_Tolerance
-    condNow))) (Assert.DSLLt.lt (realOf (Get iPCA_Properties Measured_Drug_Flow_Rate_Tolerance
-    condNow) * (2 : ℝ)) (realOf (Get Flow_Rate_Checker last_setting condNow)))))))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get iPCA_Assertions BOLUS_OVER_INFUSION condNow) trueItem
-    ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Flow_Rate_Checker last_mode condNow) (enumItem
-    "PumpingMode" "Patient_Bolus")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ),
-    Assert.DSLLt.lt s (valNat (Get iPCA_Properties Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get Flow_Rate_Checker MODE
-    condNow) (ago Period condNow (s + (0 : ℕ)))) (Get Flow_Rate_Checker last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get Flow_Rate_Checker SETTING condNow)) (ago
-    Period condNow (s + (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting condNow)))) (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get iPCA_Properties Patient_Bolus_Flow_Periods condNow) +
-    (2 : ℕ)) → Assert.DSLLt.lt (realOf (Get Flow_Rate_Checker last_setting condNow) + realOf (Get
-    iPCA_Properties Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf
-    (Get Flow_Rate_Checker MEASURED condNow)) (ago Period condNow (s + (0 : ℕ))))))
+    (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting condNow) - (realOf (Get iPCA_Properties
+    Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get Flow_Rate_Checker last_setting
+    condNow) * realOf (Get iPCA_Properties Measured_Drug_Flow_Rate_Tolerance condNow)))))
     (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get iPCA_Properties
     Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get Flow_Rate_Checker MODE condNow) (ago Period condNow (s + (0 : ℕ)))) (Get
     Flow_Rate_Checker last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
     Flow_Rate_Checker SETTING condNow)) (ago Period condNow (s + (0 : ℕ)))) (realOf (Get
-    Flow_Rate_Checker last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (realOf (Get
-    Flow_Rate_Checker last_setting condNow) + realOf (Get iPCA_Properties
-    Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get
-    Flow_Rate_Checker MEASURED condNow)) (ago Period condNow (0 : ℕ)))) (Assert.DSLLt.lt (realOf
-    (Get Flow_Rate_Checker last_setting condNow) * ↑(valNat (Get iPCA_Properties Free_Flow_Factor
-    condNow))) ((fun (condNow : Time) => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago
-    Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get iPCA_Assertions
-    BOLUS_UNDER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    Flow_Rate_Checker last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLe.le ((fun (condNow :
+    Time) => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago Period condNow (0 : ℕ))) (realOf
+    (Get iPCA_Properties Least_Measured_Flow_Rate condNow))) (Assert.DSLLt.lt (realOf (Get
+    iPCA_Properties Least_Measured_Flow_Rate condNow) * (2 : ℝ)) (realOf (Get Flow_Rate_Checker
+    last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get iPCA_Assertions
+    BOLUS_OVER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     Flow_Rate_Checker last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))
     (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     iPCA_Properties Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
@@ -161,40 +143,70 @@ structure Env where
     (condNow : Time) => realOf (Get Flow_Rate_Checker SETTING condNow)) (ago Period condNow (s +
     (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s
     (valNat (Get iPCA_Properties Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt
-    ((fun (condNow : Time) => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago Period condNow
-    (s + (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting condNow) - realOf (Get
-    iPCA_Properties Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLAnd.conj (∀ (s : ℕ),
-    Assert.DSLLt.lt s (valNat (Get iPCA_Properties Flow_Settling_Periods condNow) + (1 : ℕ)) →
+    (realOf (Get Flow_Rate_Checker last_setting condNow) + (realOf (Get iPCA_Properties
+    Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get Flow_Rate_Checker last_setting
+    condNow) * realOf (Get iPCA_Properties Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun
+    (condNow : Time) => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago Period condNow (s +
+    (0 : ℕ)))))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get iPCA_Properties
+    Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
+    Time) => Get Flow_Rate_Checker MODE condNow) (ago Period condNow (s + (0 : ℕ)))) (Get
+    Flow_Rate_Checker last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    Flow_Rate_Checker SETTING condNow)) (ago Period condNow (s + (0 : ℕ)))) (realOf (Get
+    Flow_Rate_Checker last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (realOf (Get
+    Flow_Rate_Checker last_setting condNow) + (realOf (Get iPCA_Properties
+    Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get Flow_Rate_Checker last_setting
+    condNow) * realOf (Get iPCA_Properties Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun
+    (condNow : Time) => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago Period condNow
+    (0 : ℕ)))) (Assert.DSLLt.lt (realOf (Get Flow_Rate_Checker last_setting condNow) * ↑(valNat (Get
+    iPCA_Properties Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get
+    Flow_Rate_Checker MEASURED condNow)) (ago Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get iPCA_Assertions BOLUS_UNDER_INFUSION condNow) trueItem ↔
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Flow_Rate_Checker last_mode condNow) (enumItem
+    "PumpingMode" "Patient_Bolus")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get iPCA_Properties Patient_Bolus_Flow_Periods condNow) + (2 : ℕ)) →
     Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get Flow_Rate_Checker MODE
     condNow) (ago Period condNow (s + (0 : ℕ)))) (Get Flow_Rate_Checker last_mode condNow))
     (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get Flow_Rate_Checker SETTING condNow)) (ago
-    Period condNow (s + (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting condNow))))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le ((fun (condNow : Time) => realOf (Get Flow_Rate_Checker
-    MEASURED condNow)) (ago Period condNow (0 : ℕ))) (realOf (Get iPCA_Properties
-    Measured_Drug_Flow_Rate_Tolerance condNow))) (Assert.DSLLt.lt (realOf (Get iPCA_Properties
-    Measured_Drug_Flow_Rate_Tolerance condNow) * (2 : ℝ)) (realOf (Get Flow_Rate_Checker
-    last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get iPCA_Assertions
-    SQUARE_OVER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    Flow_Rate_Checker last_mode condNow) (enumItem "PumpingMode" "Clinician_Bolus"))
-    (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    iPCA_Properties Clinician_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
+    Period condNow (s + (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting condNow)))) (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (Get iPCA_Properties Patient_Bolus_Flow_Periods condNow) +
+    (2 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get Flow_Rate_Checker MEASURED
+    condNow)) (ago Period condNow (s + (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting
+    condNow) - (realOf (Get iPCA_Properties Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf
+    (Get Flow_Rate_Checker last_setting condNow) * realOf (Get iPCA_Properties
+    Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
+    (valNat (Get iPCA_Properties Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get Flow_Rate_Checker MODE condNow) (ago Period
+    condNow (s + (0 : ℕ)))) (Get Flow_Rate_Checker last_mode condNow)) (Assert.DSLEq.eq ((fun
+    (condNow : Time) => realOf (Get Flow_Rate_Checker SETTING condNow)) (ago Period condNow (s +
+    (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le ((fun (condNow : Time) => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago
+    Period condNow (0 : ℕ))) (realOf (Get iPCA_Properties Least_Measured_Flow_Rate condNow)))
+    (Assert.DSLLt.lt (realOf (Get iPCA_Properties Least_Measured_Flow_Rate condNow) * (2 : ℝ))
+    (realOf (Get Flow_Rate_Checker last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get iPCA_Assertions SQUARE_OVER_INFUSION condNow) trueItem ↔ Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get Flow_Rate_Checker last_mode condNow) (enumItem "PumpingMode"
+    "Clinician_Bolus")) (Assert.DSLOr.disj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat
+    (Get iPCA_Properties Clinician_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLAnd.conj
     (Assert.DSLEq.eq ((fun (condNow : Time) => Get Flow_Rate_Checker MODE condNow) (ago Period
     condNow (s + (0 : ℕ)))) (Get Flow_Rate_Checker last_mode condNow)) (Assert.DSLEq.eq ((fun
     (condNow : Time) => realOf (Get Flow_Rate_Checker SETTING condNow)) (ago Period condNow (s +
     (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s
     (valNat (Get iPCA_Properties Clinician_Bolus_Flow_Periods condNow) + (2 : ℕ)) → Assert.DSLLt.lt
-    (realOf (Get Flow_Rate_Checker last_setting condNow) + realOf (Get iPCA_Properties
-    Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get
-    Flow_Rate_Checker MEASURED condNow)) (ago Period condNow (s + (0 : ℕ)))))) (Assert.DSLAnd.conj
-    (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get iPCA_Properties Flow_Settling_Periods condNow) +
-    (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get Flow_Rate_Checker
-    MODE condNow) (ago Period condNow (s + (0 : ℕ)))) (Get Flow_Rate_Checker last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get Flow_Rate_Checker SETTING condNow)) (ago
-    Period condNow (s + (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting condNow))))
-    (Assert.DSLAnd.conj (Assert.DSLLt.lt (realOf (Get Flow_Rate_Checker last_setting condNow) +
-    realOf (Get iPCA_Properties Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time)
-    => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago Period condNow (0 : ℕ))))
-    (Assert.DSLLt.lt (realOf (Get Flow_Rate_Checker last_setting condNow) * ↑(valNat (Get
+    (realOf (Get Flow_Rate_Checker last_setting condNow) + (realOf (Get iPCA_Properties
+    Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get Flow_Rate_Checker last_setting
+    condNow) * realOf (Get iPCA_Properties Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun
+    (condNow : Time) => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago Period condNow (s +
+    (0 : ℕ)))))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get iPCA_Properties
+    Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
+    Time) => Get Flow_Rate_Checker MODE condNow) (ago Period condNow (s + (0 : ℕ)))) (Get
+    Flow_Rate_Checker last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    Flow_Rate_Checker SETTING condNow)) (ago Period condNow (s + (0 : ℕ)))) (realOf (Get
+    Flow_Rate_Checker last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (realOf (Get
+    Flow_Rate_Checker last_setting condNow) + (realOf (Get iPCA_Properties
+    Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get Flow_Rate_Checker last_setting
+    condNow) * realOf (Get iPCA_Properties Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun
+    (condNow : Time) => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago Period condNow
+    (0 : ℕ)))) (Assert.DSLLt.lt (realOf (Get Flow_Rate_Checker last_setting condNow) * ↑(valNat (Get
     iPCA_Properties Free_Flow_Factor condNow))) ((fun (condNow : Time) => realOf (Get
     Flow_Rate_Checker MEASURED condNow)) (ago Period condNow (0 : ℕ)))))))) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get iPCA_Assertions SQUARE_UNDER_INFUSION condNow) trueItem ↔
@@ -208,18 +220,20 @@ structure Env where
     (s : ℕ), Assert.DSLLt.lt s (valNat (Get iPCA_Properties Clinician_Bolus_Flow_Periods condNow) +
     (2 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get Flow_Rate_Checker MEASURED
     condNow)) (ago Period condNow (s + (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting
-    condNow) - realOf (Get iPCA_Properties Commanded_Drug_Flow_Rate_Tolerance condNow))))
-    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get iPCA_Properties
-    Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
-    Time) => Get Flow_Rate_Checker MODE condNow) (ago Period condNow (s + (0 : ℕ)))) (Get
-    Flow_Rate_Checker last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
-    Flow_Rate_Checker SETTING condNow)) (ago Period condNow (s + (0 : ℕ)))) (realOf (Get
-    Flow_Rate_Checker last_setting condNow)))) (Assert.DSLAnd.conj (Assert.DSLLe.le ((fun (condNow :
-    Time) => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago Period condNow (0 : ℕ))) (realOf
-    (Get iPCA_Properties Measured_Drug_Flow_Rate_Tolerance condNow))) (Assert.DSLLt.lt (realOf (Get
-    iPCA_Properties Measured_Drug_Flow_Rate_Tolerance condNow) * (2 : ℝ)) (realOf (Get
-    Flow_Rate_Checker last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    Flow_Rate_Checker MEASURED condNow) (GetIn downstream_flow_rate itm value condNow))
+    condNow) - (realOf (Get iPCA_Properties Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf
+    (Get Flow_Rate_Checker last_setting condNow) * realOf (Get iPCA_Properties
+    Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
+    (valNat (Get iPCA_Properties Flow_Settling_Periods condNow) + (1 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get Flow_Rate_Checker MODE condNow) (ago Period
+    condNow (s + (0 : ℕ)))) (Get Flow_Rate_Checker last_mode condNow)) (Assert.DSLEq.eq ((fun
+    (condNow : Time) => realOf (Get Flow_Rate_Checker SETTING condNow)) (ago Period condNow (s +
+    (0 : ℕ)))) (realOf (Get Flow_Rate_Checker last_setting condNow)))) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le ((fun (condNow : Time) => realOf (Get Flow_Rate_Checker MEASURED condNow)) (ago
+    Period condNow (0 : ℕ))) (realOf (Get iPCA_Properties Least_Measured_Flow_Rate condNow)))
+    (Assert.DSLLt.lt (realOf (Get iPCA_Properties Least_Measured_Flow_Rate condNow) * (2 : ℝ))
+    (realOf (Get Flow_Rate_Checker last_setting condNow))))))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (0 : ℕ) (realOf (Get Flow_Rate_Checker SETTING condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (Get Flow_Rate_Checker MEASURED condNow) (GetIn downstream_flow_rate itm value condNow))
     (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Flow_Rate_Checker SETTING condNow) (GetIn
     infusion_flow_rate itm value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
     Flow_Rate_Checker MODE condNow) (GetIn pumping_mode itm value condNow)) (Assert.DSLAnd.conj
@@ -277,14 +291,15 @@ structure Env where
     "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem "PumpingMode" "Basal") (ago
     Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get iPCA_Properties
     Commanded_Drug_Flow_Rate_Tolerance condNow)) (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (Get iPCA_Properties Basal_Flow_Periods condNow) (60000 : Set Item))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get iPCA_Properties Flow_Settling_Periods condNow) (200 :
-    Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get iPCA_Properties Free_Flow_Factor condNow)
-    (2 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get iPCA_Properties
-    Measured_Drug_Flow_Rate_Tolerance condNow)) (1 / 36000000000 : ℝ)) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (Get iPCA_Properties Patient_Bolus_Flow_Periods condNow) (2000 : Set Item))
-    (Assert.DSLEq.eq (Get iPCA_Properties Clinician_Bolus_Flow_Periods condNow) (12000 : Set
-    Item)))))))))))))))))))))))))
+    (Assert.DSLEq.eq (realOf (Get iPCA_Properties Measured_Drug_Flow_Rate_Tolerance condNow))
+    (1e-2 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get iPCA_Properties Basal_Flow_Periods
+    condNow) (60000 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get iPCA_Properties
+    Flow_Settling_Periods condNow) (200 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    iPCA_Properties Free_Flow_Factor condNow) (2 : Set Item)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
+    (realOf (Get iPCA_Properties Least_Measured_Flow_Rate condNow)) (1 / 36000000000 : ℝ))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get iPCA_Properties Patient_Bolus_Flow_Periods condNow)
+    (2000 : Set Item)) (Assert.DSLEq.eq (Get iPCA_Properties Clinician_Bolus_Flow_Periods condNow)
+    (12000 : Set Item)))))))))))))))))))))))))))
 
 /-! ## Its conditions, as `cond%` elaborates them -/
 
@@ -324,18 +339,22 @@ def M_checking (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
@@ -344,19 +363,22 @@ def M_checking (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled
-    condNow)))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLLt.lt (0 : ℕ) (valNat (Get
+    e.Flow_Rate_Checker e.num_settled condNow)))
 
 /-- `M_compare`:  << COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >> -/
 def M_compare (e : Env) : Condition := fun condNow =>
@@ -380,18 +402,22 @@ def M_compare (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (1 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
@@ -400,19 +426,22 @@ def M_compare (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled
-    condNow)))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLLt.lt (0 : ℕ) (valNat (Get
+    e.Flow_Rate_Checker e.num_settled condNow)))
 
 /-- `M_count`:  << COUNTS(1) and CURRENT() >> -/
 def M_count (e : Env) : Condition := fun condNow =>
@@ -436,18 +465,22 @@ def M_count (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (1 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
@@ -456,20 +489,24 @@ def M_count (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow)
-    (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
-    e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow))))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow))))
 
 /-- `M_judge`:  << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >> -/
 def M_judge (e : Env) : Condition := fun condNow =>
@@ -493,18 +530,22 @@ def M_judge (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
@@ -513,22 +554,25 @@ def M_judge (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker
-    e.num_settled condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE
-    condNow) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get
-    e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt
+    (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode
+    condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow)))))
 
 /-- `M_judge_basal`:  << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal >> -/
 def M_judge_basal (e : Env) : Condition := fun condNow =>
@@ -552,18 +596,22 @@ def M_judge_basal (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
@@ -572,23 +620,26 @@ def M_judge_basal (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker
-    e.num_settled condNow))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq (Get e.Flow_Rate_Checker
-    e.last_mode condNow) (enumItem "PumpingMode" "Basal"))))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt
+    (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow) (Get
+    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
+    e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq
+    (Get e.Flow_Rate_Checker e.last_mode condNow) (enumItem "PumpingMode" "Basal"))))
 
 /-- `M_judge_bolus`:  << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus >> -/
 def M_judge_bolus (e : Env) : Condition := fun condNow =>
@@ -612,18 +663,22 @@ def M_judge_bolus (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
@@ -632,23 +687,26 @@ def M_judge_bolus (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker
-    e.num_settled condNow))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq (Get e.Flow_Rate_Checker
-    e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt
+    (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow) (Get
+    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
+    e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq
+    (Get e.Flow_Rate_Checker e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))))
 
 /-- `M_judge_square_bolus`:  << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus >> -/
 def M_judge_square_bolus (e : Env) : Condition := fun condNow =>
@@ -672,18 +730,22 @@ def M_judge_square_bolus (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
@@ -692,23 +754,26 @@ def M_judge_square_bolus (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker
-    e.num_settled condNow))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq (Get e.Flow_Rate_Checker
-    e.last_mode condNow) (enumItem "PumpingMode" "Clinician_Bolus"))))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt
+    (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow) (Get
+    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
+    e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq
+    (Get e.Flow_Rate_Checker e.last_mode condNow) (enumItem "PumpingMode" "Clinician_Bolus"))))
 
 /-- `M_no_fault`:  << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >> -/
 def M_no_fault (e : Env) : Condition := fun condNow =>
@@ -732,18 +797,22 @@ def M_no_fault (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
@@ -752,27 +821,31 @@ def M_no_fault (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker
-    e.num_settled condNow))) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.BASAL_OVER_INFUSION condNow) trueItem)) (Assert.DSLAnd.conj
-    (Assert.DSLNot.neg (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_UNDER_INFUSION condNow)
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt
+    (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLNot.neg (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_OVER_INFUSION condNow)
     trueItem)) (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.BOLUS_OVER_INFUSION condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLNot.neg
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BOLUS_UNDER_INFUSION condNow) trueItem))
+    e.BASAL_UNDER_INFUSION condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLNot.neg
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BOLUS_OVER_INFUSION condNow) trueItem))
     (Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.SQUARE_OVER_INFUSION condNow) trueItem)) (Assert.DSLNot.neg (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.SQUARE_UNDER_INFUSION condNow) trueItem))))))))
+    e.BOLUS_UNDER_INFUSION condNow) trueItem)) (Assert.DSLAnd.conj (Assert.DSLNot.neg
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_OVER_INFUSION condNow) trueItem))
+    (Assert.DSLNot.neg (Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_UNDER_INFUSION condNow)
+    trueItem))))))))
 
 /-- `same`s guard. -/
 def X_same (e : Env) : Condition := fun condNow =>
@@ -789,20 +862,24 @@ def X_changed (e : Env) : Condition := fun condNow =>
 
 /-- `too_much`s guard. -/
 def X_too_much (e : Env) : Condition := fun condNow =>
-    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (1 / 7200000000 : ℝ))
-    (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + ((1 / 7200000000 : ℝ)
+    + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * (1e-2 : ℝ))) (realOf (GetIn
+    e.downstream_flow_rate e.itm e.value condNow))
 
 /-- `too_little`s guard. -/
 def X_too_little (e : Env) : Condition := fun condNow =>
     Assert.DSLLt.lt (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - (1 / 7200000000 : ℝ))
+    e.Flow_Rate_Checker e.last_setting condNow) - ((1 / 7200000000 : ℝ) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * (1e-2 : ℝ)))
 
 /-- `in_tolerance`s guard. -/
 def X_in_tolerance (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.downstream_flow_rate e.itm e.value
-    condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (1 / 7200000000 : ℝ)))
-    (Assert.DSLLe.le (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (1 /
-    7200000000 : ℝ)) (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow)))
+    condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + ((1 / 7200000000 : ℝ) +
+    realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * (1e-2 : ℝ)))) (Assert.DSLLe.le (realOf
+    (Get e.Flow_Rate_Checker e.last_setting condNow) - ((1 / 7200000000 : ℝ) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * (1e-2 : ℝ))) (realOf (GetIn e.downstream_flow_rate
+    e.itm e.value condNow)))
 
 /-- `is_basal`s guard. -/
 def X_is_basal (e : Env) : Condition := fun condNow =>
@@ -941,38 +1018,45 @@ def D_checking (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ) + (1 : ℕ)))) (realOf
     (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ) + (1 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ) +
+    (1 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ) +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)
+    + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ) + (1 : ℕ))))))))
+    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
+    Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ) + (1 : ℕ))))
+    (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf
+    (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ) + (1 : ℕ))))
+    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s
+    (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time)
+    => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ) +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
     Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
     condNow) (ago e.Period condNow (s + (0 : ℕ) + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode
     condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING
     condNow)) (ago e.Period condNow (s + (0 : ℕ) + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
     e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker
-    e.num_over condNow) + (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun
-    (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
-    (s + (0 : ℕ) + (1 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ),
-    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj
-    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period
-    condNow (s + (0 : ℕ) + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ) + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow))
-    → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
-    (ago e.Period condNow (s + (0 : ℕ) + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))))
-    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
-    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ) +
-    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
-    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)
-    + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
-    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
-    (ago e.Period condNow (s + (0 : ℕ) + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))))))))
+    e.num_under condNow) + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ) + (1 : ℕ)))) (realOf
+    (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))))))
     (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled condNow)))
 
 /-- `each_period`'s condition (its source's occurrence `o`). -/
@@ -991,16 +1075,19 @@ def «compare/serban» (e : Env) : Condition := fun condNow =>
     (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))))
 
-/-- `count/serban`:  << (realOf(I[[downstream_flow_rate::itm::value,now]]) > realOf(I[[Flow_Rate_Checker::last_setting,now]]) + (1 / 7200000000)) or (realOf(I[[downstream_flow_rate::itm::value,now]]) < realOf(I[[Flow_Rate_Checker::last_setting,now]]) - (1 / 7200000000)) or ((realOf(I[[downstream_flow_rate::itm::value,now]] ... >> -/
+/-- `count/serban`:  << (realOf(I[[downstream_flow_rate::itm::value,now]]) > realOf(I[[Flow_Rate_Checker::last_setting,now]]) + ((1 / 7200000000) + (realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 0.01))) or (realOf(I[[downstream_flow_rate::itm::value,now]]) < realOf(I[[Flow_Rate_Checker::last_setting,now]]) - ((1 / 720 ... >> -/
 def «count/serban» (e : Env) : Condition := fun condNow =>
-    Assert.DSLOr.disj (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (1
-    / 7200000000 : ℝ)) (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow)))
-    (Assert.DSLOr.disj (Assert.DSLLt.lt (realOf (GetIn e.downstream_flow_rate e.itm e.value
-    condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (1 / 7200000000 : ℝ)))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.downstream_flow_rate e.itm e.value
-    condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (1 / 7200000000 : ℝ)))
-    (Assert.DSLLe.le (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (1 /
-    7200000000 : ℝ)) (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow)))))
+    Assert.DSLOr.disj (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) +
+    ((1 / 7200000000 : ℝ) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * (1e-2 : ℝ)))
+    (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow))) (Assert.DSLOr.disj
+    (Assert.DSLLt.lt (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow)) (realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) - ((1 / 7200000000 : ℝ) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * (1e-2 : ℝ)))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow)) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) + ((1 / 7200000000 : ℝ) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * (1e-2 : ℝ)))) (Assert.DSLLe.le (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) - ((1 / 7200000000 : ℝ) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) *
+    (1e-2 : ℝ))) (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow)))))
 
 /-- `judge/serban`:  << (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal) or (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus) or (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus) or (((not (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal)) and (not (I[[Flow_Rat ... >> -/
 def «judge/serban» (e : Env) : Condition := fun condNow =>
@@ -1108,18 +1195,22 @@ def «changed/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (1 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
@@ -1128,22 +1219,25 @@ def «changed/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled
-    condNow)))) (Assert.DSLOr.disj (Assert.DSLNot.neg (Assert.DSLEq.eq (GetIn e.pumping_mode e.itm
-    e.value condNow) (Get e.Flow_Rate_Checker e.last_mode condNow))) (Assert.DSLNot.neg
-    (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLLt.lt (0 : ℕ) (valNat (Get
+    e.Flow_Rate_Checker e.num_settled condNow)))) (Assert.DSLOr.disj (Assert.DSLNot.neg
+    (Assert.DSLEq.eq (GetIn e.pumping_mode e.itm e.value condNow) (Get e.Flow_Rate_Checker
+    e.last_mode condNow))) (Assert.DSLNot.neg (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate
+    e.itm e.value condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))))
 
 /-- `changed.1/Q`:  << CHANGED() and valNat(I[[Flow_Rate_Checker::num_settled,now]]) = 0 >> -/
 def «changed.1/Q» (e : Env) : Condition := fun condNow =>
@@ -1252,18 +1346,22 @@ def «changed.5/W» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (GetIn
     e.infusion_flow_rate e.itm e.value condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (GetIn e.infusion_flow_rate
-    e.itm e.value condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (1 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.itm e.value condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (GetIn e.infusion_flow_rate e.itm e.value condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (GetIn e.infusion_flow_rate e.itm e.value
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (GetIn
+    e.infusion_flow_rate e.itm e.value condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
@@ -1272,22 +1370,26 @@ def «changed.5/W» (e : Env) : Condition := fun condNow =>
     e.infusion_flow_rate e.itm e.value condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf
-    (GetIn e.infusion_flow_rate e.itm e.value condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (GetIn e.infusion_flow_rate e.itm e.value
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (GetIn e.infusion_flow_rate
-    e.itm e.value condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow)
-    (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
-    e.SETTING condNow)) (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow))))
+    (GetIn e.infusion_flow_rate e.itm e.value condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (GetIn e.infusion_flow_rate e.itm e.value
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (GetIn e.infusion_flow_rate e.itm e.value condNow)
+    - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (GetIn
+    e.infusion_flow_rate e.itm e.value condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (GetIn
+    e.infusion_flow_rate e.itm e.value condNow))))
 
-/-- `too_much/P`:  << (COUNTS(1) and CURRENT()) and (realOf(I[[downstream_flow_rate::itm::value,now]]) > realOf(I[[Flow_Rate_Checker::last_setting,now]]) + (1 / 7200000000)) >> -/
+/-- `too_much/P`:  << (COUNTS(1) and CURRENT()) and (realOf(I[[downstream_flow_rate::itm::value,now]]) > realOf(I[[Flow_Rate_Checker::last_setting,now]]) + ((1 / 7200000000) + (realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 0.01))) >> -/
 def «too_much/P» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_settled condNow)) → Assert.DSLAnd.conj
@@ -1309,18 +1411,22 @@ def «too_much/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (1 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
@@ -1329,24 +1435,29 @@ def «too_much/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow)
-    (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
-    e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))))
-    (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (1 /
-    7200000000 : ℝ)) (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow)))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow))))) (Assert.DSLLt.lt (realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) + ((1 / 7200000000 : ℝ) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * (1e-2 : ℝ))) (realOf (GetIn e.downstream_flow_rate
+    e.itm e.value condNow)))
 
-/-- `too_much.1/Q`:  << SETTLED(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > realOf(I[[Flow_Rate_Checker::last_setting,now]]) + realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) >> -/
+/-- `too_much.1/Q`:  << SETTLED(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > realOf(I[[Flow_Rate_Checker::last_setting,now]]) + (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + realOf(I[[Flow_Rat ... >> -/
 def «too_much.1/Q» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_settled condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
@@ -1372,18 +1483,22 @@ def «too_much.1/Q» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (1 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
     (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq
     ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
@@ -1392,21 +1507,25 @@ def «too_much.1/Q» (e : Env) : Condition := fun condNow =>
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
-    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under
-    condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get
-    e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
-    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))
-    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))) (Assert.DSLLt.lt (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (realOf (Get e.Flow_Rate_Checker e.MEASURED
-    condNow)))))))
+    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
+    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
+    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
+    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))))))) (Assert.DSLLt.lt (realOf
+    (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (realOf
+    (Get e.Flow_Rate_Checker e.MEASURED condNow)))))))
 
 /-- `too_much.1/W`:  << ((forall s~Nat are s < valNat((I[[Flow_Rate_Checker::num_settled,now]] + 1)) implies ((I[[Flow_Rate_Checker::MODE,now]])^(-(s + 0)) = I[[Flow_Rate_Checker::last_mode,now]] and (realOf(I[[Flow_Rate_Checker::SETTING,now]]))^(-(s + 0)) = realOf(I[[Flow_Rate_Checker::last_setting,now]]))) and (I[[Flow_R ... >> -/
 def «too_much.1/W» (e : Env) : Condition := fun condNow =>
@@ -1434,19 +1553,22 @@ def «too_much.1/W» (e : Env) : Condition := fun condNow =>
     Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt
-    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))
-    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
-    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun
+    (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
+    (s + (1 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat
+    (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq
+    ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
     (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
     Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
     (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq
     ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
@@ -1455,23 +1577,27 @@ def «too_much.1/W» (e : Env) : Condition := fun condNow =>
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
-    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under
-    condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get
-    e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
-    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))
-    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))) (Assert.DSLLt.lt (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (realOf (Get e.Flow_Rate_Checker e.MEASURED
-    condNow)))))))
+    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
+    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
+    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
+    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))))))) (Assert.DSLLt.lt (realOf
+    (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (realOf
+    (Get e.Flow_Rate_Checker e.MEASURED condNow)))))))
 
-/-- `too_much.2/Q`:  << SETTLED(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(0) and UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > realOf(I[[Flow_Rate_Checker::last_setting,now]]) + realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) >> -/
+/-- `too_much.2/Q`:  << SETTLED(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(0) and UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > realOf(I[[Flow_Rate_Checker::last_setting,now]]) + (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + realOf(I[[Flow_Rat ... >> -/
 def «too_much.2/Q» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_settled condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
@@ -1497,18 +1623,22 @@ def «too_much.2/Q» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
     (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq
     ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
@@ -1517,21 +1647,25 @@ def «too_much.2/Q» (e : Env) : Condition := fun condNow =>
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
-    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under
-    condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get
-    e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
-    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))
-    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))) (Assert.DSLLt.lt (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (realOf (Get e.Flow_Rate_Checker e.MEASURED
-    condNow)))))))
+    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
+    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
+    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
+    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))))))) (Assert.DSLLt.lt (realOf
+    (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (realOf
+    (Get e.Flow_Rate_Checker e.MEASURED condNow)))))))
 
 /-- `too_much.2/W`:  << SETTLED(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and (((forall s~Nat are s < valNat((I[[Flow_Rate_Checker::num_over,now]] + 1)) implies ((I[[Flow_Rate_Checker::MODE,now]])^(-(s + 0)) = I[[Flow_Rate_Checker::last_mode,now]] and (realOf(I[[Flow_Rate_Checker::SETTING,now ... >> -/
 def «too_much.2/W» (e : Env) : Condition := fun condNow =>
@@ -1559,19 +1693,22 @@ def «too_much.2/W» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow + (1 : Set Item))) → Assert.DSLLt.lt (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
-    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_over condNow + (1 : Set Item)) + (1 : ℕ)) → Assert.DSLAnd.conj
+    e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun
+    (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
+    (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat
+    (Get e.Flow_Rate_Checker e.num_over condNow + (1 : Set Item)) + (1 : ℕ)) → Assert.DSLAnd.conj
     (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period
     condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s
     + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow + (1 : Set Item)) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf
+    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
     (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq
     ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
@@ -1580,21 +1717,25 @@ def «too_much.2/W» (e : Env) : Condition := fun condNow =>
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
-    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under
-    condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get
-    e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
-    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))
-    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))) (Assert.DSLLt.lt (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (realOf (Get e.Flow_Rate_Checker e.MEASURED
-    condNow)))))))
+    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
+    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
+    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
+    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))))))) (Assert.DSLLt.lt (realOf
+    (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) (realOf
+    (Get e.Flow_Rate_Checker e.MEASURED condNow)))))))
 
 /-- `too_much.3/W`:  << (SETTLED(0) and OVERS(0) and (((forall s~Nat are s < valNat(0) implies ((I[[Flow_Rate_Checker::MODE,now]])^(-(s + 0)) = I[[Flow_Rate_Checker::last_mode,now]] and (realOf(I[[Flow_Rate_Checker::SETTING,now]]))^(-(s + 0)) = realOf(I[[Flow_Rate_Checker::last_setting,now]]))) and (forall s~Nat are s < va ... >> -/
 def «too_much.3/W» (e : Env) : Condition := fun condNow =>
@@ -1618,18 +1759,22 @@ def «too_much.3/W» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (0 : Set Item)) →
     Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
     condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
@@ -1637,23 +1782,26 @@ def «too_much.3/W» (e : Env) : Condition := fun condNow =>
     (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
     condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (0 : Set Item)) → Assert.DSLLt.lt ((fun
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
-    (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (0 : Set Item) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (0 : Set Item) + (1 : ℕ)) → Assert.DSLLt.lt
-    ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period
-    condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))))) (Assert.DSLAnd.conj
-    (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow) (Get
+    (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (0 : Set Item) + (1 : ℕ)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period
+    condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun
+    (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s
+    + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (0 : Set Item) + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))
+    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))))))
+    (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled
+    condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow) (Get
     e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
     e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))))
 
-/-- `too_little/P`:  << (COUNTS(1) and CURRENT()) and (realOf(I[[downstream_flow_rate::itm::value,now]]) < realOf(I[[Flow_Rate_Checker::last_setting,now]]) - (1 / 7200000000)) >> -/
+/-- `too_little/P`:  << (COUNTS(1) and CURRENT()) and (realOf(I[[downstream_flow_rate::itm::value,now]]) < realOf(I[[Flow_Rate_Checker::last_setting,now]]) - ((1 / 7200000000) + (realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 0.01))) >> -/
 def «too_little/P» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_settled condNow)) → Assert.DSLAnd.conj
@@ -1675,18 +1823,22 @@ def «too_little/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (1 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
@@ -1695,24 +1847,29 @@ def «too_little/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow)
-    (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
-    e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))))
-    (Assert.DSLLt.lt (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - (1 / 7200000000 : ℝ)))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow))))) (Assert.DSLLt.lt (realOf (GetIn
+    e.downstream_flow_rate e.itm e.value condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) - ((1 / 7200000000 : ℝ) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) *
+    (1e-2 : ℝ))))
 
-/-- `too_little.1/Q`:  << SETTLED(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) < realOf(I[[Flow_Rate_Checker::last_setting,now]]) - realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) >> -/
+/-- `too_little.1/Q`:  << SETTLED(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) < realOf(I[[Flow_Rate_Checker::last_setting,now]]) - (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + realOf(I[[Flow_Rat ... >> -/
 def «too_little.1/Q» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_settled condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
@@ -1738,18 +1895,22 @@ def «too_little.1/Q» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (1 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
     (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq
     ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
@@ -1758,20 +1919,25 @@ def «too_little.1/Q» (e : Env) : Condition := fun condNow =>
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
-    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under
-    condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get
-    e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
-    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))
-    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))) (Assert.DSLLt.lt (realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))))
+    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
+    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
+    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
+    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))))))) (Assert.DSLLt.lt (realOf
+    (Get e.Flow_Rate_Checker e.MEASURED condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf
+    (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))
 
 /-- `too_little.1/W`:  << ((forall s~Nat are s < valNat((I[[Flow_Rate_Checker::num_settled,now]] + 1)) implies ((I[[Flow_Rate_Checker::MODE,now]])^(-(s + 0)) = I[[Flow_Rate_Checker::last_mode,now]] and (realOf(I[[Flow_Rate_Checker::SETTING,now]]))^(-(s + 0)) = realOf(I[[Flow_Rate_Checker::last_setting,now]]))) and (I[[Flow_R ... >> -/
 def «too_little.1/W» (e : Env) : Condition := fun condNow =>
@@ -1799,19 +1965,22 @@ def «too_little.1/W» (e : Env) : Condition := fun condNow =>
     Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt
-    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))
-    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
-    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun
+    (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
+    (s + (1 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat
+    (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq
+    ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
     (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
     Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
     (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq
     ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
@@ -1820,22 +1989,27 @@ def «too_little.1/W» (e : Env) : Condition := fun condNow =>
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
-    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under
-    condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get
-    e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
-    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))
-    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))) (Assert.DSLLt.lt (realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))))
+    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
+    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
+    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
+    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))))))) (Assert.DSLLt.lt (realOf
+    (Get e.Flow_Rate_Checker e.MEASURED condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf
+    (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))
 
-/-- `too_little.2/Q`:  << SETTLED(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(0) and UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) < realOf(I[[Flow_Rate_Checker::last_setting,now]]) - realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) >> -/
+/-- `too_little.2/Q`:  << SETTLED(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(0) and UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) < realOf(I[[Flow_Rate_Checker::last_setting,now]]) - (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + realOf(I[[Flow_Rat ... >> -/
 def «too_little.2/Q» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_settled condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
@@ -1861,18 +2035,22 @@ def «too_little.2/Q» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
     (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq
     ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
@@ -1881,20 +2059,25 @@ def «too_little.2/Q» (e : Env) : Condition := fun condNow =>
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
-    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under
-    condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get
-    e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
-    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))
-    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))) (Assert.DSLLt.lt (realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))))
+    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
+    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
+    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
+    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))))))) (Assert.DSLLt.lt (realOf
+    (Get e.Flow_Rate_Checker e.MEASURED condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf
+    (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))
 
 /-- `too_little.2/W`:  << SETTLED(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and (((forall s~Nat are s < valNat(0) implies ((I[[Flow_Rate_Checker::MODE,now]])^(-(s + 0)) = I[[Flow_Rate_Checker::last_mode,now]] and (realOf(I[[Flow_Rate_Checker::SETTING,now]]))^(-(s + 0)) = realOf(I[[Flow_Rate_Che ... >> -/
 def «too_little.2/W» (e : Env) : Condition := fun condNow =>
@@ -1921,40 +2104,47 @@ def «too_little.2/W» (e : Env) : Condition := fun condNow =>
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s
     + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (0 : Set Item)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
-    Assert.DSLLt.lt s (valNat (0 : Set Item) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
-    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
-    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
-    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
-    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
-    Assert.DSLLt.lt s (valNat (0 : Set Item) + (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
-    (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq
-    ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
-    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
-    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
-    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (0 : Set Item) +
+    (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker
+    e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode
+    condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING
+    condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (0 : Set Item) + (1 : ℕ)) → Assert.DSLLt.lt
+    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun
+    (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
+    (s + (0 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period
+    condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun
+    (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s
+    + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
-    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under
-    condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get
-    e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
-    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))
-    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))) (Assert.DSLLt.lt (realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))))
+    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
+    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
+    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
+    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))))))) (Assert.DSLLt.lt (realOf
+    (Get e.Flow_Rate_Checker e.MEASURED condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf
+    (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))
 
 /-- `too_little.3/W`:  << (SETTLED(0) and OVERS(0) and (((forall s~Nat are s < valNat((I[[Flow_Rate_Checker::num_under,now]] + 1)) implies ((I[[Flow_Rate_Checker::MODE,now]])^(-(s + 0)) = I[[Flow_Rate_Checker::last_mode,now]] and (realOf(I[[Flow_Rate_Checker::SETTING,now]]))^(-(s + 0)) = realOf(I[[Flow_Rate_Checker::last_set ... >> -/
 def «too_little.3/W» (e : Env) : Condition := fun condNow =>
@@ -1978,18 +2168,22 @@ def «too_little.3/W» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow + (1 : Set Item))) → Assert.DSLAnd.conj (Assert.DSLEq.eq
     ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
@@ -1999,23 +2193,27 @@ def «too_little.3/W» (e : Env) : Condition := fun condNow =>
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow + (1 : Set Item))) →
     Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
     (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
-    realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))))
-    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_under condNow + (1 : Set Item)) + (1 : ℕ)) → Assert.DSLAnd.conj
-    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period
-    condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun
-    (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s
-    + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
-    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow + (1 : Set Item)) +
-    (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED
-    condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))))))))
-    (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled
-    condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow) (Get
-    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
-    e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))))
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow + (1 : Set
+    Item)) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get
+    e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
+    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow + (1 : Set Item)) + (1 : ℕ)) → Assert.DSLLt.lt ((fun
+    (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
+    (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt
+    (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode
+    condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow)))))
 
-/-- `in_tolerance/P`:  << (COUNTS(1) and CURRENT()) and ((realOf(I[[downstream_flow_rate::itm::value,now]]) <= realOf(I[[Flow_Rate_Checker::last_setting,now]]) + (1 / 7200000000)) and (realOf(I[[downstream_flow_rate::itm::value,now]]) >= realOf(I[[Flow_Rate_Checker::last_setting,now]]) - (1 / 7200000000))) >> -/
+/-- `in_tolerance/P`:  << (COUNTS(1) and CURRENT()) and ((realOf(I[[downstream_flow_rate::itm::value,now]]) <= realOf(I[[Flow_Rate_Checker::last_setting,now]]) + ((1 / 7200000000) + (realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 0.01))) and (realOf(I[[downstream_flow_rate::itm::value,now]]) >= realOf(I[[Flow_Rate_Checke ... >> -/
 def «in_tolerance/P» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_settled condNow)) → Assert.DSLAnd.conj
@@ -2037,18 +2235,22 @@ def «in_tolerance/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (1 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
@@ -2057,26 +2259,31 @@ def «in_tolerance/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow)
-    (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
-    e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))))
-    (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn e.downstream_flow_rate e.itm e.value
-    condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (1 / 7200000000 : ℝ)))
-    (Assert.DSLLe.le (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (1 /
-    7200000000 : ℝ)) (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow))))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
+    e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow))))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf
+    (GetIn e.downstream_flow_rate e.itm e.value condNow)) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) + ((1 / 7200000000 : ℝ) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * (1e-2 : ℝ)))) (Assert.DSLLe.le (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) - ((1 / 7200000000 : ℝ) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) *
+    (1e-2 : ℝ))) (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow))))
 
-/-- `in_tolerance.1/Q`:  << SETTLED(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and UNDERS(1) and not (realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > realOf(I[[Flow_Rate_Checker::last_setting,now]]) + realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])) and not (realOf ... >> -/
+/-- `in_tolerance.1/Q`:  << SETTLED(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and UNDERS(1) and not (realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > realOf(I[[Flow_Rate_Checker::last_setting,now]]) + (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + realOf(I[[Flo ... >> -/
 def «in_tolerance.1/Q» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_settled condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
@@ -2102,18 +2309,22 @@ def «in_tolerance.1/Q» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (1 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
     (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq
     ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
@@ -2122,23 +2333,30 @@ def «in_tolerance.1/Q» (e : Env) : Condition := fun condNow =>
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
-    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under
-    condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get
-    e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
-    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))
-    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))) (Assert.DSLAnd.conj (Assert.DSLNot.neg
-    (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)))) (Assert.DSLNot.neg (Assert.DSLLt.lt (realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))))))
+    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
+    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
+    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
+    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))))))) (Assert.DSLAnd.conj
+    (Assert.DSLNot.neg (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) +
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) (realOf (Get e.Flow_Rate_Checker e.MEASURED
+    condNow)))) (Assert.DSLNot.neg (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.MEASURED
+    condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))))
 
 /-- `in_tolerance.1/W`:  << ((forall s~Nat are s < valNat((I[[Flow_Rate_Checker::num_settled,now]] + 1)) implies ((I[[Flow_Rate_Checker::MODE,now]])^(-(s + 0)) = I[[Flow_Rate_Checker::last_mode,now]] and (realOf(I[[Flow_Rate_Checker::SETTING,now]]))^(-(s + 0)) = realOf(I[[Flow_Rate_Checker::last_setting,now]]))) and (I[[Flow_R ... >> -/
 def «in_tolerance.1/W» (e : Env) : Condition := fun condNow =>
@@ -2166,19 +2384,22 @@ def «in_tolerance.1/W» (e : Env) : Condition := fun condNow =>
     Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt
-    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))
-    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
-    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun
+    (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
+    (s + (1 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat
+    (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq
+    ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
     (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
     Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
     (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq
     ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
@@ -2187,25 +2408,32 @@ def «in_tolerance.1/W» (e : Env) : Condition := fun condNow =>
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
-    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under
-    condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get
-    e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
-    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))
-    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))) (Assert.DSLAnd.conj (Assert.DSLNot.neg
-    (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)))) (Assert.DSLNot.neg (Assert.DSLLt.lt (realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))))))
+    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
+    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
+    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
+    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))))))) (Assert.DSLAnd.conj
+    (Assert.DSLNot.neg (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) +
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) (realOf (Get e.Flow_Rate_Checker e.MEASURED
+    condNow)))) (Assert.DSLNot.neg (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.MEASURED
+    condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))))
 
-/-- `in_tolerance.2/Q`:  << SETTLED(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(0) and UNDERS(1) and not (realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > realOf(I[[Flow_Rate_Checker::last_setting,now]]) + realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])) and not (realOf ... >> -/
+/-- `in_tolerance.2/Q`:  << SETTLED(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(0) and UNDERS(1) and not (realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > realOf(I[[Flow_Rate_Checker::last_setting,now]]) + (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + realOf(I[[Flo ... >> -/
 def «in_tolerance.2/Q» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_settled condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow
@@ -2231,18 +2459,22 @@ def «in_tolerance.2/Q» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
     (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq
     ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
@@ -2251,23 +2483,30 @@ def «in_tolerance.2/Q» (e : Env) : Condition := fun condNow =>
     (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
-    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under
-    condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get
-    e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
-    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))
-    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))) (Assert.DSLAnd.conj (Assert.DSLNot.neg
-    (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)))) (Assert.DSLNot.neg (Assert.DSLLt.lt (realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))))))
+    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
+    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
+    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
+    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))))))) (Assert.DSLAnd.conj
+    (Assert.DSLNot.neg (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) +
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) (realOf (Get e.Flow_Rate_Checker e.MEASURED
+    condNow)))) (Assert.DSLNot.neg (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.MEASURED
+    condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))))
 
 /-- `in_tolerance.2/W`:  << SETTLED(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and (((forall s~Nat are s < valNat(0) implies ((I[[Flow_Rate_Checker::MODE,now]])^(-(s + 0)) = I[[Flow_Rate_Checker::last_mode,now]] and (realOf(I[[Flow_Rate_Checker::SETTING,now]]))^(-(s + 0)) = realOf(I[[Flow_Rate_Che ... >> -/
 def «in_tolerance.2/W» (e : Env) : Condition := fun condNow =>
@@ -2294,43 +2533,52 @@ def «in_tolerance.2/W» (e : Env) : Condition := fun condNow =>
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s
     + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (0 : Set Item)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
-    Assert.DSLLt.lt s (valNat (0 : Set Item) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
-    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
-    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
-    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
-    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
-    Assert.DSLLt.lt s (valNat (0 : Set Item) + (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s
-    (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq
-    ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
-    (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
-    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
-    (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (0 : Set Item) +
+    (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker
+    e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode
+    condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING
+    condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (0 : Set Item) + (1 : ℕ)) → Assert.DSLLt.lt
+    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun
+    (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
+    (s + (0 : ℕ)))))))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj
+    (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period
+    condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun
+    (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s
+    + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun
     (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow
-    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg
-    (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under
-    condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get
-    e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get
-    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get
-    e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
-    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ))))
-    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))) (Assert.DSLAnd.conj (Assert.DSLNot.neg
-    (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf (Get
-    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)))) (Assert.DSLNot.neg (Assert.DSLLt.lt (realOf (Get
-    e.Flow_Rate_Checker e.MEASURED condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)))))))))
+    (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
+    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
+    condNow) (ago e.Period condNow (s + (1 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
+    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
+    (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
+    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
+    e.MEASURED condNow)) (ago e.Period condNow (s + (1 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) - (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))))))) (Assert.DSLAnd.conj
+    (Assert.DSLNot.neg (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) +
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) (realOf (Get e.Flow_Rate_Checker e.MEASURED
+    condNow)))) (Assert.DSLNot.neg (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.MEASURED
+    condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))))
 
 /-- `basal_over/P`:  << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal) and ((I[[Flow_Rate_Checker::num_over,now]] > 60000 + 1) or (((I[[Flow_Rate_Checker::num_settled,now]] > 200) and (I[[Flow_Rate_Checker::num_over,now]] > 0) ... >> -/
 def «basal_over/P» (e : Env) : Condition := fun condNow =>
@@ -2354,18 +2602,22 @@ def «basal_over/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
@@ -2374,29 +2626,32 @@ def «basal_over/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker
-    e.num_settled condNow))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq (Get e.Flow_Rate_Checker
-    e.last_mode condNow) (enumItem "PumpingMode" "Basal"))))) (Assert.DSLOr.disj (Assert.DSLLt.lt
-    ((60000 : Set Item) + (1 : Set Item)) (Get e.Flow_Rate_Checker e.num_over condNow))
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLt.lt (200 : Set Item) (Get
-    e.Flow_Rate_Checker e.num_settled condNow)) (Assert.DSLLt.lt (0 : Set Item) (Get
-    e.Flow_Rate_Checker e.num_over condNow))) (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) * (2 : ℝ)) (realOf (GetIn e.downstream_flow_rate e.itm e.value
-    condNow)))))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt
+    (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow) (Get
+    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
+    e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq
+    (Get e.Flow_Rate_Checker e.last_mode condNow) (enumItem "PumpingMode" "Basal")))))
+    (Assert.DSLOr.disj (Assert.DSLLt.lt ((60000 : Set Item) + (1 : Set Item)) (Get
+    e.Flow_Rate_Checker e.num_over condNow)) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (200 : Set Item) (Get e.Flow_Rate_Checker e.num_settled condNow))
+    (Assert.DSLLt.lt (0 : Set Item) (Get e.Flow_Rate_Checker e.num_over condNow))) (Assert.DSLLt.lt
+    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * (2 : ℝ)) (realOf (GetIn
+    e.downstream_flow_rate e.itm e.value condNow)))))
 
 /-- `basal_overinfusion/M`:  << I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true >> -/
 def «basal_overinfusion/M» (e : Env) : Condition := fun condNow =>
@@ -2424,18 +2679,22 @@ def «basal_under/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
@@ -2444,29 +2703,32 @@ def «basal_under/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker
-    e.num_settled condNow))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq (Get e.Flow_Rate_Checker
-    e.last_mode condNow) (enumItem "PumpingMode" "Basal"))))) (Assert.DSLOr.disj (Assert.DSLLt.lt
-    ((60000 : Set Item) + (1 : Set Item)) (Get e.Flow_Rate_Checker e.num_under condNow))
-    (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLt.lt (200 : Set Item) (Get
-    e.Flow_Rate_Checker e.num_settled condNow)) (Assert.DSLLe.le (realOf (GetIn
-    e.downstream_flow_rate e.itm e.value condNow) - (1 / 36000000000 : ℝ)) (0 : ℕ)))
-    (Assert.DSLLt.lt (0 : ℕ) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (1 /
-    36000000000 : ℝ) * (2 : ℝ)))))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt
+    (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow) (Get
+    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
+    e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq
+    (Get e.Flow_Rate_Checker e.last_mode condNow) (enumItem "PumpingMode" "Basal")))))
+    (Assert.DSLOr.disj (Assert.DSLLt.lt ((60000 : Set Item) + (1 : Set Item)) (Get
+    e.Flow_Rate_Checker e.num_under condNow)) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (200 : Set Item) (Get e.Flow_Rate_Checker e.num_settled condNow))
+    (Assert.DSLLe.le (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow) - (1 /
+    36000000000 : ℝ)) (0 : ℕ))) (Assert.DSLLt.lt (0 : ℕ) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) - (1 / 36000000000 : ℝ) * (2 : ℝ)))))
 
 /-- `basal_underinfusion/M`:  << I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true >> -/
 def «basal_underinfusion/M» (e : Env) : Condition := fun condNow =>
@@ -2494,18 +2756,22 @@ def «bolus_over/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
@@ -2514,29 +2780,32 @@ def «bolus_over/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker
-    e.num_settled condNow))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq (Get e.Flow_Rate_Checker
-    e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))))) (Assert.DSLOr.disj
-    (Assert.DSLLt.lt ((2000 : Set Item) + (1 : Set Item)) (Get e.Flow_Rate_Checker e.num_over
-    condNow)) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLt.lt (200 : Set Item) (Get
-    e.Flow_Rate_Checker e.num_settled condNow)) (Assert.DSLLt.lt (0 : Set Item) (Get
-    e.Flow_Rate_Checker e.num_over condNow))) (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) * (2 : ℝ)) (realOf (GetIn e.downstream_flow_rate e.itm e.value
-    condNow)))))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt
+    (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow) (Get
+    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
+    e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq
+    (Get e.Flow_Rate_Checker e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus")))))
+    (Assert.DSLOr.disj (Assert.DSLLt.lt ((2000 : Set Item) + (1 : Set Item)) (Get
+    e.Flow_Rate_Checker e.num_over condNow)) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (200 : Set Item) (Get e.Flow_Rate_Checker e.num_settled condNow))
+    (Assert.DSLLt.lt (0 : Set Item) (Get e.Flow_Rate_Checker e.num_over condNow))) (Assert.DSLLt.lt
+    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * (2 : ℝ)) (realOf (GetIn
+    e.downstream_flow_rate e.itm e.value condNow)))))
 
 /-- `bolus_overinfusion/M`:  << I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true >> -/
 def «bolus_overinfusion/M» (e : Env) : Condition := fun condNow =>
@@ -2564,18 +2833,22 @@ def «bolus_under/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
@@ -2584,29 +2857,32 @@ def «bolus_under/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker
-    e.num_settled condNow))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq (Get e.Flow_Rate_Checker
-    e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus"))))) (Assert.DSLOr.disj
-    (Assert.DSLLt.lt ((2000 : Set Item) + (1 : Set Item)) (Get e.Flow_Rate_Checker e.num_under
-    condNow)) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLt.lt (200 : Set Item) (Get
-    e.Flow_Rate_Checker e.num_settled condNow)) (Assert.DSLLe.le (realOf (GetIn
-    e.downstream_flow_rate e.itm e.value condNow) - (1 / 36000000000 : ℝ)) (0 : ℕ)))
-    (Assert.DSLLt.lt (0 : ℕ) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (1 /
-    36000000000 : ℝ) * (2 : ℝ)))))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt
+    (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow) (Get
+    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
+    e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq
+    (Get e.Flow_Rate_Checker e.last_mode condNow) (enumItem "PumpingMode" "Patient_Bolus")))))
+    (Assert.DSLOr.disj (Assert.DSLLt.lt ((2000 : Set Item) + (1 : Set Item)) (Get
+    e.Flow_Rate_Checker e.num_under condNow)) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (200 : Set Item) (Get e.Flow_Rate_Checker e.num_settled condNow))
+    (Assert.DSLLe.le (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow) - (1 /
+    36000000000 : ℝ)) (0 : ℕ))) (Assert.DSLLt.lt (0 : ℕ) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) - (1 / 36000000000 : ℝ) * (2 : ℝ)))))
 
 /-- `bolus_underinfusion/M`:  << I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true >> -/
 def «bolus_underinfusion/M» (e : Env) : Condition := fun condNow =>
@@ -2634,18 +2910,22 @@ def «square_bolus_over/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
@@ -2654,29 +2934,32 @@ def «square_bolus_over/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker
-    e.num_settled condNow))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq (Get e.Flow_Rate_Checker
-    e.last_mode condNow) (enumItem "PumpingMode" "Clinician_Bolus"))))) (Assert.DSLOr.disj
-    (Assert.DSLLt.lt ((12000 : Set Item) + (1 : Set Item)) (Get e.Flow_Rate_Checker e.num_over
-    condNow)) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLt.lt (200 : Set Item) (Get
-    e.Flow_Rate_Checker e.num_settled condNow)) (Assert.DSLLt.lt (0 : Set Item) (Get
-    e.Flow_Rate_Checker e.num_over condNow))) (Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) * (2 : ℝ)) (realOf (GetIn e.downstream_flow_rate e.itm e.value
-    condNow)))))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt
+    (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow) (Get
+    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
+    e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq
+    (Get e.Flow_Rate_Checker e.last_mode condNow) (enumItem "PumpingMode" "Clinician_Bolus")))))
+    (Assert.DSLOr.disj (Assert.DSLLt.lt ((12000 : Set Item) + (1 : Set Item)) (Get
+    e.Flow_Rate_Checker e.num_over condNow)) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (200 : Set Item) (Get e.Flow_Rate_Checker e.num_settled condNow))
+    (Assert.DSLLt.lt (0 : Set Item) (Get e.Flow_Rate_Checker e.num_over condNow))) (Assert.DSLLt.lt
+    (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * (2 : ℝ)) (realOf (GetIn
+    e.downstream_flow_rate e.itm e.value condNow)))))
 
 /-- `square_bolus_overinfusion/M`:  << I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true >> -/
 def «square_bolus_overinfusion/M» (e : Env) : Condition := fun condNow =>
@@ -2704,18 +2987,22 @@ def «square_bolus_under/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_over condNow)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) + realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)) ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago
-    e.Period condNow (s + (0 : ℕ)))))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ),
+    e.last_setting condNow) + (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
+    condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get
+    e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) =>
+    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
     Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_over condNow) +
-    (1 : ℕ)) → Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + realOf
-    (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) ((fun (condNow : Time) =>
-    realOf (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
+    Assert.DSLLt.lt (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) + (realOf (Get
+    e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))) ((fun (condNow : Time) => realOf (Get
+    e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ))))))))
     (Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow :
     Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get
@@ -2724,29 +3011,32 @@ def «square_bolus_under/P» (e : Env) : Condition := fun condNow =>
     e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
     e.Flow_Rate_Checker e.num_under condNow)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf
     (Get e.Flow_Rate_Checker e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow) - realOf (Get e.iPCA_Properties
-    e.Commanded_Drug_Flow_Rate_Tolerance condNow)))) (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀
-    (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
-    Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun (condNow : Time) => Get e.Flow_Rate_Checker e.MODE
-    condNow) (ago e.Period condNow (s + (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow))
-    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting
-    condNow)))) (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow)
-    + (1 : ℕ)) → Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker
-    e.MEASURED condNow)) (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker
-    e.last_setting condNow) - realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance
-    condNow)))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (valNat (Get e.Flow_Rate_Checker
-    e.num_settled condNow))) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
-    e.Flow_Rate_Checker e.MODE condNow) (Get e.Flow_Rate_Checker e.last_mode condNow))
-    (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (realOf (Get
-    e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq (Get e.Flow_Rate_Checker
-    e.last_mode condNow) (enumItem "PumpingMode" "Clinician_Bolus"))))) (Assert.DSLOr.disj
-    (Assert.DSLLt.lt ((12000 : Set Item) + (1 : Set Item)) (Get e.Flow_Rate_Checker e.num_under
-    condNow)) (Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLLt.lt (200 : Set Item) (Get
-    e.Flow_Rate_Checker e.num_settled condNow)) (Assert.DSLLe.le (realOf (GetIn
-    e.downstream_flow_rate e.itm e.value condNow) - (1 / 36000000000 : ℝ)) (0 : ℕ)))
-    (Assert.DSLLt.lt (0 : ℕ) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) - (1 /
-    36000000000 : ℝ) * (2 : ℝ)))))
+    e.Flow_Rate_Checker e.last_setting condNow) - (realOf (Get e.iPCA_Properties
+    e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get e.Flow_Rate_Checker e.last_setting
+    condNow) * realOf (Get e.iPCA_Properties e.Measured_Drug_Flow_Rate_Tolerance condNow)))))
+    (Assert.DSLNot.neg (Assert.DSLAnd.conj (∀ (s : ℕ), Assert.DSLLt.lt s (valNat (Get
+    e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) → Assert.DSLAnd.conj (Assert.DSLEq.eq ((fun
+    (condNow : Time) => Get e.Flow_Rate_Checker e.MODE condNow) (ago e.Period condNow (s +
+    (0 : ℕ)))) (Get e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq ((fun (condNow :
+    Time) => realOf (Get e.Flow_Rate_Checker e.SETTING condNow)) (ago e.Period condNow (s +
+    (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (∀ (s : ℕ),
+    Assert.DSLLt.lt s (valNat (Get e.Flow_Rate_Checker e.num_under condNow) + (1 : ℕ)) →
+    Assert.DSLLt.lt ((fun (condNow : Time) => realOf (Get e.Flow_Rate_Checker e.MEASURED condNow))
+    (ago e.Period condNow (s + (0 : ℕ)))) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow) -
+    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow) + realOf (Get
+    e.Flow_Rate_Checker e.last_setting condNow) * realOf (Get e.iPCA_Properties
+    e.Measured_Drug_Flow_Rate_Tolerance condNow))))))))) (Assert.DSLAnd.conj (Assert.DSLLt.lt
+    (0 : ℕ) (valNat (Get e.Flow_Rate_Checker e.num_settled condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Flow_Rate_Checker e.MODE condNow) (Get
+    e.Flow_Rate_Checker e.last_mode condNow)) (Assert.DSLEq.eq (realOf (Get e.Flow_Rate_Checker
+    e.SETTING condNow)) (realOf (Get e.Flow_Rate_Checker e.last_setting condNow)))) (Assert.DSLEq.eq
+    (Get e.Flow_Rate_Checker e.last_mode condNow) (enumItem "PumpingMode" "Clinician_Bolus")))))
+    (Assert.DSLOr.disj (Assert.DSLLt.lt ((12000 : Set Item) + (1 : Set Item)) (Get
+    e.Flow_Rate_Checker e.num_under condNow)) (Assert.DSLAnd.conj (Assert.DSLAnd.conj
+    (Assert.DSLLt.lt (200 : Set Item) (Get e.Flow_Rate_Checker e.num_settled condNow))
+    (Assert.DSLLe.le (realOf (GetIn e.downstream_flow_rate e.itm e.value condNow) - (1 /
+    36000000000 : ℝ)) (0 : ℕ))) (Assert.DSLLt.lt (0 : ℕ) (realOf (Get e.Flow_Rate_Checker
+    e.last_setting condNow) - (1 / 36000000000 : ℝ) * (2 : ℝ)))))
 
 /-- `square_bolus_underinfusion/M`:  << I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true >> -/
 def «square_bolus_underinfusion/M» (e : Env) : Condition := fun condNow =>
@@ -2898,23 +3188,23 @@ open FRC_2.Flow_Rate_Checker.i in
 section
 theorem «tri:changed.1» (e : Env) (a : Occurrence) (h : «sem:changed.1» e a) :
     Triple («changed/P» e) a («changed.1/Q» e) :=
-  reduce_assignment h (fun t h => («changed.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («changed.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:changed.2» (e : Env) (a : Occurrence) (h : «sem:changed.2» e a) :
     Triple («changed.1/Q» e) a («changed.2/Q» e) :=
-  reduce_assignment h (fun t h => («changed.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («changed.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:changed.3» (e : Env) (a : Occurrence) (h : «sem:changed.3» e a) :
     Triple («changed.2/Q» e) a («changed.3/Q» e) :=
-  reduce_assignment h (fun t h => («changed.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («changed.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:changed.4» (e : Env) (a : Occurrence) (h : «sem:changed.4» e a) :
     Triple («changed.3/Q» e) a («changed.4/Q» e) :=
-  reduce_assignment h (fun t h => («changed.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («changed.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:changed.5» (e : Env) (a : Occurrence) (h : «sem:changed.5» e a) :
     Triple («changed.4/Q» e) a (M_count e) :=
-  reduce_assignment h (fun t h => («changed.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («changed.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:changed» (e : Env) (a : Occurrence) (h : «sem:changed» e a) :
     Triple («changed/P» e) a (M_count e) :=
@@ -2925,15 +3215,15 @@ theorem «tri:changed» (e : Env) (a : Occurrence) (h : «sem:changed» e a) :
 
 theorem «tri:too_much.1» (e : Env) (a : Occurrence) (h : «sem:too_much.1» e a) :
     Triple («too_much/P» e) a («too_much.1/Q» e) :=
-  reduce_assignment h (fun t h => («too_much.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («too_much.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:too_much.2» (e : Env) (a : Occurrence) (h : «sem:too_much.2» e a) :
     Triple («too_much.1/Q» e) a («too_much.2/Q» e) :=
-  reduce_assignment h (fun t h => («too_much.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («too_much.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:too_much.3» (e : Env) (a : Occurrence) (h : «sem:too_much.3» e a) :
     Triple («too_much.2/Q» e) a (M_judge e) :=
-  reduce_assignment h (fun t h => («too_much.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («too_much.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:too_much» (e : Env) (a : Occurrence) (h : «sem:too_much» e a) :
     Triple («too_much/P» e) a (M_judge e) :=
@@ -2944,15 +3234,15 @@ theorem «tri:too_much» (e : Env) (a : Occurrence) (h : «sem:too_much» e a) :
 
 theorem «tri:too_little.1» (e : Env) (a : Occurrence) (h : «sem:too_little.1» e a) :
     Triple («too_little/P» e) a («too_little.1/Q» e) :=
-  reduce_assignment h (fun t h => («too_little.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («too_little.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:too_little.2» (e : Env) (a : Occurrence) (h : «sem:too_little.2» e a) :
     Triple («too_little.1/Q» e) a («too_little.2/Q» e) :=
-  reduce_assignment h (fun t h => («too_little.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («too_little.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:too_little.3» (e : Env) (a : Occurrence) (h : «sem:too_little.3» e a) :
     Triple («too_little.2/Q» e) a (M_judge e) :=
-  reduce_assignment h (fun t h => («too_little.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («too_little.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:too_little» (e : Env) (a : Occurrence) (h : «sem:too_little» e a) :
     Triple («too_little/P» e) a (M_judge e) :=
@@ -2963,15 +3253,15 @@ theorem «tri:too_little» (e : Env) (a : Occurrence) (h : «sem:too_little» e 
 
 theorem «tri:in_tolerance.1» (e : Env) (a : Occurrence) (h : «sem:in_tolerance.1» e a) :
     Triple («in_tolerance/P» e) a («in_tolerance.1/Q» e) :=
-  reduce_assignment h (fun t h => («in_tolerance.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («in_tolerance.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:in_tolerance.2» (e : Env) (a : Occurrence) (h : «sem:in_tolerance.2» e a) :
     Triple («in_tolerance.1/Q» e) a («in_tolerance.2/Q» e) :=
-  reduce_assignment h (fun t h => («in_tolerance.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («in_tolerance.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:in_tolerance.3» (e : Env) (a : Occurrence) (h : «sem:in_tolerance.3» e a) :
     Triple («in_tolerance.2/Q» e) a (M_judge e) :=
-  reduce_assignment h (fun t h => («in_tolerance.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («in_tolerance.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:in_tolerance» (e : Env) (a : Occurrence) (h : «sem:in_tolerance» e a) :
     Triple («in_tolerance/P» e) a (M_judge e) :=
@@ -2983,7 +3273,7 @@ theorem «tri:in_tolerance» (e : Env) (a : Occurrence) (h : «sem:in_tolerance�
 theorem «tri:basal_over.1» (e : Env) (a : Occurrence) (h : «sem:basal_over.1» e a) :
     Triple («basal_over/P» e) a (M_checking e) :=
   (reduce_send_event_port (M := («basal_over/P» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («basal_over.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («basal_over.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:basal_over» (e : Env) (a : Occurrence) (h : «sem:basal_over» e a) :
     Triple («basal_over/P» e) a (M_checking e) :=
@@ -2995,7 +3285,7 @@ theorem «tri:basal_over» (e : Env) (a : Occurrence) (h : «sem:basal_over» e 
 theorem «tri:basal_under.1» (e : Env) (a : Occurrence) (h : «sem:basal_under.1» e a) :
     Triple («basal_under/P» e) a (M_checking e) :=
   (reduce_send_event_port (M := («basal_under/P» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («basal_under.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («basal_under.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:basal_under» (e : Env) (a : Occurrence) (h : «sem:basal_under» e a) :
     Triple («basal_under/P» e) a (M_checking e) :=
@@ -3007,7 +3297,7 @@ theorem «tri:basal_under» (e : Env) (a : Occurrence) (h : «sem:basal_under» 
 theorem «tri:bolus_over.1» (e : Env) (a : Occurrence) (h : «sem:bolus_over.1» e a) :
     Triple («bolus_over/P» e) a (M_checking e) :=
   (reduce_send_event_port (M := («bolus_over/P» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («bolus_over.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («bolus_over.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:bolus_over» (e : Env) (a : Occurrence) (h : «sem:bolus_over» e a) :
     Triple («bolus_over/P» e) a (M_checking e) :=
@@ -3019,7 +3309,7 @@ theorem «tri:bolus_over» (e : Env) (a : Occurrence) (h : «sem:bolus_over» e 
 theorem «tri:bolus_under.1» (e : Env) (a : Occurrence) (h : «sem:bolus_under.1» e a) :
     Triple («bolus_under/P» e) a (M_checking e) :=
   (reduce_send_event_port (M := («bolus_under/P» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («bolus_under.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («bolus_under.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:bolus_under» (e : Env) (a : Occurrence) (h : «sem:bolus_under» e a) :
     Triple («bolus_under/P» e) a (M_checking e) :=
@@ -3031,7 +3321,7 @@ theorem «tri:bolus_under» (e : Env) (a : Occurrence) (h : «sem:bolus_under» 
 theorem «tri:square_bolus_over.1» (e : Env) (a : Occurrence) (h : «sem:square_bolus_over.1» e a) :
     Triple («square_bolus_over/P» e) a (M_checking e) :=
   (reduce_send_event_port (M := («square_bolus_over/P» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («square_bolus_over.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («square_bolus_over.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:square_bolus_over» (e : Env) (a : Occurrence) (h : «sem:square_bolus_over» e a) :
     Triple («square_bolus_over/P» e) a (M_checking e) :=
@@ -3043,7 +3333,7 @@ theorem «tri:square_bolus_over» (e : Env) (a : Occurrence) (h : «sem:square_b
 theorem «tri:square_bolus_under.1» (e : Env) (a : Occurrence) (h : «sem:square_bolus_under.1» e a) :
     Triple («square_bolus_under/P» e) a (M_checking e) :=
   (reduce_send_event_port (M := («square_bolus_under/P» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («square_bolus_under.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («square_bolus_under.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:square_bolus_under» (e : Env) (a : Occurrence) (h : «sem:square_bolus_under» e a) :
     Triple («square_bolus_under/P» e) a (M_checking e) :=
@@ -3057,7 +3347,7 @@ sends, with the port's guaranty true when the send starts -/
 
 theorem «out:basal_over.1@basal_over.1» (e : Env) (a : Occurrence) (h : «sem:basal_over.1» e a) (hP : («basal_over/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.basal_overinfusion (effectiveEnd snd) ∧ («basal_overinfusion/M» e) (birth snd) :=
-  ⟨a, h.2, («basal_over.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («basal_over.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:basal_over.1@basal_over» (e : Env) (a : Occurrence) (h : «sem:basal_over» e a) (hP : («basal_over/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.basal_overinfusion (effectiveEnd snd) ∧ («basal_overinfusion/M» e) (birth snd) :=
@@ -3067,7 +3357,7 @@ theorem «out:basal_over.1@basal_over» (e : Env) (a : Occurrence) (h : «sem:ba
 
 theorem «out:basal_under.1@basal_under.1» (e : Env) (a : Occurrence) (h : «sem:basal_under.1» e a) (hP : («basal_under/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.basal_underinfusion (effectiveEnd snd) ∧ («basal_underinfusion/M» e) (birth snd) :=
-  ⟨a, h.2, («basal_under.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («basal_under.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:basal_under.1@basal_under» (e : Env) (a : Occurrence) (h : «sem:basal_under» e a) (hP : («basal_under/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.basal_underinfusion (effectiveEnd snd) ∧ («basal_underinfusion/M» e) (birth snd) :=
@@ -3077,7 +3367,7 @@ theorem «out:basal_under.1@basal_under» (e : Env) (a : Occurrence) (h : «sem:
 
 theorem «out:bolus_over.1@bolus_over.1» (e : Env) (a : Occurrence) (h : «sem:bolus_over.1» e a) (hP : («bolus_over/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.bolus_overinfusion (effectiveEnd snd) ∧ («bolus_overinfusion/M» e) (birth snd) :=
-  ⟨a, h.2, («bolus_over.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («bolus_over.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:bolus_over.1@bolus_over» (e : Env) (a : Occurrence) (h : «sem:bolus_over» e a) (hP : («bolus_over/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.bolus_overinfusion (effectiveEnd snd) ∧ («bolus_overinfusion/M» e) (birth snd) :=
@@ -3087,7 +3377,7 @@ theorem «out:bolus_over.1@bolus_over» (e : Env) (a : Occurrence) (h : «sem:bo
 
 theorem «out:bolus_under.1@bolus_under.1» (e : Env) (a : Occurrence) (h : «sem:bolus_under.1» e a) (hP : («bolus_under/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.bolus_underinfusion (effectiveEnd snd) ∧ («bolus_underinfusion/M» e) (birth snd) :=
-  ⟨a, h.2, («bolus_under.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («bolus_under.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:bolus_under.1@bolus_under» (e : Env) (a : Occurrence) (h : «sem:bolus_under» e a) (hP : («bolus_under/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.bolus_underinfusion (effectiveEnd snd) ∧ («bolus_underinfusion/M» e) (birth snd) :=
@@ -3097,7 +3387,7 @@ theorem «out:bolus_under.1@bolus_under» (e : Env) (a : Occurrence) (h : «sem:
 
 theorem «out:square_bolus_over.1@square_bolus_over.1» (e : Env) (a : Occurrence) (h : «sem:square_bolus_over.1» e a) (hP : («square_bolus_over/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.square_bolus_overinfusion (effectiveEnd snd) ∧ («square_bolus_overinfusion/M» e) (birth snd) :=
-  ⟨a, h.2, («square_bolus_over.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («square_bolus_over.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:square_bolus_over.1@square_bolus_over» (e : Env) (a : Occurrence) (h : «sem:square_bolus_over» e a) (hP : («square_bolus_over/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.square_bolus_overinfusion (effectiveEnd snd) ∧ («square_bolus_overinfusion/M» e) (birth snd) :=
@@ -3107,7 +3397,7 @@ theorem «out:square_bolus_over.1@square_bolus_over» (e : Env) (a : Occurrence)
 
 theorem «out:square_bolus_under.1@square_bolus_under.1» (e : Env) (a : Occurrence) (h : «sem:square_bolus_under.1» e a) (hP : («square_bolus_under/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.square_bolus_underinfusion (effectiveEnd snd) ∧ («square_bolus_underinfusion/M» e) (birth snd) :=
-  ⟨a, h.2, («square_bolus_under.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («square_bolus_under.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:square_bolus_under.1@square_bolus_under» (e : Env) (a : Occurrence) (h : «sem:square_bolus_under» e a) (hP : («square_bolus_under/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.square_bolus_underinfusion (effectiveEnd snd) ∧ («square_bolus_underinfusion/M» e) (birth snd) :=
@@ -3315,11 +3605,11 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     Triple ((machine e).pre τ o) a (assertion e (target τ)) := by
   cases τ
   · -- begin:  powerOn -> checking
-    exact triple_no_effect hp (fun t h => (begin _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.1))
+    exact triple_no_effect hp (fun t h => (begin _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.1))
   · -- each_period:  checking -> compare
-    exact triple_no_effect hp (fun t h => (each_period _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (each_period _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- same:  compare -> count
-    exact triple_no_effect hp (fun t h => (same _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (same _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- changed:  compare -> count
     obtain ⟨eff, hc, he, hs⟩ := hp
     have hpre : ∀ t, (machine e).pre Trans.changed o t → («changed/P» e) t := fun t h => h
@@ -3337,13 +3627,13 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     have hpre : ∀ t, (machine e).pre Trans.in_tolerance o t → («in_tolerance/P» e) t := fun t h => h
     exact fun hP => he ▸ «tri:in_tolerance» e eff hs (hc (hpre _ hP))
   · -- is_basal:  judge -> judge_basal
-    exact triple_no_effect hp (fun t h => (is_basal _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (is_basal _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- is_bolus:  judge -> judge_bolus
-    exact triple_no_effect hp (fun t h => (is_bolus _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (is_bolus _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- is_square_bolus:  judge -> judge_square_bolus
-    exact triple_no_effect hp (fun t h => (is_square_bolus _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (is_square_bolus _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- unchecked:  judge -> no_fault
-    exact triple_no_effect hp (fun t h => (unchecked _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (unchecked _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- basal_over:  judge_basal -> checking
     obtain ⟨eff, hc, he, hs⟩ := hp
     have hpre : ∀ t, (machine e).pre Trans.basal_over o t → («basal_over/P» e) t := fun t h => h
@@ -3353,7 +3643,7 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     have hpre : ∀ t, (machine e).pre Trans.basal_under o t → («basal_under/P» e) t := fun t h => h
     exact fun hP => he ▸ «tri:basal_under» e eff hs (hc (hpre _ hP))
   · -- basal_well:  judge_basal -> no_fault
-    exact triple_no_effect hp (fun t h => (basal_well _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (basal_well _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- bolus_over:  judge_bolus -> checking
     obtain ⟨eff, hc, he, hs⟩ := hp
     have hpre : ∀ t, (machine e).pre Trans.bolus_over o t → («bolus_over/P» e) t := fun t h => h
@@ -3363,7 +3653,7 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     have hpre : ∀ t, (machine e).pre Trans.bolus_under o t → («bolus_under/P» e) t := fun t h => h
     exact fun hP => he ▸ «tri:bolus_under» e eff hs (hc (hpre _ hP))
   · -- bolus_well:  judge_bolus -> no_fault
-    exact triple_no_effect hp (fun t h => (bolus_well _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (bolus_well _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- square_bolus_over:  judge_square_bolus -> checking
     obtain ⟨eff, hc, he, hs⟩ := hp
     have hpre : ∀ t, (machine e).pre Trans.square_bolus_over o t → («square_bolus_over/P» e) t := fun t h => h
@@ -3373,9 +3663,9 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     have hpre : ∀ t, (machine e).pre Trans.square_bolus_under o t → («square_bolus_under/P» e) t := fun t h => h
     exact fun hP => he ▸ «tri:square_bolus_under» e eff hs (hc (hpre _ hP))
   · -- square_bolus_well:  judge_square_bolus -> no_fault
-    exact triple_no_effect hp (fun t h => (square_bolus_well _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (square_bolus_well _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- checked:  no_fault -> checking
-    exact triple_no_effect hp (fun t h => (checked _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.1))
+    exact triple_no_effect hp (fun t h => (checked _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.1))
 
 open FRC_2.Flow_Rate_Checker.i in
 /-- Flow_Rate_Checker.i's verification conditions hold. -/
@@ -3396,32 +3686,32 @@ theorem vcs (e : Env) : VCs (machine e) where
     cases s
     · exact ⟨.begin, rfl, fun _ => trivial⟩
     · exact hs.elim
-    · have h : («compare/serban» e) t := (compare_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («compare/serban» e) t := (compare_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h
       · exact ⟨.same, rfl, fun _ => h⟩
       · exact ⟨.changed, rfl, fun _ => h⟩
-    · have h : («count/serban» e) t := (count_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («count/serban» e) t := (count_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h | h
       · exact ⟨.too_much, rfl, fun _ => h⟩
       · exact ⟨.too_little, rfl, fun _ => h⟩
       · exact ⟨.in_tolerance, rfl, fun _ => h⟩
-    · have h : («judge/serban» e) t := (judge_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («judge/serban» e) t := (judge_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h | h | h
       · exact ⟨.is_basal, rfl, fun _ => h⟩
       · exact ⟨.is_bolus, rfl, fun _ => h⟩
       · exact ⟨.is_square_bolus, rfl, fun _ => h⟩
       · exact ⟨.unchecked, rfl, fun _ => h⟩
-    · have h : («judge_basal/serban» e) t := (judge_basal_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («judge_basal/serban» e) t := (judge_basal_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h | h
       · exact ⟨.basal_over, rfl, fun _ => h⟩
       · exact ⟨.basal_under, rfl, fun _ => h⟩
       · exact ⟨.basal_well, rfl, fun _ => h⟩
-    · have h : («judge_bolus/serban» e) t := (judge_bolus_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («judge_bolus/serban» e) t := (judge_bolus_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h | h
       · exact ⟨.bolus_over, rfl, fun _ => h⟩
       · exact ⟨.bolus_under, rfl, fun _ => h⟩
       · exact ⟨.bolus_well, rfl, fun _ => h⟩
-    · have h : («judge_square_bolus/serban» e) t := (judge_square_bolus_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («judge_square_bolus/serban» e) t := (judge_square_bolus_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h | h
       · exact ⟨.square_bolus_over, rfl, fun _ => h⟩
       · exact ⟨.square_bolus_under, rfl, fun _ => h⟩

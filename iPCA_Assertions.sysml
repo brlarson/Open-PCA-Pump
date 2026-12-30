@@ -60,7 +60,7 @@ package iPCA_Assertions {
   #Ghost attribute SQUARE_OVER_INFUSION : Boolean {
     doc /* infusion greater than square bolus rate+tolerance detected during square bolus infusion */ }
   #Ghost attribute AIR_IN_LINE : Boolean { doc /* bubble detected */ }
-  #Ghost attribute EMPTY_RESERVOIR : Boolean { doc /* reservoir contents less than minimum */ }
+  #Ghost attribute EMPTY_RESERVOIR : Boolean { doc /* reservoir contents, calculated, less than minimum */ }
   #Ghost attribute PUMP_OVERHEATED : Boolean { doc /* pump is above allowed temperature */ }
   #Ghost attribute DOWNSTREAM_OCCLUSION : Boolean {
     doc /* blockage between pump and patient detected */ }
@@ -77,7 +77,7 @@ package iPCA_Assertions {
   #Ghost attribute SQUARE_UNDER_INFUSION : Boolean {
     doc /* infusion less than square bolus rate-tolerance detected during square bolus infusion */ }
   #Ghost attribute LOW_RESERVOIR : Boolean {
-    doc /* reservoir contents less than warning threshold */ }
+    doc /* reservoir contents, calculated, less than warning threshold */ }
   #Ghost attribute LONG_PAUSE : Boolean {
     doc /* long pause in user input:  what Clinician_Bolus_Authorizer's time-out finds */ }
   #Ghost attribute SECURITY_FAULT : Boolean {
@@ -358,4 +358,7 @@ package iPCA_Assertions {
       * that the Period of the thread is 1 s, so there are 3600 samples in an hour; INFUSION_RATE is
       * read in m^3/s, so each second's is INFUSION_RATE * 1 s, that many m^3 (BLESS's
       * INFUSION_RATE^(-i) * 1.0 s) */}
+
+  #Ghost attribute UPSTREAM_FLOW_RATE : iPCA_Types::FlowRate {
+    doc /* the flow the upstream monitor measures, from the reservoir (2026-12-30) */ }
 }

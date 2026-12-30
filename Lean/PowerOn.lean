@@ -90,6 +90,8 @@ def needs (e : BT.Env) (t : Time) : BT.Trans → Prop
   | .UC1_12 | .UC1_15 | .UC7 | .UC5 => Hears e e.start_button_pressed t
   | .UC1_13 | .UC1_16 | .UC8_5 => Hears e e.stop_button_pressed t
   | .UC8_4 => Hears e e.flush_button_pressed t
+  | .EC20 => Hears e e.low_reservoir t
+  | .EC21 => Hears e e.empty_reservoir t
   | _ => True
 
 variable {e : BT.Env} {ep : PCA.Env}

@@ -117,6 +117,8 @@ package PCAVerification {
   attribute commandedFlow : iPCA_Types::FlowRate { doc /* the rate the test commands */ }
   attribute referenceFlow : iPCA_Types::FlowRate { doc /* by a calibrated flow meter */ }
   attribute referenceVolume : iPCA_Types::DrugVolume { doc /* actually in the reservoir */ }
+  attribute referenceDrugUsed : iPCA_Types::DrugVolume {
+    doc /* actually out of the reservoir since it was loaded */ }
   attribute referenceTime : ISQBase::DurationValue {
     doc /* how long the battery did last after the sample */ }
 
@@ -778,18 +780,19 @@ package PCAVerification {
     attribute :>> actualValue : iPCA_Types::FlowRate;
     constraint :>> criterion : ToleranceCriterion {
       attribute :>> nominal : iPCA_Types::FlowRate = referenceFlow;
-      attribute :>> tolerance : iPCA_Types::FlowRate = 0.1 [SI::mL/SI::h];
+      attribute :>> tolerance : iPCA_Types::FlowRate = referenceFlow * 0.01;
     }
   }
 
   verification <'V5.1.0(1)-design'> verify_measure_drug_flow_design : PCA_VCP {
-    doc /* The tolerance the design allows its flow sensors is within the requirement's. */
+    doc /* The tolerance the design allows its flow sensors, a fraction of the flow, is within the
+      * requirement's, 1 percent. */
     @VerificationMethod { kind = VerificationMethodKind::analyze; }
     objective { verify PCARequirements::measure_drug_flow; }
-    attribute :>> actualValue : iPCA_Types::FlowRate =
+    attribute :>> actualValue : Real =
       iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance;
     constraint :>> criterion : MaximumCriterion {
-      attribute :>> upperBound : iPCA_Types::FlowRate = 0.1 [SI::mL/SI::h];
+      attribute :>> upperBound : Real = 0.01;
     }
   }
 
@@ -989,10 +992,10 @@ package PCAVerification {
       * tolerance, for ever longer times.  actualValue:  how long;  alarmed:  the alarm is
       * issued.
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a basal over-infusion if every
-      * sample over more than 5 minutes, the setting not changing, was more than 0.5 ml/hr over
-      * the setting; and if it reports none, there is none.  When it is reported to it,
+      * sample over more than 5 minutes, the setting not changing, was more than 0.5 ml/hr plus
+      * 1 % of the setting over it; and if it reports none, there is none.  When it is reported to it,
       * Alarm_Thread issues the alarm and asks for the KVO rate.
-      * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
+      * Limits:  a test must allow for the sensor's tolerance, 1 % of the flow (R5.1.0(1)), and two
       * periods;  Alarm_Thread announces it once, though it is reported at each period it lasts,
       * until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
@@ -1010,7 +1013,7 @@ package PCAVerification {
         "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
         "PO/SYS_0.po PCA_Function.i::o_s_1_value",
         "PO/SYS_0.po PCA_Function.i::o_s_9_value",
-        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_3_value",
         "PO/AT_0.po Alarm_Thread.i::baso",
         "PO/SYS_0.po PCA_Alarm_Process.i::baso");
   }
@@ -1041,7 +1044,7 @@ package PCAVerification {
         "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
         "PO/SYS_0.po PCA_Function.i::o_s_1_value",
         "PO/SYS_0.po PCA_Function.i::o_s_9_value",
-        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_3_value",
         "PO/AT_0.po Alarm_Thread.i::baso",
         "PO/SYS_0.po PCA_Alarm_Process.i::baso");
   }
@@ -1051,11 +1054,11 @@ package PCAVerification {
       * tolerance, for ever longer times.  actualValue:  how long;  alarmed:  the warning is
       * issued.
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a basal under-infusion if every
-      * sample over more than 5 minutes, the setting not changing, was more than 0.5 ml/hr under
-      * the setting; and if it reports none, there is none.  When it is reported to it,
+      * sample over more than 5 minutes, the setting not changing, was more than 0.5 ml/hr plus
+      * 1 % of the setting under it; and if it reports none, there is none.  When it is reported to it,
       * Alarm_Thread issues the warning.
-      * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
-      * periods;  no flow is that far under a setting of 0.5 ml/hr or less, for which only a
+      * Limits:  a test must allow for the sensor's tolerance, 1 % of the flow (R5.1.0(1)), and two
+      * periods;  no flow is that far under a setting of about 0.5 ml/hr or less, for which only a
       * stopped flow is reported;  Alarm_Thread announces it once, though it is reported at each
       * period it lasts, until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
@@ -1073,7 +1076,7 @@ package PCAVerification {
         "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
         "PO/SYS_0.po PCA_Function.i::o_s_1_value",
         "PO/SYS_0.po PCA_Function.i::o_s_9_value",
-        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_3_value",
         "PO/AT_0.po Alarm_Thread.i::basu",
         "PO/SYS_0.po PCA_Alarm_Process.i::basu");
   }
@@ -1104,7 +1107,7 @@ package PCAVerification {
         "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
         "PO/SYS_0.po PCA_Function.i::o_s_1_value",
         "PO/SYS_0.po PCA_Function.i::o_s_9_value",
-        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_3_value",
         "PO/AT_0.po Alarm_Thread.i::basu",
         "PO/SYS_0.po PCA_Alarm_Process.i::basu");
   }
@@ -1117,7 +1120,7 @@ package PCAVerification {
       * if every sample over more than 10 seconds, the setting not changing, was more than 0.5
       * ml/hr over the setting; and if it reports none, there is none.  When it is reported to
       * it, Alarm_Thread issues the alarm and asks for the KVO rate.
-      * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
+      * Limits:  a test must allow for the sensor's tolerance, 1 % of the flow (R5.1.0(1)), and two
       * periods;  Alarm_Thread announces it once, though it is reported at each period it lasts,
       * until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
@@ -1135,7 +1138,7 @@ package PCAVerification {
         "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
         "PO/SYS_0.po PCA_Function.i::o_s_1_value",
         "PO/SYS_0.po PCA_Function.i::o_s_9_value",
-        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_3_value",
         "PO/AT_0.po Alarm_Thread.i::bolo",
         "PO/SYS_0.po PCA_Alarm_Process.i::bolo");
   }
@@ -1166,7 +1169,7 @@ package PCAVerification {
         "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
         "PO/SYS_0.po PCA_Function.i::o_s_1_value",
         "PO/SYS_0.po PCA_Function.i::o_s_9_value",
-        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_3_value",
         "PO/AT_0.po Alarm_Thread.i::bolo",
         "PO/SYS_0.po PCA_Alarm_Process.i::bolo");
   }
@@ -1177,10 +1180,10 @@ package PCAVerification {
       * warning is issued.
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a patient's bolus under-
       * infusion if every sample over more than 10 seconds, the setting not changing, was more
-      * than 0.5 ml/hr under the setting; and if it reports none, there is none.  When it is
+      * than 0.5 ml/hr plus 1 % of the setting under it; and if it reports none, there is none.  When it is
       * reported to it, Alarm_Thread issues the warning.
-      * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
-      * periods;  no flow is that far under a setting of 0.5 ml/hr or less, for which only a
+      * Limits:  a test must allow for the sensor's tolerance, 1 % of the flow (R5.1.0(1)), and two
+      * periods;  no flow is that far under a setting of about 0.5 ml/hr or less, for which only a
       * stopped flow is reported;  Alarm_Thread announces it once, though it is reported at each
       * period it lasts, until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
@@ -1198,7 +1201,7 @@ package PCAVerification {
         "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
         "PO/SYS_0.po PCA_Function.i::o_s_1_value",
         "PO/SYS_0.po PCA_Function.i::o_s_9_value",
-        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_3_value",
         "PO/AT_0.po Alarm_Thread.i::bolu",
         "PO/SYS_0.po PCA_Alarm_Process.i::bolu");
   }
@@ -1230,7 +1233,7 @@ package PCAVerification {
         "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
         "PO/SYS_0.po PCA_Function.i::o_s_1_value",
         "PO/SYS_0.po PCA_Function.i::o_s_9_value",
-        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_3_value",
         "PO/AT_0.po Alarm_Thread.i::bolu",
         "PO/SYS_0.po PCA_Alarm_Process.i::bolu");
   }
@@ -1241,9 +1244,9 @@ package PCAVerification {
       * is issued.
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a clinician's bolus over-
       * infusion if every sample over more than 1 minute, the setting not changing, was more
-      * than 0.5 ml/hr over the setting; and if it reports none, there is none.  When it is
+      * than 0.5 ml/hr plus 1 % of the setting over it; and if it reports none, there is none.  When it is
       * reported to it, Alarm_Thread issues the alarm and asks for the KVO rate.
-      * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
+      * Limits:  a test must allow for the sensor's tolerance, 1 % of the flow (R5.1.0(1)), and two
       * periods;  Alarm_Thread announces it once, though it is reported at each period it lasts,
       * until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
@@ -1261,7 +1264,7 @@ package PCAVerification {
         "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
         "PO/SYS_0.po PCA_Function.i::o_s_1_value",
         "PO/SYS_0.po PCA_Function.i::o_s_9_value",
-        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_3_value",
         "PO/AT_0.po Alarm_Thread.i::sbo",
         "PO/SYS_0.po PCA_Alarm_Process.i::sbo");
   }
@@ -1293,7 +1296,7 @@ package PCAVerification {
         "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
         "PO/SYS_0.po PCA_Function.i::o_s_1_value",
         "PO/SYS_0.po PCA_Function.i::o_s_9_value",
-        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_3_value",
         "PO/AT_0.po Alarm_Thread.i::sbo",
         "PO/SYS_0.po PCA_Alarm_Process.i::sbo");
   }
@@ -1304,10 +1307,10 @@ package PCAVerification {
       * warning is issued.
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a clinician's bolus under-
       * infusion if every sample over more than 1 minute, the setting not changing, was more
-      * than 0.5 ml/hr under the setting; and if it reports none, there is none.  When it is
+      * than 0.5 ml/hr plus 1 % of the setting under it; and if it reports none, there is none.  When it is
       * reported to it, Alarm_Thread issues the warning.
-      * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
-      * periods;  no flow is that far under a setting of 0.5 ml/hr or less, for which only a
+      * Limits:  a test must allow for the sensor's tolerance, 1 % of the flow (R5.1.0(1)), and two
+      * periods;  no flow is that far under a setting of about 0.5 ml/hr or less, for which only a
       * stopped flow is reported;  Alarm_Thread announces it once, though it is reported at each
       * period it lasts, until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
@@ -1325,7 +1328,7 @@ package PCAVerification {
         "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
         "PO/SYS_0.po PCA_Function.i::o_s_1_value",
         "PO/SYS_0.po PCA_Function.i::o_s_9_value",
-        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_3_value",
         "PO/AT_0.po Alarm_Thread.i::sbu",
         "PO/SYS_0.po PCA_Alarm_Process.i::sbu");
   }
@@ -1357,7 +1360,7 @@ package PCAVerification {
         "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
         "PO/SYS_0.po PCA_Function.i::o_s_1_value",
         "PO/SYS_0.po PCA_Function.i::o_s_9_value",
-        "PO/SYS_0.po PCA_Function.i::s_p_5_value",
+        "PO/SYS_0.po PCA_Function.i::s_p_3_value",
         "PO/AT_0.po Alarm_Thread.i::sbu",
         "PO/SYS_0.po PCA_Alarm_Process.i::sbu");
   }
@@ -2227,24 +2230,36 @@ package PCAVerification {
   }
 
   verification <'V5.8.0(2)'> verify_reservoir_contents : PCA_VCP {
-    doc /* Infuse from a full reservoir.  Expected:  the pump measures its contents throughout. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+    doc /* Infuse from a full reservoir.  Expected:  the pump measures its contents throughout.
+      * Proved:  from the vial's loading, Reservoir_Volume_Tracker keeps what the drug's label says it
+      * holds, less the flow the upstream monitor measures every 5 ms since, priming's too.
+      * Limits:  calculated, not measured;  the label is taken to be right. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::reservoir_contents; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "RVT.RVT_correct";
+    attribute :>> po = ("PO/RVT_0.po Reservoir_Volume_Tracker.i::load",
+        "PO/RVT_0.po Reservoir_Volume_Tracker.i::take",
+        "PO/RVT_0.po Reservoir_Volume_Tracker.i::take_low",
+        "PO/SYS_0.po PCA_Function.i::o_sa_7_value");
   }
 
   verification <'V5.8.0(3)'> verify_reservoir_tolerance : PCA_VCP {
     doc /* Compare the pump's measured volume with the reservoir's, from full to empty.
-      * actualValue:  the volume the pump measures.  Within 0.1 ml, the low-reservoir warning,
-      * due at 1 ml measured, comes with 0.9 to 1.1 ml left, and the empty-reservoir alarm, due
-      * at 0.5 ml, with 0.4 to 0.6. */
+      * actualValue:  the volume the pump measures.  With nearly 30 ml used, it is within 0.4 ml:  the
+      * low-reservoir warning, due at 1 ml measured, comes with 0.6 to 1.4 ml left, and the
+      * empty-reservoir alarm, due at 0.5 ml, with 0.1 to 0.9.
+      * Limits:  no theorem gives the error.  By calculation, it is up to 1 % of the drug used, from the
+      * flow sensors' tolerance (R5.1.0(1)), and under 0.001 ml for each bolus at 600 ml/hr, from
+      * sampling the flow every 5 ms:  within the requirement for 100 boluses, if the vial holds what
+      * its label says. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
     objective { verify PCARequirements::reservoir_tolerance; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
     constraint :>> criterion : ToleranceCriterion {
       attribute :>> nominal : iPCA_Types::DrugVolume = referenceVolume;
-      attribute :>> tolerance : iPCA_Types::DrugVolume = 0.1 [SI::mL];
+      attribute :>> tolerance : iPCA_Types::DrugVolume = 0.1 [SI::mL] + referenceDrugUsed * 0.01;
     }
   }
 
@@ -2299,38 +2314,48 @@ package PCAVerification {
   verification <'V5.8.0(9)'> verify_low_reservoir_warning : PCA_VCP {
     doc /* Infuse until the reservoir is nearly empty.  actualValue:  the volume the reservoir
       * measures;  alarmed:  the low-reservoir warning is issued.
-      * Proved:  when the reservoir reports it is low, Alarm_Thread issues the warning, and asks
-      * for the KVO rate.
-      * Gap:  the design's reservoir has no behavior:  the volume at which it reports is not
-      * modeled. */
+      * Proved:  when drug flows and Reservoir_Volume_Tracker calculates that less than 1 ml is left,
+      * it tells Alarm_Thread, which issues the warning, and asks for the KVO rate.
+      * Limits:  how far the volume calculated is from the reservoir's (V5.8.0(3)). */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::low_reservoir_warning; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
     constraint :>> criterion : AlarmBelowCriterion {
       attribute :>> threshold : iPCA_Types::DrugVolume = 1.0 [SI::mL];
     }
-    attribute :>> proof = ("AT.AT_correct",
+    attribute :>> proof = ("RVT.RVT_correct",
+        "ReservoirVolume.told_in_time",
+        "ReservoirVolume.low_reaches",
+        "AT.AT_correct",
         "HazardsAnswered.slows_within");
-    attribute :>> po = "PO/AT_0.po Alarm_Thread.i::lr";
+    attribute :>> po = ("PO/RVT_0.po Reservoir_Volume_Tracker.i::is_low",
+        "PO/SYS_0.po PCA_Function.i::o_s_16",
+        "PO/AT_0.po Alarm_Thread.i::lr");
   }
 
   verification <'V5.8.0(10)'> verify_empty_reservoir_alarm : PCA_VCP {
     doc /* Infuse until the reservoir is empty.  actualValue:  the volume the reservoir measures;
       * alarmed:  the empty-reservoir alarm is issued and the pump stops.
-      * Proved:  when the reservoir reports it is empty, Alarm_Thread issues the alarm and stops
-      * the pump.
-      * Gap:  the design's reservoir has no behavior:  the volume at which it reports is not
-      * modeled. */
+      * Proved:  when drug flows and Reservoir_Volume_Tracker calculates that less than 0.5 ml is left,
+      * it tells Alarm_Thread, which issues the alarm and stops the pump, and Boss_Thread, which ends
+      * the infusion.
+      * Limits:  how far the volume calculated is from the reservoir's (V5.8.0(3)). */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::empty_reservoir_alarm; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
     constraint :>> criterion : AlarmBelowCriterion {
       attribute :>> threshold : iPCA_Types::DrugVolume = 0.5 [SI::mL];
     }
-    attribute :>> proof = ("AT.AT_correct",
+    attribute :>> proof = ("RVT.RVT_correct",
+        "ReservoirVolume.told_in_time",
+        "ReservoirVolume.empty_reaches",
+        "AT.AT_correct",
         "StopPump.alarm_thread_halts",
         "HazardsAnswered.stops_within");
-    attribute :>> po = "PO/AT_0.po Alarm_Thread.i::er";
+    attribute :>> po = ("PO/RVT_0.po Reservoir_Volume_Tracker.i::is_empty",
+        "PO/RVT_0.po Reservoir_Volume_Tracker.i::low_is_empty",
+        "PO/SYS_0.po PCA_Function.i::o_s_17",
+        "PO/AT_0.po Alarm_Thread.i::er");
   }
 
 

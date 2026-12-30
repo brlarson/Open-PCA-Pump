@@ -69,6 +69,13 @@ package iPCA_Operation {
         connect to_peripherals.door_closed to operation_process.door_closed {
       //AADL:  port from_peripherals.door_closed -> operation_process.door_closed
     }
+    //the volume left in it, 2026-12-30
+    interface ufr : DataConnectionIn
+        connect to_peripherals.upstream_flow_rate to operation_process.upstream_flow_rate;
+    interface lrs : EventConnectionOut
+        connect operation_process.low_reservoir to to_safety.low_reservoir;
+    interface ers : EventConnectionOut
+        connect operation_process.empty_reservoir to to_safety.empty_reservoir;
     //operation to control panel
     interface stat : EventDataConnectionOut
         connect operation_process.system_status to to_user.system_status {
@@ -368,6 +375,15 @@ package iPCA_Operation {
     action forward_to_safety_long_pause : Forward {
       in :>> port_item = to_safety.long_pause.itm;
     }
+    action forward_to_peripherals_upstream_flow_rate : Forward {
+      in :>> port_item = to_peripherals.upstream_flow_rate.itm;
+    }
+    action forward_to_safety_low_reservoir : Forward {
+      in :>> port_item = to_safety.low_reservoir.itm;
+    }
+    action forward_to_safety_empty_reservoir : Forward {
+      in :>> port_item = to_safety.empty_reservoir.itm;
+    }
     action forward_to_safety_drug_not_in_library : Forward {
       in :>> port_item = to_safety.drug_not_in_library.itm;
     }
@@ -474,6 +490,19 @@ package iPCA_Operation {
     port post_fail : '~EventPort' { doc /* power-on self-test failure */ }
     port door_closed : '~EventPort' { doc /* the drug door was closed */ }
     port turn_off : '~EventPort' { doc /* the "off" switch was pressed */ }
+    port upstream_flow_rate : iPCA_Types::'~FlowRatePort' {
+      doc /* measured drug flow rate, from the upstream monitor (2026-12-30) */
+      @Assert{k=AssertKind::value; f="<< upstream_flow_rateValue : := "+
+        "realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>";}
+    }
+    port low_reservoir : EventPort {
+      doc /* little drug left (EC20, 2026-12-30) */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true >>";}
+    }
+    port empty_reservoir : EventPort {
+      doc /* (almost) no drug left (EC21, 2026-12-30) */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>";}
+    }
     port priming_failure : EventPort { doc /* priming time-out */ }
     port long_pause : EventPort {
       doc /* an authenticated clinician has done nothing for too long (RA(4), 2026-12-29) */
@@ -576,6 +605,11 @@ package iPCA_Operation {
     //priming failure
     interface pf : EventConnectionOut connect operation_threads.priming_failure to priming_failure;
     interface lpa : EventConnectionOut connect operation_threads.long_pause to long_pause;
+    //the volume left in the reservoir
+    interface ufr : DataConnectionIn
+        connect upstream_flow_rate to operation_threads.upstream_flow_rate;
+    interface lrs : EventConnectionOut connect operation_threads.low_reservoir to low_reservoir;
+    interface ers : EventConnectionOut connect operation_threads.empty_reservoir to empty_reservoir;
     //max dose
     //    mdw: port operation_threads.Near_Max_Drug_Per_Hour -> Near_Max_Drug_Per_Hour;
     //security
@@ -608,6 +642,9 @@ package iPCA_Operation {
     action forward_bolus_refused : Forward { in :>> port_item = bolus_refused.itm; }
     action forward_bolus_withheld : Forward { in :>> port_item = bolus_withheld.itm; }
     action forward_long_pause : Forward { in :>> port_item = long_pause.itm; }
+    action forward_upstream_flow_rate : Forward { in :>> port_item = upstream_flow_rate.itm; }
+    action forward_low_reservoir : Forward { in :>> port_item = low_reservoir.itm; }
+    action forward_empty_reservoir : Forward { in :>> port_item = empty_reservoir.itm; }
     action forward_authenticate_clinician : Forward {
       in :>> port_item = authenticate_clinician.itm;
     }
@@ -746,6 +783,19 @@ package iPCA_Operation {
     port post_fail : '~EventPort' { doc /* power-on self-test failure */ }
     port door_closed : '~EventPort' { doc /* the drug door was closed */ }
     port turn_off : '~EventPort' { doc /* the "off" switch was pressed */ }
+    port upstream_flow_rate : iPCA_Types::'~FlowRatePort' {
+      doc /* measured drug flow rate, from the upstream monitor (2026-12-30) */
+      @Assert{k=AssertKind::value; f="<< upstream_flow_rateValue : := "+
+        "realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>";}
+    }
+    port low_reservoir : EventPort {
+      doc /* little drug left (EC20, 2026-12-30) */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true >>";}
+    }
+    port empty_reservoir : EventPort {
+      doc /* (almost) no drug left (EC21, 2026-12-30) */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>";}
+    }
     port priming_failure : EventPort;
     port long_pause : EventPort {
       doc /* an authenticated clinician has done nothing for too long (RA(4), 2026-12-29) */
@@ -795,6 +845,8 @@ package iPCA_Operation {
     part patient_bolus_checker : iPCA_Operation_Threads::'Patient_Bolus_Checker.i';
     //authenticates a clinician who requests a bolus (added 2026-12-29)
     part bolus_authorizer : iPCA_Operation_Threads::'Clinician_Bolus_Authorizer.i';
+    //calculates the volume left in the reservoir (added 2026-12-30)
+    part reservoir_tracker : iPCA_Operation_Threads::'Reservoir_Volume_Tracker.i';
     //			patient_bolus_checker: thread iPCA_Operation_Threads::Patient_Bolus_Checker.no_mitigation;
     //status
     interface stat : EventDataConnectionOut connect rate_controller.system_status to system_status;
@@ -881,6 +933,16 @@ package iPCA_Operation {
     interface badm : EventDataConnectionOut
         connect bolus_authorizer.display_message to display_message;
     interface balp : EventConnectionOut connect bolus_authorizer.long_pause to long_pause;
+    //the volume left in the reservoir (2026-12-30):  low and empty, to the alarm thread and the boss
+    interface ufr : DataConnectionIn
+        connect upstream_flow_rate to reservoir_tracker.upstream_flow_rate;
+    interface trx : DataConnectionIn connect prescription to reservoir_tracker.prescription;
+    interface vln : DataConnection connect boss.vial_loaded to reservoir_tracker.vial_loaded;
+    interface lrs : EventConnectionOut connect reservoir_tracker.low_reservoir to low_reservoir;
+    interface ers : EventConnectionOut connect reservoir_tracker.empty_reservoir to empty_reservoir;
+    interface blr : EventConnection connect reservoir_tracker.low_reservoir to boss.low_reservoir;
+    interface ber : EventConnection
+        connect reservoir_tracker.empty_reservoir to boss.empty_reservoir;
     interface bdr : EventDataConnectionIn
         connect cp_bolus_duration to rate_controller.cp_bolus_duration;
     //a clinician's bolus refused:  to the control panel
@@ -1073,6 +1135,9 @@ package iPCA_Operation {
     action forward_bolus_refused : Forward { in :>> port_item = bolus_refused.itm; }
     action forward_bolus_withheld : Forward { in :>> port_item = bolus_withheld.itm; }
     action forward_long_pause : Forward { in :>> port_item = long_pause.itm; }
+    action forward_upstream_flow_rate : Forward { in :>> port_item = upstream_flow_rate.itm; }
+    action forward_low_reservoir : Forward { in :>> port_item = low_reservoir.itm; }
+    action forward_empty_reservoir : Forward { in :>> port_item = empty_reservoir.itm; }
     action forward_authenticate_clinician : Forward {
       in :>> port_item = authenticate_clinician.itm;
     }

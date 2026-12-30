@@ -82,8 +82,8 @@ Occurrences CPAL_Server_Process.i : mediator, gpio, h, m, fs, fo, Alarm, Battery
                                     to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image,
                                     ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion,
                                     usb_bus, using_battery_power, value, verify_mac,
-                                    verify_signature, vga_bus, video_bus, voltage_oor, vtbi,
-                                    warning, write_location, write_value, xenbr5
+                                    verify_signature, vga_bus, vial_loaded, video_bus, voltage_oor,
+                                    vtbi, warning, write_location, write_value, xenbr5
 Occurrences CPAL_Server_Process.simulation : mediator, h, m, fs, fo, Alarm, Battery_Current,
                                              Battery_Voltage, Defective_Battery, Halt, Image,
                                              Power_Voltage, Pumping_Mode, Remaining_Battery_Time,
@@ -166,8 +166,9 @@ Occurrences CPAL_Server_Process.simulation : mediator, h, m, fs, fo, Alarm, Batt
                                              to_user, turn_off, udp, ui, ui_image, ui_sound,
                                              ui_touch, upstream_flow_rate, upstream_occlusion,
                                              usb_bus, using_battery_power, value, verify_mac,
-                                             verify_signature, vga_bus, video_bus, voltage_oor,
-                                             vtbi, warning, write_location, write_value, xenbr5
+                                             verify_signature, vga_bus, vial_loaded, video_bus,
+                                             voltage_oor, vtbi, warning, write_location,
+                                             write_value, xenbr5
 Occurrences CPAL_Server_Process.example : mediator, button_driver, pump_driver, upstream_driver, h,
                                           m, fs, fo, Alarm, Battery_Current, Battery_Voltage,
                                           Defective_Battery, Halt, Image, Power_Voltage,
@@ -245,9 +246,9 @@ Occurrences CPAL_Server_Process.example : mediator, button_driver, pump_driver, 
                                           to_pca, to_peripherals, to_safety, to_user, turn_off, udp,
                                           ui, ui_image, ui_sound, ui_touch, upstream_flow_rate,
                                           upstream_occlusion, usb_bus, using_battery_power, value,
-                                          verify_mac, verify_signature, vga_bus, video_bus,
-                                          voltage_oor, vtbi, warning, write_location, write_value,
-                                          xenbr5
+                                          verify_mac, verify_signature, vga_bus, vial_loaded,
+                                          video_bus, voltage_oor, vtbi, warning, write_location,
+                                          write_value, xenbr5
 Occurrences Communications.i : network_controller, maintenance_processor, nic, n, j, ni, t_c, al,
                                m_to, Alarm, Battery_Current, Battery_Voltage, Defective_Battery,
                                Halt, Image, Power_Voltage, Pumping_Mode, Remaining_Battery_Time,
@@ -312,8 +313,8 @@ Occurrences Communications.i : network_controller, maintenance_processor, nic, n
                                to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image,
                                ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion, usb_bus,
                                using_battery_power, value, verify_mac, verify_signature, vga_bus,
-                               video_bus, voltage_oor, vtbi, warning, write_location, write_value,
-                               xenbr5
+                               vial_loaded, video_bus, voltage_oor, vtbi, warning, write_location,
+                               write_value, xenbr5
 Occurrences Network_Controller.i : firewall, nit, f_c, al, tn, dns, ts, net, sl, Alarm,
                                    Battery_Current, Battery_Voltage, Defective_Battery, Halt, Image,
                                    Power_Voltage, Pumping_Mode, Remaining_Battery_Time,
@@ -383,8 +384,8 @@ Occurrences Network_Controller.i : firewall, nit, f_c, al, tn, dns, ts, net, sl,
                                    to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image,
                                    ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion,
                                    usb_bus, using_battery_power, value, verify_mac,
-                                   verify_signature, vga_bus, video_bus, voltage_oor, vtbi, warning,
-                                   write_location, write_value, xenbr5
+                                   verify_signature, vga_bus, vial_loaded, video_bus, voltage_oor,
+                                   vtbi, warning, write_location, write_value, xenbr5
 Occurrences Firewall.i : log, ts, d, i, s, e, sl, sy, dn, ic, st, tu, du, it, se, Alarm,
                          Battery_Current, Battery_Voltage, Defective_Battery, Halt, Image,
                          Power_Voltage, Pumping_Mode, Remaining_Battery_Time, Using_Battery_Power,
@@ -443,7 +444,8 @@ Occurrences Firewall.i : log, ts, d, i, s, e, sl, sy, dn, ic, st, tu, du, it, se
                          to_operation, to_pca, to_peripherals, to_safety, to_user, turn_off, udp,
                          ui, ui_image, ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion,
                          usb_bus, using_battery_power, value, verify_mac, verify_signature, vga_bus,
-                         video_bus, voltage_oor, vtbi, warning, write_location, write_value, xenbr5
+                         vial_loaded, video_bus, voltage_oor, vtbi, warning, write_location,
+                         write_value, xenbr5
 Occurrences Generic_Medical_Function.i : sensors_actuators, safety_subsystem, power_subsystem,
                                          operation_subsystem, security_subsystem,
                                          communication_subsystem, gui_subsystem, ui_t, ui_s, ui_img,
@@ -524,9 +526,9 @@ Occurrences Generic_Medical_Function.i : sensors_actuators, safety_subsystem, po
                                          to_pca, to_peripherals, to_safety, to_user, turn_off, udp,
                                          ui, ui_image, ui_sound, ui_touch, upstream_flow_rate,
                                          upstream_occlusion, usb_bus, using_battery_power, value,
-                                         verify_mac, verify_signature, vga_bus, video_bus,
-                                         voltage_oor, vtbi, warning, write_location, write_value,
-                                         xenbr5
+                                         verify_mac, verify_signature, vga_bus, vial_loaded,
+                                         video_bus, voltage_oor, vtbi, warning, write_location,
+                                         write_value, xenbr5
 Occurrences PCB.i : main_bus, cpu, maintenance, nic, hmi, timers, ebc, img, snd, tch, pb, eb, nb,
                     hmib, mpb, e, mc, sb, usb, serial, lvds, vga, hdmi, Alarm, Battery_Current,
                     Battery_Voltage, Defective_Battery, Halt, Image, Power_Voltage, Pumping_Mode,
@@ -583,8 +585,8 @@ Occurrences PCB.i : main_bus, cpu, maintenance, nic, hmi, timers, ebc, img, snd,
                     to_hospital, to_network, to_nic, to_operation, to_pca, to_peripherals,
                     to_safety, to_user, turn_off, udp, ui, ui_image, ui_sound, ui_touch,
                     upstream_flow_rate, upstream_occlusion, usb_bus, using_battery_power, value,
-                    verify_mac, verify_signature, vga_bus, video_bus, voltage_oor, vtbi, warning,
-                    write_location, write_value, xenbr5
+                    verify_mac, verify_signature, vga_bus, vial_loaded, video_bus, voltage_oor,
+                    vtbi, warning, write_location, write_value, xenbr5
 Occurrences PCB.power : power, power_bus, main_bus, cpu, maintenance, nic, hmi, timers, ebc, psb,
                         ps, ps_p, ps_mp, ps_n, ps_ebc, ps_hmi, img, snd, tch, pb, eb, nb, hmib, mpb,
                         e, mc, sb, usb, serial, lvds, vga, hdmi, Alarm, Battery_Current,
@@ -645,7 +647,8 @@ Occurrences PCB.power : power, power_bus, main_bus, cpu, maintenance, nic, hmi, 
                         to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image, ui_sound,
                         ui_touch, upstream_flow_rate, upstream_occlusion, usb_bus,
                         using_battery_power, value, verify_mac, verify_signature, vga_bus,
-                        video_bus, voltage_oor, vtbi, warning, write_location, write_value, xenbr5
+                        vial_loaded, video_bus, voltage_oor, vtbi, warning, write_location,
+                        write_value, xenbr5
 Occurrences PCB.mp : internal_maintenance_bus, power, power_bus, main_bus, cpu, maintenance, nic,
                      hmi, timers, ebc, mym, mtm_p, mtm_n, mtm_hmi, psb, ps, ps_p, ps_mp, ps_n,
                      ps_ebc, ps_hmi, img, snd, tch, pb, eb, nb, hmib, mpb, e, mc, sb, usb, serial,
@@ -703,8 +706,8 @@ Occurrences PCB.mp : internal_maintenance_bus, power, power_bus, main_bus, cpu, 
                      to_hospital, to_network, to_nic, to_operation, to_pca, to_peripherals,
                      to_safety, to_user, turn_off, udp, ui, ui_image, ui_sound, ui_touch,
                      upstream_flow_rate, upstream_occlusion, usb_bus, using_battery_power, value,
-                     verify_mac, verify_signature, vga_bus, video_bus, voltage_oor, vtbi, warning,
-                     write_location, write_value, xenbr5
+                     verify_mac, verify_signature, vga_bus, vial_loaded, video_bus, voltage_oor,
+                     vtbi, warning, write_location, write_value, xenbr5
 Occurrences PCB.clock : clock_controller, internal_maintenance_bus, power, power_bus, main_bus, cpu,
                         maintenance, nic, hmi, timers, ebc, pcl, ncl, mpcl, dccl, sccl, mbus, mym,
                         mtm_p, mtm_n, mtm_hmi, psb, ps, ps_p, ps_mp, ps_n, ps_ebc, ps_hmi, img, snd,
@@ -766,7 +769,8 @@ Occurrences PCB.clock : clock_controller, internal_maintenance_bus, power, power
                         to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image, ui_sound,
                         ui_touch, upstream_flow_rate, upstream_occlusion, usb_bus,
                         using_battery_power, value, verify_mac, verify_signature, vga_bus,
-                        video_bus, voltage_oor, vtbi, warning, write_location, write_value, xenbr5
+                        vial_loaded, video_bus, voltage_oor, vtbi, warning, write_location,
+                        write_value, xenbr5
 Occurrences CPU.i : ram, rom, mtm_m, mtm_f, ps_m, ps_f, sb_m, sb_f, Alarm, Battery_Current,
                     Battery_Voltage, Defective_Battery, Halt, Image, Power_Voltage, Pumping_Mode,
                     Remaining_Battery_Time, Using_Battery_Power, Warning, act, alarm,
@@ -822,8 +826,8 @@ Occurrences CPU.i : ram, rom, mtm_m, mtm_f, ps_m, ps_f, sb_m, sb_f, Alarm, Batte
                     to_hospital, to_network, to_nic, to_operation, to_pca, to_peripherals,
                     to_safety, to_user, turn_off, udp, ui, ui_image, ui_sound, ui_touch,
                     upstream_flow_rate, upstream_occlusion, usb_bus, using_battery_power, value,
-                    verify_mac, verify_signature, vga_bus, video_bus, voltage_oor, vtbi, warning,
-                    write_location, write_value, xenbr5
+                    verify_mac, verify_signature, vga_bus, vial_loaded, video_bus, voltage_oor,
+                    vtbi, warning, write_location, write_value, xenbr5
 Occurrences Generic_System.i : func, serv, kernel, board, eb, jb, s, sb, a, ab, con, fui, Alarm,
                                Battery_Current, Battery_Voltage, Defective_Battery, Halt, Image,
                                Power_Voltage, Pumping_Mode, Remaining_Battery_Time,
@@ -888,8 +892,8 @@ Occurrences Generic_System.i : func, serv, kernel, board, eb, jb, s, sb, a, ab, 
                                to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image,
                                ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion, usb_bus,
                                using_battery_power, value, verify_mac, verify_signature, vga_bus,
-                               video_bus, voltage_oor, vtbi, warning, write_location, write_value,
-                               xenbr5
+                               vial_loaded, video_bus, voltage_oor, vtbi, warning, write_location,
+                               write_value, xenbr5
 Occurrences Safety.i : led, fault_log, error_detect, alarm_process, i, sa, tp, fo, po, rh, fl, tl,
                        hf, pm, stop, inac, hwed, ed_b, Alarm, Battery_Current, Battery_Voltage,
                        Defective_Battery, Halt, Image, Power_Voltage, Pumping_Mode,
@@ -947,8 +951,9 @@ Occurrences Safety.i : led, fault_log, error_detect, alarm_process, i, sa, tp, f
                        to_devices, to_hospital, to_network, to_nic, to_operation, to_pca,
                        to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image, ui_sound,
                        ui_touch, upstream_flow_rate, upstream_occlusion, usb_bus,
-                       using_battery_power, value, verify_mac, verify_signature, vga_bus, video_bus,
-                       voltage_oor, vtbi, warning, write_location, write_value, xenbr5
+                       using_battery_power, value, verify_mac, verify_signature, vga_bus,
+                       vial_loaded, video_bus, voltage_oor, vtbi, warning, write_location,
+                       write_value, xenbr5
 Occurrences Alarm_Process.i : detect_hazard, tp, fo, po, rh, sa, Alarm, Battery_Current,
                               Battery_Voltage, Defective_Battery, Halt, Image, Power_Voltage,
                               Pumping_Mode, Remaining_Battery_Time, Using_Battery_Power, Warning,
@@ -1011,8 +1016,8 @@ Occurrences Alarm_Process.i : detect_hazard, tp, fo, po, rh, sa, Alarm, Battery_
                               to_operation, to_pca, to_peripherals, to_safety, to_user, turn_off,
                               udp, ui, ui_image, ui_sound, ui_touch, upstream_flow_rate,
                               upstream_occlusion, usb_bus, using_battery_power, value, verify_mac,
-                              verify_signature, vga_bus, video_bus, voltage_oor, vtbi, warning,
-                              write_location, write_value, xenbr5
+                              verify_signature, vga_bus, vial_loaded, video_bus, voltage_oor, vtbi,
+                              warning, write_location, write_value, xenbr5
 Occurrences Security_System.i : security_process, cont, Alarm, Battery_Current, Battery_Voltage,
                                 Defective_Battery, Halt, Image, Power_Voltage, Pumping_Mode,
                                 Remaining_Battery_Time, Using_Battery_Power, Warning, act, alarm,
@@ -1078,8 +1083,8 @@ Occurrences Security_System.i : security_process, cont, Alarm, Battery_Current, 
                                 to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image,
                                 ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion, usb_bus,
                                 using_battery_power, value, verify_mac, verify_signature, vga_bus,
-                                video_bus, voltage_oor, vtbi, warning, write_location, write_value,
-                                xenbr5
+                                vial_loaded, video_bus, voltage_oor, vtbi, warning, write_location,
+                                write_value, xenbr5
 Occurrences Security_System.cp : security_processor, security_process, cont, Alarm, Battery_Current,
                                  Battery_Voltage, Defective_Battery, Halt, Image, Power_Voltage,
                                  Pumping_Mode, Remaining_Battery_Time, Using_Battery_Power, Warning,
@@ -1147,8 +1152,8 @@ Occurrences Security_System.cp : security_processor, security_process, cont, Ala
                                  to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image,
                                  ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion,
                                  usb_bus, using_battery_power, value, verify_mac, verify_signature,
-                                 vga_bus, video_bus, voltage_oor, vtbi, warning, write_location,
-                                 write_value, xenbr5
+                                 vga_bus, vial_loaded, video_bus, voltage_oor, vtbi, warning,
+                                 write_location, write_value, xenbr5
 Occurrences Security_Process.i : algorithms, controller, contol, algo, Alarm, Battery_Current,
                                  Battery_Voltage, Defective_Battery, Halt, Image, Power_Voltage,
                                  Pumping_Mode, Remaining_Battery_Time, Using_Battery_Power, Warning,
@@ -1216,8 +1221,8 @@ Occurrences Security_Process.i : algorithms, controller, contol, algo, Alarm, Ba
                                  to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image,
                                  ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion,
                                  usb_bus, using_battery_power, value, verify_mac, verify_signature,
-                                 vga_bus, video_bus, voltage_oor, vtbi, warning, write_location,
-                                 write_value, xenbr5
+                                 vga_bus, vial_loaded, video_bus, voltage_oor, vtbi, warning,
+                                 write_location, write_value, xenbr5
 Occurrences Security_Threads.i : signer, mac, verifier, mac_verifier, encryptor, decryptor, key_gen,
                                  random, key_store, sign, s_alg, s_source, s_nonce, s_key, s_result,
                                  s_fail, s_bad, s_fetch, s_ret, mac_sign, m_alg, m_source, m_nonce,
@@ -1295,8 +1300,8 @@ Occurrences Security_Threads.i : signer, mac, verifier, mac_verifier, encryptor,
                                  to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image,
                                  ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion,
                                  usb_bus, using_battery_power, value, verify_mac, verify_signature,
-                                 vga_bus, video_bus, voltage_oor, vtbi, warning, write_location,
-                                 write_value, xenbr5
+                                 vga_bus, vial_loaded, video_bus, voltage_oor, vtbi, warning,
+                                 write_location, write_value, xenbr5
 Occurrences VP.xen : dom0, control_vm, cpal_vm, firewall_vm, operation_vm, safety_vm, xenbr0,
                      xenbr1, xenbr2, xenbr3, xenbr4, xenbr5, fw0, fw1, s1, cp2, s2, op3, s3, cp4,
                      op4, c5, op5, Alarm, Battery_Current, Battery_Voltage, Defective_Battery, Halt,
@@ -1353,8 +1358,8 @@ Occurrences VP.xen : dom0, control_vm, cpal_vm, firewall_vm, operation_vm, safet
                      to_hospital, to_network, to_nic, to_operation, to_pca, to_peripherals,
                      to_safety, to_user, turn_off, udp, ui, ui_image, ui_sound, ui_touch,
                      upstream_flow_rate, upstream_occlusion, usb_bus, using_battery_power, value,
-                     verify_mac, verify_signature, vga_bus, video_bus, voltage_oor, vtbi, warning,
-                     write_location, write_value
+                     verify_mac, verify_signature, vga_bus, vial_loaded, video_bus, voltage_oor,
+                     vtbi, warning, write_location, write_value
 Occurrences Storage_Process.i : lv, mafs, cd, lv2, lv3, mux, a, b, c, d, e, f, g, h, i, j, k, l, m,
                                 Alarm, Battery_Current, Battery_Voltage, Defective_Battery, Halt,
                                 Image, Power_Voltage, Pumping_Mode, Remaining_Battery_Time,
@@ -1421,8 +1426,8 @@ Occurrences Storage_Process.i : lv, mafs, cd, lv2, lv3, mux, a, b, c, d, e, f, g
                                 to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image,
                                 ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion, usb_bus,
                                 using_battery_power, value, verify_mac, verify_signature, vga_bus,
-                                video_bus, voltage_oor, vtbi, warning, write_location, write_value,
-                                xenbr5
+                                vial_loaded, video_bus, voltage_oor, vtbi, warning, write_location,
+                                write_value, xenbr5
 Occurrences iPCA_Communication.i : network_controller, maintenance_processor, nic, al, m_to, t_c,
                                    t_s, n, j, ni, Alarm, Battery_Current, Battery_Voltage,
                                    Defective_Battery, Halt, Image, Power_Voltage, Pumping_Mode,
@@ -1493,8 +1498,8 @@ Occurrences iPCA_Communication.i : network_controller, maintenance_processor, ni
                                    to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image,
                                    ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion,
                                    usb_bus, using_battery_power, value, verify_mac,
-                                   verify_signature, vga_bus, video_bus, voltage_oor, vtbi, warning,
-                                   write_location, write_value, xenbr5
+                                   verify_signature, vga_bus, vial_loaded, video_bus, voltage_oor,
+                                   vtbi, warning, write_location, write_value, xenbr5
 Occurrences iPCA_Network_Controller.i : nit, firewall, al, f_c, t_s, tn, dns, ts, net, sl, Alarm,
                                         Battery_Current, Battery_Voltage, Defective_Battery, Halt,
                                         Image, Power_Voltage, Pumping_Mode, Remaining_Battery_Time,
@@ -1571,9 +1576,9 @@ Occurrences iPCA_Network_Controller.i : nit, firewall, al, f_c, t_s, tn, dns, ts
                                         to_peripherals, to_safety, to_user, turn_off, udp, ui,
                                         ui_image, ui_sound, ui_touch, upstream_flow_rate,
                                         upstream_occlusion, usb_bus, using_battery_power, value,
-                                        verify_mac, verify_signature, vga_bus, video_bus,
-                                        voltage_oor, vtbi, warning, write_location, write_value,
-                                        xenbr5
+                                        verify_mac, verify_signature, vga_bus, vial_loaded,
+                                        video_bus, voltage_oor, vtbi, warning, write_location,
+                                        write_value, xenbr5
 Occurrences Open_PCA_Context.i : pca_pump, patient, nurse, network, supervisor,
                                  maintenance_controller, cable, dev1, dev2, dev3, infusion_set,
                                  patient_button, noise, visual, touch, sbus, pbus, pcbl, mcbl,
@@ -1644,8 +1649,8 @@ Occurrences Open_PCA_Context.i : pca_pump, patient, nurse, network, supervisor,
                                  to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image,
                                  ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion,
                                  usb_bus, using_battery_power, value, verify_mac, verify_signature,
-                                 vga_bus, video_bus, voltage_oor, vtbi, warning, write_location,
-                                 write_value, xenbr5
+                                 vga_bus, vial_loaded, video_bus, voltage_oor, vtbi, warning,
+                                 write_location, write_value, xenbr5
 Occurrences UI_Process.i : ui_thread, ui_image, ui_touch, ui_sound, ui_alarm, ui_warn, ui_inac,
                            ui_sig, ui_ra, ui_status, ui_hlv, ui_slw, rbt, ubp, lbw, rx_uit, conf_rx,
                            rejct_rx, stop_fl, start_fl, flush_fl, crb, sdb, off, prnts, prts, brf,
@@ -1708,8 +1713,8 @@ Occurrences UI_Process.i : ui_thread, ui_image, ui_touch, ui_sound, ui_alarm, ui
                            to_network, to_nic, to_operation, to_pca, to_peripherals, to_safety,
                            to_user, turn_off, udp, ui, upstream_flow_rate, upstream_occlusion,
                            usb_bus, using_battery_power, value, verify_mac, verify_signature,
-                           vga_bus, video_bus, voltage_oor, vtbi, warning, write_location,
-                           write_value, xenbr5
+                           vga_bus, vial_loaded, video_bus, voltage_oor, vtbi, warning,
+                           write_location, write_value, xenbr5
 Occurrences Control_Panel.i : ui_process, display, audible, display_to_i_bus, audible_to_i_bus,
                               hear, see, touch, img, tch, snd, alm, wrn, cpra, sts, rbt, ubp, lbw,
                               hlv, slv, pcn, crx, rrx, spf, stf, flf, crb, sdb, ai, sig, off, prnts,
@@ -1774,8 +1779,8 @@ Occurrences Control_Panel.i : ui_process, display, audible, display_to_i_bus, au
                               to_hospital, to_network, to_nic, to_operation, to_pca, to_peripherals,
                               to_safety, to_user, turn_off, udp, ui, ui_image, ui_sound, ui_touch,
                               upstream_flow_rate, upstream_occlusion, usb_bus, using_battery_power,
-                              value, verify_mac, verify_signature, vga_bus, video_bus, voltage_oor,
-                              vtbi, warning, write_location, write_value, xenbr5
+                              value, verify_mac, verify_signature, vga_bus, vial_loaded, video_bus,
+                              voltage_oor, vtbi, warning, write_location, write_value, xenbr5
 Occurrences HMI.i : control_panel, ts, sp, dc, sc, ui_i, ui_s, ui_t, ui_system_status,
                     ui_display_message, ui_sound_type, ui_hard_limit_violated,
                     ui_soft_limit_warning, ui_patient_request_not_too_soon,
@@ -1838,8 +1843,8 @@ Occurrences HMI.i : control_panel, ts, sp, dc, sc, ui_i, ui_s, ui_t, ui_system_s
                     to_hospital, to_network, to_nic, to_operation, to_pca, to_peripherals,
                     to_safety, to_user, turn_off, udp, ui, ui_image, ui_sound, ui_touch,
                     upstream_flow_rate, upstream_occlusion, usb_bus, using_battery_power, value,
-                    verify_mac, verify_signature, vga_bus, video_bus, voltage_oor, vtbi, warning,
-                    write_location, write_value, xenbr5
+                    verify_mac, verify_signature, vga_bus, vial_loaded, video_bus, voltage_oor,
+                    vtbi, warning, write_location, write_value, xenbr5
 Occurrences PCB_iPCA.i : button, drug_reservoir, upstream_monitor, pump, downstream_monitor,
                          tube_connector, perpheral_power_bus, clock_controller,
                          internal_maintenance_bus, power, power_bus, main_bus, cpu, maintenance,
@@ -1905,7 +1910,8 @@ Occurrences PCB_iPCA.i : button, drug_reservoir, upstream_monitor, pump, downstr
                          to_operation, to_pca, to_peripherals, to_safety, to_user, turn_off, udp,
                          ui, ui_image, ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion,
                          usb_bus, using_battery_power, value, verify_mac, verify_signature, vga_bus,
-                         video_bus, voltage_oor, vtbi, warning, write_location, write_value, xenbr5
+                         vial_loaded, video_bus, voltage_oor, vtbi, warning, write_location,
+                         write_value, xenbr5
 Occurrences iPCA_CPU.i : ram, rom, mtm_m, mtm_f, ps_m, ps_f, sb_m, sb_f, Alarm, Battery_Current,
                          Battery_Voltage, Defective_Battery, Halt, Image, Power_Voltage,
                          Pumping_Mode, Remaining_Battery_Time, Using_Battery_Power, Warning, act,
@@ -1964,7 +1970,8 @@ Occurrences iPCA_CPU.i : ram, rom, mtm_m, mtm_f, ps_m, ps_f, sb_m, sb_f, Alarm, 
                          to_operation, to_pca, to_peripherals, to_safety, to_user, turn_off, udp,
                          ui, ui_image, ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion,
                          usb_bus, using_battery_power, value, verify_mac, verify_signature, vga_bus,
-                         video_bus, voltage_oor, vtbi, warning, write_location, write_value, xenbr5
+                         vial_loaded, video_bus, voltage_oor, vtbi, warning, write_location,
+                         write_value, xenbr5
 Occurrences PCA_Pump_System.i2 : func, board, serv, kernel, fill_drug_flow, a, ab, s, sb, eb, jb,
                                  con, fui, Alarm, Battery_Current, Battery_Voltage,
                                  Defective_Battery, Halt, Image, Power_Voltage, Pumping_Mode,
@@ -2033,8 +2040,8 @@ Occurrences PCA_Pump_System.i2 : func, board, serv, kernel, fill_drug_flow, a, a
                                  to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image,
                                  ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion,
                                  usb_bus, using_battery_power, value, verify_mac, verify_signature,
-                                 vga_bus, video_bus, voltage_oor, vtbi, warning, write_location,
-                                 write_value, xenbr5
+                                 vga_bus, vial_loaded, video_bus, voltage_oor, vtbi, warning,
+                                 write_location, write_value, xenbr5
 Occurrences PCA_Pump_System.i : func, board, serv, kernel, fill_drug_flow, a, ab, s, sb, eb, jb,
                                 con, fui, Alarm, Battery_Current, Battery_Voltage,
                                 Defective_Battery, Halt, Image, Power_Voltage, Pumping_Mode,
@@ -2101,8 +2108,8 @@ Occurrences PCA_Pump_System.i : func, board, serv, kernel, fill_drug_flow, a, ab
                                 to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image,
                                 ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion, usb_bus,
                                 using_battery_power, value, verify_mac, verify_signature, vga_bus,
-                                video_bus, voltage_oor, vtbi, warning, write_location, write_value,
-                                xenbr5
+                                vial_loaded, video_bus, voltage_oor, vtbi, warning, write_location,
+                                write_value, xenbr5
 Occurrences PCA_Function.i : sensors_actuators, safety_subsystem, operation_subsystem,
                              power_subsystem, gui_subsystem, communication_subsystem,
                              security_subsystem, ac, comm_o_c, cryp_o_sec, mo_t_c, o_g, o_s, o_sa,
@@ -2168,13 +2175,13 @@ Occurrences PCA_Function.i : sensors_actuators, safety_subsystem, operation_subs
                              to_operation, to_pca, to_peripherals, to_safety, to_user, turn_off,
                              udp, ui, ui_image, ui_sound, ui_touch, upstream_flow_rate,
                              upstream_occlusion, usb_bus, using_battery_power, value, verify_mac,
-                             verify_signature, vga_bus, video_bus, voltage_oor, vtbi, warning,
-                             write_location, write_value, xenbr5
-Occurrences iPCA_Operation.i : operation_process, scanner, pb, pfr, do, dc, stat, hlv, hlvcp, csl,
-                               rrx, slv, start_, flush, stop, toff, crb, cbd, msg, soun, prnts,
-                               prts, brf, cpmdph, al, wa, dos, sdo, rx, sac, sap, sarx, srx, saf,
-                               spa, hdf, stp, pkr, pod, pof, prf, mdw, bwh, lpa, gel, tel, ldl,
-                               dnil, pm, sfr, nstp, npkr, ncbd, Alarm, Battery_Current,
+                             verify_signature, vga_bus, vial_loaded, video_bus, voltage_oor, vtbi,
+                             warning, write_location, write_value, xenbr5
+Occurrences iPCA_Operation.i : operation_process, scanner, pb, pfr, do, dc, ufr, lrs, ers, stat,
+                               hlv, hlvcp, csl, rrx, slv, start_, flush, stop, toff, crb, cbd, msg,
+                               soun, prnts, prts, brf, cpmdph, al, wa, dos, sdo, rx, sac, sap, sarx,
+                               srx, saf, spa, hdf, stp, pkr, pod, pof, prf, mdw, bwh, lpa, gel, tel,
+                               ldl, dnil, pm, sfr, nstp, npkr, ncbd, Alarm, Battery_Current,
                                Battery_Voltage, Defective_Battery, Halt, Image, Power_Voltage,
                                Pumping_Mode, Remaining_Battery_Time, Using_Battery_Power, Warning,
                                act, alarm, alarm_inactivation, alarm_signals, alert_stop_start,
@@ -2238,22 +2245,22 @@ Occurrences iPCA_Operation.i : operation_process, scanner, pb, pfr, do, dc, stat
                                to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image,
                                ui_sound, ui_touch, upstream_flow_rate, upstream_occlusion, usb_bus,
                                using_battery_power, value, verify_mac, verify_signature, vga_bus,
-                               video_bus, voltage_oor, vtbi, warning, write_location, write_value,
-                               xenbr5
+                               vial_loaded, video_bus, voltage_oor, vtbi, warning, write_location,
+                               write_value, xenbr5
 Occurrences Operation_Process.i : operation_threads, drug_library, event_logger, ldl, gdr, tdr, ndf,
                                   dnil, gel, tel, le, pb, do, pfr, hlv, crb, bd, crx, rrx, slv,
                                   start_, flush, stop, toff, disp, soun, mdph, bwh, syst, prnts,
-                                  prts, brf, dc, pod, pof, al, wa, pf, lpa, acl, apa, apr, afl, aps,
-                                  presc, hdf, stp, pkr, nkr, dos, sdo, pm, Alarm, Battery_Current,
-                                  Battery_Voltage, Defective_Battery, Halt, Image, Power_Voltage,
-                                  Pumping_Mode, Remaining_Battery_Time, Using_Battery_Power,
-                                  Warning, act, alarm, alarm_inactivation, alarm_signals,
-                                  alert_stop_start, algorithm, at_max_drug_per_hour, audio_bus,
-                                  audio_signal, authenticate_clinician, authenticate_patient,
-                                  authenticate_prescription, authentication_fail,
-                                  authentication_pass, bad_format, barcode_illumination,
-                                  barcode_signal, basal_overinfusion, basal_rate,
-                                  basal_underinfusion, battery_backup, begin_flushing,
+                                  prts, brf, dc, pod, pof, al, wa, pf, lpa, ufr, lrs, ers, acl, apa,
+                                  apr, afl, aps, presc, hdf, stp, pkr, nkr, dos, sdo, pm, Alarm,
+                                  Battery_Current, Battery_Voltage, Defective_Battery, Halt, Image,
+                                  Power_Voltage, Pumping_Mode, Remaining_Battery_Time,
+                                  Using_Battery_Power, Warning, act, alarm, alarm_inactivation,
+                                  alarm_signals, alert_stop_start, algorithm, at_max_drug_per_hour,
+                                  audio_bus, audio_signal, authenticate_clinician,
+                                  authenticate_patient, authenticate_prescription,
+                                  authentication_fail, authentication_pass, bad_format,
+                                  barcode_illumination, barcode_signal, basal_overinfusion,
+                                  basal_rate, basal_underinfusion, battery_backup, begin_flushing,
                                   begin_infusion, begin_priming, bg, bg_in, bg_out, bolus_duration,
                                   bolus_overinfusion, bolus_refused, bolus_underinfusion,
                                   bolus_withheld, bubble, bubble_detected, button_press, cc,
@@ -2312,18 +2319,19 @@ Occurrences Operation_Process.i : operation_threads, drug_library, event_logger,
                                   turn_off, udp, ui, ui_image, ui_sound, ui_touch,
                                   upstream_flow_rate, upstream_occlusion, usb_bus,
                                   using_battery_power, value, verify_mac, verify_signature, vga_bus,
-                                  video_bus, voltage_oor, vtbi, warning, write_location,
-                                  write_value, xenbr5
+                                  vial_loaded, video_bus, voltage_oor, vtbi, warning,
+                                  write_location, write_value, xenbr5
 Occurrences Operation_Thread_Group.i : boss, rate_controller, prescription_checker,
                                        max_drug_watcher, patient_bolus_checker, bolus_authorizer,
-                                       stat, pod, pof, stb, flb, sop, scd, baf, baps, bnd, bthlv,
-                                       btcrx, btrrx, dc, off, ble, btd, bts, bds, bac, bap, barx,
-                                       bpr, epr, bfl, efl, pf, bi, hi, crx, pfr, pm, prb, rcprnts,
-                                       prnts, prts, bwh, spc, kvo, nkvo, alm, war, dor, crb, crr,
-                                       bast, basp, bapm, bads, basd, baac, baps_, bafl, badm, balp,
-                                       bdr, brf, pom, poc, ifl, mdh, pbr, sbr, bar, vtb, mtbr, mtbb,
-                                       pvt, pmd, dlh, pcnd, tdr, cfrx, rrx, pcrx, slw, hlv, gdr,
-                                       rxok, hwdf, Alarm, Battery_Current, Battery_Voltage,
+                                       reservoir_tracker, stat, pod, pof, stb, flb, sop, scd, baf,
+                                       baps, bnd, bthlv, btcrx, btrrx, dc, off, ble, btd, bts, bds,
+                                       bac, bap, barx, bpr, epr, bfl, efl, pf, bi, hi, crx, pfr, pm,
+                                       prb, rcprnts, prnts, prts, bwh, spc, kvo, nkvo, alm, war,
+                                       dor, crb, crr, bast, basp, bapm, bads, basd, baac, baps_,
+                                       bafl, badm, balp, ufr, trx, vln, lrs, ers, blr, ber, bdr,
+                                       brf, pom, poc, ifl, mdh, pbr, sbr, bar, vtb, mtbr, mtbb, pvt,
+                                       pmd, dlh, pcnd, tdr, cfrx, rrx, pcrx, slw, hlv, gdr, rxok,
+                                       hwdf, Alarm, Battery_Current, Battery_Voltage,
                                        Defective_Battery, Halt, Image, Power_Voltage, Pumping_Mode,
                                        Remaining_Battery_Time, Using_Battery_Power, Warning, act,
                                        alarm, alarm_inactivation, alarm_signals, alert_stop_start,
@@ -2396,10 +2404,10 @@ Occurrences Operation_Thread_Group.i : boss, rate_controller, prescription_check
                                        to_safety, to_user, turn_off, udp, ui, ui_image, ui_sound,
                                        ui_touch, upstream_flow_rate, upstream_occlusion, usb_bus,
                                        using_battery_power, value, verify_mac, verify_signature,
-                                       vga_bus, video_bus, voltage_oor, vtbi, warning,
+                                       vga_bus, vial_loaded, video_bus, voltage_oor, vtbi, warning,
                                        write_location, write_value, xenbr5
-Occurrences iPCA_Fluid.i : button, reservoir, pump, upstream, downstream, b_p, r_b, d_o, d_c, l_r,
-                           d_op, e_r, u_f_r, u_ocl, r, h, p_t_h, d_f_r, d_ocl, b_d, Alarm,
+Occurrences iPCA_Fluid.i : button, reservoir, pump, upstream, downstream, b_p, r_b, d_o, d_c, d_op,
+                           u_f_r, u_f_o, u_ocl, r, h, p_t_h, d_f_r, d_ocl, b_d, Alarm,
                            Battery_Current, Battery_Voltage, Defective_Battery, Halt, Image,
                            Power_Voltage, Pumping_Mode, Remaining_Battery_Time, Using_Battery_Power,
                            Warning, act, alarm, alarm_inactivation, alarm_signals, alert_stop_start,
@@ -2459,8 +2467,8 @@ Occurrences iPCA_Fluid.i : button, reservoir, pump, upstream, downstream, b_p, r
                            to_network, to_nic, to_operation, to_pca, to_peripherals, to_safety,
                            to_user, turn_off, udp, ui, ui_image, ui_sound, ui_touch,
                            upstream_flow_rate, upstream_occlusion, usb_bus, using_battery_power,
-                           value, verify_mac, verify_signature, vga_bus, video_bus, voltage_oor,
-                           vtbi, warning, write_location, write_value, xenbr5
+                           value, verify_mac, verify_signature, vga_bus, vial_loaded, video_bus,
+                           voltage_oor, vtbi, warning, write_location, write_value, xenbr5
 Occurrences iPCA_CPAL.i : mediator, gpio, fo, h, m, fs, Alarm, Battery_Current, Battery_Voltage,
                           Defective_Battery, Halt, Image, Power_Voltage, Pumping_Mode,
                           Remaining_Battery_Time, Using_Battery_Power, Warning, act, alarm,
@@ -2519,8 +2527,8 @@ Occurrences iPCA_CPAL.i : mediator, gpio, fo, h, m, fs, Alarm, Battery_Current, 
                           to_network, to_nic, to_operation, to_pca, to_peripherals, to_safety,
                           to_user, turn_off, udp, ui, ui_image, ui_sound, ui_touch,
                           upstream_flow_rate, upstream_occlusion, usb_bus, using_battery_power,
-                          value, verify_mac, verify_signature, vga_bus, video_bus, voltage_oor,
-                          vtbi, warning, write_location, write_value, xenbr5
+                          value, verify_mac, verify_signature, vga_bus, vial_loaded, video_bus,
+                          voltage_oor, vtbi, warning, write_location, write_value, xenbr5
 Occurrences Power.i : pwr, btty, vcc, power_to_p_bus, dba, lbw_as, lbw_o, rbt, ubp, vor, psf, bbu,
                       npw, bv, bc, psv, Alarm, Battery_Current, Battery_Voltage, Defective_Battery,
                       Halt, Image, Power_Voltage, Pumping_Mode, Remaining_Battery_Time,
@@ -2577,8 +2585,9 @@ Occurrences Power.i : pwr, btty, vcc, power_to_p_bus, dba, lbw_as, lbw_o, rbt, u
                       to_devices, to_hospital, to_network, to_nic, to_operation, to_pca,
                       to_peripherals, to_safety, to_user, turn_off, udp, ui, ui_image, ui_sound,
                       ui_touch, upstream_flow_rate, upstream_occlusion, usb_bus,
-                      using_battery_power, value, verify_mac, verify_signature, vga_bus, video_bus,
-                      voltage_oor, vtbi, warning, write_location, write_value, xenbr5
+                      using_battery_power, value, verify_mac, verify_signature, vga_bus,
+                      vial_loaded, video_bus, voltage_oor, vtbi, warning, write_location,
+                      write_value, xenbr5
 Occurrences iPCA_Safety.i : alarm_process, error_detect, led, fault_log, ap_halt, f_p, f_n, sec, fo,
                             hwed, po, sa, tp, i, rh, fl, tl, hf, pm, stop, inac, ed_b, Alarm,
                             Battery_Current, Battery_Voltage, Defective_Battery, Halt, Image,
@@ -2640,8 +2649,8 @@ Occurrences iPCA_Safety.i : alarm_process, error_detect, led, fault_log, ap_halt
                             to_hospital, to_network, to_nic, to_operation, to_pca, to_peripherals,
                             to_safety, to_user, turn_off, udp, ui, ui_image, ui_sound, ui_touch,
                             upstream_flow_rate, upstream_occlusion, usb_bus, using_battery_power,
-                            value, verify_mac, verify_signature, vga_bus, video_bus, voltage_oor,
-                            vtbi, warning, write_location, write_value, xenbr5
+                            value, verify_mac, verify_signature, vga_bus, vial_loaded, video_bus,
+                            voltage_oor, vtbi, warning, write_location, write_value, xenbr5
 Occurrences PCA_Alarm_Process.i : alarm_thr, flow_rate, signals, sequences, alr, war, spc, pkvo,
                                   mdw, bwh, hlv, er, lr, ph, uso, dso, bub, pf, dnl, db, lb, voo,
                                   lf, ifr, ufr, dfr, baso, bolo, sbo, basu, bolu, sbu, pr, dop, pmd,
@@ -2714,8 +2723,8 @@ Occurrences PCA_Alarm_Process.i : alarm_thr, flow_rate, signals, sequences, alr,
                                   turn_off, udp, ui, ui_image, ui_sound, ui_touch,
                                   upstream_flow_rate, upstream_occlusion, usb_bus,
                                   using_battery_power, value, verify_mac, verify_signature, vga_bus,
-                                  video_bus, voltage_oor, vtbi, warning, write_location,
-                                  write_value, xenbr5
+                                  vial_loaded, video_bus, voltage_oor, vtbi, warning,
+                                  write_location, write_value, xenbr5
 Occurrences Security_System_iPCA.i : security_process, cont, Alarm, Battery_Current,
                                      Battery_Voltage, Defective_Battery, Halt, Image, Power_Voltage,
                                      Pumping_Mode, Remaining_Battery_Time, Using_Battery_Power,
@@ -2786,8 +2795,8 @@ Occurrences Security_System_iPCA.i : security_process, cont, Alarm, Battery_Curr
                                      to_peripherals, to_safety, to_user, turn_off, udp, ui,
                                      ui_image, ui_sound, ui_touch, upstream_flow_rate,
                                      upstream_occlusion, usb_bus, using_battery_power, value,
-                                     verify_mac, verify_signature, vga_bus, video_bus, voltage_oor,
-                                     vtbi, warning, write_location, write_value, xenbr5
+                                     verify_mac, verify_signature, vga_bus, vial_loaded, video_bus,
+                                     voltage_oor, vtbi, warning, write_location, write_value, xenbr5
 Occurrences Security_Process_iPCA.i : controller, algorithms, contol, algo, Alarm, Battery_Current,
                                       Battery_Voltage, Defective_Battery, Halt, Image,
                                       Power_Voltage, Pumping_Mode, Remaining_Battery_Time,
@@ -2861,8 +2870,9 @@ Occurrences Security_Process_iPCA.i : controller, algorithms, contol, algo, Alar
                                       to_peripherals, to_safety, to_user, turn_off, udp, ui,
                                       ui_image, ui_sound, ui_touch, upstream_flow_rate,
                                       upstream_occlusion, usb_bus, using_battery_power, value,
-                                      verify_mac, verify_signature, vga_bus, video_bus, voltage_oor,
-                                      vtbi, warning, write_location, write_value, xenbr5
+                                      verify_mac, verify_signature, vga_bus, vial_loaded, video_bus,
+                                      voltage_oor, vtbi, warning, write_location, write_value,
+                                      xenbr5
 Occurrences iPCA_CPAL_Server_Process.i : gpio, mediator, cbd, cdrd, cumd, cmpd, cdmd, fo, h, m, fs,
                                          Alarm, Battery_Current, Battery_Voltage, Defective_Battery,
                                          Halt, Image, Power_Voltage, Pumping_Mode,
@@ -2939,9 +2949,9 @@ Occurrences iPCA_CPAL_Server_Process.i : gpio, mediator, cbd, cdrd, cumd, cmpd, 
                                          to_pca, to_peripherals, to_safety, to_user, turn_off, udp,
                                          ui, ui_image, ui_sound, ui_touch, upstream_flow_rate,
                                          upstream_occlusion, usb_bus, using_battery_power, value,
-                                         verify_mac, verify_signature, vga_bus, video_bus,
-                                         voltage_oor, vtbi, warning, write_location, write_value,
-                                         xenbr5
+                                         verify_mac, verify_signature, vga_bus, vial_loaded,
+                                         video_bus, voltage_oor, vtbi, warning, write_location,
+                                         write_value, xenbr5
 
 -- CPAL_Server_Process.i: <<I(mediator, gpio)>> -> <<I(CPAL_Server_Process.i)>>:  the subcomponents'
 --   invariants imply CPAL_Server_Process.i's
@@ -3983,31 +3993,19 @@ Q [131] << infusion_set = realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]) >>
 --   trivially true:  operation_subsystem.crypto_control.patient_name has no assumption or guaranty
 
 -- PCA_Function.i: <<M(security_subsystem.crypto_control.prescription)>> ->
---  <<M(operation_subsystem.operation_process.operation_threads.prescription_checker.prescription)>>
+--   <<M(operation_subsystem.operation_process.operation_threads.reservoir_tracker.prescription)>>
 --   for connection cryp_o_sec_8: security_subsystem.crypto_control.prescription to
---   operation_subsystem.operation_process.operation_threads.prescription_checker.prescription
-Theorem PCA_Function.i::cryp_o_sec_8
-P [832] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
-S [119] ->
-Q [1830] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
-
--- PCA_Function.i: <<cryp_o_sec = value(security_subsystem.crypto_control.prescription)>> ->
---   <<cryp_o_sec =
--- value(operation_subsystem.operation_process.operation_threads.prescription_checker.prescription)>>
---   for connection cryp_o_sec: security_subsystem.crypto_control.prescription to
---   operation_subsystem.operation_process.operation_threads.prescription_checker.prescription
-Theorem PCA_Function.i::cryp_o_sec_8_value
-Values: cryp_o_sec
-P [830] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
-S [119] ->
-Q [1828] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+--   operation_subsystem.operation_process.operation_threads.reservoir_tracker.prescription
+--   trivially true:
+--     operation_subsystem.operation_process.operation_threads.reservoir_tracker.prescription has no
+--     assumption or guaranty
 
 -- PCA_Function.i: <<M(security_subsystem.crypto_control.prescription)>> ->
 --  <<M(operation_subsystem.operation_process.operation_threads.prescription_checker.prescription)>>
 --   for connection cryp_o_sec_9: security_subsystem.crypto_control.prescription to
 --   operation_subsystem.operation_process.operation_threads.prescription_checker.prescription
 Theorem PCA_Function.i::cryp_o_sec_9
-P [832] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+P [855] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 S [119] ->
 Q [1830] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 
@@ -4018,13 +4016,41 @@ Q [1830] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_COD
 --   operation_subsystem.operation_process.operation_threads.prescription_checker.prescription
 Theorem PCA_Function.i::cryp_o_sec_9_value
 Values: cryp_o_sec
-P [830] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+P [853] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+S [119] ->
+Q [1828] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+
+-- PCA_Function.i: <<M(security_subsystem.crypto_control.prescription)>> ->
+--   <<M(operation_subsystem.operation_process.operation_threads.reservoir_tracker.prescription)>>
+--   for connection cryp_o_sec_10: security_subsystem.crypto_control.prescription to
+--   operation_subsystem.operation_process.operation_threads.reservoir_tracker.prescription
+--   trivially true:
+--     operation_subsystem.operation_process.operation_threads.reservoir_tracker.prescription has no
+--     assumption or guaranty
+
+-- PCA_Function.i: <<M(security_subsystem.crypto_control.prescription)>> ->
+--  <<M(operation_subsystem.operation_process.operation_threads.prescription_checker.prescription)>>
+--   for connection cryp_o_sec_11: security_subsystem.crypto_control.prescription to
+--   operation_subsystem.operation_process.operation_threads.prescription_checker.prescription
+Theorem PCA_Function.i::cryp_o_sec_11
+P [855] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+S [119] ->
+Q [1830] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+
+-- PCA_Function.i: <<cryp_o_sec = value(security_subsystem.crypto_control.prescription)>> ->
+--   <<cryp_o_sec =
+-- value(operation_subsystem.operation_process.operation_threads.prescription_checker.prescription)>>
+--   for connection cryp_o_sec: security_subsystem.crypto_control.prescription to
+--   operation_subsystem.operation_process.operation_threads.prescription_checker.prescription
+Theorem PCA_Function.i::cryp_o_sec_11_value
+Values: cryp_o_sec
+P [853] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 S [119] ->
 Q [1828] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 
 -- PCA_Function.i: <<M(security_subsystem.crypto_control.authentication_fail)>> ->
 --   <<M(operation_subsystem.operation_process.operation_threads.boss.authentication_fail)>> for
---   connection cryp_o_sec_10: security_subsystem.crypto_control.authentication_fail to
+--   connection cryp_o_sec_12: security_subsystem.crypto_control.authentication_fail to
 --   operation_subsystem.operation_process.operation_threads.boss.authentication_fail
 --   trivially true:
 --     operation_subsystem.operation_process.operation_threads.boss.authentication_fail has no
@@ -4032,7 +4058,7 @@ Q [1828] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 
 -- PCA_Function.i: <<M(security_subsystem.crypto_control.authentication_fail)>> ->
 -- <<M(operation_subsystem.operation_process.operation_threads.bolus_authorizer.authentication_fail)>>
---   for connection cryp_o_sec_11: security_subsystem.crypto_control.authentication_fail to
+--   for connection cryp_o_sec_13: security_subsystem.crypto_control.authentication_fail to
 --   operation_subsystem.operation_process.operation_threads.bolus_authorizer.authentication_fail
 --   trivially true:
 --     operation_subsystem.operation_process.operation_threads.bolus_authorizer.authentication_fail
@@ -4040,7 +4066,7 @@ Q [1828] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 
 -- PCA_Function.i: <<M(security_subsystem.crypto_control.authentication_pass)>> ->
 --   <<M(operation_subsystem.operation_process.operation_threads.boss.authentication_pass)>> for
---   connection cryp_o_sec_12: security_subsystem.crypto_control.authentication_pass to
+--   connection cryp_o_sec_14: security_subsystem.crypto_control.authentication_pass to
 --   operation_subsystem.operation_process.operation_threads.boss.authentication_pass
 --   trivially true:
 --     operation_subsystem.operation_process.operation_threads.boss.authentication_pass has no
@@ -4048,14 +4074,14 @@ Q [1828] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 
 -- PCA_Function.i: <<M(security_subsystem.crypto_control.authentication_pass)>> ->
 -- <<M(operation_subsystem.operation_process.operation_threads.bolus_authorizer.authentication_pass)>>
---   for connection cryp_o_sec_13: security_subsystem.crypto_control.authentication_pass to
+--   for connection cryp_o_sec_15: security_subsystem.crypto_control.authentication_pass to
 --   operation_subsystem.operation_process.operation_threads.bolus_authorizer.authentication_pass
 --   trivially true:
 --     operation_subsystem.operation_process.operation_threads.bolus_authorizer.authentication_pass
 --     has no assumption or guaranty
 
 -- PCA_Function.i: <<M(security_subsystem.crypto_control.security_fault)>> ->
---   <<M(operation_subsystem.crypto_control.security_fault)>> for connection cryp_o_sec_14:
+--   <<M(operation_subsystem.crypto_control.security_fault)>> for connection cryp_o_sec_16:
 --   security_subsystem.crypto_control.security_fault to
 --   operation_subsystem.crypto_control.security_fault
 --   trivially true:  operation_subsystem.crypto_control.security_fault has no assumption
@@ -4520,7 +4546,7 @@ P [406] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                else realOf(I[[rate_controller::BASAL_RATE,now]]))) >>
 S [125] ->
-Q [639] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+Q [649] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
@@ -4607,7 +4633,7 @@ P [2386] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
                 realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))) >>
 S [125] ->
-Q [646] << (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+Q [656] << (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
                realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
                realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 
@@ -4686,7 +4712,7 @@ P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                (I[[rate_controller::la,now]] = LastAction::StartPriming) then PumpingMode::Priming
                else PumpingMode::Basal)) >>
 S [125] ->
-Q [652] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+Q [662] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
                then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
@@ -4745,6 +4771,50 @@ Q [652] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::Safe
 --   operation_subsystem.operation_process.operation_threads.bolus_authorizer.long_pause to
 --   safety_subsystem.from_operation.long_pause
 --   trivially true:  safety_subsystem.from_operation.long_pause has no assumption or guaranty
+
+-- PCA_Function.i:
+--   <<M(operation_subsystem.operation_process.operation_threads.reservoir_tracker.low_reservoir)>>
+--   -> <<M(safety_subsystem.from_operation.low_reservoir)>> for connection o_s_16:
+--   operation_subsystem.operation_process.operation_threads.reservoir_tracker.low_reservoir to
+--   safety_subsystem.from_operation.low_reservoir
+Theorem PCA_Function.i::o_s_16
+P [2795] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+                iff (realOf(I[[reservoir_tracker::volume,now]]) <
+                realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
+            and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
+                iff (realOf(I[[reservoir_tracker::volume,now]]) <
+                realOf(I[[iPCA_Properties::Empty_Reservoir_Volume,now]])))
+            and (0 <= I[[reservoir_tracker::num_samples,now]])
+            and (realOf(I[[upstream_flow_rate::itm::value,now]]) =
+                (realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]))^0)
+            and (realOf(I[[iPCA_Properties::PCA_Period,now]]) = 0.005)
+            and (realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]]) = 0.000001)
+            and (realOf(I[[iPCA_Properties::Empty_Reservoir_Volume,now]]) = 0.0000005)
+            and (I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true) >>
+S [125] ->
+Q [671] << I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true >>
+
+-- PCA_Function.i:
+--  <<M(operation_subsystem.operation_process.operation_threads.reservoir_tracker.empty_reservoir)>>
+--   -> <<M(safety_subsystem.from_operation.empty_reservoir)>> for connection o_s_17:
+--   operation_subsystem.operation_process.operation_threads.reservoir_tracker.empty_reservoir to
+--   safety_subsystem.from_operation.empty_reservoir
+Theorem PCA_Function.i::o_s_17
+P [2799] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+                iff (realOf(I[[reservoir_tracker::volume,now]]) <
+                realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
+            and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
+                iff (realOf(I[[reservoir_tracker::volume,now]]) <
+                realOf(I[[iPCA_Properties::Empty_Reservoir_Volume,now]])))
+            and (0 <= I[[reservoir_tracker::num_samples,now]])
+            and (realOf(I[[upstream_flow_rate::itm::value,now]]) =
+                (realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]))^0)
+            and (realOf(I[[iPCA_Properties::PCA_Period,now]]) = 0.005)
+            and (realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]]) = 0.000001)
+            and (realOf(I[[iPCA_Properties::Empty_Reservoir_Volume,now]]) = 0.0000005)
+            and (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true) >>
+S [125] ->
+Q [674] << I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>
 
 -- PCA_Function.i:
 -- <<M(operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate)>>
@@ -4825,7 +4895,7 @@ P [406] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                else realOf(I[[rate_controller::BASAL_RATE,now]]))) >>
 S [127] ->
-Q [210] << o_sa = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+Q [203] << o_sa = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
@@ -4878,7 +4948,7 @@ Q [210] << o_sa = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::Saf
 --   for connection o_sa_5: sensors_actuators.button.request_bolus to
 -- operation_subsystem.operation_process.operation_threads.patient_bolus_checker.patient_button_request
 Theorem PCA_Function.i::o_sa_5
-P [171] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
+P [163] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 S [127] ->
 Q [2376] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 
@@ -4886,6 +4956,24 @@ Q [2376] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 --   <<M(operation_subsystem.to_peripherals.scan_done)>> for connection o_sa_6:
 --   sensors_actuators.from_operation.scan_done to operation_subsystem.to_peripherals.scan_done
 --   trivially true:  operation_subsystem.to_peripherals.scan_done has no assumption or guaranty
+
+-- PCA_Function.i: <<M(sensors_actuators.upstream.upstream_flow_rate)>> ->
+-- <<M(operation_subsystem.operation_process.operation_threads.reservoir_tracker.upstream_flow_rate)>>
+--   for connection o_sa_7: sensors_actuators.upstream.upstream_flow_rate to
+--   operation_subsystem.operation_process.operation_threads.reservoir_tracker.upstream_flow_rate
+--   trivially true:
+--     operation_subsystem.operation_process.operation_threads.reservoir_tracker.upstream_flow_rate
+--     has no assumption or guaranty
+
+-- PCA_Function.i: <<o_sa = value(sensors_actuators.upstream.upstream_flow_rate)>> -> <<o_sa =
+-- value(operation_subsystem.operation_process.operation_threads.reservoir_tracker.upstream_flow_rate)>>
+--   for connection o_sa: sensors_actuators.upstream.upstream_flow_rate to
+--   operation_subsystem.operation_process.operation_threads.reservoir_tracker.upstream_flow_rate
+Theorem PCA_Function.i::o_sa_7_value
+Values: o_sa
+P [220] << o_sa = realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>
+S [127] ->
+Q [2790] << o_sa = realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>
 
 -- PCA_Function.i: <<M(safety_subsystem.alarm.alarm)>> ->
 --   <<M(operation_subsystem.operation_process.operation_threads.rate_controller.alarm)>> for
@@ -4960,30 +5048,20 @@ Q [2376] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 --   to safety_subsystem.from_power.no_power
 --   trivially true:  safety_subsystem.from_power.no_power has no assumption or guaranty
 
--- PCA_Function.i: <<M(sensors_actuators.reservoir.empty_reservoir)>> ->
---   <<M(safety_subsystem.to_peripherals.empty_reservoir)>> for connection s_p_1:
---   sensors_actuators.reservoir.empty_reservoir to safety_subsystem.to_peripherals.empty_reservoir
---   trivially true:  safety_subsystem.to_peripherals.empty_reservoir has no assumption or guaranty
-
--- PCA_Function.i: <<M(sensors_actuators.reservoir.low_reservoir)>> ->
---   <<M(safety_subsystem.to_peripherals.low_reservoir)>> for connection s_p_2:
---   sensors_actuators.reservoir.low_reservoir to safety_subsystem.to_peripherals.low_reservoir
---   trivially true:  safety_subsystem.to_peripherals.low_reservoir has no assumption or guaranty
-
 -- PCA_Function.i: <<M(sensors_actuators.downstream.bubble_detected)>> ->
---   <<M(safety_subsystem.to_peripherals.bubble)>> for connection s_p_3:
+--   <<M(safety_subsystem.to_peripherals.bubble)>> for connection s_p_1:
 --   sensors_actuators.downstream.bubble_detected to safety_subsystem.to_peripherals.bubble
 --   trivially true:  safety_subsystem.to_peripherals.bubble has no assumption or guaranty
 
 -- PCA_Function.i: <<M(sensors_actuators.upstream.upstream_flow_rate)>> ->
---   <<M(safety_subsystem.to_peripherals.upstream_flow_rate)>> for connection s_p_4:
+--   <<M(safety_subsystem.to_peripherals.upstream_flow_rate)>> for connection s_p_2:
 --   sensors_actuators.upstream.upstream_flow_rate to
 --   safety_subsystem.to_peripherals.upstream_flow_rate
 --   trivially true:  safety_subsystem.to_peripherals.upstream_flow_rate has no assumption
 --     or guaranty
 
 -- PCA_Function.i: <<M(sensors_actuators.downstream.downstream_flow_rate)>> ->
---   <<M(safety_subsystem.to_peripherals.downstream_flow_rate)>> for connection s_p_5:
+--   <<M(safety_subsystem.to_peripherals.downstream_flow_rate)>> for connection s_p_3:
 --   sensors_actuators.downstream.downstream_flow_rate to
 --   safety_subsystem.to_peripherals.downstream_flow_rate
 --   trivially true:  safety_subsystem.to_peripherals.downstream_flow_rate has no assumption
@@ -4993,47 +5071,47 @@ Q [2376] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 --   value(safety_subsystem.to_peripherals.downstream_flow_rate)>> for connection s_p:
 --   sensors_actuators.downstream.downstream_flow_rate to
 --   safety_subsystem.to_peripherals.downstream_flow_rate
-Theorem PCA_Function.i::s_p_5_value
+Theorem PCA_Function.i::s_p_3_value
 Values: s_p
-P [238] << s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
+P [235] << s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
 S [135] ->
-Q [478] << s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
+Q [476] << s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
 
 -- PCA_Function.i: <<M(sensors_actuators.pump.pump_too_hot)>> ->
---   <<M(safety_subsystem.to_peripherals.pump_too_hot)>> for connection s_p_6:
+--   <<M(safety_subsystem.to_peripherals.pump_too_hot)>> for connection s_p_4:
 --   sensors_actuators.pump.pump_too_hot to safety_subsystem.to_peripherals.pump_too_hot
 --   trivially true:  safety_subsystem.to_peripherals.pump_too_hot has no assumption or guaranty
 
 -- PCA_Function.i: <<M(sensors_actuators.downstream.downstream_occlusion)>> ->
---   <<M(safety_subsystem.to_peripherals.downstream_occlusion)>> for connection s_p_7:
+--   <<M(safety_subsystem.to_peripherals.downstream_occlusion)>> for connection s_p_5:
 --   sensors_actuators.downstream.downstream_occlusion to
 --   safety_subsystem.to_peripherals.downstream_occlusion
 --   trivially true:  safety_subsystem.to_peripherals.downstream_occlusion has no assumption
 --     or guaranty
 
 -- PCA_Function.i: <<M(sensors_actuators.upstream.upstream_occlusion)>> ->
---   <<M(safety_subsystem.to_peripherals.upstream_occlusion)>> for connection s_p_8:
+--   <<M(safety_subsystem.to_peripherals.upstream_occlusion)>> for connection s_p_6:
 --   sensors_actuators.upstream.upstream_occlusion to
 --   safety_subsystem.to_peripherals.upstream_occlusion
 --   trivially true:  safety_subsystem.to_peripherals.upstream_occlusion has no assumption
 --     or guaranty
 
 -- PCA_Function.i: <<M(sensors_actuators.from_safety.door_open)>> ->
---   <<M(safety_subsystem.to_peripherals.door_open)>> for connection s_p_9:
+--   <<M(safety_subsystem.to_peripherals.door_open)>> for connection s_p_7:
 --   sensors_actuators.from_safety.door_open to safety_subsystem.to_peripherals.door_open
 --   trivially true:  safety_subsystem.to_peripherals.door_open has no assumption or guaranty
 
 -- PCA_Function.i: <<s_p = value(sensors_actuators.from_safety.door_open)>> -> <<s_p =
 --   value(safety_subsystem.to_peripherals.door_open)>> for connection s_p:
 --   sensors_actuators.from_safety.door_open to safety_subsystem.to_peripherals.door_open
-Theorem PCA_Function.i::s_p_9_value
+Theorem PCA_Function.i::s_p_7_value
 Values: s_p
-P [506] << s_p = I[[iPCA_Assertions::DOOR_OPEN,now]] >>
+P [502] << s_p = I[[iPCA_Assertions::DOOR_OPEN,now]] >>
 S [135] ->
-Q [486] << s_p = I[[iPCA_Assertions::DOOR_OPEN,now]] >>
+Q [484] << s_p = I[[iPCA_Assertions::DOOR_OPEN,now]] >>
 
 -- PCA_Function.i: <<M(sensors_actuators.reservoir.door_opened)>> ->
---   <<M(safety_subsystem.to_peripherals.door_opened)>> for connection s_p_10:
+--   <<M(safety_subsystem.to_peripherals.door_opened)>> for connection s_p_8:
 --   sensors_actuators.reservoir.door_opened to safety_subsystem.to_peripherals.door_opened
 --   trivially true:  safety_subsystem.to_peripherals.door_opened has no assumption or guaranty
 
@@ -5236,7 +5314,7 @@ Q [99] << sa_c = (if I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true
 --   security_subsystem.crypto_control.security_fault to
 --   safety_subsystem.alarm_process.alarm_thr.security_fault
 Theorem PCA_Function.i::sec_s
-P [845] << I[[iPCA_Assertions::SECURITY_FAULT,now]] = true >>
+P [868] << I[[iPCA_Assertions::SECURITY_FAULT,now]] = true >>
 S [149] ->
 Q [627] << I[[iPCA_Assertions::SECURITY_FAULT,now]] = true >>
 
@@ -5356,7 +5434,7 @@ P [491] << (max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,n
                or I[[iPCA_Assertions::DOWNSTREAM_OCCLUSION,now]] = true
                or I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true) >>
 S [57] ->
-Q [214] << (I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true
+Q [207] << (I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true
                or ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
                realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))
                and (realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
@@ -5381,7 +5459,7 @@ P [265] << I[[iPCA_Assertions::TM_FAIL,now]] = true or I[[iPCA_Assertions::RAM_F
                or I[[iPCA_Assertions::ROM_FAIL,now]] = true
                or I[[iPCA_Assertions::CPU_FAIL,now]] = true >>
 S [57] ->
-Q [214] << (I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true
+Q [207] << (I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true
                or ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
                realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))
                and (realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
@@ -5544,7 +5622,7 @@ P [1876] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (gdr = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
-S [507] ->
+S [536] ->
 Q [84] << gdr = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 
 -- Operation_Process.i: <<M(drug_library.the_drug_record)>> ->
@@ -5563,7 +5641,7 @@ P [89] << ((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
               I[[iPCA_Assertions::DRUG_CODE,now]]))
           and (I[[iPCA_Properties::Drug_Library_Size,now]] = 500)
           and (I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
-S [509] ->
+S [538] ->
 Q [1881] << I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 
 -- Operation_Process.i: <<M(drug_library.no_drug_found)>> ->
@@ -5590,7 +5668,7 @@ P [95] << ((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
                       j < ((valNat(I[[iPCA_Properties::Drug_Library_Size,now]])))
                           and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
                           I[[iPCA_Assertions::DRUG_CODE,now]])) >>
-S [511] ->
+S [540] ->
 Q [1887] << (not (exists j~Nat that
                     j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                         and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
@@ -5607,9 +5685,11 @@ Theorem Operation_Process.i::le_value
 Values: le
 P [77] << (I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] = I[[log_event::itm::value,now]])
           and (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
+          and (low_reservoir@now implies (I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true))
+          and (empty_reservoir@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
           and (le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]) >>
-S [518] ->
-Q [1143] << le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
+S [547] ->
+Q [1208] << le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
 
 -- Operation_Process.i: <<I(operation_threads, drug_library, event_logger)>> ->
 --   <<I(Operation_Process.i)>>:  the subcomponents' invariants imply Operation_Process.i's
@@ -5641,8 +5721,10 @@ Q [1143] << le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
 Theorem Operation_Thread_Group.i::bi
 P [65] << (I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] = I[[log_event::itm::value,now]])
           and (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
+          and (low_reservoir@now implies (I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true))
+          and (empty_reservoir@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
           and (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
-S [833] ->
+S [885] ->
 Q [418] << (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
 
 -- Operation_Thread_Group.i: <<M(boss.halt_infusion)>> -> <<M(rate_controller.halt_infusion)>> for
@@ -5681,7 +5763,7 @@ P [2381] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 and not (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
                 realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
                 realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))) >>
-S [844] ->
+S [896] ->
 Q [456] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 
 -- Operation_Thread_Group.i: <<M(bolus_authorizer.clinician_request_bolus)>> ->
@@ -5749,7 +5831,7 @@ P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                then PumpingMode::Clinician_Bolus else if
                (I[[rate_controller::la,now]] = LastAction::StartPriming) then PumpingMode::Priming
                else PumpingMode::Basal)) >>
-S [871] ->
+S [923] ->
 Q [2550] << bapm = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
                 or I[[rate_controller::la,now]] = LastAction::StopButton
                 or I[[rate_controller::la,now]] = LastAction::EndPriming) then PumpingMode::Off
@@ -5763,6 +5845,48 @@ Q [2550] << bapm = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPum
                 then PumpingMode::Clinician_Bolus else if
                 (I[[rate_controller::la,now]] = LastAction::StartPriming) then PumpingMode::Priming
                 else PumpingMode::Basal) >>
+
+-- Operation_Thread_Group.i: <<M(boss.vial_loaded)>> -> <<M(reservoir_tracker.vial_loaded)>> for
+--   connection vln: boss.vial_loaded to reservoir_tracker.vial_loaded
+--   trivially true:  reservoir_tracker.vial_loaded has no assumption or guaranty
+
+-- Operation_Thread_Group.i: <<M(reservoir_tracker.low_reservoir)>> -> <<M(boss.low_reservoir)>> for
+--   connection blr: reservoir_tracker.low_reservoir to boss.low_reservoir
+Theorem Operation_Thread_Group.i::blr
+P [2795] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+                iff (realOf(I[[reservoir_tracker::volume,now]]) <
+                realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
+            and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
+                iff (realOf(I[[reservoir_tracker::volume,now]]) <
+                realOf(I[[iPCA_Properties::Empty_Reservoir_Volume,now]])))
+            and (0 <= I[[reservoir_tracker::num_samples,now]])
+            and (realOf(I[[upstream_flow_rate::itm::value,now]]) =
+                (realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]))^0)
+            and (realOf(I[[iPCA_Properties::PCA_Period,now]]) = 0.005)
+            and (realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]]) = 0.000001)
+            and (realOf(I[[iPCA_Properties::Empty_Reservoir_Volume,now]]) = 0.0000005)
+            and (I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true) >>
+S [943] ->
+Q [91] << I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true >>
+
+-- Operation_Thread_Group.i: <<M(reservoir_tracker.empty_reservoir)>> -> <<M(boss.empty_reservoir)>>
+--   for connection ber: reservoir_tracker.empty_reservoir to boss.empty_reservoir
+Theorem Operation_Thread_Group.i::ber
+P [2799] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+                iff (realOf(I[[reservoir_tracker::volume,now]]) <
+                realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
+            and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
+                iff (realOf(I[[reservoir_tracker::volume,now]]) <
+                realOf(I[[iPCA_Properties::Empty_Reservoir_Volume,now]])))
+            and (0 <= I[[reservoir_tracker::num_samples,now]])
+            and (realOf(I[[upstream_flow_rate::itm::value,now]]) =
+                (realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]))^0)
+            and (realOf(I[[iPCA_Properties::PCA_Period,now]]) = 0.005)
+            and (realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]]) = 0.000001)
+            and (realOf(I[[iPCA_Properties::Empty_Reservoir_Volume,now]]) = 0.0000005)
+            and (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true) >>
+S [944] ->
+Q [95] << I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>
 
 -- Operation_Thread_Group.i: <<M(max_drug_watcher.at_max_drug_per_hour)>> ->
 --   <<M(rate_controller.at_max_drug_per_hour)>> for connection pom:
@@ -5810,7 +5934,7 @@ P [31] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
           and (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
               (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
               realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
-S [896] ->
+S [958] ->
 Q [478] << (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
                (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
                realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
@@ -5889,7 +6013,7 @@ P [406] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                else if (I[[rate_controller::la,now]] = LastAction::StartPriming)
                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                else realOf(I[[rate_controller::BASAL_RATE,now]]))) >>
-S [903] ->
+S [965] ->
 Q [44] << ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
               or I[[rate_controller::la,now]] = LastAction::StopButton
               or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
@@ -6009,7 +6133,7 @@ P [1868] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (mdh = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
-S [905] ->
+S [967] ->
 Q [48] << mdh = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.patient_bolus_rate)>> ->
@@ -6103,7 +6227,7 @@ P [1852] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])) >>
-S [909] ->
+S [971] ->
 Q [431] << pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.square_bolus_rate)>> ->
@@ -6197,7 +6321,7 @@ P [1847] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])) >>
-S [911] ->
+S [973] ->
 Q [427] << sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.basal_rate)>> ->
@@ -6291,7 +6415,7 @@ P [1857] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]])) >>
-S [913] ->
+S [975] ->
 Q [435] << bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.vtbi)>> -> <<M(rate_controller.vtbi)>> for
@@ -6384,7 +6508,7 @@ P [1842] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])) >>
-S [915] ->
+S [977] ->
 Q [439] << vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.minimum_time_between_bolus)>> ->
@@ -6478,7 +6602,7 @@ P [1862] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (mtbr = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
-S [916] ->
+S [978] ->
 Q [444] << mtbr = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.minimum_time_between_bolus)>> ->
@@ -6574,7 +6698,7 @@ P [1862] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
-S [919] ->
+S [981] ->
 Q [2357] << mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.vtbi)>> -> <<M(patient_bolus_checker.vtbi)>>
@@ -6667,7 +6791,7 @@ P [1842] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])) >>
-S [921] ->
+S [983] ->
 Q [2362] << pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.max_drug_per_hour)>> ->
@@ -6761,7 +6885,7 @@ P [1868] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
-S [923] ->
+S [985] ->
 Q [2367] << pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(max_drug_watcher.drug_in_last_hour)>> ->
@@ -6814,7 +6938,7 @@ P [35] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
           and (realOf(I[[iPCA_Properties::Near_Max_Drug_Per_Hour_Factor,now]]) = 0.95)
           and (I[[iPCA_Properties::Samples_Per_Hour,now]] = 3600)
           and (dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]])) >>
-S [926] ->
+S [988] ->
 Q [2372] << dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.prescription_okay)>> ->
@@ -6902,12 +7026,13 @@ P [1837] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
-S [945] ->
+S [1007] ->
 Q [53] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 
 -- Operation_Thread_Group.i: <<I(boss, rate_controller, prescription_checker, max_drug_watcher,
---   patient_bolus_checker, bolus_authorizer)>> -> <<I(Operation_Thread_Group.i)>>:  the
---   subcomponents' invariants imply Operation_Thread_Group.i's
+--   patient_bolus_checker, bolus_authorizer, reservoir_tracker)>> ->
+--   <<I(Operation_Thread_Group.i)>>:  the subcomponents' invariants imply
+--   Operation_Thread_Group.i's
 --   trivially true:  Operation_Thread_Group.i has no invariant
 
 -- iPCA_Fluid.i: <<I(button, reservoir, pump, upstream, downstream)>> -> <<I(iPCA_Fluid.i)>>:  the
@@ -7011,7 +7136,9 @@ P [2201] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                 s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
                                     implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                     realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                    + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                     or (((forall s~Nat are
                                             s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7023,7 +7150,9 @@ P [2201] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                 = realOf(I[[flow_rate::last_setting,now]]))))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                 realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                 realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -7037,7 +7166,9 @@ P [2201] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                 s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
                                     implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                     realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                    + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                     or (((forall s~Nat are
                                             s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7048,9 +7179,9 @@ P [2201] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                 and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                 = realOf(I[[flow_rate::last_setting,now]]))))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                 and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                 * 2))))
             and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
@@ -7065,7 +7196,9 @@ P [2201] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                        realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7078,7 +7211,9 @@ P [2201] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -7095,7 +7230,9 @@ P [2201] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                        realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7107,9 +7244,9 @@ P [2201] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    * 2))))
             and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
@@ -7124,7 +7261,9 @@ P [2201] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                        realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7137,7 +7276,9 @@ P [2201] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -7154,7 +7295,9 @@ P [2201] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                        realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7166,10 +7309,11 @@ P [2201] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    * 2))))
+            and (0 <= realOf(I[[flow_rate::SETTING,now]]))
             and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
             and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
             and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]])
@@ -7226,11 +7370,11 @@ P [2201] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 then PumpingMode::Priming else PumpingMode::Basal))^0)
             and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
                 (1 / 7200000000))
+            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) = 0.01)
             and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
             and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200)
             and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
-            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) =
-                (1 / 36000000000))
+            and (realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]]) = (1 / 36000000000))
             and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
             and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
             and (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) >>
@@ -7250,7 +7394,9 @@ P [2205] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                 s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
                                     implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                     realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                    + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                     or (((forall s~Nat are
                                             s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7262,7 +7408,9 @@ P [2205] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                 = realOf(I[[flow_rate::last_setting,now]]))))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                 realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                 realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -7276,7 +7424,9 @@ P [2205] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                 s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
                                     implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                     realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                    + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                     or (((forall s~Nat are
                                             s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7287,9 +7437,9 @@ P [2205] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                 and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                 = realOf(I[[flow_rate::last_setting,now]]))))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                 and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                 * 2))))
             and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
@@ -7304,7 +7454,9 @@ P [2205] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                        realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7317,7 +7469,9 @@ P [2205] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -7334,7 +7488,9 @@ P [2205] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                        realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7346,9 +7502,9 @@ P [2205] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    * 2))))
             and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
@@ -7363,7 +7519,9 @@ P [2205] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                        realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7376,7 +7534,9 @@ P [2205] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -7393,7 +7553,9 @@ P [2205] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                        realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7405,10 +7567,11 @@ P [2205] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    * 2))))
+            and (0 <= realOf(I[[flow_rate::SETTING,now]]))
             and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
             and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
             and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]])
@@ -7465,11 +7628,11 @@ P [2205] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 then PumpingMode::Priming else PumpingMode::Basal))^0)
             and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
                 (1 / 7200000000))
+            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) = 0.01)
             and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
             and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200)
             and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
-            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) =
-                (1 / 36000000000))
+            and (realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]]) = (1 / 36000000000))
             and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
             and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
             and (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true) >>
@@ -7490,7 +7653,9 @@ P [2209] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                 s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
                                     implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                     realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                    + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                     or (((forall s~Nat are
                                             s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7502,7 +7667,9 @@ P [2209] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                 = realOf(I[[flow_rate::last_setting,now]]))))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                 realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                 realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -7516,7 +7683,9 @@ P [2209] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                 s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
                                     implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                     realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                    + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                     or (((forall s~Nat are
                                             s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7527,9 +7696,9 @@ P [2209] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                 and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                 = realOf(I[[flow_rate::last_setting,now]]))))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                 and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                 * 2))))
             and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
@@ -7544,7 +7713,9 @@ P [2209] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                        realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7557,7 +7728,9 @@ P [2209] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -7574,7 +7747,9 @@ P [2209] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                        realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7586,9 +7761,9 @@ P [2209] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    * 2))))
             and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
@@ -7603,7 +7778,9 @@ P [2209] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                        realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7616,7 +7793,9 @@ P [2209] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -7633,7 +7812,9 @@ P [2209] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                        realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7645,10 +7826,11 @@ P [2209] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    * 2))))
+            and (0 <= realOf(I[[flow_rate::SETTING,now]]))
             and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
             and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
             and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]])
@@ -7705,11 +7887,11 @@ P [2209] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 then PumpingMode::Priming else PumpingMode::Basal))^0)
             and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
                 (1 / 7200000000))
+            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) = 0.01)
             and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
             and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200)
             and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
-            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) =
-                (1 / 36000000000))
+            and (realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]]) = (1 / 36000000000))
             and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
             and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
             and (I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true) >>
@@ -7729,7 +7911,9 @@ P [2213] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                 s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
                                     implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                     realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                    + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                     or (((forall s~Nat are
                                             s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7741,7 +7925,9 @@ P [2213] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                 = realOf(I[[flow_rate::last_setting,now]]))))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                 realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                 realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -7755,7 +7941,9 @@ P [2213] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                 s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
                                     implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                     realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                    + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                     or (((forall s~Nat are
                                             s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7766,9 +7954,9 @@ P [2213] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                 and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                 = realOf(I[[flow_rate::last_setting,now]]))))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                 and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                 * 2))))
             and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
@@ -7783,7 +7971,9 @@ P [2213] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                        realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7796,7 +7986,9 @@ P [2213] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -7813,7 +8005,9 @@ P [2213] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                        realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7825,9 +8019,9 @@ P [2213] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    * 2))))
             and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
@@ -7842,7 +8036,9 @@ P [2213] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                        realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7855,7 +8051,9 @@ P [2213] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -7872,7 +8070,9 @@ P [2213] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                        realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7884,10 +8084,11 @@ P [2213] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    * 2))))
+            and (0 <= realOf(I[[flow_rate::SETTING,now]]))
             and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
             and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
             and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]])
@@ -7944,11 +8145,11 @@ P [2213] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 then PumpingMode::Priming else PumpingMode::Basal))^0)
             and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
                 (1 / 7200000000))
+            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) = 0.01)
             and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
             and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200)
             and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
-            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) =
-                (1 / 36000000000))
+            and (realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]]) = (1 / 36000000000))
             and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
             and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
             and (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true) >>
@@ -7968,7 +8169,9 @@ P [2217] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                 s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
                                     implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                     realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                    + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                     or (((forall s~Nat are
                                             s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -7980,7 +8183,9 @@ P [2217] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                 = realOf(I[[flow_rate::last_setting,now]]))))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                 realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                 realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -7994,7 +8199,9 @@ P [2217] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                 s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
                                     implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                     realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                    + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                     or (((forall s~Nat are
                                             s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -8005,9 +8212,9 @@ P [2217] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                 and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                 = realOf(I[[flow_rate::last_setting,now]]))))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                 and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                 * 2))))
             and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
@@ -8022,7 +8229,9 @@ P [2217] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                        realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -8035,7 +8244,9 @@ P [2217] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -8052,7 +8263,9 @@ P [2217] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                        realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -8064,9 +8277,9 @@ P [2217] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    * 2))))
             and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
@@ -8081,7 +8294,9 @@ P [2217] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                        realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -8094,7 +8309,9 @@ P [2217] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -8111,7 +8328,9 @@ P [2217] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                        realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -8123,10 +8342,11 @@ P [2217] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    * 2))))
+            and (0 <= realOf(I[[flow_rate::SETTING,now]]))
             and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
             and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
             and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]])
@@ -8183,11 +8403,11 @@ P [2217] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 then PumpingMode::Priming else PumpingMode::Basal))^0)
             and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
                 (1 / 7200000000))
+            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) = 0.01)
             and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
             and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200)
             and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
-            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) =
-                (1 / 36000000000))
+            and (realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]]) = (1 / 36000000000))
             and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
             and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
             and (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true) >>
@@ -8208,7 +8428,9 @@ P [2221] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                 s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
                                     implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                     realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                    + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                     or (((forall s~Nat are
                                             s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -8220,7 +8442,9 @@ P [2221] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                 = realOf(I[[flow_rate::last_setting,now]]))))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                 realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                 realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -8234,7 +8458,9 @@ P [2221] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                 s < ((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2)
                                     implies (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                     realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                    + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                     or (((forall s~Nat are
                                             s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -8245,9 +8471,9 @@ P [2221] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                 and (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                 = realOf(I[[flow_rate::last_setting,now]]))))
                                                 and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                 and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                 * 2))))
             and ((I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Patient_Bolus
@@ -8262,7 +8488,9 @@ P [2221] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                        realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -8275,7 +8503,9 @@ P [2221] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -8292,7 +8522,9 @@ P [2221] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                        realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -8304,9 +8536,9 @@ P [2221] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    * 2))))
             and ((I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Clinician_Bolus
@@ -8321,7 +8553,9 @@ P [2221] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) >
                                        realOf(I[[flow_rate::last_setting,now]]) +
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -8334,7 +8568,9 @@ P [2221] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) +
-                                realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                                   + realOf(I[[flow_rate::last_setting,now]]) *
+                                realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 >
                                                    realOf(I[[flow_rate::last_setting,now]]) *
                                               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])))))
@@ -8351,7 +8587,9 @@ P [2221] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                        + 2) implies
                                        (realOf(I[[flow_rate::MEASURED,now]]))^(-(s + 0)) <
                                        realOf(I[[flow_rate::last_setting,now]]) -
-                              realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])))
+                               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
+                                       + realOf(I[[flow_rate::last_setting,now]]) *
+                              realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))))
                                        or (((forall s~Nat are
                                                s <
                                             (valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]])
@@ -8363,10 +8601,11 @@ P [2221] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                                    (realOf(I[[flow_rate::SETTING,now]]))^(-(s + 0))
                                                    = realOf(I[[flow_rate::last_setting,now]]))))
                                                    and (realOf(I[[flow_rate::MEASURED,now]]))^0 <=
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    and realOf(I[[flow_rate::last_setting,now]]) >
-                                 realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
+                                          realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
                                                    * 2))))
+            and (0 <= realOf(I[[flow_rate::SETTING,now]]))
             and (I[[flow_rate::MEASURED,now]] = I[[downstream_flow_rate::itm::value,now]])
             and (I[[flow_rate::SETTING,now]] = I[[infusion_flow_rate::itm::value,now]])
             and (I[[flow_rate::MODE,now]] = I[[pumping_mode::itm::value,now]])
@@ -8423,11 +8662,11 @@ P [2221] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 then PumpingMode::Priming else PumpingMode::Basal))^0)
             and (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) =
                 (1 / 7200000000))
+            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) = 0.01)
             and (I[[iPCA_Properties::Basal_Flow_Periods,now]] = 60000)
             and (I[[iPCA_Properties::Flow_Settling_Periods,now]] = 200)
             and (I[[iPCA_Properties::Free_Flow_Factor,now]] = 2)
-            and (realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) =
-                (1 / 36000000000))
+            and (realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]]) = (1 / 36000000000))
             and (I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]] = 2000)
             and (I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]] = 12000)
             and (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true) >>

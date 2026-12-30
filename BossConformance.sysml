@@ -48,8 +48,8 @@ package BossConformance {
   @At about Boss::UC1_13_display_insert_needle { node = UC1::uc1_13 meta SysML::Usage; }
   @At about Boss::UC1_15_continue_basal {
     node = UC1::uc1_15 meta SysML::Usage;
-    // an error, a patient's or a clinician's bolus:  Rate_Controller, Alarm_Thread,
-    // Patient_Bolus_Checker
+    // an error (but a low or an empty reservoir, EC20 and EC21), a patient's or a clinician's
+    // bolus:  Rate_Controller, Alarm_Thread, Patient_Bolus_Checker
     elsewhere = (UC1::exceptions meta SysML::Usage,
       UC1::uc2 meta SysML::Usage,
       UC1::uc3 meta SysML::Usage);
@@ -197,6 +197,20 @@ package BossConformance {
     passes = UC1::uc4 meta SysML::Usage;
     means = "vars.error_detected and vars.hazard == Hazard::External and vars.safe_to_resume";
   }
+  @Takes about Boss::EC20 {
+    doc /* Reservoir_Volume_Tracker's low_reservoir:  Boss_Thread logs it;  Alarm_Thread, told of it
+      * too, carries out the rest of ec20 */
+    steps = (UC1::uc1_15 meta SysML::Usage,
+      UC1::ec20 meta SysML::Usage);
+    means = "vars.error_detected and vars.hazard == Hazard::Reservoir_Low";
+  }
+  @Takes about Boss::EC21 {
+    doc /* its empty_reservoir:  Boss_Thread logs it and ends the infusion;  Alarm_Thread, told of it
+      * too, carries out the rest of ec21 */
+    steps = (UC1::uc1_15 meta SysML::Usage,
+      UC1::ec21 meta SysML::Usage);
+    means = "vars.error_detected and vars.hazard == Hazard::Reservoir_Empty";
+  }
   @Takes about Boss::UC7 {
     steps = (UC1::uc7 meta SysML::Usage,
       UC1::uc1_14 meta SysML::Usage);
@@ -331,8 +345,12 @@ package BossConformance {
   @CarriedOutBy about UC1::uc1_15 {
     states = Boss::UC1_15_continue_basal meta SysML::Usage;
     transitions = (Boss::UC1_16 meta SysML::Usage,
-      Boss::UC5 meta SysML::Usage);
+      Boss::UC5 meta SysML::Usage,
+      Boss::EC20 meta SysML::Usage,
+      Boss::EC21 meta SysML::Usage);
   }
+  @CarriedOutBy about UC1::ec20 { transitions = Boss::EC20 meta SysML::Usage; }
+  @CarriedOutBy about UC1::ec21 { transitions = Boss::EC21 meta SysML::Usage; }
   @CarriedOutBy about UC1::uc5 { transitions = Boss::UC5 meta SysML::Usage; }
   @CarriedOutBy about UC1::uc1_16 { transitions = Boss::UC1_16 meta SysML::Usage; }
   @CarriedOutBy about UC1::resume_after_stop {

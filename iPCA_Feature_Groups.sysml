@@ -470,8 +470,6 @@ package iPCA_Feature_Groups {
   //function
   // brl 5/16/2020 split Safety_Peripherals
   port def Safety_Peripherals_iPCA :> FG::Safety_Peripherals {
-    port empty_reservoir : '~EventPort';
-    port low_reservoir : '~EventPort';
     port bubble : '~EventPort';
     port upstream_flow_rate : iPCA_Types::'~FlowRatePort';
     port downstream_flow_rate : iPCA_Types::'~FlowRatePort' {
@@ -490,8 +488,6 @@ package iPCA_Feature_Groups {
     port door_opened : '~EventPort' { doc /* the reservoir door was opened (2026-12-29) */ }
   }
   port def '~Safety_Peripherals_iPCA' :> FG::'~Safety_Peripherals' {
-    port empty_reservoir : EventPort;
-    port low_reservoir : EventPort;
     port bubble : EventPort;
     port upstream_flow_rate : iPCA_Types::FlowRatePort;
     port downstream_flow_rate : iPCA_Types::FlowRatePort {
@@ -514,9 +510,6 @@ package iPCA_Feature_Groups {
       * own connection in its own direction */
     end port :>> source : Safety_Peripherals_iPCA;
     end port :>> target : '~Safety_Peripherals_iPCA';
-    interface empty_reservoir : EventConnection
-      connect target.empty_reservoir to source.empty_reservoir;
-    interface low_reservoir : EventConnection connect target.low_reservoir to source.low_reservoir;
     interface bubble : EventConnection connect target.bubble to source.bubble;
     interface upstream_flow_rate : DataConnection
       connect target.upstream_flow_rate to source.upstream_flow_rate;
@@ -535,10 +528,6 @@ package iPCA_Feature_Groups {
       * up, in members down */
     end port :>> source : Safety_Peripherals_iPCA;
     end port :>> target : Safety_Peripherals_iPCA;
-    interface empty_reservoir : EventConnectionIn
-      connect target.empty_reservoir to source.empty_reservoir;
-    interface low_reservoir : EventConnectionIn
-      connect target.low_reservoir to source.low_reservoir;
     interface bubble : EventConnectionIn connect target.bubble to source.bubble;
     interface upstream_flow_rate : DataConnectionIn
       connect target.upstream_flow_rate to source.upstream_flow_rate;
@@ -565,6 +554,11 @@ package iPCA_Feature_Groups {
     port door_closed : '~EventPort';
     port request_bolus : '~EventPort' { doc /* patient wants more drug */ }
     port scan_done : '~EventPort';
+    port upstream_flow_rate : iPCA_Types::'~FlowRatePort' {
+      doc /* measured drug flow rate, for the volume left in the reservoir (2026-12-30) */
+      @Assert{k=AssertKind::value; f="<< upstream_flow_rateValue : := "+
+        "realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>";}
+    }
   }
   port def '~Operation_Peripherals_iPCA' :> FG::'~Operation_Peripherals' {
     port infusion_flow_rate : iPCA_Types::'~FlowRatePort';
@@ -573,6 +567,10 @@ package iPCA_Feature_Groups {
     port door_closed : EventPort;
     port request_bolus : EventPort { doc /* patient wants more drug */ }
     port scan_done : EventPort;
+    port upstream_flow_rate : iPCA_Types::FlowRatePort {
+      @Assert{k=AssertKind::value; f="<< upstream_flow_rateValue : := "+
+        "realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>";}
+    }
   }
   interface def '~Operation_Peripherals_iPCA_ConnectionIn'
       :> FG::'~Operation_Peripherals_ConnectionIn' {
@@ -588,6 +586,8 @@ package iPCA_Feature_Groups {
     interface request_bolus : EventConnectionOut
       connect target.request_bolus to source.request_bolus;
     interface scan_done : EventConnectionOut connect target.scan_done to source.scan_done;
+    interface upstream_flow_rate : DataConnectionOut
+      connect target.upstream_flow_rate to source.upstream_flow_rate;
   }
   interface def Operation_Peripherals_iPCA_Connection :> FG::Operation_Peripherals_Connection {
     doc /* connects an Operation_Peripherals_iPCA to a '~Operation_Peripherals_iPCA', each member by
@@ -601,6 +601,8 @@ package iPCA_Feature_Groups {
     interface door_closed : EventConnection connect target.door_closed to source.door_closed;
     interface request_bolus : EventConnection connect target.request_bolus to source.request_bolus;
     interface scan_done : EventConnection connect target.scan_done to source.scan_done;
+    interface upstream_flow_rate : DataConnection
+      connect target.upstream_flow_rate to source.upstream_flow_rate;
   }
 
   //signals between the operation and safety subsystems
@@ -633,6 +635,14 @@ package iPCA_Feature_Groups {
     port long_pause : EventPort {
       doc /* an authenticated clinician has done nothing for too long (RA(4), 2026-12-29) */
     }
+    port low_reservoir : EventPort {
+      doc /* warning: little drug left (EC20, 2026-12-30) */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true >>";}
+    }
+    port empty_reservoir : EventPort {
+      doc /* alarm: (almost) no drug left (EC21) */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>";}
+    }
   }
   port def '~Operation_Safety_iPCA' :> FG::'~Operation_Safety' {
     port infusion_flow_rate : iPCA_Types::'~FlowRatePort' {
@@ -657,6 +667,12 @@ package iPCA_Feature_Groups {
     port post_done : EventPort;
     port hw_detected_failure : EventPort;
     port long_pause : '~EventPort';
+    port low_reservoir : '~EventPort' {
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true >>";}
+    }
+    port empty_reservoir : '~EventPort' {
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>";}
+    }
   }
   interface def Operation_Safety_iPCA_Connection :> FG::Operation_Safety_Connection {
     doc /* connects an Operation_Safety_iPCA to a '~Operation_Safety_iPCA', each member by its own
@@ -688,6 +704,9 @@ package iPCA_Feature_Groups {
     interface hw_detected_failure : EventConnection
       connect target.hw_detected_failure to source.hw_detected_failure;
     interface long_pause : EventConnection connect source.long_pause to target.long_pause;
+    interface low_reservoir : EventConnection connect source.low_reservoir to target.low_reservoir;
+    interface empty_reservoir : EventConnection
+      connect source.empty_reservoir to target.empty_reservoir;
   }
   interface def '~Operation_Safety_iPCA_ConnectionOut' :> FG::'~Operation_Safety_ConnectionOut' {
     doc /* delegates a contained part's '~Operation_Safety_iPCA' to its container's:  out members
@@ -719,6 +738,10 @@ package iPCA_Feature_Groups {
     interface hw_detected_failure : EventConnectionOut
       connect source.hw_detected_failure to target.hw_detected_failure;
     interface long_pause : EventConnectionIn connect target.long_pause to source.long_pause;
+    interface low_reservoir : EventConnectionIn
+      connect target.low_reservoir to source.low_reservoir;
+    interface empty_reservoir : EventConnectionIn
+      connect target.empty_reservoir to source.empty_reservoir;
   }
 
   port def Power_to_Safety_iPCA :> FG::Power_to_Safety {

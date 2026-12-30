@@ -104,11 +104,11 @@ package iPCA_Safety_Subsystem {
     action forward_to_peripherals_downstream_occlusion : Forward {
       in :>> port_item = to_peripherals.downstream_occlusion.itm;
     }
-    action forward_to_peripherals_empty_reservoir : Forward {
-      in :>> port_item = to_peripherals.empty_reservoir.itm;
+    action forward_from_operation_empty_reservoir : Forward {
+      in :>> port_item = from_operation.empty_reservoir.itm;
     }
-    action forward_to_peripherals_low_reservoir : Forward {
-      in :>> port_item = to_peripherals.low_reservoir.itm;
+    action forward_from_operation_low_reservoir : Forward {
+      in :>> port_item = from_operation.low_reservoir.itm;
     }
     action forward_to_peripherals_pump_too_hot : Forward {
       in :>> port_item = to_peripherals.pump_too_hot.itm;
@@ -236,10 +236,10 @@ package iPCA_Safety_Subsystem {
     }
     //errors from fluid subsystem
     interface er : EventConnectionIn
-        connect to_peripherals.empty_reservoir to alarm_thr.empty_res {
+        connect from_operation.empty_reservoir to alarm_thr.empty_res {
       //AADL:  port from_peripherals.Empty_Reservoir -> alarm_thr.empty_res
     }
-    interface lr : EventConnectionIn connect to_peripherals.low_reservoir to alarm_thr.low_res {
+    interface lr : EventConnectionIn connect from_operation.low_reservoir to alarm_thr.low_res {
       //AADL:  port from_peripherals.Low_Reservoir -> alarm_thr.low_res
     }
     interface ph : EventConnectionIn connect to_peripherals.pump_too_hot to alarm_thr.pump_hpt {
@@ -380,11 +380,11 @@ package iPCA_Safety_Subsystem {
     action forward_to_peripherals_downstream_occlusion : Forward {
       in :>> port_item = to_peripherals.downstream_occlusion.itm;
     }
-    action forward_to_peripherals_empty_reservoir : Forward {
-      in :>> port_item = to_peripherals.empty_reservoir.itm;
+    action forward_from_operation_empty_reservoir : Forward {
+      in :>> port_item = from_operation.empty_reservoir.itm;
     }
-    action forward_to_peripherals_low_reservoir : Forward {
-      in :>> port_item = to_peripherals.low_reservoir.itm;
+    action forward_from_operation_low_reservoir : Forward {
+      in :>> port_item = from_operation.low_reservoir.itm;
     }
     action forward_to_peripherals_pump_too_hot : Forward {
       in :>> port_item = to_peripherals.pump_too_hot.itm;
@@ -509,7 +509,7 @@ package iPCA_Safety_Subsystem {
     }
     //from Fluid
     port empty_res : '~EventPort' {
-      doc /* no drug left */
+      doc /* no drug left (since 2026-12-30, as the next, from Reservoir_Volume_Tracker) */
       @Assert{k=AssertKind::'assume'; f="<< I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>";}
     }
     port low_res : '~EventPort' {
@@ -2234,8 +2234,9 @@ package iPCA_Safety_Subsystem {
      * (R5.4.0(2) .. (7), EC7, EC8).  The AADL has no BLESS annex for it (a good opportunity to
      * write and prove one);  this one is SFS's (2026-12-29), after Max_Drug_Per_Hour_Watcher's:
      *   - it is out of tolerance when it differs from the setting by more than
-     *     Commanded_Drug_Flow_Rate_Tolerance, 0.5 ml/hr;  the sensors' own tolerance, 0.1, is not
-     *     added, so a flow just within its tolerance may be taken for one just out of it;
+     *     Commanded_Drug_Flow_Rate_Tolerance, 0.5 ml/hr, and the sensors' own, 1 % of the setting,
+     *     together (decided 2026-12-30), so that a flow the pump keeps to is not taken for one out of
+     *     tolerance by the sensor's error (but for 1 % of the 0.5, 0.005 ml/hr);
      *   - it counts for how many samples on end the flow has been over tolerance (num_over), or
      *     under it (num_under), and the mode and setting have been the same (num_settled);  a
      *     sample back in tolerance, or a change of mode or setting, starts the count again;
@@ -2266,12 +2267,16 @@ package iPCA_Safety_Subsystem {
     @Assert{n="OVER"; f="<< OVER : k,d~Nat : SAME(k, d) and (forall s~Nat are s < k implies "+
       "(realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^(-(s + d)) > "+
       "realOf(I[[Flow_Rate_Checker::last_setting,now]]) + "+
-      "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])) >>";
+      "(realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + "+
+      "realOf(I[[Flow_Rate_Checker::last_setting,now]]) * "+
+      "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))) >>";
       doc /* and the flow is over tolerance in each */}
     @Assert{n="UNDER"; f="<< UNDER : k,d~Nat : SAME(k, d) and (forall s~Nat are s < k implies "+
       "(realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^(-(s + d)) < "+
       "realOf(I[[Flow_Rate_Checker::last_setting,now]]) - "+
-      "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])) >>";
+      "(realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + "+
+      "realOf(I[[Flow_Rate_Checker::last_setting,now]]) * "+
+      "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))) >>";
       doc /* and the flow is under tolerance in each */}
     @Assert{n="SETTLED"; f="<< SETTLED : d~Nat : "+
       "SAME(valNat(I[[Flow_Rate_Checker::num_settled,now]]), d) and "+
@@ -2302,16 +2307,18 @@ package iPCA_Safety_Subsystem {
     @Assert{n="OVER_FLOW"; f="<< OVER_FLOW : n~Nat : OVER(n + 2, 0) or (STEADY() and "+
       "(realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^0 > "+
       "realOf(I[[Flow_Rate_Checker::last_setting,now]]) + "+
-      "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) and "+
+      "(realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + "+
+      "realOf(I[[Flow_Rate_Checker::last_setting,now]]) * "+
+      "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])) and "+
       "(realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^0 > "+
       "realOf(I[[Flow_Rate_Checker::last_setting,now]]) * "+
       "valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])) >>";
       doc /* over tolerance for more than n periods (n + 2 samples span n + 1), or in free flow */}
     @Assert{n="UNDER_FLOW"; f="<< UNDER_FLOW : n~Nat : UNDER(n + 2, 0) or (STEADY() and "+
       "(realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^0 <= "+
-      "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) and "+
+      "realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]]) and "+
       "realOf(I[[Flow_Rate_Checker::last_setting,now]]) > "+
-      "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]) * 2) >>";
+      "realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]]) * 2) >>";
       doc /* under tolerance for more than n periods, or stopped */}
     @Assert{k=AssertKind::'assume'; n="BASAL_OVER"; f="<< BASAL_OVER : : "+
       "(I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff "+
@@ -2343,6 +2350,9 @@ package iPCA_Safety_Subsystem {
       "(I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus and "+
       "UNDER_FLOW(valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))) >>";
       doc /* what the ghost SQUARE_UNDER_INFUSION is */}
+    @Assert{k=AssertKind::'assume'; n="FORWARD"; f="<< FORWARD : : "+
+      "0 <= realOf(I[[Flow_Rate_Checker::SETTING,now]]) >>";
+      doc /* no rate commanded is less than 0, so its 1 % only widens the tolerance (2026-12-30) */}
     @Assert{n="NO_FAULT"; f="<< NO_FAULT : : not "+
       "(I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) and not "+
       "(I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true) and not "+
@@ -2445,7 +2455,8 @@ package iPCA_Safety_Subsystem {
       transition too_much : Transition  // the flow is over tolerance
         first count
         if downstream_flow_rate.itm.value >
-          last_setting + iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance
+          last_setting + (iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance +
+            last_setting * iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance)
         do action {
           first start;
           then assign num_settled := num_settled + 1 {
@@ -2453,13 +2464,17 @@ package iPCA_Safety_Subsystem {
               "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and "+
               "UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > "+
               "realOf(I[[Flow_Rate_Checker::last_setting,now]]) + "+
-              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) >>";} }
+              "(realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) * "+
+              "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])) >>";} }
           then assign num_over := num_over + 1 {
             @Assert{k=AssertKind::post; f="<< SETTLED(0) and "+
               "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(0) and "+
               "UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > "+
               "realOf(I[[Flow_Rate_Checker::last_setting,now]]) + "+
-              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) >>";} }
+              "(realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) * "+
+              "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])) >>";} }
           then assign num_under := 0;
           then done;
         }
@@ -2468,7 +2483,8 @@ package iPCA_Safety_Subsystem {
       transition too_little : Transition  // the flow is under tolerance
         first count
         if downstream_flow_rate.itm.value <
-          last_setting - iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance
+          last_setting - (iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance +
+            last_setting * iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance)
         do action {
           first start;
           then assign num_settled := num_settled + 1 {
@@ -2476,13 +2492,17 @@ package iPCA_Safety_Subsystem {
               "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and "+
               "UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) < "+
               "realOf(I[[Flow_Rate_Checker::last_setting,now]]) - "+
-              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) >>";} }
+              "(realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) * "+
+              "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])) >>";} }
           then assign num_over := 0 {
             @Assert{k=AssertKind::post; f="<< SETTLED(0) and "+
               "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(0) and "+
               "UNDERS(1) and realOf(I[[Flow_Rate_Checker::MEASURED,now]]) < "+
               "realOf(I[[Flow_Rate_Checker::last_setting,now]]) - "+
-              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) >>";} }
+              "(realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) * "+
+              "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])) >>";} }
           then assign num_under := num_under + 1;
           then done;
         }
@@ -2491,9 +2511,11 @@ package iPCA_Safety_Subsystem {
       transition in_tolerance : Transition  // the flow is in tolerance
         first count
         if downstream_flow_rate.itm.value <=
-          last_setting + iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance and
+          last_setting + (iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance +
+            last_setting * iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance) and
           downstream_flow_rate.itm.value >=
-          last_setting - iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance
+          last_setting - (iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance +
+            last_setting * iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance)
         do action {
           first start;
           then assign num_settled := num_settled + 1 {
@@ -2501,19 +2523,27 @@ package iPCA_Safety_Subsystem {
               "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and "+
               "UNDERS(1) and not (realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > "+
               "realOf(I[[Flow_Rate_Checker::last_setting,now]]) + "+
-              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])) and not "+
+              "(realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) * "+
+              "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))) and not "+
               "(realOf(I[[Flow_Rate_Checker::MEASURED,now]]) < "+
               "realOf(I[[Flow_Rate_Checker::last_setting,now]]) - "+
-              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])) >>";} }
+              "(realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) * "+
+              "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))) >>";} }
           then assign num_over := 0 {
             @Assert{k=AssertKind::post; f="<< SETTLED(0) and "+
               "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(0) and "+
               "UNDERS(1) and not (realOf(I[[Flow_Rate_Checker::MEASURED,now]]) > "+
               "realOf(I[[Flow_Rate_Checker::last_setting,now]]) + "+
-              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])) and not "+
+              "(realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) * "+
+              "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))) and not "+
               "(realOf(I[[Flow_Rate_Checker::MEASURED,now]]) < "+
               "realOf(I[[Flow_Rate_Checker::last_setting,now]]) - "+
-              "realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])) >>";} }
+              "(realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) + "+
+              "realOf(I[[Flow_Rate_Checker::last_setting,now]]) * "+
+              "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))) >>";} }
           then assign num_under := 0;
           then done;
         }
@@ -2557,8 +2587,8 @@ package iPCA_Safety_Subsystem {
         first judge_basal
         if num_under > iPCA_Properties::Basal_Flow_Periods + 1 or
           (num_settled > iPCA_Properties::Flow_Settling_Periods and downstream_flow_rate.itm.value -
-            iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance <= 0.0 [SI::mL/SI::h] and
-          last_setting - iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance * 2 >
+            iPCA_Properties::Least_Measured_Flow_Rate <= 0.0 [SI::mL/SI::h] and
+          last_setting - iPCA_Properties::Least_Measured_Flow_Rate * 2 >
             0.0 [SI::mL/SI::h])
         do action {
           first start;
@@ -2574,8 +2604,8 @@ package iPCA_Safety_Subsystem {
           (num_settled <= iPCA_Properties::Flow_Settling_Periods or
             ((num_over == 0 or downstream_flow_rate.itm.value <= last_setting * iPCA_Properties::Free_Flow_Factor) and
               (downstream_flow_rate.itm.value -
-                  iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance > 0.0 [SI::mL/SI::h] or
-                last_setting - iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance * 2 <=
+                  iPCA_Properties::Least_Measured_Flow_Rate > 0.0 [SI::mL/SI::h] or
+                last_setting - iPCA_Properties::Least_Measured_Flow_Rate * 2 <=
                   0.0 [SI::mL/SI::h])))
         then no_fault;
 
@@ -2595,8 +2625,8 @@ package iPCA_Safety_Subsystem {
         first judge_bolus
         if num_under > iPCA_Properties::Patient_Bolus_Flow_Periods + 1 or
           (num_settled > iPCA_Properties::Flow_Settling_Periods and downstream_flow_rate.itm.value -
-            iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance <= 0.0 [SI::mL/SI::h] and
-          last_setting - iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance * 2 >
+            iPCA_Properties::Least_Measured_Flow_Rate <= 0.0 [SI::mL/SI::h] and
+          last_setting - iPCA_Properties::Least_Measured_Flow_Rate * 2 >
             0.0 [SI::mL/SI::h])
         do action {
           first start;
@@ -2612,8 +2642,8 @@ package iPCA_Safety_Subsystem {
           (num_settled <= iPCA_Properties::Flow_Settling_Periods or
             ((num_over == 0 or downstream_flow_rate.itm.value <= last_setting * iPCA_Properties::Free_Flow_Factor) and
               (downstream_flow_rate.itm.value -
-                  iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance > 0.0 [SI::mL/SI::h] or
-                last_setting - iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance * 2 <=
+                  iPCA_Properties::Least_Measured_Flow_Rate > 0.0 [SI::mL/SI::h] or
+                last_setting - iPCA_Properties::Least_Measured_Flow_Rate * 2 <=
                   0.0 [SI::mL/SI::h])))
         then no_fault;
 
@@ -2633,8 +2663,8 @@ package iPCA_Safety_Subsystem {
         first judge_square_bolus
         if num_under > iPCA_Properties::Clinician_Bolus_Flow_Periods + 1 or
           (num_settled > iPCA_Properties::Flow_Settling_Periods and downstream_flow_rate.itm.value -
-            iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance <= 0.0 [SI::mL/SI::h] and
-          last_setting - iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance * 2 >
+            iPCA_Properties::Least_Measured_Flow_Rate <= 0.0 [SI::mL/SI::h] and
+          last_setting - iPCA_Properties::Least_Measured_Flow_Rate * 2 >
             0.0 [SI::mL/SI::h])
         do action {
           first start;
@@ -2650,8 +2680,8 @@ package iPCA_Safety_Subsystem {
           (num_settled <= iPCA_Properties::Flow_Settling_Periods or
             ((num_over == 0 or downstream_flow_rate.itm.value <= last_setting * iPCA_Properties::Free_Flow_Factor) and
               (downstream_flow_rate.itm.value -
-                  iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance > 0.0 [SI::mL/SI::h] or
-                last_setting - iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance * 2 <=
+                  iPCA_Properties::Least_Measured_Flow_Rate > 0.0 [SI::mL/SI::h] or
+                last_setting - iPCA_Properties::Least_Measured_Flow_Rate * 2 <=
                   0.0 [SI::mL/SI::h])))
         then no_fault;
 

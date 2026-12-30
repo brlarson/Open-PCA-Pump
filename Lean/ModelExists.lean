@@ -263,6 +263,7 @@ noncomputable def ghosts : Occurrence :=
     ("DRUG_LIBRARY", library h), ("DRUG_CODE", drugCode), ("PATIENT_PRESCRIPTION", rx h),
     ("EVENT_LOG", eventLog h), ("NEW_EVENT_RECORD", newEvent),
     ("DRUG_IN_LAST_HOUR", real 0), ("MEASURED_FLOW_RATE", S.rate),
+    ("UPSTREAM_FLOW_RATE", S.rate),
     ("BATTERY_VOLTAGE", real 3.7), ("BATTERY_CURRENT", real 0), ("POWER_VOLTAGE", real 5),
     ("FIRST_OF_THREE", real (-1200))]
 
@@ -275,10 +276,12 @@ noncomputable def properties : Occurrence :=
     ("Low_Battery_Voltage", real 1.5), ("Minimum_Power_Voltage", real 4),
     ("Maximum_Power_Voltage", real 6),
     ("Commanded_Drug_Flow_Rate_Tolerance", real (mlph 0.5)),
-    ("Measured_Drug_Flow_Rate_Tolerance", real (mlph 0.1)), ("Basal_Flow_Periods", int 60000),
+    ("Measured_Drug_Flow_Rate_Tolerance", real 0.01),
+    ("PCA_Period", real 0.005), ("Least_Measured_Flow_Rate", real (mlph 0.1)), ("Basal_Flow_Periods", int 60000),
     ("Patient_Bolus_Flow_Periods", int 2000), ("Clinician_Bolus_Flow_Periods", int 12000),
     ("Free_Flow_Factor", int 2), ("Flow_Settling_Periods", int 200),
-    ("Power_Failure_Voltage", real 1), ("Alert_Sequence_Period_s", real 600)]
+    ("Power_Failure_Voltage", real 1), ("Alert_Sequence_Period_s", real 600),
+    ("Low_Reservoir_Volume", real (ml 1)), ("Empty_Reservoir_Volume", real (ml 0.5))]
 
 noncomputable def rateController : Occurrence :=
   obj h [("la", S.lastAction), ("pb_duration", S.pbDuration),
@@ -301,6 +304,10 @@ noncomputable def alarmSignals : Occurrence :=
   obj h [("choice", const (enumItem "AlarmInactivation" "On")), ("by_network", no)]
 noncomputable def watcher : Occurrence :=
   obj h [("num_samples", int 0), ("total", real 0), ("period_s", real 1)]
+
+/-- 5 ml left, whatever flows:  more than the story takes. -/
+noncomputable def reservoirTracker : Occurrence :=
+  obj h [("volume", real (ml 5)), ("num_samples", int 0), ("period_s", real 1)]
 
 /-- The rate as Max_Drug_Per_Hour_Watcher's `infusion_flow_rate` has it:  frozen at its dispatch,
 each whole second. -/
@@ -700,6 +707,26 @@ noncomputable def watcherEnv : MDW.Env :=
         | (norm_num [mlph, ml]; done)
         | (rename_i h'; exact absurd (by norm_num [mlph, ml]) h') }
 
+/-- `Reservoir_Volume_Tracker`'s features and assumptions. -/
+noncomputable def trackerEnv : RVT.Env :=
+  { LOW_RESERVOIR := el "LOW_RESERVOIR", iPCA_Assertions := ghosts h S, volume := el "volume",
+    Reservoir_Volume_Tracker := reservoirTracker h,
+    Low_Reservoir_Volume := el "Low_Reservoir_Volume", iPCA_Properties := properties h,
+    EMPTY_RESERVOIR := el "EMPTY_RESERVOIR", Empty_Reservoir_Volume := el "Empty_Reservoir_Volume",
+    num_samples := el "num_samples", itm := el "itm", value := el "value",
+    prescription := port h never (rx h), Period := 0.005,
+    PCA_Period := el "PCA_Period",
+    upstream_flow_rate := port h never (checked S), UPSTREAM_FLOW_RATE := el "UPSTREAM_FLOW_RATE",
+    myRx := el "myRx", initial_volume := el "initial_volume", vial_loaded := port h never no,
+    period_s := el "period_s", low_reservoir := port h never no, empty_reservoir := port h never no,
+    assume := fun t => by
+      have hs : ∀ u, (checked S) u = ofReal (rateFor (S.lastAction (ago 0.005 u 0))) := fun _ => rfl
+      have hm := (S.rate_ok (ago 0.005 t 0) (microstep_ago 0.005 t 0)).symm
+      assumption_holds
+      simp [reservoirTracker, access_obj, look, hs, real, int, const, const_apply, realOf_ofReal, ml]
+      norm_num
+      exact ⟨intLe_ofInt.mpr le_rfl, by norm_num at hm ⊢; exact hm⟩ }
+
 /-- A period's start is that of the period at its start. -/
 theorem ago_ago {P : ℝ} (hP : 0 < P) (t : Time) : ago P (ago P t 0) 0 = ago P t 0 := by
   have hs : seconds (ago P t 0) = ⌊seconds t / P⌋ * P := by
@@ -734,6 +761,7 @@ noncomputable def checkerEnv : FRC.Env :=
     Flow_Settling_Periods := el "Flow_Settling_Periods",
     Free_Flow_Factor := el "Free_Flow_Factor",
     Measured_Drug_Flow_Rate_Tolerance := el "Measured_Drug_Flow_Rate_Tolerance",
+    Least_Measured_Flow_Rate := el "Least_Measured_Flow_Rate",
     Patient_Bolus_Flow_Periods := el "Patient_Bolus_Flow_Periods",
     Clinician_Bolus_Flow_Periods := el "Clinician_Bolus_Flow_Periods",
     period_s := el "period_s", basal_overinfusion := port h never no,
@@ -749,6 +777,8 @@ noncomputable def checkerEnv : FRC.Env :=
       have ha : ago 0.005 (ago 0.005 t 0) 0 = ago 0.005 t 0 := ago_ago (by norm_num) t
       have h5 : (0 : ℝ) < mlph 0.5 := by norm_num [mlph]
       have h1 : (0 : ℝ) < mlph 0.1 := by norm_num [mlph]
+      have h0 : (0 : ℝ) ≤ rateFor (S.lastAction.valueAt (ago 0.005 t 0)) := by
+        unfold rateFor; split_ifs <;> norm_num [mlph, ml]
       have f1 : ∀ s ∈ ["MEASURED", "SETTING", "last_setting"], ∀ u,
           (featureAccess (flowChecker h S) (el s)).valueAt u =
             ofReal (rateFor (S.lastAction (ago 0.005 u 0))) := by
@@ -766,10 +796,10 @@ noncomputable def checkerEnv : FRC.Env :=
         f2 "MODE" (by simp), f2 "last_mode" (by simp), hc, hd, ha, realOf_ofReal, true_and]
       generalize hr : rateFor (S.lastAction.valueAt (ago 0.005 t 0)) = r at *
       have hO : ∀ n : ℕ, 0 < n → ∃ x : ℕ, Assert.DSLLt.lt x n ∧
-          rateFor (S.lastAction.valueAt (ago 0.005 (ago 0.005 t x) 0)) ≤ r + mlph 0.5 :=
+          rateFor (S.lastAction.valueAt (ago 0.005 (ago 0.005 t x) 0)) ≤ r + (mlph 0.5 + r * 0.01) :=
         fun n hn => ⟨0, hn, by rw [ha, hr]; linarith⟩
       have hU : ∀ n : ℕ, 0 < n → ∃ x : ℕ, Assert.DSLLt.lt x n ∧
-          r ≤ rateFor (S.lastAction.valueAt (ago 0.005 (ago 0.005 t x) 0)) + mlph 0.5 :=
+          r ≤ rateFor (S.lastAction.valueAt (ago 0.005 (ago 0.005 t x) 0)) + (mlph 0.5 + r * 0.01) :=
         fun n hn => ⟨0, hn, by rw [ha, hr]; linarith⟩
       refine ⟨fun _ => ⟨fun _ => hO _ (by norm_num), fun _ _ => by linarith⟩,
         fun _ => ⟨fun _ => hU _ (by norm_num), fun _ _ => by linarith⟩,
@@ -777,7 +807,7 @@ noncomputable def checkerEnv : FRC.Env :=
         fun _ => ⟨fun _ => hU _ (by norm_num), fun _ _ => by linarith⟩,
         fun _ => ⟨fun _ => hO _ (by norm_num), fun _ _ => by linarith⟩,
         fun _ => ⟨fun _ => hU _ (by norm_num), fun _ _ => by linarith⟩,
-        f3 _ (by simp), f3 _ (by simp), f3 _ (by simp), ?_, hm, ?_, by norm_num [mlph], rfl, rfl,
+        le_of_eq_of_le Nat.cast_zero h0, f3 _ (by simp), f3 _ (by simp), f3 _ (by simp), ?_, hm, ?_, by norm_num [mlph], rfl, rfl,
         rfl, by norm_num [mlph], rfl, rfl⟩
       · rw [← hr]
         unfold rateFor
@@ -852,6 +882,9 @@ noncomputable def bossEnv : BT.Env :=
     do_scan := port h never no, end_priming := port h never no, priming_failure := port h never no,
     halt_infusion := port h never no, begin_flushing := port h never no,
     end_flushing := port h never no, prescription_okay := port h never no,
+    vial_loaded := port h never no, low_reservoir := port h never no,
+    empty_reservoir := port h never no, LOW_RESERVOIR := el "LOW_RESERVOIR",
+    EMPTY_RESERVOIR := el "EMPTY_RESERVOIR",
     NEW_EVENT_RECORD := el "NEW_EVENT_RECORD", itm := el "itm", value := el "value",
     RxOKAY := el "RxOKAY", incomingBuffer := el "incomingBuffer", elements := el "elements",
     what := el "what",
@@ -931,6 +964,12 @@ noncomputable def pcaFunctionEnv : SYS.PCA_Function_i.Env :=
     issued_basal_under := el "issued_basal_under", issued_bolus_under := el "issued_bolus_under",
     issued_square_bolus_under := el "issued_square_bolus_under",
     pumping_mode := port h never (mode S),
+    volume := el "volume", reservoir_tracker := reservoirTracker h,
+    Low_Reservoir_Volume := el "Low_Reservoir_Volume",
+    Empty_Reservoir_Volume := el "Empty_Reservoir_Volume", num_samples := el "num_samples",
+    upstream_flow_rate := port h never (sampled S),
+    PCA_Period := el "PCA_Period",
+    UPSTREAM_FLOW_RATE := el "UPSTREAM_FLOW_RATE",
     assume := fun _ => equation h S }
 
 /-- `Operation_Thread_Group.i`'s features and assumptions. -/
@@ -980,6 +1019,14 @@ noncomputable def threadGroupEnv : SYS.Operation_Thread_Group_i.Env :=
     prescription := port h never (rx h), DRUG_CODE := el "DRUG_CODE",
     Drug_Library_Size := el "Drug_Library_Size", DRUG_LIBRARY := el "DRUG_LIBRARY",
     records := el "records", PATIENT_PRESCRIPTION := el "PATIENT_PRESCRIPTION",
+    empty_reservoir := port h never no, low_reservoir := port h never no,
+    LOW_RESERVOIR := el "LOW_RESERVOIR", EMPTY_RESERVOIR := el "EMPTY_RESERVOIR",
+    volume := el "volume", reservoir_tracker := reservoirTracker h,
+    Low_Reservoir_Volume := el "Low_Reservoir_Volume",
+    Empty_Reservoir_Volume := el "Empty_Reservoir_Volume",
+    upstream_flow_rate := port h never (sampled S),
+    PCA_Period := el "PCA_Period",
+    UPSTREAM_FLOW_RATE := el "UPSTREAM_FLOW_RATE",
     assume := fun _ => equation h S }
 
 /-- `Generic_Medical_Function.i`'s features and assumptions. -/
@@ -1027,6 +1074,8 @@ noncomputable def operationProcessEnv : SYS.Operation_Process_i.Env :=
     load_drug_library := port h atStart (library h), dl := el "dl",
     drug_library := port h never (library h), dc := el "dc", k := el "k",
     tdr := port h never (record h), prescription_okay := port h never no,
+    empty_reservoir := port h never no, low_reservoir := port h never no,
+    LOW_RESERVOIR := el "LOW_RESERVOIR", EMPTY_RESERVOIR := el "EMPTY_RESERVOIR",
     NEW_EVENT_RECORD := el "NEW_EVENT_RECORD", log_event := port h atStart newEvent }
 
 /-- `Power.i`'s features and assumptions. -/
@@ -1063,6 +1112,7 @@ noncomputable def alarmProcessEnv : SYS.PCA_Alarm_Process_i.Env :=
     Flow_Settling_Periods := el "Flow_Settling_Periods",
     Free_Flow_Factor := el "Free_Flow_Factor",
     Measured_Drug_Flow_Rate_Tolerance := el "Measured_Drug_Flow_Rate_Tolerance",
+    Least_Measured_Flow_Rate := el "Least_Measured_Flow_Rate",
     Patient_Bolus_Flow_Periods := el "Patient_Bolus_Flow_Periods",
     Clinician_Bolus_Flow_Periods := el "Clinician_Bolus_Flow_Periods",
     infusion_flow_rate := port h never (checked S), pumping_mode := port h never (checkedMode S),
@@ -1086,6 +1136,20 @@ theorem dispatches (E : Set ℝ) (v q : Occurrence) :
     EventConnectionSemantics (port h E v) (dispatchPort h E q) := fun t ⟨h1, h2⟩ =>
   ⟨t, le_rfl, by rw [eventTimes_port] at h1; rwa [eventTimes_dispatchPort], h2⟩
 
+/-- The reservoir's way to Alarm_Thread, with no events. -/
+noncomputable def noEvents : ReservoirVolume.Path (port h never no) (port h never no) where
+  group := port h never no
+  process := port h never no
+  operation := port h never no
+  safety := port h never no
+  alarmProcess := port h never no
+  out₁ := (connected h never no no).2.1
+  out₂ := (connected h never no no).2.1
+  out₃ := (connected h never no no).2.1
+  o_s := (connected h never no no).1
+  in₁ := (connected h never no no).2.2
+  in₂ := (connected h never no no).2.2
+
 /-- **The Open PCA Pump, as the proofs see it.** -/
 noncomputable def model : WholeSystem.Model where
   pca := rateControllerEnv h S
@@ -1102,6 +1166,7 @@ noncomputable def model : WholeSystem.Model where
   asw := sequencesEnv h S
   cba := authorizerEnv h S
   boss := bossEnv h S
+  tracker := trackerEnv h S
   genericMedicalFunction := gmfEnv h S
   safety := safetyEnv h S
   context := contextEnv h S
@@ -1156,6 +1221,11 @@ noncomputable def model : WholeSystem.Model where
       bfl := (connected h never no no).1
       efl := (connected h never no no).1 }
   bossWiring := by constructor <;> rfl
+  trackerWiring := by constructor <;> rfl
+  lowPath := noEvents h
+  emptyPath := noEvents h
+  lowToBoss := (connected h never no no).1
+  emptyToBoss := (connected h never no no).1
 
 include h in
 /-- **A `Model` exists**, for some port events and arrivals, whenever feature access is rich:
@@ -1169,7 +1239,7 @@ theorem model_shares :
     ∀ o ∈ [M.pbc.iPCA_Assertions, M.pc.iPCA_Assertions, M.alarm.iPCA_Assertions,
       M.dl.iPCA_Assertions, M.el.iPCA_Assertions, M.fl.iPCA_Assertions, M.pwc.iPCA_Assertions,
       M.mdw.iPCA_Assertions, M.frc.iPCA_Assertions, M.asw.iPCA_Assertions, M.cba.iPCA_Assertions,
-      M.boss.iPCA_Assertions,
+      M.boss.iPCA_Assertions, M.tracker.iPCA_Assertions,
       M.genericMedicalFunction.iPCA_Assertions, M.safety.iPCA_Assertions,
       M.context.iPCA_Assertions, M.pcaFunction.iPCA_Assertions,
       M.operationProcess.iPCA_Assertions, M.operationThreadGroup.iPCA_Assertions,
@@ -1177,7 +1247,7 @@ theorem model_shares :
       o = M.pca.iPCA_Assertions := by
   intro M o ho
   simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-  rcases ho with e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e <;>
+  rcases ho with e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e <;>
     exact e
 
 /-- In the `steady` one Alarm_Thread sends `stop_pumping_completely`, and it arrives at the pump's

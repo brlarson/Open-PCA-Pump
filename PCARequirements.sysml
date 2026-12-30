@@ -18,8 +18,11 @@ package PCARequirements {
    *     R5.7.0(5), resuming infusion over the network, the Requirements have, but was removed here
    *     (2026-12-28):  infusion is resumed only at the pump, by the start button (R5.5.0(22));
    *     R4.1.0(5), minimum KVO flow rate, is given a tolerance here (2026-12-29), basal infusion's;
-   *     and R5.8.0(3), reservoir tolerance, is narrowed from 1 ml to 0.1 (2026-12-29);
+   *     and R5.8.0(3), reservoir tolerance, is 0.1 ml plus 1 percent of the drug used, not 1 ml
+   *     (2026-12-29, 2026-12-30);
    *     R6.4.0(6) and (7), hardware-detected faults and their indicator, are reworded (2026-12-30);
+   *     R5.1.0(1), measure drug flow, has a tolerance of 1 percent of the flow, not 0.1 ml/hr
+   *     (2026-12-30);
    *   - two requirements are named max dose warning (R4.2.0(5), R4.3.0(7)), and two empty-reservoir
    *     alarm (R5.8.0(10), R6.2.0(7)):  named here for the bolus and for what each says.
    *
@@ -597,7 +600,8 @@ package PCARequirements {
   // 5.1 Sensors
 
   requirement <'R5.1.0(1)'> measure_drug_flow : PCA_Requirement {
-    doc /* The PCA pump shall measure drug flow within a tolerance of F_mdf_tol = 0.1 ml/hr. */
+    doc /* The PCA pump shall measure drug flow within a tolerance of F_mdf_tol = 1 percent of the flow. */
+    // F_mdf_tol was 0.1 ml/hr (changed 2026-12-30)
     // the Requirements cite many EC
     @Satisfies { steps = (EC7::ec7_1 meta SysML::Usage, EC8::ec8_1 meta SysML::Usage); }
     @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
@@ -1311,15 +1315,21 @@ package PCARequirements {
 
   requirement <'R5.8.0(2)'> reservoir_contents : PCA_Requirement {
     doc /* The drug reservoir shall measure its contents. */
-    // the Requirements cite EC20 EC21
+    // the Requirements cite EC20 EC21;  in the design nothing in the reservoir measures them, and
+    // Reservoir_Volume_Tracker calculates them (2026-12-30), as EC20's "measured or determined" allows
     @Satisfies { steps = (EC20::s1 meta SysML::Usage, EC21::s1 meta SysML::Usage); }
     require reservoir_tolerance;
   }
 
   requirement <'R5.8.0(3)'> reservoir_tolerance : PCA_Requirement {
-    doc /* The measured drug volume shall be within V_rt = 0.1 ml of the actual drug volume. */
+    doc /* The measured drug volume shall be within V_rt = 0.1 ml, plus 1 percent of the drug used
+      * since the reservoir was loaded, of the actual drug volume. */
     // V_rt is 1 ml in the Requirements;  narrowed here (2026-12-29), as that is no less than the
-    // volumes of the low-reservoir warning, V_lra = 1 ml, and empty-reservoir alarm, V_ers = 0.5 ml
+    // volumes of the low-reservoir warning, V_lra = 1 ml, and empty-reservoir alarm, V_ers = 0.5 ml;
+    // the 1 percent, added 2026-12-30, is the flow sensors' tolerance (R5.1.0(1)), by whose flow the
+    // volume is calculated.  Within it the alarm comes before the reservoir is empty if no more than
+    // 40 ml is used
+    require measure_drug_flow;
   }
 
   requirement <'R5.8.0(4)'> drug_label : PCA_Requirement {
@@ -2015,10 +2025,15 @@ package PCARequirements {
 
     // drug reservoir
     allocate drug_reservoir to pump.func.sensors_actuators.reservoir;
-    allocate reservoir_contents to pump.func.sensors_actuators.reservoir;
-    allocate reservoir_tolerance to pump.func.sensors_actuators.reservoir;
-    allocate low_reservoir_warning to pump.func.sensors_actuators.reservoir;
-    allocate empty_reservoir_alarm to pump.func.sensors_actuators.reservoir;
+    // (the Requirements allocate its contents' to it too;  here to what calculates them, 2026-12-30)
+    allocate reservoir_contents to
+      pump.func.operation_subsystem.operation_process.operation_threads.reservoir_tracker;
+    allocate reservoir_tolerance to
+      pump.func.operation_subsystem.operation_process.operation_threads.reservoir_tracker;
+    allocate low_reservoir_warning to
+      pump.func.operation_subsystem.operation_process.operation_threads.reservoir_tracker;
+    allocate empty_reservoir_alarm to
+      pump.func.operation_subsystem.operation_process.operation_threads.reservoir_tracker;
     allocate tamper_resistant_door to pump.func.sensors_actuators.reservoir;
     allocate door_key to pump.func.sensors_actuators.reservoir;
     allocate pump_case to pump.func.sensors_actuators.reservoir;

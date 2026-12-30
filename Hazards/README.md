@@ -13,15 +13,15 @@ These are a functional hazard assessment (FHA), a failure modes and effects anal
 
 ## Summary
 
-The model has 48 failures, 9 of them people's errors, and 5 hazards. A *cut set* is a set of failures that can bring a hazard about together, with none to spare.
+The model has 49 failures, 10 of them people's errors, and 5 hazards. A *cut set* is a set of failures that can bring a hazard about together, with none to spare.
 
 | Hazard | Severity | One failure suffices | Two needed | Three or more |
 |---|---|---|---|---|
 | overdose | Catastrophic | 4 | 9 | 5 |
-| under infusion | Low | 24 | 2 | 0 |
+| under infusion | Low | 25 | 2 | 0 |
 | wrong drug | Catastrophic | 2 | 1 | 0 |
-| air infused | Unassigned | 0 | 3 | 11 |
-| unnoticed under infusion | Unassigned | 14 | 13 | 1 |
+| air infused | Unassigned | 0 | 3 | 14 |
+| unnoticed under infusion | Unassigned | 15 | 13 | 1 |
 
 ### Where one failure suffices for overdose, wrong drug or air infused
 
@@ -36,7 +36,7 @@ R6.3.0(8) says that a component's failure must not harm the patient beyond stopp
 
 ### What the others have in common
 
-Of the 29 cut sets of two or more failures for overdose, wrong drug and air infused, 20 include **error detector blind**, and 3 include **downstream monitor blind**. Each is one device that several protections rest on, and nothing in the model tests either while the pump runs. The upstream monitor measures the flow too, but `Flow_Rate_Checker` doesn't read it.
+Of the 32 cut sets of two or more failures for overdose, wrong drug and air infused, 21 include **error detector blind**, and 6 include **downstream monitor blind**. Each is one device that several protections rest on, and nothing in the model tests either while the pump runs. The upstream monitor measures the flow too, but `Flow_Rate_Checker` doesn't read it.
 
 ## Functional hazard assessment
 
@@ -65,16 +65,15 @@ Harm and severity are from the AADL model's ISO 14971 properties for overdose, u
 | **free flow** | `board.pump` | Drug runs through the mechanical pump by gravity or pressure, whatever the motor does | overdose | none | `alarm_thr.basal_overinfusion`, `alarm_thr.bolus_overinfusion`, `alarm_thr.square_bolus_overinfusion` | Slows | `FRC.FRC_correct`, `HazardsAnswered.every_hazard_answered` |
 | **pump draws air** | `board.pump` | The mechanical pump, or a loose fitting before it, lets air into the line | none | air infused | `alarm_thr.bubble` | Stops | `StopPump.alarm_thread_halts`, `HazardsAnswered.stops_within` |
 | **pump overheats** | `board.pump` | The mechanical pump gets too hot | under infusion | unnoticed under infusion | `alarm_thr.pump_hpt` | Stops | `StopPump.alarm_thread_halts`, `HazardsAnswered.stops_within` |
-| **drug runs out** | `board.drug_reservoir` | The reservoir empties during an infusion | under infusion | air infused, unnoticed under infusion | `alarm_thr.low_res`, `alarm_thr.empty_res` | Stops | `StopPump.alarm_thread_halts`, `HazardsAnswered.stops_within`, `HazardsAnswered.slows_within` |
+| **drug runs out** | `board.drug_reservoir` | The reservoir empties during an infusion | under infusion | air infused, unnoticed under infusion | `alarm_thr.low_res`, `alarm_thr.empty_res` | Stops | `RVT.RVT_correct`, `ReservoirVolume.low_reaches`, `ReservoirVolume.empty_reaches`, `StopPump.alarm_thread_halts`, `HazardsAnswered.stops_within`, `HazardsAnswered.slows_within` |
 | **blocked before pump** | `board.drug_reservoir` | The drug's path from the reservoir to the mechanical pump is blocked | under infusion | unnoticed under infusion | `alarm_thr.upstream_occlusion` | Stops | `StopPump.alarm_thread_halts`, `HazardsAnswered.stops_within` |
 | **blocked after pump** | `board.tube_connector` | The line to the patient is kinked or clogged | under infusion | unnoticed under infusion | `alarm_thr.downstream_occlusion` | Stops | `StopPump.alarm_thread_halts`, `HazardsAnswered.stops_within` |
 | **line comes off** | `board.tube_connector` | The line parts from the pump or the patient, and the drug runs out elsewhere | under infusion, unnoticed under infusion | none | **nothing** | none | none |
 | **downstream monitor blind** | `board.downstream_monitor` | The downstream monitor goes on reporting the flow asked for, and no bubble or occlusion, whatever passes | none | overdose, air infused, unnoticed under infusion | **nothing** | none | none |
 | **downstream monitor false** | `board.downstream_monitor` | The downstream monitor reports a bubble or an occlusion there is not | under infusion | unnoticed under infusion | `alarm_thr.bubble`, `alarm_thr.downstream_occlusion` | Stops | `StopPump.alarm_thread_halts`, `HazardsAnswered.stops_within` |
-| **upstream monitor blind** | `board.upstream_monitor` | The upstream monitor does not report an occlusion | none | unnoticed under infusion | **nothing** | none | none |
+| **upstream monitor blind** | `board.upstream_monitor` | The upstream monitor does not report an occlusion, or reports less flow than there is, by which Reservoir_Volume_Tracker has more drug left than there is | none | air infused, unnoticed under infusion | **nothing** | none | none |
 | **upstream monitor false** | `board.upstream_monitor` | The upstream monitor reports an occlusion there is not | under infusion | unnoticed under infusion | `alarm_thr.upstream_occlusion` | Stops | `StopPump.alarm_thread_halts`, `HazardsAnswered.stops_within` |
-| **reservoir sensor blind** | `board.drug_reservoir` | The reservoir does not report that it is low or empty | none | air infused | **nothing** | none | none |
-| **reservoir sensor false** | `board.drug_reservoir` | The reservoir reports that it is low or empty when it is not | under infusion | unnoticed under infusion | `alarm_thr.low_res`, `alarm_thr.empty_res` | Stops | `StopPump.alarm_thread_halts`, `HazardsAnswered.stops_within`, `HazardsAnswered.slows_within` |
+| **volume drifts** | `operation_subsystem.operation_process.operation_threads.reservoir_tracker` | The volume calculated drifts from what is left in the reservoir | under infusion | air infused, unnoticed under infusion | **nothing** | none | none |
 | **patient button dead** | `board.button` | The patient's button does nothing when pressed | under infusion, unnoticed under infusion | none | **nothing** | none | none |
 | **scanner misreads** | `operation_subsystem.scanner` | The scanner reads a label as another | none | overdose, under infusion, wrong drug | `boss.authentication_fail` | Refuses | `BT.BT_correct`, `PowerOn.only_way` |
 | **scanner dead** | `operation_subsystem.scanner` | The scanner reads nothing: the infusion can't be started | under infusion | none | **nothing** | none | none |
@@ -87,6 +86,7 @@ Harm and severity are from the AADL model's ISO 14971 properties for overdose, u
 | **failure light dead** | `safety_subsystem.led` | The failure light, the one sign of a fault the error detector finds, does not light (R6.4.0(7)) | none | none | **nothing** | none | none |
 | **rate controller stops** | `operation_subsystem.operation_process.operation_threads.rate_controller` | Rate_Controller stops, and the last rate it gave stays in force: a bolus would not end | under infusion, unnoticed under infusion | overdose | `error_detect.halt` | Stops | `StopPump.error_detector_halts` |
 | **hourly watcher stops** | `operation_subsystem.operation_process.operation_threads.max_drug_watcher` | Max_Drug_Per_Hour_Watcher stops | under infusion, unnoticed under infusion | overdose | `error_detect.halt` | Stops | `StopPump.error_detector_halts` |
+| **reservoir tracker stops** | `operation_subsystem.operation_process.operation_threads.reservoir_tracker` | Reservoir_Volume_Tracker stops | under infusion, unnoticed under infusion | air infused | `error_detect.halt` | Stops | `StopPump.error_detector_halts` |
 | **alarm thread stops** | `safety_subsystem.alarm_process.alarm_thr` | Alarm_Thread stops | under infusion, unnoticed under infusion | overdose, air infused | `error_detect.halt` | Stops | `StopPump.error_detector_halts` |
 | **flow checker stops** | `safety_subsystem.alarm_process.flow_rate` | Flow_Rate_Checker stops | under infusion, unnoticed under infusion | overdose | `error_detect.halt` | Stops | `StopPump.error_detector_halts` |
 | **user interface stops** | `gui_subsystem.control_panel.ui_process.ui_thread` | The user interface's thread stops | under infusion, unnoticed under infusion | none | `error_detect.halt` | Stops | `StopPump.error_detector_halts` |
@@ -111,6 +111,7 @@ Harm and severity are from the AADL model's ISO 14971 properties for overdose, u
 | **library wrong** | `operation_subsystem.operation_process.drug_library` | The hospital's drug library has a wrong limit for the drug | none | overdose | **nothing** | none | none |
 | **pharmacy fills wrong** | `board.fill_drug` | The drug or concentration in the vial is not what its label says | wrong drug | none | **nothing** | none | none |
 | **another vial inserted** | `board.fill_drug` | The vial put into the pump (UC1.10) is not the one whose label was scanned (UC1.7) | wrong drug | none | **nothing** | none | none |
+| **vial short** | `board.fill_drug` | The vial holds less than its label says, or one partly used is loaded again | none | air infused | **nothing** | none | none |
 
 ## Fault trees
 
@@ -204,7 +205,7 @@ The patient gets less drug than was prescribed, or none.
     - drug runs out
     - downstream monitor false
     - upstream monitor false
-    - reservoir sensor false
+    - volume drifts
   - **halted by detector**: The error detector halts the pump, by hardware alone
     - **computer stops**: All threads stop
       - processor dead
@@ -214,6 +215,7 @@ The patient gets less drug than was prescribed, or none.
     - memory upset
     - rate controller stops
     - hourly watcher stops
+    - reservoir tracker stops
     - alarm thread stops
     - flow checker stops
     - user interface stops
@@ -224,7 +226,7 @@ The patient gets less drug than was prescribed, or none.
 
 Minimal cut sets:
 
-- One failure (24): pump runs slow; pump stops; pump overheats; drug runs out; blocked before pump; blocked after pump; line comes off; downstream monitor false; upstream monitor false; reservoir sensor false; patient button dead; scanner dead; processor dead; memory dead; program memory dead; bus dead; memory upset; rate controller stops; hourly watcher stops; alarm thread stops; flow checker stops; user interface stops; prescription wrong within limits; network slows or stops
+- One failure (25): pump runs slow; pump stops; pump overheats; drug runs out; blocked before pump; blocked after pump; line comes off; downstream monitor false; upstream monitor false; volume drifts; patient button dead; scanner dead; processor dead; memory dead; program memory dead; bus dead; memory upset; rate controller stops; hourly watcher stops; reservoir tracker stops; alarm thread stops; flow checker stops; user interface stops; prescription wrong within limits; network slows or stops
 - Two failures (2): scanner misreads + label check wrong; supply dead + battery dead
 
 ### Wrong drug
@@ -255,7 +257,13 @@ Air reaches the patient's vein. EMV2 had the error type (DrugBubble), but the IS
       - both of:
         - drug runs out
         - **empty not answered**: The pump goes on with the reservoir empty
-          - reservoir sensor blind
+          - **empty not found**: Reservoir_Volume_Tracker has more drug left than there is
+            - volume drifts
+            - vial short
+            - upstream monitor blind
+            - both of:
+              - reservoir tracker stops
+              - error detector blind
           - **alarms lost**: Nothing answers a hazard reported, and the pump is not halted
             - **computer lost**: All threads stop, and the pump is not halted
               - both of:
@@ -278,7 +286,8 @@ Minimal cut sets:
 
 - One failure (0): none
 - Two failures (3): pump does not obey + pump draws air; pump does not obey + drug runs out; pump draws air + downstream monitor blind
-- Three failures (11): pump draws air + processor dead + error detector blind; pump draws air + memory dead + error detector blind; pump draws air + program memory dead + error detector blind; pump draws air + bus dead + error detector blind; pump draws air + error detector blind + alarm thread stops; drug runs out + downstream monitor blind + reservoir sensor blind; drug runs out + processor dead + error detector blind; drug runs out + memory dead + error detector blind; drug runs out + program memory dead + error detector blind; drug runs out + bus dead + error detector blind; drug runs out + error detector blind + alarm thread stops
+- Three failures (13): pump draws air + processor dead + error detector blind; pump draws air + memory dead + error detector blind; pump draws air + program memory dead + error detector blind; pump draws air + bus dead + error detector blind; pump draws air + error detector blind + alarm thread stops; drug runs out + downstream monitor blind + upstream monitor blind; drug runs out + downstream monitor blind + volume drifts; drug runs out + downstream monitor blind + vial short; drug runs out + processor dead + error detector blind; drug runs out + memory dead + error detector blind; drug runs out + program memory dead + error detector blind; drug runs out + bus dead + error detector blind; drug runs out + error detector blind + alarm thread stops
+- Four failures (1): drug runs out + downstream monitor blind + error detector blind + reservoir tracker stops
 
 ### Unnoticed under infusion
 
@@ -300,6 +309,7 @@ The patient gets too little drug, or none, and no alarm or warning is heard. A m
     - memory upset
     - rate controller stops
     - hourly watcher stops
+    - reservoir tracker stops
     - alarm thread stops
     - flow checker stops
     - user interface stops
@@ -356,18 +366,18 @@ The patient gets too little drug, or none, and no alarm or warning is heard. A m
       - drug runs out
       - downstream monitor false
       - upstream monitor false
-      - reservoir sensor false
+      - volume drifts
     - **alarms unheard** (as above)
 
 Minimal cut sets:
 
-- One failure (14): line comes off; patient button dead; processor dead; memory dead; program memory dead; bus dead; memory upset; rate controller stops; hourly watcher stops; alarm thread stops; flow checker stops; user interface stops; prescription wrong within limits; network slows or stops
-- Two failures (13): pump runs slow + downstream monitor blind; pump runs slow + speaker dead; pump stops + downstream monitor blind; pump stops + speaker dead; pump overheats + speaker dead; drug runs out + speaker dead; blocked before pump + speaker dead; blocked after pump + downstream monitor blind; blocked after pump + speaker dead; downstream monitor false + speaker dead; upstream monitor false + speaker dead; reservoir sensor false + speaker dead; supply dead + battery dead
+- One failure (15): line comes off; patient button dead; processor dead; memory dead; program memory dead; bus dead; memory upset; rate controller stops; hourly watcher stops; reservoir tracker stops; alarm thread stops; flow checker stops; user interface stops; prescription wrong within limits; network slows or stops
+- Two failures (13): pump runs slow + downstream monitor blind; pump runs slow + speaker dead; pump stops + downstream monitor blind; pump stops + speaker dead; pump overheats + speaker dead; drug runs out + speaker dead; blocked before pump + speaker dead; blocked after pump + downstream monitor blind; blocked after pump + speaker dead; downstream monitor false + speaker dead; upstream monitor false + speaker dead; volume drifts + speaker dead; supply dead + battery dead
 - Three failures (1): blocked before pump + downstream monitor blind + upstream monitor blind
 
 ## What `analyze.py` checked
 
 - Every failure leads to a hazard, except failure light dead, patient presses too soon, screen dead, whose entries in the model say why not. No event causes itself.
-- For 15 failures, what the pump is said to do is what `Alarm_Thread`'s transitions do when told.
-- The 18 theorems named are in `Lean/`.
-- The cut sets of up to three failures are the same found another way, by trying all 18,472 sets of up to three.
+- For 14 failures, what the pump is said to do is what `Alarm_Thread`'s transitions do when told.
+- The 21 theorems named are in `Lean/`.
+- The cut sets of up to three failures are the same found another way, by trying all 19,649 sets of up to three.

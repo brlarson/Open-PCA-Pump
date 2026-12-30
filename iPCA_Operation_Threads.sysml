@@ -2775,4 +2775,246 @@ package iPCA_Operation_Threads {
         then ready;
     }
   }
+
+  //calculates the volume of drug left in the reservoir (added 2026-12-30)
+  //contained by PCA_Operation::Operation_Thread_Group
+  #blackbox part def Reservoir_Volume_Tracker :> Thread {
+    port vial_loaded : BLESS_Types::'~BooleanPort' {
+      doc /* from Boss_Thread:  the drug's vial is in the reservoir */ }
+    port prescription : iPCA_Types::'~PrescriptionPort' {
+      doc /* what the drug's label says:  its initial_volume is the vial's.  From where
+        * Prescription_Checker's comes, whose port asserts that it is PATIENT_PRESCRIPTION */
+    }
+    port upstream_flow_rate : iPCA_Types::'~FlowRatePort' {
+      doc /* the flow the upstream monitor measures, out of the reservoir:  priming's too */
+      @Assert{k=AssertKind::value; f="<< upstream_flow_rateValue : := "+
+        "realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>";}
+    }
+    port low_reservoir : EventPort {
+      doc /* little drug is left:  to Alarm_Thread, which warns, and to Boss_Thread */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true >>";}
+    }
+    port empty_reservoir : EventPort {
+      doc /* (almost) no drug is left:  to Alarm_Thread, which stops the pump, and to Boss_Thread */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>";}
+    }
+    attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Periodic);
+    attribute :>> Period = iPCA_Properties::PCA_Period;
+    attribute period_s : Domain::DurationInSeconds = iPCA_Properties::PCA_Period_s {
+      doc /* Period, in seconds */ }
+  }
+
+  #whitebox part def 'Reservoir_Volume_Tracker.i' :> Reservoir_Volume_Tracker {
+    doc
+    /*
+     * The reservoir has nothing to measure its contents with (R5.8.0(2)), so this calculates them,
+     * for EC20 and EC21 (2026-12-30).  When Boss_Thread says the vial is in, on the door's closing
+     * (UC1.10b), it takes the volume the drug's label gives, and each PCA_Period, 5 ms (decided 2026-12-30),
+     * takes from it the flow the upstream monitor measures then, for as long, whatever the pump is doing, priming too.  The
+     * upstream one (decided 2026-12-30), as it measures what leaves the reservoir, and doesn't fail
+     * with what finds air in the line, the downstream one.
+     *   - It tells Alarm_Thread and Boss_Thread once when less than Low_Reservoir_Volume, 1 ml, is
+     *     left, and once when less than Empty_Reservoir_Volume, 0.5 ml, is.
+     *   - It tells them only while drug flows, more than Least_Measured_Flow_Rate, as R5.8.0(9) and (10)
+     *     say, "an infusion is in progress".  A vial that begins with too little is told of as
+     *     priming begins, which Rate_Controller stops for an alarm or a warning;  told
+     *     earlier, before Rate_Controller listens for alarms, it would have no effect.
+     *   - The door opened and closed again during an infusion does not start it over:  only a vial
+     *     loaded at UC1.10 does.  Flushing liquid is not counted:  Boss_Thread says at UC8.2 that the
+     *     vial is to be replaced.
+     *   - It is dispatched each period, so it has no in event port, and vial_loaded is data.  Up to
+     *     5 ms pass before it sees the vial;  priming can't begin for 20 s (UC1_11).
+     *
+     * How far off it may be is not proved.  The sensor's tolerance, 1 % of the flow, makes it up to 1 % of
+     * the drug used off, 0.3 ml after 30 ml.  A sample may count up to a period of flow too little or too
+     * much at each change of rate, under 0.001 ml at 600 ml/hr.  R5.8.0(3) allows 0.1 ml and that 1 %.  But
+     * the label may be wrong, and the pump then run dry unwarned.
+     *
+     * d in its assertions is how many periods ago the latest sample was taken:  1 from the dispatch
+     * until this period's is taken, 0 after.
+     */
+    @Assert{n="LEFT"; f="<< LEFT : n,d~Nat : realOf(I[[Reservoir_Volume_Tracker::volume,now]]) = "+
+      "realOf(I[[Reservoir_Volume_Tracker::myRx::initial_volume,now]]) - "+
+      "(sumof s~Nat in 0 .. n that (realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]))^(-(s + d))) * "+
+      "realOf(I[[iPCA_Properties::PCA_Period,now]]) >>";
+      doc /* the volume left is the label's less the flow measured at each period since the vial was
+        * loaded, n of them after the first, for a period each */}
+    @Assert{k=AssertKind::'assume'; n="LOW"; f="<< LOW : : "+
+      "(I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true) iff "+
+      "(realOf(I[[Reservoir_Volume_Tracker::volume,now]]) < "+
+      "realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])) >>";
+      doc /* what the ghost LOW_RESERVOIR is */}
+    @Assert{k=AssertKind::'assume'; n="EMPTY"; f="<< EMPTY : : "+
+      "(I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true) iff "+
+      "(realOf(I[[Reservoir_Volume_Tracker::volume,now]]) < "+
+      "realOf(I[[iPCA_Properties::Empty_Reservoir_Volume,now]])) >>";
+      doc /* what the ghost EMPTY_RESERVOIR is */}
+
+    attribute myRx : iPCA_Types::Prescription {
+      doc /* the prescription on the vial's label, its initial_volume what the vial holds */ }
+    attribute volume : iPCA_Types::DrugVolume := 0.0 [SI::mL] { doc /* what is left */ }
+    attribute num_samples : Natural := 0 { doc /* how many samples, after the first */ }
+
+    state Reservoir_Volume_TrackerStates : StateMachine {
+      state powerOn : InitialState;
+      state no_vial : CompleteState;  /* wait for the drug */
+      state look : ExecutionState;  /* is it in? */
+      state enough : CompleteState {  /* wait for the next period */
+        @Assert{k=AssertKind::stateAssertion; f="<< LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>";} }
+      state measure : ExecutionState {  /* this period's flow */
+        @Assert{k=AssertKind::stateAssertion; f="<< LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>";} }
+      state compare : ExecutionState {  /* low?  empty? */
+        @Assert{k=AssertKind::stateAssertion; f="<< LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>";} }
+      state low : CompleteState {  /* told;  wait for the next period */
+        @Assert{k=AssertKind::stateAssertion; f="<< LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>";} }
+      state measure_low : ExecutionState {  /* this period's flow */
+        @Assert{k=AssertKind::stateAssertion; f="<< LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>";} }
+      state compare_low : ExecutionState {  /* empty? */
+        @Assert{k=AssertKind::stateAssertion; f="<< LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>";} }
+      state empty_ : CompleteState;  /* told;  wait for the vial to be removed */
+      state look_empty : ExecutionState;  /* is it still in? */
+
+      entry; then powerOn;
+
+      transition begin : Transition
+        first powerOn
+        then no_vial;
+
+      transition each_no_vial : DispatchTransition
+        first no_vial
+        if Elapsed(transitionLinkSource, period_s)
+        then look;
+
+      transition still_none : Transition
+        first look
+        if not vial_loaded.itm.value
+        then no_vial;
+
+      transition load : Transition  // UC1.10b:  the vial is in
+        first look
+        if vial_loaded.itm.value
+        do action {
+          first start;
+          then assign myRx := prescription.itm.value {
+            @Assert{k=AssertKind::post; f="<< I[[Reservoir_Volume_Tracker::myRx,now]] = "+
+              "I[[prescription::itm::value,now]] >>";} }
+          then assign num_samples := 0 {
+            @Assert{k=AssertKind::post; f="<< I[[Reservoir_Volume_Tracker::num_samples,now]] = 0 >>";} }
+          then assign volume := myRx.initial_volume - upstream_flow_rate.itm.value * iPCA_Properties::PCA_Period;
+          then done;
+        }
+        then compare;
+
+      transition each_enough : DispatchTransition
+        first enough
+        if Elapsed(transitionLinkSource, period_s)
+        then measure;
+
+      transition take : Transition  // take this period's flow from what was left
+        first measure
+        if vial_loaded.itm.value
+        do action {
+          first start;
+          then assign volume := volume - upstream_flow_rate.itm.value * iPCA_Properties::PCA_Period {
+            @Assert{k=AssertKind::post;
+              f="<< LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]) + 1, 0) >>";} }
+          then assign num_samples := num_samples + 1;
+          then done;
+        }
+        then compare;
+
+      transition unload : Transition  // the vial is to be replaced
+        first measure
+        if not vial_loaded.itm.value
+        then no_vial;
+
+      transition enough_left : Transition
+        first compare
+        if upstream_flow_rate.itm.value <= iPCA_Properties::Least_Measured_Flow_Rate or
+          volume >= iPCA_Properties::Low_Reservoir_Volume
+        then enough;
+
+      transition is_low : Transition  // EC20
+        first compare
+        if upstream_flow_rate.itm.value > iPCA_Properties::Least_Measured_Flow_Rate and
+          volume < iPCA_Properties::Low_Reservoir_Volume and
+          volume >= iPCA_Properties::Empty_Reservoir_Volume
+        do action {
+          first start;
+          then send new AadlEvent() via low_reservoir {
+            @Assert{k=AssertKind::post; f="<< LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>";} }
+          then done;
+        }
+        then low;
+
+      transition is_empty : Transition  // EC21, from enough at once, by a bolus or priming
+        first compare
+        if upstream_flow_rate.itm.value > iPCA_Properties::Least_Measured_Flow_Rate and
+          volume < iPCA_Properties::Low_Reservoir_Volume and
+          volume < iPCA_Properties::Empty_Reservoir_Volume
+        do action {
+          first start;
+          then send new AadlEvent() via empty_reservoir {
+            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>";} }
+          then done;
+        }
+        then empty_;
+
+      transition each_low : DispatchTransition
+        first low
+        if Elapsed(transitionLinkSource, period_s)
+        then measure_low;
+
+      transition take_low : Transition
+        first measure_low
+        if vial_loaded.itm.value
+        do action {
+          first start;
+          then assign volume := volume - upstream_flow_rate.itm.value * iPCA_Properties::PCA_Period {
+            @Assert{k=AssertKind::post;
+              f="<< LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]) + 1, 0) >>";} }
+          then assign num_samples := num_samples + 1;
+          then done;
+        }
+        then compare_low;
+
+      transition unload_low : Transition
+        first measure_low
+        if not vial_loaded.itm.value
+        then no_vial;
+
+      transition still_low : Transition
+        first compare_low
+        if upstream_flow_rate.itm.value <= iPCA_Properties::Least_Measured_Flow_Rate or
+          volume >= iPCA_Properties::Empty_Reservoir_Volume
+        then low;
+
+      transition low_is_empty : Transition  // EC21
+        first compare_low
+        if upstream_flow_rate.itm.value > iPCA_Properties::Least_Measured_Flow_Rate and
+          volume < iPCA_Properties::Empty_Reservoir_Volume
+        do action {
+          first start;
+          then send new AadlEvent() via empty_reservoir {
+            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>";} }
+          then done;
+        }
+        then empty_;
+
+      transition each_empty : DispatchTransition
+        first empty_
+        if Elapsed(transitionLinkSource, period_s)
+        then look_empty;
+
+      transition still_empty : Transition
+        first look_empty
+        if vial_loaded.itm.value
+        then empty_;
+
+      transition unload_empty : Transition
+        first look_empty
+        if not vial_loaded.itm.value
+        then no_vial;
+    }
+  }
 }

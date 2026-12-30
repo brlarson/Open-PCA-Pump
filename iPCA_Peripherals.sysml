@@ -27,6 +27,7 @@ package iPCA_Peripherals {
     //    request_bolus: out event port;  --patient has pressed the button requesting a bolus
     //    low_reservoir: out event port;  --warning: little drug left
     //    empty_reservoir: out event port;  --alarm: (almost) no drug left
+    //  (2026-12-30:  no sensor measures the drug left:  Reservoir_Volume_Tracker calculates it)
     //    door_open: out data port Base_Types::Boolean;  --reservoir door is open
     //    door_closed: out event port;  --door was closed
     //    pump_too_hot: out event port;        --pump hot alarm
@@ -68,16 +69,8 @@ package iPCA_Peripherals {
     interface d_c : EventConnectionOut connect reservoir.door_closed to from_operation.door_closed {
       //AADL:  port reservoir.door_closed -> to_operation.door_closed
     }
-    interface l_r : EventConnectionOut
-        connect reservoir.low_reservoir to from_safety.low_reservoir {
-      //AADL:  port reservoir.low_reservoir -> to_safety.Low_Reservoir
-    }
     interface d_op : EventConnectionOut
         connect reservoir.door_opened to from_safety.door_opened;  //added 2026-12-29
-    interface e_r : EventConnectionOut
-        connect reservoir.empty_reservoir to from_safety.empty_reservoir {
-      //AADL:  port reservoir.empty_reservoir -> to_safety.Empty_Reservoir
-    }
     //			f_r: port act.fill_reservoir -> reservoir.fill_reservoir;
     // upstream monitor
     //		u_p : port upstream.drug_outlet -> pump.drug_intake;
@@ -85,6 +78,8 @@ package iPCA_Peripherals {
         connect upstream.upstream_flow_rate to from_safety.upstream_flow_rate {
       //AADL:  port upstream.upstream_flow_rate -> to_safety.Upstream_Flow_Rate
     }
+    interface u_f_o : DataConnectionOut  //for the volume left in the reservoir, 2026-12-30
+        connect upstream.upstream_flow_rate to from_operation.upstream_flow_rate;
     interface u_ocl : EventConnectionOut
         connect upstream.upstream_occlusion to from_safety.upstream_occlusion {
       //AADL:  port upstream.upstream_occlusion -> to_safety.upstream_occlusion
@@ -142,11 +137,8 @@ package iPCA_Peripherals {
     action forward_from_safety_downstream_occlusion : Forward {
       in :>> port_item = from_safety.downstream_occlusion.itm;
     }
-    action forward_from_safety_empty_reservoir : Forward {
-      in :>> port_item = from_safety.empty_reservoir.itm;
-    }
-    action forward_from_safety_low_reservoir : Forward {
-      in :>> port_item = from_safety.low_reservoir.itm;
+    action forward_from_operation_upstream_flow_rate : Forward {
+      in :>> port_item = from_operation.upstream_flow_rate.itm;
     }
     action forward_from_safety_door_opened : Forward {
       in :>> port_item = from_safety.door_opened.itm;
@@ -182,9 +174,10 @@ package iPCA_Peripherals {
   //this is the FUNCTIONAL drug reservoir
   //it is bound to iPCA_Hardware::Drug_Reservoir.i
   #blackbox part def Drug_Reservoir_func :> Abstract {
+    doc /* It holds the drug, and senses its door.  Until 2026-12-30 it had the ports low_reservoir
+      * and empty_reservoir, but nothing to measure its contents with;  Reservoir_Volume_Tracker
+      * (iPCA_Operation_Threads) now calculates them, and sends both. */
     port door_open : BLESS_Types::BooleanPort { doc /* reservoir door is open */ }
-    port low_reservoir : EventPort { doc /* warning: little drug left */ }
-    port empty_reservoir : EventPort { doc /* alarm: (almost) no drug left */ }
     port door_closed : EventPort { doc /* door was closed */ }
     port door_opened : EventPort {
       doc /* door was opened (R6.2.0(8), 2026-12-29) */
@@ -222,7 +215,11 @@ package iPCA_Peripherals {
   //this is the FUNCTIONAL fluid monitor between the reservoir and the pump
   //it is bound to iPCA_Hardware::Upstream_Monitor.i
   #blackbox part def Upstream_Monitor_func :> Abstract {
-    port upstream_flow_rate : iPCA_Types::FlowRatePort { doc /* measured drug flow rate */ }
+    port upstream_flow_rate : iPCA_Types::FlowRatePort {
+      doc /* measured drug flow rate */
+      @Assert{k=AssertKind::value; f="<< upstream_flow_rateValue : := "+
+        "realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>";}
+    }
     port upstream_occlusion : EventPort { doc /* upstream occlusion detected */ }
     //annex EMV2 (error model, 20 lines) omitted:  AADL++ has no error model annex
   }

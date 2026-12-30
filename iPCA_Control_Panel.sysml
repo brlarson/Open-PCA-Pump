@@ -28,7 +28,10 @@ package iPCA_Control_Panel {
     port Warning : iPCA_Types::'~WarningTypeEventPort' {
       doc /* warning indication and type to be displayed on the control panel */
     }
-    port alarm_inactivation : iPCA_Types::AlarmInactivationPort {
+    port alarm_signals : iPCA_Types::'~AlarmInactivationEventPort' {
+      doc /* whether alarm signals sound, to be shown (R5.5.0(17), 2026-12-29) */
+    }
+    port alarm_inactivation : iPCA_Types::AlarmInactivationEventPort {
       doc /* "On","Alarm_Off","Alarm_Paused","Audio_Off","Audio_Paused" */
     }
     port cp_reset_alarm : EventPort { doc /* reset alarm(s) */ }
@@ -122,7 +125,10 @@ package iPCA_Control_Panel {
     port warning : iPCA_Types::'~WarningTypeEventPort' {
       doc /* warning indication and type to be displayed on the control panel */
     }
-    port alarm_inactivation : iPCA_Types::AlarmInactivationPort {
+    port alarm_signals : iPCA_Types::'~AlarmInactivationEventPort' {
+      doc /* whether alarm signals sound, to be shown (R5.5.0(17), 2026-12-29) */
+    }
+    port alarm_inactivation : iPCA_Types::AlarmInactivationEventPort {
       doc /* "On","Alarm_Off","Alarm_Paused","Audio_Off","Audio_Paused" */
     }
     port cp_reset_alarm : EventPort { doc /* reset alarm(s) */ }
@@ -188,7 +194,9 @@ package iPCA_Control_Panel {
     //alarms
     interface ui_alarm : EventDataConnectionIn connect alarm to ui_thread.Alarm;
     interface ui_warn : EventDataConnectionIn connect warning to ui_thread.Warning;
-    //   ui_inac: port ui_thread.alarm_inactivation->alarm_inactivation;
+    interface ui_inac : EventDataConnectionOut
+        connect ui_thread.alarm_inactivation to alarm_inactivation;
+    interface ui_sig : EventDataConnectionIn connect alarm_signals to ui_thread.alarm_signals;
     interface ui_ra : EventConnectionOut connect ui_thread.cp_reset_alarm to cp_reset_alarm;
     //status
     interface ui_status : EventDataConnectionIn connect system_status to ui_thread.system_status;
@@ -313,7 +321,10 @@ package iPCA_Control_Panel {
     port warning : iPCA_Types::'~WarningTypeEventPort' {
       doc /* warning indication and type to be displayed on the control panel */
     }
-    port alarm_inactivation : iPCA_Types::AlarmInactivationPort {
+    port alarm_signals : iPCA_Types::'~AlarmInactivationEventPort' {
+      doc /* whether alarm signals sound, to be shown (R5.5.0(17), 2026-12-29) */
+    }
+    port alarm_inactivation : iPCA_Types::AlarmInactivationEventPort {
       doc /* "On","Alarm_Off","Alarm_Paused","Audio_Off","Audio_Paused" */
     }
     port cp_reset_alarm : EventPort { doc /* reset alarm(s) */ }
@@ -421,7 +432,9 @@ package iPCA_Control_Panel {
         connect ui_process.clinician_request_bolus to clinician_request_bolus;
     interface sdb : EventDataConnectionOut
         connect ui_process.bolus_duration to bolus_duration;
-    //   ai: port ui_process.alarm_inactivation -> alarm_inactivation;
+    interface ai : EventDataConnectionOut
+        connect ui_process.alarm_inactivation to alarm_inactivation;
+    interface sig : EventDataConnectionIn connect alarm_signals to ui_process.alarm_signals;
     interface off : EventConnectionOut connect ui_process.turn_off to turn_off;
     interface prnts : EventConnectionIn
         connect patient_request_not_too_soon to ui_process.patient_request_not_too_soon;

@@ -12,6 +12,8 @@ package iPCA_HMI {
     // SFS (2026-12-16):  iPCA feature groups, so their connections carry their members
     // (AADL leaves them the Platform's)
     port alarm : iPCA_Feature_Groups::'~Alarm_iPCA' :>> alarm;
+    port to_safety : iPCA_Feature_Groups::Alarm_Control_iPCA {
+      doc /* the clinician's reset, stop, start and alarm inactivation (2026-12-29) */ }
   }
 
   #whitebox part def 'HMI.i' :> HMI, Human_Machine_Interface::'HMI.i' {
@@ -20,10 +22,9 @@ package iPCA_HMI {
      * SFS (2026-12-17):  the pump's HMI is its control panel, iPCA_Control_Panel's, which
      * neither the AADL model nor its SysML had in the pump:  the user's image, sound, and touch,
      * the operation subsystem's user interface, and the safety subsystem's alarms go to it and
-     * from it.  Not connected:  alarm_inactivation (the control panel's is a data port,
-     * from_operation's an event data port), as the operation subsystem leaves it;  nor the
-     * control panel's prescription,
-     * battery, cp_reset_alarm, and patient and clinician names, which nothing in the HMI's
+     * from it.  Its cp_reset_alarm and alarm_inactivation, and its stop and start buttons, go to
+     * the safety subsystem (to_safety, 2026-12-29).  Not connected:  the control panel's
+     * prescription, battery, and patient and clinician names, which nothing in the HMI's
      * interface carries.  The HMI's touch screen and speaker, ts and sp, are the control panel's
      * display and audible, not a second display and speaker.
      */
@@ -71,9 +72,33 @@ package iPCA_HMI {
     //alarms and warnings from safety
     interface ui_alarm : EventDataConnectionIn connect alarm.alarm to control_panel.alarm;
     interface ui_warning : EventDataConnectionIn connect alarm.warning to control_panel.warning;
+    interface ui_signals : EventDataConnectionIn
+        connect alarm.alarm_signals to control_panel.alarm_signals;
+    //to safety (2026-12-29)
+    interface s_reset : EventConnectionOut
+        connect control_panel.cp_reset_alarm to to_safety.cp_reset_alarm;
+    interface s_stop : EventConnectionOut
+        connect control_panel.stop_button_pressed to to_safety.stop_button_pressed;
+    interface s_start : EventConnectionOut
+        connect control_panel.start_button_pressed to to_safety.start_button_pressed;
+    interface s_inac : EventDataConnectionOut
+        connect control_panel.alarm_inactivation to to_safety.alarm_inactivation;
     // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
     action forward_alarm_alarm : Forward { in :>> port_item = alarm.alarm.itm; }
     action forward_alarm_warning : Forward { in :>> port_item = alarm.warning.itm; }
+    action forward_alarm_alarm_signals : Forward { in :>> port_item = alarm.alarm_signals.itm; }
+    action forward_to_safety_cp_reset_alarm : Forward {
+      in :>> port_item = to_safety.cp_reset_alarm.itm;
+    }
+    action forward_to_safety_stop_button_pressed : Forward {
+      in :>> port_item = to_safety.stop_button_pressed.itm;
+    }
+    action forward_to_safety_start_button_pressed : Forward {
+      in :>> port_item = to_safety.start_button_pressed.itm;
+    }
+    action forward_to_safety_alarm_inactivation : Forward {
+      in :>> port_item = to_safety.alarm_inactivation.itm;
+    }
     action forward_from_operation_at_max_drug_per_hour : Forward {
       in :>> port_item = from_operation.at_max_drug_per_hour.itm;
     }

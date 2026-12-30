@@ -5587,7 +5587,7 @@ theorem «out:rxpri.4@rxpri.4» (e : Env) (a : Occurrence) (h : «sem:rxpri.4» 
 theorem «out:rxpri.4@rxpri» (e : Env) (a : Occurrence) (h : «sem:rxpri» e a) (hP : («rxpri.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:rxpri.1» e a1 hs1 p1)
      have p3 := hc2 («tri:rxpri.2» e a2 hs2 p2)
      have p4 := hc3 («tri:rxpri.3» e a3 hs3 p3)
@@ -5600,7 +5600,7 @@ theorem «out:rxpri.6@rxpri.6» (e : Env) (a : Occurrence) (h : «sem:rxpri.6» 
 theorem «out:rxpri.6@rxpri» (e : Env) (a : Occurrence) (h : «sem:rxpri» e a) (hP : («rxpri.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:rxpri.1» e a1 hs1 p1)
      have p3 := hc2 («tri:rxpri.2» e a2 hs2 p2)
      have p4 := hc3 («tri:rxpri.3» e a3 hs3 p3)
@@ -5615,7 +5615,7 @@ theorem «out:prd_end_priming.4@prd_end_priming.4» (e : Env) (a : Occurrence) (
 theorem «out:prd_end_priming.4@prd_end_priming» (e : Env) (a : Occurrence) (h : «sem:prd_end_priming» e a) (hP : («prd_end_priming.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:prd_end_priming.1» e a1 hs1 p1)
      have p3 := hc2 («tri:prd_end_priming.2» e a2 hs2 p2)
      have p4 := hc3 («tri:prd_end_priming.3» e a3 hs3 p3)
@@ -5628,7 +5628,7 @@ theorem «out:prd_end_priming.6@prd_end_priming.6» (e : Env) (a : Occurrence) (
 theorem «out:prd_end_priming.6@prd_end_priming» (e : Env) (a : Occurrence) (h : «sem:prd_end_priming» e a) (hP : («prd_end_priming.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:prd_end_priming.1» e a1 hs1 p1)
      have p3 := hc2 («tri:prd_end_priming.2» e a2 hs2 p2)
      have p4 := hc3 («tri:prd_end_priming.3» e a3 hs3 p3)
@@ -5643,7 +5643,7 @@ theorem «out:prd_timeout.3@prd_timeout.3» (e : Env) (a : Occurrence) (h : «se
 theorem «out:prd_timeout.3@prd_timeout» (e : Env) (a : Occurrence) (h : «sem:prd_timeout» e a) (hP : («prd_end_priming.2/W» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, hst, hc1, hc2, hc3, hc4, hd, hs1, hs2, hs3, hs4, hs5⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:prd_timeout.1» e a1 hs1 p1)
      have p3 := hc2 («tri:prd_timeout.2» e a2 hs2 p2)
      exact «out:prd_timeout.3@prd_timeout.3» e a3 hs3 p3
@@ -5655,7 +5655,7 @@ theorem «out:prd_timeout.5@prd_timeout.5» (e : Env) (a : Occurrence) (h : «se
 theorem «out:prd_timeout.5@prd_timeout» (e : Env) (a : Occurrence) (h : «sem:prd_timeout» e a) (hP : («prd_end_priming.2/W» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, hst, hc1, hc2, hc3, hc4, hd, hs1, hs2, hs3, hs4, hs5⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:prd_timeout.1» e a1 hs1 p1)
      have p3 := hc2 («tri:prd_timeout.2» e a2 hs2 p2)
      have p4 := hc3 («tri:prd_timeout.3» e a3 hs3 p3)
@@ -5669,7 +5669,7 @@ theorem «out:pri.4@pri.4» (e : Env) (a : Occurrence) (h : «sem:pri.4» e a) (
 theorem «out:pri.4@pri» (e : Env) (a : Occurrence) (h : «sem:pri» e a) (hP : («pri.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:pri.1» e a1 hs1 p1)
      have p3 := hc2 («tri:pri.2» e a2 hs2 p2)
      have p4 := hc3 («tri:pri.3» e a3 hs3 p3)
@@ -5682,7 +5682,7 @@ theorem «out:pri.6@pri.6» (e : Env) (a : Occurrence) (h : «sem:pri.6» e a) (
 theorem «out:pri.6@pri» (e : Env) (a : Occurrence) (h : «sem:pri» e a) (hP : («pri.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:pri.1» e a1 hs1 p1)
      have p3 := hc2 («tri:pri.2» e a2 hs2 p2)
      have p4 := hc3 («tri:pri.3» e a3 hs3 p3)
@@ -5697,7 +5697,7 @@ theorem «out:sap.4@sap.4» (e : Env) (a : Occurrence) (h : «sem:sap.4» e a) (
 theorem «out:sap.4@sap» (e : Env) (a : Occurrence) (h : «sem:sap» e a) (hP : («sap.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:sap.1» e a1 hs1 p1)
      have p3 := hc2 («tri:sap.2» e a2 hs2 p2)
      have p4 := hc3 («tri:sap.3» e a3 hs3 p3)
@@ -5710,7 +5710,7 @@ theorem «out:sap.6@sap.6» (e : Env) (a : Occurrence) (h : «sem:sap.6» e a) (
 theorem «out:sap.6@sap» (e : Env) (a : Occurrence) (h : «sem:sap» e a) (hP : («sap.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:sap.1» e a1 hs1 p1)
      have p3 := hc2 («tri:sap.2» e a2 hs2 p2)
      have p4 := hc3 («tri:sap.3» e a3 hs3 p3)
@@ -5725,7 +5725,7 @@ theorem «out:patient_button.4@patient_button.4» (e : Env) (a : Occurrence) (h 
 theorem «out:patient_button.4@patient_button» (e : Env) (a : Occurrence) (h : «sem:patient_button» e a) (hP : («patient_button.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:patient_button.1» e a1 hs1 p1)
      have p3 := hc2 («tri:patient_button.2» e a2 hs2 p2)
      have p4 := hc3 («tri:patient_button.3» e a3 hs3 p3)
@@ -5738,7 +5738,7 @@ theorem «out:patient_button.6@patient_button.6» (e : Env) (a : Occurrence) (h 
 theorem «out:patient_button.6@patient_button» (e : Env) (a : Occurrence) (h : «sem:patient_button» e a) (hP : («patient_button.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:patient_button.1» e a1 hs1 p1)
      have p3 := hc2 («tri:patient_button.2» e a2 hs2 p2)
      have p4 := hc3 («tri:patient_button.3» e a3 hs3 p3)
@@ -5753,7 +5753,7 @@ theorem «out:vtbi_delivered.3@vtbi_delivered.3» (e : Env) (a : Occurrence) (h 
 theorem «out:vtbi_delivered.3@vtbi_delivered» (e : Env) (a : Occurrence) (h : «sem:vtbi_delivered» e a) (hP : («vtbi_delivered.1/W» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, hst, hc1, hc2, hc3, hc4, hd, hs1, hs2, hs3, hs4, hs5⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:vtbi_delivered.1» e a1 hs1 p1)
      have p3 := hc2 («tri:vtbi_delivered.2» e a2 hs2 p2)
      exact «out:vtbi_delivered.3@vtbi_delivered.3» e a3 hs3 p3
@@ -5765,7 +5765,7 @@ theorem «out:vtbi_delivered.5@vtbi_delivered.5» (e : Env) (a : Occurrence) (h 
 theorem «out:vtbi_delivered.5@vtbi_delivered» (e : Env) (a : Occurrence) (h : «sem:vtbi_delivered» e a) (hP : («vtbi_delivered.1/W» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, hst, hc1, hc2, hc3, hc4, hd, hs1, hs2, hs3, hs4, hs5⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:vtbi_delivered.1» e a1 hs1 p1)
      have p3 := hc2 («tri:vtbi_delivered.2» e a2 hs2 p2)
      have p4 := hc3 («tri:vtbi_delivered.3» e a3 hs3 p3)
@@ -5779,7 +5779,7 @@ theorem «out:square_refused.1@square_refused.1» (e : Env) (a : Occurrence) (h 
 theorem «out:square_refused.1@square_refused» (e : Env) (a : Occurrence) (h : «sem:square_refused» e a) (hP : («square_refused/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.bolus_refused (effectiveEnd snd) ∧ («bolus_refused/M» e) (birth snd) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      exact «out:square_refused.1@square_refused.1» e a1 hs1 p1
 
 theorem «out:square_bolus.5@square_bolus.5» (e : Env) (a : Occurrence) (h : «sem:square_bolus.5» e a) (hP : («square_bolus.4/Q» e) (birth a)) :
@@ -5789,7 +5789,7 @@ theorem «out:square_bolus.5@square_bolus.5» (e : Env) (a : Occurrence) (h : «
 theorem «out:square_bolus.5@square_bolus» (e : Env) (a : Occurrence) (h : «sem:square_bolus» e a) (hP : («square_bolus/P» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, a7, hst, hc1, hc2, hc3, hc4, hc5, hc6, hd, hs1, hs2, hs3, hs4, hs5, hs6, hs7⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:square_bolus.1» e a1 hs1 p1)
      have p3 := hc2 («tri:square_bolus.2» e a2 hs2 p2)
      have p4 := hc3 («tri:square_bolus.3» e a3 hs3 p3)
@@ -5803,7 +5803,7 @@ theorem «out:square_bolus.7@square_bolus.7» (e : Env) (a : Occurrence) (h : «
 theorem «out:square_bolus.7@square_bolus» (e : Env) (a : Occurrence) (h : «sem:square_bolus» e a) (hP : («square_bolus/P» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, a7, hst, hc1, hc2, hc3, hc4, hc5, hc6, hd, hs1, hs2, hs3, hs4, hs5, hs6, hs7⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:square_bolus.1» e a1 hs1 p1)
      have p3 := hc2 («tri:square_bolus.2» e a2 hs2 p2)
      have p4 := hc3 («tri:square_bolus.3» e a3 hs3 p3)
@@ -5819,7 +5819,7 @@ theorem «out:square_delivered.3@square_delivered.3» (e : Env) (a : Occurrence)
 theorem «out:square_delivered.3@square_delivered» (e : Env) (a : Occurrence) (h : «sem:square_delivered» e a) (hP : («vtbi_delivered.1/W» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, hst, hc1, hc2, hc3, hc4, hd, hs1, hs2, hs3, hs4, hs5⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:square_delivered.1» e a1 hs1 p1)
      have p3 := hc2 («tri:square_delivered.2» e a2 hs2 p2)
      exact «out:square_delivered.3@square_delivered.3» e a3 hs3 p3
@@ -5831,7 +5831,7 @@ theorem «out:square_delivered.5@square_delivered.5» (e : Env) (a : Occurrence)
 theorem «out:square_delivered.5@square_delivered» (e : Env) (a : Occurrence) (h : «sem:square_delivered» e a) (hP : («vtbi_delivered.1/W» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, hst, hc1, hc2, hc3, hc4, hd, hs1, hs2, hs3, hs4, hs5⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:square_delivered.1» e a1 hs1 p1)
      have p3 := hc2 («tri:square_delivered.2» e a2 hs2 p2)
      have p4 := hc3 («tri:square_delivered.3» e a3 hs3 p3)
@@ -5845,7 +5845,7 @@ theorem «out:pb_square.5@pb_square.5» (e : Env) (a : Occurrence) (h : «sem:pb
 theorem «out:pb_square.5@pb_square» (e : Env) (a : Occurrence) (h : «sem:pb_square» e a) (hP : («pb_square.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, a7, hst, hc1, hc2, hc3, hc4, hc5, hc6, hd, hs1, hs2, hs3, hs4, hs5, hs6, hs7⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:pb_square.1» e a1 hs1 p1)
      have p3 := hc2 («tri:pb_square.2» e a2 hs2 p2)
      have p4 := hc3 («tri:pb_square.3» e a3 hs3 p3)
@@ -5859,7 +5859,7 @@ theorem «out:pb_square.7@pb_square.7» (e : Env) (a : Occurrence) (h : «sem:pb
 theorem «out:pb_square.7@pb_square» (e : Env) (a : Occurrence) (h : «sem:pb_square» e a) (hP : («pb_square.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, a7, hst, hc1, hc2, hc3, hc4, hc5, hc6, hd, hs1, hs2, hs3, hs4, hs5, hs6, hs7⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:pb_square.1» e a1 hs1 p1)
      have p3 := hc2 («tri:pb_square.2» e a2 hs2 p2)
      have p4 := hc3 («tri:pb_square.3» e a3 hs3 p3)
@@ -5875,7 +5875,7 @@ theorem «out:pb_square_delivered.4@pb_square_delivered.4» (e : Env) (a : Occur
 theorem «out:pb_square_delivered.4@pb_square_delivered» (e : Env) (a : Occurrence) (h : «sem:pb_square_delivered» e a) (hP : («square_bolus.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:pb_square_delivered.1» e a1 hs1 p1)
      have p3 := hc2 («tri:pb_square_delivered.2» e a2 hs2 p2)
      have p4 := hc3 («tri:pb_square_delivered.3» e a3 hs3 p3)
@@ -5888,7 +5888,7 @@ theorem «out:pb_square_delivered.6@pb_square_delivered.6» (e : Env) (a : Occur
 theorem «out:pb_square_delivered.6@pb_square_delivered» (e : Env) (a : Occurrence) (h : «sem:pb_square_delivered» e a) (hP : («square_bolus.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:pb_square_delivered.1» e a1 hs1 p1)
      have p3 := hc2 («tri:pb_square_delivered.2» e a2 hs2 p2)
      have p4 := hc3 («tri:pb_square_delivered.3» e a3 hs3 p3)
@@ -5903,7 +5903,7 @@ theorem «out:alarm_halt_ButtonDuringSquare_hw_detected_failure.4@alarm_halt_But
 theorem «out:alarm_halt_ButtonDuringSquare_hw_detected_failure.4@alarm_halt_ButtonDuringSquare_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure» e a) (hP : («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.3» e a3 hs3 p3)
@@ -5916,7 +5916,7 @@ theorem «out:alarm_halt_ButtonDuringSquare_hw_detected_failure.6@alarm_halt_But
 theorem «out:alarm_halt_ButtonDuringSquare_hw_detected_failure.6@alarm_halt_ButtonDuringSquare_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_hw_detected_failure» e a) (hP : («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_ButtonDuringSquare_hw_detected_failure.3» e a3 hs3 p3)
@@ -5931,7 +5931,7 @@ theorem «out:alarm_halt_ButtonDuringSquare_stop_pumping_completely.4@alarm_halt
 theorem «out:alarm_halt_ButtonDuringSquare_stop_pumping_completely.4@alarm_halt_ButtonDuringSquare_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely» e a) (hP : («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.3» e a3 hs3 p3)
@@ -5944,7 +5944,7 @@ theorem «out:alarm_halt_ButtonDuringSquare_stop_pumping_completely.6@alarm_halt
 theorem «out:alarm_halt_ButtonDuringSquare_stop_pumping_completely.6@alarm_halt_ButtonDuringSquare_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_ButtonDuringSquare_stop_pumping_completely» e a) (hP : («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_ButtonDuringSquare_stop_pumping_completely.3» e a3 hs3 p3)
@@ -5959,7 +5959,7 @@ theorem «out:alarm_halt_PumpCCBRate_hw_detected_failure.4@alarm_halt_PumpCCBRat
 theorem «out:alarm_halt_PumpCCBRate_hw_detected_failure.4@alarm_halt_PumpCCBRate_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_hw_detected_failure» e a) (hP : («alarm_halt_PumpCCBRate_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpCCBRate_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpCCBRate_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpCCBRate_hw_detected_failure.3» e a3 hs3 p3)
@@ -5972,7 +5972,7 @@ theorem «out:alarm_halt_PumpCCBRate_hw_detected_failure.6@alarm_halt_PumpCCBRat
 theorem «out:alarm_halt_PumpCCBRate_hw_detected_failure.6@alarm_halt_PumpCCBRate_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_hw_detected_failure» e a) (hP : («alarm_halt_PumpCCBRate_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpCCBRate_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpCCBRate_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpCCBRate_hw_detected_failure.3» e a3 hs3 p3)
@@ -5987,7 +5987,7 @@ theorem «out:alarm_halt_PumpCCBRate_stop_pumping_completely.4@alarm_halt_PumpCC
 theorem «out:alarm_halt_PumpCCBRate_stop_pumping_completely.4@alarm_halt_PumpCCBRate_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_stop_pumping_completely» e a) (hP : («alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpCCBRate_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpCCBRate_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpCCBRate_stop_pumping_completely.3» e a3 hs3 p3)
@@ -6000,7 +6000,7 @@ theorem «out:alarm_halt_PumpCCBRate_stop_pumping_completely.6@alarm_halt_PumpCC
 theorem «out:alarm_halt_PumpCCBRate_stop_pumping_completely.6@alarm_halt_PumpCCBRate_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpCCBRate_stop_pumping_completely» e a) (hP : («alarm_halt_PumpCCBRate_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpCCBRate_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpCCBRate_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpCCBRate_stop_pumping_completely.3» e a3 hs3 p3)
@@ -6015,7 +6015,7 @@ theorem «out:alarm_halt_PumpBasalRate_hw_detected_failure.4@alarm_halt_PumpBasa
 theorem «out:alarm_halt_PumpBasalRate_hw_detected_failure.4@alarm_halt_PumpBasalRate_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_hw_detected_failure» e a) (hP : («alarm_halt_PumpBasalRate_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpBasalRate_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpBasalRate_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpBasalRate_hw_detected_failure.3» e a3 hs3 p3)
@@ -6028,7 +6028,7 @@ theorem «out:alarm_halt_PumpBasalRate_hw_detected_failure.6@alarm_halt_PumpBasa
 theorem «out:alarm_halt_PumpBasalRate_hw_detected_failure.6@alarm_halt_PumpBasalRate_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_hw_detected_failure» e a) (hP : («alarm_halt_PumpBasalRate_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpBasalRate_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpBasalRate_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpBasalRate_hw_detected_failure.3» e a3 hs3 p3)
@@ -6043,7 +6043,7 @@ theorem «out:alarm_halt_PumpBasalRate_stop_pumping_completely.4@alarm_halt_Pump
 theorem «out:alarm_halt_PumpBasalRate_stop_pumping_completely.4@alarm_halt_PumpBasalRate_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_stop_pumping_completely» e a) (hP : («alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpBasalRate_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpBasalRate_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpBasalRate_stop_pumping_completely.3» e a3 hs3 p3)
@@ -6056,7 +6056,7 @@ theorem «out:alarm_halt_PumpBasalRate_stop_pumping_completely.6@alarm_halt_Pump
 theorem «out:alarm_halt_PumpBasalRate_stop_pumping_completely.6@alarm_halt_PumpBasalRate_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpBasalRate_stop_pumping_completely» e a) (hP : («alarm_halt_PumpBasalRate_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpBasalRate_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpBasalRate_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpBasalRate_stop_pumping_completely.3» e a3 hs3 p3)
@@ -6071,7 +6071,7 @@ theorem «out:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4@alarm_halt_
 theorem «out:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4@alarm_halt_PumpPatientButtonVTBI_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure» e a) (hP : («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.3» e a3 hs3 p3)
@@ -6084,7 +6084,7 @@ theorem «out:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.6@alarm_halt_
 theorem «out:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.6@alarm_halt_PumpPatientButtonVTBI_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure» e a) (hP : («alarm_halt_ButtonDuringSquare_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.3» e a3 hs3 p3)
@@ -6099,7 +6099,7 @@ theorem «out:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4@alarm_h
 theorem «out:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4@alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely» e a) (hP : («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.3» e a3 hs3 p3)
@@ -6112,7 +6112,7 @@ theorem «out:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.6@alarm_h
 theorem «out:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.6@alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely» e a) (hP : («alarm_halt_ButtonDuringSquare_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.3» e a3 hs3 p3)
@@ -6127,7 +6127,7 @@ theorem «out:alarm_kvo_ButtonDuringSquare.4@alarm_kvo_ButtonDuringSquare.4» (e
 theorem «out:alarm_kvo_ButtonDuringSquare.4@alarm_kvo_ButtonDuringSquare» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_ButtonDuringSquare» e a) (hP : («alarm_kvo_ButtonDuringSquare.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_kvo_ButtonDuringSquare.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_kvo_ButtonDuringSquare.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_kvo_ButtonDuringSquare.3» e a3 hs3 p3)
@@ -6140,7 +6140,7 @@ theorem «out:alarm_kvo_ButtonDuringSquare.6@alarm_kvo_ButtonDuringSquare.6» (e
 theorem «out:alarm_kvo_ButtonDuringSquare.6@alarm_kvo_ButtonDuringSquare» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_ButtonDuringSquare» e a) (hP : («alarm_kvo_ButtonDuringSquare.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_kvo_ButtonDuringSquare.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_kvo_ButtonDuringSquare.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_kvo_ButtonDuringSquare.3» e a3 hs3 p3)
@@ -6155,7 +6155,7 @@ theorem «out:alarm_kvo_PumpCCBRate.4@alarm_kvo_PumpCCBRate.4» (e : Env) (a : O
 theorem «out:alarm_kvo_PumpCCBRate.4@alarm_kvo_PumpCCBRate» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpCCBRate» e a) (hP : («alarm_kvo_PumpCCBRate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_kvo_PumpCCBRate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_kvo_PumpCCBRate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_kvo_PumpCCBRate.3» e a3 hs3 p3)
@@ -6168,7 +6168,7 @@ theorem «out:alarm_kvo_PumpCCBRate.6@alarm_kvo_PumpCCBRate.6» (e : Env) (a : O
 theorem «out:alarm_kvo_PumpCCBRate.6@alarm_kvo_PumpCCBRate» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpCCBRate» e a) (hP : («alarm_kvo_PumpCCBRate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_kvo_PumpCCBRate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_kvo_PumpCCBRate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_kvo_PumpCCBRate.3» e a3 hs3 p3)
@@ -6183,7 +6183,7 @@ theorem «out:alarm_kvo_PumpBasalRate.4@alarm_kvo_PumpBasalRate.4» (e : Env) (a
 theorem «out:alarm_kvo_PumpBasalRate.4@alarm_kvo_PumpBasalRate» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpBasalRate» e a) (hP : («alarm_kvo_PumpBasalRate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_kvo_PumpBasalRate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_kvo_PumpBasalRate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_kvo_PumpBasalRate.3» e a3 hs3 p3)
@@ -6196,7 +6196,7 @@ theorem «out:alarm_kvo_PumpBasalRate.6@alarm_kvo_PumpBasalRate.6» (e : Env) (a
 theorem «out:alarm_kvo_PumpBasalRate.6@alarm_kvo_PumpBasalRate» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpBasalRate» e a) (hP : («alarm_kvo_PumpBasalRate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_kvo_PumpBasalRate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_kvo_PumpBasalRate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_kvo_PumpBasalRate.3» e a3 hs3 p3)
@@ -6211,7 +6211,7 @@ theorem «out:alarm_kvo_PumpPatientButtonVTBI.4@alarm_kvo_PumpPatientButtonVTBI.
 theorem «out:alarm_kvo_PumpPatientButtonVTBI.4@alarm_kvo_PumpPatientButtonVTBI» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpPatientButtonVTBI» e a) (hP : («alarm_kvo_ButtonDuringSquare.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_kvo_PumpPatientButtonVTBI.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_kvo_PumpPatientButtonVTBI.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_kvo_PumpPatientButtonVTBI.3» e a3 hs3 p3)
@@ -6224,7 +6224,7 @@ theorem «out:alarm_kvo_PumpPatientButtonVTBI.6@alarm_kvo_PumpPatientButtonVTBI.
 theorem «out:alarm_kvo_PumpPatientButtonVTBI.6@alarm_kvo_PumpPatientButtonVTBI» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpPatientButtonVTBI» e a) (hP : («alarm_kvo_ButtonDuringSquare.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_kvo_PumpPatientButtonVTBI.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_kvo_PumpPatientButtonVTBI.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_kvo_PumpPatientButtonVTBI.3» e a3 hs3 p3)
@@ -6239,7 +6239,7 @@ theorem «out:stop_PumpBasalRate.4@stop_PumpBasalRate.4» (e : Env) (a : Occurre
 theorem «out:stop_PumpBasalRate.4@stop_PumpBasalRate» (e : Env) (a : Occurrence) (h : «sem:stop_PumpBasalRate» e a) (hP : («stop_PumpBasalRate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:stop_PumpBasalRate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:stop_PumpBasalRate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:stop_PumpBasalRate.3» e a3 hs3 p3)
@@ -6252,7 +6252,7 @@ theorem «out:stop_PumpBasalRate.6@stop_PumpBasalRate.6» (e : Env) (a : Occurre
 theorem «out:stop_PumpBasalRate.6@stop_PumpBasalRate» (e : Env) (a : Occurrence) (h : «sem:stop_PumpBasalRate» e a) (hP : («stop_PumpBasalRate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:stop_PumpBasalRate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:stop_PumpBasalRate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:stop_PumpBasalRate.3» e a3 hs3 p3)
@@ -6267,7 +6267,7 @@ theorem «out:stop_PumpPatientButtonVTBI.4@stop_PumpPatientButtonVTBI.4» (e : E
 theorem «out:stop_PumpPatientButtonVTBI.4@stop_PumpPatientButtonVTBI» (e : Env) (a : Occurrence) (h : «sem:stop_PumpPatientButtonVTBI» e a) (hP : («stop_PumpPatientButtonVTBI.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:stop_PumpPatientButtonVTBI.1» e a1 hs1 p1)
      have p3 := hc2 («tri:stop_PumpPatientButtonVTBI.2» e a2 hs2 p2)
      have p4 := hc3 («tri:stop_PumpPatientButtonVTBI.3» e a3 hs3 p3)
@@ -6280,7 +6280,7 @@ theorem «out:stop_PumpPatientButtonVTBI.6@stop_PumpPatientButtonVTBI.6» (e : E
 theorem «out:stop_PumpPatientButtonVTBI.6@stop_PumpPatientButtonVTBI» (e : Env) (a : Occurrence) (h : «sem:stop_PumpPatientButtonVTBI» e a) (hP : («stop_PumpPatientButtonVTBI.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:stop_PumpPatientButtonVTBI.1» e a1 hs1 p1)
      have p3 := hc2 («tri:stop_PumpPatientButtonVTBI.2» e a2 hs2 p2)
      have p4 := hc3 («tri:stop_PumpPatientButtonVTBI.3» e a3 hs3 p3)
@@ -6295,7 +6295,7 @@ theorem «out:stop_PumpCCBRate.4@stop_PumpCCBRate.4» (e : Env) (a : Occurrence)
 theorem «out:stop_PumpCCBRate.4@stop_PumpCCBRate» (e : Env) (a : Occurrence) (h : «sem:stop_PumpCCBRate» e a) (hP : («stop_PumpCCBRate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:stop_PumpCCBRate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:stop_PumpCCBRate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:stop_PumpCCBRate.3» e a3 hs3 p3)
@@ -6308,7 +6308,7 @@ theorem «out:stop_PumpCCBRate.6@stop_PumpCCBRate.6» (e : Env) (a : Occurrence)
 theorem «out:stop_PumpCCBRate.6@stop_PumpCCBRate» (e : Env) (a : Occurrence) (h : «sem:stop_PumpCCBRate» e a) (hP : («stop_PumpCCBRate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:stop_PumpCCBRate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:stop_PumpCCBRate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:stop_PumpCCBRate.3» e a3 hs3 p3)
@@ -6323,7 +6323,7 @@ theorem «out:stop_ButtonDuringSquare.4@stop_ButtonDuringSquare.4» (e : Env) (a
 theorem «out:stop_ButtonDuringSquare.4@stop_ButtonDuringSquare» (e : Env) (a : Occurrence) (h : «sem:stop_ButtonDuringSquare» e a) (hP : («stop_PumpPatientButtonVTBI.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:stop_ButtonDuringSquare.1» e a1 hs1 p1)
      have p3 := hc2 («tri:stop_ButtonDuringSquare.2» e a2 hs2 p2)
      have p4 := hc3 («tri:stop_ButtonDuringSquare.3» e a3 hs3 p3)
@@ -6336,7 +6336,7 @@ theorem «out:stop_ButtonDuringSquare.6@stop_ButtonDuringSquare.6» (e : Env) (a
 theorem «out:stop_ButtonDuringSquare.6@stop_ButtonDuringSquare» (e : Env) (a : Occurrence) (h : «sem:stop_ButtonDuringSquare» e a) (hP : («stop_PumpPatientButtonVTBI.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:stop_ButtonDuringSquare.1» e a1 hs1 p1)
      have p3 := hc2 («tri:stop_ButtonDuringSquare.2» e a2 hs2 p2)
      have p4 := hc3 («tri:stop_ButtonDuringSquare.3» e a3 hs3 p3)
@@ -6351,7 +6351,7 @@ theorem «out:stop_PumpKVORate.4@stop_PumpKVORate.4» (e : Env) (a : Occurrence)
 theorem «out:stop_PumpKVORate.4@stop_PumpKVORate» (e : Env) (a : Occurrence) (h : «sem:stop_PumpKVORate» e a) (hP : («stop_PumpKVORate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:stop_PumpKVORate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:stop_PumpKVORate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:stop_PumpKVORate.3» e a3 hs3 p3)
@@ -6364,7 +6364,7 @@ theorem «out:stop_PumpKVORate.6@stop_PumpKVORate.6» (e : Env) (a : Occurrence)
 theorem «out:stop_PumpKVORate.6@stop_PumpKVORate» (e : Env) (a : Occurrence) (h : «sem:stop_PumpKVORate» e a) (hP : («stop_PumpKVORate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:stop_PumpKVORate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:stop_PumpKVORate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:stop_PumpKVORate.3» e a3 hs3 p3)
@@ -6379,7 +6379,7 @@ theorem «out:alarm_halt_WaitForStart_hw_detected_failure.4@alarm_halt_WaitForSt
 theorem «out:alarm_halt_WaitForStart_hw_detected_failure.4@alarm_halt_WaitForStart_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_WaitForStart_hw_detected_failure» e a) (hP : («alarm_halt_WaitForStart_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_WaitForStart_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_WaitForStart_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_WaitForStart_hw_detected_failure.3» e a3 hs3 p3)
@@ -6392,7 +6392,7 @@ theorem «out:alarm_halt_WaitForStart_hw_detected_failure.6@alarm_halt_WaitForSt
 theorem «out:alarm_halt_WaitForStart_hw_detected_failure.6@alarm_halt_WaitForStart_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_WaitForStart_hw_detected_failure» e a) (hP : («alarm_halt_WaitForStart_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_WaitForStart_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_WaitForStart_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_WaitForStart_hw_detected_failure.3» e a3 hs3 p3)
@@ -6407,7 +6407,7 @@ theorem «out:alarm_halt_WaitForStart_stop_pumping_completely.4@alarm_halt_WaitF
 theorem «out:alarm_halt_WaitForStart_stop_pumping_completely.4@alarm_halt_WaitForStart_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_WaitForStart_stop_pumping_completely» e a) (hP : («alarm_halt_WaitForStart_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_WaitForStart_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_WaitForStart_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_WaitForStart_stop_pumping_completely.3» e a3 hs3 p3)
@@ -6420,7 +6420,7 @@ theorem «out:alarm_halt_WaitForStart_stop_pumping_completely.6@alarm_halt_WaitF
 theorem «out:alarm_halt_WaitForStart_stop_pumping_completely.6@alarm_halt_WaitForStart_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_WaitForStart_stop_pumping_completely» e a) (hP : («alarm_halt_WaitForStart_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_WaitForStart_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_WaitForStart_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_WaitForStart_stop_pumping_completely.3» e a3 hs3 p3)
@@ -6435,7 +6435,7 @@ theorem «out:alarm_halt_Priming_hw_detected_failure.4@alarm_halt_Priming_hw_det
 theorem «out:alarm_halt_Priming_hw_detected_failure.4@alarm_halt_Priming_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_Priming_hw_detected_failure» e a) (hP : («alarm_halt_Priming_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_Priming_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_Priming_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_Priming_hw_detected_failure.3» e a3 hs3 p3)
@@ -6448,7 +6448,7 @@ theorem «out:alarm_halt_Priming_hw_detected_failure.6@alarm_halt_Priming_hw_det
 theorem «out:alarm_halt_Priming_hw_detected_failure.6@alarm_halt_Priming_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_Priming_hw_detected_failure» e a) (hP : («alarm_halt_Priming_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_Priming_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_Priming_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_Priming_hw_detected_failure.3» e a3 hs3 p3)
@@ -6463,7 +6463,7 @@ theorem «out:alarm_halt_Priming_stop_pumping_completely.4@alarm_halt_Priming_st
 theorem «out:alarm_halt_Priming_stop_pumping_completely.4@alarm_halt_Priming_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_Priming_stop_pumping_completely» e a) (hP : («alarm_halt_Priming_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_Priming_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_Priming_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_Priming_stop_pumping_completely.3» e a3 hs3 p3)
@@ -6476,7 +6476,7 @@ theorem «out:alarm_halt_Priming_stop_pumping_completely.6@alarm_halt_Priming_st
 theorem «out:alarm_halt_Priming_stop_pumping_completely.6@alarm_halt_Priming_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_Priming_stop_pumping_completely» e a) (hP : («alarm_halt_Priming_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_Priming_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_Priming_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_Priming_stop_pumping_completely.3» e a3 hs3 p3)
@@ -6491,7 +6491,7 @@ theorem «out:alarm_halt_PumpKVORate_hw_detected_failure.4@alarm_halt_PumpKVORat
 theorem «out:alarm_halt_PumpKVORate_hw_detected_failure.4@alarm_halt_PumpKVORate_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpKVORate_hw_detected_failure» e a) (hP : («alarm_halt_PumpKVORate_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpKVORate_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpKVORate_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpKVORate_hw_detected_failure.3» e a3 hs3 p3)
@@ -6504,7 +6504,7 @@ theorem «out:alarm_halt_PumpKVORate_hw_detected_failure.6@alarm_halt_PumpKVORat
 theorem «out:alarm_halt_PumpKVORate_hw_detected_failure.6@alarm_halt_PumpKVORate_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpKVORate_hw_detected_failure» e a) (hP : («alarm_halt_PumpKVORate_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpKVORate_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpKVORate_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpKVORate_hw_detected_failure.3» e a3 hs3 p3)
@@ -6519,7 +6519,7 @@ theorem «out:alarm_halt_PumpKVORate_stop_pumping_completely.4@alarm_halt_PumpKV
 theorem «out:alarm_halt_PumpKVORate_stop_pumping_completely.4@alarm_halt_PumpKVORate_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpKVORate_stop_pumping_completely» e a) (hP : («alarm_halt_PumpKVORate_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpKVORate_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpKVORate_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpKVORate_stop_pumping_completely.3» e a3 hs3 p3)
@@ -6532,7 +6532,7 @@ theorem «out:alarm_halt_PumpKVORate_stop_pumping_completely.6@alarm_halt_PumpKV
 theorem «out:alarm_halt_PumpKVORate_stop_pumping_completely.6@alarm_halt_PumpKVORate_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpKVORate_stop_pumping_completely» e a) (hP : («alarm_halt_PumpKVORate_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpKVORate_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpKVORate_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpKVORate_stop_pumping_completely.3» e a3 hs3 p3)
@@ -6547,7 +6547,7 @@ theorem «out:alarm_kvo_WaitForStart.4@alarm_kvo_WaitForStart.4» (e : Env) (a :
 theorem «out:alarm_kvo_WaitForStart.4@alarm_kvo_WaitForStart» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_WaitForStart» e a) (hP : («alarm_kvo_WaitForStart.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_kvo_WaitForStart.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_kvo_WaitForStart.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_kvo_WaitForStart.3» e a3 hs3 p3)
@@ -6560,7 +6560,7 @@ theorem «out:alarm_kvo_WaitForStart.6@alarm_kvo_WaitForStart.6» (e : Env) (a :
 theorem «out:alarm_kvo_WaitForStart.6@alarm_kvo_WaitForStart» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_WaitForStart» e a) (hP : («alarm_kvo_WaitForStart.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_kvo_WaitForStart.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_kvo_WaitForStart.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_kvo_WaitForStart.3» e a3 hs3 p3)
@@ -6575,7 +6575,7 @@ theorem «out:alarm_kvo_Priming.4@alarm_kvo_Priming.4» (e : Env) (a : Occurrenc
 theorem «out:alarm_kvo_Priming.4@alarm_kvo_Priming» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_Priming» e a) (hP : («alarm_kvo_Priming.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_kvo_Priming.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_kvo_Priming.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_kvo_Priming.3» e a3 hs3 p3)
@@ -6588,7 +6588,7 @@ theorem «out:alarm_kvo_Priming.6@alarm_kvo_Priming.6» (e : Env) (a : Occurrenc
 theorem «out:alarm_kvo_Priming.6@alarm_kvo_Priming» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_Priming» e a) (hP : («alarm_kvo_Priming.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_kvo_Priming.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_kvo_Priming.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_kvo_Priming.3» e a3 hs3 p3)
@@ -6603,7 +6603,7 @@ theorem «out:network_kvo_PumpBasalRate.4@network_kvo_PumpBasalRate.4» (e : Env
 theorem «out:network_kvo_PumpBasalRate.4@network_kvo_PumpBasalRate» (e : Env) (a : Occurrence) (h : «sem:network_kvo_PumpBasalRate» e a) (hP : («network_kvo_PumpBasalRate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:network_kvo_PumpBasalRate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:network_kvo_PumpBasalRate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:network_kvo_PumpBasalRate.3» e a3 hs3 p3)
@@ -6616,7 +6616,7 @@ theorem «out:network_kvo_PumpBasalRate.6@network_kvo_PumpBasalRate.6» (e : Env
 theorem «out:network_kvo_PumpBasalRate.6@network_kvo_PumpBasalRate» (e : Env) (a : Occurrence) (h : «sem:network_kvo_PumpBasalRate» e a) (hP : («network_kvo_PumpBasalRate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:network_kvo_PumpBasalRate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:network_kvo_PumpBasalRate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:network_kvo_PumpBasalRate.3» e a3 hs3 p3)
@@ -6631,7 +6631,7 @@ theorem «out:network_kvo_PumpPatientButtonVTBI.4@network_kvo_PumpPatientButtonV
 theorem «out:network_kvo_PumpPatientButtonVTBI.4@network_kvo_PumpPatientButtonVTBI» (e : Env) (a : Occurrence) (h : «sem:network_kvo_PumpPatientButtonVTBI» e a) (hP : («network_kvo_PumpPatientButtonVTBI.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:network_kvo_PumpPatientButtonVTBI.1» e a1 hs1 p1)
      have p3 := hc2 («tri:network_kvo_PumpPatientButtonVTBI.2» e a2 hs2 p2)
      have p4 := hc3 («tri:network_kvo_PumpPatientButtonVTBI.3» e a3 hs3 p3)
@@ -6644,7 +6644,7 @@ theorem «out:network_kvo_PumpPatientButtonVTBI.6@network_kvo_PumpPatientButtonV
 theorem «out:network_kvo_PumpPatientButtonVTBI.6@network_kvo_PumpPatientButtonVTBI» (e : Env) (a : Occurrence) (h : «sem:network_kvo_PumpPatientButtonVTBI» e a) (hP : («network_kvo_PumpPatientButtonVTBI.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:network_kvo_PumpPatientButtonVTBI.1» e a1 hs1 p1)
      have p3 := hc2 («tri:network_kvo_PumpPatientButtonVTBI.2» e a2 hs2 p2)
      have p4 := hc3 («tri:network_kvo_PumpPatientButtonVTBI.3» e a3 hs3 p3)
@@ -6659,7 +6659,7 @@ theorem «out:network_kvo_PumpCCBRate.4@network_kvo_PumpCCBRate.4» (e : Env) (a
 theorem «out:network_kvo_PumpCCBRate.4@network_kvo_PumpCCBRate» (e : Env) (a : Occurrence) (h : «sem:network_kvo_PumpCCBRate» e a) (hP : («network_kvo_PumpCCBRate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:network_kvo_PumpCCBRate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:network_kvo_PumpCCBRate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:network_kvo_PumpCCBRate.3» e a3 hs3 p3)
@@ -6672,7 +6672,7 @@ theorem «out:network_kvo_PumpCCBRate.6@network_kvo_PumpCCBRate.6» (e : Env) (a
 theorem «out:network_kvo_PumpCCBRate.6@network_kvo_PumpCCBRate» (e : Env) (a : Occurrence) (h : «sem:network_kvo_PumpCCBRate» e a) (hP : («network_kvo_PumpCCBRate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:network_kvo_PumpCCBRate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:network_kvo_PumpCCBRate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:network_kvo_PumpCCBRate.3» e a3 hs3 p3)
@@ -6687,7 +6687,7 @@ theorem «out:network_kvo_ButtonDuringSquare.4@network_kvo_ButtonDuringSquare.4�
 theorem «out:network_kvo_ButtonDuringSquare.4@network_kvo_ButtonDuringSquare» (e : Env) (a : Occurrence) (h : «sem:network_kvo_ButtonDuringSquare» e a) (hP : («network_kvo_PumpPatientButtonVTBI.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:network_kvo_ButtonDuringSquare.1» e a1 hs1 p1)
      have p3 := hc2 («tri:network_kvo_ButtonDuringSquare.2» e a2 hs2 p2)
      have p4 := hc3 («tri:network_kvo_ButtonDuringSquare.3» e a3 hs3 p3)
@@ -6700,7 +6700,7 @@ theorem «out:network_kvo_ButtonDuringSquare.6@network_kvo_ButtonDuringSquare.6�
 theorem «out:network_kvo_ButtonDuringSquare.6@network_kvo_ButtonDuringSquare» (e : Env) (a : Occurrence) (h : «sem:network_kvo_ButtonDuringSquare» e a) (hP : («network_kvo_PumpPatientButtonVTBI.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:network_kvo_ButtonDuringSquare.1» e a1 hs1 p1)
      have p3 := hc2 («tri:network_kvo_ButtonDuringSquare.2» e a2 hs2 p2)
      have p4 := hc3 («tri:network_kvo_ButtonDuringSquare.3» e a3 hs3 p3)
@@ -6715,7 +6715,7 @@ theorem «out:resume_network_kvo.4@resume_network_kvo.4» (e : Env) (a : Occurre
 theorem «out:resume_network_kvo.4@resume_network_kvo» (e : Env) (a : Occurrence) (h : «sem:resume_network_kvo» e a) (hP : («resume_network_kvo.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:resume_network_kvo.1» e a1 hs1 p1)
      have p3 := hc2 («tri:resume_network_kvo.2» e a2 hs2 p2)
      have p4 := hc3 («tri:resume_network_kvo.3» e a3 hs3 p3)
@@ -6728,7 +6728,7 @@ theorem «out:resume_network_kvo.6@resume_network_kvo.6» (e : Env) (a : Occurre
 theorem «out:resume_network_kvo.6@resume_network_kvo» (e : Env) (a : Occurrence) (h : «sem:resume_network_kvo» e a) (hP : («resume_network_kvo.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:resume_network_kvo.1» e a1 hs1 p1)
      have p3 := hc2 («tri:resume_network_kvo.2» e a2 hs2 p2)
      have p4 := hc3 («tri:resume_network_kvo.3» e a3 hs3 p3)
@@ -6743,7 +6743,7 @@ theorem «out:alarm_kvo_PumpNetworkKVORate.4@alarm_kvo_PumpNetworkKVORate.4» (e
 theorem «out:alarm_kvo_PumpNetworkKVORate.4@alarm_kvo_PumpNetworkKVORate» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpNetworkKVORate» e a) (hP : («alarm_kvo_PumpNetworkKVORate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_kvo_PumpNetworkKVORate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_kvo_PumpNetworkKVORate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_kvo_PumpNetworkKVORate.3» e a3 hs3 p3)
@@ -6756,7 +6756,7 @@ theorem «out:alarm_kvo_PumpNetworkKVORate.6@alarm_kvo_PumpNetworkKVORate.6» (e
 theorem «out:alarm_kvo_PumpNetworkKVORate.6@alarm_kvo_PumpNetworkKVORate» (e : Env) (a : Occurrence) (h : «sem:alarm_kvo_PumpNetworkKVORate» e a) (hP : («alarm_kvo_PumpNetworkKVORate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_kvo_PumpNetworkKVORate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_kvo_PumpNetworkKVORate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_kvo_PumpNetworkKVORate.3» e a3 hs3 p3)
@@ -6771,7 +6771,7 @@ theorem «out:alarm_halt_PumpNetworkKVORate_hw_detected_failure.4@alarm_halt_Pum
 theorem «out:alarm_halt_PumpNetworkKVORate_hw_detected_failure.4@alarm_halt_PumpNetworkKVORate_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpNetworkKVORate_hw_detected_failure» e a) (hP : («alarm_halt_PumpKVORate_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpNetworkKVORate_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpNetworkKVORate_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpNetworkKVORate_hw_detected_failure.3» e a3 hs3 p3)
@@ -6784,7 +6784,7 @@ theorem «out:alarm_halt_PumpNetworkKVORate_hw_detected_failure.6@alarm_halt_Pum
 theorem «out:alarm_halt_PumpNetworkKVORate_hw_detected_failure.6@alarm_halt_PumpNetworkKVORate_hw_detected_failure» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpNetworkKVORate_hw_detected_failure» e a) (hP : («alarm_halt_PumpKVORate_hw_detected_failure.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpNetworkKVORate_hw_detected_failure.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpNetworkKVORate_hw_detected_failure.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpNetworkKVORate_hw_detected_failure.3» e a3 hs3 p3)
@@ -6799,7 +6799,7 @@ theorem «out:alarm_halt_PumpNetworkKVORate_stop_pumping_completely.4@alarm_halt
 theorem «out:alarm_halt_PumpNetworkKVORate_stop_pumping_completely.4@alarm_halt_PumpNetworkKVORate_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpNetworkKVORate_stop_pumping_completely» e a) (hP : («alarm_halt_PumpKVORate_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpNetworkKVORate_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpNetworkKVORate_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpNetworkKVORate_stop_pumping_completely.3» e a3 hs3 p3)
@@ -6812,7 +6812,7 @@ theorem «out:alarm_halt_PumpNetworkKVORate_stop_pumping_completely.6@alarm_halt
 theorem «out:alarm_halt_PumpNetworkKVORate_stop_pumping_completely.6@alarm_halt_PumpNetworkKVORate_stop_pumping_completely» (e : Env) (a : Occurrence) (h : «sem:alarm_halt_PumpNetworkKVORate_stop_pumping_completely» e a) (hP : («alarm_halt_PumpKVORate_stop_pumping_completely.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:alarm_halt_PumpNetworkKVORate_stop_pumping_completely.1» e a1 hs1 p1)
      have p3 := hc2 («tri:alarm_halt_PumpNetworkKVORate_stop_pumping_completely.2» e a2 hs2 p2)
      have p4 := hc3 («tri:alarm_halt_PumpNetworkKVORate_stop_pumping_completely.3» e a3 hs3 p3)
@@ -6827,7 +6827,7 @@ theorem «out:stop_PumpNetworkKVORate.4@stop_PumpNetworkKVORate.4» (e : Env) (a
 theorem «out:stop_PumpNetworkKVORate.4@stop_PumpNetworkKVORate» (e : Env) (a : Occurrence) (h : «sem:stop_PumpNetworkKVORate» e a) (hP : («stop_PumpKVORate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («infusion_flow_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:stop_PumpNetworkKVORate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:stop_PumpNetworkKVORate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:stop_PumpNetworkKVORate.3» e a3 hs3 p3)
@@ -6840,7 +6840,7 @@ theorem «out:stop_PumpNetworkKVORate.6@stop_PumpNetworkKVORate.6» (e : Env) (a
 theorem «out:stop_PumpNetworkKVORate.6@stop_PumpNetworkKVORate» (e : Env) (a : Occurrence) (h : «sem:stop_PumpNetworkKVORate» e a) (hP : («stop_PumpKVORate.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («Pumping_Mode/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, hst, hc1, hc2, hc3, hc4, hc5, hd, hs1, hs2, hs3, hs4, hs5, hs6⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:stop_PumpNetworkKVORate.1» e a1 hs1 p1)
      have p3 := hc2 («tri:stop_PumpNetworkKVORate.2» e a2 hs2 p2)
      have p4 := hc3 («tri:stop_PumpNetworkKVORate.3» e a3 hs3 p3)

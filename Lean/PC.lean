@@ -917,6 +917,32 @@ def «HardLimitsMet/serban» (e : Env) : Condition := fun condNow =>
     condNow)) (realOf (GetIn e.Prescription_Checker e.myDrugRecord e.patient_bolus_rate_upper_soft
     condNow)))))
 
+/-- `getrx.1/Q`:  << check_prescription@now >> -/
+def «getrx.1/Q» (e : Env) : Condition := fun condNow =>
+    interpAt (Assert.DSLCond.toCond e.check_prescription) condNow
+
+/-- `getrx.2/Q`:  << AXIOM_Rx_DRUG_CODE() >> -/
+def «getrx.2/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.code condNow) (Get e.iPCA_Assertions
+    e.DRUG_CODE condNow)
+
+/-- `getrx.2/W`:  << (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]) >> -/
+def «getrx.2/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLEq.eq (interpValAt (featureAccess (featureAccess (featureAccess e.prescription e.itm)
+    e.value) e.code).valueAt condNow) (Get e.iPCA_Assertions e.DRUG_CODE condNow)
+
+/-- `getrx.3/Q`:  << AXIOM_Rx_DRUG_CODE() and I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >> -/
+def «getrx.3/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.code condNow) (Get
+    e.iPCA_Assertions e.DRUG_CODE condNow)) (Assert.DSLEq.eq (GetIn e.get_drug_record e.itm e.value
+    condNow) (Get e.iPCA_Assertions e.DRUG_CODE condNow))
+
+/-- `getrx.3/W`:  << AXIOM_Rx_DRUG_CODE() and I[[Prescription_Checker::myRx::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >> -/
+def «getrx.3/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx e.code condNow) (Get
+    e.iPCA_Assertions e.DRUG_CODE condNow)) (Assert.DSLEq.eq (GetIn e.Prescription_Checker e.myRx
+    e.code condNow) (Get e.iPCA_Assertions e.DRUG_CODE condNow))
+
 /-- `dnil.1/Q`:  << drug_not_in_library@now >> -/
 def «dnil.1/Q» (e : Env) : Condition := fun condNow =>
     interpAt (Assert.DSLCond.toCond e.drug_not_in_library) condNow
@@ -1603,9 +1629,27 @@ def «yessoft.2.8/P» (e : Env) : Condition := fun condNow =>
 
 /-! ## What each action of each transition's effect does, and its triple -/
 
+/-- What a performance `a` of `getrx.1`:  `accept AadlEvent via check_prescription` does. -/
+def «sem:getrx.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«getrx.1/Q» e) (birth a) → («getrx.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `getrx.2`:  `assign myRx := prescription.itm.value` does. -/
+def «sem:getrx.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«getrx.2/W» e) (birth a) → («getrx.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `getrx.3`:  `assign get_drug_record.itm.value := myRx.code` does. -/
+def «sem:getrx.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«getrx.3/W» e) (birth a) → («getrx.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `getrx.4`:  `send get_drug_record.itm via get_drug_record` does. -/
+def «sem:getrx.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«getrx.3/Q» e) (birth a) → («getrx.3/Q» e) (effectiveEnd a)) ∧ Occurs e.get_drug_record (effectiveEnd a)
+
 /-- What a performance `a` of `getrx`:  `first start; then accept AadlEvent via check_prescription { @Assert{k=AssertKind` does. -/
 def «sem:getrx» (e : Env) (a : Occurrence) : Prop :=
-  True
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («getrx.1/Q» e) a a1 ∧ Carry («getrx.1/Q» e) a1 a2 ∧ Carry («getrx.2/Q» e) a2 a3 ∧ Carry («getrx.3/Q» e) a3 a4 ∧ CarryDone (fun _ => True) a4 a ∧
+    «sem:getrx.1» e a1 ∧ «sem:getrx.2» e a2 ∧ «sem:getrx.3» e a3 ∧ «sem:getrx.4» e a4
 
 /-- What a performance `a` of `getdr`:  `first start; then accept AadlEvent via the_drug_record { @Assert{k=AssertKind::p` does. -/
 def «sem:getdr» (e : Env) (a : Occurrence) : Prop :=
@@ -1877,8 +1921,24 @@ def «sem:quit_BadRx» (e : Env) (a : Occurrence) : Prop :=
 
 open PC_2.Prescription_Checker.i in
 section
+theorem «tri:getrx.1» (e : Env) (a : Occurrence) (h : «sem:getrx.1» e a) :
+    Triple («getrx.1/Q» e) a («getrx.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:getrx.2» (e : Env) (a : Occurrence) (h : «sem:getrx.2» e a) :
+    Triple («getrx.1/Q» e) a («getrx.2/Q» e) :=
+  reduce_assignment h (fun t h => («getrx.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:getrx.3» (e : Env) (a : Occurrence) (h : «sem:getrx.3» e a) :
+    Triple («getrx.2/Q» e) a («getrx.3/Q» e) :=
+  reduce_assignment h (fun t h => («getrx.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:getrx.4» (e : Env) (a : Occurrence) (h : «sem:getrx.4» e a) :
+    Triple («getrx.3/Q» e) a (fun _ => True) :=
+  fun _ => trivial
+
 theorem «tri:getrx» (e : Env) (a : Occurrence) (h : «sem:getrx» e a) :
-    Triple (fun _ => True) a (fun _ => True) :=
+    Triple («getrx.1/Q» e) a (fun _ => True) :=
   fun _ => trivial
 
 theorem «tri:getdr» (e : Env) (a : Occurrence) (h : «sem:getdr» e a) :
@@ -2018,10 +2078,10 @@ theorem «tri:oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft» e a) :
      have q6 := hcf6 («tri:oksoft.6» e b6 hs6 (hcb6 hP))
      have q7 := hcf7 («tri:oksoft.7» e b7 hs7 (hcb7 hP))
      have hf : («oksoft/F» e) (birth a) := by
-       (dsimp only [M_BadRx, M_HardLimitsMet, M_OutputRx, M_RxValid, M_SoftLimit, «CheckRx/serban», «HardLimitsMet/serban», «RxValid/serban», «badhard.1/Q», «badhard/P», «dnil.1/Q», «oksoft.2.1/W», «oksoft.2/Q», «oksoft.3.1/W», «oksoft.3/Q», «oksoft.4.1/W», «oksoft.4/Q», «oksoft.5.1/W», «oksoft.5/Q», «oksoft.6.1/W», «oksoft.6/Q», «oksoft.7.1/W», «oksoft.7/Q», «oksoft.8/P», «oksoft/F», «oksoft/P», «yessoft.2/F»] at *; (try simp only [PO.dsl_and] at *); casesm* _ ∧ _; and_intros <;> assumption)
+       (dsimp only [M_BadRx, M_HardLimitsMet, M_OutputRx, M_RxValid, M_SoftLimit, «CheckRx/serban», «HardLimitsMet/serban», «RxValid/serban», «badhard.1/Q», «badhard/P», «dnil.1/Q», «getrx.1/Q», «getrx.2/Q», «getrx.2/W», «getrx.3/Q», «getrx.3/W», «oksoft.2.1/W», «oksoft.2/Q», «oksoft.3.1/W», «oksoft.3/Q», «oksoft.4.1/W», «oksoft.4/Q», «oksoft.5.1/W», «oksoft.5/Q», «oksoft.6.1/W», «oksoft.6/Q», «oksoft.7.1/W», «oksoft.7/Q», «oksoft.8/P», «oksoft/F», «oksoft/P», «yessoft.2/F»] at *; (try simp only [PO.dsl_and] at *); casesm* _ ∧ _; and_intros <;> assumption)
      have hj : («oksoft.8/P» e) (effectiveEnd a) := by
        have hF := hft hf
-       (dsimp only [M_BadRx, M_HardLimitsMet, M_OutputRx, M_RxValid, M_SoftLimit, «CheckRx/serban», «HardLimitsMet/serban», «RxValid/serban», «badhard.1/Q», «badhard/P», «dnil.1/Q», «oksoft.2.1/W», «oksoft.2/Q», «oksoft.3.1/W», «oksoft.3/Q», «oksoft.4.1/W», «oksoft.4/Q», «oksoft.5.1/W», «oksoft.5/Q», «oksoft.6.1/W», «oksoft.6/Q», «oksoft.7.1/W», «oksoft.7/Q», «oksoft.8/P», «oksoft/F», «oksoft/P», «yessoft.2/F»] at *; (try simp only [PO.dsl_and] at *); casesm* _ ∧ _; and_intros <;> assumption)
+       (dsimp only [M_BadRx, M_HardLimitsMet, M_OutputRx, M_RxValid, M_SoftLimit, «CheckRx/serban», «HardLimitsMet/serban», «RxValid/serban», «badhard.1/Q», «badhard/P», «dnil.1/Q», «getrx.1/Q», «getrx.2/Q», «getrx.2/W», «getrx.3/Q», «getrx.3/W», «oksoft.2.1/W», «oksoft.2/Q», «oksoft.3.1/W», «oksoft.3/Q», «oksoft.4.1/W», «oksoft.4/Q», «oksoft.5.1/W», «oksoft.5/Q», «oksoft.6.1/W», «oksoft.6/Q», «oksoft.7.1/W», «oksoft.7/Q», «oksoft.8/P», «oksoft/F», «oksoft/P», «yessoft.2/F»] at *; (try simp only [PO.dsl_and] at *); casesm* _ ∧ _; and_intros <;> assumption)
      exact («oksoft.8» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hj)
 
 theorem «tri:badsoft.2» (e : Env) (a : Occurrence) (h : «sem:badsoft.2» e a) :
@@ -2150,10 +2210,10 @@ theorem «tri:yessoft.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2» e a)
      have q6 := hcf6 («tri:yessoft.2.6» e b6 hs6 (hcb6 hP))
      have q7 := hcf7 («tri:yessoft.2.7» e b7 hs7 (hcb7 hP))
      have hf : («yessoft.2/F» e) (birth a) := by
-       (dsimp only [M_BadRx, M_HardLimitsMet, M_OutputRx, M_RxValid, M_SoftLimit, «CheckRx/serban», «HardLimitsMet/serban», «RxValid/serban», «badhard.1/Q», «badhard/P», «badsoft/P», «basal_rate/V», «dnil.1/Q», «max_drug_per_hour/V», «oksoft.2.1/W», «oksoft.2/Q», «oksoft.3.1/W», «oksoft.3/Q», «oksoft.4.1/W», «oksoft.4/Q», «oksoft.5.1/W», «oksoft.5/Q», «oksoft.6.1/W», «oksoft.6/Q», «oksoft.7.1/W», «oksoft.7/Q», «oksoft.8/P», «oksoft/F», «oksoft/P», «patient_bolus_rate/V», «prescription_okay/M», «soft_limit_warning/M», «square_bolus_rate/V», «vtbi/V», «yessoft.1/Q», «yessoft.2.8/P», «yessoft.2/F»] at *; (try simp only [PO.dsl_and] at *); casesm* _ ∧ _; and_intros <;> assumption)
+       (dsimp only [M_BadRx, M_HardLimitsMet, M_OutputRx, M_RxValid, M_SoftLimit, «CheckRx/serban», «HardLimitsMet/serban», «RxValid/serban», «badhard.1/Q», «badhard/P», «badsoft/P», «basal_rate/V», «dnil.1/Q», «getrx.1/Q», «getrx.2/Q», «getrx.2/W», «getrx.3/Q», «getrx.3/W», «max_drug_per_hour/V», «oksoft.2.1/W», «oksoft.2/Q», «oksoft.3.1/W», «oksoft.3/Q», «oksoft.4.1/W», «oksoft.4/Q», «oksoft.5.1/W», «oksoft.5/Q», «oksoft.6.1/W», «oksoft.6/Q», «oksoft.7.1/W», «oksoft.7/Q», «oksoft.8/P», «oksoft/F», «oksoft/P», «patient_bolus_rate/V», «prescription_okay/M», «soft_limit_warning/M», «square_bolus_rate/V», «vtbi/V», «yessoft.1/Q», «yessoft.2.8/P», «yessoft.2/F»] at *; (try simp only [PO.dsl_and] at *); casesm* _ ∧ _; and_intros <;> assumption)
      have hj : («yessoft.2.8/P» e) (effectiveEnd a) := by
        have hF := hft hf
-       (dsimp only [M_BadRx, M_HardLimitsMet, M_OutputRx, M_RxValid, M_SoftLimit, «CheckRx/serban», «HardLimitsMet/serban», «RxValid/serban», «badhard.1/Q», «badhard/P», «badsoft/P», «basal_rate/V», «dnil.1/Q», «max_drug_per_hour/V», «oksoft.2.1/W», «oksoft.2/Q», «oksoft.3.1/W», «oksoft.3/Q», «oksoft.4.1/W», «oksoft.4/Q», «oksoft.5.1/W», «oksoft.5/Q», «oksoft.6.1/W», «oksoft.6/Q», «oksoft.7.1/W», «oksoft.7/Q», «oksoft.8/P», «oksoft/F», «oksoft/P», «patient_bolus_rate/V», «prescription_okay/M», «soft_limit_warning/M», «square_bolus_rate/V», «vtbi/V», «yessoft.1/Q», «yessoft.2.8/P», «yessoft.2/F»] at *; (try simp only [PO.dsl_and] at *); casesm* _ ∧ _; and_intros <;> assumption)
+       (dsimp only [M_BadRx, M_HardLimitsMet, M_OutputRx, M_RxValid, M_SoftLimit, «CheckRx/serban», «HardLimitsMet/serban», «RxValid/serban», «badhard.1/Q», «badhard/P», «badsoft/P», «basal_rate/V», «dnil.1/Q», «getrx.1/Q», «getrx.2/Q», «getrx.2/W», «getrx.3/Q», «getrx.3/W», «max_drug_per_hour/V», «oksoft.2.1/W», «oksoft.2/Q», «oksoft.3.1/W», «oksoft.3/Q», «oksoft.4.1/W», «oksoft.4/Q», «oksoft.5.1/W», «oksoft.5/Q», «oksoft.6.1/W», «oksoft.6/Q», «oksoft.7.1/W», «oksoft.7/Q», «oksoft.8/P», «oksoft/F», «oksoft/P», «patient_bolus_rate/V», «prescription_okay/M», «soft_limit_warning/M», «square_bolus_rate/V», «vtbi/V», «yessoft.1/Q», «yessoft.2.8/P», «yessoft.2/F»] at *; (try simp only [PO.dsl_and] at *); casesm* _ ∧ _; and_intros <;> assumption)
      exact («yessoft.2.8» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hj)
 
 theorem «tri:yessoft» (e : Env) (a : Occurrence) (h : «sem:yessoft» e a) :
@@ -2190,6 +2250,19 @@ theorem «tri:quit_BadRx» (e : Env) (a : Occurrence) (h : «sem:quit_BadRx» e 
 /-! ### Reaching each send:  a performance of each node above it, its P true when it starts,
 sends, with the port's guaranty true when the send starts -/
 
+theorem «out:getrx.4@getrx.4» (e : Env) (a : Occurrence) (h : «sem:getrx.4» e a) (hP : («getrx.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.get_drug_record (effectiveEnd snd) :=
+  ⟨a, h.2⟩
+
+theorem «out:getrx.4@getrx» (e : Env) (a : Occurrence) (h : «sem:getrx» e a) (hP : («getrx.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.get_drug_record (effectiveEnd snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst hP
+     have p2 := hc1 («tri:getrx.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:getrx.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:getrx.3» e a3 hs3 p3)
+     exact «out:getrx.4@getrx.4» e a4 hs4 p4
+
 theorem «out:badhard.2@badhard.2» (e : Env) (a : Occurrence) (h : «sem:badhard.2» e a) (hP : («badhard.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.hard_limit_violated (effectiveEnd snd) :=
   ⟨a, h.2⟩
@@ -2207,7 +2280,7 @@ theorem «out:oksoft.1.1@oksoft.1.1» (e : Env) (a : Occurrence) (h : «sem:okso
 theorem «out:oksoft.1.1@oksoft.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.1» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.prescription_okay (effectiveEnd snd) ∧ («prescription_okay/M» e) (birth snd) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      exact «out:oksoft.1.1@oksoft.1.1» e a1 hs1 p1
 
 theorem «out:oksoft.1.1@oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft» e a) (hP : («oksoft/P» e) (birth a)) :
@@ -2222,7 +2295,7 @@ theorem «out:oksoft.2.2@oksoft.2.2» (e : Env) (a : Occurrence) (h : «sem:okso
 theorem «out:oksoft.2.2@oksoft.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.2» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («vtbi/V» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:oksoft.2.1» e a1 hs1 p1)
      exact «out:oksoft.2.2@oksoft.2.2» e a2 hs2 p2
 
@@ -2238,7 +2311,7 @@ theorem «out:oksoft.3.2@oksoft.3.2» (e : Env) (a : Occurrence) (h : «sem:okso
 theorem «out:oksoft.3.2@oksoft.3» (e : Env) (a : Occurrence) (h : «sem:oksoft.3» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («square_bolus_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:oksoft.3.1» e a1 hs1 p1)
      exact «out:oksoft.3.2@oksoft.3.2» e a2 hs2 p2
 
@@ -2254,7 +2327,7 @@ theorem «out:oksoft.4.2@oksoft.4.2» (e : Env) (a : Occurrence) (h : «sem:okso
 theorem «out:oksoft.4.2@oksoft.4» (e : Env) (a : Occurrence) (h : «sem:oksoft.4» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («max_drug_per_hour/V» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:oksoft.4.1» e a1 hs1 p1)
      exact «out:oksoft.4.2@oksoft.4.2» e a2 hs2 p2
 
@@ -2270,7 +2343,7 @@ theorem «out:oksoft.5.2@oksoft.5.2» (e : Env) (a : Occurrence) (h : «sem:okso
 theorem «out:oksoft.5.2@oksoft.5» (e : Env) (a : Occurrence) (h : «sem:oksoft.5» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («patient_bolus_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:oksoft.5.1» e a1 hs1 p1)
      exact «out:oksoft.5.2@oksoft.5.2» e a2 hs2 p2
 
@@ -2286,7 +2359,7 @@ theorem «out:oksoft.6.2@oksoft.6.2» (e : Env) (a : Occurrence) (h : «sem:okso
 theorem «out:oksoft.6.2@oksoft.6» (e : Env) (a : Occurrence) (h : «sem:oksoft.6» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («basal_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:oksoft.6.1» e a1 hs1 p1)
      exact «out:oksoft.6.2@oksoft.6.2» e a2 hs2 p2
 
@@ -2302,7 +2375,7 @@ theorem «out:oksoft.7.2@oksoft.7.2» (e : Env) (a : Occurrence) (h : «sem:okso
 theorem «out:oksoft.7.2@oksoft.7» (e : Env) (a : Occurrence) (h : «sem:oksoft.7» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («oksoft.7/Q» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:oksoft.7.1» e a1 hs1 p1)
      exact «out:oksoft.7.2@oksoft.7.2» e a2 hs2 p2
 
@@ -2328,7 +2401,7 @@ theorem «out:yessoft.2.1.1@yessoft.2.1.1» (e : Env) (a : Occurrence) (h : «se
 theorem «out:yessoft.2.1.1@yessoft.2.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.1» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.prescription_okay (effectiveEnd snd) ∧ («prescription_okay/M» e) (birth snd) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      exact «out:yessoft.2.1.1@yessoft.2.1.1» e a1 hs1 p1
 
 theorem «out:yessoft.2.1.1@yessoft.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2» e a) (hP : («yessoft.1/Q» e) (birth a)) :
@@ -2339,7 +2412,7 @@ theorem «out:yessoft.2.1.1@yessoft.2» (e : Env) (a : Occurrence) (h : «sem:ye
 theorem «out:yessoft.2.1.1@yessoft» (e : Env) (a : Occurrence) (h : «sem:yessoft» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.prescription_okay (effectiveEnd snd) ∧ («prescription_okay/M» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:yessoft.1» e a1 hs1 p1)
      exact «out:yessoft.2.1.1@yessoft.2» e a2 hs2 p2
 
@@ -2350,7 +2423,7 @@ theorem «out:yessoft.2.2.2@yessoft.2.2.2» (e : Env) (a : Occurrence) (h : «se
 theorem «out:yessoft.2.2.2@yessoft.2.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.2» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («vtbi/V» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:yessoft.2.2.1» e a1 hs1 p1)
      exact «out:yessoft.2.2.2@yessoft.2.2.2» e a2 hs2 p2
 
@@ -2362,7 +2435,7 @@ theorem «out:yessoft.2.2.2@yessoft.2» (e : Env) (a : Occurrence) (h : «sem:ye
 theorem «out:yessoft.2.2.2@yessoft» (e : Env) (a : Occurrence) (h : «sem:yessoft» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («vtbi/V» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:yessoft.1» e a1 hs1 p1)
      exact «out:yessoft.2.2.2@yessoft.2» e a2 hs2 p2
 
@@ -2373,7 +2446,7 @@ theorem «out:yessoft.2.3.2@yessoft.2.3.2» (e : Env) (a : Occurrence) (h : «se
 theorem «out:yessoft.2.3.2@yessoft.2.3» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.3» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («square_bolus_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:yessoft.2.3.1» e a1 hs1 p1)
      exact «out:yessoft.2.3.2@yessoft.2.3.2» e a2 hs2 p2
 
@@ -2385,7 +2458,7 @@ theorem «out:yessoft.2.3.2@yessoft.2» (e : Env) (a : Occurrence) (h : «sem:ye
 theorem «out:yessoft.2.3.2@yessoft» (e : Env) (a : Occurrence) (h : «sem:yessoft» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («square_bolus_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:yessoft.1» e a1 hs1 p1)
      exact «out:yessoft.2.3.2@yessoft.2» e a2 hs2 p2
 
@@ -2396,7 +2469,7 @@ theorem «out:yessoft.2.4.2@yessoft.2.4.2» (e : Env) (a : Occurrence) (h : «se
 theorem «out:yessoft.2.4.2@yessoft.2.4» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.4» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («max_drug_per_hour/V» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:yessoft.2.4.1» e a1 hs1 p1)
      exact «out:yessoft.2.4.2@yessoft.2.4.2» e a2 hs2 p2
 
@@ -2408,7 +2481,7 @@ theorem «out:yessoft.2.4.2@yessoft.2» (e : Env) (a : Occurrence) (h : «sem:ye
 theorem «out:yessoft.2.4.2@yessoft» (e : Env) (a : Occurrence) (h : «sem:yessoft» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («max_drug_per_hour/V» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:yessoft.1» e a1 hs1 p1)
      exact «out:yessoft.2.4.2@yessoft.2» e a2 hs2 p2
 
@@ -2419,7 +2492,7 @@ theorem «out:yessoft.2.5.2@yessoft.2.5.2» (e : Env) (a : Occurrence) (h : «se
 theorem «out:yessoft.2.5.2@yessoft.2.5» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.5» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («patient_bolus_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:yessoft.2.5.1» e a1 hs1 p1)
      exact «out:yessoft.2.5.2@yessoft.2.5.2» e a2 hs2 p2
 
@@ -2431,7 +2504,7 @@ theorem «out:yessoft.2.5.2@yessoft.2» (e : Env) (a : Occurrence) (h : «sem:ye
 theorem «out:yessoft.2.5.2@yessoft» (e : Env) (a : Occurrence) (h : «sem:yessoft» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («patient_bolus_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:yessoft.1» e a1 hs1 p1)
      exact «out:yessoft.2.5.2@yessoft.2» e a2 hs2 p2
 
@@ -2442,7 +2515,7 @@ theorem «out:yessoft.2.6.2@yessoft.2.6.2» (e : Env) (a : Occurrence) (h : «se
 theorem «out:yessoft.2.6.2@yessoft.2.6» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.6» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («basal_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:yessoft.2.6.1» e a1 hs1 p1)
      exact «out:yessoft.2.6.2@yessoft.2.6.2» e a2 hs2 p2
 
@@ -2454,7 +2527,7 @@ theorem «out:yessoft.2.6.2@yessoft.2» (e : Env) (a : Occurrence) (h : «sem:ye
 theorem «out:yessoft.2.6.2@yessoft» (e : Env) (a : Occurrence) (h : «sem:yessoft» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («basal_rate/V» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:yessoft.1» e a1 hs1 p1)
      exact «out:yessoft.2.6.2@yessoft.2» e a2 hs2 p2
 
@@ -2465,7 +2538,7 @@ theorem «out:yessoft.2.7.2@yessoft.2.7.2» (e : Env) (a : Occurrence) (h : «se
 theorem «out:yessoft.2.7.2@yessoft.2.7» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.7» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («oksoft.7/Q» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:yessoft.2.7.1» e a1 hs1 p1)
      exact «out:yessoft.2.7.2@yessoft.2.7.2» e a2 hs2 p2
 
@@ -2477,7 +2550,7 @@ theorem «out:yessoft.2.7.2@yessoft.2» (e : Env) (a : Occurrence) (h : «sem:ye
 theorem «out:yessoft.2.7.2@yessoft» (e : Env) (a : Occurrence) (h : «sem:yessoft» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («oksoft.7/Q» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:yessoft.1» e a1 hs1 p1)
      exact «out:yessoft.2.7.2@yessoft.2» e a2 hs2 p2
 
@@ -2603,7 +2676,7 @@ def execution : State → Prop
 gives at the dispatch carried to `eff`'s start, and what each of `eff`'s actions does. -/
 def performs (e : Env) : Trans → Occurrence → Occurrence → Prop
   | .go, _, _ => True
-  | .getrx, _, a => ∃ eff : Occurrence, CarryTest (fun _ => True) a eff ∧
+  | .getrx, _, a => ∃ eff : Occurrence, CarryTest («getrx.1/Q» e) a eff ∧
       effectiveEnd eff = effectiveEnd a ∧ «sem:getrx» e eff
   | .getdr, _, a => ∃ eff : Occurrence, CarryTest (fun _ => True) a eff ∧
       effectiveEnd eff = effectiveEnd a ∧ «sem:getdr» e eff
@@ -2657,7 +2730,7 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     exact triple_no_effect (fun _ => trivial) (fun _ _ => trivial)
   · -- getrx:  WaitForRx -> GettingDrugRecord
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.getrx o t → (fun _ => True) t := fun t h => trivial
+    have hpre : ∀ t, (machine e).pre Trans.getrx o t → («getrx.1/Q» e) t := fun t h => («getrx.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:getrx» e eff hs (hc (hpre _ hP))
   · -- getdr:  GettingDrugRecord -> CheckRx
     obtain ⟨eff, hc, he, hs⟩ := hp
@@ -2770,6 +2843,20 @@ fork) is performed:  via an event port, its event, with the port's guaranty, if 
 true when it starts;  via a data port, with the port's guaranties and value true when it
 starts.  What a receiver connected to the port may assume (`PO.Composite`).
 -/
+
+open PC_2.Prescription_Checker.i in
+/-- Whenever `getrx` is taken, its send `getrx.4` via `get_drug_record` is performed, (`get_drug_record` has no guaranty). -/
+theorem «sends:getrx.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.getrx) :
+    ∃ snd : Occurrence, Occurs e.get_drug_record (effectiveEnd snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.getrx (r.stateOcc i) t → («getrx.1/Q» e) t := fun t h => («getrx.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  exact «out:getrx.4@getrx» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
 /-- Whenever `badhard` is taken, its send `badhard.2` via `hard_limit_violated` is performed, (`hard_limit_violated` has no guaranty). -/

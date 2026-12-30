@@ -525,7 +525,7 @@ theorem «out:toosoon.1@toosoon.1» (e : Env) (a : Occurrence) (h : «sem:toosoo
 theorem «out:toosoon.1@toosoon» (e : Env) (a : Occurrence) (h : «sem:toosoon» e a) (hP : («toosoon/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.patient_request_too_soon (effectiveEnd snd) ∧ («patient_request_too_soon/M» e) (birth snd) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      exact «out:toosoon.1@toosoon.1» e a1 hs1 p1
 
 end

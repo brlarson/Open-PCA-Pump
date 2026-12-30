@@ -102,6 +102,15 @@ theorem moment_succ {u : Time} {s : ℝ} {k : ℕ} (hs : s ∈ S) (hk : k + 1 �
   exact h.imp id fun h => ⟨h.1, Nat.lt_succ_iff.mp h.2⟩
 
 include T in
+/-- A microstep and the next are successive ticks. -/
+theorem moment_next {s : ℝ} {k : ℕ} (hs : s ∈ S) (hk : k + 1 ≤ K) :
+    next (moment s k) (moment s (k + 1)) :=
+  have hlt : moment s k < moment s (k + 1) :=
+    (moment_lt T hs (by omega) hs hk).mpr (.inr ⟨rfl, Nat.lt_succ_self k⟩)
+  ⟨tick T hs (by omega), tick T hs hk, hlt, fun ⟨_, _, h1, h2⟩ =>
+    absurd (moment_succ T hs hk h2) (not_le.mpr h1)⟩
+
+include T in
 /-- The seconds of an instant from one moment until just before another, at whose first microstep
 something happens. -/
 theorem seconds_window {u : Time} {s s' : ℝ} {k : ℕ} (hs : s ∈ S) (hk : k ≤ K) (hs' : s' ∈ S)

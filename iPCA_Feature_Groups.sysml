@@ -85,6 +85,9 @@ package iPCA_Feature_Groups {
       @Assert{k=AssertKind::value; f="<< warningValue : := WARNING_TYPE() >>";}
     }
     //reference Assertion enumeration
+    port alarm_signals : iPCA_Types::AlarmInactivationEventPort {
+      doc /* whether alarm signals sound, are paused or are off (R5.5.0(15), (17), 2026-12-29) */
+    }
   }
   port def '~Alarm_iPCA' :> FG::'~Alarm_Indication' {
     port alarm : iPCA_Types::'~AlarmTypeEventPort' :>> alarm {
@@ -95,24 +98,114 @@ package iPCA_Feature_Groups {
       doc /* warning to control panel */
       @Assert{k=AssertKind::value; f="<< warningValue : := WARNING_TYPE() >>";}
     }
+    port alarm_signals : iPCA_Types::'~AlarmInactivationEventPort';
   }
   interface def Alarm_iPCA_Connection :> FG::Alarm_Indication_Connection {
     doc /* connects an Alarm_iPCA to a '~Alarm_iPCA', each member by its own connection in its own
       * direction */
     end port :>> source : Alarm_iPCA;
     end port :>> target : '~Alarm_iPCA';
+    interface alarm_signals : EventDataConnection
+        connect source.alarm_signals to target.alarm_signals;
   }
   interface def Alarm_iPCA_ConnectionOut :> FG::Alarm_Indication_ConnectionOut {
     doc /* delegates a contained part's Alarm_iPCA to its container's:  out members up, in members
       * down */
     end port :>> source : Alarm_iPCA;
     end port :>> target : Alarm_iPCA;
+    interface alarm_signals : EventDataConnectionOut
+        connect source.alarm_signals to target.alarm_signals;
   }
   interface def '~Alarm_iPCA_ConnectionIn' :> FG::'~Alarm_Indication_ConnectionIn' {
     doc /* delegates a container's '~Alarm_iPCA' to a contained part's:  in members down, out
       * members up */
     end port :>> source : '~Alarm_iPCA';
     end port :>> target : '~Alarm_iPCA';
+    interface alarm_signals : EventDataConnectionIn
+        connect source.alarm_signals to target.alarm_signals;
+  }
+
+  port def Alarm_Control_iPCA :> FeatureGroup {
+    doc /* what the clinician does at the control panel that the safety subsystem hears (2026-12-29) */
+    port cp_reset_alarm : EventPort { doc /* reset alarm(s) */ }
+    port stop_button_pressed : EventPort { doc /* clinician pressed "stop" button */ }
+    port start_button_pressed : EventPort { doc /* clinician pressed "start" button */ }
+    port alarm_inactivation : iPCA_Types::AlarmInactivationEventPort {
+      doc /* pause, silence or reactivate alarm signals (R5.5.0(14)..(16)) */ }
+  }
+  port def '~Alarm_Control_iPCA' :> AADLpp::'~FeatureGroup' {
+    port cp_reset_alarm : '~EventPort';
+    port stop_button_pressed : '~EventPort';
+    port start_button_pressed : '~EventPort';
+    port alarm_inactivation : iPCA_Types::'~AlarmInactivationEventPort';
+  }
+  interface def Alarm_Control_iPCA_Connection :> FeatureGroupConnection {
+    end port source : Alarm_Control_iPCA;
+    end port target : '~Alarm_Control_iPCA';
+    interface cp_reset_alarm : EventConnection
+        connect source.cp_reset_alarm to target.cp_reset_alarm;
+    interface stop_button_pressed : EventConnection
+        connect source.stop_button_pressed to target.stop_button_pressed;
+    interface start_button_pressed : EventConnection
+        connect source.start_button_pressed to target.start_button_pressed;
+    interface alarm_inactivation : EventDataConnection
+        connect source.alarm_inactivation to target.alarm_inactivation;
+  }
+  interface def Alarm_Control_iPCA_ConnectionOut :> FeatureConnection, AADL::FeatureGroupConnection {
+    end port source : Alarm_Control_iPCA;
+    end port target : Alarm_Control_iPCA;
+    interface cp_reset_alarm : EventConnectionOut
+        connect source.cp_reset_alarm to target.cp_reset_alarm;
+    interface stop_button_pressed : EventConnectionOut
+        connect source.stop_button_pressed to target.stop_button_pressed;
+    interface start_button_pressed : EventConnectionOut
+        connect source.start_button_pressed to target.start_button_pressed;
+    interface alarm_inactivation : EventDataConnectionOut
+        connect source.alarm_inactivation to target.alarm_inactivation;
+  }
+  interface def '~Alarm_Control_iPCA_ConnectionIn' :> FeatureConnection, AADL::FeatureGroupConnection {
+    end port source : '~Alarm_Control_iPCA';
+    end port target : '~Alarm_Control_iPCA';
+    interface cp_reset_alarm : EventConnectionIn
+        connect source.cp_reset_alarm to target.cp_reset_alarm;
+    interface stop_button_pressed : EventConnectionIn
+        connect source.stop_button_pressed to target.stop_button_pressed;
+    interface start_button_pressed : EventConnectionIn
+        connect source.start_button_pressed to target.start_button_pressed;
+    interface alarm_inactivation : EventDataConnectionIn
+        connect source.alarm_inactivation to target.alarm_inactivation;
+  }
+
+  port def Network_Alarm_Control_iPCA :> FeatureGroup {
+    doc /* what the network interface tells the safety subsystem (2026-12-29) */
+    port alarm_inactivation : iPCA_Types::AlarmInactivationEventPort {
+      doc /* pause, silence or reactivate alarm signals, from a clinician console */ }
+    port network_lost : EventPort { doc /* the connection to the network is lost (R5.4.4(2)) */ }
+  }
+  port def '~Network_Alarm_Control_iPCA' :> AADLpp::'~FeatureGroup' {
+    port alarm_inactivation : iPCA_Types::'~AlarmInactivationEventPort';
+    port network_lost : '~EventPort';
+  }
+  interface def Network_Alarm_Control_iPCA_Connection :> FeatureGroupConnection {
+    end port source : Network_Alarm_Control_iPCA;
+    end port target : '~Network_Alarm_Control_iPCA';
+    interface alarm_inactivation : EventDataConnection
+        connect source.alarm_inactivation to target.alarm_inactivation;
+    interface network_lost : EventConnection connect source.network_lost to target.network_lost;
+  }
+  interface def Network_Alarm_Control_iPCA_ConnectionOut :> FeatureConnection, AADL::FeatureGroupConnection {
+    end port source : Network_Alarm_Control_iPCA;
+    end port target : Network_Alarm_Control_iPCA;
+    interface alarm_inactivation : EventDataConnectionOut
+        connect source.alarm_inactivation to target.alarm_inactivation;
+    interface network_lost : EventConnectionOut connect source.network_lost to target.network_lost;
+  }
+  interface def '~Network_Alarm_Control_iPCA_ConnectionIn' :> FeatureConnection, AADL::FeatureGroupConnection {
+    end port source : '~Network_Alarm_Control_iPCA';
+    end port target : '~Network_Alarm_Control_iPCA';
+    interface alarm_inactivation : EventDataConnectionIn
+        connect source.alarm_inactivation to target.alarm_inactivation;
+    interface network_lost : EventConnectionIn connect source.network_lost to target.network_lost;
   }
 
   // brl 5/16/2020  split feature group
@@ -390,6 +483,7 @@ package iPCA_Feature_Groups {
         doc /* BLESS <<DOOR_OPEN>> on a data port:  its value is DOOR_OPEN (not that the door
           * is open) */}
     }
+    port door_opened : '~EventPort' { doc /* the reservoir door was opened (2026-12-29) */ }
   }
   port def '~Safety_Peripherals_iPCA' :> FG::'~Safety_Peripherals' {
     port empty_reservoir : EventPort;
@@ -409,6 +503,7 @@ package iPCA_Feature_Groups {
         doc /* BLESS <<DOOR_OPEN>> on a data port:  its value is DOOR_OPEN (not that the door
           * is open) */}
     }
+    port door_opened : EventPort;
   }
   interface def Safety_Peripherals_iPCA_Connection :> FG::Safety_Peripherals_Connection {
     doc /* connects a Safety_Peripherals_iPCA to a '~Safety_Peripherals_iPCA', each member by its
@@ -429,6 +524,7 @@ package iPCA_Feature_Groups {
     interface upstream_occlusion : EventConnection
       connect target.upstream_occlusion to source.upstream_occlusion;
     interface door_open : DataConnection connect target.door_open to source.door_open;
+    interface door_opened : EventConnection connect target.door_opened to source.door_opened;
   }
   interface def Safety_Peripherals_iPCA_ConnectionOut :> FG::Safety_Peripherals_ConnectionOut {
     doc /* delegates a contained part's Safety_Peripherals_iPCA to its container's:  out members
@@ -450,6 +546,7 @@ package iPCA_Feature_Groups {
     interface upstream_occlusion : EventConnectionIn
       connect target.upstream_occlusion to source.upstream_occlusion;
     interface door_open : DataConnectionIn connect target.door_open to source.door_open;
+    interface door_opened : EventConnectionIn connect target.door_opened to source.door_opened;
   }
 
   //information and control between the operation subsystem and the peripherals that perform medical
@@ -529,6 +626,9 @@ package iPCA_Feature_Groups {
     port post_fail : '~EventPort';
     port post_done : '~EventPort';
     port hw_detected_failure : '~EventPort';
+    port long_pause : EventPort {
+      doc /* an authenticated clinician has done nothing for too long (RA(4), 2026-12-29) */
+    }
   }
   port def '~Operation_Safety_iPCA' :> FG::'~Operation_Safety' {
     port infusion_flow_rate : iPCA_Types::'~FlowRatePort' {
@@ -552,6 +652,7 @@ package iPCA_Feature_Groups {
     port post_fail : EventPort;
     port post_done : EventPort;
     port hw_detected_failure : EventPort;
+    port long_pause : '~EventPort';
   }
   interface def Operation_Safety_iPCA_Connection :> FG::Operation_Safety_Connection {
     doc /* connects an Operation_Safety_iPCA to a '~Operation_Safety_iPCA', each member by its own
@@ -582,6 +683,7 @@ package iPCA_Feature_Groups {
     interface post_done : EventConnection connect target.post_done to source.post_done;
     interface hw_detected_failure : EventConnection
       connect target.hw_detected_failure to source.hw_detected_failure;
+    interface long_pause : EventConnection connect source.long_pause to target.long_pause;
   }
   interface def '~Operation_Safety_iPCA_ConnectionOut' :> FG::'~Operation_Safety_ConnectionOut' {
     doc /* delegates a contained part's '~Operation_Safety_iPCA' to its container's:  out members
@@ -612,6 +714,7 @@ package iPCA_Feature_Groups {
     interface post_done : EventConnectionOut connect source.post_done to target.post_done;
     interface hw_detected_failure : EventConnectionOut
       connect source.hw_detected_failure to target.hw_detected_failure;
+    interface long_pause : EventConnectionIn connect target.long_pause to source.long_pause;
   }
 
   port def Power_to_Safety_iPCA :> FG::Power_to_Safety {
@@ -620,11 +723,17 @@ package iPCA_Feature_Groups {
     port low_battery_warning : EventPort;
     port voltage_oor : EventPort;
     port defective_btty : EventPort;
+    port supply_failure : EventPort { doc /* added 2026-12-29 */ }
+    port battery_backup : EventPort { doc /* added 2026-12-29 */ }
+    port no_power : EventPort { doc /* added 2026-12-29 */ }
   }
   port def '~Power_to_Safety_iPCA' :> FG::'~Power_to_Safety' {
     port low_battery_warning : '~EventPort';
     port voltage_oor : '~EventPort';
     port defective_btty : '~EventPort';
+    port supply_failure : '~EventPort';
+    port battery_backup : '~EventPort';
+    port no_power : '~EventPort';
   }
   interface def Power_to_Safety_iPCA_Connection :> FG::Power_to_Safety_Connection {
     doc /* connects a Power_to_Safety_iPCA to a '~Power_to_Safety_iPCA', each member by its own
@@ -636,6 +745,12 @@ package iPCA_Feature_Groups {
     interface voltage_oor : EventConnection connect source.voltage_oor to target.voltage_oor;
     interface defective_btty : EventConnection
       connect source.defective_btty to target.defective_btty;
+    interface supply_failure : EventConnection
+      connect source.supply_failure to target.supply_failure;
+    interface battery_backup : EventConnection
+      connect source.battery_backup to target.battery_backup;
+    interface no_power : EventConnection
+      connect source.no_power to target.no_power;
   }
   interface def '~Power_to_Safety_iPCA_ConnectionOut' :> FG::'~Power_to_Safety_ConnectionOut' {
     doc /* delegates a contained part's '~Power_to_Safety_iPCA' to its container's:  out members
@@ -647,6 +762,12 @@ package iPCA_Feature_Groups {
     interface voltage_oor : EventConnectionIn connect target.voltage_oor to source.voltage_oor;
     interface defective_btty : EventConnectionIn
       connect target.defective_btty to source.defective_btty;
+    interface supply_failure : EventConnectionIn
+      connect target.supply_failure to source.supply_failure;
+    interface battery_backup : EventConnectionIn
+      connect target.battery_backup to source.battery_backup;
+    interface no_power : EventConnectionIn
+      connect target.no_power to source.no_power;
   }
 
   port def Power_to_Operation_iPCA :> FG::Power_to_Operation {
@@ -715,7 +836,11 @@ package iPCA_Feature_Groups {
     //    scan_data: in event data port iPCA_Types::Scan_Data_Type;    --data from scanner
     //    provisioning: feature group Provisioning_Signals;  --provisioning
     //   ICE_Security: feature group PCA_Pump::PCA_Security;   --security channel on ICE
-    port security_fault : EventPort { doc /* error during security operation */ }
+    port security_fault : EventPort {
+      doc /* error during security operation */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::SECURITY_FAULT,now]] = true >>";
+        doc /* what the port means, relied on, as the prescription's is (2026-12-29) */}
+    }
   }
   port def '~Crypto_Control_iPCA' :> FG::'~Crypto_Control' {
     port authenticate_clinician : EventPort { doc /* do clinician authentication */ }

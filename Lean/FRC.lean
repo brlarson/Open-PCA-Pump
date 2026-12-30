@@ -3062,7 +3062,7 @@ theorem «out:basal_over.1@basal_over.1» (e : Env) (a : Occurrence) (h : «sem:
 theorem «out:basal_over.1@basal_over» (e : Env) (a : Occurrence) (h : «sem:basal_over» e a) (hP : («basal_over/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.basal_overinfusion (effectiveEnd snd) ∧ («basal_overinfusion/M» e) (birth snd) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      exact «out:basal_over.1@basal_over.1» e a1 hs1 p1
 
 theorem «out:basal_under.1@basal_under.1» (e : Env) (a : Occurrence) (h : «sem:basal_under.1» e a) (hP : («basal_under/P» e) (birth a)) :
@@ -3072,7 +3072,7 @@ theorem «out:basal_under.1@basal_under.1» (e : Env) (a : Occurrence) (h : «se
 theorem «out:basal_under.1@basal_under» (e : Env) (a : Occurrence) (h : «sem:basal_under» e a) (hP : («basal_under/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.basal_underinfusion (effectiveEnd snd) ∧ («basal_underinfusion/M» e) (birth snd) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      exact «out:basal_under.1@basal_under.1» e a1 hs1 p1
 
 theorem «out:bolus_over.1@bolus_over.1» (e : Env) (a : Occurrence) (h : «sem:bolus_over.1» e a) (hP : («bolus_over/P» e) (birth a)) :
@@ -3082,7 +3082,7 @@ theorem «out:bolus_over.1@bolus_over.1» (e : Env) (a : Occurrence) (h : «sem:
 theorem «out:bolus_over.1@bolus_over» (e : Env) (a : Occurrence) (h : «sem:bolus_over» e a) (hP : («bolus_over/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.bolus_overinfusion (effectiveEnd snd) ∧ («bolus_overinfusion/M» e) (birth snd) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      exact «out:bolus_over.1@bolus_over.1» e a1 hs1 p1
 
 theorem «out:bolus_under.1@bolus_under.1» (e : Env) (a : Occurrence) (h : «sem:bolus_under.1» e a) (hP : («bolus_under/P» e) (birth a)) :
@@ -3092,7 +3092,7 @@ theorem «out:bolus_under.1@bolus_under.1» (e : Env) (a : Occurrence) (h : «se
 theorem «out:bolus_under.1@bolus_under» (e : Env) (a : Occurrence) (h : «sem:bolus_under» e a) (hP : («bolus_under/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.bolus_underinfusion (effectiveEnd snd) ∧ («bolus_underinfusion/M» e) (birth snd) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      exact «out:bolus_under.1@bolus_under.1» e a1 hs1 p1
 
 theorem «out:square_bolus_over.1@square_bolus_over.1» (e : Env) (a : Occurrence) (h : «sem:square_bolus_over.1» e a) (hP : («square_bolus_over/P» e) (birth a)) :
@@ -3102,7 +3102,7 @@ theorem «out:square_bolus_over.1@square_bolus_over.1» (e : Env) (a : Occurrenc
 theorem «out:square_bolus_over.1@square_bolus_over» (e : Env) (a : Occurrence) (h : «sem:square_bolus_over» e a) (hP : («square_bolus_over/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.square_bolus_overinfusion (effectiveEnd snd) ∧ («square_bolus_overinfusion/M» e) (birth snd) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      exact «out:square_bolus_over.1@square_bolus_over.1» e a1 hs1 p1
 
 theorem «out:square_bolus_under.1@square_bolus_under.1» (e : Env) (a : Occurrence) (h : «sem:square_bolus_under.1» e a) (hP : («square_bolus_under/P» e) (birth a)) :
@@ -3112,7 +3112,7 @@ theorem «out:square_bolus_under.1@square_bolus_under.1» (e : Env) (a : Occurre
 theorem «out:square_bolus_under.1@square_bolus_under» (e : Env) (a : Occurrence) (h : «sem:square_bolus_under» e a) (hP : («square_bolus_under/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.square_bolus_underinfusion (effectiveEnd snd) ∧ («square_bolus_underinfusion/M» e) (birth snd) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      exact «out:square_bolus_under.1@square_bolus_under.1» e a1 hs1 p1
 
 end

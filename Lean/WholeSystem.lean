@@ -9,11 +9,15 @@ import FL
 import PWC
 import MDW
 import FRC
+import ASG
+import ASW
+import CBA
 import SYS
 import StopPump
 import InfusionRate
 import Values
 import FlowCheck
+import AlertSequence
 open SFS PO
 -- Port events and arrivals are hypotheses (`SFS.PortEventFn`, `SFS.ArrivalFn`):  every theorem
 -- takes them, and holds in every model of their laws.
@@ -29,8 +33,8 @@ subcomponents is correct, and a STOP_PUMP condition reaches the pump's `halt`.  
 together what the other files prove:
 
 - **the threads** (`PCA.lean`, `PBC.lean`, `PC.lean`, `AT.lean`, `DL.lean`, `EL.lean`, `FL.lean`,
-  `PWC.lean`, `MDW.lean`, `FRC.lean`, written by the SFS Proof Assistant's Correct.py):  every run of each that starts in
-  `powerOn` with its assertion true is correct (`PO.Correct`:  each state's assertion holds when it
+  `PWC.lean`, `MDW.lean`, `FRC.lean`, `ASG.lean`, `ASW.lean`, `CBA.lean`, written by the SFS Proof
+  Assistant's Correct.py):  every run of each that starts in `powerOn` with its assertion true is correct (`PO.Correct`:  each state's assertion holds when it
   is dispatched or left, the invariant at each entry to a complete state, and an execution state is
   never left without an enabled transition);
 - **the components with subcomponents** (`SYS.lean`, written by Composite.py):  at every instant,
@@ -50,6 +54,9 @@ together what the other files prove:
   safety subsystem's ports, for Flow_Rate_Checker, assume of the rate and its mode holds when each
   is sent;  and whenever Flow_Rate_Checker finds over- or under-infusion, what Alarm_Thread's port
   assumes holds when it sends, and the event arrives there;
+- **the third alert-stop-start sequence** (`AlertSequence.lean`, 2026-12-29):  whenever
+  Alert_Sequence_Watcher finds it, what Alarm_Thread's port assumes holds when it sends, and the
+  event arrives there;
 - **STOP_PUMP to the pump's `halt`** (`StopPump.lean`):  whenever Alarm_Thread finds one (its
   transitions `StopPump.stopping`), what the pump's `halt` assumes holds when it sends, and the
   event arrives there;  likewise the Error_Detector's `halt`, on its contract.
@@ -91,6 +98,8 @@ assumptions), how Alarm_Thread's are wired to `PCA_Function.i`'s, and the `halt`
   (Correct.py's `«sends:...»`, in each thread's file);  chained here through their connections
   are Alarm_Thread's `stop_pumping_completely`, Rate_Controller's `infusion_flow_rate` and
   Prescription_Checker's rates and limits, `minimum_time_between_bolus` among them (2026-12-09).
+- **iPCA_Network_Interface_Thread** (2026-12-29) states no assertion, so there is nothing to prove of
+  it;  and nothing in the model yet sends it a message from the network.
 - **`PATIENT_REQUEST_NOT_TOO_SOON`** is no longer relied on:  its defining equation, a hypothesis in
   the assumptions of Rate_Controller, Patient_Bolus_Checker and the composites that read it, has
   exactly one solution (`NotTooSoon.lean`, 2026-12-09), so those assumptions do not make the
@@ -117,6 +126,9 @@ structure Model where
   pwc : PWC.Env
   mdw : MDW.Env
   frc : FRC.Env
+  asg : ASG.Env
+  asw : ASW.Env
+  cba : CBA.Env
   /-- the components with subcomponents -/
   genericMedicalFunction : SYS.Generic_Medical_Function_i.Env
   safety : SYS.Safety_i.Env
@@ -159,6 +171,9 @@ structure Model where
   boluPath : EventConnectionSemantics frc.bolus_underinfusion alarm.bolus_underinfusion
   sboPath : EventConnectionSemantics frc.square_bolus_overinfusion alarm.square_bolus_overinfusion
   sbuPath : EventConnectionSemantics frc.square_bolus_underinfusion alarm.square_bolus_underinfusion
+  /-- so is `sqs`, from Alert_Sequence_Watcher -/
+  aswWiring : AlertSequence.Wiring asw alarmProcess
+  sqsPath : EventConnectionSemantics asw.alert_stop_start alarm.alert_stop_start
 
 /-- What it is for the Open PCA Pump to be correct. -/
 structure Correct (M : Model) : Prop where
@@ -202,6 +217,18 @@ structure Correct (M : Model) : Prop where
   frc : ∀ {n} (r : Run (FRC.machine M.frc) n),
     (0 < n → r.state 0 = FRC.State.powerOn ∧ FRC.assertion M.frc .powerOn (birth (r.perf 0))) →
       PO.Correct (FRC.machine M.frc) r
+  /-- `Alarm_Signal_Thread`:  every run starting in `powerOn` with its assertion true -/
+  asg : ∀ {n} (r : Run (ASG.machine M.asg) n),
+    (0 < n → r.state 0 = ASG.State.powerOn ∧ ASG.assertion M.asg .powerOn (birth (r.perf 0))) →
+      PO.Correct (ASG.machine M.asg) r
+  /-- `Alert_Sequence_Watcher`:  every run starting in `powerOn` with its assertion true -/
+  asw : ∀ {n} (r : Run (ASW.machine M.asw) n),
+    (0 < n → r.state 0 = ASW.State.powerOn ∧ ASW.assertion M.asw .powerOn (birth (r.perf 0))) →
+      PO.Correct (ASW.machine M.asw) r
+  /-- `Clinician_Bolus_Authorizer`:  every run starting in `powerOn` with its assertion true -/
+  cba : ∀ {n} (r : Run (CBA.machine M.cba) n),
+    (0 < n → r.state 0 = CBA.State.powerOn ∧ CBA.assertion M.cba .powerOn (birth (r.perf 0))) →
+      PO.Correct (CBA.machine M.cba) r
   /-- `Generic_Medical_Function.i` -/
   genericMedicalFunction : (SYS.Generic_Medical_Function_i.composite M.genericMedicalFunction).Correct
   /-- `Safety.i` -/
@@ -220,6 +247,12 @@ structure Correct (M : Model) : Prop where
   ipcaSafety : (SYS.iPCA_Safety_i.composite M.ipcaSafety).Correct
   /-- `PCA_Alarm_Process.i` -/
   alarmProcess : (SYS.PCA_Alarm_Process_i.composite M.alarmProcess).Correct
+  /-- the third alert-stop-start sequence, when Alert_Sequence_Watcher finds it, reaches Alarm_Thread -/
+  sequenceReaches : ∀ {n} (r : Run (ASW.machine M.asw) n),
+    (0 < n → r.state 0 = ASW.State.powerOn ∧ ASW.assertion M.asw .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = ASW.Trans.third ∨ r.step i = ASW.Trans.third_alerted) →
+    ∃ snd : Occurrence, SYS.PCA_Alarm_Process_i.target M.alarmProcess .sqs () (birth snd) ∧
+      ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.alarm.alert_stop_start u
   /-- a STOP_PUMP condition Alarm_Thread finds reaches the pump's `halt` -/
   alarmThreadHalts : ∀ {n} (r : Run (AT.machine M.alarm) n),
     (0 < n → r.state 0 = AT.State.powerOn ∧ AT.assertion M.alarm .powerOn (birth (r.perf 0))) →
@@ -556,6 +589,10 @@ theorem OpenPCA_correct (M : Model) : Correct M where
   pwc r hinit := PWC.PWC_correct M.pwc r hinit
   mdw r hinit := MDW.MDW_correct M.mdw r hinit
   frc r hinit := FRC.FRC_correct M.frc r hinit
+  asg r hinit := ASG.ASG_correct M.asg r hinit
+  asw r hinit := ASW.ASW_correct M.asw r hinit
+  cba r hinit := CBA.CBA_correct M.cba r hinit
+  sequenceReaches r hinit _ hi hτ := AlertSequence.third_reaches M.aswWiring M.sqsPath r hinit hi hτ
   genericMedicalFunction := SYS.Generic_Medical_Function_i.Generic_Medical_Function_i_correct M.genericMedicalFunction
   safety := SYS.Safety_i.Safety_i_correct M.safety
   context := SYS.Open_PCA_Context_i.Open_PCA_Context_i_correct M.context

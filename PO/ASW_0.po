@@ -1,0 +1,307 @@
+-- VCgen: verification conditions of ../iPCA_Operation_Threads.sysml, ../BLESS_Types.sysml,
+--   ../Physical_Types.sysml, ../Platform/Abstract_Devices.sysml, ../Platform/Buses.sysml,
+--   ../Platform/CPAL.sysml, ../Platform/Communications.sysml, ../Platform/Device_Drivers.sysml,
+--   ../Platform/Feature_Groups.sysml, ../Platform/Functional.sysml, ../Platform/Hardware.sysml,
+--   ../Platform/Human_Machine_Interface.sysml, ../Platform/Logging.sysml,
+--   ../Platform/Operation.sysml, ../Platform/Peripherals.sysml, ../Platform/Platform.sysml,
+--   ../Platform/Platform_Properties.sysml, ../Platform/Safety.sysml, ../Platform/Security.sysml,
+--   ../Platform/Separation.sysml, ../Platform/Services.sysml, ../Platform/Storage_Services.sysml,
+--   ../iPCA_Assertions.sysml, ../iPCA_Boss.sysml, ../iPCA_Buses.sysml, ../iPCA_Communication.sysml,
+--   ../iPCA_Context.sysml, ../iPCA_Control_Panel.sysml, ../iPCA_Drug_Library.sysml,
+--   ../iPCA_Feature_Groups.sysml, ../iPCA_HMI.sysml, ../iPCA_Hardware.sysml,
+--   ../iPCA_Hazard_Sets.sysml, ../iPCA_Medical_Device.sysml, ../iPCA_Operation.sysml,
+--   ../iPCA_Peripherals.sysml, ../iPCA_Power.sysml, ../iPCA_Properties.sysml, ../iPCA_Safety.sysml,
+--   ../iPCA_Security.sysml, ../iPCA_Services.sysml, ../iPCA_Types.sysml
+
+Occurrences Alert_Sequence_Watcher.i : alarm, warning, stop_button_pressed, start_button_pressed,
+                                       alert_stop_start, powerOn, watching, heard_alarm,
+                                       heard_warning, alerted, stopped, stopped_alarm,
+                                       stopped_warning, stopped_alerted, ended, ended_alerted
+EventPort Alert_Sequence_Watcher.i::alert_stop_start [1975] << ALERT_STOP_START() >>
+Assume Alert_Sequence_Watcher.i [1981] << realOf(I[[Alert_Sequence_Watcher::one_before,now]]) =
+                                              realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]) >>
+Assume Alert_Sequence_Watcher.i [58] << realOf(I[[iPCA_Properties::Alert_Sequence_Period_s,now]]) =
+                                            600.0 >>
+
+-- Alert_Sequence_Watcher.i: <<M(watching)>> -> <<I>> from invariant I when complete state watching
+--   has Assertion <<M(watching)>> in its definition.
+--   trivially true:  Alert_Sequence_Watcher.i has no invariant
+
+-- Alert_Sequence_Watcher.i: <<M(alerted)>> -> <<I>> from invariant I when complete state alerted
+--   has Assertion <<M(alerted)>> in its definition.
+--   trivially true:  Alert_Sequence_Watcher.i has no invariant
+
+-- Alert_Sequence_Watcher.i: <<M(stopped)>> -> <<I>> from invariant I when complete state stopped
+--   has Assertion <<M(stopped)>> in its definition.
+--   trivially true:  Alert_Sequence_Watcher.i has no invariant
+
+-- Alert_Sequence_Watcher.i: <<M(stopped_alerted)>> -> <<I>> from invariant I when complete state
+--   stopped_alerted has Assertion <<M(stopped_alerted)>> in its definition.
+--   trivially true:  Alert_Sequence_Watcher.i has no invariant
+
+-- Alert_Sequence_Watcher.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   powerOn, <<M(powerOn)>> -> <<e1 or e2 or . . . en>>
+--   trivially true:  begin has no guard:  its execute condition is true
+
+-- Alert_Sequence_Watcher.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   heard_alarm, <<M(heard_alarm)>> -> <<e1 or e2 or . . . en>>
+Theorem Alert_Sequence_Watcher.i::heard_alarm_serban
+P [1992] << true >>
+S [1992] ->
+Q [2018] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
+            or (I[[alarm::itm::value,now]] = AlarmType::No_Alarm) >>
+
+-- Alert_Sequence_Watcher.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   heard_warning, <<M(heard_warning)>> -> <<e1 or e2 or . . . en>>
+Theorem Alert_Sequence_Watcher.i::heard_warning_serban
+P [1993] << true >>
+S [1993] ->
+Q [2038] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
+            or (I[[warning::itm::value,now]] = WarningType::No_Warning) >>
+
+-- Alert_Sequence_Watcher.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   stopped_alarm, <<M(stopped_alarm)>> -> <<e1 or e2 or . . . en>>
+Theorem Alert_Sequence_Watcher.i::stopped_alarm_serban
+P [1996] << true >>
+S [1996] ->
+Q [2068] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
+            or (I[[alarm::itm::value,now]] = AlarmType::No_Alarm) >>
+
+-- Alert_Sequence_Watcher.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   stopped_warning, <<M(stopped_warning)>> -> <<e1 or e2 or . . . en>>
+Theorem Alert_Sequence_Watcher.i::stopped_warning_serban
+P [1997] << true >>
+S [1997] ->
+Q [2088] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
+            or (I[[warning::itm::value,now]] = WarningType::No_Warning) >>
+
+-- Alert_Sequence_Watcher.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   ended, <<M(ended)>> -> <<e1 or e2 or . . . en>>
+Theorem Alert_Sequence_Watcher.i::ended_serban
+P [1999] << true >>
+S [1999] ->
+Q [2108] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
+            or (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0) >>
+
+-- Alert_Sequence_Watcher.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   ended_alerted, <<M(ended_alerted)>> -> <<e1 or e2 or . . . en>>
+Theorem Alert_Sequence_Watcher.i::ended_alerted_serban
+P [2000] << true >>
+S [2000] ->
+Q [2146] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
+            or (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0) >>
+
+-- Alert_Sequence_Watcher.i: <<M(powerOn) and x>> -> <<M(watching)>> for begin:
+--   powerOn-[x]->watching{}
+--   trivially true:  M(watching) is true
+
+-- Alert_Sequence_Watcher.i: <<M(watching) and x>> A <<M(heard_alarm)>> for hear_alarm:
+--   watching-[x]->heard_alarm{A}
+Theorem Alert_Sequence_Watcher.i::hear_alarm
+P [2008] << (alarm@now and (exists v~Item that
+                              v in I[[alarm::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(watching) ., now are
+                   not ((alarm@u and (exists v~Item that
+                                        v in I[[alarm::incomingBuffer::elements,u]]))
+                                            or (warning@u and (exists v~Item that
+                                                  v in I[[warning::incomingBuffer::elements,u]]))))
+                                                      >>
+S [2012] first start;
+         then accept AadlEvent via alarm;
+         then done;
+Q [1992] << true >>
+
+-- Alert_Sequence_Watcher.i: <<M(heard_alarm) and x>> -> <<M(alerted)>> for alarm_issued:
+--   heard_alarm-[x]->alerted{}
+--   trivially true:  M(alerted) is true
+
+-- Alert_Sequence_Watcher.i: <<M(heard_alarm) and x>> -> <<M(watching)>> for alarm_cleared:
+--   heard_alarm-[x]->watching{}
+--   trivially true:  M(watching) is true
+
+-- Alert_Sequence_Watcher.i: <<M(watching) and x>> A <<M(heard_warning)>> for hear_warning:
+--   watching-[x]->heard_warning{A}
+Theorem Alert_Sequence_Watcher.i::hear_warning
+P [2028] << (warning@now and (exists v~Item that
+                                v in I[[warning::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(watching) ., now are
+                   not ((alarm@u and (exists v~Item that
+                                        v in I[[alarm::incomingBuffer::elements,u]]))
+                                            or (warning@u and (exists v~Item that
+                                                  v in I[[warning::incomingBuffer::elements,u]]))))
+                                                      >>
+S [2032] first start;
+         then accept AadlEvent via warning;
+         then done;
+Q [1993] << true >>
+
+-- Alert_Sequence_Watcher.i: <<M(heard_warning) and x>> -> <<M(alerted)>> for warning_issued:
+--   heard_warning-[x]->alerted{}
+--   trivially true:  M(alerted) is true
+
+-- Alert_Sequence_Watcher.i: <<M(heard_warning) and x>> -> <<M(watching)>> for warning_cleared:
+--   heard_warning-[x]->watching{}
+--   trivially true:  M(watching) is true
+
+-- Alert_Sequence_Watcher.i: <<M(alerted) and x>> A <<M(stopped)>> for stop: alerted-[x]->stopped{A}
+Theorem Alert_Sequence_Watcher.i::stop
+P [2048] << (stop_button_pressed@now and (exists v~Item that
+                                            v in
+                                            I[[stop_button_pressed::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(alerted) ., now are
+                   not (stop_button_pressed@u and (exists v~Item that
+                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))) >>
+S [2052] first start;
+         then accept AadlEvent via stop_button_pressed;
+         then done;
+Q [1995] << true >>
+
+-- Alert_Sequence_Watcher.i: <<M(stopped) and x>> A <<M(stopped_alarm)>> for hear_alarm_stopped:
+--   stopped-[x]->stopped_alarm{A}
+Theorem Alert_Sequence_Watcher.i::hear_alarm_stopped
+P [2058] << (alarm@now and (exists v~Item that
+                              v in I[[alarm::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(stopped) ., now are
+                   not ((alarm@u and (exists v~Item that
+                                        v in I[[alarm::incomingBuffer::elements,u]]))
+                                            or (warning@u and (exists v~Item that
+                                                  v in I[[warning::incomingBuffer::elements,u]]))
+                                                      or
+                                                      (start_button_pressed@u
+                                                      and (exists v~Item that
+                                                            v in
+                                           I[[start_button_pressed::incomingBuffer::elements,u]]))))
+                                                                >>
+S [2062] first start;
+         then accept AadlEvent via alarm;
+         then done;
+Q [1996] << true >>
+
+-- Alert_Sequence_Watcher.i: <<M(stopped_alarm) and x>> -> <<M(stopped_alerted)>> for
+--   alarm_issued_stopped: stopped_alarm-[x]->stopped_alerted{}
+--   trivially true:  M(stopped_alerted) is true
+
+-- Alert_Sequence_Watcher.i: <<M(stopped_alarm) and x>> -> <<M(stopped)>> for alarm_cleared_stopped:
+--   stopped_alarm-[x]->stopped{}
+--   trivially true:  M(stopped) is true
+
+-- Alert_Sequence_Watcher.i: <<M(stopped) and x>> A <<M(stopped_warning)>> for hear_warning_stopped:
+--   stopped-[x]->stopped_warning{A}
+Theorem Alert_Sequence_Watcher.i::hear_warning_stopped
+P [2078] << (warning@now and (exists v~Item that
+                                v in I[[warning::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(stopped) ., now are
+                   not ((alarm@u and (exists v~Item that
+                                        v in I[[alarm::incomingBuffer::elements,u]]))
+                                            or (warning@u and (exists v~Item that
+                                                  v in I[[warning::incomingBuffer::elements,u]]))
+                                                      or
+                                                      (start_button_pressed@u
+                                                      and (exists v~Item that
+                                                            v in
+                                           I[[start_button_pressed::incomingBuffer::elements,u]]))))
+                                                                >>
+S [2082] first start;
+         then accept AadlEvent via warning;
+         then done;
+Q [1997] << true >>
+
+-- Alert_Sequence_Watcher.i: <<M(stopped_warning) and x>> -> <<M(stopped_alerted)>> for
+--   warning_issued_stopped: stopped_warning-[x]->stopped_alerted{}
+--   trivially true:  M(stopped_alerted) is true
+
+-- Alert_Sequence_Watcher.i: <<M(stopped_warning) and x>> -> <<M(stopped)>> for
+--   warning_cleared_stopped: stopped_warning-[x]->stopped{}
+--   trivially true:  M(stopped) is true
+
+-- Alert_Sequence_Watcher.i: <<M(stopped) and x>> A <<M(ended)>> for start_: stopped-[x]->ended{A}
+Theorem Alert_Sequence_Watcher.i::start_
+P [2098] << (start_button_pressed@now and (exists v~Item that
+                                             v in
+                                           I[[start_button_pressed::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(stopped) ., now are
+                   not ((alarm@u and (exists v~Item that
+                                        v in I[[alarm::incomingBuffer::elements,u]]))
+                                            or (warning@u and (exists v~Item that
+                                                  v in I[[warning::incomingBuffer::elements,u]]))
+                                                      or
+                                                      (start_button_pressed@u
+                                                      and (exists v~Item that
+                                                            v in
+                                           I[[start_button_pressed::incomingBuffer::elements,u]]))))
+                                                                >>
+S [2102] first start;
+         then accept AadlEvent via start_button_pressed;
+         then done;
+Q [1999] << true >>
+
+-- Alert_Sequence_Watcher.i: <<M(ended) and x>> A <<M(watching)>> for third: ended-[x]->watching{A}
+Theorem Alert_Sequence_Watcher.i::third
+P [2108] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
+S [2112] first start;
+         then send new AadlEvent() via alert_stop_start {
+           @Assert{k=AssertKind::post; f="<< ALERT_STOP_START() >>";} }
+         then assign one_before := latest {
+           @Assert{k=AssertKind::post; f="<< I[[Alert_Sequence_Watcher::one_before,now]] = "+
+             "I[[Alert_Sequence_Watcher::latest,now]] >>";} }
+         then assign latest := seconds(localClock.currentTime);
+         then done;
+Q [1991] << true >>
+
+-- Alert_Sequence_Watcher.i: <<M(ended) and x>> A <<M(watching)>> for fewer: ended-[x]->watching{A}
+Theorem Alert_Sequence_Watcher.i::fewer
+P [2123] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
+S [2127] first start;
+         then assign one_before := latest {
+           @Assert{k=AssertKind::post; f="<< I[[Alert_Sequence_Watcher::one_before,now]] = "+
+             "I[[Alert_Sequence_Watcher::latest,now]] >>";} }
+         then assign latest := seconds(localClock.currentTime);
+         then done;
+Q [1991] << true >>
+
+-- Alert_Sequence_Watcher.i: <<M(stopped_alerted) and x>> A <<M(ended_alerted)>> for start_alerted:
+--   stopped_alerted-[x]->ended_alerted{A}
+Theorem Alert_Sequence_Watcher.i::start_alerted
+P [2136] << (start_button_pressed@now and (exists v~Item that
+                                             v in
+                                           I[[start_button_pressed::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(stopped_alerted) ., now are
+                   not (start_button_pressed@u and (exists v~Item that
+                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))) >>
+S [2140] first start;
+         then accept AadlEvent via start_button_pressed;
+         then done;
+Q [2000] << true >>
+
+-- Alert_Sequence_Watcher.i: <<M(ended_alerted) and x>> A <<M(alerted)>> for third_alerted:
+--   ended_alerted-[x]->alerted{A}
+Theorem Alert_Sequence_Watcher.i::third_alerted
+P [2146] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
+S [2150] first start;
+         then send new AadlEvent() via alert_stop_start {
+           @Assert{k=AssertKind::post; f="<< ALERT_STOP_START() >>";} }
+         then assign one_before := latest {
+           @Assert{k=AssertKind::post; f="<< I[[Alert_Sequence_Watcher::one_before,now]] = "+
+             "I[[Alert_Sequence_Watcher::latest,now]] >>";} }
+         then assign latest := seconds(localClock.currentTime);
+         then done;
+Q [1994] << true >>
+
+-- Alert_Sequence_Watcher.i: <<M(ended_alerted) and x>> A <<M(alerted)>> for fewer_alerted:
+--   ended_alerted-[x]->alerted{A}
+Theorem Alert_Sequence_Watcher.i::fewer_alerted
+P [2161] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
+S [2165] first start;
+         then assign one_before := latest {
+           @Assert{k=AssertKind::post; f="<< I[[Alert_Sequence_Watcher::one_before,now]] = "+
+             "I[[Alert_Sequence_Watcher::latest,now]] >>";} }
+         then assign latest := seconds(localClock.currentTime);
+         then done;
+Q [1994] << true >>
+
+-- Labelled assertions
+
+-- ALERT_STOP_START:  on iPCA_Assertions, for Alert_Sequence_Watcher.i
+[147] << ALERT_STOP_START : : seconds(now) - realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]) <=
+             realOf(I[[iPCA_Properties::Alert_Sequence_Period_s,now]]) >>
+

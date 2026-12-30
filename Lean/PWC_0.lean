@@ -24,15 +24,18 @@ Power_Control.i: <<M(run) and x>> A <<M(run)>> for bbc1: run-[x]->run{A}
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [221] << ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [249] << ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
            and (forall u~Instant in birth(run) ., now are
                   not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)) >>
-S [224] // BLESS's concurrent composition (&):  a fork of disjoint branches
+S [252] // BLESS's concurrent composition (&):  a fork of disjoint branches
                 first start;
                 then fork warnings;
                   then defective;
                   then low;
                   then out_of_range;
+                  then failed;
+                  then neither;
+                  then backup;
                   then on_battery;
                   then remaining;
                 action defective {
@@ -44,7 +47,8 @@ S [224] // BLESS's concurrent composition (&):  a fork of disjoint branches
                 }
                 action low {
                   first start;
-                  then if Battery_Voltage.itm.value < iPCA_Properties::Low_Battery_Voltage {
+                  then if Battery_Voltage.itm.value < iPCA_Properties::Low_Battery_Voltage and
+                      Battery_Voltage.itm.value >= iPCA_Properties::Defective_Battery_Voltage {
                     send new AadlEvent() via low_battery_warning;
                   }
                   then done;
@@ -54,6 +58,29 @@ S [224] // BLESS's concurrent composition (&):  a fork of disjoint branches
                   then if Power_Voltage.itm.value < iPCA_Properties::Minimum_Power_Voltage or
                       Power_Voltage.itm.value > iPCA_Properties::Maximum_Power_Voltage {
                     send new AadlEvent() via voltage_oor;
+                  }
+                  then done;
+                }
+                action failed {
+                  first start;
+                  then if Power_Voltage.itm.value < iPCA_Properties::Power_Failure_Voltage {
+                    send new AadlEvent() via supply_failure;
+                  }
+                  then done;
+                }
+                action neither {
+                  first start;
+                  then if Battery_Voltage.itm.value < iPCA_Properties::Defective_Battery_Voltage and
+                      (Power_Voltage.itm.value < iPCA_Properties::Minimum_Power_Voltage or
+                      Power_Voltage.itm.value > iPCA_Properties::Maximum_Power_Voltage) {
+                    send new AadlEvent() via no_power;
+                  }
+                  then done;
+                }
+                action backup {
+                  first start;
+                  then if Battery_Current.itm.value > 0.0 [SI::A] {
+                    send new AadlEvent() via battery_backup;
                   }
                   then done;
                 }
@@ -83,11 +110,14 @@ S [224] // BLESS's concurrent composition (&):  a fork of disjoint branches
                 first defective then joined;
                 first low then joined;
                 first out_of_range then joined;
+                first failed then joined;
+                first neither then joined;
+                first backup then joined;
                 first on_battery then joined;
                 first remaining then joined;
                 join joined;
                 then done;
-Q [212] << true >>
+Q [240] << true >>
 ```
 
 Reduced in `PWC_1` (its obligations derived from `Power_Control.i::bbc1`):  no theorem.  As a theorem

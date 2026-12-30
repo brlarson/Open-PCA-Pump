@@ -1,0 +1,183 @@
+-- ReduceAtomic: ASW_1.po with atomic actions reduced
+
+Occurrences Alert_Sequence_Watcher.i : alarm, warning, stop_button_pressed, start_button_pressed,
+                                       alert_stop_start, powerOn, watching, heard_alarm,
+                                       heard_warning, alerted, stopped, stopped_alarm,
+                                       stopped_warning, stopped_alerted, ended, ended_alerted
+EventPort Alert_Sequence_Watcher.i::alert_stop_start [1975] << ALERT_STOP_START() >>
+Assume Alert_Sequence_Watcher.i [1981] << realOf(I[[Alert_Sequence_Watcher::one_before,now]]) =
+                                              realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]) >>
+Assume Alert_Sequence_Watcher.i [58] << realOf(I[[iPCA_Properties::Alert_Sequence_Period_s,now]]) =
+                                            600.0 >>
+
+-- Alert_Sequence_Watcher.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   heard_alarm, <<M(heard_alarm)>> -> <<e1 or e2 or . . . en>>
+Theorem Alert_Sequence_Watcher.i::heard_alarm_serban
+P [1992] << true >>
+S [1992] ->
+Q [2018] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
+            or (I[[alarm::itm::value,now]] = AlarmType::No_Alarm) >>
+
+-- Alert_Sequence_Watcher.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   heard_warning, <<M(heard_warning)>> -> <<e1 or e2 or . . . en>>
+Theorem Alert_Sequence_Watcher.i::heard_warning_serban
+P [1993] << true >>
+S [1993] ->
+Q [2038] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
+            or (I[[warning::itm::value,now]] = WarningType::No_Warning) >>
+
+-- Alert_Sequence_Watcher.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   stopped_alarm, <<M(stopped_alarm)>> -> <<e1 or e2 or . . . en>>
+Theorem Alert_Sequence_Watcher.i::stopped_alarm_serban
+P [1996] << true >>
+S [1996] ->
+Q [2068] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
+            or (I[[alarm::itm::value,now]] = AlarmType::No_Alarm) >>
+
+-- Alert_Sequence_Watcher.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   stopped_warning, <<M(stopped_warning)>> -> <<e1 or e2 or . . . en>>
+Theorem Alert_Sequence_Watcher.i::stopped_warning_serban
+P [1997] << true >>
+S [1997] ->
+Q [2088] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
+            or (I[[warning::itm::value,now]] = WarningType::No_Warning) >>
+
+-- Alert_Sequence_Watcher.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   ended, <<M(ended)>> -> <<e1 or e2 or . . . en>>
+Theorem Alert_Sequence_Watcher.i::ended_serban
+P [1999] << true >>
+S [1999] ->
+Q [2108] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
+            or (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0) >>
+
+-- Alert_Sequence_Watcher.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   ended_alerted, <<M(ended_alerted)>> -> <<e1 or e2 or . . . en>>
+Theorem Alert_Sequence_Watcher.i::ended_alerted_serban
+P [2000] << true >>
+S [2000] ->
+Q [2146] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
+            or (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0) >>
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<Q>> for input on port alarm (Accept) in hear_alarm.1
+--   trivially true:  Q is true
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<Q>> for input on port warning (Accept) in hear_warning.1
+--   trivially true:  Q is true
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<Q>> for input on port stop_button_pressed (Accept) in stop.1
+--   trivially true:  Q is true
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<Q>> for input on port alarm (Accept) in hear_alarm_stopped.1
+--   trivially true:  Q is true
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<Q>> for input on port warning (Accept) in
+--   hear_warning_stopped.1
+--   trivially true:  Q is true
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<Q>> for input on port start_button_pressed (Accept) in
+--   start_.1
+--   trivially true:  Q is true
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<M(alert_stop_start)>> for output on event port
+--   alert_stop_start (SendEventPort) in third.1
+Theorem Alert_Sequence_Watcher.i::third.1.1
+From: Alert_Sequence_Watcher.i::third.1
+By: SendEventPort
+P [2108] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
+S [2113] ->
+Q [1975] << ALERT_STOP_START() >>
+
+-- Alert_Sequence_Watcher.i: <<P and alert_stop_start@now
+--   and Occurs(alert_stop_start,now)>> -> <<Q>> for output on event port alert_stop_start
+--   (SendEventPort) in third.1
+Theorem Alert_Sequence_Watcher.i::third.1.2
+From: Alert_Sequence_Watcher.i::third.1
+By: SendEventPort
+P [2108] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
+            and alert_stop_start@now
+            and Occurs(alert_stop_start,now) >>
+S [2113] ->
+Q [2114] << ALERT_STOP_START() >>
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<Q[one_before := latest]>> for assignment (Assignment, wp) in
+--   third.2
+Theorem Alert_Sequence_Watcher.i::third.2.1
+From: Alert_Sequence_Watcher.i::third.2
+By: Assignment
+P [2114] << ALERT_STOP_START() >>
+S [2115] ->
+Q [2116] << I[[Alert_Sequence_Watcher::latest,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<Q[latest := seconds(localClock.currentTime)]>> for
+--   assignment (Assignment, wp) in third.3
+--   trivially true:  Q is true
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<Q[one_before := latest]>> for assignment (Assignment, wp) in
+--   fewer.1
+Theorem Alert_Sequence_Watcher.i::fewer.1.1
+From: Alert_Sequence_Watcher.i::fewer.1
+By: Assignment
+P [2123] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
+S [2128] ->
+Q [2129] << I[[Alert_Sequence_Watcher::latest,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<Q[latest := seconds(localClock.currentTime)]>> for
+--   assignment (Assignment, wp) in fewer.2
+--   trivially true:  Q is true
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<Q>> for input on port start_button_pressed (Accept) in
+--   start_alerted.1
+--   trivially true:  Q is true
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<M(alert_stop_start)>> for output on event port
+--   alert_stop_start (SendEventPort) in third_alerted.1
+Theorem Alert_Sequence_Watcher.i::third_alerted.1.1
+From: Alert_Sequence_Watcher.i::third_alerted.1
+By: SendEventPort
+P [2146] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
+S [2151] ->
+Q [1975] << ALERT_STOP_START() >>
+
+-- Alert_Sequence_Watcher.i: <<P and alert_stop_start@now
+--   and Occurs(alert_stop_start,now)>> -> <<Q>> for output on event port alert_stop_start
+--   (SendEventPort) in third_alerted.1
+Theorem Alert_Sequence_Watcher.i::third_alerted.1.2
+From: Alert_Sequence_Watcher.i::third_alerted.1
+By: SendEventPort
+P [2146] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
+            and alert_stop_start@now
+            and Occurs(alert_stop_start,now) >>
+S [2151] ->
+Q [2152] << ALERT_STOP_START() >>
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<Q[one_before := latest]>> for assignment (Assignment, wp) in
+--   third_alerted.2
+Theorem Alert_Sequence_Watcher.i::third_alerted.2.1
+From: Alert_Sequence_Watcher.i::third_alerted.2
+By: Assignment
+P [2152] << ALERT_STOP_START() >>
+S [2153] ->
+Q [2154] << I[[Alert_Sequence_Watcher::latest,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<Q[latest := seconds(localClock.currentTime)]>> for
+--   assignment (Assignment, wp) in third_alerted.3
+--   trivially true:  Q is true
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<Q[one_before := latest]>> for assignment (Assignment, wp) in
+--   fewer_alerted.1
+Theorem Alert_Sequence_Watcher.i::fewer_alerted.1.1
+From: Alert_Sequence_Watcher.i::fewer_alerted.1
+By: Assignment
+P [2161] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
+S [2166] ->
+Q [2167] << I[[Alert_Sequence_Watcher::latest,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+
+-- Alert_Sequence_Watcher.i: <<P>> -> <<Q[latest := seconds(localClock.currentTime)]>> for
+--   assignment (Assignment, wp) in fewer_alerted.2
+--   trivially true:  Q is true
+
+-- Labelled assertions
+
+-- ALERT_STOP_START:  on iPCA_Assertions, for Alert_Sequence_Watcher.i
+[147] << ALERT_STOP_START : : seconds(now) - realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]) <=
+             realOf(I[[iPCA_Properties::Alert_Sequence_Period_s,now]]) >>

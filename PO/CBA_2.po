@@ -1,0 +1,391 @@
+-- ReduceAtomic: CBA_1.po with atomic actions reduced
+
+Occurrences Clinician_Bolus_Authorizer.i : cp_clinician_request_bolus, start_button_pressed,
+                                           stop_button_pressed, pumping_mode, do_scan, scan_done,
+                                           authenticate_clinician, authentication_pass,
+                                           authentication_fail, display_message,
+                                           clinician_request_bolus, long_pause, powerOn, ready,
+                                           requested, scanning, authenticating, authenticated,
+                                           started, timed_out
+EventPort Clinician_Bolus_Authorizer.i::do_scan [2439]
+EventPort Clinician_Bolus_Authorizer.i::authenticate_clinician [2441]
+EventPort Clinician_Bolus_Authorizer.i::display_message [2444]
+EventPort Clinician_Bolus_Authorizer.i::clinician_request_bolus [2446]
+EventPort Clinician_Bolus_Authorizer.i::long_pause [2450] << I[[iPCA_Assertions::LONG_PAUSE,now]] =
+                                                                 true >>
+Assume Clinician_Bolus_Authorizer.i [2454] << TimedOut({authentication_pass},180.0,now)
+                                                  implies I[[iPCA_Assertions::LONG_PAUSE,now]] =
+                                                  true >>
+Assume Clinician_Bolus_Authorizer.i [2437] << I[[pumping_mode::itm::value,now]] = PUMPING_MODE() >>
+
+-- Clinician_Bolus_Authorizer.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   requested, <<M(requested)>> -> <<e1 or e2 or . . . en>>
+Theorem Clinician_Bolus_Authorizer.i::requested_serban
+P [2464] << true >>
+S [2464] ->
+Q [2487] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
+            or (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)) >>
+
+-- Clinician_Bolus_Authorizer.i: Serban's Theorem:  disjunction of execute conditions leaving state
+--   started, <<M(started)>> -> <<e1 or e2 or . . . en>>
+Theorem Clinician_Bolus_Authorizer.i::started_serban
+P [2468] << true >>
+S [2468] ->
+Q [2565] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
+            or (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)) >>
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q>> for input on port cp_clinician_request_bolus
+--   (Accept) in request.1
+--   trivially true:  Q is true
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q[display_message.itm.value :=
+--   iPCA_Types::Message::Scan_Badge]>> for assignment (Assignment, wp) in scan.1
+Theorem Clinician_Bolus_Authorizer.i::scan.1.1
+From: Clinician_Bolus_Authorizer.i::scan.1
+By: Assignment
+P [2487] << I[[pumping_mode::itm::value,now]] = PumpingMode::Basal >>
+S [2492] ->
+Q [2493] << (Message::Scan_Badge) = Message::Scan_Badge >>
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<M(display_message)>> for output on event port
+--   display_message (SendEventPort) in scan.2
+--   trivially true:  port display_message has no assertion:  M(display_message) is true
+
+-- Clinician_Bolus_Authorizer.i: <<P and display_message@now
+--   and Occurs(display_message,now)>> -> <<Q>> for output on event port display_message
+--   (SendEventPort) in scan.2
+Theorem Clinician_Bolus_Authorizer.i::scan.2.1
+From: Clinician_Bolus_Authorizer.i::scan.2
+By: SendEventPort
+P [2493] << (I[[display_message::itm::value,now]] = Message::Scan_Badge)
+            and display_message@now
+            and Occurs(display_message,now) >>
+S [2495] ->
+Q [2496] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<M(do_scan)>> for output on event port do_scan
+--   (SendEventPort) in scan.3
+--   trivially true:  port do_scan has no assertion:  M(do_scan) is true
+
+-- Clinician_Bolus_Authorizer.i: <<P and do_scan@now
+--   and Occurs(do_scan,now)>> -> <<Q>> for output on event port do_scan (SendEventPort) in scan.3
+--   trivially true:  Q is true
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q>> for input on port scan_done (Accept) in scanned.1
+Theorem Clinician_Bolus_Authorizer.i::scanned.1.1
+From: Clinician_Bolus_Authorizer.i::scanned.1
+By: Accept
+P [2508] << (scan_done@now and (exists v~Item that
+                                  v in I[[scan_done::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(scanning) ., now are
+                   not ((scan_done@u and (exists v~Item that
+                                            v in I[[scan_done::incomingBuffer::elements,u]]))
+                                                or TimedOut({do_scan},180.0,u)
+                                                or (stop_button_pressed@u and (exists v~Item that
+                                                      v in
+                                            I[[stop_button_pressed::incomingBuffer::elements,u]]))))
+                                                          >>
+S [2513] ->
+Q [2514] << scan_done@now >>
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<M(authenticate_clinician)>> for output on event port
+--   authenticate_clinician (SendEventPort) in scanned.2
+--   trivially true:  port authenticate_clinician has no assertion:  M(authenticate_clinician) is
+--     true
+
+-- Clinician_Bolus_Authorizer.i: <<P and authenticate_clinician@now
+--   and Occurs(authenticate_clinician,now)>> -> <<Q>> for output on event port
+--   authenticate_clinician (SendEventPort) in scanned.2
+--   trivially true:  Q is true
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q>> for input on port authentication_pass (Accept) in
+--   pass.1
+Theorem Clinician_Bolus_Authorizer.i::pass.1.1
+From: Clinician_Bolus_Authorizer.i::pass.1
+By: Accept
+P [2520] << (authentication_pass@now and (exists v~Item that
+                                            v in
+                                            I[[authentication_pass::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(authenticating) ., now are
+                   not ((authentication_pass@u and (exists v~Item that
+                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
+                             or (authentication_fail@u and (exists v~Item that
+                                   v in I[[authentication_fail::incomingBuffer::elements,u]]))
+                                       or TimedOut({authenticate_clinician},180.0,u)
+                                       or (stop_button_pressed@u and (exists v~Item that
+                                             v in
+                                            I[[stop_button_pressed::incomingBuffer::elements,u]]))))
+                                                 >>
+S [2525] ->
+Q [2526] << authentication_pass@now >>
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q[display_message.itm.value :=
+--   iPCA_Types::Message::Press_Start_To_Begin_Bolus]>> for assignment (Assignment, wp) in pass.2
+Theorem Clinician_Bolus_Authorizer.i::pass.2.1
+From: Clinician_Bolus_Authorizer.i::pass.2
+By: Assignment
+P [2526] << authentication_pass@now >>
+S [2527] ->
+Q [2528] << (Message::Press_Start_To_Begin_Bolus) = Message::Press_Start_To_Begin_Bolus >>
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<M(display_message)>> for output on event port
+--   display_message (SendEventPort) in pass.3
+--   trivially true:  port display_message has no assertion:  M(display_message) is true
+
+-- Clinician_Bolus_Authorizer.i: <<P and display_message@now
+--   and Occurs(display_message,now)>> -> <<Q>> for output on event port display_message
+--   (SendEventPort) in pass.3
+--   trivially true:  Q is true
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q>> for input on port authentication_fail (Accept) in
+--   fail.1
+Theorem Clinician_Bolus_Authorizer.i::fail.1.1
+From: Clinician_Bolus_Authorizer.i::fail.1
+By: Accept
+P [2535] << (authentication_fail@now and (exists v~Item that
+                                            v in
+                                            I[[authentication_fail::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(authenticating) ., now are
+                   not ((authentication_pass@u and (exists v~Item that
+                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
+                             or (authentication_fail@u and (exists v~Item that
+                                   v in I[[authentication_fail::incomingBuffer::elements,u]]))
+                                       or TimedOut({authenticate_clinician},180.0,u)
+                                       or (stop_button_pressed@u and (exists v~Item that
+                                             v in
+                                            I[[stop_button_pressed::incomingBuffer::elements,u]]))))
+                                                 >>
+S [2540] ->
+Q [2541] << authentication_fail@now >>
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q[display_message.itm.value :=
+--   iPCA_Types::Message::Clinician_Not_Authenticated]>> for assignment (Assignment, wp) in fail.2
+Theorem Clinician_Bolus_Authorizer.i::fail.2.1
+From: Clinician_Bolus_Authorizer.i::fail.2
+By: Assignment
+P [2541] << authentication_fail@now >>
+S [2542] ->
+Q [2543] << (Message::Clinician_Not_Authenticated) = Message::Clinician_Not_Authenticated >>
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<M(display_message)>> for output on event port
+--   display_message (SendEventPort) in fail.3
+--   trivially true:  port display_message has no assertion:  M(display_message) is true
+
+-- Clinician_Bolus_Authorizer.i: <<P and display_message@now
+--   and Occurs(display_message,now)>> -> <<Q>> for output on event port display_message
+--   (SendEventPort) in fail.3
+--   trivially true:  Q is true
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q>> for input on port start_button_pressed (Accept) in
+--   start_.1
+Theorem Clinician_Bolus_Authorizer.i::start_.1.1
+From: Clinician_Bolus_Authorizer.i::start_.1
+By: Accept
+P [2550] << (start_button_pressed@now and (exists v~Item that
+                                             v in
+                                           I[[start_button_pressed::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(authenticated) ., now are
+                   not ((start_button_pressed@u and (exists v~Item that
+                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
+                             or TimedOut({authentication_pass},180.0,u)
+                             or (stop_button_pressed@u and (exists v~Item that
+                                   v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
+S [2555] ->
+Q [2556] << start_button_pressed@now >>
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q[display_message.itm.value :=
+--   iPCA_Types::Message::No_Message]>> for assignment (Assignment, wp) in start_.2
+Theorem Clinician_Bolus_Authorizer.i::start_.2.1
+From: Clinician_Bolus_Authorizer.i::start_.2
+By: Assignment
+P [2556] << start_button_pressed@now >>
+S [2557] ->
+Q [2558] << (Message::No_Message) = Message::No_Message >>
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<M(display_message)>> for output on event port
+--   display_message (SendEventPort) in start_.3
+--   trivially true:  port display_message has no assertion:  M(display_message) is true
+
+-- Clinician_Bolus_Authorizer.i: <<P and display_message@now
+--   and Occurs(display_message,now)>> -> <<Q>> for output on event port display_message
+--   (SendEventPort) in start_.3
+--   trivially true:  Q is true
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<M(clinician_request_bolus)>> for output on event port
+--   clinician_request_bolus (SendEventPort) in begin_bolus.1
+--   trivially true:  port clinician_request_bolus has no assertion:  M(clinician_request_bolus) is
+--     true
+
+-- Clinician_Bolus_Authorizer.i: <<P and clinician_request_bolus@now
+--   and Occurs(clinician_request_bolus,now)>> -> <<Q>> for output on event port
+--   clinician_request_bolus (SendEventPort) in begin_bolus.1
+--   trivially true:  Q is true
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<M(long_pause)>> for output on event port long_pause
+--   (SendEventPort) in stall.1
+Theorem Clinician_Bolus_Authorizer.i::stall.1.1
+From: Clinician_Bolus_Authorizer.i::stall.1
+By: SendEventPort
+P [2580] << TimedOut({authentication_pass},180.0,now)
+            and (forall u~Instant in birth(authenticated) ., now are
+                   not ((start_button_pressed@u and (exists v~Item that
+                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
+                             or TimedOut({authentication_pass},180.0,u)
+                             or (stop_button_pressed@u and (exists v~Item that
+                                   v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
+S [2585] ->
+Q [2450] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+
+-- Clinician_Bolus_Authorizer.i: <<P and long_pause@now
+--   and Occurs(long_pause,now)>> -> <<Q>> for output on event port long_pause (SendEventPort) in
+--   stall.1
+Theorem Clinician_Bolus_Authorizer.i::stall.1.2
+From: Clinician_Bolus_Authorizer.i::stall.1
+By: SendEventPort
+P [2580] << (TimedOut({authentication_pass},180.0,now)
+                and (forall u~Instant in birth(authenticated) ., now are
+                       not ((start_button_pressed@u and (exists v~Item that
+                             v in I[[start_button_pressed::incomingBuffer::elements,u]]))
+                                 or TimedOut({authentication_pass},180.0,u)
+                                 or (stop_button_pressed@u and (exists v~Item that
+                                       v in
+                                           I[[stop_button_pressed::incomingBuffer::elements,u]])))))
+            and long_pause@now
+            and Occurs(long_pause,now) >>
+S [2585] ->
+Q [2586] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q[display_message.itm.value :=
+--   iPCA_Types::Message::Inactivity_Timeout]>> for assignment (Assignment, wp) in stall.2
+Theorem Clinician_Bolus_Authorizer.i::stall.2.1
+From: Clinician_Bolus_Authorizer.i::stall.2
+By: Assignment
+P [2586] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [2587] ->
+Q [2588] << (Message::Inactivity_Timeout) = Message::Inactivity_Timeout >>
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<M(display_message)>> for output on event port
+--   display_message (SendEventPort) in stall.3
+--   trivially true:  port display_message has no assertion:  M(display_message) is true
+
+-- Clinician_Bolus_Authorizer.i: <<P and display_message@now
+--   and Occurs(display_message,now)>> -> <<Q>> for output on event port display_message
+--   (SendEventPort) in stall.3
+--   trivially true:  Q is true
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q[display_message.itm.value :=
+--   iPCA_Types::Message::No_Message]>> for assignment (Assignment, wp) in displayed.1
+Theorem Clinician_Bolus_Authorizer.i::displayed.1.1
+From: Clinician_Bolus_Authorizer.i::displayed.1
+By: Assignment
+P [2595] << TimedOut({long_pause},3.0,now)
+            and (forall u~Instant in birth(timed_out) ., now are
+                   not TimedOut({long_pause},3.0,u)) >>
+S [2600] ->
+Q [2601] << (Message::No_Message) = Message::No_Message >>
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<M(display_message)>> for output on event port
+--   display_message (SendEventPort) in displayed.2
+--   trivially true:  port display_message has no assertion:  M(display_message) is true
+
+-- Clinician_Bolus_Authorizer.i: <<P and display_message@now
+--   and Occurs(display_message,now)>> -> <<Q>> for output on event port display_message
+--   (SendEventPort) in displayed.2
+--   trivially true:  Q is true
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q[display_message.itm.value :=
+--   iPCA_Types::Message::No_Message]>> for assignment (Assignment, wp) in no_badge.1
+Theorem Clinician_Bolus_Authorizer.i::no_badge.1.1
+From: Clinician_Bolus_Authorizer.i::no_badge.1
+By: Assignment
+P [2608] << TimedOut({do_scan},180.0,now)
+            and (forall u~Instant in birth(scanning) ., now are
+                   not ((scan_done@u and (exists v~Item that
+                                            v in I[[scan_done::incomingBuffer::elements,u]]))
+                                                or TimedOut({do_scan},180.0,u)
+                                                or (stop_button_pressed@u and (exists v~Item that
+                                                      v in
+                                            I[[stop_button_pressed::incomingBuffer::elements,u]]))))
+                                                          >>
+S [2613] ->
+Q [2614] << (Message::No_Message) = Message::No_Message >>
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<M(display_message)>> for output on event port
+--   display_message (SendEventPort) in no_badge.2
+--   trivially true:  port display_message has no assertion:  M(display_message) is true
+
+-- Clinician_Bolus_Authorizer.i: <<P and display_message@now
+--   and Occurs(display_message,now)>> -> <<Q>> for output on event port display_message
+--   (SendEventPort) in no_badge.2
+--   trivially true:  Q is true
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q[display_message.itm.value :=
+--   iPCA_Types::Message::No_Message]>> for assignment (Assignment, wp) in no_answer.1
+Theorem Clinician_Bolus_Authorizer.i::no_answer.1.1
+From: Clinician_Bolus_Authorizer.i::no_answer.1
+By: Assignment
+P [2621] << TimedOut({authenticate_clinician},180.0,now)
+            and (forall u~Instant in birth(authenticating) ., now are
+                   not ((authentication_pass@u and (exists v~Item that
+                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
+                             or (authentication_fail@u and (exists v~Item that
+                                   v in I[[authentication_fail::incomingBuffer::elements,u]]))
+                                       or TimedOut({authenticate_clinician},180.0,u)
+                                       or (stop_button_pressed@u and (exists v~Item that
+                                             v in
+                                            I[[stop_button_pressed::incomingBuffer::elements,u]]))))
+                                                 >>
+S [2626] ->
+Q [2627] << (Message::No_Message) = Message::No_Message >>
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<M(display_message)>> for output on event port
+--   display_message (SendEventPort) in no_answer.2
+--   trivially true:  port display_message has no assertion:  M(display_message) is true
+
+-- Clinician_Bolus_Authorizer.i: <<P and display_message@now
+--   and Occurs(display_message,now)>> -> <<Q>> for output on event port display_message
+--   (SendEventPort) in no_answer.2
+--   trivially true:  Q is true
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q>> for input on port stop_button_pressed (Accept) in
+--   stop_scanning.1
+--   trivially true:  Q is true
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q>> for input on port stop_button_pressed (Accept) in
+--   stop_authenticating.1
+--   trivially true:  Q is true
+
+-- Clinician_Bolus_Authorizer.i: <<P>> -> <<Q>> for input on port stop_button_pressed (Accept) in
+--   stop_authenticated.1
+--   trivially true:  Q is true
+
+-- Labelled assertions
+
+-- pumping_modeValue:  on Clinician_Bolus_Authorizer::pumping_mode, for Clinician_Bolus_Authorizer.i, value
+[2437] << pumping_modeValue : := PUMPING_MODE() >>
+
+-- HALT:  on iPCA_Assertions, for Clinician_Bolus_Authorizer.i
+[261] << HALT : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+             or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+             or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming >>
+
+-- KVO_RATE:  on iPCA_Assertions, for Clinician_Bolus_Authorizer.i
+[265] << KVO_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+             or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+             or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice >>
+
+-- PB_RATE:  on iPCA_Assertions, for Clinician_Bolus_Authorizer.i
+[269] << PB_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton >>
+
+-- CCB_RATE:  on iPCA_Assertions, for Clinician_Bolus_Authorizer.i
+[271] << CCB_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+             or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus >>
+
+-- PRIME_RATE:  on iPCA_Assertions, for Clinician_Bolus_Authorizer.i
+[274] << PRIME_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming >>
+
+-- PUMPING_MODE:  on iPCA_Assertions, for Clinician_Bolus_Authorizer.i, value
+[314] << PUMPING_MODE : returns PumpingMode := if HALT() then PumpingMode::Off else if KVO_RATE()
+             then PumpingMode::KVO else if PB_RATE() then PumpingMode::Patient_Bolus
+             else if CCB_RATE() then PumpingMode::Clinician_Bolus else if PRIME_RATE()
+             then PumpingMode::Priming else PumpingMode::Basal >>

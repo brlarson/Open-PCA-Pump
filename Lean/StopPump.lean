@@ -11,14 +11,15 @@ set_option linter.unusedSectionVars false
 # StopPump:  a STOP_PUMP condition reaches the pump's `halt`
 
 The Open PCA Pump stops pumping on any of the conditions `STOP_PUMP()` names (the pump overheated,
-a defective battery, a CPU, RAM, ROM or timer failure, air in line, an upstream or downstream
-occlusion, an empty reservoir).  Two parts send `halt` to the mechanical pump:
+neither a usable battery nor a usable supply, three alert-stop-start sequences in 10 minutes, a CPU,
+RAM, ROM or timer failure, air in line, an upstream or downstream occlusion, an empty reservoir).
+Two parts send `halt` to the mechanical pump:
 
 - **Alarm_Thread** (`AT.lean`), whose port `stop_pumping_completely` guarantees `STOP_PUMP()`.
-  It sends there on 48 transitions (`stopping`):  `er` (empty reservoir), `ph` (pump
-  overheated), `d` (defective battery), `uso` and `dso` (upstream and downstream occlusion) and
-  `bub` (air in line) from `normal`, and each of the six from each state whose alarm or warning
-  has not stopped the pump (`er_low`, `ph_low`, ...);
+  It sends there on 7 transitions (`stopping`):  `er` (empty reservoir), `ph` (pump overheated),
+  `np` (no power), `uso` and `dso` (upstream and downstream occlusion), `bub` (air in line) and
+  `ass` (alert-stop-start), each from `normal`, where it hears every hazard whatever alarm or
+  warning it has issued (since 2026-12-29;  before, 48 transitions from eight states);
 - **the Error_Detector** (`Safety.i`'s `error_detect`), a device with no behavior in the model
   whose port `halt` guarantees a CPU, RAM, ROM or timer failure:  a contract relied on, not proved
   ("Not in BLESS", 2026-12-08).
@@ -26,7 +27,7 @@ occlusion, an empty reservoir).  Two parts send `halt` to the mechanical pump:
 The pump's port `halt` assumes `STOP_PUMP()`.  This file chains the proofs end to end, as PO-SA's
 `Alarms.lean` does its alarms:
 
-1. **the send** (`AT.«sends:er.2.3.1»` and the like for the others, written by Correct.py):
+1. **the send** (`AT.«sends:er.2»` and the like for the others, written by Correct.py):
    in every run of Alarm_Thread that starts in `powerOn` with its assertion true, whenever one of
    them is taken, its effect sends at `stop_pumping_completely`, with
    `STOP_PUMP()` true when the send starts;
@@ -64,6 +65,10 @@ structure Wiring (ea : AT.Env) (es : SYS.PCA_Function_i.Env) : Prop where
   UPSTREAM_OCCLUSION : es.UPSTREAM_OCCLUSION = ea.UPSTREAM_OCCLUSION
   downstream_occlusion : es.downstream_occlusion = ea.downstream_occlusion
   DOWNSTREAM_OCCLUSION : es.DOWNSTREAM_OCCLUSION = ea.DOWNSTREAM_OCCLUSION
+  bubble : es.bubble = ea.bubble
+  AIR_IN_LINE : es.AIR_IN_LINE = ea.AIR_IN_LINE
+  door_opened : es.door_opened = ea.door_opened
+  DOOR_OPEN : es.DOOR_OPEN = ea.DOOR_OPEN
   priming_failure : es.priming_failure = ea.priming_failure
   PRIME_FAIL : es.PRIME_FAIL = ea.PRIME_FAIL
   cp_reset_alarm : es.cp_reset_alarm = ea.cp_reset_alarm
@@ -81,6 +86,11 @@ structure Wiring (ea : AT.Env) (es : SYS.PCA_Function_i.Env) : Prop where
   POWER_VOLTAGE : es.POWER_VOLTAGE = ea.POWER_VOLTAGE
   Minimum_Power_Voltage : es.Minimum_Power_Voltage = ea.Minimum_Power_Voltage
   Maximum_Power_Voltage : es.Maximum_Power_Voltage = ea.Maximum_Power_Voltage
+  supply_failure : es.supply_failure = ea.supply_failure
+  Power_Failure_Voltage : es.Power_Failure_Voltage = ea.Power_Failure_Voltage
+  battery_backup : es.battery_backup = ea.battery_backup
+  BATTERY_CURRENT : es.BATTERY_CURRENT = ea.BATTERY_CURRENT
+  no_power : es.no_power = ea.no_power
   basal_overinfusion : es.basal_overinfusion = ea.basal_overinfusion
   BASAL_OVER_INFUSION : es.BASAL_OVER_INFUSION = ea.BASAL_OVER_INFUSION
   bolus_overinfusion : es.bolus_overinfusion = ea.bolus_overinfusion
@@ -93,20 +103,38 @@ structure Wiring (ea : AT.Env) (es : SYS.PCA_Function_i.Env) : Prop where
   BOLUS_UNDER_INFUSION : es.BOLUS_UNDER_INFUSION = ea.BOLUS_UNDER_INFUSION
   square_bolus_underinfusion : es.square_bolus_underinfusion = ea.square_bolus_underinfusion
   SQUARE_UNDER_INFUSION : es.SQUARE_UNDER_INFUSION = ea.SQUARE_UNDER_INFUSION
-  door_open : es.door_open = ea.door_open
+  bolus_withheld : es.bolus_withheld = ea.bolus_withheld
+  MAX_DRUG_PER_HOUR : es.MAX_DRUG_PER_HOUR = ea.MAX_DRUG_PER_HOUR
+  DRUG_IN_LAST_HOUR : es.DRUG_IN_LAST_HOUR = ea.DRUG_IN_LAST_HOUR
+  PRESCRIBED_VTBI : es.PRESCRIBED_VTBI = ea.PRESCRIBED_VTBI
+  security_fault : es.security_fault = ea.security_fault
+  SECURITY_FAULT : es.SECURITY_FAULT = ea.SECURITY_FAULT
+  long_pause : es.long_pause = ea.long_pause
+  LONG_PAUSE : es.LONG_PAUSE = ea.LONG_PAUSE
+  alert_stop_start : es.alert_stop_start = ea.alert_stop_start
+  FIRST_OF_THREE : es.FIRST_OF_THREE = ea.FIRST_OF_THREE
+  Alert_Sequence_Period_s : es.Alert_Sequence_Period_s = ea.Alert_Sequence_Period_s
+  alarm_thr : es.alarm_thr = ea.Alarm_Thread
+  issued_max_dose : es.issued_max_dose = ea.issued_max_dose
+  issued_defective_battery : es.issued_defective_battery = ea.issued_defective_battery
+  issued_low_battery : es.issued_low_battery = ea.issued_low_battery
+  issued_voltage_oor : es.issued_voltage_oor = ea.issued_voltage_oor
+  issued_supply_failure : es.issued_supply_failure = ea.issued_supply_failure
+  issued_battery_backup : es.issued_battery_backup = ea.issued_battery_backup
+  issued_basal_over : es.issued_basal_over = ea.issued_basal_over
+  issued_bolus_over : es.issued_bolus_over = ea.issued_bolus_over
+  issued_square_bolus_over : es.issued_square_bolus_over = ea.issued_square_bolus_over
+  issued_basal_under : es.issued_basal_under = ea.issued_basal_under
+  issued_bolus_under : es.issued_bolus_under = ea.issued_bolus_under
+  issued_square_bolus_under : es.issued_square_bolus_under = ea.issued_square_bolus_under
+  pumping_mode : es.pumping_mode = ea.pumping_mode
   itm : es.itm = ea.itm
   value : es.value = ea.value
-  DOOR_OPEN : es.DOOR_OPEN = ea.DOOR_OPEN
+  LAST_ACTION_A : es.LAST_ACTION_A = ea.LAST_ACTION_A
   TM_FAIL : es.TM_FAIL = ea.TM_FAIL
   RAM_FAIL : es.RAM_FAIL = ea.RAM_FAIL
   ROM_FAIL : es.ROM_FAIL = ea.ROM_FAIL
   CPU_FAIL : es.CPU_FAIL = ea.CPU_FAIL
-  bubble : es.bubble = ea.bubble
-  AIR_IN_LINE : es.AIR_IN_LINE = ea.AIR_IN_LINE
-  bolus_withheld : es.bolus_withheld = ea.bolus_withheld
-  DRUG_IN_LAST_HOUR : es.DRUG_IN_LAST_HOUR = ea.DRUG_IN_LAST_HOUR
-  PRESCRIBED_VTBI : es.PRESCRIBED_VTBI = ea.PRESCRIBED_VTBI
-  MAX_DRUG_PER_HOUR : es.MAX_DRUG_PER_HOUR = ea.MAX_DRUG_PER_HOUR
 
 /-- The event connections from the pump's `halt`'s sender to it, past the safety subsystem:
 `safety_subsystem.halt` to `sensors_actuators.halt` (`Generic_Medical_Function.i`'s `ha`, an
@@ -144,40 +172,39 @@ end's assertion (its assumptions hold at every instant, `AT.Env.assume`). -/
 theorem ha_1_source (w : Wiring ea es) {t : Time} (hM : AT.«stop_pumping_completely/M» ea t) :
     SYS.PCA_Function_i.source es .ha_1 () t := by
   have hA := ea.assume t
-  simp only [SYS.PCA_Function_i.source, w.max_dose_warning, w.iPCA_Assertions, w.MAX_DOSE_INFUSED, w.hard_limit_violation,
-      w.HARD_LIMIT_VIOLATED, w.empty_res, w.EMPTY_RESERVOIR, w.low_res, w.LOW_RESERVOIR,
-      w.pump_hpt, w.PUMP_OVERHEATED, w.upstream_occlusion, w.UPSTREAM_OCCLUSION,
-      w.downstream_occlusion, w.DOWNSTREAM_OCCLUSION, w.priming_failure, w.PRIME_FAIL,
-      w.cp_reset_alarm, w.NO_ALARM, w.NO_WARNING, w.drug_not_in_library, w.DRUG_NOT_IN_LIBRARY,
-      w.defective_btty, w.BATTERY_VOLTAGE, w.iPCA_Properties, w.Defective_Battery_Voltage,
-      w.low_battery_warning, w.Low_Battery_Voltage, w.voltage_oor, w.POWER_VOLTAGE,
-      w.Minimum_Power_Voltage, w.Maximum_Power_Voltage, w.basal_overinfusion,
-      w.BASAL_OVER_INFUSION, w.bolus_overinfusion, w.BOLUS_OVER_INFUSION,
-      w.square_bolus_overinfusion, w.SQUARE_OVER_INFUSION, w.basal_underinfusion,
-      w.BASAL_UNDER_INFUSION, w.bolus_underinfusion, w.BOLUS_UNDER_INFUSION,
-      w.square_bolus_underinfusion, w.SQUARE_UNDER_INFUSION, w.door_open, w.itm, w.value,
-      w.DOOR_OPEN, w.TM_FAIL, w.RAM_FAIL, w.ROM_FAIL, w.CPU_FAIL, w.bubble,
-      w.AIR_IN_LINE, w.bolus_withheld, w.DRUG_IN_LAST_HOUR, w.PRESCRIBED_VTBI,
-      w.MAX_DRUG_PER_HOUR]
+  simp only [SYS.PCA_Function_i.source, w.max_dose_warning, w.iPCA_Assertions, w.MAX_DOSE_INFUSED,
+      w.hard_limit_violation, w.HARD_LIMIT_VIOLATED, w.empty_res, w.EMPTY_RESERVOIR, w.low_res,
+      w.LOW_RESERVOIR, w.pump_hpt, w.PUMP_OVERHEATED, w.upstream_occlusion, w.UPSTREAM_OCCLUSION,
+      w.downstream_occlusion, w.DOWNSTREAM_OCCLUSION, w.bubble, w.AIR_IN_LINE, w.door_opened,
+      w.DOOR_OPEN, w.priming_failure, w.PRIME_FAIL, w.cp_reset_alarm, w.NO_ALARM, w.NO_WARNING,
+      w.drug_not_in_library, w.DRUG_NOT_IN_LIBRARY, w.defective_btty, w.BATTERY_VOLTAGE,
+      w.iPCA_Properties, w.Defective_Battery_Voltage, w.low_battery_warning,
+      w.Low_Battery_Voltage, w.voltage_oor, w.POWER_VOLTAGE, w.Minimum_Power_Voltage,
+      w.Maximum_Power_Voltage, w.supply_failure, w.Power_Failure_Voltage, w.battery_backup,
+      w.BATTERY_CURRENT, w.no_power, w.basal_overinfusion, w.BASAL_OVER_INFUSION,
+      w.bolus_overinfusion, w.BOLUS_OVER_INFUSION, w.square_bolus_overinfusion,
+      w.SQUARE_OVER_INFUSION, w.basal_underinfusion, w.BASAL_UNDER_INFUSION,
+      w.bolus_underinfusion, w.BOLUS_UNDER_INFUSION, w.square_bolus_underinfusion,
+      w.SQUARE_UNDER_INFUSION, w.bolus_withheld, w.MAX_DRUG_PER_HOUR, w.DRUG_IN_LAST_HOUR,
+      w.PRESCRIBED_VTBI, w.security_fault, w.SECURITY_FAULT, w.long_pause, w.LONG_PAUSE,
+      w.alert_stop_start, w.FIRST_OF_THREE, w.Alert_Sequence_Period_s, w.alarm_thr,
+      w.issued_max_dose, w.issued_defective_battery, w.issued_low_battery, w.issued_voltage_oor,
+      w.issued_supply_failure, w.issued_battery_backup, w.issued_basal_over, w.issued_bolus_over,
+      w.issued_square_bolus_over, w.issued_basal_under, w.issued_bolus_under,
+      w.issued_square_bolus_under, w.pumping_mode, w.itm, w.value, w.LAST_ACTION_A, w.TM_FAIL,
+      w.RAM_FAIL, w.ROM_FAIL, w.CPU_FAIL]
   simp only [AT.«stop_pumping_completely/M»] at hM
-  simp only [PO.dsl_and] at hA ⊢
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20,
-    h21, h22⟩ := hA
-  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20,
-    h21, h22, hM⟩
+  simp only [PO.dsl_and] at hA hM ⊢
+  casesm* _ ∧ _
+  and_intros <;> first
+    | assumption
+    | (rw [w.iPCA_Assertions, w.LAST_ACTION_A]; assumption)  -- in the mode's `if`s
 
-/-- Alarm_Thread's transitions that stop the pump:  each condition that must stop it, from `normal`
-and from each state whose alarm or warning has not stopped it (`low`, `max_dose`, `hard_limit`,
-`prime_fail`, `btty`, `over_infusing`, `under_infusing`). -/
-def stopping : List AT.Trans :=
-  [.er, .ph, .d, .uso, .dso, .bub,
-    .er_low, .ph_low, .d_low, .uso_low, .dso_low, .bub_low,
-    .er_max, .ph_max, .d_max, .uso_max, .dso_max, .bub_max,
-    .er_hard, .ph_hard, .d_hard, .uso_hard, .dso_hard, .bub_hard,
-    .er_prime, .ph_prime, .d_prime, .uso_prime, .dso_prime, .bub_prime,
-    .er_btty, .ph_btty, .d_btty, .uso_btty, .dso_btty, .bub_btty,
-    .er_over, .ph_over, .d_over, .uso_over, .dso_over, .bub_over,
-    .er_under, .ph_under, .d_under, .uso_under, .dso_under, .bub_under]
+/-- Alarm_Thread's transitions that stop the pump:  an empty reservoir, the pump overheated, no
+usable battery or supply, an occlusion upstream or downstream, air in line, and the third
+alert-stop-start sequence in 10 minutes.  Each leaves `normal`, the one state that hears hazards, and
+returns to it, so that a further one is heard too (2026-12-29). -/
+def stopping : List AT.Trans := [.er, .ph, .np, .uso, .dso, .bub, .ass]
 
 /-- **A STOP_PUMP condition Alarm_Thread finds reaches the pump.**  In every run of Alarm_Thread
 that starts in `powerOn` with its assertion true, whenever a transition of `stopping` is taken, its
@@ -197,54 +224,13 @@ theorem alarm_thread_halts (w : Wiring ea es) (p : Path ea.stop_pumping_complete
     repeat' (rcases List.mem_cons.mp hτ with rfl | hτ; rotate_left)
     · exact absurd hτ List.not_mem_nil
     all_goals first
-      | exact AT.«sends:er.2.3.1» ea r hinit hi h
-      | exact AT.«sends:ph.2.3.1» ea r hinit hi h
-      | exact AT.«sends:d.2.3.1» ea r hinit hi h
-      | exact AT.«sends:uso.2.3.1» ea r hinit hi h
-      | exact AT.«sends:dso.2.3.1» ea r hinit hi h
-      | exact AT.«sends:bub.2.3.1» ea r hinit hi h
-      | exact AT.«sends:er_low.2.3.1» ea r hinit hi h
-      | exact AT.«sends:ph_low.2.3.1» ea r hinit hi h
-      | exact AT.«sends:d_low.2.3.1» ea r hinit hi h
-      | exact AT.«sends:uso_low.2.3.1» ea r hinit hi h
-      | exact AT.«sends:dso_low.2.3.1» ea r hinit hi h
-      | exact AT.«sends:bub_low.2.3.1» ea r hinit hi h
-      | exact AT.«sends:er_max.2.3.1» ea r hinit hi h
-      | exact AT.«sends:ph_max.2.3.1» ea r hinit hi h
-      | exact AT.«sends:d_max.2.3.1» ea r hinit hi h
-      | exact AT.«sends:uso_max.2.3.1» ea r hinit hi h
-      | exact AT.«sends:dso_max.2.3.1» ea r hinit hi h
-      | exact AT.«sends:bub_max.2.3.1» ea r hinit hi h
-      | exact AT.«sends:er_hard.2.3.1» ea r hinit hi h
-      | exact AT.«sends:ph_hard.2.3.1» ea r hinit hi h
-      | exact AT.«sends:d_hard.2.3.1» ea r hinit hi h
-      | exact AT.«sends:uso_hard.2.3.1» ea r hinit hi h
-      | exact AT.«sends:dso_hard.2.3.1» ea r hinit hi h
-      | exact AT.«sends:bub_hard.2.3.1» ea r hinit hi h
-      | exact AT.«sends:er_prime.2.3.1» ea r hinit hi h
-      | exact AT.«sends:ph_prime.2.3.1» ea r hinit hi h
-      | exact AT.«sends:d_prime.2.3.1» ea r hinit hi h
-      | exact AT.«sends:uso_prime.2.3.1» ea r hinit hi h
-      | exact AT.«sends:dso_prime.2.3.1» ea r hinit hi h
-      | exact AT.«sends:bub_prime.2.3.1» ea r hinit hi h
-      | exact AT.«sends:er_btty.2.3.1» ea r hinit hi h
-      | exact AT.«sends:ph_btty.2.3.1» ea r hinit hi h
-      | exact AT.«sends:d_btty.2.3.1» ea r hinit hi h
-      | exact AT.«sends:uso_btty.2.3.1» ea r hinit hi h
-      | exact AT.«sends:dso_btty.2.3.1» ea r hinit hi h
-      | exact AT.«sends:bub_btty.2.3.1» ea r hinit hi h
-      | exact AT.«sends:er_over.2.3.1» ea r hinit hi h
-      | exact AT.«sends:ph_over.2.3.1» ea r hinit hi h
-      | exact AT.«sends:d_over.2.3.1» ea r hinit hi h
-      | exact AT.«sends:uso_over.2.3.1» ea r hinit hi h
-      | exact AT.«sends:dso_over.2.3.1» ea r hinit hi h
-      | exact AT.«sends:bub_over.2.3.1» ea r hinit hi h
-      | exact AT.«sends:er_under.2.3.1» ea r hinit hi h
-      | exact AT.«sends:ph_under.2.3.1» ea r hinit hi h
-      | exact AT.«sends:d_under.2.3.1» ea r hinit hi h
-      | exact AT.«sends:uso_under.2.3.1» ea r hinit hi h
-      | exact AT.«sends:dso_under.2.3.1» ea r hinit hi h
-      | exact AT.«sends:bub_under.2.3.1» ea r hinit hi h
+      | exact AT.«sends:er.2» ea r hinit hi h
+      | exact AT.«sends:ph.2» ea r hinit hi h
+      | exact AT.«sends:np.2» ea r hinit hi h
+      | exact AT.«sends:uso.2» ea r hinit hi h
+      | exact AT.«sends:dso.2» ea r hinit hi h
+      | exact AT.«sends:bub.2» ea r hinit hi h
+      | exact AT.«sends:ass.2» ea r hinit hi h
   exact ⟨snd, SYS.PCA_Function_i.PCA_Function_i_correct es .ha_1 () _
     (ha_1_source w hM), p.delivers hev⟩
 

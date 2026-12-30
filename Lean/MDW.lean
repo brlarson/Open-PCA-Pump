@@ -753,7 +753,7 @@ theorem «out:at_max.2@at_max.2» (e : Env) (a : Occurrence) (h : «sem:at_max.2
 theorem «out:at_max.2@at_max» (e : Env) (a : Occurrence) (h : «sem:at_max» e a) (hP : («at_max/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.at_max_drug_per_hour (effectiveEnd snd) ∧ («at_max_drug_per_hour/M» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:at_max.1» e a1 hs1 p1)
      exact «out:at_max.2@at_max.2» e a2 hs2 p2
 
@@ -764,7 +764,7 @@ theorem «out:near_max.2@near_max.2» (e : Env) (a : Occurrence) (h : «sem:near
 theorem «out:near_max.2@near_max» (e : Env) (a : Occurrence) (h : «sem:near_max» e a) (hP : («near_max/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.near_max_drug_per_hour (effectiveEnd snd) ∧ («near_max_drug_per_hour/M» e) (birth snd) :=
   by obtain ⟨a1, a2, hst, hc1, hd, hs1, hs2⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:near_max.1» e a1 hs1 p1)
      exact «out:near_max.2@near_max.2» e a2 hs2 p2
 
@@ -775,7 +775,7 @@ theorem «out:fill.3@fill.3» (e : Env) (a : Occurrence) (h : «sem:fill.3» e a
 theorem «out:fill.3@fill» (e : Env) (a : Occurrence) (h : «sem:fill» e a) (hP : («fill/P» e) (birth a)) :
     ∃ snd : Occurrence, («drug_in_last_hour/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, hst, hc1, hc2, hc3, hc4, hd, hs1, hs2, hs3, hs4, hs5⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:fill.1» e a1 hs1 p1)
      have p3 := hc2 («tri:fill.2» e a2 hs2 p2)
      exact «out:fill.3@fill.3» e a3 hs3 p3
@@ -787,7 +787,7 @@ theorem «out:slide.3@slide.3» (e : Env) (a : Occurrence) (h : «sem:slide.3» 
 theorem «out:slide.3@slide» (e : Env) (a : Occurrence) (h : «sem:slide» e a) (hP : («slide/P» e) (birth a)) :
     ∃ snd : Occurrence, («drug_in_last_hour/V» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:slide.1» e a1 hs1 p1)
      have p3 := hc2 («tri:slide.2» e a2 hs2 p2)
      exact «out:slide.3@slide.3» e a3 hs3 p3

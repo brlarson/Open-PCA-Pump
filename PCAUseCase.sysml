@@ -25,7 +25,9 @@ package PCAUseCase {
    *   - UC1 has the step uc1_9_ready, after the prescription is approved:  the pump gets ready to
    *     infuse it, which UC9, priming, assumes;
    *   - infusion is not resumed over the network:  in UC5.4 the clinician presses the start button.
-   *     It resumes at the basal rate, as after the stop button (UC7):  a bolus is abandoned.
+   *     It resumes at the basal rate, as after the stop button (UC7):  a bolus is abandoned;
+   *   - EC20, reservoir low, limits the pump rate to KVO, as the alarm table (R5.4.1(2)) has it,
+   *     not to basal (2026-12-29).
    *
    * The exception cases (Requirements 3.2, Exception Cases:  EC1 .. EC24) are use case defs too,
    * the same way, their exception success scenario their steps (EC22's are lettered a .. f, as
@@ -1471,13 +1473,13 @@ package PCAUseCase {
     objective {
       frame concern g1 : Enough_Drug;
       assume constraint { doc /* normal operation */ }
-      require constraint { doc /* Warning sounded and displayed; pump rate limited to basal rate */ }
+      require constraint { doc /* Warning sounded and displayed; pump rate limited to KVO rate */ }
     }
     first start;
     then action s1 { doc /* Remaining volume of drug falls below a reservoir low limit, either
       * measured or determined */ }
     then action s2 { doc /* Warning sounded and displayed by Control Panel and Clinician Console */ }
-    then action s3 { doc /* Pump rate limited to basal rate */ }
+    then action s3 { doc /* Pump rate limited to KVO rate */ }
     then action s4 { doc /* Occurrence recorded in Fault Log */ }
     then done;
   }
@@ -1556,6 +1558,7 @@ package PCAUseCase {
       * before start of infusion (UC1.14), following clinician
       * authentication for clinician requested bolus (UC3.2) and before its commencement, (UC3.5)
       * inactivity of T_to = 3 minutes will require new clinician authentication. */ }
+      // the long pause warning, and the KVO rate if it was a bolus, are RA(4)'s and R5.4.1(2)'s
     then done;
   }
 

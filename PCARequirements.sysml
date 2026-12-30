@@ -81,8 +81,11 @@ package PCARequirements {
    *     what the pump does.  Decided (2026-12-29):  it is refused, basal infusion goes on, and the
    *     control panel says so;
    *   - alert-stop-start sequence (R5.5.0(18), EC23) stops infusion;  the alarm table's pump rate
-   *     for it is KVO;  low-reservoir warning's is KVO, EC20.3's basal;  EC7 requires infusion
-   *     halted, EC7.3 and the table KVO;
+   *     for it was KVO, and is off here (2026-12-29);  low-reservoir warning's is KVO, EC20.3's was
+   *     basal.  Decided (2026-12-29):  KVO, which EC20 now says;  EC7 requires infusion halted,
+   *     EC7.3 and the table KVO;
+   *   - the open door alarm (R6.2.0(8), EC22b) is not in the alarm table.  Decided (2026-12-29):
+   *     the infusion goes on at its rate, and the table has a row for it;
    *   - the alarm table's power supply failure alarm, battery-backup warning and long pause
    *     warning have no requirement;  nor do EC6 (Pump Priming Failure) and EC24 (Inactivity
    *     Timeout), nor priming and flushing (UC8, UC9) beyond the buttons and pumping drug.
@@ -829,7 +832,7 @@ package PCARequirements {
       * basal over-infusion alarm:  death, immediate, HIGH, KVO;
       * bolus over-infusion alarm:  death, immediate, HIGH, KVO;
       * square bolus over-infusion alarm:  death, immediate, HIGH, KVO;
-      * alert-stop-start sequence:  discomfort, immediate, MEDIUM, KVO;
+      * alert-stop-start sequence:  discomfort, immediate, MEDIUM, off;
       * air-in-line alarm:  minor injury, immediate, MEDIUM, off;
       * empty-reservoir alarm:  discomfort, immediate, MEDIUM, off;
       * pump overheated alarm:  discomfort, immediate, MEDIUM, off;
@@ -843,6 +846,7 @@ package PCARequirements {
       * battery failure alarm:  discomfort, delayed, LOW, special;
       * voltage out-of-range alarm:  discomfort, delayed, LOW, special;
       * power supply failure alarm:  discomfort, delayed, LOW, special;
+      * open door alarm:  discomfort, delayed, LOW, current;
       * max dose warning, limit reached:  discomfort, delayed, LOW, KVO;
       * max dose warning, patient's bolus withheld:  discomfort, delayed, LOW, current;
       * basal under-infusion warning:  discomfort, delayed, LOW, basal;
@@ -852,7 +856,9 @@ package PCARequirements {
       * low-battery warning:  discomfort, delayed, LOW, KVO;
       * low-reservoir warning:  discomfort, delayed, LOW, KVO;
       * long pause warning:  discomfort, delayed, LOW, KVO. */
-    // the row for a patient's bolus withheld is added here (2026-12-29, R4.2.0(5))
+    // the rows for a patient's bolus withheld (R4.2.0(5)) and an open door (R6.2.0(8)) are added
+    // here (2026-12-29);  the open door's harm and priority, given nowhere, are put as the least;
+    // the alert-stop-start sequence's pump rate was KVO:  R5.5.0(18) and EC23 stop the infusion
     @Satisfies {
       steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage,
         EC7::ec7_3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
@@ -1811,7 +1817,8 @@ package PCARequirements {
       * long pause warning, display "inactivity timeout" for Delta_dt = 3 seconds, and require new
       * clinician authentication. */
     // from EC24, whose summary is "long pause after authentication":  the alarm table's long pause
-    // warning (R5.4.1(2):  LOW, KVO) is this timeout's (decided 2026-12-29)
+    // warning (R5.4.1(2):  LOW, KVO) is this timeout's, so a bolus not begun in time takes the pump
+    // to the KVO rate (both decided 2026-12-29)
     @Satisfies { steps = EC24::s1 meta SysML::Usage; }
   }
 
@@ -2098,10 +2105,30 @@ package PCARequirements {
 
     // alarm thread
     allocate alarms_in_order to pump.func.safety_subsystem.alarm_process.alarm_thr;
-    allocate paused_alarms_reactivate to pump.func.safety_subsystem.alarm_process.alarm_thr;
+    allocate open_door_alarm to pump.func.safety_subsystem.alarm_process.alarm_thr;
+    allocate voltage_out_of_range_warning to pump.func.safety_subsystem.alarm_process.alarm_thr;
+    allocate power_and_battery_failure to pump.func.safety_subsystem.alarm_process.alarm_thr;
+    allocate unknown_drug to pump.func.safety_subsystem.alarm_process.alarm_thr;
+    allocate fault_log to pump.func.safety_subsystem.alarm_process.alarm_thr;
+    allocate stop_silences_alarms to pump.func.safety_subsystem.alarm_process.alarm_thr;
     allocate empty_reservoir_alarm to pump.func.safety_subsystem.alarm_process.alarm_thr;
     allocate low_reservoir_warning to pump.func.safety_subsystem.alarm_process.alarm_thr;
     allocate alert_stop_start_sequence to pump.func.safety_subsystem.alarm_process.alarm_thr;
+
+    // alert sequence watcher
+    allocate alert_stop_start_sequence to pump.func.safety_subsystem.alarm_process.sequences;
+
+    // alarm signal thread
+    allocate paused_alarms_reactivate to pump.func.safety_subsystem.alarm_process.signals;
+    allocate network_loss_reactivates_alarms to
+      pump.func.safety_subsystem.alarm_process.signals;
+    allocate stop_silences_alarms to pump.func.safety_subsystem.alarm_process.signals;
+    allocate inactivate_audible_alarms_indefinitely to
+      pump.func.safety_subsystem.alarm_process.signals;
+    allocate inactivate_audible_alarms_temporarily to
+      pump.func.safety_subsystem.alarm_process.signals;
+    allocate cancel_alarm_signal_inactivation to
+      pump.func.safety_subsystem.alarm_process.signals;
 
     // network thread
     allocate network_loss_reactivates_alarms to
@@ -2139,6 +2166,8 @@ package PCARequirements {
     allocate flush_pump to pump.func.sensors_actuators.pump;
     allocate inactivity_timeout to
       pump.func.operation_subsystem.operation_process.operation_threads.boss;
+    allocate inactivity_timeout to
+      pump.func.operation_subsystem.operation_process.operation_threads.bolus_authorizer;
     allocate inactivity_timeout to pump.func.gui_subsystem;
     allocate inactivity_timeout to pump.func.safety_subsystem.alarm_process.alarm_thr;
     allocate power_supply_failure_alarm to pump.func.power_subsystem.pwr;

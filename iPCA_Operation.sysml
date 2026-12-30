@@ -226,6 +226,8 @@ package iPCA_Operation {
     }
     interface bwh : EventConnectionOut
         connect operation_process.bolus_withheld to to_safety.bolus_withheld;
+    interface lpa : EventConnectionOut
+        connect operation_process.long_pause to to_safety.long_pause;
     //event log
     interface gel : EventConnectionIn
         connect from_maintenance.get_event_log to operation_process.get_event_log {
@@ -358,6 +360,9 @@ package iPCA_Operation {
     action forward_to_safety_bolus_withheld : Forward {
       in :>> port_item = to_safety.bolus_withheld.itm;
     }
+    action forward_to_safety_long_pause : Forward {
+      in :>> port_item = to_safety.long_pause.itm;
+    }
     action forward_to_safety_drug_not_in_library : Forward {
       in :>> port_item = to_safety.drug_not_in_library.itm;
     }
@@ -464,6 +469,9 @@ package iPCA_Operation {
     port door_closed : '~EventPort' { doc /* the drug door was closed */ }
     port turn_off : '~EventPort' { doc /* the "off" switch was pressed */ }
     port priming_failure : EventPort { doc /* priming time-out */ }
+    port long_pause : EventPort {
+      doc /* an authenticated clinician has done nothing for too long (RA(4), 2026-12-29) */
+    }
     //pump mode
     port load_drug_library : iPCA_Types::'~DrugLibraryEventPort';
     //      {BLESS::Assertion=>"dl=load_drug_library^0";};
@@ -559,6 +567,7 @@ package iPCA_Operation {
     interface wa : EventDataConnectionIn connect warning to operation_threads.warning;
     //priming failure
     interface pf : EventConnectionOut connect operation_threads.priming_failure to priming_failure;
+    interface lpa : EventConnectionOut connect operation_threads.long_pause to long_pause;
     //max dose
     //    mdw: port operation_threads.Near_Max_Drug_Per_Hour -> Near_Max_Drug_Per_Hour;
     //security
@@ -590,6 +599,7 @@ package iPCA_Operation {
     action forward_at_max_drug_per_hour : Forward { in :>> port_item = at_max_drug_per_hour.itm; }
     action forward_bolus_refused : Forward { in :>> port_item = bolus_refused.itm; }
     action forward_bolus_withheld : Forward { in :>> port_item = bolus_withheld.itm; }
+    action forward_long_pause : Forward { in :>> port_item = long_pause.itm; }
     action forward_authenticate_clinician : Forward {
       in :>> port_item = authenticate_clinician.itm;
     }
@@ -727,6 +737,9 @@ package iPCA_Operation {
     port door_closed : '~EventPort' { doc /* the drug door was closed */ }
     port turn_off : '~EventPort' { doc /* the "off" switch was pressed */ }
     port priming_failure : EventPort;
+    port long_pause : EventPort {
+      doc /* an authenticated clinician has done nothing for too long (RA(4), 2026-12-29) */
+    }
     //pump mode
     port alarm : iPCA_Types::'~AlarmTypeEventPort' { doc /* alarm indication */ }
     port warning : iPCA_Types::'~WarningTypeEventPort' { doc /* warning indication */ }
@@ -770,6 +783,8 @@ package iPCA_Operation {
     part max_drug_watcher : iPCA_Operation_Threads::'Max_Drug_Per_Hour_Watcher.i';
     //checks whether last bolus was before minimum_time_between_bolus
     part patient_bolus_checker : iPCA_Operation_Threads::'Patient_Bolus_Checker.i';
+    //authenticates a clinician who requests a bolus (added 2026-12-29)
+    part bolus_authorizer : iPCA_Operation_Threads::'Clinician_Bolus_Authorizer.i';
     //			patient_bolus_checker: thread iPCA_Operation_Threads::Patient_Bolus_Checker.no_mitigation;
     //status
     interface stat : EventDataConnectionOut connect rate_controller.system_status to system_status;
@@ -831,8 +846,28 @@ package iPCA_Operation {
     interface war : EventDataConnectionIn connect warning to rate_controller.warning;
     interface dor : DataConnectionIn connect door_open to rate_controller.door_open;
     //from control panel to rate controller
+    //(2026-12-29:  a request through the authorizer)
     interface crb : EventConnectionIn
-        connect cp_clinician_request_bolus to rate_controller.cp_clinician_request_bolus;
+        connect cp_clinician_request_bolus to bolus_authorizer.cp_clinician_request_bolus;
+    interface crr : EventConnection
+        connect bolus_authorizer.clinician_request_bolus to rate_controller.cp_clinician_request_bolus;
+    interface bast : EventConnectionIn
+        connect start_button_pressed to bolus_authorizer.start_button_pressed;
+    interface basp : EventConnectionIn
+        connect stop_button_pressed to bolus_authorizer.stop_button_pressed;
+    interface bapm : DataConnection
+        connect rate_controller.Pumping_Mode to bolus_authorizer.pumping_mode;
+    interface bads : EventConnectionOut connect bolus_authorizer.do_scan to do_scan;
+    interface basd : EventConnectionIn connect scan_done to bolus_authorizer.scan_done;
+    interface baac : EventConnectionOut
+        connect bolus_authorizer.authenticate_clinician to authenticate_clinician;
+    interface baps_ : EventConnectionIn
+        connect authentication_pass to bolus_authorizer.authentication_pass;
+    interface bafl : EventConnectionIn
+        connect authentication_fail to bolus_authorizer.authentication_fail;
+    interface badm : EventDataConnectionOut
+        connect bolus_authorizer.display_message to display_message;
+    interface balp : EventConnectionOut connect bolus_authorizer.long_pause to long_pause;
     interface bdr : EventDataConnectionIn
         connect cp_bolus_duration to rate_controller.cp_bolus_duration;
     //a clinician's bolus refused:  to the control panel
@@ -1024,6 +1059,7 @@ package iPCA_Operation {
     action forward_at_max_drug_per_hour : Forward { in :>> port_item = at_max_drug_per_hour.itm; }
     action forward_bolus_refused : Forward { in :>> port_item = bolus_refused.itm; }
     action forward_bolus_withheld : Forward { in :>> port_item = bolus_withheld.itm; }
+    action forward_long_pause : Forward { in :>> port_item = long_pause.itm; }
     action forward_authenticate_clinician : Forward {
       in :>> port_item = authenticate_clinician.itm;
     }

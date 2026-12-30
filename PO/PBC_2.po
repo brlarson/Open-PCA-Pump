@@ -343,6 +343,6 @@ Q [2401] << LPB() and quit@now >>
 [2259] << drug_in_last_hourValue : := realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) >>
 
 -- BOLUS_PASSES_MAX_DRUG_PER_HOUR:  on iPCA_Assertions, for Patient_Bolus_Checker.i
-[323] << BOLUS_PASSES_MAX_DRUG_PER_HOUR : : realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+[348] << BOLUS_PASSES_MAX_DRUG_PER_HOUR : : realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
              realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
              realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>

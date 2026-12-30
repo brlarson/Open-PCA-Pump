@@ -11,6 +11,8 @@ package iPCA_Communication {
     // (AADL leaves them the Platform's)
     port to_comm : iPCA_Feature_Groups::'~Network_iPCA' :>> to_comm;
     port alarm : iPCA_Feature_Groups::'~Alarm_iPCA' :>> alarm;
+    port to_safety : iPCA_Feature_Groups::Network_Alarm_Control_iPCA {
+      doc /* alarm inactivation, and the loss of the network (2026-12-29) */ }
     port from_maintenance : iPCA_Feature_Groups::Maintenance_iPCA :>> from_maintenance;
   }
 
@@ -26,6 +28,8 @@ package iPCA_Communication {
         connect from_maintenance to maintenance_processor.from_maintenance;
     interface :>> t_c : iPCA_Feature_Groups::'~Network_iPCA_ConnectionIn'
         connect to_comm to network_controller.to_comm;
+    interface t_s : iPCA_Feature_Groups::Network_Alarm_Control_iPCA_ConnectionOut
+        connect network_controller.to_safety to to_safety;
     // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
     action forward_to_comm_alarm_inactivation : Forward {
       in :>> port_item = to_comm.alarm_inactivation.itm;
@@ -36,6 +40,12 @@ package iPCA_Communication {
     }
     action forward_to_comm_clinician_bolus_duration : Forward {
       in :>> port_item = to_comm.clinician_bolus_duration.itm;
+    }
+    action forward_to_safety_alarm_inactivation : Forward {
+      in :>> port_item = to_safety.alarm_inactivation.itm;
+    }
+    action forward_to_safety_network_lost : Forward {
+      in :>> port_item = to_safety.network_lost.itm;
     }
   }
 
@@ -52,6 +62,8 @@ package iPCA_Communication {
     // (AADL leaves them the Platform's)
     port to_comm : iPCA_Feature_Groups::'~Network_iPCA' :>> to_comm;
     port alarm : iPCA_Feature_Groups::'~Alarm_iPCA' :>> alarm;
+    port to_safety : iPCA_Feature_Groups::Network_Alarm_Control_iPCA {
+      doc /* alarm inactivation, and the loss of the network (2026-12-29) */ }
   }
 
   #whitebox part def 'iPCA_Network_Controller.i' :> iPCA_Network_Controller, Comm::'Network_Controller.i' {
@@ -61,6 +73,8 @@ package iPCA_Communication {
     interface :>> al : iPCA_Feature_Groups::'~Alarm_iPCA_ConnectionIn' connect alarm to nit.alarm;
     interface :>> f_c : iPCA_Feature_Groups::'~Network_iPCA_ConnectionOut'
         connect nit.to_comm to to_comm;
+    interface t_s : iPCA_Feature_Groups::Network_Alarm_Control_iPCA_ConnectionOut
+        connect nit.to_safety to to_safety;
     // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
     action forward_to_comm_alarm_inactivation : Forward {
       in :>> port_item = to_comm.alarm_inactivation.itm;
@@ -72,6 +86,12 @@ package iPCA_Communication {
     action forward_to_comm_clinician_bolus_duration : Forward {
       in :>> port_item = to_comm.clinician_bolus_duration.itm;
     }
+    action forward_to_safety_alarm_inactivation : Forward {
+      in :>> port_item = to_safety.alarm_inactivation.itm;
+    }
+    action forward_to_safety_network_lost : Forward {
+      in :>> port_item = to_safety.network_lost.itm;
+    }
   }
 
   #blackbox part def iPCA_Network_Interface_Thread :> Comm::Network_Interface_Thread {
@@ -79,9 +99,59 @@ package iPCA_Communication {
     // (AADL leaves them the Platform's)
     port to_comm : iPCA_Feature_Groups::'~Network_iPCA' :>> to_comm;
     port alarm : iPCA_Feature_Groups::'~Alarm_iPCA' :>> alarm;
+    port to_safety : iPCA_Feature_Groups::Network_Alarm_Control_iPCA {
+      doc /* alarm inactivation, and the loss of the network (2026-12-29) */ }
+    // SFS (2026-12-29):  R5.4.4(2), loss of the network
+    port message_received : '~EventPort' {
+      doc /* a message, any, came from the network:  from the NIC, whose interface, NIC_Interface,
+        * carries nothing yet */ }
   }
 
-  #whitebox part def 'iPCA_Network_Interface_Thread.i' :> iPCA_Network_Interface_Thread, Comm::'Network_Interface_Thread.i';
+  #whitebox part def 'iPCA_Network_Interface_Thread.i' :> iPCA_Network_Interface_Thread, Comm::'Network_Interface_Thread.i' {
+    // SFS (2026-12-29):  finds the loss of the network, and no more:  what else the thread does is
+    // not modeled
+    state Network_States : StateMachine {
+      state powerOn : InitialState;
+      state disconnected : CompleteState;  /* wait for a message */
+      state connected : CompleteState;  /* messages come */
+
+      entry; then powerOn;
+
+      transition begin : Transition
+        first powerOn
+        then disconnected;
+
+      transition found : DispatchTransition
+        first disconnected
+        if Arrived(message_received)
+        do action {
+          first start;
+          then accept AadlEvent via message_received;
+          then done;
+        }
+        then connected;
+
+      transition alive : DispatchTransition
+        first connected
+        if Arrived(message_received)
+        do action {
+          first start;
+          then accept AadlEvent via message_received;
+          then done;
+        }
+        then connected;
+
+      transition lost : DispatchTransition  // no message for Network_Timeout_s
+        first connected
+        if Timeout(message_received, iPCA_Properties::Network_Timeout_s)
+        do action {
+          first start;
+          then send new AadlEvent() via to_safety.network_lost;
+          then done;
+        }
+        then disconnected;
+    }
+  }
 
   //old network interface ports:
   //					--from network:  danger detected-stop pumping

@@ -55,11 +55,11 @@ Assume Rate_Controller.i [430] << realOf(I[[vtbi::itm::value,now]]) =
 Assume Rate_Controller.i [435] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                                       realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])
                                       >>
-Assume Rate_Controller.i [87] << realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000) >>
-Assume Rate_Controller.i [85] << realOf(I[[iPCA_Properties::Max_Rate,now]]) = (1 / 6000000) >>
-Assume Rate_Controller.i [100] << realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600
+Assume Rate_Controller.i [108] << realOf(I[[iPCA_Properties::Prime_Rate,now]]) = (1 / 6000000) >>
+Assume Rate_Controller.i [106] << realOf(I[[iPCA_Properties::Max_Rate,now]]) = (1 / 6000000) >>
+Assume Rate_Controller.i [121] << realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600
                                       >>
-Assume Rate_Controller.i [79] << realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000) >>
+Assume Rate_Controller.i [100] << realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000) >>
 
 -- Rate_Controller.i: Serban's Theorem:  disjunction of execute conditions leaving state CheckPBR,
 --   <<M(CheckPBR)>> -> <<e1 or e2 or . . . en>>
@@ -4727,24 +4727,24 @@ Q [518] << HALT() and PB_DURATION_A() >>
              realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 
 -- PATIENT_REQUEST_NOT_TOO_SOON:  on iPCA_Assertions, for Rate_Controller.i
-[231] << PATIENT_REQUEST_NOT_TOO_SOON : x~Instant : I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] =
+[250] << PATIENT_REQUEST_NOT_TOO_SOON : x~Instant : I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] =
              true and not (exists t~Instant that
                              seconds(x) - realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]])
                                  < seconds(t) and seconds(t) < seconds(x)
                                  and PATIENT_REQUEST_NOT_TOO_SOON(t)) >>
 
 -- BOLUS_DURATION_IN_LIMITS:  on iPCA_Assertions, for Rate_Controller.i
-[275] << BOLUS_DURATION_IN_LIMITS : : realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) > 0
+[294] << BOLUS_DURATION_IN_LIMITS : : realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) > 0
              and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) >=
              realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])
              and realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]) <=
              realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) >>
 
 -- PATIENT_AT_MAX_DRUG_PER_HOUR:  on iPCA_Assertions, for Rate_Controller.i
-[316] << PATIENT_AT_MAX_DRUG_PER_HOUR : : TOTAL_DRUG_IN_LAST_HOUR() >=
+[341] << PATIENT_AT_MAX_DRUG_PER_HOUR : : TOTAL_DRUG_IN_LAST_HOUR() >=
              realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 
 -- TOTAL_DRUG_IN_LAST_HOUR:  on iPCA_Assertions, for Rate_Controller.i, value
-[329] << TOTAL_DRUG_IN_LAST_HOUR : returns Real :=
+[354] << TOTAL_DRUG_IN_LAST_HOUR : returns Real :=
              (sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
              (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i)) >>

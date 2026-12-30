@@ -267,8 +267,10 @@ package PCAScenarioVariables {
       doc /* the events basal_, bolus_ and square_bolus_underinfusion from Flow_Rate_Checker (EC8) */
     }
     attribute network_failure : Boolean {
-      doc /* none:  nothing in the design detects it (EC18);  iPCA_Assertions::APP_CONNECTED is
-        * whether the control app controls the pump, not whether there is a network */
+      doc /* the event network_lost from iPCA_Network_Interface_Thread (EC18, 2026-12-29), which finds
+        * no message from the network for Network_Timeout_s;  no ghost says it, so it is not bound;
+        * iPCA_Assertions::APP_CONNECTED is whether the control app controls the pump, not whether
+        * there is a network */
     }
     attribute hazard : Hazard =
         if pump_overheated ? Hazard::Pump_Overheated else

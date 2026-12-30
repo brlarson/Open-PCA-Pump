@@ -53,7 +53,6 @@ package iPCA_Assertions {
   #Ghost attribute ROM_FAIL : Boolean { doc /* read-only memory failure detected */ }
   #Ghost attribute CPU_FAIL : Boolean { doc /* processor failure detected */ }
   #Ghost attribute TM_FAIL : Boolean { doc /* thread monitor failure detected */ }
-  #Ghost attribute PS_FAIL : Boolean { doc /* power supply failure */ }
   #Ghost attribute BASAL_OVER_INFUSION : Boolean {
     doc /* infusion greater than basal rate+tolerance detected during basal infusion */ }
   #Ghost attribute BOLUS_OVER_INFUSION : Boolean {
@@ -77,10 +76,15 @@ package iPCA_Assertions {
     doc /* infusion less than bolus rate-tolerance detected during bolus infusion */ }
   #Ghost attribute SQUARE_UNDER_INFUSION : Boolean {
     doc /* infusion less than square bolus rate-tolerance detected during square bolus infusion */ }
-  #Ghost attribute BTTY_BACKUP : Boolean { doc /* operating on battery */ }
   #Ghost attribute LOW_RESERVOIR : Boolean {
     doc /* reservoir contents less than warning threshold */ }
-  #Ghost attribute LONG_PAUSE : Boolean { doc /* long pause in user input */ }
+  #Ghost attribute LONG_PAUSE : Boolean {
+    doc /* long pause in user input:  what Clinician_Bolus_Authorizer's time-out finds */ }
+  #Ghost attribute SECURITY_FAULT : Boolean {
+    doc /* error during a security operation (2026-12-29) */ }
+  #Ghost attribute FIRST_OF_THREE : Real {
+    doc /* when (seconds) the clinician's start ended the alert-stop-start sequence before the last:
+      * Alert_Sequence_Watcher's one_before (2026-12-29) */ }
   #Ghost attribute ALARM_INACTIVATION : Boolean {
     doc /* value held within control panel about whether alarms are inactivated */ }
   #Ghost attribute APP_CONNECTED : Boolean { doc /* control app is controlling this PCA pump */ }
@@ -140,8 +144,12 @@ package iPCA_Assertions {
     "I[[iPCA_Assertions::DRUG_CODE,now]]) >>";
     doc /* there is NO entry in the first k of the drug library having the drug code (BLESS
       * DRUG_LIBRARY[j].code, 0-based, is #(j + 1)) */}
-  @Assert{n="ALERT_STOP_START"; f="<< ALERT_STOP_START : : 0 = 1 >>";
-    doc /* R5.5.0(18) alert-stop-start sequence:  BLESS false */}
+  @Assert{n="ALERT_STOP_START"; f="<< ALERT_STOP_START : : seconds(now) - "+
+    "realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]) <= "+
+    "realOf(I[[iPCA_Properties::Alert_Sequence_Period_s,now]]) >>";
+    doc /* R5.5.0(18) alert-stop-start sequence, three in ten minutes, one of them ending now (the
+      * clinician's start):  the first of them ended no longer ago than that (2026-12-29;  BLESS
+      * false) */}
   @Assert{n="IMMEDIATE_ALARM"; f="<< IMMEDIATE_ALARM : : (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true or "+
     "I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true or "+
     "I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)^(-1) >>";
@@ -152,7 +160,8 @@ package iPCA_Assertions {
     "= true or I[[iPCA_Assertions::DOWNSTREAM_OCCLUSION,now]] = true or "+
     "I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true)^(-1) >>";
     doc /* alarm requiring prompt clinician attention */}
-  @Assert{n="DELAYED_ALARM"; f="<< DELAYED_ALARM : : (I[[iPCA_Assertions::BTTY_BACKUP,now]] = true or "+
+  @Assert{n="DELAYED_ALARM"; f="<< DELAYED_ALARM : : (BTTY_BACKUP() or PS_FAIL() or "+
+    "I[[iPCA_Assertions::SECURITY_FAULT,now]] = true or "+
     "I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true or LOW_BATTERY() or "+
     "I[[iPCA_Assertions::LONG_PAUSE,now]] = true or VOLTAGE_OOR() or "+
     "I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true or "+
@@ -164,7 +173,7 @@ package iPCA_Assertions {
   @Assert{n="HW_FAIL"; f="<< HW_FAIL : : I[[iPCA_Assertions::POST_FAIL,now]] = true or "+
     "I[[iPCA_Assertions::RAM_FAIL,now]] = true or I[[iPCA_Assertions::ROM_FAIL,now]] = true or "+
     "I[[iPCA_Assertions::CPU_FAIL,now]] = true or I[[iPCA_Assertions::TM_FAIL,now]] = true or "+
-    "BTTY_FAIL() or I[[iPCA_Assertions::PS_FAIL,now]] = true or VOLTAGE_OOR() >>";
+    "BTTY_FAIL() or PS_FAIL() or VOLTAGE_OOR() >>";
     doc /* hardware-detected failure, processor and threads may not be functioning */}
   @Assert{n="INFUSION_CLASS"; f="<< INFUSION_CLASS : s~Anything : (s = StatusType::Stopped implies "+
     "realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]) = 0) and (s = StatusType::Bolus implies "+
@@ -190,7 +199,10 @@ package iPCA_Assertions {
     "then AlarmType::basal_overinfusion else if I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = "+
     "true then AlarmType::bolus_overinfusion else if "+
       "I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] "+
-    "= true then AlarmType::square_bolus_overinfusion else AlarmType::No_Alarm >>";
+    "= true then AlarmType::square_bolus_overinfusion else if PS_FAIL() then "+
+    "AlarmType::Power_Supply_Failure else if ALERT_STOP_START() then AlarmType::Alert_Stop_Start "+
+    "else if I[[iPCA_Assertions::DOOR_OPEN,now]] = true then AlarmType::Open_Door else "+
+    "AlarmType::No_Alarm >>";
     doc /* the meaning of each alarm type:  BLESS's enumeration-predicate mapping (a~alarms +=>
       * Pump_Overheated -> PUMP_OVERHEATED, ...), the first literal whose predicate holds; No_Alarm
       * (NO_ALARM) last */}
@@ -210,10 +222,13 @@ package iPCA_Assertions {
     "I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true then WarningType::drug_not_in_library "+
     "else if I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true then "+
     "WarningType::hard_limit_violated else if VOLTAGE_OOR() then WarningType::voltage_oor else if "+
-    "I[[iPCA_Assertions::PRIME_FAIL,now]] = true then WarningType::Priming_Failure else "+
+    "I[[iPCA_Assertions::PRIME_FAIL,now]] = true then WarningType::Priming_Failure else if "+
+    "BTTY_BACKUP() then WarningType::Battery_Backup else if "+
+    "I[[iPCA_Assertions::SECURITY_FAULT,now]] = true then WarningType::Security_Fault else "+
     "WarningType::No_Warning >>";
     doc /* the meaning of each warning type, as ALARM_TYPE's */}
-  @Assert{n="STOP_PUMP"; f="<< STOP_PUMP : : I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true or BTTY_FAIL() or "+
+  @Assert{n="STOP_PUMP"; f="<< STOP_PUMP : : I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true or "+
+    "(BTTY_FAIL() and VOLTAGE_OOR()) or ALERT_STOP_START() or "+
     "I[[iPCA_Assertions::TM_FAIL,now]] = true or I[[iPCA_Assertions::RAM_FAIL,now]] = true or "+
     "I[[iPCA_Assertions::ROM_FAIL,now]] = true or I[[iPCA_Assertions::CPU_FAIL,now]] = true or "+
     "I[[iPCA_Assertions::AIR_IN_LINE,now]] = true or "+
@@ -222,12 +237,16 @@ package iPCA_Assertions {
     "I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>";
     doc /* conditions for stopping the pump;  RAM, ROM and CPU failures added (not in BLESS,
       * 2026-12-08), runtime hardware failures on which Error_Detector halts;  not POST_FAIL,
-      * a power-on self-test failure, before any pumping */}
+      * a power-on self-test failure, before any pumping;  a battery failure only with the power
+      * supply out of range too (R5.4.1(3), 2026-12-29;  BLESS the battery's alone) */}
   @Assert{n="PUMP_KVO"; f="<< PUMP_KVO : : I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true or "+
     "I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true or "+
     "I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true or "+
-    "I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true or LOW_BATTERY() >>";
-    doc /* conditions for pumping at KVO rate */}
+    "I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true or LOW_BATTERY() or "+
+    "I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true or "+
+    "I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";
+    doc /* conditions for pumping at KVO rate;  the last two, of R5.4.1(2)'s table, not in BLESS
+      * (2026-12-29) */}
   @Assert{n="PATIENT_REQUEST_NOT_TOO_SOON"; f="<< PATIENT_REQUEST_NOT_TOO_SOON : x~Instant : I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,x]] = "+
     "true and not (exists t~Instant that seconds(x) - "+
     "realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,x]]) < seconds(t) and seconds(t) < "+
@@ -308,6 +327,12 @@ package iPCA_Assertions {
     "realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]]) >>";}
   @Assert{n="BTTY_FAIL"; f="<< BTTY_FAIL : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) < "+
     "realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]) >>";}
+  @Assert{n="PS_FAIL"; f="<< PS_FAIL : : realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) < "+
+    "realOf(I[[iPCA_Properties::Power_Failure_Voltage,now]]) >>";
+    doc /* the power supply failed (RA(5);  a ghost Boolean until 2026-12-29) */}
+  @Assert{n="BTTY_BACKUP"; f="<< BTTY_BACKUP : : realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) "+
+    "> 0 >>";
+    doc /* the battery supplies the pump (RA(6);  a ghost Boolean until 2026-12-29) */}
   @Assert{n="VOLTAGE_OOR"; f="<< VOLTAGE_OOR : : realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) < "+
     "realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]]) or "+
     "realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) > "+

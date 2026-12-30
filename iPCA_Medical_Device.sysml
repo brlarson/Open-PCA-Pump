@@ -144,6 +144,14 @@ package iPCA_Medical_Device {
         connect sense to sensors_actuators.sense;
     interface :>> ua : iPCA_Feature_Groups::Alarm_iPCA_Connection
         connect safety_subsystem.alarm to gui_subsystem.alarm;
+    // added 2026-12-29:  the control panel, the network interface and the security subsystem to the
+    // safety subsystem
+    interface g_s : iPCA_Feature_Groups::Alarm_Control_iPCA_Connection
+        connect gui_subsystem.to_safety to safety_subsystem.from_panel;
+    interface n_s : iPCA_Feature_Groups::Network_Alarm_Control_iPCA_Connection
+        connect communication_subsystem.to_safety to safety_subsystem.from_network;
+    interface sec_s : EventConnection
+        connect security_subsystem.crypto_control.security_fault to safety_subsystem.security_fault;
     // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
     action forward_act_barcode_illumination : Forward {
       in :>> port_item = act.barcode_illumination.itm;

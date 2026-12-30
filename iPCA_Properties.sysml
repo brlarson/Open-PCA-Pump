@@ -46,6 +46,27 @@ package iPCA_Properties {
     doc /* R6.3.0(6) voltage out-of-range warning;  applies to iPCA_Power::Power_Control */ }
   attribute Minimum_Power_Voltage : Physical_Types::Voltage = 4.0 [SI::V] {
     doc /* applies to iPCA_Power::Power_Control */ }
+  attribute Power_Failure_Voltage : Physical_Types::Voltage = 1.0 [SI::V] {
+    doc /* RA(5):  under this, the power supply has failed, and is not just out of range;  a design
+      * choice (2026-12-29), to be validated;  applies to iPCA_Power::Power_Control */ }
+
+  // alarms and the clinician (2026-12-29)
+
+  attribute Alarm_Pause_Duration_s : Domain::DurationInSeconds = 600.0 as Domain::DurationInSeconds {
+    doc /* 10 minutes, Delta_ap:  how long alarms stay paused (R5.4.3(5));  applies to
+      * iPCA_Safety_Subsystem::Alarm_Signal_Thread */ }
+  attribute Alert_Sequence_Period_s : Domain::DurationInSeconds = 600.0 as Domain::DurationInSeconds {
+    doc /* 10 minutes:  three alert-stop-start sequences in it stop the pump (R5.5.0(18));  applies
+      * to iPCA_Safety_Subsystem::Alert_Sequence_Watcher */ }
+  attribute Inactivity_Timeout_s : Domain::DurationInSeconds = 180.0 as Domain::DurationInSeconds {
+    doc /* 3 minutes, Delta_to:  how long an authenticated clinician may do nothing (RA(4));
+      * applies to iPCA_Operation_Threads::Clinician_Bolus_Authorizer */ }
+  attribute Inactivity_Display_s : Domain::DurationInSeconds = 3.0 as Domain::DurationInSeconds {
+    doc /* Delta_dt:  how long "inactivity timeout" is displayed (RA(4)) */ }
+  attribute Network_Timeout_s : Domain::DurationInSeconds = 30.0 as Domain::DurationInSeconds {
+    doc /* with no message from the network this long, its connection is lost (R5.4.4(2)).  The
+      * Requirements give no figure:  a design choice (2026-12-29), to be validated;  applies to
+      * iPCA_Communication::iPCA_Network_Interface_Thread */ }
 
   // drug flow
 

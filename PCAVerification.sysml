@@ -424,8 +424,8 @@ package PCAVerification {
         "PO/PBC_0.po Patient_Bolus_Checker.i::toosoon",
         "PO/SYS_0.po Operation_Thread_Group.i::rcprnts",
         "PO/SYS_0.po Operation_Thread_Group.i::mtbb_value",
-        "PO/SYS_0.po PCA_Function.i::o_g_7",
-        "PO/SYS_0.po PCA_Function.i::o_g_8");
+        "PO/SYS_0.po PCA_Function.i::o_g_8",
+        "PO/SYS_0.po PCA_Function.i::o_g_9");
   }
 
   verification <'V4.2.0(4)'> verify_maximum_VTBI : PCA_VCP {
@@ -484,11 +484,11 @@ package PCAVerification {
     doc /* Request a bolus as often as allowed.  actualValue:  the drug infused in the hour ending
       * at each sample, until the pump goes to the KVO rate.
       * Proved:  Max_Drug_Per_Hour_Watcher warns when the drug infused in the last hour, sampled
-      * each second, has reached the prescribed limit;  on the maximum dose warning
-      * Alarm_Thread, in normal, asks for the KVO rate, which Rate_Controller then commands.
-      * Patient_Bolus_Checker withholds a bolus that would take the hour's total past the limit.
-      * What the KVO rate adds once the limit is reached is allowed (R4.2.0(5), decided
-      * 2026-12-29), and does not count against the criterion. */
+      * each second, has reached the prescribed limit;  on the maximum dose warning Alarm_Thread
+      * asks for the KVO rate, which Rate_Controller then commands. Patient_Bolus_Checker
+      * withholds a bolus that would take the hour's total past the limit. What the KVO rate
+      * adds once the limit is reached is allowed (R4.2.0(5), decided 2026-12-29), and does not
+      * count against the criterion. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::patient_bolus_max_dose_warning; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
@@ -512,13 +512,13 @@ package PCAVerification {
 
   verification <'V4.2.0(5)-warning'> verify_patient_bolus_max_dose_warning_warning : PCA_VCP {
     doc /* Request a bolus with ever more drug infused in the last hour.  actualValue:  that volume
-      * with the bolus's VTBI added;  alarmed:  the bolus is withheld and the max dose
-      * warning is issued.  The pump goes on at its rate, basal or the clinician's bolus's.
+      * with the bolus's VTBI added;  alarmed:  the bolus is withheld and the max dose warning
+      * is issued.  The pump goes on at its rate, basal or the clinician's bolus's.
       * Proved:  Patient_Bolus_Checker passes on a request only if the drug infused in the last
       * hour, as Max_Drug_Per_Hour_Watcher last totaled it, and the bolus's VTBI together do not
       * pass the prescribed limit, and otherwise withholds the bolus (bolus_withheld);  what
-      * Alarm_Thread assumes of bolus_withheld holds when it is sent;  and Alarm_Thread, in normal,
-      * warns of it and stays in normal, where it still hears the limit reached.
+      * Alarm_Thread assumes of bolus_withheld holds when it is sent;  and Alarm_Thread warns of
+      * it, and still hears the limit reached.
       * By inspection:  that transition (bw) sends no pump rate, and bolus_withheld is not
       * connected to Rate_Controller, so the rate is unchanged. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
@@ -544,7 +544,7 @@ package PCAVerification {
         "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::slide",
         "PO/SYS_0.po PCA_Function.i::o_s_6",
         "PO/AT_0.po Alarm_Thread.i::bw",
-        "PO/AT_0.po Alarm_Thread.i::reset_normal");
+        "PO/AT_0.po Alarm_Thread.i::clear");
   }
 
   verification <'V4.2.0(6)'> verify_alarm_stops_patient_requested_bolus : PCA_VCP {
@@ -710,7 +710,7 @@ package PCAVerification {
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : ISQBase::DurationValue = 6 [SI::h];
     }
-    attribute :>> proof = ("PCA.PCA_correct");
+    attribute :>> proof = "PCA.PCA_correct";
     attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::square_bolus",
         "PO/PCA_0.po Rate_Controller.i::square_refused");
   }
@@ -741,8 +741,8 @@ package PCAVerification {
       * hour ending at each sample;  alarmed:  the bolus is halted, the pump goes to KVO and the
       * max dose warning is issued.
       * Proved:  Max_Drug_Per_Hour_Watcher warns when the drug infused in the last hour, sampled
-      * each second, has reached the prescribed limit;  on the maximum dose warning
-      * Alarm_Thread, in normal, asks for the KVO rate, which Rate_Controller then commands. */
+      * each second, has reached the prescribed limit;  on the maximum dose warning Alarm_Thread
+      * asks for the KVO rate, which Rate_Controller then commands. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::clinician_bolus_max_dose_warning; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
@@ -863,10 +863,11 @@ package PCAVerification {
         "StopButton.stop_commands_zero");
     attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::er",
         "PO/AT_0.po Alarm_Thread.i::ph",
-        "PO/AT_0.po Alarm_Thread.i::d",
+        "PO/AT_0.po Alarm_Thread.i::np",
         "PO/AT_0.po Alarm_Thread.i::uso",
         "PO/AT_0.po Alarm_Thread.i::dso",
         "PO/AT_0.po Alarm_Thread.i::bub",
+        "PO/AT_0.po Alarm_Thread.i::ass",
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure",
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely",
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure",
@@ -932,25 +933,38 @@ package PCAVerification {
   verification <'V5.4.0(1)'> verify_issue_alarms_and_warnings : PCA_VCP {
     doc /* Raise in turn each condition of Table PCA Pump Alarm Priority and Alarm Pump Rate.
       * Expected:  its alarm or warning is issued each time.
-      * Proved:  each transition Alarm_Thread takes sends the alarm or warning of the condition
-      * it was dispatched on.
-      * Gap:  Alarm_Thread never reads voltage_oor, drug_not_in_library or security_fault. */
+      * Proved:  each transition Alarm_Thread takes on a condition sends the alarm or warning of
+      * that condition.
+      * By inspection:  it hears every condition in its one listening state, whatever alarm or
+      * warning it has issued;  those a sensor or watcher reports repeatedly it issues once,
+      * until the alarms are reset or the stop button is pressed.
+      * Limits:  no power (neither battery nor supply usable) has no alarm of its own, only
+      * those of its two parts. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::issue_alarms_and_warnings; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = "AT.AT_correct";
     attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::md",
+        "PO/AT_0.po Alarm_Thread.i::bw",
         "PO/AT_0.po Alarm_Thread.i::hlv",
+        "PO/AT_0.po Alarm_Thread.i::dnl",
+        "PO/AT_0.po Alarm_Thread.i::sec",
         "PO/AT_0.po Alarm_Thread.i::er",
         "PO/AT_0.po Alarm_Thread.i::lr",
         "PO/AT_0.po Alarm_Thread.i::pf",
         "PO/AT_0.po Alarm_Thread.i::ph",
         "PO/AT_0.po Alarm_Thread.i::d",
         "PO/AT_0.po Alarm_Thread.i::btlo",
+        "PO/AT_0.po Alarm_Thread.i::voo",
+        "PO/AT_0.po Alarm_Thread.i::psf",
+        "PO/AT_0.po Alarm_Thread.i::bbu",
         "PO/AT_0.po Alarm_Thread.i::uso",
         "PO/AT_0.po Alarm_Thread.i::dso",
         "PO/AT_0.po Alarm_Thread.i::bub",
+        "PO/AT_0.po Alarm_Thread.i::door",
+        "PO/AT_0.po Alarm_Thread.i::ass",
+        "PO/AT_0.po Alarm_Thread.i::lp",
         "PO/AT_0.po Alarm_Thread.i::baso",
         "PO/AT_0.po Alarm_Thread.i::bolo",
         "PO/AT_0.po Alarm_Thread.i::sbo",
@@ -965,11 +979,11 @@ package PCAVerification {
       * issued.
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a basal over-infusion if every
       * sample over more than 5 minutes, the setting not changing, was more than 0.5 ml/hr over
-      * the setting; and if it reports none, there is none.  When it is reported to it in
-      * normal, Alarm_Thread issues the alarm and asks for the KVO rate.
+      * the setting; and if it reports none, there is none.  When it is reported to it,
+      * Alarm_Thread issues the alarm and asks for the KVO rate.
       * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
-      * periods;  while Alarm_Thread has another alarm or warning it does not hear of this one,
-      * which is reported at each period it lasts, until it is back in normal. */
+      * periods;  Alarm_Thread announces it once, though it is reported at each period it lasts,
+      * until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::basal_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
@@ -995,11 +1009,11 @@ package PCAVerification {
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a basal over-infusion if the
       * measured flow is more than twice the setting, and over tolerance, the mode and setting
       * having been the same for 1 second; and if it reports none, there is none.  When it is
-      * reported to it in normal, Alarm_Thread issues the alarm and asks for the KVO rate.
+      * reported to it, Alarm_Thread issues the alarm and asks for the KVO rate.
       * Limits:  a flow is not taken to be free in the first second after the mode or setting
-      * changes, for it takes time to follow (a design choice);  while Alarm_Thread has another
-      * alarm or warning it does not hear of this one, which is reported at each period it
-      * lasts, until it is back in normal. */
+      * changes, for it takes time to follow (a design choice);  Alarm_Thread announces it once,
+      * though it is reported at each period it lasts, until the alarms are reset or the stop
+      * button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::basal_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
@@ -1025,12 +1039,12 @@ package PCAVerification {
       * issued.
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a basal under-infusion if every
       * sample over more than 5 minutes, the setting not changing, was more than 0.5 ml/hr under
-      * the setting; and if it reports none, there is none.  When it is reported to it in
-      * normal, Alarm_Thread issues the warning.
+      * the setting; and if it reports none, there is none.  When it is reported to it,
+      * Alarm_Thread issues the warning.
       * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
       * periods;  no flow is that far under a setting of 0.5 ml/hr or less, for which only a
-      * stopped flow is reported;  while Alarm_Thread has another alarm or warning it does not
-      * hear of this one, which is reported at each period it lasts, until it is back in normal. */
+      * stopped flow is reported;  Alarm_Thread announces it once, though it is reported at each
+      * period it lasts, until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::basal_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
@@ -1056,12 +1070,11 @@ package PCAVerification {
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a basal under-infusion if the
       * measured flow is none the sensor can tell, at most 0.1 ml/hr, when the setting is over
       * 0.2 ml/hr, the mode and setting having been the same for 1 second; and if it reports
-      * none, there is none.  When it is reported to it in normal, Alarm_Thread issues the
-      * warning.
+      * none, there is none.  When it is reported to it, Alarm_Thread issues the warning.
       * Limits:  a flow is not taken to be stopped in the first second after the mode or setting
-      * changes, for it takes time to follow (a design choice);  while Alarm_Thread has another
-      * alarm or warning it does not hear of this one, which is reported at each period it
-      * lasts, until it is back in normal. */
+      * changes, for it takes time to follow (a design choice);  Alarm_Thread announces it once,
+      * though it is reported at each period it lasts, until the alarms are reset or the stop
+      * button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::basal_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
@@ -1088,10 +1101,10 @@ package PCAVerification {
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a patient's bolus over-infusion
       * if every sample over more than 10 seconds, the setting not changing, was more than 0.5
       * ml/hr over the setting; and if it reports none, there is none.  When it is reported to
-      * it in normal, Alarm_Thread issues the alarm and asks for the KVO rate.
+      * it, Alarm_Thread issues the alarm and asks for the KVO rate.
       * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
-      * periods;  while Alarm_Thread has another alarm or warning it does not hear of this one,
-      * which is reported at each period it lasts, until it is back in normal. */
+      * periods;  Alarm_Thread announces it once, though it is reported at each period it lasts,
+      * until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::bolus_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
@@ -1117,11 +1130,11 @@ package PCAVerification {
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a patient's bolus over-infusion
       * if the measured flow is more than twice the setting, and over tolerance, the mode and
       * setting having been the same for 1 second; and if it reports none, there is none.  When
-      * it is reported to it in normal, Alarm_Thread issues the alarm and asks for the KVO rate.
+      * it is reported to it, Alarm_Thread issues the alarm and asks for the KVO rate.
       * Limits:  a flow is not taken to be free in the first second after the mode or setting
-      * changes, for it takes time to follow (a design choice);  while Alarm_Thread has another
-      * alarm or warning it does not hear of this one, which is reported at each period it
-      * lasts, until it is back in normal. */
+      * changes, for it takes time to follow (a design choice);  Alarm_Thread announces it once,
+      * though it is reported at each period it lasts, until the alarms are reset or the stop
+      * button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::bolus_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
@@ -1148,11 +1161,11 @@ package PCAVerification {
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a patient's bolus under-
       * infusion if every sample over more than 10 seconds, the setting not changing, was more
       * than 0.5 ml/hr under the setting; and if it reports none, there is none.  When it is
-      * reported to it in normal, Alarm_Thread issues the warning.
+      * reported to it, Alarm_Thread issues the warning.
       * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
       * periods;  no flow is that far under a setting of 0.5 ml/hr or less, for which only a
-      * stopped flow is reported;  while Alarm_Thread has another alarm or warning it does not
-      * hear of this one, which is reported at each period it lasts, until it is back in normal. */
+      * stopped flow is reported;  Alarm_Thread announces it once, though it is reported at each
+      * period it lasts, until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::bolus_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
@@ -1178,12 +1191,12 @@ package PCAVerification {
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a patient's bolus under-
       * infusion if the measured flow is none the sensor can tell, at most 0.1 ml/hr, when the
       * setting is over 0.2 ml/hr, the mode and setting having been the same for 1 second; and
-      * if it reports none, there is none.  When it is reported to it in normal, Alarm_Thread
-      * issues the warning.
+      * if it reports none, there is none.  When it is reported to it, Alarm_Thread issues the
+      * warning.
       * Limits:  a flow is not taken to be stopped in the first second after the mode or setting
-      * changes, for it takes time to follow (a design choice);  while Alarm_Thread has another
-      * alarm or warning it does not hear of this one, which is reported at each period it
-      * lasts, until it is back in normal. */
+      * changes, for it takes time to follow (a design choice);  Alarm_Thread announces it once,
+      * though it is reported at each period it lasts, until the alarms are reset or the stop
+      * button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::bolus_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
@@ -1210,10 +1223,10 @@ package PCAVerification {
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a clinician's bolus over-
       * infusion if every sample over more than 1 minute, the setting not changing, was more
       * than 0.5 ml/hr over the setting; and if it reports none, there is none.  When it is
-      * reported to it in normal, Alarm_Thread issues the alarm and asks for the KVO rate.
+      * reported to it, Alarm_Thread issues the alarm and asks for the KVO rate.
       * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
-      * periods;  while Alarm_Thread has another alarm or warning it does not hear of this one,
-      * which is reported at each period it lasts, until it is back in normal. */
+      * periods;  Alarm_Thread announces it once, though it is reported at each period it lasts,
+      * until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::square_bolus_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
@@ -1239,12 +1252,12 @@ package PCAVerification {
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a clinician's bolus over-
       * infusion if the measured flow is more than twice the setting, and over tolerance, the
       * mode and setting having been the same for 1 second; and if it reports none, there is
-      * none.  When it is reported to it in normal, Alarm_Thread issues the alarm and asks for
-      * the KVO rate.
+      * none.  When it is reported to it, Alarm_Thread issues the alarm and asks for the KVO
+      * rate.
       * Limits:  a flow is not taken to be free in the first second after the mode or setting
-      * changes, for it takes time to follow (a design choice);  while Alarm_Thread has another
-      * alarm or warning it does not hear of this one, which is reported at each period it
-      * lasts, until it is back in normal. */
+      * changes, for it takes time to follow (a design choice);  Alarm_Thread announces it once,
+      * though it is reported at each period it lasts, until the alarms are reset or the stop
+      * button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::square_bolus_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
@@ -1271,11 +1284,11 @@ package PCAVerification {
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a clinician's bolus under-
       * infusion if every sample over more than 1 minute, the setting not changing, was more
       * than 0.5 ml/hr under the setting; and if it reports none, there is none.  When it is
-      * reported to it in normal, Alarm_Thread issues the warning.
+      * reported to it, Alarm_Thread issues the warning.
       * Limits:  a test must allow for the sensor's tolerance, 0.1 ml/hr (R5.1.0(1)), and two
       * periods;  no flow is that far under a setting of 0.5 ml/hr or less, for which only a
-      * stopped flow is reported;  while Alarm_Thread has another alarm or warning it does not
-      * hear of this one, which is reported at each period it lasts, until it is back in normal. */
+      * stopped flow is reported;  Alarm_Thread announces it once, though it is reported at each
+      * period it lasts, until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::square_bolus_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
@@ -1301,12 +1314,12 @@ package PCAVerification {
       * Proved:  at each period, 5 ms, Flow_Rate_Checker reports a clinician's bolus under-
       * infusion if the measured flow is none the sensor can tell, at most 0.1 ml/hr, when the
       * setting is over 0.2 ml/hr, the mode and setting having been the same for 1 second; and
-      * if it reports none, there is none.  When it is reported to it in normal, Alarm_Thread
-      * issues the warning.
+      * if it reports none, there is none.  When it is reported to it, Alarm_Thread issues the
+      * warning.
       * Limits:  a flow is not taken to be stopped in the first second after the mode or setting
-      * changes, for it takes time to follow (a design choice);  while Alarm_Thread has another
-      * alarm or warning it does not hear of this one, which is reported at each period it
-      * lasts, until it is back in normal. */
+      * changes, for it takes time to follow (a design choice);  Alarm_Thread announces it once,
+      * though it is reported at each period it lasts, until the alarms are reset or the stop
+      * button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::square_bolus_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
@@ -1357,11 +1370,10 @@ package PCAVerification {
     doc /* Raise in turn each alarm and warning of Table PCA Pump Alarm Priority and Alarm Pump
       * Rate.  Expected:  the pump goes to the table's rate each time.
       * Proved:  Alarm_Thread stops the pump for the alarms whose rate is off, and asks for the
-      * KVO rate for over-infusion, maximum dose reached and low battery, those of the table
-      * Alarm_Thread hears.
-      * By inspection:  for a patient's bolus withheld it only warns, and the rate goes on.
-      * Gap:  the low-reservoir warning does not reduce the rate to KVO, as the table has it;
-      * and alert-stop-start and long pause are not detected. */
+      * KVO rate for over-infusion, maximum dose reached, low battery, low reservoir and long
+      * pause;  Rate_Controller then commands it.
+      * By inspection:  for the others, a patient's bolus withheld and an open door among them,
+      * it sends no pump rate, and the rate goes on. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::alarm_pump_rate; }
     attribute :>> actualValue : Boolean;
@@ -1371,17 +1383,18 @@ package PCAVerification {
         "PCA.PCA_correct");
     attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::er",
         "PO/AT_0.po Alarm_Thread.i::ph",
-        "PO/AT_0.po Alarm_Thread.i::d",
+        "PO/AT_0.po Alarm_Thread.i::np",
         "PO/AT_0.po Alarm_Thread.i::uso",
         "PO/AT_0.po Alarm_Thread.i::dso",
         "PO/AT_0.po Alarm_Thread.i::bub",
+        "PO/AT_0.po Alarm_Thread.i::ass",
         "PO/AT_0.po Alarm_Thread.i::md",
-        "PO/AT_0.po Alarm_Thread.i::bw",
         "PO/AT_0.po Alarm_Thread.i::baso",
         "PO/AT_0.po Alarm_Thread.i::bolo",
         "PO/AT_0.po Alarm_Thread.i::sbo",
         "PO/AT_0.po Alarm_Thread.i::btlo",
         "PO/AT_0.po Alarm_Thread.i::lr",
+        "PO/AT_0.po Alarm_Thread.i::lp",
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure",
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely",
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure",
@@ -1399,15 +1412,25 @@ package PCAVerification {
   verification <'V5.4.1(3)'> verify_power_and_battery_failure : PCA_VCP {
     doc /* Fail the battery, the mains and both.  Expected:  the pump stops only when both have
       * failed, and otherwise goes on at its previous rate.
-      * Proved:  Alarm_Thread stops the pump on a defective battery.
-      * Gap:  it does so whether or not the mains supplies the pump, so this case fails. */
+      * Proved:  Power_Control sends no_power only when the battery is defective and the
+      * supply's voltage is out of range, and on it Alarm_Thread stops the pump.
+      * By inspection:  on a defective battery, a supply failure or a supply voltage out of
+      * range alone it sends no pump rate, so the rate goes on.
+      * Limits:  a battery low but not defective takes the pump to the KVO rate, whatever the
+      * supply, as Table PCA Pump Alarm Priority and Alarm Pump Rate has it;  Power_Control
+      * samples once a minute. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::power_and_battery_failure; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
-    attribute :>> proof = ("AT.AT_correct",
+    attribute :>> proof = ("PWC.PWC_correct",
+        "AT.AT_correct",
         "StopPump.alarm_thread_halts");
-    attribute :>> po = "PO/AT_0.po Alarm_Thread.i::d";
+    attribute :>> po = ("PO/PWC_0.po Power_Control.i::bbc1",
+        "PO/AT_0.po Alarm_Thread.i::np",
+        "PO/AT_0.po Alarm_Thread.i::d",
+        "PO/AT_0.po Alarm_Thread.i::psf",
+        "PO/AT_0.po Alarm_Thread.i::voo");
   }
 
 
@@ -1539,8 +1562,10 @@ package PCAVerification {
   verification <'V5.4.3(5)'> verify_paused_alarms_reactivate : PCA_VCP {
     doc /* Pause the audible alarms during an alarm.  actualValue:  the time until they sound
       * again.
-      * Gap:  the design has no timer for the pause. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * Proved:  Alarm_Signal_Thread, 10 minutes after it paused the alarm signals, turns them
+      * on again (Alarm_Pause_Duration_s).
+      * Limits:  that the panel's sound follows the thread's signal is not modeled. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::paused_alarms_reactivate; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : ToleranceCriterion {
@@ -1548,6 +1573,9 @@ package PCAVerification {
       attribute :>> tolerance : ISQBase::DurationValue {
         doc /* the Requirements give none:  to be chosen */ }
     }
+    attribute :>> proof = "ASG.ASG_correct";
+    attribute :>> po = ("PO/ASG_0.po Alarm_Signal_Thread.i::pause",
+        "PO/ASG_0.po Alarm_Signal_Thread.i::pause_ends");
   }
 
 
@@ -1555,22 +1583,63 @@ package PCAVerification {
   verification <'V5.4.4(1)'> verify_alarms_in_order : PCA_VCP {
     doc /* Raise several alarms at known times.  Expected:  they are issued in the order they
       * occurred.
-      * Gap:  Alarm_Thread, once it has issued an alarm, does not hear every later one, so a
-      * second hazard may not be announced. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * Proved:  each transition Alarm_Thread takes on a condition sends that condition's alarm
+      * or warning.
+      * By inspection:  it hears every condition in its one listening state, to which each such
+      * transition returns, so none is missed for an earlier one;  it issues them in the order
+      * it is dispatched on them.
+      * Limits:  events that arrive at the same instant, at different ports, have no order. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::alarms_in_order; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::md",
+        "PO/AT_0.po Alarm_Thread.i::bw",
+        "PO/AT_0.po Alarm_Thread.i::hlv",
+        "PO/AT_0.po Alarm_Thread.i::dnl",
+        "PO/AT_0.po Alarm_Thread.i::sec",
+        "PO/AT_0.po Alarm_Thread.i::er",
+        "PO/AT_0.po Alarm_Thread.i::lr",
+        "PO/AT_0.po Alarm_Thread.i::pf",
+        "PO/AT_0.po Alarm_Thread.i::ph",
+        "PO/AT_0.po Alarm_Thread.i::d",
+        "PO/AT_0.po Alarm_Thread.i::btlo",
+        "PO/AT_0.po Alarm_Thread.i::voo",
+        "PO/AT_0.po Alarm_Thread.i::psf",
+        "PO/AT_0.po Alarm_Thread.i::bbu",
+        "PO/AT_0.po Alarm_Thread.i::uso",
+        "PO/AT_0.po Alarm_Thread.i::dso",
+        "PO/AT_0.po Alarm_Thread.i::bub",
+        "PO/AT_0.po Alarm_Thread.i::door",
+        "PO/AT_0.po Alarm_Thread.i::ass",
+        "PO/AT_0.po Alarm_Thread.i::lp",
+        "PO/AT_0.po Alarm_Thread.i::baso",
+        "PO/AT_0.po Alarm_Thread.i::bolo",
+        "PO/AT_0.po Alarm_Thread.i::sbo",
+        "PO/AT_0.po Alarm_Thread.i::basu",
+        "PO/AT_0.po Alarm_Thread.i::bolu",
+        "PO/AT_0.po Alarm_Thread.i::sbu");
   }
 
   verification <'V5.4.4(2)'> verify_network_loss_reactivates_alarms : PCA_VCP {
     doc /* Pause the alarms through the network interface, then disconnect the network.  Expected:
       * they sound again.
-      * Gap:  nothing in the design detects loss of the network. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * Proved:  Alarm_Signal_Thread, told that the network is lost, turns the alarm signals on
+      * again if they were paused or silenced through the network.
+      * By inspection:  iPCA_Network_Interface_Thread reports the network lost 30 seconds after
+      * the last message from it (Network_Timeout_s, a design choice).
+      * Gap:  nothing in the design yet sends that thread a message from the network, so it
+      * never finds the network to lose. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::network_loss_reactivates_alarms; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "ASG.ASG_correct";
+    attribute :>> po = ("PO/ASG_0.po Alarm_Signal_Thread.i::network_lost_paused",
+        "PO/ASG_0.po Alarm_Signal_Thread.i::reactivate_paused",
+        "PO/ASG_0.po Alarm_Signal_Thread.i::network_lost_silenced",
+        "PO/ASG_0.po Alarm_Signal_Thread.i::reactivate_silenced");
   }
 
 
@@ -1676,15 +1745,15 @@ package PCAVerification {
     attribute :>> po = ("PO/PC_0.po Prescription_Checker.i::badsoft",
         "PO/PC_0.po Prescription_Checker.i::yessoft",
         "PO/PC_0.po Prescription_Checker.i::nosoft",
-        "PO/SYS_0.po PCA_Function.i::o_g_16",
-        "PO/SYS_0.po PCA_Function.i::o_g_18");
+        "PO/SYS_0.po PCA_Function.i::o_g_19",
+        "PO/SYS_0.po PCA_Function.i::o_g_21");
   }
 
   verification <'V5.5.0(10)'> verify_hard_limit : PCA_VCP {
     doc /* Scan a prescription outside a hard limit.  Expected:  it is rejected, visibly and
       * audibly.
       * Proved:  no prescription outside a hard limit is approved, and the violation is reported
-      * to Alarm_Thread, which in normal issues its warning. */
+      * to Alarm_Thread, which issues its warning. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::hard_limit; }
     attribute :>> actualValue : Boolean;
@@ -1716,39 +1785,62 @@ package PCAVerification {
 
   verification <'V5.5.0(13)'> verify_stop_silences_alarms : PCA_VCP {
     doc /* Press the stop button during an alarm, and while alarms are inactivated.  Expected:
-      * every alarm falls silent and the inactivation ends. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * every alarm falls silent and the inactivation ends.
+      * Proved:  on the stop button Alarm_Thread clears its alarm and warning, and
+      * Alarm_Signal_Thread, if the alarm signals were paused or silenced, turns them on again.
+      * Limits:  that the panel falls silent when the alarm is cleared is not modeled. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::stop_silences_alarms; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("AT.AT_correct",
+        "ASG.ASG_correct");
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::clear",
+        "PO/ASG_0.po Alarm_Signal_Thread.i::stop_paused",
+        "PO/ASG_0.po Alarm_Signal_Thread.i::stop_silenced");
   }
 
   verification <'V5.5.0(14)'> verify_inactivate_audible_alarms_indefinitely : PCA_VCP {
     doc /* Inactivate the audible alarms indefinitely at the control panel, then raise an alarm.
-      * Expected:  it is shown but not heard. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * Expected:  it is shown but not heard.
+      * Proved:  Alarm_Signal_Thread, when the clinician chooses to turn the alarm signals off,
+      * puts that out to the panel;  no time ends it.
+      * Limits:  that the panel's sound follows the thread's signal is not modeled. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::inactivate_audible_alarms_indefinitely; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "ASG.ASG_correct";
+    attribute :>> po = "PO/ASG_0.po Alarm_Signal_Thread.i::turn_off";
   }
 
   verification <'V5.5.0(15)'> verify_inactivate_audible_alarms_temporarily : PCA_VCP {
     doc /* Pause the audible alarms at the control panel, then raise an alarm.  Expected:  it is
       * shown but not heard until the pause ends.
-      * Gap:  the design has no timer for the pause. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * Proved:  Alarm_Signal_Thread, when the clinician chooses to pause the alarm signals,
+      * puts that out to the panel, and 10 minutes later turns them on again.
+      * Limits:  that the panel's sound follows the thread's signal is not modeled. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::inactivate_audible_alarms_temporarily; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "ASG.ASG_correct";
+    attribute :>> po = ("PO/ASG_0.po Alarm_Signal_Thread.i::pause",
+        "PO/ASG_0.po Alarm_Signal_Thread.i::pause_ends");
   }
 
   verification <'V5.5.0(16)'> verify_cancel_alarm_signal_inactivation : PCA_VCP {
     doc /* Inactivate the audible alarms, then cancel it, during an alarm.  Expected:  the alarm is
-      * heard again. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * heard again.
+      * Proved:  Alarm_Signal_Thread, when the clinician chooses to turn the alarm signals on,
+      * puts that out to the panel.
+      * Limits:  that the panel's sound follows the thread's signal is not modeled. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::cancel_alarm_signal_inactivation; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "ASG.ASG_correct";
+    attribute :>> po = "PO/ASG_0.po Alarm_Signal_Thread.i::turn_on";
   }
 
   verification <'V5.5.0(17)'> verify_inactive_auditory_alarm_symbol : PCA_VCP {
@@ -1763,13 +1855,25 @@ package PCAVerification {
   verification <'V5.5.0(18)'> verify_alert_stop_start_sequence : PCA_VCP {
     doc /* Repeat the same alert, stop and start.  actualValue:  how many times in ten minutes;
       * alarmed:  infusion stops and an audible alarm sounds.
-      * Gap:  nothing in the design counts the sequence (ALERT_STOP_START is false). */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * Proved:  Alert_Sequence_Watcher sends alert_stop_start only when the last three
+      * sequences of alert, stop and start were completed within 10 minutes;  that event arrives
+      * at Alarm_Thread, which issues its alarm and stops the pump.
+      * Limits:  the sequences of any alerts are counted together, not only those of the same
+      * one, so the pump may stop sooner than the requirement asks, never later. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::alert_stop_start_sequence; }
     attribute :>> actualValue : Natural;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : Natural = 2;
     }
+    attribute :>> proof = ("ASW.ASW_correct",
+        "AlertSequence.third_reaches",
+        "AT.AT_correct",
+        "StopPump.alarm_thread_halts");
+    attribute :>> po = ("PO/ASW_0.po Alert_Sequence_Watcher.i::third",
+        "PO/ASW_0.po Alert_Sequence_Watcher.i::third_alerted",
+        "PO/SYS_0.po PCA_Alarm_Process.i::sqs",
+        "PO/AT_0.po Alarm_Thread.i::ass");
   }
 
   verification <'V5.5.0(19)'> verify_sound_of_audible_alarm : PCA_VCP {
@@ -1868,12 +1972,43 @@ package PCAVerification {
   verification <'V5.6.0(2)'> verify_fault_log : PCA_VCP {
     doc /* Raise each fault, then read the fault log.  Expected:  each fault and its alarm or alert
       * are there.
-      * Gap:  Alarm_Thread, the one source connected to the fault log, never sends via
-      * log_fault. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * Proved:  each transition of Alarm_Thread that issues an alarm or warning makes a fault
+      * record with it.
+      * By inspection:  it then sends the record, with the time, to the fault log;  the error detector
+      * sends its own there.
+      * Limits:  the log itself has no behavior in the design;  a fault reported repeatedly is
+      * recorded once, until the alarms are reset or the stop button is pressed. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::fault_log; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::md",
+        "PO/AT_0.po Alarm_Thread.i::bw",
+        "PO/AT_0.po Alarm_Thread.i::hlv",
+        "PO/AT_0.po Alarm_Thread.i::dnl",
+        "PO/AT_0.po Alarm_Thread.i::sec",
+        "PO/AT_0.po Alarm_Thread.i::er",
+        "PO/AT_0.po Alarm_Thread.i::lr",
+        "PO/AT_0.po Alarm_Thread.i::pf",
+        "PO/AT_0.po Alarm_Thread.i::ph",
+        "PO/AT_0.po Alarm_Thread.i::d",
+        "PO/AT_0.po Alarm_Thread.i::btlo",
+        "PO/AT_0.po Alarm_Thread.i::voo",
+        "PO/AT_0.po Alarm_Thread.i::psf",
+        "PO/AT_0.po Alarm_Thread.i::bbu",
+        "PO/AT_0.po Alarm_Thread.i::uso",
+        "PO/AT_0.po Alarm_Thread.i::dso",
+        "PO/AT_0.po Alarm_Thread.i::bub",
+        "PO/AT_0.po Alarm_Thread.i::door",
+        "PO/AT_0.po Alarm_Thread.i::ass",
+        "PO/AT_0.po Alarm_Thread.i::lp",
+        "PO/AT_0.po Alarm_Thread.i::baso",
+        "PO/AT_0.po Alarm_Thread.i::bolo",
+        "PO/AT_0.po Alarm_Thread.i::sbo",
+        "PO/AT_0.po Alarm_Thread.i::basu",
+        "PO/AT_0.po Alarm_Thread.i::bolu",
+        "PO/AT_0.po Alarm_Thread.i::sbu");
   }
 
   verification <'V5.6.0(3)'> verify_time_stamp : PCA_VCP {
@@ -2114,8 +2249,8 @@ package PCAVerification {
   verification <'V5.8.0(9)'> verify_low_reservoir_warning : PCA_VCP {
     doc /* Infuse until the reservoir is nearly empty.  actualValue:  the volume the reservoir
       * measures;  alarmed:  the low-reservoir warning is issued.
-      * Proved:  when the reservoir reports it is low, in normal, Alarm_Thread issues the
-      * warning.
+      * Proved:  when the reservoir reports it is low, Alarm_Thread issues the warning, and asks
+      * for the KVO rate.
       * Gap:  the design's reservoir has no behavior:  the volume at which it reports is not
       * modeled. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
@@ -2143,14 +2278,7 @@ package PCAVerification {
     }
     attribute :>> proof = ("AT.AT_correct",
         "StopPump.alarm_thread_halts");
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::er",
-        "PO/AT_0.po Alarm_Thread.i::er_low",
-        "PO/AT_0.po Alarm_Thread.i::er_max",
-        "PO/AT_0.po Alarm_Thread.i::er_hard",
-        "PO/AT_0.po Alarm_Thread.i::er_prime",
-        "PO/AT_0.po Alarm_Thread.i::er_btty",
-        "PO/AT_0.po Alarm_Thread.i::er_over",
-        "PO/AT_0.po Alarm_Thread.i::er_under");
+    attribute :>> po = "PO/AT_0.po Alarm_Thread.i::er";
   }
 
 
@@ -2203,18 +2331,19 @@ package PCAVerification {
     doc /* Scan a prescription whose drug is not in the library.  Expected:  the user interface
       * says so, the fault log records it, and the pump remains stopped.
       * Proved:  no_drug_found is sent only when no record of the library has the drug's code,
-      * and the prescription is then not approved.
-      * Gap:  Alarm_Thread never reads drug_not_in_library, nor sends via log_fault, so no fault
-      * is logged. */
+      * and the prescription is then not approved;  told of it, Alarm_Thread issues the warning
+      * and makes the fault record, which it sends to the fault log. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::unknown_drug; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("DL.DL_correct",
-        "PC.PC_correct");
+        "PC.PC_correct",
+        "AT.AT_correct");
     attribute :>> po = ("PO/DL_0.po Drug_Library_Thread.i::dlt3",
         "PO/PC_0.po Prescription_Checker.i::dnil",
-        "PO/SYS_0.po Operation_Process.i::ndf_2");
+        "PO/SYS_0.po Operation_Process.i::ndf_2",
+        "PO/AT_0.po Alarm_Thread.i::dnl");
   }
 
 
@@ -2290,14 +2419,7 @@ package PCAVerification {
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("AT.AT_correct",
         "StopPump.alarm_thread_halts");
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::bub",
-        "PO/AT_0.po Alarm_Thread.i::bub_low",
-        "PO/AT_0.po Alarm_Thread.i::bub_max",
-        "PO/AT_0.po Alarm_Thread.i::bub_hard",
-        "PO/AT_0.po Alarm_Thread.i::bub_prime",
-        "PO/AT_0.po Alarm_Thread.i::bub_btty",
-        "PO/AT_0.po Alarm_Thread.i::bub_over",
-        "PO/AT_0.po Alarm_Thread.i::bub_under");
+    attribute :>> po = "PO/AT_0.po Alarm_Thread.i::bub";
   }
 
   verification <'V6.2.0(4)'> verify_upstream_occlusion_alarm : PCA_VCP {
@@ -2314,14 +2436,7 @@ package PCAVerification {
     }
     attribute :>> proof = ("AT.AT_correct",
         "StopPump.alarm_thread_halts");
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::uso",
-        "PO/AT_0.po Alarm_Thread.i::uso_low",
-        "PO/AT_0.po Alarm_Thread.i::uso_max",
-        "PO/AT_0.po Alarm_Thread.i::uso_hard",
-        "PO/AT_0.po Alarm_Thread.i::uso_prime",
-        "PO/AT_0.po Alarm_Thread.i::uso_btty",
-        "PO/AT_0.po Alarm_Thread.i::uso_over",
-        "PO/AT_0.po Alarm_Thread.i::uso_under");
+    attribute :>> po = "PO/AT_0.po Alarm_Thread.i::uso";
   }
 
   verification <'V6.2.0(5)'> verify_downstream_occlusion_alarm : PCA_VCP {
@@ -2338,14 +2453,7 @@ package PCAVerification {
     }
     attribute :>> proof = ("AT.AT_correct",
         "StopPump.alarm_thread_halts");
-    attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::dso",
-        "PO/AT_0.po Alarm_Thread.i::dso_low",
-        "PO/AT_0.po Alarm_Thread.i::dso_max",
-        "PO/AT_0.po Alarm_Thread.i::dso_hard",
-        "PO/AT_0.po Alarm_Thread.i::dso_prime",
-        "PO/AT_0.po Alarm_Thread.i::dso_btty",
-        "PO/AT_0.po Alarm_Thread.i::dso_over",
-        "PO/AT_0.po Alarm_Thread.i::dso_under");
+    attribute :>> po = "PO/AT_0.po Alarm_Thread.i::dso";
   }
 
   verification <'V6.2.0(6)'> verify_occlusion_alarm : PCA_VCP {
@@ -2379,11 +2487,16 @@ package PCAVerification {
 
   verification <'V6.2.0(8)'> verify_open_door_alarm : PCA_VCP {
     doc /* Open the reservoir door during infusion.  Expected:  the open door alarm is issued.
-      * Gap:  Alarm_Thread never reads door_open. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * Proved:  when the reservoir reports its door opened, and the pump is not off,
+      * Alarm_Thread issues the alarm.
+      * By inspection:  it sends no pump rate, so the rate goes on (decided 2026-12-29).
+      * Limits:  that the reservoir reports every opening is not guaranteed. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::open_door_alarm; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = "AT.AT_correct";
+    attribute :>> po = "PO/AT_0.po Alarm_Thread.i::door";
   }
 
 
@@ -2439,8 +2552,8 @@ package PCAVerification {
     doc /* Run the pump on battery until it stops.  actualValue:  the estimated battery life left;
       * alarmed:  the low-battery warning is issued.
       * Proved:  Power_Control, each period, warns only when the battery's voltage is below
-      * Low_Battery_Voltage, and Alarm_Thread, in normal, issues its warning.  That this voltage
-      * means 3 minutes left is the case low_battery_warning_design's. */
+      * Low_Battery_Voltage and it is not defective, and Alarm_Thread issues the alarm.  That
+      * this voltage means 3 minutes left is the case low_battery_warning_design's. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::low_battery_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
@@ -2468,8 +2581,7 @@ package PCAVerification {
   verification <'V6.3.0(5)'> verify_battery_failure_alarm : PCA_VCP {
     doc /* Install a failed battery.  Expected:  the battery failure alarm is issued.
       * Proved:  Power_Control reports a defective battery only when its voltage is below
-      * Defective_Battery_Voltage, and Alarm_Thread, in the states that hear it, issues the
-      * alarm. */
+      * Defective_Battery_Voltage, and Alarm_Thread issues the alarm. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::battery_failure_alarm; }
     attribute :>> actualValue : Boolean;
@@ -2485,8 +2597,8 @@ package PCAVerification {
       * out-of-range warning is issued and the pump switches to battery.  The Requirements give
       * no range:  these are the design's.
       * Proved:  Power_Control sends voltage_oor only when the power supply's voltage is out of
-      * range.
-      * Gap:  Alarm_Thread never reads voltage_oor, so no warning is issued. */
+      * range, and Alarm_Thread issues the warning.
+      * Limits:  that the pump switches to its battery is hardware's, not modeled. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::voltage_out_of_range_warning; }
     attribute :>> actualValue : Physical_Types::Voltage;
@@ -2494,8 +2606,10 @@ package PCAVerification {
       attribute :>> lowerBound : Physical_Types::Voltage = iPCA_Properties::Minimum_Power_Voltage;
       attribute :>> upperBound : Physical_Types::Voltage = iPCA_Properties::Maximum_Power_Voltage;
     }
-    attribute :>> proof = "PWC.PWC_correct";
-    attribute :>> po = "PO/PWC_0.po Power_Control.i::bbc1";
+    attribute :>> proof = ("PWC.PWC_correct",
+        "AT.AT_correct");
+    attribute :>> po = ("PO/PWC_0.po Power_Control.i::bbc1",
+        "PO/AT_0.po Alarm_Thread.i::voo");
   }
 
   verification <'V6.3.0(7)'> verify_leakage_current : PCA_VCP {
@@ -2805,13 +2919,13 @@ package PCAVerification {
   }
 
   verification <'VA(2)'> verify_priming_failure_alarm : PCA_VCP {
-    doc /* Prime the pump, pressing the stop button after ever longer times, or never.  actualValue:
-      * the time from the start of priming to the stop button;  alarmed:  the pump stops, the
-      * priming failure alarm is issued and recorded, and the start button does not infuse.
-      * Proved:  6 seconds after begin_priming, without end_priming, Rate_Controller commands 0;
-      * on priming_failure, in normal, Alarm_Thread issues its warning.
-      * Gap:  Alarm_Thread, in any state but normal, does not hear priming_failure, and it never
-      * sends the failure to the fault log. */
+    doc /* Prime the pump, pressing the stop button after ever longer times, or never. 
+      * actualValue: the time from the start of priming to the stop button;  alarmed:  the pump
+      * stops, the priming failure alarm is issued and recorded, and the start button does not
+      * infuse.
+      * Proved:  6 seconds after begin_priming, without end_priming, Rate_Controller commands
+      * 0;  on priming_failure Alarm_Thread issues its warning and makes the fault record, which
+      * it sends to the fault log. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::priming_failure_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
@@ -2855,33 +2969,50 @@ package PCAVerification {
       * start.  actualValue:  the pause;  alarmed:  the long pause warning is issued,
       * "inactivity timeout" is displayed for 3 seconds, and the clinician must be authenticated
       * again.
-      * Gap:  the design has no timer for it. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * Proved:  Clinician_Bolus_Authorizer sends long_pause only 3 minutes after the clinician
+      * was authenticated for a bolus, the start button not having been pressed;  Alarm_Thread
+      * then issues the warning and asks for the KVO rate (decided 2026-12-29).
+      * By inspection:  the authorizer then displays "inactivity timeout" for 3 seconds and
+      * drops the request, so that the clinician must be authenticated again. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::inactivity_timeout; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 3 [SI::min];
     }
+    attribute :>> proof = ("CBA.CBA_correct",
+        "AT.AT_correct");
+    attribute :>> po = ("PO/CBA_0.po Clinician_Bolus_Authorizer.i::stall",
+        "PO/AT_0.po Alarm_Thread.i::lp");
   }
 
   verification <'VA(5)'> verify_power_supply_failure_alarm : PCA_VCP {
     doc /* Fail the power supply.  Expected:  the power supply failure alarm is issued.
-      * Gap:  the design has no such alarm:  Power_Control reports only that the supply's voltage
-      * is out of range, which Alarm_Thread never reads. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * Proved:  Power_Control sends supply_failure only when the supply's voltage is below
+      * Power_Failure_Voltage (1 V, a design choice), and Alarm_Thread issues the alarm. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::power_supply_failure_alarm; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("PWC.PWC_correct",
+        "AT.AT_correct");
+    attribute :>> po = ("PO/PWC_0.po Power_Control.i::bbc1",
+        "PO/AT_0.po Alarm_Thread.i::psf");
   }
 
   verification <'VA(6)'> verify_battery_backup_warning : PCA_VCP {
-    doc /* Interrupt the mains during infusion.  Expected:  the battery-backup warning is issued, and
-      * the infusion rate does not change.
-      * Gap:  the design has no such warning:  Power_Control tells the control panel that the
-      * battery is in use, but not Alarm_Thread. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+    doc /* Interrupt the mains during infusion.  Expected:  the battery-backup warning is issued,
+      * and the infusion rate does not change.
+      * Proved:  Power_Control sends battery_backup only when the battery supplies current, and
+      * Alarm_Thread issues the warning.
+      * By inspection:  it sends no pump rate, so the rate goes on. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::battery_backup_warning; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
+    attribute :>> proof = ("PWC.PWC_correct",
+        "AT.AT_correct");
+    attribute :>> po = ("PO/PWC_0.po Power_Control.i::bbc1",
+        "PO/AT_0.po Alarm_Thread.i::bbu");
   }
 }

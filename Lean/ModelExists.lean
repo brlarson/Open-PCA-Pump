@@ -263,7 +263,8 @@ noncomputable def ghosts : Occurrence :=
     ("DRUG_LIBRARY", library h), ("DRUG_CODE", drugCode), ("PATIENT_PRESCRIPTION", rx h),
     ("EVENT_LOG", eventLog h), ("NEW_EVENT_RECORD", newEvent),
     ("DRUG_IN_LAST_HOUR", real 0), ("MEASURED_FLOW_RATE", S.rate),
-    ("BATTERY_VOLTAGE", real 3.7), ("BATTERY_CURRENT", real 0.2), ("POWER_VOLTAGE", real 5)]
+    ("BATTERY_VOLTAGE", real 3.7), ("BATTERY_CURRENT", real 0), ("POWER_VOLTAGE", real 5),
+    ("FIRST_OF_THREE", real (-1200))]
 
 /-- `iPCA_Properties`. -/
 noncomputable def properties : Occurrence :=
@@ -276,7 +277,8 @@ noncomputable def properties : Occurrence :=
     ("Commanded_Drug_Flow_Rate_Tolerance", real (mlph 0.5)),
     ("Measured_Drug_Flow_Rate_Tolerance", real (mlph 0.1)), ("Basal_Flow_Periods", int 60000),
     ("Patient_Bolus_Flow_Periods", int 2000), ("Clinician_Bolus_Flow_Periods", int 12000),
-    ("Free_Flow_Factor", int 2), ("Flow_Settling_Periods", int 200)]
+    ("Free_Flow_Factor", int 2), ("Flow_Settling_Periods", int 200),
+    ("Power_Failure_Voltage", real 1), ("Alert_Sequence_Period_s", real 600)]
 
 noncomputable def rateController : Occurrence :=
   obj h [("la", S.lastAction), ("pb_duration", S.pbDuration),
@@ -292,6 +294,11 @@ noncomputable def libraryThread : Occurrence :=
 noncomputable def loggerThread : Occurrence :=
   obj h [("log", int 7), ("event_count", int 1), ("overwritten", int 0), ("pending", no)]
 noncomputable def powerControl : Occurrence := obj h [("period_s", real 60)]
+/-- No alert-stop-start sequence yet. -/
+noncomputable def sequenceWatcher : Occurrence :=
+  obj h [("latest", real (-600)), ("one_before", real (-1200))]
+noncomputable def alarmSignals : Occurrence :=
+  obj h [("choice", const (enumItem "AlarmInactivation" "On")), ("by_network", no)]
 noncomputable def watcher : Occurrence :=
   obj h [("num_samples", int 0), ("total", real 0), ("period_s", real 1)]
 
@@ -446,6 +453,7 @@ macro "assumption_holds" : tactic => `(tactic|
      event_dispatch, event_at, not_never, false_and, not_false_iff, false_implies, true_and, and_true]
    simp [Get, GetIn, GetSeqIn, interpValAt, access_obj, look, port, dispatchPort, ghosts, properties,
      rateController, bolusChecker, prescriptionChecker, libraryThread, loggerThread, powerControl,
+     sequenceWatcher, alarmSignals,
      rx, record, library, eventLog, newEvent, yes, no, real, int, const, const_apply, basal, pbr, sbr, vtb, sdur, mdh,
      mtbb, drugCode, realOf_ofReal, valNat_ofInt, intLe_ofInt,
      trueItem_ne_falseItem.symm]))
@@ -570,15 +578,37 @@ noncomputable def alarmEnv : AT.Env :=
     BASAL_UNDER_INFUSION := el "BASAL_UNDER_INFUSION",
     BOLUS_UNDER_INFUSION := el "BOLUS_UNDER_INFUSION",
     SQUARE_UNDER_INFUSION := el "SQUARE_UNDER_INFUSION", itm := el "itm", value := el "value",
-    door_open := port h never no, DOOR_OPEN := el "DOOR_OPEN", currentAlarm := el "currentAlarm",
+    DOOR_OPEN := el "DOOR_OPEN", currentAlarm := el "currentAlarm",
     Alarm_Thread := port h never no, currentWarning := el "currentWarning", quit := port h never no,
     incomingBuffer := el "incomingBuffer", elements := el "elements", alarm := port h never no,
     warning := port h never no, pump_at_KVO_rate := port h never no, TM_FAIL := el "TM_FAIL",
     RAM_FAIL := el "RAM_FAIL", ROM_FAIL := el "ROM_FAIL", CPU_FAIL := el "CPU_FAIL",
     AIR_IN_LINE := el "AIR_IN_LINE", stop_pumping_completely := port h S.alarmAt no,
+    door_opened := port h never no, supply_failure := port h never no,
+    battery_backup := port h never no, no_power := port h never no,
+    security_fault := port h never no, long_pause := port h never no,
+    alert_stop_start := port h never no, Power_Failure_Voltage := el "Power_Failure_Voltage",
+    BATTERY_CURRENT := el "BATTERY_CURRENT", SECURITY_FAULT := el "SECURITY_FAULT",
+    LONG_PAUSE := el "LONG_PAUSE", FIRST_OF_THREE := el "FIRST_OF_THREE",
+    Alert_Sequence_Period_s := el "Alert_Sequence_Period_s",
+    issued_max_dose := el "issued_max_dose",
+    issued_defective_battery := el "issued_defective_battery",
+    issued_low_battery := el "issued_low_battery", issued_voltage_oor := el "issued_voltage_oor",
+    issued_supply_failure := el "issued_supply_failure",
+    issued_battery_backup := el "issued_battery_backup",
+    issued_basal_over := el "issued_basal_over", issued_bolus_over := el "issued_bolus_over",
+    issued_square_bolus_over := el "issued_square_bolus_over",
+    issued_basal_under := el "issued_basal_under", issued_bolus_under := el "issued_bolus_under",
+    issued_square_bolus_under := el "issued_square_bolus_under",
+    pumping_mode := port h never (mode S), LAST_ACTION_A := el "LAST_ACTION_A",
+    stop_button_pressed := port h never no, warning_feature := el "warning_feature",
+    log_fault := port h never no, alarm_feature := el "alarm_feature",
     assume := fun t => by
       assumption_holds
-      exact fun ht _ => S.alarm_ok t ht }
+      refine ⟨fun ht _ => S.alarm_ok t ht, ?_⟩
+      show modeFor (S.lastAction t) = _
+      unfold modeFor
+      split_ifs <;> rfl }
 
 /-- `Drug_Library_Thread`'s features and assumptions. -/
 noncomputable def libraryEnv : DL.Env :=
@@ -620,7 +650,7 @@ noncomputable def powerEnv : PWC.Env :=
   { remaining_btty_time := el "remaining_btty_time", Power_Control := powerControl h,
     REMAINING_BATTERY_TIME := el "REMAINING_BATTERY_TIME", iPCA_Assertions := ghosts h S,
     itm := el "itm", value := el "value", Battery_Voltage := port h never (real 3.7),
-    BATTERY_VOLTAGE := el "BATTERY_VOLTAGE", Battery_Current := port h never (real 0.2),
+    BATTERY_VOLTAGE := el "BATTERY_VOLTAGE", Battery_Current := port h never (real 0),
     BATTERY_CURRENT := el "BATTERY_CURRENT", Power_Voltage := port h never (real 5),
     POWER_VOLTAGE := el "POWER_VOLTAGE",
     Defective_Battery_Voltage := el "Defective_Battery_Voltage", iPCA_Properties := properties h,
@@ -630,6 +660,8 @@ noncomputable def powerEnv : PWC.Env :=
     Using_Battery_Power := port h never no, Remaining_Battery_Time := port h never no,
     Defective_Battery := port h never no, low_battery_warning := port h never no,
     voltage_oor := port h never no,
+    Power_Failure_Voltage := el "Power_Failure_Voltage", supply_failure := port h never no,
+    no_power := port h never no, battery_backup := port h never no,
     assume := fun t => by
       assumption_holds
       norm_num }
@@ -755,6 +787,54 @@ noncomputable def checkerEnv : FRC.Env :=
       · unfold modeFor
         split_ifs <;> rfl }
 
+/-- A port with no events never times out:  there is none to time from. -/
+theorem no_timeout (v : Occurrence) (d : ℝ) (t : Time) : ¬ TimedOut {port h never v} d t := by
+  rintro ⟨⟨q, rfl, u, -, hu⟩, -⟩
+  have h1 := hu.1
+  rw [eventTimes_port] at h1
+  exact h1
+
+/-- `Alarm_Signal_Thread`'s features and assumptions. -/
+noncomputable def signalsEnv : ASG.Env :=
+  { by_network := el "by_network", Alarm_Signal_Thread := alarmSignals h, choice := el "choice",
+    cp_inactivation := port h never no, network_inactivation := port h never no,
+    incomingBuffer := el "incomingBuffer", elements := el "elements",
+    network_lost := port h never no, stop_button_pressed := port h never no,
+    alarm_signals := port h never no, itm := el "itm", value := el "value",
+    assume := fun t => by
+      assumption_holds }
+
+/-- `Alert_Sequence_Watcher`'s features and assumptions. -/
+noncomputable def sequencesEnv : ASW.Env :=
+  { alarm := port h never no, warning := port h never no, one_before := el "one_before",
+    Alert_Sequence_Watcher := sequenceWatcher h, FIRST_OF_THREE := el "FIRST_OF_THREE",
+    iPCA_Assertions := ghosts h S, Alert_Sequence_Period_s := el "Alert_Sequence_Period_s",
+    iPCA_Properties := properties h, incomingBuffer := el "incomingBuffer",
+    elements := el "elements", stop_button_pressed := port h never no,
+    start_button_pressed := port h never no, itm := el "itm", value := el "value",
+    latest := el "latest", alert_stop_start := port h never no,
+    assume := fun t => by
+      assumption_holds
+      norm_num }
+
+/-- `Clinician_Bolus_Authorizer`'s features and assumptions. -/
+noncomputable def authorizerEnv : CBA.Env :=
+  { cp_clinician_request_bolus := port h never no, authentication_pass := port h never no,
+    LONG_PAUSE := el "LONG_PAUSE", iPCA_Assertions := ghosts h S, itm := el "itm",
+    value := el "value", pumping_mode := port h never (mode S),
+    LAST_ACTION_A := el "LAST_ACTION_A", incomingBuffer := el "incomingBuffer",
+    elements := el "elements", stop_button_pressed := port h never no, do_scan := port h never no,
+    scan_done := port h never no, authenticate_clinician := port h never no,
+    authentication_fail := port h never no, start_button_pressed := port h never no,
+    long_pause := port h never no, display_message := port h never no,
+    clinician_request_bolus := port h never no,
+    assume := fun t => by
+      refine ⟨fun ht => (no_timeout h no _ t ht).elim, ?_⟩
+      assumption_holds
+      show modeFor (S.lastAction t) = _
+      unfold modeFor
+      split_ifs <;> rfl }
+
 /-- `PCA_Function.i`'s features and assumptions. -/
 noncomputable def pcaFunctionEnv : SYS.PCA_Function_i.Env :=
   { itm := el "itm", value := el "value", code := el "code", cryp_o_sec := port h never no,
@@ -811,7 +891,23 @@ noncomputable def pcaFunctionEnv : SYS.PCA_Function_i.Env :=
     max_dose_warning := port h never no, priming_failure := port h never no, pump_hpt := port h S.alarmAt no,
     square_bolus_overinfusion := port h never no, square_bolus_underinfusion := port h never no,
     upstream_occlusion := port h never no, voltage_oor := port h never no, NO_ALARM := el "NO_ALARM",
-    NO_WARNING := el "NO_WARNING", door_open := port h never no,
+    NO_WARNING := el "NO_WARNING",
+    Power_Failure_Voltage := el "Power_Failure_Voltage", FIRST_OF_THREE := el "FIRST_OF_THREE",
+    Alert_Sequence_Period_s := el "Alert_Sequence_Period_s",
+    BATTERY_CURRENT := el "BATTERY_CURRENT", SECURITY_FAULT := el "SECURITY_FAULT",
+    alert_stop_start := port h never no, battery_backup := port h never no,
+    door_opened := port h never no, long_pause := port h never no, no_power := port h never no,
+    security_fault := port h never no, supply_failure := port h never no,
+    issued_max_dose := el "issued_max_dose", alarm_thr := port h never no,
+    issued_defective_battery := el "issued_defective_battery",
+    issued_low_battery := el "issued_low_battery", issued_voltage_oor := el "issued_voltage_oor",
+    issued_supply_failure := el "issued_supply_failure",
+    issued_battery_backup := el "issued_battery_backup",
+    issued_basal_over := el "issued_basal_over", issued_bolus_over := el "issued_bolus_over",
+    issued_square_bolus_over := el "issued_square_bolus_over",
+    issued_basal_under := el "issued_basal_under", issued_bolus_under := el "issued_bolus_under",
+    issued_square_bolus_under := el "issued_square_bolus_under",
+    pumping_mode := port h never (mode S),
     assume := fun _ => equation h S }
 
 /-- `Operation_Thread_Group.i`'s features and assumptions. -/
@@ -946,7 +1042,9 @@ noncomputable def alarmProcessEnv : SYS.PCA_Alarm_Process_i.Env :=
     Patient_Bolus_Flow_Periods := el "Patient_Bolus_Flow_Periods",
     Clinician_Bolus_Flow_Periods := el "Clinician_Bolus_Flow_Periods",
     infusion_flow_rate := port h never (checked S), pumping_mode := port h never (checkedMode S),
-    downstream_flow_rate := port h never (checked S) }
+    downstream_flow_rate := port h never (checked S),
+    one_before := el "one_before", sequences := sequenceWatcher h,
+    FIRST_OF_THREE := el "FIRST_OF_THREE", Alert_Sequence_Period_s := el "Alert_Sequence_Period_s" }
 
 /-! ## The whole system -/
 
@@ -971,6 +1069,9 @@ noncomputable def model : WholeSystem.Model where
   pwc := powerEnv h S
   mdw := watcherEnv h S
   frc := checkerEnv h S
+  asg := signalsEnv h
+  asw := sequencesEnv h S
+  cba := authorizerEnv h S
   genericMedicalFunction := gmfEnv h S
   safety := safetyEnv h S
   context := contextEnv h S
@@ -1015,6 +1116,8 @@ noncomputable def model : WholeSystem.Model where
   boluPath := (connected h never no no).1
   sboPath := (connected h never no no).1
   sbuPath := (connected h never no no).1
+  aswWiring := by constructor <;> rfl
+  sqsPath := (connected h never no no).1
 
 include h in
 /-- **A `Model` exists**, for some port events and arrivals, whenever feature access is rich:
@@ -1027,7 +1130,7 @@ theorem model_shares :
     let M := model h S
     ∀ o ∈ [M.pbc.iPCA_Assertions, M.pc.iPCA_Assertions, M.alarm.iPCA_Assertions,
       M.dl.iPCA_Assertions, M.el.iPCA_Assertions, M.fl.iPCA_Assertions, M.pwc.iPCA_Assertions,
-      M.mdw.iPCA_Assertions, M.frc.iPCA_Assertions,
+      M.mdw.iPCA_Assertions, M.frc.iPCA_Assertions, M.asw.iPCA_Assertions, M.cba.iPCA_Assertions,
       M.genericMedicalFunction.iPCA_Assertions, M.safety.iPCA_Assertions,
       M.context.iPCA_Assertions, M.pcaFunction.iPCA_Assertions,
       M.operationProcess.iPCA_Assertions, M.operationThreadGroup.iPCA_Assertions,
@@ -1035,7 +1138,7 @@ theorem model_shares :
       o = M.pca.iPCA_Assertions := by
   intro M o ho
   simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-  rcases ho with e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e <;> exact e
+  rcases ho with e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e <;> exact e
 
 /-- In the `steady` one Alarm_Thread sends `stop_pumping_completely`, and it arrives at the pump's
 `halt`. -/

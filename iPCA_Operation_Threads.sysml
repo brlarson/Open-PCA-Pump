@@ -2409,4 +2409,257 @@ package iPCA_Operation_Threads {
   #whitebox part def 'Patient_Bolus_Checker.no_mitigation' :> Patient_Bolus_Checker {
     //annex EMV2 (error model, 10 lines) omitted:  AADL++ has no error model annex
   }
+
+  //R4.3.0(1) clinician-requested bolus
+  //RA(4) inactivity timeout
+  #blackbox part def Clinician_Bolus_Authorizer :> Thread {
+    doc
+    /*
+     * Authenticates the clinician who requests a bolus (UC3, added 2026-12-29).  Until then the
+     * control panel's request went straight to Rate_Controller, whoever made it.  At the basal
+     * rate, a request asks for the clinician's badge (UC3's s1), has it authenticated (s2), and asks
+     * for the start button (UC3.2), at which Rate_Controller hears of it;  the duration is chosen
+     * at any time before.
+     *
+     * An authenticated clinician who does nothing for Inactivity_Timeout_s (EC24, RA(4)) must be
+     * authenticated again:  "inactivity timeout" is displayed for Inactivity_Display_s, and
+     * long_pause makes Alarm_Thread issue the long pause warning and drop the pump to the KVO rate
+     * (R5.4.1(2)'s table;  decided 2026-12-29), from which start does not resume the basal rate.
+     * One who never scans a badge, or whose badge is never answered for, only has the request
+     * dropped, after as long:  EC24 follows authentication.  The stop button drops it too.
+     */
+    port cp_clinician_request_bolus : '~EventPort' {
+      doc /* square bolus request from control panel */ }
+    port start_button_pressed : '~EventPort' { doc /* clinician pressed "start" button */ }
+    port stop_button_pressed : '~EventPort' { doc /* clinician pressed "stop" button */ }
+    port pumping_mode : iPCA_Types::'~PumpingModePort' {
+      doc /* what Rate_Controller infuses:  a bolus is requested at the basal rate */
+      @Assert{k=AssertKind::value; f="<< pumping_modeValue : := PUMPING_MODE() >>";}
+    }
+    port do_scan : EventPort { doc /* tell scanner to scan */ }
+    port scan_done : '~EventPort' { doc /* scan completed */ }
+    port authenticate_clinician : EventPort { doc /* do clinician authentication */ }
+    port authentication_pass : '~EventPort' { doc /* authentication passed */ }
+    port authentication_fail : '~EventPort' { doc /* authentication failed */ }
+    port display_message : iPCA_Types::MessageEventPort {
+      doc /* message to be displayed on control panel */ }
+    port clinician_request_bolus : EventPort {
+      doc /* to Rate_Controller:  an authenticated clinician's request */ }
+    port long_pause : EventPort {
+      doc /* an authenticated clinician has done nothing for Inactivity_Timeout_s */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";}
+    }
+    attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Sporadic);
+
+    @Assert{k=AssertKind::'assume'; f="<< TimedOut({authentication_pass},180.0,now) implies "+
+      "I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";
+      doc /* what LONG_PAUSE means:  Inactivity_Timeout_s (180 s) since the clinician was
+        * authenticated */}
+  }
+
+  #whitebox part def 'Clinician_Bolus_Authorizer.i' :> Clinician_Bolus_Authorizer {
+    state Clinician_Bolus_Authorizer_States : StateMachine {
+      state powerOn : InitialState;
+      state ready : CompleteState;  /* wait for a request */
+      state requested : ExecutionState;  /* at the basal rate? */
+      state scanning : CompleteState;  /* wait for a badge */
+      state authenticating : CompleteState;
+      state authenticated : CompleteState;  /* wait for start */
+      state started : ExecutionState;  /* still at the basal rate? */
+      state timed_out : CompleteState;  /* "inactivity timeout" is displayed */
+
+      entry; then powerOn;
+
+      transition begin : Transition
+        first powerOn
+        then ready;
+
+      transition request : DispatchTransition
+        first ready
+        if Arrived(cp_clinician_request_bolus)
+        do action {
+          first start;
+          then accept AadlEvent via cp_clinician_request_bolus;
+          then done;
+        }
+        then requested;
+
+      transition scan : Transition  // UC3's s1
+        first requested
+        if pumping_mode.itm.value == iPCA_Types::PumpingMode::Basal
+        do action {
+          first start;
+          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Scan_Badge >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Scan_Badge >>";} }
+          then send new AadlEvent() via do_scan;
+          then done;
+        }
+        then scanning;
+
+      transition not_basal : Transition  // no bolus at another rate
+        first requested
+        if pumping_mode.itm.value != iPCA_Types::PumpingMode::Basal
+        then ready;
+
+      transition scanned : DispatchTransition  // UC3's s2
+        first scanning
+        if Arrived(scan_done)
+        do action {
+          first start;
+          then accept AadlEvent via scan_done {
+            @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
+          then send new AadlEvent() via authenticate_clinician;
+          then done;
+        }
+        then authenticating;
+
+      transition pass : DispatchTransition
+        first authenticating
+        if Arrived(authentication_pass)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_pass {
+            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Press_Start_To_Begin_Bolus {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Press_Start_To_Begin_Bolus >>";} }
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then authenticated;
+
+      transition fail : DispatchTransition
+        first authenticating
+        if Arrived(authentication_fail)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_fail {
+            @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Clinician_Not_Authenticated >>";} }
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then ready;
+
+      transition start_ : DispatchTransition  // UC3.2
+        first authenticated
+        if Arrived(start_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via start_button_pressed {
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::No_Message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::No_Message >>";} }
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then started;
+
+      transition begin_bolus : Transition
+        first started
+        if pumping_mode.itm.value == iPCA_Types::PumpingMode::Basal
+        do action {
+          first start;
+          then send new AadlEvent() via clinician_request_bolus;
+          then done;
+        }
+        then ready;
+
+      transition rate_changed : Transition  // no bolus at another rate
+        first started
+        if pumping_mode.itm.value != iPCA_Types::PumpingMode::Basal
+        then ready;
+
+      transition stall : DispatchTransition  // EC24
+        first authenticated
+        if Timeout(authentication_pass, iPCA_Properties::Inactivity_Timeout_s)
+        do action {
+          first start;
+          then send new AadlEvent() via long_pause {
+            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Inactivity_Timeout {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Inactivity_Timeout >>";} }
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then timed_out;
+
+      transition displayed : DispatchTransition
+        first timed_out
+        if Timeout(long_pause, iPCA_Properties::Inactivity_Display_s)
+        do action {
+          first start;
+          then assign display_message.itm.value := iPCA_Types::Message::No_Message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::No_Message >>";} }
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then ready;
+
+      transition no_badge : DispatchTransition  // no badge was scanned
+        first scanning
+        if Timeout(do_scan, iPCA_Properties::Inactivity_Timeout_s)
+        do action {
+          first start;
+          then assign display_message.itm.value := iPCA_Types::Message::No_Message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::No_Message >>";} }
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then ready;
+
+      transition no_answer : DispatchTransition  // no answer from the security subsystem
+        first authenticating
+        if Timeout(authenticate_clinician, iPCA_Properties::Inactivity_Timeout_s)
+        do action {
+          first start;
+          then assign display_message.itm.value := iPCA_Types::Message::No_Message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::No_Message >>";} }
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then ready;
+
+      transition stop_scanning : DispatchTransition
+        first scanning
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed;
+          then done;
+        }
+        then ready;
+
+      transition stop_authenticating : DispatchTransition
+        first authenticating
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed;
+          then done;
+        }
+        then ready;
+
+      transition stop_authenticated : DispatchTransition
+        first authenticated
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed;
+          then done;
+        }
+        then ready;
+    }
+  }
 }

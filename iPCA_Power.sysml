@@ -69,6 +69,10 @@ package iPCA_Power {
     interface vor : EventConnectionOut connect pwr.voltage_oor to to_safety.voltage_oor {
       //AADL:  port pwr.voltage_oor -> to_safety.voltage_oor
     }
+    //added 2026-12-29
+    interface psf : EventConnectionOut connect pwr.supply_failure to to_safety.supply_failure;
+    interface bbu : EventConnectionOut connect pwr.battery_backup to to_safety.battery_backup;
+    interface npw : EventConnectionOut connect pwr.no_power to to_safety.no_power;
     //measure battery
     interface bv : DataConnection connect btty.Battery_Voltage to pwr.Battery_Voltage;
     interface bc : DataConnection connect btty.Battery_Current to pwr.Battery_Current;
@@ -93,6 +97,13 @@ package iPCA_Power {
       in :>> port_item = to_safety.low_battery_warning.itm;
     }
     action forward_to_safety_voltage_oor : Forward { in :>> port_item = to_safety.voltage_oor.itm; }
+    action forward_to_safety_supply_failure : Forward {
+      in :>> port_item = to_safety.supply_failure.itm;
+    }
+    action forward_to_safety_battery_backup : Forward {
+      in :>> port_item = to_safety.battery_backup.itm;
+    }
+    action forward_to_safety_no_power : Forward { in :>> port_item = to_safety.no_power.itm; }
   }
 
   //this represents the physical battery, it has voltage and current outputs that really are
@@ -158,6 +169,19 @@ package iPCA_Power {
       doc /* power supply voltage is out of range */
       @Assert{k=AssertKind::guaranty; f="<< VOLTAGE_OOR() >>";}
     }
+    port supply_failure : EventPort {
+      doc /* the power supply failed (RA(5), 2026-12-29) */
+      @Assert{k=AssertKind::guaranty; f="<< PS_FAIL() >>";}
+    }
+    port battery_backup : EventPort {
+      doc /* the battery supplies the pump (RA(6), 2026-12-29) */
+      @Assert{k=AssertKind::guaranty; f="<< BTTY_BACKUP() >>";}
+    }
+    port no_power : EventPort {
+      doc /* the battery is defective and the power supply out of range:  nothing can operate the
+        * pump (R5.4.1(3), 2026-12-29) */
+      @Assert{k=AssertKind::guaranty; f="<< BTTY_FAIL() and VOLTAGE_OOR() >>";}
+    }
     port Power_Voltage : Physical_Types::'~VoltagePort' {
       doc /* measure power supply voltage */
       @Assert{k=AssertKind::value; f="<< Power_VoltageValue : := "+
@@ -207,6 +231,10 @@ package iPCA_Power {
        * concurrent (&) ifs are sequential, each "c ~> out! [] not c ~> skip" an if without else;
        * a voltage is in V, as iPCA_Properties' are, a current in uA;  initial state start is
        * powerOn, done is done_ (never used).
+       *
+       * Added (2026-12-29):  supply_failure (RA(5)), battery_backup (RA(6)) and no_power
+       * (R5.4.1(3)).  A defective battery is not reported as low as well:  the low battery alarm's
+       * KVO rate would slow a pump that the mains can go on operating (R5.4.1(3)).
        */
       state powerOn : InitialState;  /* BLESS start */
       state run : CompleteState;
@@ -227,6 +255,9 @@ package iPCA_Power {
             then defective;
             then low;
             then out_of_range;
+            then failed;
+            then neither;
+            then backup;
             then on_battery;
             then remaining;
           action defective {
@@ -238,7 +269,8 @@ package iPCA_Power {
           }
           action low {
             first start;
-            then if Battery_Voltage.itm.value < iPCA_Properties::Low_Battery_Voltage {
+            then if Battery_Voltage.itm.value < iPCA_Properties::Low_Battery_Voltage and
+                Battery_Voltage.itm.value >= iPCA_Properties::Defective_Battery_Voltage {
               send new AadlEvent() via low_battery_warning;
             }
             then done;
@@ -248,6 +280,29 @@ package iPCA_Power {
             then if Power_Voltage.itm.value < iPCA_Properties::Minimum_Power_Voltage or
                 Power_Voltage.itm.value > iPCA_Properties::Maximum_Power_Voltage {
               send new AadlEvent() via voltage_oor;
+            }
+            then done;
+          }
+          action failed {
+            first start;
+            then if Power_Voltage.itm.value < iPCA_Properties::Power_Failure_Voltage {
+              send new AadlEvent() via supply_failure;
+            }
+            then done;
+          }
+          action neither {
+            first start;
+            then if Battery_Voltage.itm.value < iPCA_Properties::Defective_Battery_Voltage and
+                (Power_Voltage.itm.value < iPCA_Properties::Minimum_Power_Voltage or
+                Power_Voltage.itm.value > iPCA_Properties::Maximum_Power_Voltage) {
+              send new AadlEvent() via no_power;
+            }
+            then done;
+          }
+          action backup {
+            first start;
+            then if Battery_Current.itm.value > 0.0 [SI::A] {
+              send new AadlEvent() via battery_backup;
             }
             then done;
           }
@@ -277,6 +332,9 @@ package iPCA_Power {
           first defective then joined;
           first low then joined;
           first out_of_range then joined;
+          first failed then joined;
+          first neither then joined;
+          first backup then joined;
           first on_battery then joined;
           first remaining then joined;
           join joined;

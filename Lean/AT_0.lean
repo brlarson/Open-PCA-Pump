@@ -24,11 +24,11 @@ Alarm_Thread.i: <<M(powerOn) and x>> A <<M(normal)>> for go: powerOn-[x]->normal
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [545] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [705] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and I[[iPCA_Assertions::NO_ALARM,now]] = true
                and I[[iPCA_Assertions::NO_WARNING,now]] = true >>
-S [598] // BLESS's concurrent composition (&):  a fork of disjoint branches
+S [717] // BLESS's concurrent composition (&):  a fork of disjoint branches
                 first start;
                 then fork concurrently;
                   then alarm_out;
@@ -53,8 +53,7 @@ S [598] // BLESS's concurrent composition (&):  a fork of disjoint branches
                 first warning_out then joined;
                 join joined;
                 then done;
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::go`):  no theorem.  As a theorem
@@ -64,16 +63,13 @@ effect by its action's rules from `AT_1`'s obligations, as a proof of the part p
 
 /-! ### Alarm_Thread.i::md
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(max_dose)>> for md: normal-[x]->max_dose{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for md: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (max_dose_warning@now and (exists v~Item that
-                                            v in
-                                               I[[max_dose_warning::incomingBuffer::elements,now]]))
+P [745] << (max_dose_warning@now and (exists v~Item that
+                                        v in I[[max_dose_warning::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
@@ -82,28 +78,36 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                             v in
                                                    I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (cp_reset_alarm@u
+                                                                (hard_limit_violation@u
                                                                 and (exists v~Item that
                                                                       v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (hard_limit_violation@u
+                                                                          (drug_not_in_library@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                    (empty_res@u
+                                                                                   (security_fault@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                          (low_res@u
+                                                                                        (empty_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                          (low_res@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -139,6 +143,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -162,6 +198,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -211,6 +271,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -219,46 +295,33 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [629] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                first start;
-                then accept AadlEvent via max_dose_warning {
-                  @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                    "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                    "WarningType::No_Warning and max_dose_warning@now >>";} }
-                then action outputs {
-                  first start;
-                  then fork concurrently;
-                    then warning_var;
-                    then warning_out;
-                    then kvo;
-                  action warning_var {
-                    @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                      "WarningType::at_max_drug_per_hour >>";}
-                    first start;
-                    then assign currentWarning := iPCA_Types::WarningType::at_max_drug_per_hour;
-                    then done;
-                  }
-                  action warning_out {
-                    first start;
-                    then assign warning.itm.value := iPCA_Types::WarningType::at_max_drug_per_hour {
-                      @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                        "WarningType::at_max_drug_per_hour >>";} }
-                    then send warning.itm via warning;
-                    then done;
-                  }
-                  action kvo {
-                    first start;
-                    then send new AadlEvent() via pump_at_KVO_rate;
-                    then done;
-                  }
-                  first warning_var then joined;
-                  first warning_out then joined;
-                  first kvo then joined;
-                  join joined;
-                  then done;
-                }
-                then done;
-Q [554] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [749] first start;
+        then accept AadlEvent via max_dose_warning {
+          @Assert{k=AssertKind::post; f="<< max_dose_warning@now >>";} }
+        then send new AadlEvent() via pump_at_KVO_rate {
+          @Assert{k=AssertKind::post; f="<< max_dose_warning@now >>";} }
+        then if not issued_max_dose {
+          assign currentWarning := iPCA_Types::WarningType::at_max_drug_per_hour {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::at_max_drug_per_hour >>";} }
+          then assign warning.itm.value := iPCA_Types::WarningType::at_max_drug_per_hour {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::at_max_drug_per_hour and "+
+              "I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour >>";} }
+          then send warning.itm via warning {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+              "WarningType::at_max_drug_per_hour >>";} }
+          then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+            currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+            @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+              "WarningType::at_max_drug_per_hour >>";} }
+          then send log_fault.itm via log_fault {
+            @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+              "WarningType::at_max_drug_per_hour >>";} }
+          then assign issued_max_dose := true;
+        }
+        then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::md`):  no theorem.  As a theorem
@@ -273,10 +336,8 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for bw: normal-[x]->normal{A
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (bolus_withheld@now and (exists v~Item that
-                                          v in I[[bolus_withheld::incomingBuffer::elements,now]]))
+P [778] << (bolus_withheld@now and (exists v~Item that
+                                      v in I[[bolus_withheld::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
@@ -285,28 +346,36 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                             v in
                                                    I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (cp_reset_alarm@u
+                                                                (hard_limit_violation@u
                                                                 and (exists v~Item that
                                                                       v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (hard_limit_violation@u
+                                                                          (drug_not_in_library@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                    (empty_res@u
+                                                                                   (security_fault@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                          (low_res@u
+                                                                                        (empty_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                          (low_res@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -342,6 +411,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -365,6 +466,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -414,6 +539,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -422,20 +563,26 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [675] first start;
+S [782] first start;
         then accept AadlEvent via bolus_withheld {
-          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-            "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-            "WarningType::No_Warning and bolus_withheld@now >>";} }
-        then assign warning.itm.value := iPCA_Types::WarningType::at_max_drug_per_hour {
-          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-            "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-            "WarningType::No_Warning and I[[warning::itm::value,now]] = "+
+          @Assert{k=AssertKind::post; f="<< bolus_withheld@now >>";} }
+        then assign currentWarning := iPCA_Types::WarningType::at_max_drug_per_hour {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
             "WarningType::at_max_drug_per_hour >>";} }
-        then send warning.itm via warning;
+        then assign warning.itm.value := iPCA_Types::WarningType::at_max_drug_per_hour {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::at_max_drug_per_hour and "+
+            "I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour >>";} }
+        then send warning.itm via warning {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::at_max_drug_per_hour >>";} }
+        then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+          currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+          @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+            "WarningType::at_max_drug_per_hour >>";} }
+        then send log_fault.itm via log_fault;
         then done;
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bw`):  no theorem.  As a theorem
@@ -443,194 +590,15 @@ it would be false, `holds` closing over `effect`, any occurrence; it holds of th
 effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
 
-/-! ### Alarm_Thread.i::reset_normal
-
-Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for reset_normal: normal-[x]->normal{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (cp_reset_alarm@now and (exists v~Item that
-                                          v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(normal) ., now are
-                  not ((max_dose_warning@u and (exists v~Item that
-                                                  v in
-                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or (bolus_withheld@u and (exists v~Item that
-                                                            v in
-                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
-                                                                or
-                                                                (cp_reset_alarm@u
-                                                                and (exists v~Item that
-                                                                      v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
-                                                                          or
-                                                                          (hard_limit_violation@u
-                                                                          and (exists v~Item that
-                                                                                v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
-                                                                                    or
-                                                                                    (empty_res@u
-                                                                                    and
-                                                                                    (exists v~Item
-                                                                                    that
-                                                                                          v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
-                                                                                              or
-                                                                                          (low_res@u
-                                                                                              and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                              that
-                                                                                                   v in
-                                                          I[[low_res::incomingBuffer::elements,u]]))
-                                                                                                  or
-                                                                                  (priming_failure@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                  I[[priming_failure::incomingBuffer::elements,u]]))
-                                                                                                  or
-                                                                                         (pump_hpt@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                                                                  or
-                                                                                   (defective_btty@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                                                  or
-                                                                              (low_battery_warning@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                              I[[low_battery_warning::incomingBuffer::elements,u]]))
-                                                                                                  or
-                                                                               (upstream_occlusion@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                                  or
-                                                                             (downstream_occlusion@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                                  or
-                                                                                           (bubble@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                  or
-                                                                               (basal_overinfusion@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                               I[[basal_overinfusion::incomingBuffer::elements,u]]))
-                                                                                                  or
-                                                                               (bolus_overinfusion@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                               I[[bolus_overinfusion::incomingBuffer::elements,u]]))
-                                                                                                  or
-                                                                        (square_bolus_overinfusion@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                        I[[square_bolus_overinfusion::incomingBuffer::elements,u]]))
-                                                                                                  or
-                                                                              (basal_underinfusion@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                              I[[basal_underinfusion::incomingBuffer::elements,u]]))
-                                                                                                  or
-                                                                              (bolus_underinfusion@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                              I[[bolus_underinfusion::incomingBuffer::elements,u]]))
-                                                                                                  or
-                                                                       (square_bolus_underinfusion@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                       I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
-                                                                                                  or
-                                                                                             (quit@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                           I[[quit::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [694] first start;
-        then accept AadlEvent via cp_reset_alarm {
-          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-            "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-            "WarningType::No_Warning and cp_reset_alarm@now >>";} }
-        then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
-          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-            "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-            "WarningType::No_Warning and I[[warning::itm::value,now]] = "+
-            "WarningType::No_Warning >>";} }
-        then send warning.itm via warning;
-        then done;
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::reset_normal`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
 /-! ### Alarm_Thread.i::hlv
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(hard_limit)>> for hlv: normal-[x]->hard_limit{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for hlv: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (hard_limit_violation@now and (exists v~Item that
-                                                v in
+P [804] << (hard_limit_violation@now and (exists v~Item that
+                                            v in
                                            I[[hard_limit_violation::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -640,28 +608,36 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                             v in
                                                    I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (cp_reset_alarm@u
+                                                                (hard_limit_violation@u
                                                                 and (exists v~Item that
                                                                       v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (hard_limit_violation@u
+                                                                          (drug_not_in_library@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                    (empty_res@u
+                                                                                   (security_fault@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                          (low_res@u
+                                                                                        (empty_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                          (low_res@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -697,6 +673,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -720,6 +728,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -769,6 +801,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -777,39 +825,26 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [712] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                first start;
-                then accept AadlEvent via hard_limit_violation {
-                  @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                    "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                    "WarningType::No_Warning and hard_limit_violation@now >>";} }
-                then action outputs {
-                  first start;
-                  then fork concurrently;
-                    then warning_var;
-                    then warning_out;
-                  action warning_var {
-                    @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                      "WarningType::hard_limit_violated >>";}
-                    first start;
-                    then assign currentWarning := iPCA_Types::WarningType::hard_limit_violated;
-                    then done;
-                  }
-                  action warning_out {
-                    first start;
-                    then assign warning.itm.value := iPCA_Types::WarningType::hard_limit_violated {
-                      @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                        "WarningType::hard_limit_violated >>";} }
-                    then send warning.itm via warning;
-                    then done;
-                  }
-                  first warning_var then joined;
-                  first warning_out then joined;
-                  join joined;
-                  then done;
-                }
-                then done;
-Q [557] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
+S [808] first start;
+        then accept AadlEvent via hard_limit_violation {
+          @Assert{k=AssertKind::post; f="<< hard_limit_violation@now >>";} }
+        then assign currentWarning := iPCA_Types::WarningType::hard_limit_violated {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::hard_limit_violated >>";} }
+        then assign warning.itm.value := iPCA_Types::WarningType::hard_limit_violated {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::hard_limit_violated and "+
+            "I[[warning::itm::value,now]] = WarningType::hard_limit_violated >>";} }
+        then send warning.itm via warning {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::hard_limit_violated >>";} }
+        then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+          currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+          @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+            "WarningType::hard_limit_violated >>";} }
+        then send log_fault.itm via log_fault;
+        then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::hlv`):  no theorem.  As a theorem
@@ -817,17 +852,16 @@ it would be false, `holds` closing over `effect`, any occurrence; it holds of th
 effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
 
-/-! ### Alarm_Thread.i::er
+/-! ### Alarm_Thread.i::dnl
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(empty)>> for er: normal-[x]->empty{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for dnl: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (empty_res@now and (exists v~Item that
-                                     v in I[[empty_res::incomingBuffer::elements,now]]))
+P [830] << (drug_not_in_library@now and (exists v~Item that
+                                           v in
+                                            I[[drug_not_in_library::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
@@ -836,28 +870,36 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                             v in
                                                    I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (cp_reset_alarm@u
+                                                                (hard_limit_violation@u
                                                                 and (exists v~Item that
                                                                       v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (hard_limit_violation@u
+                                                                          (drug_not_in_library@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                    (empty_res@u
+                                                                                   (security_fault@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                          (low_res@u
+                                                                                        (empty_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                          (low_res@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -893,6 +935,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -916,6 +990,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -965,6 +1063,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -973,46 +1087,550 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [750] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                first start;
-                then accept AadlEvent via empty_res {
-                  @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                    "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                    "WarningType::No_Warning and empty_res@now >>";} }
-                then action outputs {
-                  first start;
-                  then fork concurrently;
-                    then alarm_var;
-                    then alarm_out;
-                    then stop;
-                  action alarm_var {
-                    @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                      "AlarmType::Empty_Reservoir >>";}
-                    first start;
-                    then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir;
-                    then done;
-                  }
-                  action alarm_out {
-                    first start;
-                    then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
-                      @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                        "AlarmType::Empty_Reservoir >>";} }
-                    then send alarm.itm via alarm;
-                    then done;
-                  }
-                  action stop {
-                    first start;
-                    then send new AadlEvent() via stop_pumping_completely;
-                    then done;
-                  }
-                  first alarm_var then joined;
-                  first alarm_out then joined;
-                  first stop then joined;
-                  join joined;
-                  then done;
-                }
-                then done;
-Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [834] first start;
+        then accept AadlEvent via drug_not_in_library {
+          @Assert{k=AssertKind::post; f="<< drug_not_in_library@now >>";} }
+        then assign currentWarning := iPCA_Types::WarningType::drug_not_in_library {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::drug_not_in_library >>";} }
+        then assign warning.itm.value := iPCA_Types::WarningType::drug_not_in_library {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::drug_not_in_library and "+
+            "I[[warning::itm::value,now]] = WarningType::drug_not_in_library >>";} }
+        then send warning.itm via warning {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::drug_not_in_library >>";} }
+        then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+          currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+          @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+            "WarningType::drug_not_in_library >>";} }
+        then send log_fault.itm via log_fault;
+        then done;
+Q [709] << true >>
+```
+
+Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::dnl`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Alarm_Thread.i::sec
+
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for sec: normal-[x]->normal{A}
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+P [856] << (security_fault@now and (exists v~Item that
+                                      v in I[[security_fault::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(normal) ., now are
+                  not ((max_dose_warning@u and (exists v~Item that
+                                                  v in
+                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
+                                                      or (bolus_withheld@u and (exists v~Item that
+                                                            v in
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                                                or
+                                                                (hard_limit_violation@u
+                                                                and (exists v~Item that
+                                                                      v in
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                                          or
+                                                                          (drug_not_in_library@u
+                                                                          and (exists v~Item that
+                                                                                v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                                                    or
+                                                                                   (security_fault@u
+                                                                                    and
+                                                                                    (exists v~Item
+                                                                                    that
+                                                                                          v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                                              or
+                                                                                        (empty_res@u
+                                                                                              and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                              that
+                                                                                                   v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                          (low_res@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (defective_btty@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[defective_btty::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (low_battery_warning@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[low_battery_warning::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (upstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                             (downstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                           (bubble@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (basal_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[basal_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                        (square_bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                        I[[square_bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (basal_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[basal_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                       (square_bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                       I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                             (quit@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[quit::incomingBuffer::elements,u]]))))
+                                                                                                  >>
+S [860] first start;
+        then accept AadlEvent via security_fault {
+          @Assert{k=AssertKind::post; f="<< security_fault@now >>";} }
+        then assign currentWarning := iPCA_Types::WarningType::Security_Fault {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::Security_Fault >>";} }
+        then assign warning.itm.value := iPCA_Types::WarningType::Security_Fault {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::Security_Fault and "+
+            "I[[warning::itm::value,now]] = WarningType::Security_Fault >>";} }
+        then send warning.itm via warning {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::Security_Fault >>";} }
+        then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+          currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+          @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+            "WarningType::Security_Fault >>";} }
+        then send log_fault.itm via log_fault;
+        then done;
+Q [709] << true >>
+```
+
+Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::sec`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Alarm_Thread.i::er
+
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for er: normal-[x]->normal{A}
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+P [882] << (empty_res@now and (exists v~Item that
+                                 v in I[[empty_res::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(normal) ., now are
+                  not ((max_dose_warning@u and (exists v~Item that
+                                                  v in
+                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
+                                                      or (bolus_withheld@u and (exists v~Item that
+                                                            v in
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                                                or
+                                                                (hard_limit_violation@u
+                                                                and (exists v~Item that
+                                                                      v in
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                                          or
+                                                                          (drug_not_in_library@u
+                                                                          and (exists v~Item that
+                                                                                v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                                                    or
+                                                                                   (security_fault@u
+                                                                                    and
+                                                                                    (exists v~Item
+                                                                                    that
+                                                                                          v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                                              or
+                                                                                        (empty_res@u
+                                                                                              and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                              that
+                                                                                                   v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                          (low_res@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                  (priming_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (defective_btty@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[defective_btty::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (low_battery_warning@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[low_battery_warning::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (upstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                             (downstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                           (bubble@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (basal_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[basal_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                        (square_bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                        I[[square_bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (basal_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[basal_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                       (square_bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                       I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                             (quit@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[quit::incomingBuffer::elements,u]]))))
+                                                                                                  >>
+S [886] first start;
+        then accept AadlEvent via empty_res {
+          @Assert{k=AssertKind::post; f="<< empty_res@now >>";} }
+        then send new AadlEvent() via stop_pumping_completely {
+          @Assert{k=AssertKind::post; f="<< empty_res@now >>";} }
+        then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+            "AlarmType::Empty_Reservoir >>";} }
+        then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+            "AlarmType::Empty_Reservoir and "+
+            "I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>";} }
+        then send alarm.itm via alarm {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+            "AlarmType::Empty_Reservoir >>";} }
+        then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+          currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+          @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+            "AlarmType::Empty_Reservoir >>";} }
+        then send log_fault.itm via log_fault;
+        then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::er`):  no theorem.  As a theorem
@@ -1020,109 +1638,15 @@ it would be false, `holds` closing over `effect`, any occurrence; it holds of th
 effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
 
-/-! ### Alarm_Thread.i::er_low
-
-Alarm_Thread.i: <<M(low) and x>> A <<M(empty)>> for er_low: low-[x]->empty{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [563] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
-           and (empty_res@now and (exists v~Item that
-                                     v in I[[empty_res::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(low) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [795] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                first start;
-                then accept AadlEvent via empty_res {
-                  @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                    "WarningType::Low_Reservoir and empty_res@now >>";} }
-                then action outputs {
-                  first start;
-                  then fork concurrently;
-                    then alarm_var;
-                    then alarm_out;
-                    then stop;
-                  action alarm_var {
-                    @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                      "AlarmType::Empty_Reservoir >>";}
-                    first start;
-                    then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir;
-                    then done;
-                  }
-                  action alarm_out {
-                    first start;
-                    then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
-                      @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                        "AlarmType::Empty_Reservoir >>";} }
-                    then send alarm.itm via alarm;
-                    then done;
-                  }
-                  action stop {
-                    first start;
-                    then send new AadlEvent() via stop_pumping_completely;
-                    then done;
-                  }
-                  first alarm_var then joined;
-                  first alarm_out then joined;
-                  first stop then joined;
-                  join joined;
-                  then done;
-                }
-                then done;
-Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::er_low`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
 /-! ### Alarm_Thread.i::lr
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(low)>> for lr: normal-[x]->low{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for lr: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (low_res@now and (exists v~Item that
-                                   v in I[[low_res::incomingBuffer::elements,now]]))
+P [910] << (low_res@now and (exists v~Item that
+                               v in I[[low_res::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
@@ -1131,28 +1655,36 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                             v in
                                                    I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (cp_reset_alarm@u
+                                                                (hard_limit_violation@u
                                                                 and (exists v~Item that
                                                                       v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (hard_limit_violation@u
+                                                                          (drug_not_in_library@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                    (empty_res@u
+                                                                                   (security_fault@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                          (low_res@u
+                                                                                        (empty_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                          (low_res@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -1188,6 +1720,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -1211,6 +1775,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -1260,6 +1848,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -1268,39 +1872,28 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [839] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                first start;
-                then accept AadlEvent via low_res {
-                  @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                    "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                    "WarningType::No_Warning and low_res@now >>";} }
-                then action outputs {
-                  first start;
-                  then fork concurrently;
-                    then warning_var;
-                    then warning_out;
-                  action warning_var {
-                    @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                      "WarningType::Low_Reservoir >>";}
-                    first start;
-                    then assign currentWarning := iPCA_Types::WarningType::Low_Reservoir;
-                    then done;
-                  }
-                  action warning_out {
-                    first start;
-                    then assign warning.itm.value := iPCA_Types::WarningType::Low_Reservoir {
-                      @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                        "WarningType::Low_Reservoir >>";} }
-                    then send warning.itm via warning;
-                    then done;
-                  }
-                  first warning_var then joined;
-                  first warning_out then joined;
-                  join joined;
-                  then done;
-                }
-                then done;
-Q [563] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
+S [914] first start;
+        then accept AadlEvent via low_res {
+          @Assert{k=AssertKind::post; f="<< low_res@now >>";} }
+        then send new AadlEvent() via pump_at_KVO_rate {
+          @Assert{k=AssertKind::post; f="<< low_res@now >>";} }
+        then assign currentWarning := iPCA_Types::WarningType::Low_Reservoir {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::Low_Reservoir >>";} }
+        then assign warning.itm.value := iPCA_Types::WarningType::Low_Reservoir {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::Low_Reservoir and "+
+            "I[[warning::itm::value,now]] = WarningType::Low_Reservoir >>";} }
+        then send warning.itm via warning {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::Low_Reservoir >>";} }
+        then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+          currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+          @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+            "WarningType::Low_Reservoir >>";} }
+        then send log_fault.itm via log_fault;
+        then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::lr`):  no theorem.  As a theorem
@@ -1310,15 +1903,13 @@ effect by its action's rules from `AT_1`'s obligations, as a proof of the part p
 
 /-! ### Alarm_Thread.i::pf
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(prime_fail)>> for pf: normal-[x]->prime_fail{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for pf: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (priming_failure@now and (exists v~Item that
-                                           v in I[[priming_failure::incomingBuffer::elements,now]]))
+P [938] << (priming_failure@now and (exists v~Item that
+                                       v in I[[priming_failure::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
@@ -1327,28 +1918,36 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                             v in
                                                    I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (cp_reset_alarm@u
+                                                                (hard_limit_violation@u
                                                                 and (exists v~Item that
                                                                       v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (hard_limit_violation@u
+                                                                          (drug_not_in_library@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                    (empty_res@u
+                                                                                   (security_fault@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                          (low_res@u
+                                                                                        (empty_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                          (low_res@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -1384,6 +1983,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -1407,6 +2038,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -1456,6 +2111,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -1464,39 +2135,26 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [877] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                first start;
-                then accept AadlEvent via priming_failure {
-                  @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                    "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                    "WarningType::No_Warning and priming_failure@now >>";} }
-                then action outputs {
-                  first start;
-                  then fork concurrently;
-                    then warning_var;
-                    then warning_out;
-                  action warning_var {
-                    @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                      "WarningType::Priming_Failure >>";}
-                    first start;
-                    then assign currentWarning := iPCA_Types::WarningType::Priming_Failure;
-                    then done;
-                  }
-                  action warning_out {
-                    first start;
-                    then assign warning.itm.value := iPCA_Types::WarningType::Priming_Failure {
-                      @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                        "WarningType::Priming_Failure >>";} }
-                    then send warning.itm via warning;
-                    then done;
-                  }
-                  first warning_var then joined;
-                  first warning_out then joined;
-                  join joined;
-                  then done;
-                }
-                then done;
-Q [566] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
+S [942] first start;
+        then accept AadlEvent via priming_failure {
+          @Assert{k=AssertKind::post; f="<< priming_failure@now >>";} }
+        then assign currentWarning := iPCA_Types::WarningType::Priming_Failure {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::Priming_Failure >>";} }
+        then assign warning.itm.value := iPCA_Types::WarningType::Priming_Failure {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::Priming_Failure and "+
+            "I[[warning::itm::value,now]] = WarningType::Priming_Failure >>";} }
+        then send warning.itm via warning {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+            "WarningType::Priming_Failure >>";} }
+        then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+          currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+          @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+            "WarningType::Priming_Failure >>";} }
+        then send log_fault.itm via log_fault;
+        then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::pf`):  no theorem.  As a theorem
@@ -1506,15 +2164,13 @@ effect by its action's rules from `AT_1`'s obligations, as a proof of the part p
 
 /-! ### Alarm_Thread.i::ph
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(pump_hot)>> for ph: normal-[x]->pump_hot{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for ph: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (pump_hpt@now and (exists v~Item that
-                                    v in I[[pump_hpt::incomingBuffer::elements,now]]))
+P [964] << (pump_hpt@now and (exists v~Item that
+                                v in I[[pump_hpt::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
@@ -1523,28 +2179,36 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                             v in
                                                    I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (cp_reset_alarm@u
+                                                                (hard_limit_violation@u
                                                                 and (exists v~Item that
                                                                       v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (hard_limit_violation@u
+                                                                          (drug_not_in_library@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                    (empty_res@u
+                                                                                   (security_fault@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                          (low_res@u
+                                                                                        (empty_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                          (low_res@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -1580,6 +2244,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -1603,6 +2299,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -1652,6 +2372,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -1660,46 +2396,28 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [915] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                first start;
-                then accept AadlEvent via pump_hpt {
-                  @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                    "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                    "WarningType::No_Warning and pump_hpt@now >>";} }
-                then action outputs {
-                  first start;
-                  then fork concurrently;
-                    then alarm_var;
-                    then alarm_out;
-                    then stop;
-                  action alarm_var {
-                    @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                      "AlarmType::Pump_Overheated >>";}
-                    first start;
-                    then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated;
-                    then done;
-                  }
-                  action alarm_out {
-                    first start;
-                    then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
-                      @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                        "AlarmType::Pump_Overheated >>";} }
-                    then send alarm.itm via alarm;
-                    then done;
-                  }
-                  action stop {
-                    first start;
-                    then send new AadlEvent() via stop_pumping_completely;
-                    then done;
-                  }
-                  first alarm_var then joined;
-                  first alarm_out then joined;
-                  first stop then joined;
-                  join joined;
-                  then done;
-                }
-                then done;
-Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [968] first start;
+        then accept AadlEvent via pump_hpt {
+          @Assert{k=AssertKind::post; f="<< pump_hpt@now >>";} }
+        then send new AadlEvent() via stop_pumping_completely {
+          @Assert{k=AssertKind::post; f="<< pump_hpt@now >>";} }
+        then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+            "AlarmType::Pump_Overheated >>";} }
+        then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+            "AlarmType::Pump_Overheated and "+
+            "I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>";} }
+        then send alarm.itm via alarm {
+          @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+            "AlarmType::Pump_Overheated >>";} }
+        then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+          currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+          @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+            "AlarmType::Pump_Overheated >>";} }
+        then send log_fault.itm via log_fault;
+        then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::ph`):  no theorem.  As a theorem
@@ -1709,15 +2427,13 @@ effect by its action's rules from `AT_1`'s obligations, as a proof of the part p
 
 /-! ### Alarm_Thread.i::d
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(btty)>> for d: normal-[x]->btty{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for d: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (defective_btty@now and (exists v~Item that
-                                          v in I[[defective_btty::incomingBuffer::elements,now]]))
+P [992] << (defective_btty@now and (exists v~Item that
+                                      v in I[[defective_btty::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
                                                   v in
@@ -1726,28 +2442,36 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                             v in
                                                    I[[bolus_withheld::incomingBuffer::elements,u]]))
                                                                 or
-                                                                (cp_reset_alarm@u
+                                                                (hard_limit_violation@u
                                                                 and (exists v~Item that
                                                                       v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
                                                                           or
-                                                                          (hard_limit_violation@u
+                                                                          (drug_not_in_library@u
                                                                           and (exists v~Item that
                                                                                 v in
-                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
                                                                                     or
-                                                                                    (empty_res@u
+                                                                                   (security_fault@u
                                                                                     and
                                                                                     (exists v~Item
                                                                                     that
                                                                                           v in
-                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
                                                                                               or
-                                                                                          (low_res@u
+                                                                                        (empty_res@u
                                                                                               and
                                                                                              (exists
                                                                                               v~Item
                                                                                               that
+                                                                                                   v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                          (low_res@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
                                                                                                    v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
                                                                                                   or
@@ -1783,6 +2507,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -1806,6 +2562,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -1855,6 +2635,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -1863,47 +2659,31 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [960] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                first start;
-                then accept AadlEvent via defective_btty {
-                  @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                    "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                    "WarningType::No_Warning and defective_btty@now >>";} }
-                then action outputs {
-                  first start;
-                  then fork concurrently;
-                    then alarm_var;
-                    then alarm_out;
-                    then stop;
-                  action alarm_var {
-                    @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                      "AlarmType::Defective_Battery >>";}
-                    first start;
-                    then assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery;
-                    then done;
-                  }
-                  action alarm_out {
-                    first start;
-                    then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
-                      @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                        "AlarmType::Defective_Battery >>";} }
-                    then send alarm.itm via alarm;
-                    then done;
-                  }
-                  action stop {
-                    first start;
-                    then send new AadlEvent() via stop_pumping_completely;
-                    then done;
-                  }
-                  first alarm_var then joined;
-                  first alarm_out then joined;
-                  first stop then joined;
-                  join joined;
-                  then done;
-                }
-                then done;
-Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
+S [996] first start;
+        then accept AadlEvent via defective_btty {
+          @Assert{k=AssertKind::post; f="<< defective_btty@now >>";} }
+        then if not issued_defective_battery {
+          assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Defective_Battery >>";} }
+          then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Defective_Battery and "+
+              "I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>";} }
+          then send alarm.itm via alarm {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Defective_Battery >>";} }
+          then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+            currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+            @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+              "AlarmType::Defective_Battery >>";} }
+          then send log_fault.itm via log_fault {
+            @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+              "AlarmType::Defective_Battery >>";} }
+          then assign issued_defective_battery := true;
+        }
+        then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::d`):  no theorem.  As a theorem
@@ -1913,55 +2693,46 @@ effect by its action's rules from `AT_1`'s obligations, as a proof of the part p
 
 /-! ### Alarm_Thread.i::btlo
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(btty)>> for btlo: normal-[x]->btty{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for btlo: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (low_battery_warning@now and (exists v~Item that
-                                               v in
+P [1023] << (low_battery_warning@now and (exists v~Item that
+                                            v in
                                             I[[low_battery_warning::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(normal) ., now are
-                  not ((max_dose_warning@u and (exists v~Item that
-                                                  v in
-                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or (bolus_withheld@u and (exists v~Item that
-                                                            v in
-                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
-                                                                or
-                                                                (cp_reset_alarm@u
-                                                                and (exists v~Item that
-                                                                      v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
-                                                                          or
-                                                                          (hard_limit_violation@u
-                                                                          and (exists v~Item that
-                                                                                v in
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
                                              I[[hard_limit_violation::incomingBuffer::elements,u]]))
-                                                                                    or
-                                                                                    (empty_res@u
-                                                                                    and
-                                                                                    (exists v~Item
-                                                                                    that
-                                                                                          v in
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
                                                         I[[empty_res::incomingBuffer::elements,u]]))
-                                                                                              or
-                                                                                          (low_res@u
-                                                                                              and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                              that
-                                                                                                   v in
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
-                                                                                                  or
+                                                                                         or
                                                                                   (priming_failure@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
                                                   I[[priming_failure::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                          (pump_hpt@u
@@ -1988,6 +2759,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -2011,6 +2814,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -2060,6 +2887,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -2068,47 +2911,33 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1005] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via low_battery_warning {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::No_Warning and low_battery_warning@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then kvo;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Low_Battery >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Low_Battery;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Low_Battery {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Low_Battery >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action kvo {
-                     first start;
-                     then send new AadlEvent() via pump_at_KVO_rate;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first kvo then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
+S [1027] first start;
+         then accept AadlEvent via low_battery_warning {
+           @Assert{k=AssertKind::post; f="<< low_battery_warning@now >>";} }
+         then send new AadlEvent() via pump_at_KVO_rate {
+           @Assert{k=AssertKind::post; f="<< low_battery_warning@now >>";} }
+         then if not issued_low_battery {
+           assign currentAlarm := iPCA_Types::AlarmType::Low_Battery {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::Low_Battery >>";} }
+           then assign alarm.itm.value := iPCA_Types::AlarmType::Low_Battery {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::Low_Battery and "+
+               "I[[alarm::itm::value,now]] = AlarmType::Low_Battery >>";} }
+           then send alarm.itm via alarm {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::Low_Battery >>";} }
+           then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+             currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+               "AlarmType::Low_Battery >>";} }
+           then send log_fault.itm via log_fault {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+               "AlarmType::Low_Battery >>";} }
+           then assign issued_low_battery := true;
+         }
+         then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::btlo`):  no theorem.  As a theorem
@@ -2116,57 +2945,47 @@ it would be false, `holds` closing over `effect`, any occurrence; it holds of th
 effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
 
-/-! ### Alarm_Thread.i::uso
+/-! ### Alarm_Thread.i::voo
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(occluded)>> for uso: normal-[x]->occluded{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for voo: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (upstream_occlusion@now and (exists v~Item that
-                                              v in
-                                             I[[upstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(normal) ., now are
-                  not ((max_dose_warning@u and (exists v~Item that
-                                                  v in
-                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or (bolus_withheld@u and (exists v~Item that
-                                                            v in
-                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
-                                                                or
-                                                                (cp_reset_alarm@u
-                                                                and (exists v~Item that
-                                                                      v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
-                                                                          or
-                                                                          (hard_limit_violation@u
-                                                                          and (exists v~Item that
-                                                                                v in
+P [1056] << (voltage_oor@now and (exists v~Item that
+                                    v in I[[voltage_oor::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
                                              I[[hard_limit_violation::incomingBuffer::elements,u]]))
-                                                                                    or
-                                                                                    (empty_res@u
-                                                                                    and
-                                                                                    (exists v~Item
-                                                                                    that
-                                                                                          v in
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
                                                         I[[empty_res::incomingBuffer::elements,u]]))
-                                                                                              or
-                                                                                          (low_res@u
-                                                                                              and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                              that
-                                                                                                   v in
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
-                                                                                                  or
+                                                                                         or
                                                                                   (priming_failure@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
                                                   I[[priming_failure::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                          (pump_hpt@u
@@ -2193,6 +3012,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -2216,6 +3067,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -2265,6 +3140,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -2273,47 +3164,1015 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1050] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via upstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::No_Warning and upstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::upstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::upstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [1060] first start;
+         then accept AadlEvent via voltage_oor {
+           @Assert{k=AssertKind::post; f="<< voltage_oor@now >>";} }
+         then if not issued_voltage_oor {
+           assign currentWarning := iPCA_Types::WarningType::voltage_oor {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+               "WarningType::voltage_oor >>";} }
+           then assign warning.itm.value := iPCA_Types::WarningType::voltage_oor {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+               "WarningType::voltage_oor and "+
+               "I[[warning::itm::value,now]] = WarningType::voltage_oor >>";} }
+           then send warning.itm via warning {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+               "WarningType::voltage_oor >>";} }
+           then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+             currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+               "WarningType::voltage_oor >>";} }
+           then send log_fault.itm via log_fault {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+               "WarningType::voltage_oor >>";} }
+           then assign issued_voltage_oor := true;
+         }
+         then done;
+Q [709] << true >>
+```
+
+Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::voo`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Alarm_Thread.i::psf
+
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for psf: normal-[x]->normal{A}
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+P [1087] << (supply_failure@now and (exists v~Item that
+                                       v in I[[supply_failure::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                         or
+                                                                                  (priming_failure@u
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (defective_btty@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[defective_btty::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (low_battery_warning@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[low_battery_warning::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (upstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                             (downstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                           (bubble@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (basal_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[basal_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                        (square_bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                        I[[square_bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (basal_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[basal_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                       (square_bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                       I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                             (quit@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[quit::incomingBuffer::elements,u]]))))
+                                                                                                  >>
+S [1091] first start;
+         then accept AadlEvent via supply_failure {
+           @Assert{k=AssertKind::post; f="<< supply_failure@now >>";} }
+         then if not issued_supply_failure {
+           assign currentAlarm := iPCA_Types::AlarmType::Power_Supply_Failure {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::Power_Supply_Failure >>";} }
+           then assign alarm.itm.value := iPCA_Types::AlarmType::Power_Supply_Failure {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::Power_Supply_Failure and "+
+               "I[[alarm::itm::value,now]] = AlarmType::Power_Supply_Failure >>";} }
+           then send alarm.itm via alarm {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::Power_Supply_Failure >>";} }
+           then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+             currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+               "AlarmType::Power_Supply_Failure >>";} }
+           then send log_fault.itm via log_fault {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+               "AlarmType::Power_Supply_Failure >>";} }
+           then assign issued_supply_failure := true;
+         }
+         then done;
+Q [709] << true >>
+```
+
+Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::psf`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Alarm_Thread.i::bbu
+
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for bbu: normal-[x]->normal{A}
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+P [1118] << (battery_backup@now and (exists v~Item that
+                                       v in I[[battery_backup::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                         or
+                                                                                  (priming_failure@u
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (defective_btty@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[defective_btty::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (low_battery_warning@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[low_battery_warning::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (upstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                             (downstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                           (bubble@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (basal_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[basal_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                        (square_bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                        I[[square_bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (basal_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[basal_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                       (square_bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                       I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                             (quit@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[quit::incomingBuffer::elements,u]]))))
+                                                                                                  >>
+S [1122] first start;
+         then accept AadlEvent via battery_backup {
+           @Assert{k=AssertKind::post; f="<< battery_backup@now >>";} }
+         then if not issued_battery_backup {
+           assign currentWarning := iPCA_Types::WarningType::Battery_Backup {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+               "WarningType::Battery_Backup >>";} }
+           then assign warning.itm.value := iPCA_Types::WarningType::Battery_Backup {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+               "WarningType::Battery_Backup and "+
+               "I[[warning::itm::value,now]] = WarningType::Battery_Backup >>";} }
+           then send warning.itm via warning {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+               "WarningType::Battery_Backup >>";} }
+           then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+             currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+               "WarningType::Battery_Backup >>";} }
+           then send log_fault.itm via log_fault {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+               "WarningType::Battery_Backup >>";} }
+           then assign issued_battery_backup := true;
+         }
+         then done;
+Q [709] << true >>
+```
+
+Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bbu`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Alarm_Thread.i::np
+
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for np: normal-[x]->normal{A}
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+P [1149] << (no_power@now and (exists v~Item that
+                                 v in I[[no_power::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                         or
+                                                                                  (priming_failure@u
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (defective_btty@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[defective_btty::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (low_battery_warning@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[low_battery_warning::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (upstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                             (downstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                           (bubble@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (basal_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[basal_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                        (square_bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                        I[[square_bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (basal_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[basal_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                       (square_bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                       I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                             (quit@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[quit::incomingBuffer::elements,u]]))))
+                                                                                                  >>
+S [1153] first start;
+         then accept AadlEvent via no_power {
+           @Assert{k=AssertKind::post; f="<< no_power@now >>";} }
+         then send new AadlEvent() via stop_pumping_completely {
+           @Assert{k=AssertKind::post; f="<< no_power@now >>";} }
+         then done;
+Q [709] << true >>
+```
+
+Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::np`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Alarm_Thread.i::uso
+
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for uso: normal-[x]->normal{A}
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+P [1162] << (upstream_occlusion@now and (exists v~Item that
+                                           v in
+                                             I[[upstream_occlusion::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                         or
+                                                                                  (priming_failure@u
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (defective_btty@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[defective_btty::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (low_battery_warning@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[low_battery_warning::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (upstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                             (downstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                           (bubble@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (basal_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[basal_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                        (square_bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                        I[[square_bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (basal_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[basal_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                       (square_bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                       I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                             (quit@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[quit::incomingBuffer::elements,u]]))))
+                                                                                                  >>
+S [1166] first start;
+         then accept AadlEvent via upstream_occlusion {
+           @Assert{k=AssertKind::post; f="<< upstream_occlusion@now >>";} }
+         then send new AadlEvent() via stop_pumping_completely {
+           @Assert{k=AssertKind::post; f="<< upstream_occlusion@now >>";} }
+         then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+             "AlarmType::upstream_occlusion >>";} }
+         then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+             "AlarmType::upstream_occlusion and "+
+             "I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>";} }
+         then send alarm.itm via alarm {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+             "AlarmType::upstream_occlusion >>";} }
+         then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+           currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+           @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+             "AlarmType::upstream_occlusion >>";} }
+         then send log_fault.itm via log_fault;
+         then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::uso`):  no theorem.  As a theorem
@@ -2323,55 +4182,46 @@ effect by its action's rules from `AT_1`'s obligations, as a proof of the part p
 
 /-! ### Alarm_Thread.i::dso
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(occluded)>> for dso: normal-[x]->occluded{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for dso: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (downstream_occlusion@now and (exists v~Item that
-                                                v in
+P [1190] << (downstream_occlusion@now and (exists v~Item that
+                                             v in
                                            I[[downstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(normal) ., now are
-                  not ((max_dose_warning@u and (exists v~Item that
-                                                  v in
-                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or (bolus_withheld@u and (exists v~Item that
-                                                            v in
-                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
-                                                                or
-                                                                (cp_reset_alarm@u
-                                                                and (exists v~Item that
-                                                                      v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
-                                                                          or
-                                                                          (hard_limit_violation@u
-                                                                          and (exists v~Item that
-                                                                                v in
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
                                              I[[hard_limit_violation::incomingBuffer::elements,u]]))
-                                                                                    or
-                                                                                    (empty_res@u
-                                                                                    and
-                                                                                    (exists v~Item
-                                                                                    that
-                                                                                          v in
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
                                                         I[[empty_res::incomingBuffer::elements,u]]))
-                                                                                              or
-                                                                                          (low_res@u
-                                                                                              and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                              that
-                                                                                                   v in
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
-                                                                                                  or
+                                                                                         or
                                                                                   (priming_failure@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
                                                   I[[priming_failure::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                          (pump_hpt@u
@@ -2398,6 +4248,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -2421,6 +4303,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -2470,6 +4376,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -2478,47 +4400,28 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1095] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via downstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::No_Warning and downstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::downstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::downstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [1194] first start;
+         then accept AadlEvent via downstream_occlusion {
+           @Assert{k=AssertKind::post; f="<< downstream_occlusion@now >>";} }
+         then send new AadlEvent() via stop_pumping_completely {
+           @Assert{k=AssertKind::post; f="<< downstream_occlusion@now >>";} }
+         then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+             "AlarmType::downstream_occlusion >>";} }
+         then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+             "AlarmType::downstream_occlusion and "+
+             "I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>";} }
+         then send alarm.itm via alarm {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+             "AlarmType::downstream_occlusion >>";} }
+         then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+           currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+           @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+             "AlarmType::downstream_occlusion >>";} }
+         then send log_fault.itm via log_fault;
+         then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::dso`):  no theorem.  As a theorem
@@ -2528,54 +4431,45 @@ effect by its action's rules from `AT_1`'s obligations, as a proof of the part p
 
 /-! ### Alarm_Thread.i::bub
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(air)>> for bub: normal-[x]->air{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for bub: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (bubble@now and (exists v~Item that
-                                  v in I[[bubble::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(normal) ., now are
-                  not ((max_dose_warning@u and (exists v~Item that
-                                                  v in
-                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or (bolus_withheld@u and (exists v~Item that
-                                                            v in
-                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
-                                                                or
-                                                                (cp_reset_alarm@u
-                                                                and (exists v~Item that
-                                                                      v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
-                                                                          or
-                                                                          (hard_limit_violation@u
-                                                                          and (exists v~Item that
-                                                                                v in
+P [1218] << (bubble@now and (exists v~Item that
+                               v in I[[bubble::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
                                              I[[hard_limit_violation::incomingBuffer::elements,u]]))
-                                                                                    or
-                                                                                    (empty_res@u
-                                                                                    and
-                                                                                    (exists v~Item
-                                                                                    that
-                                                                                          v in
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
                                                         I[[empty_res::incomingBuffer::elements,u]]))
-                                                                                              or
-                                                                                          (low_res@u
-                                                                                              and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                              that
-                                                                                                   v in
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
-                                                                                                  or
+                                                                                         or
                                                                                   (priming_failure@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
                                                   I[[priming_failure::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                          (pump_hpt@u
@@ -2602,6 +4496,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -2625,6 +4551,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -2674,6 +4624,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -2682,46 +4648,28 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1140] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via bubble {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::No_Warning and bubble@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Air_In_Line >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Air_In_Line >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [1222] first start;
+         then accept AadlEvent via bubble {
+           @Assert{k=AssertKind::post; f="<< bubble@now >>";} }
+         then send new AadlEvent() via stop_pumping_completely {
+           @Assert{k=AssertKind::post; f="<< bubble@now >>";} }
+         then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+             "AlarmType::Air_In_Line >>";} }
+         then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+             "AlarmType::Air_In_Line and "+
+             "I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>";} }
+         then send alarm.itm via alarm {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+             "AlarmType::Air_In_Line >>";} }
+         then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+           currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+           @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+             "AlarmType::Air_In_Line >>";} }
+         then send log_fault.itm via log_fault;
+         then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bub`):  no theorem.  As a theorem
@@ -2729,57 +4677,47 @@ it would be false, `holds` closing over `effect`, any occurrence; it holds of th
 effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
 
-/-! ### Alarm_Thread.i::baso
+/-! ### Alarm_Thread.i::door
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(over_infusing)>> for baso: normal-[x]->over_infusing{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for door: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (basal_overinfusion@now and (exists v~Item that
-                                              v in
-                                             I[[basal_overinfusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(normal) ., now are
-                  not ((max_dose_warning@u and (exists v~Item that
-                                                  v in
-                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or (bolus_withheld@u and (exists v~Item that
-                                                            v in
-                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
-                                                                or
-                                                                (cp_reset_alarm@u
-                                                                and (exists v~Item that
-                                                                      v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
-                                                                          or
-                                                                          (hard_limit_violation@u
-                                                                          and (exists v~Item that
-                                                                                v in
+P [1246] << (door_opened@now and (exists v~Item that
+                                    v in I[[door_opened::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
                                              I[[hard_limit_violation::incomingBuffer::elements,u]]))
-                                                                                    or
-                                                                                    (empty_res@u
-                                                                                    and
-                                                                                    (exists v~Item
-                                                                                    that
-                                                                                          v in
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
                                                         I[[empty_res::incomingBuffer::elements,u]]))
-                                                                                              or
-                                                                                          (low_res@u
-                                                                                              and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                              that
-                                                                                                   v in
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
-                                                                                                  or
+                                                                                         or
                                                                                   (priming_failure@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
                                                   I[[priming_failure::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                          (pump_hpt@u
@@ -2806,6 +4744,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -2829,6 +4799,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -2878,6 +4872,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -2886,48 +4896,778 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1185] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via basal_overinfusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::No_Warning and basal_overinfusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then kvo;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::basal_overinfusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::basal_overinfusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::basal_overinfusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::basal_overinfusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action kvo {
-                     first start;
-                     then send new AadlEvent() via pump_at_KVO_rate;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first kvo then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [583] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1250] first start;
+         then accept AadlEvent via door_opened {
+           @Assert{k=AssertKind::post; f="<< door_opened@now >>";} }
+         then if pumping_mode.itm.value != iPCA_Types::PumpingMode::Off {
+           assign currentAlarm := iPCA_Types::AlarmType::Open_Door {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::Open_Door >>";} }
+           then assign alarm.itm.value := iPCA_Types::AlarmType::Open_Door {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::Open_Door and "+
+               "I[[alarm::itm::value,now]] = AlarmType::Open_Door >>";} }
+           then send alarm.itm via alarm {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::Open_Door >>";} }
+           then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+             currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+               "AlarmType::Open_Door >>";} }
+           then send log_fault.itm via log_fault;
+         }
+         then done;
+Q [709] << true >>
+```
+
+Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::door`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Alarm_Thread.i::ass
+
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for ass: normal-[x]->normal{A}
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+P [1274] << (alert_stop_start@now and (exists v~Item that
+                                         v in I[[alert_stop_start::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                         or
+                                                                                  (priming_failure@u
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (defective_btty@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[defective_btty::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (low_battery_warning@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[low_battery_warning::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (upstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                             (downstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                           (bubble@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (basal_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[basal_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                        (square_bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                        I[[square_bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (basal_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[basal_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                       (square_bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                       I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                             (quit@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[quit::incomingBuffer::elements,u]]))))
+                                                                                                  >>
+S [1278] first start;
+         then accept AadlEvent via alert_stop_start {
+           @Assert{k=AssertKind::post; f="<< alert_stop_start@now >>";} }
+         then send new AadlEvent() via stop_pumping_completely {
+           @Assert{k=AssertKind::post; f="<< alert_stop_start@now >>";} }
+         then assign currentAlarm := iPCA_Types::AlarmType::Alert_Stop_Start {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+             "AlarmType::Alert_Stop_Start >>";} }
+         then assign alarm.itm.value := iPCA_Types::AlarmType::Alert_Stop_Start {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+             "AlarmType::Alert_Stop_Start and "+
+             "I[[alarm::itm::value,now]] = AlarmType::Alert_Stop_Start >>";} }
+         then send alarm.itm via alarm {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+             "AlarmType::Alert_Stop_Start >>";} }
+         then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+           currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+           @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+             "AlarmType::Alert_Stop_Start >>";} }
+         then send log_fault.itm via log_fault;
+         then done;
+Q [709] << true >>
+```
+
+Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::ass`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Alarm_Thread.i::lp
+
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for lp: normal-[x]->normal{A}
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+P [1302] << (long_pause@now and (exists v~Item that
+                                   v in I[[long_pause::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                         or
+                                                                                  (priming_failure@u
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (defective_btty@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[defective_btty::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (low_battery_warning@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[low_battery_warning::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (upstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                             (downstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                           (bubble@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (basal_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[basal_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                        (square_bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                        I[[square_bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (basal_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[basal_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                       (square_bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                       I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                             (quit@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[quit::incomingBuffer::elements,u]]))))
+                                                                                                  >>
+S [1306] first start;
+         then accept AadlEvent via long_pause {
+           @Assert{k=AssertKind::post; f="<< long_pause@now >>";} }
+         then send new AadlEvent() via pump_at_KVO_rate {
+           @Assert{k=AssertKind::post; f="<< long_pause@now >>";} }
+         then assign currentWarning := iPCA_Types::WarningType::Long_Pause {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+             "WarningType::Long_Pause >>";} }
+         then assign warning.itm.value := iPCA_Types::WarningType::Long_Pause {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+             "WarningType::Long_Pause and "+
+             "I[[warning::itm::value,now]] = WarningType::Long_Pause >>";} }
+         then send warning.itm via warning {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+             "WarningType::Long_Pause >>";} }
+         then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+           currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+           @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+             "WarningType::Long_Pause >>";} }
+         then send log_fault.itm via log_fault;
+         then done;
+Q [709] << true >>
+```
+
+Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::lp`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Alarm_Thread.i::baso
+
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for baso: normal-[x]->normal{A}
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+P [1330] << (basal_overinfusion@now and (exists v~Item that
+                                           v in
+                                             I[[basal_overinfusion::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                         or
+                                                                                  (priming_failure@u
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (defective_btty@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[defective_btty::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (low_battery_warning@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[low_battery_warning::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (upstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                             (downstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                           (bubble@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (basal_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[basal_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                        (square_bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                        I[[square_bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (basal_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[basal_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                       (square_bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                       I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                             (quit@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[quit::incomingBuffer::elements,u]]))))
+                                                                                                  >>
+S [1334] first start;
+         then accept AadlEvent via basal_overinfusion {
+           @Assert{k=AssertKind::post; f="<< basal_overinfusion@now >>";} }
+         then send new AadlEvent() via pump_at_KVO_rate {
+           @Assert{k=AssertKind::post; f="<< basal_overinfusion@now >>";} }
+         then if not issued_basal_over {
+           assign currentAlarm := iPCA_Types::AlarmType::basal_overinfusion {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::basal_overinfusion >>";} }
+           then assign alarm.itm.value := iPCA_Types::AlarmType::basal_overinfusion {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::basal_overinfusion and "+
+               "I[[alarm::itm::value,now]] = AlarmType::basal_overinfusion >>";} }
+           then send alarm.itm via alarm {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::basal_overinfusion >>";} }
+           then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+             currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+               "AlarmType::basal_overinfusion >>";} }
+           then send log_fault.itm via log_fault {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+               "AlarmType::basal_overinfusion >>";} }
+           then assign issued_basal_over := true;
+         }
+         then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::baso`):  no theorem.  As a theorem
@@ -2937,55 +5677,46 @@ effect by its action's rules from `AT_1`'s obligations, as a proof of the part p
 
 /-! ### Alarm_Thread.i::bolo
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(over_infusing)>> for bolo: normal-[x]->over_infusing{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for bolo: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (bolus_overinfusion@now and (exists v~Item that
-                                              v in
+P [1363] << (bolus_overinfusion@now and (exists v~Item that
+                                           v in
                                              I[[bolus_overinfusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(normal) ., now are
-                  not ((max_dose_warning@u and (exists v~Item that
-                                                  v in
-                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or (bolus_withheld@u and (exists v~Item that
-                                                            v in
-                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
-                                                                or
-                                                                (cp_reset_alarm@u
-                                                                and (exists v~Item that
-                                                                      v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
-                                                                          or
-                                                                          (hard_limit_violation@u
-                                                                          and (exists v~Item that
-                                                                                v in
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
                                              I[[hard_limit_violation::incomingBuffer::elements,u]]))
-                                                                                    or
-                                                                                    (empty_res@u
-                                                                                    and
-                                                                                    (exists v~Item
-                                                                                    that
-                                                                                          v in
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
                                                         I[[empty_res::incomingBuffer::elements,u]]))
-                                                                                              or
-                                                                                          (low_res@u
-                                                                                              and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                              that
-                                                                                                   v in
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
-                                                                                                  or
+                                                                                         or
                                                                                   (priming_failure@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
                                                   I[[priming_failure::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                          (pump_hpt@u
@@ -3012,6 +5743,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -3035,6 +5798,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -3084,6 +5871,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -3092,48 +5895,33 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1230] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via bolus_overinfusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::No_Warning and bolus_overinfusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then kvo;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::bolus_overinfusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::bolus_overinfusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::bolus_overinfusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::bolus_overinfusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action kvo {
-                     first start;
-                     then send new AadlEvent() via pump_at_KVO_rate;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first kvo then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [583] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1367] first start;
+         then accept AadlEvent via bolus_overinfusion {
+           @Assert{k=AssertKind::post; f="<< bolus_overinfusion@now >>";} }
+         then send new AadlEvent() via pump_at_KVO_rate {
+           @Assert{k=AssertKind::post; f="<< bolus_overinfusion@now >>";} }
+         then if not issued_bolus_over {
+           assign currentAlarm := iPCA_Types::AlarmType::bolus_overinfusion {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::bolus_overinfusion >>";} }
+           then assign alarm.itm.value := iPCA_Types::AlarmType::bolus_overinfusion {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::bolus_overinfusion and "+
+               "I[[alarm::itm::value,now]] = AlarmType::bolus_overinfusion >>";} }
+           then send alarm.itm via alarm {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::bolus_overinfusion >>";} }
+           then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+             currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+               "AlarmType::bolus_overinfusion >>";} }
+           then send log_fault.itm via log_fault {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+               "AlarmType::bolus_overinfusion >>";} }
+           then assign issued_bolus_over := true;
+         }
+         then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bolo`):  no theorem.  As a theorem
@@ -3143,54 +5931,46 @@ effect by its action's rules from `AT_1`'s obligations, as a proof of the part p
 
 /-! ### Alarm_Thread.i::sbo
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(over_infusing)>> for sbo: normal-[x]->over_infusing{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for sbo: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (square_bolus_overinfusion@now and (exists v~Item that
-                 v in I[[square_bolus_overinfusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(normal) ., now are
-                  not ((max_dose_warning@u and (exists v~Item that
+P [1396] << (square_bolus_overinfusion@now and (exists v~Item that
                                                   v in
-                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or (bolus_withheld@u and (exists v~Item that
-                                                            v in
-                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
-                                                                or
-                                                                (cp_reset_alarm@u
-                                                                and (exists v~Item that
-                                                                      v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
-                                                                          or
-                                                                          (hard_limit_violation@u
-                                                                          and (exists v~Item that
-                                                                                v in
+                                      I[[square_bolus_overinfusion::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
                                              I[[hard_limit_violation::incomingBuffer::elements,u]]))
-                                                                                    or
-                                                                                    (empty_res@u
-                                                                                    and
-                                                                                    (exists v~Item
-                                                                                    that
-                                                                                          v in
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
                                                         I[[empty_res::incomingBuffer::elements,u]]))
-                                                                                              or
-                                                                                          (low_res@u
-                                                                                              and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                              that
-                                                                                                   v in
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
-                                                                                                  or
+                                                                                         or
                                                                                   (priming_failure@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
                                                   I[[priming_failure::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                          (pump_hpt@u
@@ -3217,6 +5997,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -3240,6 +6052,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -3289,6 +6125,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -3297,48 +6149,33 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1275] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via square_bolus_overinfusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::No_Warning and square_bolus_overinfusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then kvo;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::square_bolus_overinfusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::square_bolus_overinfusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::square_bolus_overinfusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::square_bolus_overinfusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action kvo {
-                     first start;
-                     then send new AadlEvent() via pump_at_KVO_rate;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first kvo then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [583] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1400] first start;
+         then accept AadlEvent via square_bolus_overinfusion {
+           @Assert{k=AssertKind::post; f="<< square_bolus_overinfusion@now >>";} }
+         then send new AadlEvent() via pump_at_KVO_rate {
+           @Assert{k=AssertKind::post; f="<< square_bolus_overinfusion@now >>";} }
+         then if not issued_square_bolus_over {
+           assign currentAlarm := iPCA_Types::AlarmType::square_bolus_overinfusion {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::square_bolus_overinfusion >>";} }
+           then assign alarm.itm.value := iPCA_Types::AlarmType::square_bolus_overinfusion {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::square_bolus_overinfusion and "+
+               "I[[alarm::itm::value,now]] = AlarmType::square_bolus_overinfusion >>";} }
+           then send alarm.itm via alarm {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+               "AlarmType::square_bolus_overinfusion >>";} }
+           then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+             currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+               "AlarmType::square_bolus_overinfusion >>";} }
+           then send log_fault.itm via log_fault {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+               "AlarmType::square_bolus_overinfusion >>";} }
+           then assign issued_square_bolus_over := true;
+         }
+         then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::sbo`):  no theorem.  As a theorem
@@ -3348,55 +6185,46 @@ effect by its action's rules from `AT_1`'s obligations, as a proof of the part p
 
 /-! ### Alarm_Thread.i::basu
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(under_infusing)>> for basu: normal-[x]->under_infusing{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for basu: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (basal_underinfusion@now and (exists v~Item that
-                                               v in
+P [1429] << (basal_underinfusion@now and (exists v~Item that
+                                            v in
                                             I[[basal_underinfusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(normal) ., now are
-                  not ((max_dose_warning@u and (exists v~Item that
-                                                  v in
-                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or (bolus_withheld@u and (exists v~Item that
-                                                            v in
-                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
-                                                                or
-                                                                (cp_reset_alarm@u
-                                                                and (exists v~Item that
-                                                                      v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
-                                                                          or
-                                                                          (hard_limit_violation@u
-                                                                          and (exists v~Item that
-                                                                                v in
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
                                              I[[hard_limit_violation::incomingBuffer::elements,u]]))
-                                                                                    or
-                                                                                    (empty_res@u
-                                                                                    and
-                                                                                    (exists v~Item
-                                                                                    that
-                                                                                          v in
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
                                                         I[[empty_res::incomingBuffer::elements,u]]))
-                                                                                              or
-                                                                                          (low_res@u
-                                                                                              and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                              that
-                                                                                                   v in
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
-                                                                                                  or
+                                                                                         or
                                                                                   (priming_failure@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
                                                   I[[priming_failure::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                          (pump_hpt@u
@@ -3423,6 +6251,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -3446,6 +6306,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -3495,6 +6379,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -3503,41 +6403,31 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1320] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via basal_underinfusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::No_Warning and basal_underinfusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then warning_var;
-                     then warning_out;
-                   action warning_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                       "WarningType::basal_underinfusion >>";}
-                     first start;
-                     then assign currentWarning := iPCA_Types::WarningType::basal_underinfusion;
-                     then done;
-                   }
-                   action warning_out {
-                     first start;
-                     then assign warning.itm.value := iPCA_Types::WarningType::basal_underinfusion {
-                       @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                         "WarningType::basal_underinfusion >>";} }
-                     then send warning.itm via warning;
-                     then done;
-                   }
-                   first warning_var then joined;
-                   first warning_out then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [588] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+S [1433] first start;
+         then accept AadlEvent via basal_underinfusion {
+           @Assert{k=AssertKind::post; f="<< basal_underinfusion@now >>";} }
+         then if not issued_basal_under {
+           assign currentWarning := iPCA_Types::WarningType::basal_underinfusion {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+               "WarningType::basal_underinfusion >>";} }
+           then assign warning.itm.value := iPCA_Types::WarningType::basal_underinfusion {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+               "WarningType::basal_underinfusion and "+
+               "I[[warning::itm::value,now]] = WarningType::basal_underinfusion >>";} }
+           then send warning.itm via warning {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+               "WarningType::basal_underinfusion >>";} }
+           then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+             currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+               "WarningType::basal_underinfusion >>";} }
+           then send log_fault.itm via log_fault {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+               "WarningType::basal_underinfusion >>";} }
+           then assign issued_basal_under := true;
+         }
+         then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::basu`):  no theorem.  As a theorem
@@ -3547,55 +6437,46 @@ effect by its action's rules from `AT_1`'s obligations, as a proof of the part p
 
 /-! ### Alarm_Thread.i::bolu
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(under_infusing)>> for bolu: normal-[x]->under_infusing{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for bolu: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (bolus_underinfusion@now and (exists v~Item that
-                                               v in
+P [1460] << (bolus_underinfusion@now and (exists v~Item that
+                                            v in
                                             I[[bolus_underinfusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(normal) ., now are
-                  not ((max_dose_warning@u and (exists v~Item that
-                                                  v in
-                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or (bolus_withheld@u and (exists v~Item that
-                                                            v in
-                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
-                                                                or
-                                                                (cp_reset_alarm@u
-                                                                and (exists v~Item that
-                                                                      v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
-                                                                          or
-                                                                          (hard_limit_violation@u
-                                                                          and (exists v~Item that
-                                                                                v in
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
                                              I[[hard_limit_violation::incomingBuffer::elements,u]]))
-                                                                                    or
-                                                                                    (empty_res@u
-                                                                                    and
-                                                                                    (exists v~Item
-                                                                                    that
-                                                                                          v in
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
                                                         I[[empty_res::incomingBuffer::elements,u]]))
-                                                                                              or
-                                                                                          (low_res@u
-                                                                                              and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                              that
-                                                                                                   v in
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
-                                                                                                  or
+                                                                                         or
                                                                                   (priming_failure@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
                                                   I[[priming_failure::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                          (pump_hpt@u
@@ -3622,6 +6503,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -3645,6 +6558,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -3694,6 +6631,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -3702,41 +6655,31 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1358] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via bolus_underinfusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::No_Warning and bolus_underinfusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then warning_var;
-                     then warning_out;
-                   action warning_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                       "WarningType::bolus_underinfusion >>";}
-                     first start;
-                     then assign currentWarning := iPCA_Types::WarningType::bolus_underinfusion;
-                     then done;
-                   }
-                   action warning_out {
-                     first start;
-                     then assign warning.itm.value := iPCA_Types::WarningType::bolus_underinfusion {
-                       @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                         "WarningType::bolus_underinfusion >>";} }
-                     then send warning.itm via warning;
-                     then done;
-                   }
-                   first warning_var then joined;
-                   first warning_out then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [588] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+S [1464] first start;
+         then accept AadlEvent via bolus_underinfusion {
+           @Assert{k=AssertKind::post; f="<< bolus_underinfusion@now >>";} }
+         then if not issued_bolus_under {
+           assign currentWarning := iPCA_Types::WarningType::bolus_underinfusion {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+               "WarningType::bolus_underinfusion >>";} }
+           then assign warning.itm.value := iPCA_Types::WarningType::bolus_underinfusion {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+               "WarningType::bolus_underinfusion and "+
+               "I[[warning::itm::value,now]] = WarningType::bolus_underinfusion >>";} }
+           then send warning.itm via warning {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+               "WarningType::bolus_underinfusion >>";} }
+           then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+             currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+               "WarningType::bolus_underinfusion >>";} }
+           then send log_fault.itm via log_fault {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+               "WarningType::bolus_underinfusion >>";} }
+           then assign issued_bolus_under := true;
+         }
+         then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bolu`):  no theorem.  As a theorem
@@ -3746,54 +6689,45 @@ effect by its action's rules from `AT_1`'s obligations, as a proof of the part p
 
 /-! ### Alarm_Thread.i::sbu
 
-Alarm_Thread.i: <<M(normal) and x>> A <<M(under_infusing)>> for sbu: normal-[x]->under_infusing{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for sbu: normal-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (square_bolus_underinfusion@now and (exists v~Item that
-                 v in I[[square_bolus_underinfusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(normal) ., now are
-                  not ((max_dose_warning@u and (exists v~Item that
-                                                  v in
-                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or (bolus_withheld@u and (exists v~Item that
-                                                            v in
-                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
-                                                                or
-                                                                (cp_reset_alarm@u
-                                                                and (exists v~Item that
-                                                                      v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
-                                                                          or
-                                                                          (hard_limit_violation@u
-                                                                          and (exists v~Item that
-                                                                                v in
+P [1491] << (square_bolus_underinfusion@now and (exists v~Item that
+                  v in I[[square_bolus_underinfusion::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
                                              I[[hard_limit_violation::incomingBuffer::elements,u]]))
-                                                                                    or
-                                                                                    (empty_res@u
-                                                                                    and
-                                                                                    (exists v~Item
-                                                                                    that
-                                                                                          v in
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
                                                         I[[empty_res::incomingBuffer::elements,u]]))
-                                                                                              or
-                                                                                          (low_res@u
-                                                                                              and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                              that
-                                                                                                   v in
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
-                                                                                                  or
+                                                                                         or
                                                                                   (priming_failure@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
                                                   I[[priming_failure::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                          (pump_hpt@u
@@ -3820,6 +6754,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -3843,6 +6809,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -3892,6 +6882,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -3900,41 +6906,31 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1396] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via square_bolus_underinfusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::No_Warning and square_bolus_underinfusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then warning_var;
-                     then warning_out;
-                   action warning_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                       "WarningType::square_bolus_underinfusion >>";}
-                     first start;
-                     then assign currentWarning := iPCA_Types::WarningType::square_bolus_underinfusion;
-                     then done;
-                   }
-                   action warning_out {
-                     first start;
-                     then assign warning.itm.value := iPCA_Types::WarningType::square_bolus_underinfusion {
-                       @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                         "WarningType::square_bolus_underinfusion >>";} }
-                     then send warning.itm via warning;
-                     then done;
-                   }
-                   first warning_var then joined;
-                   first warning_out then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [588] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+S [1495] first start;
+         then accept AadlEvent via square_bolus_underinfusion {
+           @Assert{k=AssertKind::post; f="<< square_bolus_underinfusion@now >>";} }
+         then if not issued_square_bolus_under {
+           assign currentWarning := iPCA_Types::WarningType::square_bolus_underinfusion {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+               "WarningType::square_bolus_underinfusion >>";} }
+           then assign warning.itm.value := iPCA_Types::WarningType::square_bolus_underinfusion {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+               "WarningType::square_bolus_underinfusion and "+
+               "I[[warning::itm::value,now]] = WarningType::square_bolus_underinfusion >>";} }
+           then send warning.itm via warning {
+             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+               "WarningType::square_bolus_underinfusion >>";} }
+           then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+             currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+               "WarningType::square_bolus_underinfusion >>";} }
+           then send log_fault.itm via log_fault {
+             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
+               "WarningType::square_bolus_underinfusion >>";} }
+           then assign issued_square_bolus_under := true;
+         }
+         then done;
+Q [709] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::sbu`):  no theorem.  As a theorem
@@ -3942,4912 +6938,532 @@ it would be false, `holds` closing over `effect`, any occurrence; it holds of th
 effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
 
-/-! ### Alarm_Thread.i::ph_low
+/-! ### Alarm_Thread.i::reset
 
-Alarm_Thread.i: <<M(low) and x>> A <<M(pump_hot)>> for ph_low: low-[x]->pump_hot{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(clearing)>> for reset: normal-[x]->clearing{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [563] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
-           and (pump_hpt@now and (exists v~Item that
-                                    v in I[[pump_hpt::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(low) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
+P [1522] << (cp_reset_alarm@now and (exists v~Item that
+                                       v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                         or
+                                                                                  (priming_failure@u
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
+                                                                                                  or
+                                                                                   (defective_btty@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
                                                    I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
+                                                                                                  or
+                                                                              (low_battery_warning@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[low_battery_warning::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (upstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
                                                I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
+                                                                                                  or
                                                                              (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
                                              I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
+                                                                                                  or
+                                                                                           (bubble@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (basal_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[basal_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                        (square_bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                        I[[square_bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (basal_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[basal_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                       (square_bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                       I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                    (cp_reset_alarm@u
                                                                                                  and
                                                                                              (exists
                                                                                               v~Item
                                                                                                 that
                                                                                                    v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                             (quit@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                           I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1434] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via pump_hpt {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::Low_Reservoir and pump_hpt@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Pump_Overheated >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Pump_Overheated >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [1526] first start;
+         then accept AadlEvent via cp_reset_alarm;
+         then done;
+Q [710] << true >>
 ```
 
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::ph_low`):  no theorem.  As a theorem
+Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::reset`):  no theorem.  As a theorem
 it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
 effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
 
-/-! ### Alarm_Thread.i::d_low
+/-! ### Alarm_Thread.i::stop
 
-Alarm_Thread.i: <<M(low) and x>> A <<M(btty)>> for d_low: low-[x]->btty{A}
+Alarm_Thread.i: <<M(normal) and x>> A <<M(clearing)>> for stop: normal-[x]->clearing{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [563] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
-           and (defective_btty@now and (exists v~Item that
-                                          v in I[[defective_btty::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(low) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
+P [1532] << (stop_button_pressed@now and (exists v~Item that
+                                            v in
+                                            I[[stop_button_pressed::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
+                                             I[[hard_limit_violation::incomingBuffer::elements,u]]))
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
+                                                        I[[empty_res::incomingBuffer::elements,u]]))
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
+                                                          I[[low_res::incomingBuffer::elements,u]]))
+                                                                                         or
+                                                                                  (priming_failure@u
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
+                                                  I[[priming_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (pump_hpt@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
                                                          I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
+                                                                                                  or
+                                                                                   (defective_btty@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
                                                    I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
+                                                                                                  or
+                                                                              (low_battery_warning@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[low_battery_warning::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (upstream_occlusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
                                                I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
+                                                                                                  or
                                                                              (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
                                              I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
+                                                                                                  or
+                                                                                           (bubble@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (basal_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[basal_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                               (bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                               I[[bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                        (square_bolus_overinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                        I[[square_bolus_overinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (basal_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[basal_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                       (square_bolus_underinfusion@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                       I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                    (cp_reset_alarm@u
                                                                                                  and
                                                                                              (exists
                                                                                               v~Item
                                                                                                 that
                                                                                                    v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [1478] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via defective_btty {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::Low_Reservoir and defective_btty@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Defective_Battery >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Defective_Battery >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::d_low`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::uso_low
-
-Alarm_Thread.i: <<M(low) and x>> A <<M(occluded)>> for uso_low: low-[x]->occluded{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [563] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
-           and (upstream_occlusion@now and (exists v~Item that
-                                              v in
-                                             I[[upstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(low) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
                                                                                                  and
                                                                                              (exists
                                                                                               v~Item
                                                                                                 that
                                                                                                    v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [1522] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via upstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::Low_Reservoir and upstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::upstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::upstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::uso_low`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::dso_low
-
-Alarm_Thread.i: <<M(low) and x>> A <<M(occluded)>> for dso_low: low-[x]->occluded{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [563] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
-           and (downstream_occlusion@now and (exists v~Item that
-                                                v in
-                                           I[[downstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(low) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                             (quit@u
                                                                                                  and
                                                                                              (exists
                                                                                               v~Item
                                                                                                 that
                                                                                                    v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
+                                                           I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1566] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via downstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::Low_Reservoir and downstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::downstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::downstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [1536] first start;
+         then accept AadlEvent via stop_button_pressed;
+         then done;
+Q [710] << true >>
 ```
 
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::dso_low`):  no theorem.  As a theorem
+Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::stop`):  no theorem.  As a theorem
 it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
 effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
 
-/-! ### Alarm_Thread.i::bub_low
+/-! ### Alarm_Thread.i::clear
 
-Alarm_Thread.i: <<M(low) and x>> A <<M(air)>> for bub_low: low-[x]->air{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [563] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
-           and (bubble@now and (exists v~Item that
-                                  v in I[[bubble::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(low) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [1610] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via bubble {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::Low_Reservoir and bubble@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Air_In_Line >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Air_In_Line >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bub_low`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::er_max
-
-Alarm_Thread.i: <<M(max_dose) and x>> A <<M(empty)>> for er_max: max_dose-[x]->empty{A}
+Alarm_Thread.i: <<M(clearing) and x>> A <<M(normal)>> for clear: clearing-[x]->normal{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [554] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
-           and (empty_res@now and (exists v~Item that
-                                     v in I[[empty_res::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(max_dose) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [1654] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via empty_res {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::at_max_drug_per_hour and empty_res@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Empty_Reservoir >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Empty_Reservoir >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::er_max`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::ph_max
-
-Alarm_Thread.i: <<M(max_dose) and x>> A <<M(pump_hot)>> for ph_max: max_dose-[x]->pump_hot{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [554] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
-           and (pump_hpt@now and (exists v~Item that
-                                    v in I[[pump_hpt::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(max_dose) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [1698] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via pump_hpt {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::at_max_drug_per_hour and pump_hpt@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Pump_Overheated >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Pump_Overheated >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::ph_max`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::d_max
-
-Alarm_Thread.i: <<M(max_dose) and x>> A <<M(btty)>> for d_max: max_dose-[x]->btty{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [554] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
-           and (defective_btty@now and (exists v~Item that
-                                          v in I[[defective_btty::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(max_dose) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [1742] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via defective_btty {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::at_max_drug_per_hour and defective_btty@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Defective_Battery >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Defective_Battery >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::d_max`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::uso_max
-
-Alarm_Thread.i: <<M(max_dose) and x>> A <<M(occluded)>> for uso_max: max_dose-[x]->occluded{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [554] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
-           and (upstream_occlusion@now and (exists v~Item that
-                                              v in
-                                             I[[upstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(max_dose) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [1786] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via upstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::at_max_drug_per_hour and upstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::upstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::upstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::uso_max`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::dso_max
-
-Alarm_Thread.i: <<M(max_dose) and x>> A <<M(occluded)>> for dso_max: max_dose-[x]->occluded{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [554] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
-           and (downstream_occlusion@now and (exists v~Item that
-                                                v in
-                                           I[[downstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(max_dose) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [1830] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via downstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::at_max_drug_per_hour and downstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::downstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::downstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::dso_max`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::bub_max
-
-Alarm_Thread.i: <<M(max_dose) and x>> A <<M(air)>> for bub_max: max_dose-[x]->air{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [554] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
-           and (bubble@now and (exists v~Item that
-                                  v in I[[bubble::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(max_dose) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [1874] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via bubble {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::at_max_drug_per_hour and bubble@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Air_In_Line >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Air_In_Line >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bub_max`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::er_hard
-
-Alarm_Thread.i: <<M(hard_limit) and x>> A <<M(empty)>> for er_hard: hard_limit-[x]->empty{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [557] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
-           and (empty_res@now and (exists v~Item that
-                                     v in I[[empty_res::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(hard_limit) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [1918] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via empty_res {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::hard_limit_violated and empty_res@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Empty_Reservoir >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Empty_Reservoir >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::er_hard`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::ph_hard
-
-Alarm_Thread.i: <<M(hard_limit) and x>> A <<M(pump_hot)>> for ph_hard: hard_limit-[x]->pump_hot{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [557] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
-           and (pump_hpt@now and (exists v~Item that
-                                    v in I[[pump_hpt::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(hard_limit) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [1962] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via pump_hpt {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::hard_limit_violated and pump_hpt@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Pump_Overheated >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Pump_Overheated >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::ph_hard`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::d_hard
-
-Alarm_Thread.i: <<M(hard_limit) and x>> A <<M(btty)>> for d_hard: hard_limit-[x]->btty{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [557] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
-           and (defective_btty@now and (exists v~Item that
-                                          v in I[[defective_btty::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(hard_limit) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2006] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via defective_btty {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::hard_limit_violated and defective_btty@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Defective_Battery >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Defective_Battery >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::d_hard`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::uso_hard
-
-Alarm_Thread.i: <<M(hard_limit) and x>> A <<M(occluded)>> for uso_hard: hard_limit-[x]->occluded{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [557] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
-           and (upstream_occlusion@now and (exists v~Item that
-                                              v in
-                                             I[[upstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(hard_limit) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2050] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via upstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::hard_limit_violated and upstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::upstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::upstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::uso_hard`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::dso_hard
-
-Alarm_Thread.i: <<M(hard_limit) and x>> A <<M(occluded)>> for dso_hard: hard_limit-[x]->occluded{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [557] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
-           and (downstream_occlusion@now and (exists v~Item that
-                                                v in
-                                           I[[downstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(hard_limit) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2094] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via downstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::hard_limit_violated and downstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::downstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::downstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::dso_hard`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::bub_hard
-
-Alarm_Thread.i: <<M(hard_limit) and x>> A <<M(air)>> for bub_hard: hard_limit-[x]->air{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [557] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
-           and (bubble@now and (exists v~Item that
-                                  v in I[[bubble::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(hard_limit) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2138] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via bubble {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::hard_limit_violated and bubble@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Air_In_Line >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Air_In_Line >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bub_hard`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::er_prime
-
-Alarm_Thread.i: <<M(prime_fail) and x>> A <<M(empty)>> for er_prime: prime_fail-[x]->empty{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [566] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
-           and (empty_res@now and (exists v~Item that
-                                     v in I[[empty_res::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(prime_fail) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2182] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via empty_res {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::Priming_Failure and empty_res@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Empty_Reservoir >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Empty_Reservoir >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::er_prime`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::ph_prime
-
-Alarm_Thread.i: <<M(prime_fail) and x>> A <<M(pump_hot)>> for ph_prime: prime_fail-[x]->pump_hot{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [566] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
-           and (pump_hpt@now and (exists v~Item that
-                                    v in I[[pump_hpt::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(prime_fail) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2226] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via pump_hpt {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::Priming_Failure and pump_hpt@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Pump_Overheated >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Pump_Overheated >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::ph_prime`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::d_prime
-
-Alarm_Thread.i: <<M(prime_fail) and x>> A <<M(btty)>> for d_prime: prime_fail-[x]->btty{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [566] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
-           and (defective_btty@now and (exists v~Item that
-                                          v in I[[defective_btty::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(prime_fail) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2270] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via defective_btty {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::Priming_Failure and defective_btty@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Defective_Battery >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Defective_Battery >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::d_prime`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::uso_prime
-
-Alarm_Thread.i: <<M(prime_fail) and x>> A <<M(occluded)>> for uso_prime: prime_fail-[x]->occluded{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [566] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
-           and (upstream_occlusion@now and (exists v~Item that
-                                              v in
-                                             I[[upstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(prime_fail) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2314] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via upstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::Priming_Failure and upstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::upstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::upstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::uso_prime`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::dso_prime
-
-Alarm_Thread.i: <<M(prime_fail) and x>> A <<M(occluded)>> for dso_prime: prime_fail-[x]->occluded{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [566] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
-           and (downstream_occlusion@now and (exists v~Item that
-                                                v in
-                                           I[[downstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(prime_fail) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2358] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via downstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::Priming_Failure and downstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::downstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::downstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::dso_prime`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::bub_prime
-
-Alarm_Thread.i: <<M(prime_fail) and x>> A <<M(air)>> for bub_prime: prime_fail-[x]->air{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [566] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
-           and (bubble@now and (exists v~Item that
-                                  v in I[[bubble::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(prime_fail) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2402] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via bubble {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::Priming_Failure and bubble@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Air_In_Line >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Air_In_Line >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bub_prime`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::er_btty
-
-Alarm_Thread.i: <<M(btty) and x>> A <<M(empty)>> for er_btty: btty-[x]->empty{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
-           and (empty_res@now and (exists v~Item that
-                                     v in I[[empty_res::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(btty) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2446] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via empty_res {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Defective_Battery or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Low_Battery) and empty_res@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Empty_Reservoir >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Empty_Reservoir >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::er_btty`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::ph_btty
-
-Alarm_Thread.i: <<M(btty) and x>> A <<M(pump_hot)>> for ph_btty: btty-[x]->pump_hot{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
-           and (pump_hpt@now and (exists v~Item that
-                                    v in I[[pump_hpt::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(btty) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2491] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via pump_hpt {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Defective_Battery or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Low_Battery) and pump_hpt@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Pump_Overheated >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Pump_Overheated >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::ph_btty`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::d_btty
-
-Alarm_Thread.i: <<M(btty) and x>> A <<M(btty)>> for d_btty: btty-[x]->btty{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
-           and (defective_btty@now and (exists v~Item that
-                                          v in I[[defective_btty::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(btty) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2536] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via defective_btty {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Defective_Battery or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Low_Battery) and defective_btty@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Defective_Battery >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Defective_Battery >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::d_btty`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::uso_btty
-
-Alarm_Thread.i: <<M(btty) and x>> A <<M(occluded)>> for uso_btty: btty-[x]->occluded{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
-           and (upstream_occlusion@now and (exists v~Item that
-                                              v in
-                                             I[[upstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(btty) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2581] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via upstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Defective_Battery or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Low_Battery) and upstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::upstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::upstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::uso_btty`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::dso_btty
-
-Alarm_Thread.i: <<M(btty) and x>> A <<M(occluded)>> for dso_btty: btty-[x]->occluded{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
-           and (downstream_occlusion@now and (exists v~Item that
-                                                v in
-                                           I[[downstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(btty) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2626] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via downstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Defective_Battery or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Low_Battery) and downstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::downstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::downstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::dso_btty`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::bub_btty
-
-Alarm_Thread.i: <<M(btty) and x>> A <<M(air)>> for bub_btty: btty-[x]->air{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
-           and (bubble@now and (exists v~Item that
-                                  v in I[[bubble::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(btty) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2671] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via bubble {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Defective_Battery or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Low_Battery) and bubble@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Air_In_Line >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Air_In_Line >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bub_btty`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::er_over
-
-Alarm_Thread.i: <<M(over_infusing) and x>> A <<M(empty)>> for er_over: over_infusing-[x]->empty{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [583] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
-           and (empty_res@now and (exists v~Item that
-                                     v in I[[empty_res::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(over_infusing) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2716] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via empty_res {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::basal_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::bolus_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::square_bolus_overinfusion) and empty_res@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Empty_Reservoir >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Empty_Reservoir >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::er_over`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::ph_over
-
-Alarm_Thread.i: <<M(over_infusing) and x>> A <<M(pump_hot)>> for ph_over: over_infusing-[x]->pump_hot{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [583] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
-           and (pump_hpt@now and (exists v~Item that
-                                    v in I[[pump_hpt::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(over_infusing) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2762] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via pump_hpt {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::basal_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::bolus_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::square_bolus_overinfusion) and pump_hpt@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Pump_Overheated >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Pump_Overheated >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::ph_over`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::d_over
-
-Alarm_Thread.i: <<M(over_infusing) and x>> A <<M(btty)>> for d_over: over_infusing-[x]->btty{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [583] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
-           and (defective_btty@now and (exists v~Item that
-                                          v in I[[defective_btty::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(over_infusing) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2808] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via defective_btty {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::basal_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::bolus_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::square_bolus_overinfusion) and defective_btty@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Defective_Battery >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Defective_Battery >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::d_over`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::uso_over
-
-Alarm_Thread.i: <<M(over_infusing) and x>> A <<M(occluded)>> for uso_over: over_infusing-[x]->occluded{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [583] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
-           and (upstream_occlusion@now and (exists v~Item that
-                                              v in
-                                             I[[upstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(over_infusing) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2854] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via upstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::basal_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::bolus_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::square_bolus_overinfusion) and upstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::upstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::upstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::uso_over`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::dso_over
-
-Alarm_Thread.i: <<M(over_infusing) and x>> A <<M(occluded)>> for dso_over: over_infusing-[x]->occluded{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [583] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
-           and (downstream_occlusion@now and (exists v~Item that
-                                                v in
-                                           I[[downstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(over_infusing) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2900] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via downstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::basal_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::bolus_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::square_bolus_overinfusion) and downstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::downstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::downstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::dso_over`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::bub_over
-
-Alarm_Thread.i: <<M(over_infusing) and x>> A <<M(air)>> for bub_over: over_infusing-[x]->air{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [583] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
-           and (bubble@now and (exists v~Item that
-                                  v in I[[bubble::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(over_infusing) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2946] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via bubble {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::basal_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::bolus_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::square_bolus_overinfusion) and bubble@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Air_In_Line >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Air_In_Line >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bub_over`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::er_under
-
-Alarm_Thread.i: <<M(under_infusing) and x>> A <<M(empty)>> for er_under: under_infusing-[x]->empty{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [588] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
-           and (empty_res@now and (exists v~Item that
-                                     v in I[[empty_res::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(under_infusing) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [2992] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via empty_res {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::basal_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::bolus_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::square_bolus_underinfusion) and empty_res@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Empty_Reservoir >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Empty_Reservoir >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [560] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::er_under`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::ph_under
-
-Alarm_Thread.i: <<M(under_infusing) and x>> A <<M(pump_hot)>> for ph_under: under_infusing-[x]->pump_hot{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [588] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
-           and (pump_hpt@now and (exists v~Item that
-                                    v in I[[pump_hpt::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(under_infusing) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [3038] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via pump_hpt {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::basal_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::bolus_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::square_bolus_underinfusion) and pump_hpt@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Pump_Overheated >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Pump_Overheated >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [569] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::ph_under`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::d_under
-
-Alarm_Thread.i: <<M(under_infusing) and x>> A <<M(btty)>> for d_under: under_infusing-[x]->btty{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [588] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
-           and (defective_btty@now and (exists v~Item that
-                                          v in I[[defective_btty::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(under_infusing) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [3084] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via defective_btty {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::basal_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::bolus_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::square_bolus_underinfusion) and defective_btty@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Defective_Battery >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Defective_Battery >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [572] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::d_under`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::uso_under
-
-Alarm_Thread.i: <<M(under_infusing) and x>> A <<M(occluded)>> for uso_under: under_infusing-[x]->occluded{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [588] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
-           and (upstream_occlusion@now and (exists v~Item that
-                                              v in
-                                             I[[upstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(under_infusing) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [3130] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via upstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::basal_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::bolus_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::square_bolus_underinfusion) and upstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::upstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::upstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::uso_under`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::dso_under
-
-Alarm_Thread.i: <<M(under_infusing) and x>> A <<M(occluded)>> for dso_under: under_infusing-[x]->occluded{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [588] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
-           and (downstream_occlusion@now and (exists v~Item that
-                                                v in
-                                           I[[downstream_occlusion::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(under_infusing) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [3176] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via downstream_occlusion {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::basal_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::bolus_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::square_bolus_underinfusion) and downstream_occlusion@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::downstream_occlusion >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::downstream_occlusion >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [576] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::dso_under`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::bub_under
-
-Alarm_Thread.i: <<M(under_infusing) and x>> A <<M(air)>> for bub_under: under_infusing-[x]->air{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [588] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
-           and (bubble@now and (exists v~Item that
-                                  v in I[[bubble::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(under_infusing) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [3222] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via bubble {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::basal_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::bolus_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::square_bolus_underinfusion) and bubble@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then alarm_var;
-                     then alarm_out;
-                     then stop;
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::Air_In_Line >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::Air_In_Line >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   action stop {
-                     first start;
-                     then send new AadlEvent() via stop_pumping_completely;
-                     then done;
-                   }
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   first stop then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [580] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bub_under`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::reset_max_dose
-
-Alarm_Thread.i: <<M(max_dose) and x>> A <<M(normal)>> for reset_max_dose: max_dose-[x]->normal{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [554] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour)
-           and (cp_reset_alarm@now and (exists v~Item that
-                                          v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(max_dose) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [3268] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via cp_reset_alarm {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::at_max_drug_per_hour and cp_reset_alarm@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then warning_var;
-                     then warning_out;
-                     then alarm_var;
-                     then alarm_out;
-                   action warning_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                       "WarningType::No_Warning >>";}
-                     first start;
-                     then assign currentWarning := iPCA_Types::WarningType::No_Warning;
-                     then done;
-                   }
-                   action warning_out {
-                     first start;
-                     then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
-                       @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                         "WarningType::No_Warning >>";} }
-                     then send warning.itm via warning;
-                     then done;
-                   }
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::No_Alarm >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::No_Alarm >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   first warning_var then joined;
-                   first warning_out then joined;
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::reset_max_dose`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::reset_hard_limit
-
-Alarm_Thread.i: <<M(hard_limit) and x>> A <<M(normal)>> for reset_hard_limit: hard_limit-[x]->normal{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [557] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated)
-           and (cp_reset_alarm@now and (exists v~Item that
-                                          v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(hard_limit) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [3324] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via cp_reset_alarm {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::hard_limit_violated and cp_reset_alarm@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then warning_var;
-                     then warning_out;
-                     then alarm_var;
-                     then alarm_out;
-                   action warning_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                       "WarningType::No_Warning >>";}
-                     first start;
-                     then assign currentWarning := iPCA_Types::WarningType::No_Warning;
-                     then done;
-                   }
-                   action warning_out {
-                     first start;
-                     then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
-                       @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                         "WarningType::No_Warning >>";} }
-                     then send warning.itm via warning;
-                     then done;
-                   }
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::No_Alarm >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::No_Alarm >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   first warning_var then joined;
-                   first warning_out then joined;
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::reset_hard_limit`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::reset_empty
-
-Alarm_Thread.i: <<M(empty) and x>> A <<M(normal)>> for reset_empty: empty-[x]->normal{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [560] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir)
-           and (cp_reset_alarm@now and (exists v~Item that
-                                          v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(empty) ., now are
-                  not (cp_reset_alarm@u and (exists v~Item that
-                                               v in
-                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]])))
-                                                   >>
-S [3380] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via cp_reset_alarm {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Empty_Reservoir and cp_reset_alarm@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then warning_var;
-                     then warning_out;
-                     then alarm_var;
-                     then alarm_out;
-                   action warning_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                       "WarningType::No_Warning >>";}
-                     first start;
-                     then assign currentWarning := iPCA_Types::WarningType::No_Warning;
-                     then done;
-                   }
-                   action warning_out {
-                     first start;
-                     then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
-                       @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                         "WarningType::No_Warning >>";} }
-                     then send warning.itm via warning;
-                     then done;
-                   }
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::No_Alarm >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::No_Alarm >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   first warning_var then joined;
-                   first warning_out then joined;
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::reset_empty`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::reset_low
-
-Alarm_Thread.i: <<M(low) and x>> A <<M(normal)>> for reset_low: low-[x]->normal{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [563] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir)
-           and (cp_reset_alarm@now and (exists v~Item that
-                                          v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(low) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [3436] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via cp_reset_alarm {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::Low_Reservoir and cp_reset_alarm@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then warning_var;
-                     then warning_out;
-                     then alarm_var;
-                     then alarm_out;
-                   action warning_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                       "WarningType::No_Warning >>";}
-                     first start;
-                     then assign currentWarning := iPCA_Types::WarningType::No_Warning;
-                     then done;
-                   }
-                   action warning_out {
-                     first start;
-                     then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
-                       @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                         "WarningType::No_Warning >>";} }
-                     then send warning.itm via warning;
-                     then done;
-                   }
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::No_Alarm >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::No_Alarm >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   first warning_var then joined;
-                   first warning_out then joined;
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::reset_low`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::reset_prime_fail
-
-Alarm_Thread.i: <<M(prime_fail) and x>> A <<M(normal)>> for reset_prime_fail: prime_fail-[x]->normal{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [566] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure)
-           and (cp_reset_alarm@now and (exists v~Item that
-                                          v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(prime_fail) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [3492] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via cp_reset_alarm {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::Priming_Failure and cp_reset_alarm@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then warning_var;
-                     then warning_out;
-                     then alarm_var;
-                     then alarm_out;
-                   action warning_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                       "WarningType::No_Warning >>";}
-                     first start;
-                     then assign currentWarning := iPCA_Types::WarningType::No_Warning;
-                     then done;
-                   }
-                   action warning_out {
-                     first start;
-                     then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
-                       @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                         "WarningType::No_Warning >>";} }
-                     then send warning.itm via warning;
-                     then done;
-                   }
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::No_Alarm >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::No_Alarm >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   first warning_var then joined;
-                   first warning_out then joined;
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::reset_prime_fail`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::reset_pump_hot
-
-Alarm_Thread.i: <<M(pump_hot) and x>> A <<M(normal)>> for reset_pump_hot: pump_hot-[x]->normal{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [569] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated)
-           and (cp_reset_alarm@now and (exists v~Item that
-                                          v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(pump_hot) ., now are
-                  not (cp_reset_alarm@u and (exists v~Item that
-                                               v in
-                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]])))
-                                                   >>
-S [3548] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via cp_reset_alarm {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Pump_Overheated and cp_reset_alarm@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then warning_var;
-                     then warning_out;
-                     then alarm_var;
-                     then alarm_out;
-                   action warning_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                       "WarningType::No_Warning >>";}
-                     first start;
-                     then assign currentWarning := iPCA_Types::WarningType::No_Warning;
-                     then done;
-                   }
-                   action warning_out {
-                     first start;
-                     then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
-                       @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                         "WarningType::No_Warning >>";} }
-                     then send warning.itm via warning;
-                     then done;
-                   }
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::No_Alarm >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::No_Alarm >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   first warning_var then joined;
-                   first warning_out then joined;
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::reset_pump_hot`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::reset_btty
-
-Alarm_Thread.i: <<M(btty) and x>> A <<M(normal)>> for reset_btty: btty-[x]->normal{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [572] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery)
-           and (cp_reset_alarm@now and (exists v~Item that
-                                          v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(btty) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [3604] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via cp_reset_alarm {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Defective_Battery or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Low_Battery) and cp_reset_alarm@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then warning_var;
-                     then warning_out;
-                     then alarm_var;
-                     then alarm_out;
-                   action warning_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                       "WarningType::No_Warning >>";}
-                     first start;
-                     then assign currentWarning := iPCA_Types::WarningType::No_Warning;
-                     then done;
-                   }
-                   action warning_out {
-                     first start;
-                     then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
-                       @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                         "WarningType::No_Warning >>";} }
-                     then send warning.itm via warning;
-                     then done;
-                   }
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::No_Alarm >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::No_Alarm >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   first warning_var then joined;
-                   first warning_out then joined;
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::reset_btty`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::reset_occluded
-
-Alarm_Thread.i: <<M(occluded) and x>> A <<M(normal)>> for reset_occluded: occluded-[x]->normal{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [576] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion)
-           and (cp_reset_alarm@now and (exists v~Item that
-                                          v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(occluded) ., now are
-                  not (cp_reset_alarm@u and (exists v~Item that
-                                               v in
-                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]])))
-                                                   >>
-S [3661] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via cp_reset_alarm {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::upstream_occlusion or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::downstream_occlusion) and cp_reset_alarm@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then warning_var;
-                     then warning_out;
-                     then alarm_var;
-                     then alarm_out;
-                   action warning_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                       "WarningType::No_Warning >>";}
-                     first start;
-                     then assign currentWarning := iPCA_Types::WarningType::No_Warning;
-                     then done;
-                   }
-                   action warning_out {
-                     first start;
-                     then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
-                       @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                         "WarningType::No_Warning >>";} }
-                     then send warning.itm via warning;
-                     then done;
-                   }
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::No_Alarm >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::No_Alarm >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   first warning_var then joined;
-                   first warning_out then joined;
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::reset_occluded`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::reset_air
-
-Alarm_Thread.i: <<M(air) and x>> A <<M(normal)>> for reset_air: air-[x]->normal{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [580] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line)
-           and (cp_reset_alarm@now and (exists v~Item that
-                                          v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(air) ., now are
-                  not (cp_reset_alarm@u and (exists v~Item that
-                                               v in
-                                                  I[[cp_reset_alarm::incomingBuffer::elements,u]])))
-                                                   >>
-S [3718] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via cp_reset_alarm {
-                   @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::Air_In_Line and cp_reset_alarm@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then warning_var;
-                     then warning_out;
-                     then alarm_var;
-                     then alarm_out;
-                   action warning_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                       "WarningType::No_Warning >>";}
-                     first start;
-                     then assign currentWarning := iPCA_Types::WarningType::No_Warning;
-                     then done;
-                   }
-                   action warning_out {
-                     first start;
-                     then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
-                       @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                         "WarningType::No_Warning >>";} }
-                     then send warning.itm via warning;
-                     then done;
-                   }
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::No_Alarm >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::No_Alarm >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   first warning_var then joined;
-                   first warning_out then joined;
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::reset_air`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::reset_over_infusing
-
-Alarm_Thread.i: <<M(over_infusing) and x>> A <<M(normal)>> for reset_over_infusing: over_infusing-[x]->normal{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [583] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
-               or I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion)
-           and (cp_reset_alarm@now and (exists v~Item that
-                                          v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(over_infusing) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [3774] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via cp_reset_alarm {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::basal_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::bolus_overinfusion or I[[Alarm_Thread::currentAlarm,now]] = "+
-                     "AlarmType::square_bolus_overinfusion) and cp_reset_alarm@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then warning_var;
-                     then warning_out;
-                     then alarm_var;
-                     then alarm_out;
-                   action warning_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                       "WarningType::No_Warning >>";}
-                     first start;
-                     then assign currentWarning := iPCA_Types::WarningType::No_Warning;
-                     then done;
-                   }
-                   action warning_out {
-                     first start;
-                     then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
-                       @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                         "WarningType::No_Warning >>";} }
-                     then send warning.itm via warning;
-                     then done;
-                   }
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::No_Alarm >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::No_Alarm >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   first warning_var then joined;
-                   first warning_out then joined;
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::reset_over_infusing`):  no theorem.  As a theorem
-it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
-effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
-(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
-
-/-! ### Alarm_Thread.i::reset_under_infusing
-
-Alarm_Thread.i: <<M(under_infusing) and x>> A <<M(normal)>> for reset_under_infusing: under_infusing-[x]->normal{A}
-
-The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
-
-```
-P [588] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
-               or I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion)
-           and (cp_reset_alarm@now and (exists v~Item that
-                                          v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(under_infusing) ., now are
-                  not ((empty_res@u and (exists v~Item that
-                                           v in I[[empty_res::incomingBuffer::elements,u]]))
-                                               or (pump_hpt@u and (exists v~Item that
-                                                     v in
-                                                         I[[pump_hpt::incomingBuffer::elements,u]]))
-                                                         or
-                                                         (defective_btty@u and (exists v~Item that
-                                                               v in
-                                                   I[[defective_btty::incomingBuffer::elements,u]]))
-                                                                   or
-                                                                   (upstream_occlusion@u
-                                                                   and (exists v~Item that
-                                                                         v in
-                                               I[[upstream_occlusion::incomingBuffer::elements,u]]))
-                                                                             or
-                                                                             (downstream_occlusion@u
-                                                                             and (exists v~Item that
-                                                                                   v in
-                                             I[[downstream_occlusion::incomingBuffer::elements,u]]))
-                                                                                       or
-                                                                                       (bubble@u
-                                                                                       and
-                                                                                       (exists
-                                                                                       v~Item that
-                                                                                             v in
-                                                           I[[bubble::incomingBuffer::elements,u]]))
-                                                                                                 or
-                                                                                   (cp_reset_alarm@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
-                                                 I[[cp_reset_alarm::incomingBuffer::elements,u]]))))
-                                                                                                  >>
-S [3832] // BLESS's concurrent composition (&):  a fork of disjoint branches
-                 first start;
-                 then accept AadlEvent via cp_reset_alarm {
-                   @Assert{k=AssertKind::post; f="<< (I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::basal_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::bolus_underinfusion or I[[Alarm_Thread::currentWarning,now]] = "+
-                     "WarningType::square_bolus_underinfusion) and cp_reset_alarm@now >>";} }
-                 then action outputs {
-                   first start;
-                   then fork concurrently;
-                     then warning_var;
-                     then warning_out;
-                     then alarm_var;
-                     then alarm_out;
-                   action warning_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-                       "WarningType::No_Warning >>";}
-                     first start;
-                     then assign currentWarning := iPCA_Types::WarningType::No_Warning;
-                     then done;
-                   }
-                   action warning_out {
-                     first start;
-                     then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
-                       @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
-                         "WarningType::No_Warning >>";} }
-                     then send warning.itm via warning;
-                     then done;
-                   }
-                   action alarm_var {
-                     @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-                       "AlarmType::No_Alarm >>";}
-                     first start;
-                     then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm;
-                     then done;
-                   }
-                   action alarm_out {
-                     first start;
-                     then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
-                       @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
-                         "AlarmType::No_Alarm >>";} }
-                     then send alarm.itm via alarm;
-                     then done;
-                   }
-                   first warning_var then joined;
-                   first warning_out then joined;
-                   first alarm_var then joined;
-                   first alarm_out then joined;
-                   join joined;
-                   then done;
-                 }
-                 then done;
-Q [550] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
-```
-
-Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::reset_under_infusing`):  no theorem.  As a theorem
+P [1542] << true >>
+S [1545] first start;
+         then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+             "AlarmType::No_Alarm >>";} }
+         then assign currentWarning := iPCA_Types::WarningType::No_Warning {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
+             "WarningType::No_Warning >>";} }
+         then assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm {
+           @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+             "AlarmType::No_Alarm >>";} }
+         then send alarm.itm via alarm {
+           @Assert{k=AssertKind::post; f="<< I[[alarm::itm::value,now]] = "+
+             "AlarmType::No_Alarm >>";} }
+         then assign warning.itm.value := iPCA_Types::WarningType::No_Warning {
+           @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
+             "WarningType::No_Warning >>";} }
+         then send warning.itm via warning {
+           @Assert{k=AssertKind::post; f="<< I[[warning::itm::value,now]] = "+
+             "WarningType::No_Warning >>";} }
+         then assign issued_max_dose := false {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::issued_max_dose,now]] = false >>";} }
+         then assign issued_defective_battery := false {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::issued_defective_battery,now]] = "+
+             "false >>";} }
+         then assign issued_low_battery := false {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::issued_low_battery,now]] = "+
+             "false >>";} }
+         then assign issued_voltage_oor := false {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::issued_voltage_oor,now]] = "+
+             "false >>";} }
+         then assign issued_supply_failure := false {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::issued_supply_failure,now]] = "+
+             "false >>";} }
+         then assign issued_battery_backup := false {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::issued_battery_backup,now]] = "+
+             "false >>";} }
+         then assign issued_basal_over := false {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::issued_basal_over,now]] = "+
+             "false >>";} }
+         then assign issued_bolus_over := false {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::issued_bolus_over,now]] = "+
+             "false >>";} }
+         then assign issued_square_bolus_over := false {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::issued_square_bolus_over,now]] = "+
+             "false >>";} }
+         then assign issued_basal_under := false {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::issued_basal_under,now]] = "+
+             "false >>";} }
+         then assign issued_bolus_under := false {
+           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::issued_bolus_under,now]] = "+
+             "false >>";} }
+         then assign issued_square_bolus_under := false;
+         then done;
+Q [709] << true >>
+```
+
+Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::clear`):  no theorem.  As a theorem
 it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
 effect by its action's rules from `AT_1`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
@@ -8859,49 +7475,40 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(done_)>> for quit_normal: normal-[x]->
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
-               and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning)
-           and (quit@now and (exists v~Item that
-                                v in I[[quit::incomingBuffer::elements,now]]))
-           and (forall u~Instant in birth(normal) ., now are
-                  not ((max_dose_warning@u and (exists v~Item that
-                                                  v in
-                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
-                                                      or (bolus_withheld@u and (exists v~Item that
-                                                            v in
-                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
-                                                                or
-                                                                (cp_reset_alarm@u
-                                                                and (exists v~Item that
-                                                                      v in
-                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
-                                                                          or
-                                                                          (hard_limit_violation@u
-                                                                          and (exists v~Item that
-                                                                                v in
+P [1601] << (quit@now and (exists v~Item that
+                             v in I[[quit::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(normal) ., now are
+                   not ((max_dose_warning@u and (exists v~Item that
+                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
+                             or (bolus_withheld@u and (exists v~Item that
+                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                       or (hard_limit_violation@u and (exists v~Item that
+                                             v in
                                              I[[hard_limit_violation::incomingBuffer::elements,u]]))
-                                                                                    or
-                                                                                    (empty_res@u
-                                                                                    and
-                                                                                    (exists v~Item
-                                                                                    that
-                                                                                          v in
+                                                 or (drug_not_in_library@u and (exists v~Item that
+                                                       v in
+                                              I[[drug_not_in_library::incomingBuffer::elements,u]]))
+                                                           or
+                                                           (security_fault@u and (exists v~Item that
+                                                                 v in
+                                                   I[[security_fault::incomingBuffer::elements,u]]))
+                                                                     or
+                                                                     (empty_res@u
+                                                                     and (exists v~Item that
+                                                                           v in
                                                         I[[empty_res::incomingBuffer::elements,u]]))
-                                                                                              or
-                                                                                          (low_res@u
-                                                                                              and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                              that
-                                                                                                   v in
+                                                                               or
+                                                                               (low_res@u
+                                                                               and
+                                                                               (exists v~Item that
+                                                                                     v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
-                                                                                                  or
+                                                                                         or
                                                                                   (priming_failure@u
-                                                                                                 and
-                                                                                             (exists
-                                                                                              v~Item
-                                                                                                that
-                                                                                                   v in
+                                                                                         and
+                                                                                         (exists
+                                                                                         v~Item that
+                                                                                               v in
                                                   I[[priming_failure::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                          (pump_hpt@u
@@ -8928,6 +7535,38 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                               I[[low_battery_warning::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                      (voltage_oor@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[voltage_oor::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (supply_failure@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[supply_failure::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                   (battery_backup@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[battery_backup::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                         (no_power@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                         I[[no_power::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                (upstream_occlusion@u
                                                                                                  and
                                                                                              (exists
@@ -8951,6 +7590,30 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                 that
                                                                                                    v in
                                                            I[[bubble::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                      (door_opened@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                      I[[door_opened::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                 (alert_stop_start@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                 I[[alert_stop_start::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                                       (long_pause@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                       I[[long_pause::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                (basal_overinfusion@u
                                                                                                  and
@@ -9000,6 +7663,22 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                        I[[square_bolus_underinfusion::incomingBuffer::elements,u]]))
                                                                                                   or
+                                                                                   (cp_reset_alarm@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                                   I[[cp_reset_alarm::incomingBuffer::elements,u]]))
+                                                                                                  or
+                                                                              (stop_button_pressed@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
+                                              I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                                                                                                  or
                                                                                              (quit@u
                                                                                                  and
                                                                                              (exists
@@ -9008,13 +7687,11 @@ P [550] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [3891] first start;
+S [1605] first start;
          then accept AadlEvent via quit {
-           @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-             "AlarmType::No_Alarm and I[[Alarm_Thread::currentWarning,now]] = "+
-             "WarningType::No_Warning and quit@now >>";} }
+           @Assert{k=AssertKind::post; f="<< quit@now >>";} }
          then done;
-Q [592] << true >>
+Q [711] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::quit_normal`):  no theorem.  As a theorem

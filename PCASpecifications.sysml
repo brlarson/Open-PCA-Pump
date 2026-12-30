@@ -40,7 +40,7 @@ package PCASpecifications {
    * proving the assumption of the port at the connection's other end from the guaranty or
    * value, the correctness theorem of the component that owns the connection (SYS.lean), and
    * the whole-system theorems that carry it further (StopPump.lean, InfusionRate.lean,
-   * Values.lean, FlowCheck.lean).  WholeSystem.OpenPCA_correct, which every thread's and component's
+   * Values.lean, FlowCheck.lean, AlertSequence.lean).  WholeSystem.OpenPCA_correct, which every thread's and component's
    * correctness theorem goes into, depends on them all, and is not named on each.  A
    * specification with no usedBy is not relied on by another proof:  its port's connections
    * end at ports with no assumption (the boss, the alarm thread's warnings, the GUI).
@@ -285,7 +285,7 @@ package PCASpecifications {
     subject design = iPCA_Operation_Threads::Rate_Controller::bolus_refused meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::maximum_clinician_chosen_duration;
     attribute :>> proof = "PCA.PCA_correct";
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_9",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_10",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 
@@ -318,7 +318,7 @@ package PCASpecifications {
     attribute :>> proof = "PBC.PBC_correct";
     attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.rcprnts",
         "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct",
-        "SYS_0.PCA_Function.i.o_g_7",
+        "SYS_0.PCA_Function.i.o_g_8",
         "SYS.PCA_Function_i.PCA_Function_i_correct",
         "WholeSystem.OpenPCA_correct");
   }
@@ -343,7 +343,7 @@ package PCASpecifications {
     ref requirement :>> nlRequirement =
       PCARequirements::minimum_time_between_patient_requested_bolus;
     attribute :>> proof = "PBC.PBC_correct";
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_8",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_9",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 
@@ -408,7 +408,7 @@ package PCASpecifications {
     // iPCA_Control_Panel.sysml
     subject design = iPCA_Control_Panel::UI_Thread::confirm_soft_limit_exception meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::soft_limit_confirmation;
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_16",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_19",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 
@@ -418,7 +418,7 @@ package PCASpecifications {
     // iPCA_Control_Panel.sysml
     subject design = iPCA_Control_Panel::UI_Thread::reject_soft_limit_exception meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::soft_limit_confirmation;
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_18",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_21",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 
@@ -430,9 +430,27 @@ package PCASpecifications {
     // loaded drug's
     subject design = iPCA_Feature_Groups::Crypto_Control_iPCA::prescription meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::enter_prescription;
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.cryp_o_sec_7",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.cryp_o_sec_9",
         "SYS_0.PCA_Function.i.cryp_o_sec_8",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
+  }
+
+  requirement Crypto_Control_security_fault : Specification {
+    @Assert{k=AssertKind::guaranty;
+      f="<< I[[iPCA_Assertions::SECURITY_FAULT,now]] = true >>";}
+    // iPCA_Feature_Groups.sysml:  what a security fault is, relied on
+    subject design = iPCA_Feature_Groups::Crypto_Control_iPCA::security_fault meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::security;
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.sec_s",
+        "SYS.PCA_Function_i.PCA_Function_i_correct");
+  }
+
+  requirement Clinician_Bolus_Authorizer_long_pause : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";}
+    // iPCA_Operation_Threads.sysml
+    subject design = iPCA_Operation_Threads::Clinician_Bolus_Authorizer::long_pause meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::inactivity_timeout;
+    attribute :>> proof = "CBA.CBA_correct";
   }
 
   // Safety:  alarms and flow rate
@@ -455,6 +473,17 @@ package PCASpecifications {
     subject design = iPCA_Safety_Subsystem::Alarm_Thread::pump_at_KVO_rate meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::alarm_pump_rate;
     attribute :>> proof = "AT.AT_correct";
+  }
+
+  requirement Alert_Sequence_Watcher_alert_stop_start : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< ALERT_STOP_START() >>";}
+    // iPCA_Safety.sysml:  the third sequence in 10 minutes
+    subject design = iPCA_Safety_Subsystem::Alert_Sequence_Watcher::alert_stop_start meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::alert_stop_start_sequence;
+    attribute :>> proof = "ASW.ASW_correct";
+    attribute :>> usedBy = ("SYS_0.PCA_Alarm_Process.i.sqs",
+        "SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct",
+        "AlertSequence.third_reaches");
   }
 
   requirement Flow_Rate_Checker_basal_overinfusion : Specification {
@@ -603,6 +632,30 @@ package PCASpecifications {
     attribute :>> proof = "PWC.PWC_correct";
   }
 
+  requirement Power_Control_supply_failure : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< PS_FAIL() >>";}
+    // iPCA_Power.sysml
+    subject design = iPCA_Power::Power_Control::supply_failure meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::power_supply_failure_alarm;
+    attribute :>> proof = "PWC.PWC_correct";
+  }
+
+  requirement Power_Control_battery_backup : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< BTTY_BACKUP() >>";}
+    // iPCA_Power.sysml
+    subject design = iPCA_Power::Power_Control::battery_backup meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::battery_backup_warning;
+    attribute :>> proof = "PWC.PWC_correct";
+  }
+
+  requirement Power_Control_no_power : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< BTTY_FAIL() and VOLTAGE_OOR() >>";}
+    // iPCA_Power.sysml
+    subject design = iPCA_Power::Power_Control::no_power meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::power_and_battery_failure;
+    attribute :>> proof = "PWC.PWC_correct";
+  }
+
   requirement Power_Control_Using_Battery_Power : Specification {
     @Assert{k=AssertKind::guaranty;
       f="<< (I[[Using_Battery_Power::itm::value,now]] = true "+
@@ -635,6 +688,13 @@ package PCASpecifications {
     ref requirement :>> nlRequirement = PCARequirements::patient_bolus_VTBI;
     attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_sa_5",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
+  }
+
+  requirement Drug_Reservoir_door_opened : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::DOOR_OPEN,now]] = true >>";}
+    // iPCA_Peripherals.sysml
+    subject design = iPCA_Peripherals::Drug_Reservoir_func::door_opened meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::open_door_alarm;
   }
 
   requirement Mechanical_Pump_infuses_at_rate : Specification {

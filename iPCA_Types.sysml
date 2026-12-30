@@ -42,6 +42,9 @@ package iPCA_Types {
     enum basal_overinfusion;
     enum bolus_overinfusion;
     enum square_bolus_overinfusion;
+    enum Power_Supply_Failure { doc /* added, as the next two, 2026-12-29:  RA(5) */ }
+    enum Alert_Stop_Start { doc /* R5.5.0(18) */ }
+    enum Open_Door { doc /* R6.2.0(8) */ }
     enum No_Alarm;
   }
   enum def WarningType {
@@ -58,6 +61,8 @@ package iPCA_Types {
     enum drug_not_in_library;
     enum hard_limit_violated;
     enum voltage_oor;
+    enum Battery_Backup { doc /* added, as the next, 2026-12-29:  RA(6) */ }
+    enum Security_Fault;
     enum No_Warning;
   }
   enum def StatusType {
@@ -93,6 +98,8 @@ package iPCA_Types {
     enum drug_not_in_library;
     enum Remove_Needle_Then_Press_Stop;
     enum Remove_Vial_Then_Press_Stop;
+    enum Press_Start_To_Begin_Bolus { doc /* added, as the next, 2026-12-29:  UC3.2 */ }
+    enum Inactivity_Timeout { doc /* RA(4) */ }
   }
   enum def PcaSound {
     doc /* sounds made by the control panel (BLESS pca_sound;  Sound) */

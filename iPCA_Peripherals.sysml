@@ -72,6 +72,8 @@ package iPCA_Peripherals {
         connect reservoir.low_reservoir to from_safety.low_reservoir {
       //AADL:  port reservoir.low_reservoir -> to_safety.Low_Reservoir
     }
+    interface d_op : EventConnectionOut
+        connect reservoir.door_opened to from_safety.door_opened;  //added 2026-12-29
     interface e_r : EventConnectionOut
         connect reservoir.empty_reservoir to from_safety.empty_reservoir {
       //AADL:  port reservoir.empty_reservoir -> to_safety.Empty_Reservoir
@@ -146,6 +148,9 @@ package iPCA_Peripherals {
     action forward_from_safety_low_reservoir : Forward {
       in :>> port_item = from_safety.low_reservoir.itm;
     }
+    action forward_from_safety_door_opened : Forward {
+      in :>> port_item = from_safety.door_opened.itm;
+    }
     action forward_from_safety_pump_too_hot : Forward {
       in :>> port_item = from_safety.pump_too_hot.itm;
     }
@@ -181,6 +186,10 @@ package iPCA_Peripherals {
     port low_reservoir : EventPort { doc /* warning: little drug left */ }
     port empty_reservoir : EventPort { doc /* alarm: (almost) no drug left */ }
     port door_closed : EventPort { doc /* door was closed */ }
+    port door_opened : EventPort {
+      doc /* door was opened (R6.2.0(8), 2026-12-29) */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::DOOR_OPEN,now]] = true >>";}
+    }
     //annex EMV2 (error model, 25 lines) omitted:  AADL++ has no error model annex
   }
 

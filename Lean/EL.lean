@@ -538,7 +538,7 @@ theorem «out:elt2.3@elt2.3» (e : Env) (a : Occurrence) (h : «sem:elt2.3» e a
 theorem «out:elt2.3@elt2» (e : Env) (a : Occurrence) (h : «sem:elt2» e a) (hP : («elt2.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.the_event_log (effectiveEnd snd) ∧ («the_event_log/M» e) (birth snd) :=
   by obtain ⟨a1, a2, a3, hst, hc1, hc2, hd, hs1, hs2, hs3⟩ := h
-     have p1 := hst ((fun _ h => h) _ hP)
+     have p1 := hst hP
      have p2 := hc1 («tri:elt2.1» e a1 hs1 p1)
      have p3 := hc2 («tri:elt2.2» e a2 hs2 p2)
      exact «out:elt2.3@elt2.3» e a3 hs3 p3

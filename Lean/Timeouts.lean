@@ -619,6 +619,71 @@ theorem X_bbc1 {o : Occurrence} {s s' : ℝ} {k : ℕ} (hs : s ∈ when_) (hk : 
     obtain ⟨-, h2⟩ := seconds_window T hs hk hs' hu
     linarith
 
+/-! The pump is on mains, its battery's current 0, so every condition of the dispatch's effect holds
+throughout, and its `if` (`bbc1.7.1`) takes its `else`. -/
+
+theorem not_on_battery (t : Time) : ¬ PWC.«bbc1.7.1/B» (powerEnv h (story T)) t := by
+  simp [PWC.«bbc1.7.1/B», powerEnv, GetIn, interpValAt, port, access_obj, look, real, const,
+    const_apply, realOf_ofReal, Assert.DSLLt.lt]
+  norm_num
+
+theorem not_battery_branch (t : Time) : ¬ PWC.«bbc1.7.1.1/W» (powerEnv h (story T)) t := by
+  simp [PWC.«bbc1.7.1.1/W», powerEnv, ghosts, Get, interpValAt, access_obj, look, real, const,
+    const_apply, realOf_ofReal, Assert.DSLLt.lt, Assert.DSLEq.eq, Assert.DSLAnd.conj]
+
+theorem battery_power_right (t : Time) : PWC.«bbc1.7.1/Q» (powerEnv h (story T)) t := by
+  simp [PWC.«bbc1.7.1/Q», powerEnv, ghosts, Get, GetIn, interpValAt, port, access_obj, look, real,
+    no, const, const_apply, realOf_ofReal, Assert.DSLLt.lt, Assert.DSLEq.eq, Assert.DSLAnd.conj,
+    trueItem_ne_falseItem.symm]
+
+theorem battery_time_right (t : Time) : PWC.«bbc1.9.1/Q» (powerEnv h (story T)) t := by
+  simp [PWC.«bbc1.9.1/Q», powerEnv, ghosts, Get, GetIn, interpValAt, port, access_obj, look,
+    no, const, const_apply, Assert.DSLEq.eq]
+
+theorem mains_selected (t : Time) : PWC.«bbc1.7.1/IfPre» (powerEnv h (story T)) t :=
+  .inr ⟨not_on_battery T h t, by
+    simp [PWC.«bbc1.7.1.2/W», powerEnv, ghosts, Get, interpValAt, access_obj, look, real, const,
+      const_apply, realOf_ofReal, Assert.DSLLt.lt, Assert.DSLEq.eq, Assert.DSLAnd.conj,
+      trueItem_ne_falseItem.symm]⟩
+
+theorem front (t : Time) : PWC.«bbc1/Front» (powerEnv h (story T)) t :=
+  ⟨trivial, trivial, trivial, trivial, trivial, trivial, mains_selected T h t, by
+    simp [PWC.«bbc1.8/Q», powerEnv, powerControl, ghosts, Get, interpValAt, access_obj, look, no,
+      const, const_apply, Assert.DSLEq.eq]⟩
+
+/-- What one dispatch of Power_Control does, at `s` seconds, from microstep 1 to 3. -/
+theorem power_effect {s : ℝ} (hs : s ∈ when_) :
+    PWC.«sem:bbc1» (powerEnv h (story T)) (during s 1 s 3) := by
+  have hb := during_birth T hs (i := 1) (j := 3) (by decide) hs (by decide) (.inr ⟨rfl, by decide⟩)
+  have he := during_end T hs (i := 1) (j := 3) (by decide) hs (by decide) (.inr ⟨rfl, by decide⟩)
+  have hb2 := during_birth T hs (i := 2) (j := 3) (by decide) hs (by decide) (.inr ⟨rfl, by decide⟩)
+  have he2 := during_end T hs (i := 2) (j := 3) (by decide) hs (by decide) (.inr ⟨rfl, by decide⟩)
+  have hQ := battery_power_right T h
+  have hR := battery_time_right T h
+  have hP := mains_selected T h
+  have hn : next (birth (during s 1 s 3)) (birth (during s 2 s 3)) := by
+    rw [hb, hb2]; exact moment_next T hs (by decide)
+  have he' : effectiveEnd (during s 2 s 3) = effectiveEnd (during s 1 s 3) := he2.trans he.symm
+  have hx : ∃ t, existsAt (during s 2 s 3) t :=
+    ⟨moment s 2, (during_exists T hs (by decide) hs (by decide) _).mpr
+      ⟨le_rfl, (moment_lt T hs (by decide) hs (by decide)).mpr (.inr ⟨rfl, by decide⟩)⟩⟩
+  have hno : ∀ t, ¬ existsAt nothing t := fun t ht => ht rfl
+  have hif : PWC.«sem:bbc1.7.1» (powerEnv h (story T)) (during s 1 s 3) :=
+    ⟨nothing, during s 2 s 3, ⟨fun g => absurd g (not_on_battery T h _), fun _ => ⟨hx, hn, he', hno⟩⟩,
+      fun w => absurd w (not_battery_branch T h _), fun _ => ((hP _).resolve_left fun g => not_on_battery T h _ g.1).2,
+      fun _ => hQ _, fun _ => hQ _⟩
+  have h7 : PWC.«sem:bbc1.7» (powerEnv h (story T)) (during s 1 s 3) :=
+    ⟨during s 1 s 3, during s 1 s 3, fun _ => hP _, fun _ => hQ _, fun _ => trivial, hif,
+      fun _ => hQ _⟩
+  have h9 : PWC.«sem:bbc1.9» (powerEnv h (story T)) (during s 1 s 3) :=
+    ⟨during s 1 s 3, during s 1 s 3, fun w => w, fun _ => hR _, fun _ => trivial, fun _ => hR _,
+      fun _ => hR _⟩
+  refine ⟨during s 1 s 3, during s 1 s 3, during s 1 s 3, during s 1 s 3, during s 1 s 3,
+    during s 1 s 3, during s 1 s 3, during s 1 s 3, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    h7, h9⟩
+  all_goals first | exact fun w => w | trivial
+
 /-- Power_Control's run:  started, then two periods. -/
 noncomputable def powerRun : Run (PWC.machine (powerEnv h (story T))) 3 where
   state := fun i => if i = 0 then .powerOn else .run
@@ -635,8 +700,10 @@ noncomputable def powerRun : Run (PWC.machine (powerEnv h (story T))) 3 where
         (powerLayout.mem i hi) hr (.inr ⟨rfl, hk⟩)]
     interval_cases i
     · trivial
-    · exact ⟨during 60 1 60 3, fun _ => trivial, he 1 (by decide), trivial⟩
-    · exact ⟨during 120 1 120 3, fun _ => trivial, he 1 (by decide), trivial⟩
+    · exact ⟨during 60 1 60 3, fun _ => front T h _, he 1 (by decide),
+        power_effect T h (powerLayout.mem 1 (by decide))⟩
+    · exact ⟨during 120 1 120 3, fun _ => front T h _, he 1 (by decide),
+        power_effect T h (powerLayout.mem 2 (by decide))⟩
   taken := fun i hi => by
     rw [perfs_birth T powerLayout hi]
     interval_cases i

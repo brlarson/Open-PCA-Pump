@@ -27,8 +27,9 @@ Boss_Thread, on the buttons, sends `begin_flushing` and `end_flushing` to Rate_C
 - `never_infuses_after`:  once the pump has flushed, it only flushes or is suspended, for the rest of the
   run:  'start' does not infuse what is left of the flushing liquid.
 
-What this does not say:  that Boss_Thread sends `begin_flushing` and `end_flushing` (its state machine
-is not proved), that the reservoir holds flushing liquid and the needle is out, which nothing senses,
+That Boss_Thread sends `begin_flushing` and `end_flushing` is in `PowerOn.lean` (2026-12-29).
+
+What this does not say:  that the reservoir holds flushing liquid and the needle is out, which nothing senses,
 or how soon the pump stops.
 -/
 

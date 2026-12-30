@@ -19,9 +19,9 @@ package iPCA_Boss {
   #blackbox part def Boss_Thread :> Thread {
     doc
     /*
-     * Not proved here either (its state machine's BLESS annex is DO_NOT_PROVE):  it sequences
-     * through the use cases' steps.  When the use cases are in the model, it is to be checked
-     * that it carries them out as intended.
+     * It sequences through the use cases' steps.  Proved correct since 2026-12-29 (BT.BT_correct):
+     * it says begin_infusion only with RxOKAY, and what it sends reaches Rate_Controller
+     * (PowerOn.lean).  That it carries the use case out as intended is checked (BossConformance).
      */
     port post_done : '~EventPort' { doc /* power-on self-test completed */ }
     port post_fail : '~EventPort' { doc /* power-on self-test failure */ }
@@ -72,11 +72,15 @@ package iPCA_Boss {
       /*
        * SFS (2026-12-16):  what it sends is the new event record, as Event_Logger_Thread's
        * log_event assumes (Operation_Process.i's le_value).  The state machine makes each record
-       * and sends it at once (2026-12-29);  not proved, as nothing about this thread is.
+       * and sends it at once (2026-12-29).
        */
       @Assert{k=AssertKind::value; f="<< log_eventValue : := "+
         "I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>";}
     }
+    @Assert{k=AssertKind::'assume'; f="<< I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] = "+
+      "I[[log_event::itm::value,now]] >>";
+      doc /* the ghost new event record is the one at log_event (2026-12-29):  this thread is the
+        * only one that makes any */}
     attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Sporadic);
   }
 
@@ -84,9 +88,10 @@ package iPCA_Boss {
     state Boss_Thread_States : StateMachine {
       doc
       /*
-       * The boss thread executes Use Case 1, normal operation.  Its BLESS annex is
-       * DO_NOT_PROVE (not proved yet, keep from generating unsolved proof obligations):  it
-       * has no assertions but invariant <<true>>.
+       * The boss thread executes Use Case 1, normal operation.  Its BLESS annex was
+       * DO_NOT_PROVE, with no assertions but invariant <<true>>.  Since 2026-12-29 the states from
+       * which it may say begin_infusion assert RxOKAY, and each action has a postcondition, so that
+       * its obligations can be generated and proved.
        *
        * Changes from Boss_Thread.i's BLESS annex:  the state machine is in the implementation,
        * where the AADL has the annex (2026-12-18), its variables the thread type's attributes;
@@ -162,14 +167,21 @@ package iPCA_Boss {
       state UC1_9_drug_not_in_library : CompleteState;
       state EC3_hard_limit_fail : CompleteState;
       state EC2_soft_limit_rejected : CompleteState;
-      state UC1_10_display_insert_vial : CompleteState;
-      state UC1_11_display_attach_tube : CompleteState;
-      state UC1_12_display_prime_pump : CompleteState;
-      state UC1_12_prime_start : CompleteState;
+      state UC1_10_display_insert_vial : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+      state UC1_11_display_attach_tube : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+      state UC1_12_display_prime_pump : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+      state UC1_12_prime_start : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
       state EC6_display_priming_fail : CompleteState;
-      state UC1_13_display_insert_needle : CompleteState;
-      state UC1_15_continue_basal : CompleteState;
-      state UC1_16_stop_button_pressed : CompleteState;
+      state UC1_13_display_insert_needle : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+      state UC1_15_continue_basal : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+      state UC1_16_stop_button_pressed : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
       state UC1_17_display_remove_needle : ExecutionState;
       state UC1_17_remove_needle : CompleteState;
       state UC8_2_display_replace_vial : CompleteState;
@@ -184,12 +196,17 @@ package iPCA_Boss {
         first UC1_1_press_power_switch
         do action {
           first start;
-          then assign display_message.itm.value := iPCA_Types::Message::No_Message;
-          then send display_message.itm via display_message;
-          then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence;
-          then send sound_type.itm via sound_type;
+          then assign display_message.itm.value := iPCA_Types::Message::No_Message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::No_Message >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::No_Message >>";} }
+          then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence {
+            @Assert{k=AssertKind::post; f="<< I[[sound_type::itm::value,now]] = PcaSound::Silence >>";} }
+          then send sound_type.itm via sound_type {
+            @Assert{k=AssertKind::post; f="<< I[[sound_type::itm::value,now]] = PcaSound::Silence >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Power_On);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Power_On) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Power_On >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -202,12 +219,17 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via post_fail {
             @Assert{k=AssertKind::post; f="<< post_fail@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::POST_failure;
-          then send display_message.itm via display_message;
-          then assign sound_type.itm.value := iPCA_Types::PcaSound::Beep;
-          then send sound_type.itm via sound_type;
+          then assign display_message.itm.value := iPCA_Types::Message::POST_failure {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::POST_failure >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::POST_failure >>";} }
+          then assign sound_type.itm.value := iPCA_Types::PcaSound::Beep {
+            @Assert{k=AssertKind::post; f="<< I[[sound_type::itm::value,now]] = PcaSound::Beep >>";} }
+          then send sound_type.itm via sound_type {
+            @Assert{k=AssertKind::post; f="<< I[[sound_type::itm::value,now]] = PcaSound::Beep >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::POST_Failed);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::POST_Failed) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::POST_Failed >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -218,10 +240,13 @@ package iPCA_Boss {
         if Timeout(post_fail, 2.0)
         do action {
           first start;
-          then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence;
-          then send sound_type.itm via sound_type;
+          then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence {
+            @Assert{k=AssertKind::post; f="<< I[[sound_type::itm::value,now]] = PcaSound::Silence >>";} }
+          then send sound_type.itm via sound_type {
+            @Assert{k=AssertKind::post; f="<< I[[sound_type::itm::value,now]] = PcaSound::Silence >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -234,12 +259,17 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via post_done {
             @Assert{k=AssertKind::post; f="<< post_done@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::If_Beep_Press_Stop_Button;
-          then send display_message.itm via display_message;
-          then assign sound_type.itm.value := iPCA_Types::PcaSound::Beep;
-          then send sound_type.itm via sound_type;
+          then assign display_message.itm.value := iPCA_Types::Message::If_Beep_Press_Stop_Button {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button >>";} }
+          then assign sound_type.itm.value := iPCA_Types::PcaSound::Beep {
+            @Assert{k=AssertKind::post; f="<< I[[sound_type::itm::value,now]] = PcaSound::Beep >>";} }
+          then send sound_type.itm via sound_type {
+            @Assert{k=AssertKind::post; f="<< I[[sound_type::itm::value,now]] = PcaSound::Beep >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::POST_Passed);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::POST_Passed) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::POST_Passed >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -253,7 +283,8 @@ package iPCA_Boss {
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Audio_Confirmed);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Audio_Confirmed) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Audio_Confirmed >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -264,12 +295,17 @@ package iPCA_Boss {
         if Timeout(post_done, 10.0)
         do action {
           first start;
-          then assign display_message.itm.value := iPCA_Types::Message::Sound_Failure;
-          then send display_message.itm via display_message;
-          then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence;
-          then send sound_type.itm via sound_type;
+          then assign display_message.itm.value := iPCA_Types::Message::Sound_Failure {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Sound_Failure >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Sound_Failure >>";} }
+          then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence {
+            @Assert{k=AssertKind::post; f="<< I[[sound_type::itm::value,now]] = PcaSound::Silence >>";} }
+          then send sound_type.itm via sound_type {
+            @Assert{k=AssertKind::post; f="<< I[[sound_type::itm::value,now]] = PcaSound::Silence >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Audio_Not_Confirmed);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Audio_Not_Confirmed) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Audio_Not_Confirmed >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -283,7 +319,8 @@ package iPCA_Boss {
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -295,7 +332,8 @@ package iPCA_Boss {
         do action {
           first start;
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -305,8 +343,10 @@ package iPCA_Boss {
         first UC1_3_display_scan_badge
         do action {
           first start;
-          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge;
-          then send display_message.itm via display_message;
+          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Badge >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Badge >>";} }
           then send new AadlEvent() via do_scan;
           then done;
         }
@@ -319,9 +359,11 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via scan_done {
             @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
-          then send new AadlEvent() via authenticate_clinician;
+          then send new AadlEvent() via authenticate_clinician {
+            @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Badge_Scanned);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Badge_Scanned) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Badge_Scanned >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -334,11 +376,15 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via authentication_pass {
             @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::Scan_Wristband;
-          then send display_message.itm via display_message;
-          then send new AadlEvent() via do_scan;
+          then assign display_message.itm.value := iPCA_Types::Message::Scan_Wristband {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Wristband >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Wristband >>";} }
+          then send new AadlEvent() via do_scan {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Wristband >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Authenticated);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Authenticated) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Authenticated >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -351,10 +397,13 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via authentication_fail {
             @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated;
-          then send display_message.itm via display_message;
+          then assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Not_Authenticated);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Not_Authenticated) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Not_Authenticated >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -368,7 +417,8 @@ package iPCA_Boss {
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -380,7 +430,8 @@ package iPCA_Boss {
         do action {
           first start;
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -393,9 +444,11 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via scan_done {
             @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
-          then send new AadlEvent() via authenticate_patient;
+          then send new AadlEvent() via authenticate_patient {
+            @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Wristband_Scanned);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Wristband_Scanned) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Wristband_Scanned >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -408,11 +461,15 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via authentication_pass {
             @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::Scan_Rx;
-          then send display_message.itm via display_message;
-          then send new AadlEvent() via do_scan;
+          then assign display_message.itm.value := iPCA_Types::Message::Scan_Rx {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Rx >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Rx >>";} }
+          then send new AadlEvent() via do_scan {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Rx >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Patient_Authenticated);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Patient_Authenticated) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Patient_Authenticated >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -425,10 +482,13 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via authentication_fail {
             @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::Patient_Not_Authenticated;
-          then send display_message.itm via display_message;
+          then assign display_message.itm.value := iPCA_Types::Message::Patient_Not_Authenticated {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Patient_Not_Authenticated);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Patient_Not_Authenticated) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Patient_Not_Authenticated >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -442,7 +502,8 @@ package iPCA_Boss {
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -454,7 +515,8 @@ package iPCA_Boss {
         do action {
           first start;
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -467,9 +529,11 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via scan_done {
             @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
-          then send new AadlEvent() via authenticate_prescription;
+          then send new AadlEvent() via authenticate_prescription {
+            @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Scanned);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Scanned) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Scanned >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -482,9 +546,11 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via authentication_pass {
             @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
-          then send new AadlEvent() via check_prescription;
+          then send new AadlEvent() via check_prescription {
+            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Authenticated);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Authenticated) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Authenticated >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -497,10 +563,13 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via authentication_fail {
             @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::Prescription_Not_Authenticated;
-          then send display_message.itm via display_message;
+          then assign display_message.itm.value := iPCA_Types::Message::Prescription_Not_Authenticated {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Not_Authenticated);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Not_Authenticated) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Not_Authenticated >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -514,7 +583,8 @@ package iPCA_Boss {
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -526,7 +596,8 @@ package iPCA_Boss {
         do action {
           first start;
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -539,10 +610,13 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via drug_not_in_library {
             @Assert{k=AssertKind::post; f="<< drug_not_in_library@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::drug_not_in_library;
-          then send display_message.itm via display_message;
+          then assign display_message.itm.value := iPCA_Types::Message::drug_not_in_library {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::drug_not_in_library >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::drug_not_in_library >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Drug_Not_In_Library);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Drug_Not_In_Library) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Drug_Not_In_Library >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -556,7 +630,8 @@ package iPCA_Boss {
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -568,7 +643,8 @@ package iPCA_Boss {
         do action {
           first start;
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -581,10 +657,13 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via hard_limit_violated {
             @Assert{k=AssertKind::post; f="<< hard_limit_violated@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::hard_limit_violated;
-          then send display_message.itm via display_message;
+          then assign display_message.itm.value := iPCA_Types::Message::hard_limit_violated {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::hard_limit_violated >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::hard_limit_violated >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Hard_Limit_Violated);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Hard_Limit_Violated) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Hard_Limit_Violated >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -598,7 +677,8 @@ package iPCA_Boss {
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -610,7 +690,8 @@ package iPCA_Boss {
         do action {
           first start;
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -623,10 +704,13 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via reject_soft_limit_exception {
             @Assert{k=AssertKind::post; f="<< reject_soft_limit_exception@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::Soft_Limit_Rejected;
-          then send display_message.itm via display_message;
+          then assign display_message.itm.value := iPCA_Types::Message::Soft_Limit_Rejected {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Soft_Limit_Rejected);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Soft_Limit_Rejected) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Soft_Limit_Rejected >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -640,7 +724,8 @@ package iPCA_Boss {
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -652,7 +737,8 @@ package iPCA_Boss {
         do action {
           first start;
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -664,12 +750,21 @@ package iPCA_Boss {
         do action {
           first start;
           then accept AadlEvent via prescription_okay {
-            @Assert{k=AssertKind::post; f="<< prescription_okay@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_and_Close_Door;
-          then send display_message.itm via display_message;
-          then send new AadlEvent() via begin_infusion;
+            @Assert{k=AssertKind::post; f="<< prescription_okay@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_and_Close_Door {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send new AadlEvent() via begin_infusion {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Approved);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Approved) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Approved and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -681,11 +776,18 @@ package iPCA_Boss {
         do action {
           first start;
           then accept AadlEvent via door_closed {
-            @Assert{k=AssertKind::post; f="<< door_closed@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::Attach_Tube;
-          then send display_message.itm via display_message;
+            @Assert{k=AssertKind::post; f="<< door_closed@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Attach_Tube {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Attach_Tube and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Attach_Tube and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Door_Closed);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Door_Closed) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Door_Closed and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -696,10 +798,16 @@ package iPCA_Boss {
         if Timeout(door_closed, 20.0)
         do action {
           first start;
-          then assign display_message.itm.value := iPCA_Types::Message::Press_start_to_begin_priming;
-          then send display_message.itm via display_message;
+          then assign display_message.itm.value := iPCA_Types::Message::Press_start_to_begin_priming {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Ready_To_Prime);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Ready_To_Prime) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Ready_To_Prime and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -711,12 +819,21 @@ package iPCA_Boss {
         do action {
           first start;
           then accept AadlEvent via start_button_pressed {
-            @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::Press_stop_to_end_priming;
-          then send display_message.itm via display_message;
-          then send new AadlEvent() via begin_priming;
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Press_stop_to_end_priming {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send new AadlEvent() via begin_priming {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Priming_Started);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Priming_Started) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Started and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -728,12 +845,21 @@ package iPCA_Boss {
         do action {
           first start;
           then accept AadlEvent via stop_button_pressed {
-            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::Insert_Needle_Then_Press_Start;
-          then send display_message.itm via display_message;
-          then send new AadlEvent() via end_priming;
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Insert_Needle_Then_Press_Start {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send new AadlEvent() via end_priming {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Priming_Stopped);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Priming_Stopped) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Stopped and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -744,12 +870,17 @@ package iPCA_Boss {
         if Timeout(begin_priming, iPCA_Properties::Prime_Time_s)
         do action {
           first start;
-          then assign display_message.itm.value := iPCA_Types::Message::Priming_Failure;
-          then send display_message.itm via display_message;
-          then send new AadlEvent() via end_priming;
-          then send new AadlEvent() via priming_failure;
+          then assign display_message.itm.value := iPCA_Types::Message::Priming_Failure {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Priming_Failure >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Priming_Failure >>";} }
+          then send new AadlEvent() via end_priming {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Priming_Failure >>";} }
+          then send new AadlEvent() via priming_failure {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Priming_Failure >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Priming_Failed);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Priming_Failed) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Failed >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -763,7 +894,8 @@ package iPCA_Boss {
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -775,7 +907,8 @@ package iPCA_Boss {
         do action {
           first start;
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -787,10 +920,15 @@ package iPCA_Boss {
         do action {
           first start;
           then accept AadlEvent via start_button_pressed {
-            @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
-          then send new AadlEvent() via begin_infusion;
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send new AadlEvent() via begin_infusion {
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Started);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Started) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Started and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -802,10 +940,15 @@ package iPCA_Boss {
         do action {
           first start;
           then accept AadlEvent via stop_button_pressed {
-            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
-          then send new AadlEvent() via halt_infusion;
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send new AadlEvent() via halt_infusion {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Stopped);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Stopped) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Stopped and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -817,10 +960,15 @@ package iPCA_Boss {
         do action {
           first start;
           then accept AadlEvent via start_button_pressed {
-            @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
-          then send new AadlEvent() via begin_infusion;
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send new AadlEvent() via begin_infusion {
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Resumed);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Resumed) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Resumed and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -832,10 +980,15 @@ package iPCA_Boss {
         do action {
           first start;
           then accept AadlEvent via start_button_pressed {
-            @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
-          then send new AadlEvent() via begin_infusion;
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send new AadlEvent() via begin_infusion {
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Start_Pressed);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Start_Pressed) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Start_Pressed and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -849,7 +1002,8 @@ package iPCA_Boss {
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Ended);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Ended) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Ended >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -859,9 +1013,12 @@ package iPCA_Boss {
         first UC1_17_display_remove_needle
         do action {
           first start;
-          then assign display_message.itm.value := iPCA_Types::Message::Remove_Needle_Then_Press_Stop;
-          then send display_message.itm via display_message;
-          then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence;
+          then assign display_message.itm.value := iPCA_Types::Message::Remove_Needle_Then_Press_Stop {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>";} }
+          then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence {
+            @Assert{k=AssertKind::post; f="<< I[[sound_type::itm::value,now]] = PcaSound::Silence >>";} }
           then send sound_type.itm via sound_type;
           then done;
         }
@@ -875,10 +1032,13 @@ package iPCA_Boss {
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then assign display_message.itm.value :=
-            iPCA_Types::Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush;
-          then send display_message.itm via display_message;
+            iPCA_Types::Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Needle_Removed);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Needle_Removed) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Needle_Removed >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -892,11 +1052,15 @@ package iPCA_Boss {
           then accept AadlEvent via flush_button_pressed {
             @Assert{k=AssertKind::post; f="<< flush_button_pressed@now >>";} }
           then assign display_message.itm.value :=
-            iPCA_Types::Message::Flushing_Press_Stop_To_End;
-          then send display_message.itm via display_message;
-          then send new AadlEvent() via begin_flushing;
+            iPCA_Types::Message::Flushing_Press_Stop_To_End {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>";} }
+          then send new AadlEvent() via begin_flushing {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Flushing_Started);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Flushing_Started) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Flushing_Started >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -910,11 +1074,15 @@ package iPCA_Boss {
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
           then assign display_message.itm.value :=
-            iPCA_Types::Message::Remove_Flushing_Liquid_Then_Press_Stop;
-          then send display_message.itm via display_message;
-          then send new AadlEvent() via end_flushing;
+            iPCA_Types::Message::Remove_Flushing_Liquid_Then_Press_Stop {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop >>";} }
+          then send new AadlEvent() via end_flushing {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Flushing_Stopped);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Flushing_Stopped) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Flushing_Stopped >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -927,10 +1095,13 @@ package iPCA_Boss {
           first start;
           then accept AadlEvent via stop_button_pressed {
             @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::turn_off;
-          then send display_message.itm via display_message;
+          then assign display_message.itm.value := iPCA_Types::Message::turn_off {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::turn_off >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::turn_off >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Vial_Removed);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Vial_Removed) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Vial_Removed >>";} }
           then send log_event.itm via log_event;
           then done;
         }
@@ -944,7 +1115,8 @@ package iPCA_Boss {
           then accept AadlEvent via turn_off {
             @Assert{k=AssertKind::post; f="<< turn_off@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
-            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Turned_Off);
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Turned_Off) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Turned_Off >>";} }
           then send log_event.itm via log_event;
           then done;
         }

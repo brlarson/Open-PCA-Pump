@@ -32,8 +32,8 @@ It assumes what `PrimeTimeout.lean` does, for longer:  `Function.Surjective feat
 that time is recorded to 1961 s, with ticks at the microsteps at which something changes (`Ticks`,
 satisfiable by `Timeline.ticks_possible`).
 
-**Not here:**  Boss_Thread, whose twelve timeouts are in `iPCA_Boss.sysml`.  It has no state
-machine in Lean (DO_NOT_PROVE), so there is nothing here for it to have a run of.
+**Not here:**  Boss_Thread, whose twelve timeouts are in `iPCA_Boss.sysml`.  It is
+proved correct (`BT.lean`, 2026-12-29), but no run is given that takes them.
 -/
 
 namespace Timeouts

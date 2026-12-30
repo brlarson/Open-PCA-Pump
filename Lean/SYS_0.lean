@@ -1871,17 +1871,19 @@ theorem ndf_2 : holds (cond% << ndf_2 : get_drug_record,load_drug_library~Occurr
 
 ```
 Values: le
-P [77] << (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
+P [77] << (I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] = I[[log_event::itm::value,now]])
+          and (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
           and (le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]) >>
 S [518] ->
 Q [1143] << le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
 ``` -/
 theorem le_value : holds (cond% << le_value : prescription_okay~Occurrence :
-    ((prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
+    ((I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] = I[[log_event::itm::value,now]])
+      and (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
       and (le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
     implies
     (le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]) >>) := by
-  -- Boss_Thread's log_event now guarantees the new event record (it sends nothing via it)
+  -- Boss_Thread's log_event guarantees the new event record
   po_last
 
 end SYS_0.Operation_Process.i
@@ -1893,13 +1895,15 @@ namespace SYS_0.Operation_Thread_Group.i
 `P implies Q` at every instant `now`.
 
 ```
-P [65] << (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
+P [65] << (I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] = I[[log_event::itm::value,now]])
+          and (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
           and (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
 S [833] ->
 Q [418] << (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
 ``` -/
 theorem bi : holds (cond% << bi : prescription_okay~Occurrence :
-    ((prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
+    ((I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] = I[[log_event::itm::value,now]])
+      and (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
       and (I[[iPCA_Assertions::RxOKAY,now]] = true))
     implies
     ((I[[iPCA_Assertions::RxOKAY,now]] = true)) >>) := by

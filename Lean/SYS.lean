@@ -1396,6 +1396,7 @@ structure Env where
   tdr : Occurrence
   prescription_okay : Occurrence
   NEW_EVENT_RECORD : KerML.Root.Element
+  log_event : Occurrence
 
 /-- Its connections with a VC (one whose target end asserts nothing is trivially true). -/
 inductive Conn
@@ -1539,9 +1540,11 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     e.DRUG_LIBRARY) e.records) e.code) condNow) (j + (1 : ℕ))) (Get e.iPCA_Assertions e.DRUG_CODE
     condNow)))))))))
   | .le_value, val => fun condNow =>
-    Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.prescription_okay) condNow →
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLEq.eq (show Set
-    Item from val) (Get e.iPCA_Assertions e.NEW_EVENT_RECORD condNow))
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.NEW_EVENT_RECORD condNow) (GetIn
+    e.log_event e.itm e.value condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.prescription_okay) condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow)
+    trueItem) (Assert.DSLEq.eq (show Set Item from val) (Get e.iPCA_Assertions e.NEW_EVENT_RECORD
+    condNow)))
 
 /-- Each connection's target end's assertion (its theorem's `Q`). -/
 def target (e : Env) : (k : Conn) → Val k → Condition
@@ -1591,8 +1594,8 @@ theorem vcs (e : Env) :
         e.DRUG_LIBRARY e.iPCA_Assertions e.records e.code e.dc e.k e.itm e.value e.DRUG_CODE
         e.Drug_Library_Size e.iPCA_Properties t h
     | le_value =>
-      exact SYS_0.Operation_Process.i.le_value e.prescription_okay e.RxOKAY e.iPCA_Assertions v
-        e.NEW_EVENT_RECORD t h
+      exact SYS_0.Operation_Process.i.le_value e.prescription_okay e.NEW_EVENT_RECORD e.iPCA_Assertions
+        e.itm e.value e.log_event e.RxOKAY v t h
 
 /-- **`Operation_Process.i` is correct.**  At every instant, what each connection's source end
 asserts, its target end may rely on. -/
@@ -1612,8 +1615,12 @@ attribute [local instance 10000] Classical.propDecidable
 /-- Operation_Thread_Group.i's features, as its obligations bind them, and their assumptions (every obligation's `A`), which hold at every instant. -/
 structure Env where
   prescription_okay : Occurrence
-  RxOKAY : KerML.Root.Element
+  NEW_EVENT_RECORD : KerML.Root.Element
   iPCA_Assertions : Occurrence
+  itm : KerML.Root.Element
+  value : KerML.Root.Element
+  log_event : Occurrence
+  RxOKAY : KerML.Root.Element
   PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
   patient_button_request : Occurrence
   PATIENT_BUTTON_REQUEST : KerML.Root.Element
@@ -1621,8 +1628,6 @@ structure Env where
   last_patient_bolus : KerML.Root.Element
   patient_bolus_checker : Occurrence
   LAST_PATIENT_BOLUS : KerML.Root.Element
-  itm : KerML.Root.Element
-  value : KerML.Root.Element
   minimum_time_between_bolus : Occurrence
   bolus_allowed : KerML.Root.Element
   vtbi : Occurrence
@@ -1760,9 +1765,10 @@ def Val : Conn → Type
 /-- Each connection's source end's assertion (its theorem's `P`). -/
 def source (e : Env) : (k : Conn) → Val k → Condition
   | .bi, _ => fun condNow =>
-    Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.prescription_okay) condNow →
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.RxOKAY condNow) trueItem)
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.NEW_EVENT_RECORD condNow) (GetIn
+    e.log_event e.itm e.value condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.prescription_okay) condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow)
+    trueItem) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem))
   | .rcprnts, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.patient_bolus_checker e.last_patient_bolus condNow)
     (Get e.iPCA_Assertions e.LAST_PATIENT_BOLUS condNow)) (Assert.DSLAnd.conj (interpAt
@@ -2972,7 +2978,8 @@ theorem vcs (e : Env) :
   connection k v t h := by
     cases k with
     | bi =>
-      exact SYS_0.Operation_Thread_Group.i.bi e.prescription_okay e.RxOKAY e.iPCA_Assertions t h
+      exact SYS_0.Operation_Thread_Group.i.bi e.prescription_okay e.NEW_EVENT_RECORD e.iPCA_Assertions
+        e.itm e.value e.log_event e.RxOKAY t h
     | rcprnts =>
       exact SYS_0.Operation_Thread_Group.i.rcprnts e.PATIENT_REQUEST_NOT_TOO_SOON
         e.patient_button_request e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions

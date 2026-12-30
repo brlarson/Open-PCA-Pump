@@ -36,8 +36,9 @@ arrives at `network_KVO_rate`, and leads to a state of its own, `PumpNetworkKVOR
 The network's KVO rate while the pump is stopped is not acted on, and 'start' resumes the basal rate:
 resuming is the clinician's decision (UC5).
 
-What this does not say:  that Boss_Thread sends `begin_infusion` on the start button (its state machine
-is not proved), that the network's hazard is over, which is the clinician's judgment, or that a run
+That Boss_Thread sends `begin_infusion` on the start button is in `PowerOn.lean` (2026-12-29).
+
+What this does not say:  that the network's hazard is over, which is the clinician's judgment, or that a run
 takes these transitions.
 -/
 

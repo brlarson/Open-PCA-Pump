@@ -498,7 +498,8 @@ package PCAVerification {
     attribute :>> proof = ("MDW.MDW_correct",
         "Values.pom_reaches",
         "AT.AT_correct",
-        "PCA.PCA_correct");
+        "PCA.PCA_correct",
+        "HazardsAnswered.slows_within");
     attribute :>> po = ("PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::at_max",
         "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::near_max",
         "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::fill",
@@ -534,7 +535,8 @@ package PCAVerification {
         "WholeSystem.OpenPCA_correct",
         "MDW.MDW_correct",
         "SYS.PCA_Function_i.PCA_Function_i_correct",
-        "AT.AT_correct");
+        "AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/PBC_0.po Patient_Bolus_Checker.i::nottoosoon",
         "PO/PBC_0.po Patient_Bolus_Checker.i::overlimit",
         "PO/SYS_0.po Operation_Thread_Group.i::pvt_value",
@@ -752,7 +754,8 @@ package PCAVerification {
     attribute :>> proof = ("MDW.MDW_correct",
         "Values.pom_reaches",
         "AT.AT_correct",
-        "PCA.PCA_correct");
+        "PCA.PCA_correct",
+        "HazardsAnswered.slows_within");
     attribute :>> po = ("PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::at_max",
         "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::near_max",
         "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::fill",
@@ -849,7 +852,13 @@ package PCAVerification {
       * flow at the drug outlet once the pump has halted.
       * Proved:  whenever Alarm_Thread takes a transition that must stop the pump, or the error
       * detector halts it, the event arrives at the pump's halt;  and Rate_Controller commands
-      * 0;  as it does on the stop button's halt_infusion (see stop_infusion). */
+      * 0;  as it does on the stop button's halt_infusion (see stop_infusion).
+      * How soon:  each hazard is answered in the second it is reported, whatever is reported with
+      * it, so the halt arrives within the delay of one connection, from the safety subsystem to
+      * the pump (HazardsAnswered.stops_within, halt_within, 2026-12-29).  Assumed:  the thread runs
+      * at once, and a report waits in its port until taken.
+      * To be measured:  that delay, and the thread's time to run.  No requirement gives a time
+      * from hazard to halt to compare them with. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::halt_pumping; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
@@ -860,7 +869,8 @@ package PCAVerification {
         "StopPump.error_detector_halts",
         "AT.AT_correct",
         "PCA.PCA_correct",
-        "StopButton.stop_commands_zero");
+        "StopButton.stop_commands_zero",
+        "HazardsAnswered.stops_within");
     attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::er",
         "PO/AT_0.po Alarm_Thread.i::ph",
         "PO/AT_0.po Alarm_Thread.i::np",
@@ -944,7 +954,8 @@ package PCAVerification {
     objective { verify PCARequirements::issue_alarms_and_warnings; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
-    attribute :>> proof = "AT.AT_correct";
+    attribute :>> proof = ("AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::md",
         "PO/AT_0.po Alarm_Thread.i::bw",
         "PO/AT_0.po Alarm_Thread.i::hlv",
@@ -991,7 +1002,8 @@ package PCAVerification {
       attribute :>> threshold : ISQBase::DurationValue = 5 [SI::min];
     }
     attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
-        "FlowCheck.mode_reaches_check", "FlowCheck.basal_over_reaches", "AT.AT_correct");
+        "FlowCheck.mode_reaches_check", "FlowCheck.basal_over_reaches", "AT.AT_correct",
+        "HazardsAnswered.slows_within");
     attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::basal_over",
         "PO/FRC_0.po Flow_Rate_Checker.i::basal_well",
         "PO/FRC_0.po Flow_Rate_Checker.i::same",
@@ -1021,7 +1033,8 @@ package PCAVerification {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
     }
     attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
-        "FlowCheck.mode_reaches_check", "FlowCheck.basal_over_reaches", "AT.AT_correct");
+        "FlowCheck.mode_reaches_check", "FlowCheck.basal_over_reaches", "AT.AT_correct",
+        "HazardsAnswered.slows_within");
     attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::basal_over",
         "PO/FRC_0.po Flow_Rate_Checker.i::basal_well",
         "PO/FRC_0.po Flow_Rate_Checker.i::same",
@@ -1052,7 +1065,8 @@ package PCAVerification {
       attribute :>> threshold : ISQBase::DurationValue = 5 [SI::min];
     }
     attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
-        "FlowCheck.mode_reaches_check", "FlowCheck.basal_under_reaches", "AT.AT_correct");
+        "FlowCheck.mode_reaches_check", "FlowCheck.basal_under_reaches", "AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::basal_under",
         "PO/FRC_0.po Flow_Rate_Checker.i::basal_well",
         "PO/FRC_0.po Flow_Rate_Checker.i::same",
@@ -1082,7 +1096,8 @@ package PCAVerification {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
     }
     attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
-        "FlowCheck.mode_reaches_check", "FlowCheck.basal_under_reaches", "AT.AT_correct");
+        "FlowCheck.mode_reaches_check", "FlowCheck.basal_under_reaches", "AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::basal_under",
         "PO/FRC_0.po Flow_Rate_Checker.i::basal_well",
         "PO/FRC_0.po Flow_Rate_Checker.i::same",
@@ -1112,7 +1127,8 @@ package PCAVerification {
       attribute :>> threshold : ISQBase::DurationValue = 10 [SI::s];
     }
     attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
-        "FlowCheck.mode_reaches_check", "FlowCheck.bolus_over_reaches", "AT.AT_correct");
+        "FlowCheck.mode_reaches_check", "FlowCheck.bolus_over_reaches", "AT.AT_correct",
+        "HazardsAnswered.slows_within");
     attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::bolus_over",
         "PO/FRC_0.po Flow_Rate_Checker.i::bolus_well",
         "PO/FRC_0.po Flow_Rate_Checker.i::same",
@@ -1142,7 +1158,8 @@ package PCAVerification {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
     }
     attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
-        "FlowCheck.mode_reaches_check", "FlowCheck.bolus_over_reaches", "AT.AT_correct");
+        "FlowCheck.mode_reaches_check", "FlowCheck.bolus_over_reaches", "AT.AT_correct",
+        "HazardsAnswered.slows_within");
     attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::bolus_over",
         "PO/FRC_0.po Flow_Rate_Checker.i::bolus_well",
         "PO/FRC_0.po Flow_Rate_Checker.i::same",
@@ -1173,7 +1190,8 @@ package PCAVerification {
       attribute :>> threshold : ISQBase::DurationValue = 10 [SI::s];
     }
     attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
-        "FlowCheck.mode_reaches_check", "FlowCheck.bolus_under_reaches", "AT.AT_correct");
+        "FlowCheck.mode_reaches_check", "FlowCheck.bolus_under_reaches", "AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::bolus_under",
         "PO/FRC_0.po Flow_Rate_Checker.i::bolus_well",
         "PO/FRC_0.po Flow_Rate_Checker.i::same",
@@ -1204,7 +1222,8 @@ package PCAVerification {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
     }
     attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
-        "FlowCheck.mode_reaches_check", "FlowCheck.bolus_under_reaches", "AT.AT_correct");
+        "FlowCheck.mode_reaches_check", "FlowCheck.bolus_under_reaches", "AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::bolus_under",
         "PO/FRC_0.po Flow_Rate_Checker.i::bolus_well",
         "PO/FRC_0.po Flow_Rate_Checker.i::same",
@@ -1234,7 +1253,8 @@ package PCAVerification {
       attribute :>> threshold : ISQBase::DurationValue = 1 [SI::min];
     }
     attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
-        "FlowCheck.mode_reaches_check", "FlowCheck.square_bolus_over_reaches", "AT.AT_correct");
+        "FlowCheck.mode_reaches_check", "FlowCheck.square_bolus_over_reaches", "AT.AT_correct",
+        "HazardsAnswered.slows_within");
     attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_over",
         "PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_well",
         "PO/FRC_0.po Flow_Rate_Checker.i::same",
@@ -1265,7 +1285,8 @@ package PCAVerification {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
     }
     attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
-        "FlowCheck.mode_reaches_check", "FlowCheck.square_bolus_over_reaches", "AT.AT_correct");
+        "FlowCheck.mode_reaches_check", "FlowCheck.square_bolus_over_reaches", "AT.AT_correct",
+        "HazardsAnswered.slows_within");
     attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_over",
         "PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_well",
         "PO/FRC_0.po Flow_Rate_Checker.i::same",
@@ -1296,7 +1317,8 @@ package PCAVerification {
       attribute :>> threshold : ISQBase::DurationValue = 1 [SI::min];
     }
     attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
-        "FlowCheck.mode_reaches_check", "FlowCheck.square_bolus_under_reaches", "AT.AT_correct");
+        "FlowCheck.mode_reaches_check", "FlowCheck.square_bolus_under_reaches", "AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_under",
         "PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_well",
         "PO/FRC_0.po Flow_Rate_Checker.i::same",
@@ -1327,7 +1349,8 @@ package PCAVerification {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
     }
     attribute :>> proof = ("FRC.FRC_correct", "FlowCheck.rate_reaches_check",
-        "FlowCheck.mode_reaches_check", "FlowCheck.square_bolus_under_reaches", "AT.AT_correct");
+        "FlowCheck.mode_reaches_check", "FlowCheck.square_bolus_under_reaches", "AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_under",
         "PO/FRC_0.po Flow_Rate_Checker.i::square_bolus_well",
         "PO/FRC_0.po Flow_Rate_Checker.i::same",
@@ -1351,7 +1374,8 @@ package PCAVerification {
       attribute :>> threshold : ISQBase::ThermodynamicTemperatureValue = 328.15 [SI::K];
     }
     attribute :>> proof = ("AT.AT_correct",
-        "StopPump.alarm_thread_halts");
+        "StopPump.alarm_thread_halts",
+        "HazardsAnswered.stops_within");
     attribute :>> po = "PO/AT_0.po Alarm_Thread.i::ph";
   }
 
@@ -1380,7 +1404,10 @@ package PCAVerification {
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("AT.AT_correct",
         "StopPump.alarm_thread_halts",
-        "PCA.PCA_correct");
+        "PCA.PCA_correct",
+        "HazardsAnswered.every_hazard_answered",
+        "HazardsAnswered.stops_within",
+        "HazardsAnswered.slows_within");
     attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::er",
         "PO/AT_0.po Alarm_Thread.i::ph",
         "PO/AT_0.po Alarm_Thread.i::np",
@@ -1425,7 +1452,8 @@ package PCAVerification {
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PWC.PWC_correct",
         "AT.AT_correct",
-        "StopPump.alarm_thread_halts");
+        "StopPump.alarm_thread_halts",
+        "HazardsAnswered.stops_within");
     attribute :>> po = ("PO/PWC_0.po Power_Control.i::bbc1",
         "PO/AT_0.po Alarm_Thread.i::np",
         "PO/AT_0.po Alarm_Thread.i::d",
@@ -1593,7 +1621,8 @@ package PCAVerification {
     objective { verify PCARequirements::alarms_in_order; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
-    attribute :>> proof = "AT.AT_correct";
+    attribute :>> proof = ("AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::md",
         "PO/AT_0.po Alarm_Thread.i::bw",
         "PO/AT_0.po Alarm_Thread.i::hlv",
@@ -1664,11 +1693,13 @@ package PCAVerification {
   verification <'V5.5.0(3)'> verify_start_infusion : PCA_VCP {
     doc /* Press the start button after priming.  actualValue:  the flow at the drug outlet.
       * Proved:  on begin_infusion after priming, Rate_Controller commands the basal rate, with
-      * the prescription approved.
-      * Not proved:  that Boss_Thread, whose state machine has no obligations, sends begin_infusion
-      * when the prescription is approved, begin_priming, end_priming, then begin_infusion on the
-      * start button, the order in which Rate_Controller waits for them (as it does since
-      * 2026-12-28). */
+      * the prescription approved.  Boss_Thread infuses only by way of every step of UC1
+      * (PowerOn.only_way), and what it sends on the way, begin_infusion when the prescription is
+      * approved, begin_priming, end_priming, then begin_infusion on the start button, reaches
+      * Rate_Controller, which, told them in that order, infuses at the basal rate
+      * (PowerOn.start_up;  2026-12-29).
+      * Assumed:  an event that arrives waits until it is heard, and nothing else arrives with
+      * it. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::start_infusion; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
@@ -1676,9 +1707,15 @@ package PCAVerification {
       attribute :>> nominal : iPCA_Types::FlowRate = prescription.basal_flow_rate;
       attribute :>> tolerance : iPCA_Types::FlowRate = 0.5 [SI::mL/SI::h];
     }
-    attribute :>> proof = ("PCA.PCA_correct",
+    attribute :>> proof = ("PowerOn.only_way",
+        "PowerOn.start_up",
+        "PowerOn.start_button_acts",
+        "BT.BT_correct",
+        "PCA.PCA_correct",
         "InfusionRate.rate_reaches_patient");
-    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::sap",
+    attribute :>> po = ("PO/BT_0.po Boss_Thread.i::UC1_9c",
+        "PO/BT_0.po Boss_Thread.i::UC1_15",
+        "PO/PCA_0.po Rate_Controller.i::sap",
         "PO/SYS_0.po Operation_Thread_Group.i::bi");
   }
 
@@ -1704,7 +1741,9 @@ package PCAVerification {
       * the current stroke is complete.
       * Proved:  in each state that infuses, when Boss_Thread's halt_infusion, on the stop button,
       * arrives, Rate_Controller may take a transition that commands 0 and halts (2026-12-28).
-      * Not proved:  that Boss_Thread sends it, its state machine having no obligations. */
+      * Boss_Thread sends it whenever it takes the stop button while infusing, it arrives, and if
+      * Rate_Controller is listening and nothing else comes with it, that is the transition it
+      * takes (PowerOn.stop_button_acts, 2026-12-29). */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::stop_infusion; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
@@ -1714,8 +1753,11 @@ package PCAVerification {
     attribute :>> proof = ("StopButton.stop_ready",
         "StopButton.stop_commands_zero",
         "StopButton.stop_then",
+        "PowerOn.stop_button_acts",
+        "BT.BT_correct",
         "PCA.PCA_correct");
-    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::stop_PumpBasalRate",
+    attribute :>> po = ("PO/BT_0.po Boss_Thread.i::UC1_16",
+        "PO/PCA_0.po Rate_Controller.i::stop_PumpBasalRate",
         "PO/PCA_0.po Rate_Controller.i::stop_PumpPatientButtonVTBI",
         "PO/PCA_0.po Rate_Controller.i::stop_PumpCCBRate",
         "PO/PCA_0.po Rate_Controller.i::stop_ButtonDuringSquare",
@@ -1759,7 +1801,8 @@ package PCAVerification {
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PC.PC_correct",
-        "AT.AT_correct");
+        "AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/PC_0.po Prescription_Checker.i::okhard",
         "PO/PC_0.po Prescription_Checker.i::badhard",
         "PO/AT_0.po Alarm_Thread.i::hlv");
@@ -1869,7 +1912,8 @@ package PCAVerification {
     attribute :>> proof = ("ASW.ASW_correct",
         "AlertSequence.third_reaches",
         "AT.AT_correct",
-        "StopPump.alarm_thread_halts");
+        "StopPump.alarm_thread_halts",
+        "HazardsAnswered.stops_within");
     attribute :>> po = ("PO/ASW_0.po Alert_Sequence_Watcher.i::third",
         "PO/ASW_0.po Alert_Sequence_Watcher.i::third_alerted",
         "PO/SYS_0.po PCA_Alarm_Process.i::sqs",
@@ -1914,7 +1958,8 @@ package PCAVerification {
       * alarm's or warning's KVO rate it does not, whichever came first.  To be tested as well.
       * The network's KVO command changes nothing while the pump is stopped, and start then
       * resumes the basal rate:  the clinician's decision, as in UC5 (decided 2026-12-29).
-      * Not proved:  that Boss_Thread sends begin_infusion on the start button. */
+      * Boss_Thread sends begin_infusion on the start button, and it reaches Rate_Controller
+      * (PowerOn.start_button_acts, 2026-12-29). */
     @VerificationMethod { kind = VerificationMethodKind::test; }
     objective { verify PCARequirements::resume_infusion; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
@@ -1929,8 +1974,12 @@ package PCAVerification {
         "NetworkKVO.alarms_heard",
         "NetworkKVO.alarm_kvo_only_stops",
         "NetworkKVO.only_way_back",
+        "PowerOn.start_button_acts",
+        "BT.BT_correct",
         "PCA.PCA_correct");
-    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::sap",
+    attribute :>> po = ("PO/BT_0.po Boss_Thread.i::UC7",
+        "PO/BT_0.po Boss_Thread.i::UC5",
+        "PO/PCA_0.po Rate_Controller.i::sap",
         "PO/PCA_0.po Rate_Controller.i::resume_network_kvo",
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure",
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely",
@@ -1982,7 +2031,8 @@ package PCAVerification {
     objective { verify PCARequirements::fault_log; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
-    attribute :>> proof = "AT.AT_correct";
+    attribute :>> proof = ("AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::md",
         "PO/AT_0.po Alarm_Thread.i::bw",
         "PO/AT_0.po Alarm_Thread.i::hlv",
@@ -2259,7 +2309,8 @@ package PCAVerification {
     constraint :>> criterion : AlarmBelowCriterion {
       attribute :>> threshold : iPCA_Types::DrugVolume = 1.0 [SI::mL];
     }
-    attribute :>> proof = "AT.AT_correct";
+    attribute :>> proof = ("AT.AT_correct",
+        "HazardsAnswered.slows_within");
     attribute :>> po = "PO/AT_0.po Alarm_Thread.i::lr";
   }
 
@@ -2277,7 +2328,8 @@ package PCAVerification {
       attribute :>> threshold : iPCA_Types::DrugVolume = 0.5 [SI::mL];
     }
     attribute :>> proof = ("AT.AT_correct",
-        "StopPump.alarm_thread_halts");
+        "StopPump.alarm_thread_halts",
+        "HazardsAnswered.stops_within");
     attribute :>> po = "PO/AT_0.po Alarm_Thread.i::er";
   }
 
@@ -2339,7 +2391,8 @@ package PCAVerification {
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("DL.DL_correct",
         "PC.PC_correct",
-        "AT.AT_correct");
+        "AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/DL_0.po Drug_Library_Thread.i::dlt3",
         "PO/PC_0.po Prescription_Checker.i::dnil",
         "PO/SYS_0.po Operation_Process.i::ndf_2",
@@ -2418,7 +2471,8 @@ package PCAVerification {
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("AT.AT_correct",
-        "StopPump.alarm_thread_halts");
+        "StopPump.alarm_thread_halts",
+        "HazardsAnswered.stops_within");
     attribute :>> po = "PO/AT_0.po Alarm_Thread.i::bub";
   }
 
@@ -2435,7 +2489,8 @@ package PCAVerification {
       attribute :>> threshold : ISQMechanics::PressureValue = 1 [USCustomaryUnits::psi];
     }
     attribute :>> proof = ("AT.AT_correct",
-        "StopPump.alarm_thread_halts");
+        "StopPump.alarm_thread_halts",
+        "HazardsAnswered.stops_within");
     attribute :>> po = "PO/AT_0.po Alarm_Thread.i::uso";
   }
 
@@ -2452,7 +2507,8 @@ package PCAVerification {
       attribute :>> threshold : ISQMechanics::PressureValue = 10 [USCustomaryUnits::psi];
     }
     attribute :>> proof = ("AT.AT_correct",
-        "StopPump.alarm_thread_halts");
+        "StopPump.alarm_thread_halts",
+        "HazardsAnswered.stops_within");
     attribute :>> po = "PO/AT_0.po Alarm_Thread.i::dso";
   }
 
@@ -2465,7 +2521,8 @@ package PCAVerification {
     objective { verify PCARequirements::occlusion_alarm; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
-    attribute :>> proof = "StopPump.alarm_thread_halts";
+    attribute :>> proof = ("StopPump.alarm_thread_halts",
+        "HazardsAnswered.stops_within");
     attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::uso",
         "PO/AT_0.po Alarm_Thread.i::dso",
         "PO/SYS_0.po PCA_Function.i::ha_1");
@@ -2480,7 +2537,8 @@ package PCAVerification {
     objective { verify PCARequirements::empty_reservoir_completes_stroke; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
-    attribute :>> proof = "StopPump.alarm_thread_halts";
+    attribute :>> proof = ("StopPump.alarm_thread_halts",
+        "HazardsAnswered.stops_within");
     attribute :>> po = ("PO/AT_0.po Alarm_Thread.i::er",
         "PO/SYS_0.po PCA_Function.i::ha_1");
   }
@@ -2495,7 +2553,8 @@ package PCAVerification {
     objective { verify PCARequirements::open_door_alarm; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
-    attribute :>> proof = "AT.AT_correct";
+    attribute :>> proof = ("AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = "PO/AT_0.po Alarm_Thread.i::door";
   }
 
@@ -2561,7 +2620,8 @@ package PCAVerification {
       attribute :>> threshold : ISQBase::DurationValue = 3 [SI::min];
     }
     attribute :>> proof = ("PWC.PWC_correct",
-        "AT.AT_correct");
+        "AT.AT_correct",
+        "HazardsAnswered.slows_within");
     attribute :>> po = ("PO/PWC_0.po Power_Control.i::bbc1",
         "PO/AT_0.po Alarm_Thread.i::btlo");
   }
@@ -2587,7 +2647,8 @@ package PCAVerification {
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PWC.PWC_correct",
-        "AT.AT_correct");
+        "AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/PWC_0.po Power_Control.i::bbc1",
         "PO/AT_0.po Alarm_Thread.i::d");
   }
@@ -2607,7 +2668,8 @@ package PCAVerification {
       attribute :>> upperBound : Physical_Types::Voltage = iPCA_Properties::Maximum_Power_Voltage;
     }
     attribute :>> proof = ("PWC.PWC_correct",
-        "AT.AT_correct");
+        "AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/PWC_0.po Power_Control.i::bbc1",
         "PO/AT_0.po Alarm_Thread.i::voo");
   }
@@ -2908,13 +2970,18 @@ package PCAVerification {
     doc /* Prime the pump, pressing the stop button within 6 seconds.  Expected:  drug flows from the
       * start button until the stop button, and no air is left in the tube and needle.
       * Proved:  on begin_priming, Rate_Controller commands the priming rate, and on end_priming,
-      * 0.  That Boss_Thread sends them on the buttons is checked against UC1, not proved. */
+      * 0.  Boss_Thread sends them on the buttons, and they arrive (2026-12-29). */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::prime_pump; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
-    attribute :>> proof = "PCA.PCA_correct";
-    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::rxpri",
+    attribute :>> proof = ("PowerOn.begin_priming_reaches",
+        "PowerOn.end_priming_reaches",
+        "BT.BT_correct",
+        "PCA.PCA_correct");
+    attribute :>> po = ("PO/BT_0.po Boss_Thread.i::UC1_12",
+        "PO/BT_0.po Boss_Thread.i::UC1_13",
+        "PO/PCA_0.po Rate_Controller.i::rxpri",
         "PO/PCA_0.po Rate_Controller.i::prd_end_priming");
   }
 
@@ -2934,7 +3001,8 @@ package PCAVerification {
     }
     attribute :>> proof = ("PCA.PCA_correct",
         "PrimeTimeout.takes_prd_timeout",
-        "AT.AT_correct");
+        "AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::prd_timeout",
         "PO/AT_0.po Alarm_Thread.i::pf");
   }
@@ -2948,7 +3016,8 @@ package PCAVerification {
       * that commands 0;  and once it has flushed, it never infuses again, whatever button is
       * pressed, until it is turned off.  Boss_Thread conforms to UC1 (BossConformance), whose
       * flushing its states UC8_2_display_replace_vial and UC8_5_flushing carry out.
-      * Not proved:  that Boss_Thread sends them, its state machine having no obligations.
+      * Boss_Thread sends them on the buttons, and they reach Rate_Controller, which acts on them
+      * if listening and nothing else comes with them (PowerOn.flush_button_acts, 2026-12-29).
       * Limits:  nothing checks that the reservoir holds flushing liquid, not drug.  At the prime
       * rate, Max_Drug_Per_Hour_Watcher counts the flushing liquid as drug, so a maximum dose
       * warning may sound;  the flushing goes on.  After a failure before the prescription is
@@ -2962,8 +3031,12 @@ package PCAVerification {
         "Flushing.flush_ends",
         "Flushing.flush_end_commands_zero",
         "Flushing.never_infuses_after",
+        "PowerOn.flush_button_acts",
+        "BT.BT_correct",
         "PCA.PCA_correct");
-    attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::flush_WaitForStart",
+    attribute :>> po = ("PO/BT_0.po Boss_Thread.i::UC8_4",
+        "PO/BT_0.po Boss_Thread.i::UC8_5",
+        "PO/PCA_0.po Rate_Controller.i::flush_WaitForStart",
         "PO/PCA_0.po Rate_Controller.i::flush_PumpingSuspended",
         "PO/PCA_0.po Rate_Controller.i::end_flush",
         "PO/PCA_0.po Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure",
@@ -3001,7 +3074,8 @@ package PCAVerification {
       attribute :>> threshold : ISQBase::DurationValue = 3 [SI::min];
     }
     attribute :>> proof = ("CBA.CBA_correct",
-        "AT.AT_correct");
+        "AT.AT_correct",
+        "HazardsAnswered.slows_within");
     attribute :>> po = ("PO/CBA_0.po Clinician_Bolus_Authorizer.i::stall",
         "PO/AT_0.po Alarm_Thread.i::lp");
   }
@@ -3015,7 +3089,8 @@ package PCAVerification {
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PWC.PWC_correct",
-        "AT.AT_correct");
+        "AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/PWC_0.po Power_Control.i::bbc1",
         "PO/AT_0.po Alarm_Thread.i::psf");
   }
@@ -3031,7 +3106,8 @@ package PCAVerification {
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PWC.PWC_correct",
-        "AT.AT_correct");
+        "AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/PWC_0.po Power_Control.i::bbc1",
         "PO/AT_0.po Alarm_Thread.i::bbu");
   }

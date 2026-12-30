@@ -23,8 +23,9 @@ in `powerOn` with its assertion true:
 - `suspended_only_flushes`:  only flushing (UC8, 2026-12-29;  Flushing.lean) leaves `PumpingSuspended`:
   after a stop at the KVO rate, or an alarm while stopped, 'start' does not resume.
 
-What this does not say:  that Boss_Thread sends `halt_infusion` (its state machine is not proved), how
-soon the pump then stops, or that a run takes `stop s`.
+That Boss_Thread sends `halt_infusion` is in `PowerOn.lean` (2026-12-29).
+
+What this does not say:  how soon the pump then stops, or that a run takes `stop s`.
 -/
 
 namespace StopButton

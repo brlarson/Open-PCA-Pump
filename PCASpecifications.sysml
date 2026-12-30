@@ -32,15 +32,15 @@ package PCASpecifications {
    * SendDataPort), and each transition, which must keep the invariant.  A specification with no
    * proof is of a part with no behavior the Proof Assistant proves:  a blackbox device
    * (Mechanical_Pump_func, the error detector, the patient button), a thread with no BLESS
-   * annex (UI_Thread), the security subsystem, or
-   * Boss_Thread, checked for conformance to the use cases instead (BossConformance):  the
-   * proofs rely on it, unproved.
+   * annex (UI_Thread), or the security subsystem:  the proofs rely on it, unproved.
+   * Boss_Thread is proved since 2026-12-29, and also checked for conformance to the use cases
+   * (BossConformance).
    *
    * usedBy:  the composition VCs (SYS_0.lean) of the connections that start at the port, each
    * proving the assumption of the port at the connection's other end from the guaranty or
    * value, the correctness theorem of the component that owns the connection (SYS.lean), and
    * the whole-system theorems that carry it further (StopPump.lean, InfusionRate.lean,
-   * Values.lean, FlowCheck.lean, AlertSequence.lean).  WholeSystem.OpenPCA_correct, which every thread's and component's
+   * Values.lean, FlowCheck.lean, AlertSequence.lean, PowerOn.lean, HazardsAnswered.lean).  WholeSystem.OpenPCA_correct, which every thread's and component's
    * correctness theorem goes into, depends on them all, and is not named on each.  A
    * specification with no usedBy is not relied on by another proof:  its port's connections
    * end at ports with no assumption (the boss, the alarm thread's warnings, the GUI).
@@ -54,12 +54,13 @@ package PCASpecifications {
 
   requirement Boss_Thread_begin_infusion : Specification {
     @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";}
-    // iPCA_Boss.sysml:  infusion begins only with the prescription checked (RxOKAY);  Boss_Thread
-    // is checked for conformance to the use cases, not proved
+    // iPCA_Boss.sysml:  infusion begins only with the prescription checked (RxOKAY)
     subject design = iPCA_Boss::Boss_Thread::begin_infusion meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::drug_library_checking;
+    attribute :>> proof = "BT.BT_correct";
     attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.bi",
-        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct");
+        "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct",
+        "PowerOn.begin_infusion_reaches");
   }
 
   requirement Prescription_Checker_prescription_okay : Specification {

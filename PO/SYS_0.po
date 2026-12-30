@@ -5615,7 +5615,8 @@ Q [1887] << (not (exists j~Nat that
 --   event_logger.log_event
 Theorem Operation_Process.i::le_value
 Values: le
-P [77] << (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
+P [77] << (I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] = I[[log_event::itm::value,now]])
+          and (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
           and (le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]) >>
 S [518] ->
 Q [1143] << le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
@@ -5648,7 +5649,8 @@ Q [1143] << le = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
 -- Operation_Thread_Group.i: <<M(boss.begin_infusion)>> -> <<M(rate_controller.begin_infusion)>> for
 --   connection bi: boss.begin_infusion to rate_controller.begin_infusion
 Theorem Operation_Thread_Group.i::bi
-P [65] << (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
+P [65] << (I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] = I[[log_event::itm::value,now]])
+          and (prescription_okay@now implies (I[[iPCA_Assertions::RxOKAY,now]] = true))
           and (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
 S [833] ->
 Q [418] << (I[[iPCA_Assertions::RxOKAY,now]] = true) >>

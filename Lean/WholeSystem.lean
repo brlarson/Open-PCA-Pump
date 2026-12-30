@@ -12,12 +12,14 @@ import FRC
 import ASG
 import ASW
 import CBA
+import BT
 import SYS
 import StopPump
 import InfusionRate
 import Values
 import FlowCheck
 import AlertSequence
+import PowerOn
 open SFS PO
 -- Port events and arrivals are hypotheses (`SFS.PortEventFn`, `SFS.ArrivalFn`):  every theorem
 -- takes them, and holds in every model of their laws.
@@ -33,8 +35,9 @@ subcomponents is correct, and a STOP_PUMP condition reaches the pump's `halt`.  
 together what the other files prove:
 
 - **the threads** (`PCA.lean`, `PBC.lean`, `PC.lean`, `AT.lean`, `DL.lean`, `EL.lean`, `FL.lean`,
-  `PWC.lean`, `MDW.lean`, `FRC.lean`, `ASG.lean`, `ASW.lean`, `CBA.lean`, written by the SFS Proof
-  Assistant's Correct.py):  every run of each that starts in `powerOn` with its assertion true is correct (`PO.Correct`:  each state's assertion holds when it
+  `PWC.lean`, `MDW.lean`, `FRC.lean`, `ASG.lean`, `ASW.lean`, `CBA.lean`, and since 2026-12-29 `BT.lean`,
+  Boss_Thread, written by the SFS Proof Assistant's Correct.py):  every run of each that starts in
+  `powerOn` (Boss_Thread, at its power switch) with its assertion true is correct (`PO.Correct`:  each state's assertion holds when it
   is dispatched or left, the invariant at each entry to a complete state, and an execution state is
   never left without an enabled transition);
 - **the components with subcomponents** (`SYS.lean`, written by Composite.py):  at every instant,
@@ -57,6 +60,9 @@ together what the other files prove:
 - **the third alert-stop-start sequence** (`AlertSequence.lean`, 2026-12-29):  whenever
   Alert_Sequence_Watcher finds it, what Alarm_Thread's port assumes holds when it sends, and the
   event arrives there;
+- **the clinician's way to infusing** (`PowerOn.lean`, 2026-12-29):  Boss_Thread infuses only by way of
+  every step of UC1, and what it tells Rate_Controller, to prime, to infuse, to stop and to flush,
+  arrives there, `RxOKAY` true when it says to infuse;
 - **STOP_PUMP to the pump's `halt`** (`StopPump.lean`):  whenever Alarm_Thread finds one (its
   transitions `StopPump.stopping`), what the pump's `halt` assumes holds when it sends, and the
   event arrives there;  likewise the Error_Detector's `halt`, on its contract.
@@ -66,11 +72,10 @@ assumptions), how Alarm_Thread's are wired to `PCA_Function.i`'s, and the `halt`
 
 ## What it relies on, not proved
 
-- **Boss_Thread** has no proof (DO_NOT_PROVE; its use cases are to be checked first).  Its two
-  outputs with VCs are proved as composed, from what Boss_Thread's ports state:
-  `Operation_Process.i`'s `le` (its value), from `log_event`'s value, the new event record
-  (2026-12-16:  it holds of every send via `log_event`, there being none), and `begin_infusion`
-  (`Operation_Thread_Group.i`'s `bi`), from its guaranty, which no proof of Boss_Thread backs.
+- **What Boss_Thread is told.**  Its assumptions (`BT.Env.assume`) say that `RxOKAY` is true when
+  Prescription_Checker says `prescription_okay`, as that thread guarantees, and that the value at its
+  `log_event` is the new event record.  That the self-test, the scans and the authentications it waits
+  for are right is their parts', which have no behavior in the model.
 - **The devices' contracts.**  Seven guaranties and values of parts with no behavior in the model
   ("Not in BLESS", 2026-12-08) are the source ends of connections:  what the components'
   correctness gives at their targets holds when they do.  The Error_Detector's `halt`
@@ -129,6 +134,7 @@ structure Model where
   asg : ASG.Env
   asw : ASW.Env
   cba : CBA.Env
+  boss : BT.Env
   /-- the components with subcomponents -/
   genericMedicalFunction : SYS.Generic_Medical_Function_i.Env
   safety : SYS.Safety_i.Env
@@ -174,6 +180,9 @@ structure Model where
   /-- so is `sqs`, from Alert_Sequence_Watcher -/
   aswWiring : AlertSequence.Wiring asw alarmProcess
   sqsPath : EventConnectionSemantics asw.alert_stop_start alarm.alert_stop_start
+  /-- what Boss_Thread tells Rate_Controller, by event connections, and the ghost `bi` reads -/
+  bossPaths : PowerOn.Paths boss pca
+  bossWiring : PowerOn.Wiring boss operationThreadGroup
 
 /-- What it is for the Open PCA Pump to be correct. -/
 structure Correct (M : Model) : Prop where
@@ -229,6 +238,58 @@ structure Correct (M : Model) : Prop where
   cba : ∀ {n} (r : Run (CBA.machine M.cba) n),
     (0 < n → r.state 0 = CBA.State.powerOn ∧ CBA.assertion M.cba .powerOn (birth (r.perf 0))) →
       PO.Correct (CBA.machine M.cba) r
+  /-- `Boss_Thread`:  every run starting at the power switch with its assertion true -/
+  boss : ∀ {n} (r : Run (BT.machine M.boss) n),
+    (0 < n → r.state 0 = BT.State.UC1_1_press_power_switch ∧
+      BT.assertion M.boss .UC1_1_press_power_switch (birth (r.perf 0))) →
+      PO.Correct (BT.machine M.boss) r
+  /-- Boss_Thread infuses only by way of every step of UC1, each with what it waits for -/
+  onlyWay : ∀ {n} (r : Run (BT.machine M.boss) n), r.state 0 = BT.State.UC1_1_press_power_switch →
+    ∀ {i}, i ≤ n → r.state i = BT.State.UC1_15_continue_basal →
+    16 ≤ i ∧ ∀ k < 16, r.step k = PowerOn.way k ∧
+      PowerOn.needs M.boss (birth (r.perf k)) (PowerOn.way k)
+  /-- told to infuse, for a prescription found okay and on the start button, `RxOKAY` true, it reaches
+  Rate_Controller -/
+  beginInfusionReaches : ∀ {n} (r : Run (BT.machine M.boss) n),
+    (0 < n → r.state 0 = BT.State.UC1_1_press_power_switch ∧
+      BT.assertion M.boss .UC1_1_press_power_switch (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = BT.Trans.UC1_9c ∨
+      r.step i = BT.Trans.UC1_15 ∨
+      r.step i = BT.Trans.UC7 ∨
+      r.step i = BT.Trans.UC5) →
+    ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target M.operationThreadGroup .bi () (birth snd) ∧
+      ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.pca.begin_infusion u
+  /-- the stop button, while infusing, reaches Rate_Controller -/
+  haltInfusionReaches : ∀ {n} (r : Run (BT.machine M.boss) n),
+    (0 < n → r.state 0 = BT.State.UC1_1_press_power_switch ∧
+      BT.assertion M.boss .UC1_1_press_power_switch (birth (r.perf 0))) →
+    ∀ {i}, i < n → r.step i = BT.Trans.UC1_16 →
+    ∃ snd : Occurrence, ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.pca.halt_infusion u
+  /-- the start button, to prime, reaches Rate_Controller -/
+  beginPrimingReaches : ∀ {n} (r : Run (BT.machine M.boss) n),
+    (0 < n → r.state 0 = BT.State.UC1_1_press_power_switch ∧
+      BT.assertion M.boss .UC1_1_press_power_switch (birth (r.perf 0))) →
+    ∀ {i}, i < n → r.step i = BT.Trans.UC1_12 →
+    ∃ snd : Occurrence, ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.pca.begin_priming u
+  /-- the end of priming, on the stop button or a failure, reaches Rate_Controller -/
+  endPrimingReaches : ∀ {n} (r : Run (BT.machine M.boss) n),
+    (0 < n → r.state 0 = BT.State.UC1_1_press_power_switch ∧
+      BT.assertion M.boss .UC1_1_press_power_switch (birth (r.perf 0))) →
+    ∀ {i}, i < n → (r.step i = BT.Trans.UC1_13 ∨
+      r.step i = BT.Trans.EC6) →
+    ∃ snd : Occurrence, ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.pca.end_priming u
+  /-- the flush button reaches Rate_Controller -/
+  beginFlushingReaches : ∀ {n} (r : Run (BT.machine M.boss) n),
+    (0 < n → r.state 0 = BT.State.UC1_1_press_power_switch ∧
+      BT.assertion M.boss .UC1_1_press_power_switch (birth (r.perf 0))) →
+    ∀ {i}, i < n → r.step i = BT.Trans.UC8_4 →
+    ∃ snd : Occurrence, ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.pca.begin_flushing u
+  /-- the stop button, while flushing, reaches Rate_Controller -/
+  endFlushingReaches : ∀ {n} (r : Run (BT.machine M.boss) n),
+    (0 < n → r.state 0 = BT.State.UC1_1_press_power_switch ∧
+      BT.assertion M.boss .UC1_1_press_power_switch (birth (r.perf 0))) →
+    ∀ {i}, i < n → r.step i = BT.Trans.UC8_5 →
+    ∃ snd : Occurrence, ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.pca.end_flushing u
   /-- `Generic_Medical_Function.i` -/
   genericMedicalFunction : (SYS.Generic_Medical_Function_i.composite M.genericMedicalFunction).Correct
   /-- `Safety.i` -/
@@ -595,7 +656,7 @@ structure Correct (M : Model) : Prop where
       ∃ u : Time, t ≤ u ∧ Arrives M.stopPath.toPump.pump u
 
 /-- **The Open PCA Pump is correct** (as its model's behavior goes:  see above for what it relies
-on).  Its threads with behavior are correct, its components with subcomponents are correct, the rate
+on).  Its threads with behavior are correct, Boss_Thread infuses only by way of UC1, its components with subcomponents are correct, the rate
 it sets reaches the patient, and a STOP_PUMP condition reaches the pump's `halt`, with what the pump assumes of it true when it is
 sent. -/
 theorem OpenPCA_correct (M : Model) : Correct M where
@@ -612,6 +673,15 @@ theorem OpenPCA_correct (M : Model) : Correct M where
   asg r hinit := ASG.ASG_correct M.asg r hinit
   asw r hinit := ASW.ASW_correct M.asw r hinit
   cba r hinit := CBA.CBA_correct M.cba r hinit
+  boss r hinit := BT.BT_correct M.boss r hinit
+  onlyWay r h0 _ hi h := PowerOn.only_way r h0 hi h
+  beginInfusionReaches r hinit _ hi h :=
+    PowerOn.begin_infusion_reaches M.bossPaths M.bossWiring hinit hi h
+  haltInfusionReaches r hinit _ hi h := PowerOn.halt_infusion_reaches M.bossPaths hinit hi h
+  beginPrimingReaches r hinit _ hi h := PowerOn.begin_priming_reaches M.bossPaths hinit hi h
+  endPrimingReaches r hinit _ hi h := PowerOn.end_priming_reaches M.bossPaths hinit hi h
+  beginFlushingReaches r hinit _ hi h := PowerOn.begin_flushing_reaches M.bossPaths hinit hi h
+  endFlushingReaches r hinit _ hi h := PowerOn.end_flushing_reaches M.bossPaths hinit hi h
   sequenceReaches r hinit _ hi hτ := AlertSequence.third_reaches M.aswWiring M.sqsPath r hinit hi hτ
   genericMedicalFunction := SYS.Generic_Medical_Function_i.Generic_Medical_Function_i_correct M.genericMedicalFunction
   safety := SYS.Safety_i.Safety_i_correct M.safety

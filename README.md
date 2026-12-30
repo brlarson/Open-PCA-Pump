@@ -19,12 +19,13 @@ components carries what its receiver assumes.
 | `BossConformance.sysml` | How the Boss thread's state machine follows the Normal Operation use case. |
 | `UCM/pca.jucm` | The use case maps. |
 | `PO/` | The proof obligations (`<thread>_<n>.po`), generated from the model by the SFS Proof Assistant. |
-| `Lean/` | Their Lean 4 theorems and proofs: `<thread>_<n>.lean` from each `.po`; `<thread>.lean`, each thread correct; `SYS.lean`, the components' connections; `WholeSystem.lean`, `StopPump.lean`, `StopButton.lean`, `NetworkKVO.lean`, `Flushing.lean`, `InfusionRate.lean`, `Values.lean`, `FlowCheck.lean`, `AlertSequence.lean` and `NotTooSoon.lean`, properties of the whole pump; `ModelExists.lean`, that its assumptions can all hold; `PrimeTimeout.lean` and `Timeouts.lean`, runs that take each of its timeouts (`Timeline.lean`, what those runs are made of); `VolumeDelivered.lean`, that a clinician's bolus delivers the prescribed volume, interrupted or not. |
+| `Lean/` | Their Lean 4 theorems and proofs: `<thread>_<n>.lean` from each `.po`; `<thread>.lean`, each thread correct; `SYS.lean`, the components' connections; `WholeSystem.lean`, `StopPump.lean`, `StopButton.lean`, `NetworkKVO.lean`, `Flushing.lean`, `InfusionRate.lean`, `Values.lean`, `FlowCheck.lean`, `AlertSequence.lean`, `PowerOn.lean` (from the power switch to infusing, and the buttons), `HazardsAnswered.lean` (every hazard answered, and how soon) and `NotTooSoon.lean`, properties of the whole pump; `ModelExists.lean`, that its assumptions can all hold; `PrimeTimeout.lean` and `Timeouts.lean`, runs that take each of its timeouts (`Timeline.lean`, what those runs are made of); `VolumeDelivered.lean`, that a clinician's bolus delivers the prescribed volume, interrupted or not. |
 
 The threads are `PCA` (rate controller), `PBC` (patient bolus checker), `PC` (prescription
 checker), `AT` (alarm), `DL` (drug library), `EL` (event log), `FL` (failure LED), `PWC` (power
 control), `MDW` (maximum drug per hour watcher), `FRC` (flow rate checker), `ASG` (alarm
-signals), `ASW` (alert sequence watcher) and `CBA` (clinician bolus authorizer).
+signals), `ASW` (alert sequence watcher), `CBA` (clinician bolus authorizer) and `BT` (the boss,
+which takes the clinician through normal operation).
 
 ## Installing
 

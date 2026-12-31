@@ -102,7 +102,6 @@ package BossConformance {
   @Takes about Boss::EC14a_timeout { steps = UC1::ec14 meta SysML::Usage; }
   @Takes about Boss::UC1_5 {
     steps = UC1::uc1_5 meta SysML::Usage;
-    means = "not (vars.inactive_at == Awaited_Step::Wristband_Scan)";
   }
   @Takes about Boss::UC1_6 {
     steps = (UC1::uc1_6 meta SysML::Usage,
@@ -117,7 +116,6 @@ package BossConformance {
   @Takes about Boss::EC15a_timeout { steps = UC1::ec15 meta SysML::Usage; }
   @Takes about Boss::UC1_7 {
     steps = UC1::uc1_7 meta SysML::Usage;
-    means = "not (vars.inactive_at == Awaited_Step::Label_Scan)";
   }
   @Takes about Boss::UC1_8 { steps = UC1::uc1_8 meta SysML::Usage; means = "vars.Rx_authentic"; }
   @Takes about Boss::EC16 { steps = UC1::uc1_8 meta SysML::Usage; means = "not vars.Rx_authentic"; }
@@ -180,7 +178,6 @@ package BossConformance {
   }
   @Takes about Boss::UC1_10 {
     steps = UC1::uc1_10 meta SysML::Usage;
-    means = "not (vars.inactive_at == Awaited_Step::Door_Closing)";
   }
   @Takes about Boss::UC1_11 { steps = UC1::uc1_11 meta SysML::Usage; }
   @Takes about Boss::UC1_12 {
@@ -206,26 +203,21 @@ package BossConformance {
   @Takes about Boss::UC1_15 {
     steps = (UC1::uc1_13 meta SysML::Usage,
       UC1::uc1_14 meta SysML::Usage);
-    means = "not (vars.inactive_at == Awaited_Step::Start_Infusion)";
   }
   @Takes about Boss::UC1_3_rescan {
     doc /* no step:  it stays at UC1.3 (uc1_3), asking for the badge again */
   }
-  // EC24:  _pause, the step's timer runs out;  _resume, the clinician authenticated again, the step
+  // EC24:  _pause, the step's timer runs out (Conform checks that its Timeout is the timer's time);  _resume, the clinician authenticated again, the step
   // asked for again;  the others stay in EC24.  For check and prime, EC24 is within EC2 and UC9:  no
   // step of UC1's
-  @Takes about Boss::EC24_wristband_pause {
-    means = "vars.inactive_at == Awaited_Step::Wristband_Scan";
-  }
+  @Takes about Boss::EC24_wristband_pause;
   @Takes about Boss::EC24_wristband_resume {
     steps = (UC1::ec24_wristband meta SysML::Usage,
       UC1::uc1_5_ask meta SysML::Usage);
   }
   @Takes about Boss::EC24_wristband_scan;
   @Takes about Boss::EC24_wristband_fail;
-  @Takes about Boss::EC24_label_pause {
-    means = "vars.inactive_at == Awaited_Step::Label_Scan";
-  }
+  @Takes about Boss::EC24_label_pause;
   @Takes about Boss::EC24_label_resume {
     steps = (UC1::ec24_label meta SysML::Usage,
       UC1::uc1_7_ask meta SysML::Usage);
@@ -234,9 +226,7 @@ package BossConformance {
   @Takes about Boss::EC24_label_fail;
   @Takes about Boss::EC24_check_pause;
   @Takes about Boss::EC24_check_resume;
-  @Takes about Boss::EC24_vial_pause {
-    means = "vars.inactive_at == Awaited_Step::Door_Closing";
-  }
+  @Takes about Boss::EC24_vial_pause;
   @Takes about Boss::EC24_vial_resume {
     steps = (UC1::ec24_vial meta SysML::Usage,
       UC1::uc1_10_ask meta SysML::Usage);
@@ -245,9 +235,7 @@ package BossConformance {
   @Takes about Boss::EC24_prime_pause;
   @Takes about Boss::EC24_prime_resume;
   @Takes about Boss::EC24_prime_start;
-  @Takes about Boss::EC24_needle_pause {
-    means = "vars.inactive_at == Awaited_Step::Start_Infusion";
-  }
+  @Takes about Boss::EC24_needle_pause;
   @Takes about Boss::EC24_needle_resume {
     steps = (UC1::ec24_needle meta SysML::Usage,
       UC1::uc1_13_ask meta SysML::Usage);
@@ -255,13 +243,15 @@ package BossConformance {
   @Takes about Boss::EC24_needle_start;
   @Takes about Boss::EC24_check_okay {
     doc /* the approval at the very instant the check's timer runs out:  as UC1_9c, but Boss_Thread was
-      * already in EC24, so the clinician is to be authenticated again before the vial is put in */
+      * already in EC24, so the clinician is to be authenticated again before the vial is put in.  So
+      * it passes the vial's timer, which it does not wait for */
     steps = (UC1::uc1_9 meta SysML::Usage,
       UC1::ec3 meta SysML::Usage,
       UC1::ec2 meta SysML::Usage,
       UC1::uc1_9_ready meta SysML::Usage,
       UC1::uc1_10_ask meta SysML::Usage);
-    means = "vars.drug_in_library and vars.hard_ok and vars.Rx_ok and vars.inactive_at == Awaited_Step::Door_Closing";
+    means = "vars.drug_in_library and vars.hard_ok and vars.Rx_ok";
+    passes = UC1::uc1_10_timer meta SysML::Usage;
   }
   @Takes about Boss::UC1_16 {
     steps = (UC1::uc1_15 meta SysML::Usage,

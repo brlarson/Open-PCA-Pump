@@ -31,8 +31,8 @@ package PCAUseCase {
    *   - EC5 has no alarm for a memory, processor or thread monitor fault, after which threads can't
    *     be assumed to be operating:  hardware halts the pump, lights the hardware fault indicator
    *     and logs the fault (2026-12-30);
-   *   - EC24, inactivity timeout, has a timer:  UC1, EC2, UC9 and UC3 start it when they ask the
-   *     clinician to do something (uc1_5_ask, ...), stop it when it is done, and include EC24 where it
+   *   - EC24, inactivity timeout, has a timer:  UC1, EC2, UC9 and UC3 start one when they ask the
+   *     clinician to do something (uc1_5_timer, ...), which doing it stops, and include EC24 where it
    *     runs out;  EC24 says what follows:  before infusion, the badge scanned and authenticated
    *     again, and the step asked for again;  for a bolus, the request dropped (2026-12-30).
    *
@@ -65,7 +65,10 @@ package PCAUseCase {
    *   - each stub whose plug-in is a use case or an exception case is an included use case
    *     (include use case ec4 : Power_On_Self_Test_Failure), at the step the stub stands for, or
    *     is that step (UC1's uc1_12, UC9);
-   *   - a timer or waiting place with two outcomes is a decide node.
+   *   - a timer or waiting place with two outcomes is a decide node;  but an inactivity timer is a
+   *     state (2026-12-30), which waits in running for the event that stops it (accept) or for its time
+   *     to pass (accept after), and terminates by one or the other.  What the clinician is to do before
+   *     that event is done meanwhile:  running's do action, a step of the use case (do uc1_13).
    * The inactivity timers, and the EC24 they lead to, are not in the maps yet (2026-12-30).
    * Steps are named after the maps' step numbers, which may not be the Requirements':  uc1_4 is
    * UC1.4 (uc1_10, UC1.10a and UC1.10b), uc3_1 is UC3.1, the Requirements' step 3, and ec7_1a is
@@ -105,6 +108,18 @@ package PCAUseCase {
   private import PCAScenarioVariables::*;
   private import iPCA_Types::AlarmInactivation;
   private import iPCA_Types::PumpingMode;
+
+  // the events that stop an inactivity timer, at the pump (2026-12-30)
+
+  item def Wristband_Scanned { doc /* the scanner's scan_done, the wristband asked for */ }
+  item def Label_Scanned { doc /* the scanner's scan_done, the drug's label asked for */ }
+  item def Door_Closed { doc /* the reservoir door's door_closed */ }
+  item def Start_Pressed { doc /* the control panel's start_button_pressed */ }
+  item def Soft_Limit_Answer {
+    doc /* the clinician's confirmation or rejection, at the pump, of a prescription over a soft limit
+      * (UC1.9, EC2.4):  Prescription_Checker's confirm_soft_limit_exception or
+      * reject_soft_limit_exception */
+  }
 
   abstract use case def Scenario_Use_Case {
     doc /* a use case whose decisions and conditions read, and whose steps set, the scenario
@@ -218,26 +233,39 @@ package PCAUseCase {
     }
     then initialization_failure;
     merge ask_wristband { doc /* EC24 comes back here */ }
-    then action uc1_5_ask { doc /* Clinician is asked to scan the patient's wristband:  the inactivity timer starts */
+    then action uc1_5_ask { doc /* Clinician is asked to scan the patient's wristband */
       // initialize's show:  "Scan Patient Wristband"
-      first start;
-      then assign vars.'message' := Scenario_Message::Scan_Patient_Wristband;
-      then assign vars.inactivity_timer := Awaited_Step::Wristband_Scan;
-      then done;
+      assign vars.'message' := Scenario_Message::Scan_Patient_Wristband;
     }
-    then decide uc1_5_timer { doc /* the inactivity timer:  the wristband scanned, or 3 minutes since uc1_5_ask
-      * without it */ }
-      if not (vars.inactive_at == Awaited_Step::Wristband_Scan) then uc1_5;
-      if vars.inactive_at == Awaited_Step::Wristband_Scan then ec24_wristband;
+    then state uc1_5_timer {
+      doc /* the inactivity timer:  it starts on entry, and is stopped by the wristband's scan,
+        * or runs out 3 minutes (T_to) later.  Either way it terminates */
+      entry assign vars.inactivity_timer := Awaited_Step::Wristband_Scan;
+        then running;
+      state running {
+        do uc1_5;
+      }
+      transition stop_timer
+        first running
+        accept Wristband_Scanned via pump
+        do assign vars.inactivity_timer := Awaited_Step::Nothing
+        then finish;
+      transition run_out
+        first running
+        accept after 3 [SI::min]
+        do assign vars.inactive_at := Awaited_Step::Wristband_Scan
+        then finish;
+      action finish : Actions::TerminateAction { in :>> terminatedOccurrence = uc1_5_timer; }
+    }
+    first [1] uc1_5_timer.stop_timer then [1] uc1_6;
+    first [1] uc1_5_timer.run_out then [1] ec24_wristband;
     include use case ec24_wristband : Inactivity_Timeout {
       ref part :>> vars = Normal_Operation::vars;
     }
     then ask_wristband;
     action uc1_5 { doc /* Clinician scans patient information (wristband) (Exception Case: Inactivity
-      * Timeout):  the timer stops */
-      assign vars.inactivity_timer := Awaited_Step::Nothing;
-    }
-    then action uc1_6 { doc /* Patient is authenticated to receive medical care (Exception Case:
+      * Timeout) */ }
+    action uc1_6 { doc /* Patient is authenticated to receive medical care (Exception Case:
       * Patient Authentication Failure) */
       // initialize's UC1.6 authenticate patient
       assign vars.patient_ok := vars.patient_authentic;
@@ -250,26 +278,39 @@ package PCAUseCase {
     }
     then initialization_failure;
     merge ask_label { doc /* EC24 comes back here */ }
-    then action uc1_7_ask { doc /* Clinician is asked to scan the drug's label:  the inactivity timer starts */
+    then action uc1_7_ask { doc /* Clinician is asked to scan the drug's label */
       // initialize's Show:  "Scan Drug Label"
-      first start;
-      then assign vars.'message' := Scenario_Message::Scan_Drug_Label;
-      then assign vars.inactivity_timer := Awaited_Step::Label_Scan;
-      then done;
+      assign vars.'message' := Scenario_Message::Scan_Drug_Label;
     }
-    then decide uc1_7_timer { doc /* the inactivity timer:  the label scanned, or 3 minutes since uc1_7_ask
-      * without it */ }
-      if not (vars.inactive_at == Awaited_Step::Label_Scan) then uc1_7;
-      if vars.inactive_at == Awaited_Step::Label_Scan then ec24_label;
+    then state uc1_7_timer {
+      doc /* the inactivity timer:  it starts on entry, and is stopped by the label's scan,
+        * or runs out 3 minutes (T_to) later.  Either way it terminates */
+      entry assign vars.inactivity_timer := Awaited_Step::Label_Scan;
+        then running;
+      state running {
+        do uc1_7;
+      }
+      transition stop_timer
+        first running
+        accept Label_Scanned via pump
+        do assign vars.inactivity_timer := Awaited_Step::Nothing
+        then finish;
+      transition run_out
+        first running
+        accept after 3 [SI::min]
+        do assign vars.inactive_at := Awaited_Step::Label_Scan
+        then finish;
+      action finish : Actions::TerminateAction { in :>> terminatedOccurrence = uc1_7_timer; }
+    }
+    first [1] uc1_7_timer.stop_timer then [1] uc1_8;
+    first [1] uc1_7_timer.run_out then [1] ec24_label;
     include use case ec24_label : Inactivity_Timeout {
       ref part :>> vars = Normal_Operation::vars;
     }
     then ask_label;
     action uc1_7 { doc /* Clinician scans drug information and patient's prescription from drug
-      * container (vial) (Exception Case: Inactivity Timeout):  the timer stops */
-      assign vars.inactivity_timer := Awaited_Step::Nothing;
-    }
-    then action uc1_8 { doc /* Prescription is authenticated for the patient (Exception Case:
+      * container (vial) (Exception Case: Inactivity Timeout) */ }
+    action uc1_8 { doc /* Prescription is authenticated for the patient (Exception Case:
       * Prescription Authentication Failure) */ }
     then decide check_Rx_authentication { doc /* initialize's Check Rx Authentication */ }
       if vars.Rx_authentic then uc1_9;
@@ -309,27 +350,42 @@ package PCAUseCase {
     }
     then ask_vial;
     merge ask_vial { doc /* EC24 comes back here */ }
-    then action uc1_10_ask { doc /* Clinician is asked to insert the vial and close the door:  the inactivity timer starts */
-      assign vars.inactivity_timer := Awaited_Step::Door_Closing;
+    then action uc1_10_ask { doc /* Clinician is asked to insert the vial and close the door */ }
+    then state uc1_10_timer {
+      doc /* the inactivity timer:  it starts on entry, and is stopped by the door's closing,
+        * or runs out 3 minutes (T_to) later.  Either way it terminates */
+      entry assign vars.inactivity_timer := Awaited_Step::Door_Closing;
+        then running;
+      state running {
+        do uc1_10;
+      }
+      transition stop_timer
+        first running
+        accept Door_Closed via pump
+        do assign vars.inactivity_timer := Awaited_Step::Nothing
+        then finish;
+      transition run_out
+        first running
+        accept after 3 [SI::min]
+        do assign vars.inactive_at := Awaited_Step::Door_Closing
+        then finish;
+      action finish : Actions::TerminateAction { in :>> terminatedOccurrence = uc1_10_timer; }
     }
-    then decide uc1_10_timer { doc /* the inactivity timer:  the door closed, or 3 minutes since uc1_10_ask
-      * without it */ }
-      if not (vars.inactive_at == Awaited_Step::Door_Closing) then uc1_10;
-      if vars.inactive_at == Awaited_Step::Door_Closing then ec24_vial;
+    first [1] uc1_10_timer.stop_timer then [1] uc1_11;
+    first [1] uc1_10_timer.run_out then [1] ec24_vial;
     include use case ec24_vial : Inactivity_Timeout {
       ref part :>> vars = Normal_Operation::vars;
     }
     then ask_vial;
     action uc1_10 { doc /* Clinician puts drug vial into the reservoir and closes and locks the
-      * door (Exception Case: Inactivity Timeout):  the timer stops */
+      * door (Exception Case: Inactivity Timeout) */
       // initialize's UC1.10a insert vial and UC1.10b close door (door:=Closed)
       first start;
       then assign vars.vial_inserted := true;
       then assign vars.door_closed := true;
-      then assign vars.inactivity_timer := Awaited_Step::Nothing;
       then done;
     }
-    then action uc1_11 { doc /* Clinician attaches infusion tube and needle to pump */
+    action uc1_11 { doc /* Clinician attaches infusion tube and needle to pump */
       // initialize's UC1.11 attach tube
       assign vars.tube_attached := true;
     }
@@ -345,13 +401,29 @@ package PCAUseCase {
       if not vars.bad_prime then ask_needle;
     merge ask_needle { doc /* EC24 comes back here */ }
     then action uc1_13_ask { doc /* Clinician is asked to insert the needle, then press the
-      * Start button:  the inactivity timer starts */
-      assign vars.inactivity_timer := Awaited_Step::Start_Infusion;
+      * Start button */ }
+    then state uc1_13_timer {
+      doc /* the inactivity timer:  it starts on entry, and is stopped by the Start button (uc1_14),
+        * or runs out 3 minutes (T_to) later.  Either way it terminates */
+      entry assign vars.inactivity_timer := Awaited_Step::Start_Infusion;
+        then running;
+      state running {
+        do uc1_13;
+      }
+      transition stop_timer
+        first running
+        accept Start_Pressed via pump
+        do assign vars.inactivity_timer := Awaited_Step::Nothing
+        then finish;
+      transition run_out
+        first running
+        accept after 3 [SI::min]
+        do assign vars.inactive_at := Awaited_Step::Start_Infusion
+        then finish;
+      action finish : Actions::TerminateAction { in :>> terminatedOccurrence = uc1_13_timer; }
     }
-    then decide uc1_13_timer { doc /* the inactivity timer:  Start pressed (uc1_14), or 3 minutes since uc1_13_ask
-      * without it */ }
-      if not (vars.inactive_at == Awaited_Step::Start_Infusion) then uc1_13;
-      if vars.inactive_at == Awaited_Step::Start_Infusion then ec24_needle;
+    first [0..1] uc1_13_timer.stop_timer then [1] resume_join;
+    first [1] uc1_13_timer.run_out then [1] ec24_needle;
     include use case ec24_needle : Inactivity_Timeout {
       ref part :>> vars = Normal_Operation::vars;
     }
@@ -361,13 +433,11 @@ package PCAUseCase {
       // initialize's UC1.13 insert needle
       assign vars.needle_in_vein := true;
     }
-    then resume_join;
     merge resume_join { doc /* initialize's resume join:  UC1.20, resuming after stop (UC7) */ }
     then action uc1_14 { doc /* Clinician presses Start button to begin basal-rate infusion (Exception
-      * Case: Inactivity Timeout):  the timer stops */
+      * Case: Inactivity Timeout) */
       // initialize's UC1.14 start button
       first start;
-      then assign vars.inactivity_timer := Awaited_Step::Nothing;
       then assign vars.phase := Phase::Operating;
       then assign vars.'message' := Scenario_Message::Infusing_Basal_Rate;
       then assign vars.pump_rate := PumpingMode::Basal;
@@ -605,34 +675,51 @@ package PCAUseCase {
       ref part :>> vars = Clinician_Requested_Bolus::vars;
     }
     then finished;
-    action uc3_2_ask { doc /* Clinician is asked to press the Start button to begin the bolus:  the
-      * inactivity timer starts */
-      assign vars.inactivity_timer := Awaited_Step::Start_Bolus;
+    action uc3_2_ask { doc /* Clinician is asked to press the Start button to begin the bolus */ }
+    then state uc3_2_timer {
+      doc /* the inactivity timer:  it starts on entry, and is stopped by the Start button (uc3_2),
+        * or runs out 3 minutes (T_to) later.  Either way it terminates */
+      entry assign vars.inactivity_timer := Awaited_Step::Start_Bolus;
+        then running;
+      state running {
+        do uc3_1_or_not;
+      }
+      transition stop_timer
+        first running
+        accept Start_Pressed via pump
+        do assign vars.inactivity_timer := Awaited_Step::Nothing
+        then finish;
+      transition run_out
+        first running
+        accept after 3 [SI::min]
+        do assign vars.inactive_at := Awaited_Step::Start_Bolus
+        then finish;
+      action finish : Actions::TerminateAction { in :>> terminatedOccurrence = uc3_2_timer; }
     }
-    then decide uc3_2_timer { doc /* the inactivity timer (not in the map):  Start pressed (uc3_2), or 3
-      * minutes since uc3_2_ask without it */ }
-      if not (vars.inactive_at == Awaited_Step::Start_Bolus) then choose_duration;
-      if vars.inactive_at == Awaited_Step::Start_Bolus then ec24;
+    first [1] uc3_2_timer.stop_timer then [1] uc3_2;
+    first [1] uc3_2_timer.run_out then [1] ec24;
     include use case ec24 : Inactivity_Timeout {
       doc /* no bolus;  the pump is left at the KVO rate */
       ref part :>> vars = Clinician_Requested_Bolus::vars;
     }
     then finished;
-    decide choose_duration {
-      doc /* UC3's OrFork5914:  the clinician chooses a duration, or not (each condition true) */
+    action uc3_1_or_not { doc /* before pressing Start, the clinician may choose a duration */
+      first start;
+      then decide choose_duration {
+        doc /* UC3's OrFork5914:  the clinician chooses a duration, or not (each condition true) */
+      }
+        if true then uc3_1;
+        if true then duration_chosen;
+      action uc3_1 { doc /* Clinician (optionally) sets duration of bolus infusion on Control
+        * Panel */ }
+      then duration_chosen;
+      merge duration_chosen { doc /* UC3's OrJoin5931 */ }
+      then done;
     }
-      if true then uc3_1;
-      if true then duration_chosen;
-    action uc3_1 { doc /* Clinician (optionally) sets duration of bolus infusion on Control
-      * Panel */ }
-    then duration_chosen;
-    merge duration_chosen { doc /* UC3's OrJoin5931 */ }
-    then action uc3_2 { doc /* Clinician requests bolus infusion on Control Panel, by pressing the
-      * Start Button (Exception Case: Inactivity Timeout):  the timer stops.  With a duration outside
+    action uc3_2 { doc /* Clinician requests bolus infusion on Control Panel, by pressing the
+      * Start Button (Exception Case: Inactivity Timeout).  With a duration outside
       * its limits (R4.3.0(5), (6)), the bolus is refused, basal rate infusion goes on, and the
-      * Control Panel says so (decided 2026-12-29;  the Requirements and the map don't say) */
-      assign vars.inactivity_timer := Awaited_Step::Nothing;
-    }
+      * Control Panel says so (decided 2026-12-29;  the Requirements and the map don't say) */ }
     then action uc3_3 { doc /* Begin infusing bolus at rate so that prescribed VTBI is infused over
       * the duration selected by the clinician, interrupted by a patient-requested bolus, and
       * resumed
@@ -912,28 +999,37 @@ package PCAUseCase {
     first start;
     then ask_start;
     merge ask_start { doc /* EC24 comes back here */ }
-    then action uc9_1 { doc /* Message displayed to start priming:  the inactivity timer starts */
+    then action uc9_1 { doc /* Message displayed to start priming */
       // UC9's UC9.1 show:  "Prime Pump"
-      first start;
-      then assign vars.'message' := Scenario_Message::Prime_Pump;
-      then assign vars.inactivity_timer := Awaited_Step::Start_Priming;
-      then done;
+      assign vars.'message' := Scenario_Message::Prime_Pump;
     }
-    then decide uc9_2_timer { doc /* the inactivity timer (not in the map):  Start pressed, or 3 minutes
-      * since uc9_1 without it */ }
-      if not (vars.inactive_at == Awaited_Step::Start_Priming) then uc9_2;
-      if vars.inactive_at == Awaited_Step::Start_Priming then ec24;
+    then state uc9_2_timer {
+      doc /* the inactivity timer:  it starts on entry, and is stopped by the Start button (uc9_2),
+        * or runs out 3 minutes (T_to) later.  Either way it terminates */
+      entry assign vars.inactivity_timer := Awaited_Step::Start_Priming;
+        then running;
+      state running;
+      transition stop_timer
+        first running
+        accept Start_Pressed via pump
+        do assign vars.inactivity_timer := Awaited_Step::Nothing
+        then finish;
+      transition run_out
+        first running
+        accept after 3 [SI::min]
+        do assign vars.inactive_at := Awaited_Step::Start_Priming
+        then finish;
+      action finish : Actions::TerminateAction { in :>> terminatedOccurrence = uc9_2_timer; }
+    }
+    first [1] uc9_2_timer.stop_timer then [1] uc9_2;
+    first [1] uc9_2_timer.run_out then [1] ec24;
     include use case ec24 : Inactivity_Timeout {
       ref part :>> vars = Prime_Pump::vars;
     }
     then ask_start;
-    action uc9_2 { doc /* Clinician presses Start Button (Exception Case: Inactivity Timeout):  the
-      * timer stops */
+    action uc9_2 { doc /* Clinician presses Start Button (Exception Case: Inactivity Timeout) */
       // UC9's UC9.2 Clinician presses Start button
-      first start;
-      then assign vars.inactivity_timer := Awaited_Step::Nothing;
-      then assign vars.primed := not vars.bad_prime;
-      then done;
+      assign vars.primed := not vars.bad_prime;
     }
     then action uc9_3 { doc /* Pump drug until Clinician presses Stop Button (time-out Exception
       * Case: Pump Priming Failure) */ }
@@ -1023,7 +1119,7 @@ package PCAUseCase {
     // the EC2 map:  EC2.1 check soft limit;  violated, EC2.2 .. EC2.4, then the clinician's
     // decision.  Its two ends are both done (a use case has one):  Rx okay through OrJoin1006,
     // Soft Limit Rejected after ec2_5_rejected;  UC1 tells them apart by Rx_ok.  Not in the map:  the
-    // inactivity timer, from ec2_2 to ec2_4.  (Boss_Thread, which is not told of the warning, times
+    // inactivity timer, from when ec2_2 and ec2_3 are done to ec2_4.  (Boss_Thread, which is not told of the warning, times
     // the whole check, and has it all done again, not only the soft limits':  what the pump itself
     // does in it takes little time, and comes out the same.)
     ref part :>> vars;  // redefined, to be named where EC24 is included
@@ -1044,29 +1140,41 @@ package PCAUseCase {
     }
       if vars.soft_limit then ec2_2;
       if not vars.soft_limit then Rx_okay;
-    action ec2_2 { doc /* Warning sound and message on Control Panel and Clinician Console:  the
-      * inactivity timer starts */
+    action ec2_2 { doc /* Warning sound and message on Control Panel and Clinician Console */
       // EC2's EC2.2 Show:  Soft Limit Message
-      first start;
-      then assign vars.'message' := Scenario_Message::Rx_Exceeds_Soft_Limit;
-      then assign vars.inactivity_timer := Awaited_Step::Soft_Limit_Answer;
-      then done;
+      assign vars.'message' := Scenario_Message::Rx_Exceeds_Soft_Limit;
     }
     then action ec2_3 { doc /* Attempt to exceed soft limit recorded in Event Log */ }
-    then decide ec2_4_timer { doc /* the inactivity timer:  the clinician's answer, or 3 minutes since
-      * ec2_2 without one */ }
-      if not (vars.inactive_at == Awaited_Step::Soft_Limit_Answer) then ec2_4;
-      if vars.inactive_at == Awaited_Step::Soft_Limit_Answer then ec24;
+    then state ec2_4_timer {
+      doc /* the inactivity timer:  it starts on entry, and is stopped by the clinician's answer,
+        * or runs out 3 minutes (T_to) later.  Either way it terminates */
+      entry assign vars.inactivity_timer := Awaited_Step::Soft_Limit_Answer;
+        then running;
+      state running {
+        do ec2_4;
+      }
+      transition stop_timer
+        first running
+        accept Soft_Limit_Answer via pump
+        do assign vars.inactivity_timer := Awaited_Step::Nothing
+        then finish;
+      transition run_out
+        first running
+        accept after 3 [SI::min]
+        do assign vars.inactive_at := Awaited_Step::Soft_Limit_Answer
+        then finish;
+      action finish : Actions::TerminateAction { in :>> terminatedOccurrence = ec2_4_timer; }
+    }
+    first [1] ec2_4_timer.stop_timer then [1] approve_soft_limit;
+    first [1] ec2_4_timer.run_out then [1] ec24;
     include use case ec24 : Inactivity_Timeout {
       ref part :>> vars = Drug_Library_Soft_Limit::vars;
     }
     then check_soft_limit;
     action ec2_4 { doc /* Clinician confirms or rejects VTBI or basal rate:  If confirmed,
       * programmed or prescribed rate used for infusion;  if rejected, typical VTBI or basal rate
-      * from Drug Library used for infusion (Exception Case: Inactivity Timeout):  the timer stops */
-      assign vars.inactivity_timer := Awaited_Step::Nothing;
-    }
-    then decide approve_soft_limit { doc /* EC2's OrFork973 */ }
+      * from Drug Library used for infusion (Exception Case: Inactivity Timeout) */ }
+    decide approve_soft_limit { doc /* EC2's OrFork973 */ }
       if vars.approve_soft_limit then ec2_5_approved;
       if not vars.approve_soft_limit then ec2_5_rejected;
     action ec2_5_approved {
@@ -1716,21 +1824,17 @@ package PCAUseCase {
     doc /* Inactivity following clinician authentication indicates that the clinician may have been
       * called away, thus requiring re-authentication.
       *
-      * The timer runs in the use case that includes this one, once for each step it awaits.  Its limit
-      * is T_to = 3 minutes (iPCA_Properties::Inactivity_Timeout_s).  It is
+      * The timer is in the use case that includes this one, a state, entered when the clinician is
+      * asked to do something.  Its limit is T_to = 3 minutes (iPCA_Properties' Inactivity_Timeout_s).
       *
-      *   started when the clinician is asked to      stopped by             included, if it runs out, at
-      *   scan the wristband (UC1's uc1_5_ask)        the scan (uc1_5)       UC1's ec24_wristband
-      *   scan the drug's label (uc1_7_ask)           the scan (uc1_7)       UC1's ec24_label
-      *   answer a soft limit (EC2's ec2_2)           the answer (ec2_4)     EC2's ec24
-      *   insert the vial, close the door             the door's closing
-      *     (uc1_10_ask)                                (uc1_10)             UC1's ec24_vial
-      *   press Start to prime (UC9's uc9_1)          pressing Start         UC9's ec24
-      *                                                 (uc9_2)
-      *   insert the needle, press Start              pressing Start
-      *     (uc1_13_ask)                                (uc1_14)             UC1's ec24_needle
-      *   press Start to begin a bolus                pressing Start
-      *     (UC3's uc3_2_ask)                           (uc3_2)              UC3's ec24
+      *   timer                asked to                              stopped by        runs out to
+      *   UC1's uc1_5_timer    scan the wristband                    the scan          UC1's ec24_wristband
+      *   UC1's uc1_7_timer    scan the drug's label                 the scan          UC1's ec24_label
+      *   EC2's ec2_4_timer    approve or reject a soft limit        the answer        EC2's ec24
+      *   UC1's uc1_10_timer   insert the vial, close the door       the door closing  UC1's ec24_vial
+      *   UC9's uc9_2_timer    press Start to prime                  pressing Start    UC9's ec24
+      *   UC1's uc1_13_timer   insert the needle, press Start        pressing Start    UC1's ec24_needle
+      *   UC3's uc3_2_timer    press Start to begin a bolus          pressing Start    UC3's ec24
       *
       * vars.inactivity_timer is the step it was started for, Nothing once stopped;  vars.inactive_at,
       * the step at which it runs out. */

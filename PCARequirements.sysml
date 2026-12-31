@@ -547,7 +547,7 @@ package PCARequirements {
         * the clinician.) */
       // the Requirements cite UC3
       @Satisfies {
-        steps = (UC3::uc3_1 meta SysML::Usage, UC3::uc3_2 meta SysML::Usage,
+        steps = (UC3::uc3_1_or_not::uc3_1 meta SysML::Usage, UC3::uc3_2 meta SysML::Usage,
           UC3::uc3_3 meta SysML::Usage);
       }
       require clinician_requested_bolus;
@@ -594,14 +594,14 @@ package PCARequirements {
     requirement <'R4.3.0(5)'> maximum_clinician_chosen_duration : PCA_Requirement[1] {
       doc /* The maximum clinician-chosen duration for a clinician-requested bolus shall be
         * Delta_ccb_max = 6 hours. */
-      @Upholds { steps = UC3::uc3_1 meta SysML::Usage; }
+      @Upholds { steps = UC3::uc3_1_or_not::uc3_1 meta SysML::Usage; }
     }
 
     requirement <'R4.3.0(6)'> minimum_clinician_chosen_duration : PCA_Requirement[1] {
       doc /* The minimum clinician-chosen duration for a clinician-requested bolus shall be the
         * prescribed minimum number of minutes between consecutive patient-requested bolus
         * deliveries, Delta_prb. */
-      @Upholds { steps = UC3::uc3_1 meta SysML::Usage; }
+      @Upholds { steps = UC3::uc3_1_or_not::uc3_1 meta SysML::Usage; }
     }
 
     requirement <'R4.3.0(7)'> clinician_bolus_max_dose_warning : PCA_Requirement[1] {
@@ -1071,7 +1071,7 @@ package PCARequirements {
     requirement <'R5.5.0(7)'> clinician_bolus_request : PCA_Requirement[1] {
       doc /* The control panel shall allow clinician bolus request and choice of duration. */
       // the Requirements cite UC3.1
-      @Satisfies { steps = (UC3::uc3_1 meta SysML::Usage, UC3::uc3_2 meta SysML::Usage); }
+      @Satisfies { steps = (UC3::uc3_1_or_not::uc3_1 meta SysML::Usage, UC3::uc3_2 meta SysML::Usage); }
     }
 
     requirement <'R5.5.0(9)'> soft_limit_confirmation : PCA_Requirement[1] {
@@ -1309,7 +1309,7 @@ package PCARequirements {
       doc /* The Network Interface shall allow a clinician to set the duration of
         * clinician-requested boluses through a clinician console. */
       // the Requirements cite UC3.1
-      @Satisfies { steps = UC3::uc3_1 meta SysML::Usage; }
+      @Satisfies { steps = UC3::uc3_1_or_not::uc3_1 meta SysML::Usage; }
     }
 
     requirement <'R5.7.0(4)'> network_KVO_rate : PCA_Requirement[1] {

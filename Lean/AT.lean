@@ -2739,35 +2739,41 @@ def «ass.6/Q» (e : Env) : Condition := fun condNow =>
     Assert.DSLEq.eq (interpValAt (featureAccess (featureAccess (featureAccess e.log_fault e.itm)
     e.value) e.alarm_feature).valueAt condNow) (enumItem "AlarmType" "Alert_Stop_Start")
 
-/-- `lp.1/Q`:  << long_pause@now >> -/
+/-- `lp.1/Q`:  << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >> -/
 def «lp.1/Q» (e : Env) : Condition := fun condNow =>
-    interpAt (Assert.DSLCond.toCond e.long_pause) condNow
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem
 
-/-- `lp.3/Q`:  << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >> -/
+/-- `lp.2/Q`:  << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >> -/
+def «lp.2/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Alarm_Thread e.currentWarning condNow) (enumItem
+    "WarningType" "Long_Pause")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow)
+    trueItem)
+
+/-- `lp.2/W`:  << (WarningType::Long_Pause) = WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >> -/
+def «lp.2/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (enumItem "WarningType" "Long_Pause") (enumItem
+    "WarningType" "Long_Pause")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow)
+    trueItem)
+
+/-- `lp.3/Q`:  << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause and I[[warning::itm::value,now]] = WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >> -/
 def «lp.3/Q» (e : Env) : Condition := fun condNow =>
-    Assert.DSLEq.eq (Get e.Alarm_Thread e.currentWarning condNow) (enumItem "WarningType"
-    "Long_Pause")
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Alarm_Thread e.currentWarning condNow) (enumItem
+    "WarningType" "Long_Pause")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.warning e.itm e.value
+    condNow) (enumItem "WarningType" "Long_Pause")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LONG_PAUSE condNow) trueItem))
 
-/-- `lp.3/W`:  << (WarningType::Long_Pause) = WarningType::Long_Pause >> -/
+/-- `lp.3/W`:  << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause and (WarningType::Long_Pause) = WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >> -/
 def «lp.3/W» (e : Env) : Condition := fun condNow =>
-    Assert.DSLEq.eq (enumItem "WarningType" "Long_Pause") (enumItem "WarningType" "Long_Pause")
-
-/-- `lp.4/Q`:  << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause and I[[warning::itm::value,now]] = WarningType::Long_Pause >> -/
-def «lp.4/Q» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Alarm_Thread e.currentWarning condNow) (enumItem
-    "WarningType" "Long_Pause")) (Assert.DSLEq.eq (GetIn e.warning e.itm e.value condNow) (enumItem
-    "WarningType" "Long_Pause"))
+    "WarningType" "Long_Pause")) (Assert.DSLAnd.conj (Assert.DSLEq.eq (enumItem "WarningType"
+    "Long_Pause") (enumItem "WarningType" "Long_Pause")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LONG_PAUSE condNow) trueItem))
 
-/-- `lp.4/W`:  << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause and (WarningType::Long_Pause) = WarningType::Long_Pause >> -/
-def «lp.4/W» (e : Env) : Condition := fun condNow =>
-    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.Alarm_Thread e.currentWarning condNow) (enumItem
-    "WarningType" "Long_Pause")) (Assert.DSLEq.eq (enumItem "WarningType" "Long_Pause") (enumItem
-    "WarningType" "Long_Pause"))
-
-/-- `lp.6/Q`:  << I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause >> -/
-def «lp.6/Q» (e : Env) : Condition := fun condNow =>
-    Assert.DSLEq.eq (interpValAt (featureAccess (featureAccess (featureAccess e.log_fault e.itm)
-    e.value) e.warning_feature).valueAt condNow) (enumItem "WarningType" "Long_Pause")
+/-- `lp.5/Q`:  << I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >> -/
+def «lp.5/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (interpValAt (featureAccess (featureAccess (featureAccess
+    e.log_fault e.itm) e.value) e.warning_feature).valueAt condNow) (enumItem "WarningType"
+    "Long_Pause")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem)
 
 /-- `baso.1/Q`:  << basal_overinfusion@now >> -/
 def «baso.1/Q» (e : Env) : Condition := fun condNow =>
@@ -3336,34 +3342,34 @@ def «sem:ass» (e : Env) (a : Occurrence) : Prop :=
 def «sem:lp.1» (e : Env) (a : Occurrence) : Prop :=
   ((«lp.1/Q» e) (birth a) → («lp.1/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `lp.2`:  `send new AadlEvent() via pump_at_KVO_rate` does. -/
+/-- What a performance `a` of `lp.2`:  `assign currentWarning := iPCA_Types::WarningType::Long_Pause` does. -/
 def «sem:lp.2» (e : Env) (a : Occurrence) : Prop :=
-  ((«lp.1/Q» e) (birth a) → («lp.1/Q» e) (effectiveEnd a)) ∧ Occurs e.pump_at_KVO_rate (effectiveEnd a)
+  ((«lp.2/W» e) (birth a) → («lp.2/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `lp.3`:  `assign currentWarning := iPCA_Types::WarningType::Long_Pause` does. -/
+/-- What a performance `a` of `lp.3`:  `assign warning.itm.value := iPCA_Types::WarningType::Long_Pause` does. -/
 def «sem:lp.3» (e : Env) (a : Occurrence) : Prop :=
   ((«lp.3/W» e) (birth a) → («lp.3/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `lp.4`:  `assign warning.itm.value := iPCA_Types::WarningType::Long_Pause` does. -/
+/-- What a performance `a` of `lp.4`:  `send warning.itm via warning` does. -/
 def «sem:lp.4» (e : Env) (a : Occurrence) : Prop :=
-  ((«lp.4/W» e) (birth a) → («lp.4/Q» e) (effectiveEnd a))
+  ((«lp.3/Q» e) (birth a) → («lp.3/Q» e) (effectiveEnd a)) ∧ Occurs e.warning (effectiveEnd a)
 
-/-- What a performance `a` of `lp.5`:  `send warning.itm via warning` does. -/
+/-- What a performance `a` of `lp.5`:  `assign log_fault.itm.value := new iPCA_Types::FaultRecord( currentAlarm, current` does. -/
 def «sem:lp.5» (e : Env) (a : Occurrence) : Prop :=
-  ((«lp.4/Q» e) (birth a) → («lp.4/Q» e) (effectiveEnd a)) ∧ Occurs e.warning (effectiveEnd a)
+  ((«lp.2/Q» e) (birth a) → («lp.5/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `lp.6`:  `assign log_fault.itm.value := new iPCA_Types::FaultRecord( currentAlarm, current` does. -/
+/-- What a performance `a` of `lp.6`:  `send log_fault.itm via log_fault` does. -/
 def «sem:lp.6» (e : Env) (a : Occurrence) : Prop :=
-  ((«lp.3/Q» e) (birth a) → («lp.6/Q» e) (effectiveEnd a))
+  ((«lp.5/Q» e) (birth a) → («lp.5/Q» e) (effectiveEnd a)) ∧ Occurs e.log_fault (effectiveEnd a)
 
-/-- What a performance `a` of `lp.7`:  `send log_fault.itm via log_fault` does. -/
+/-- What a performance `a` of `lp.7`:  `if pumping_mode.itm.value != iPCA_Types::PumpingMode::Off { send new AadlEvent()` does. -/
 def «sem:lp.7» (e : Env) (a : Occurrence) : Prop :=
-  ((«lp.6/Q» e) (birth a) → («lp.6/Q» e) (effectiveEnd a)) ∧ Occurs e.log_fault (effectiveEnd a)
+  True
 
 /-- What a performance `a` of `lp`:  `first start; then accept AadlEvent via long_pause { @Assert{k=AssertKind::post; ` does. -/
 def «sem:lp» (e : Env) (a : Occurrence) : Prop :=
   ∃ a1 a2 a3 a4 a5 a6 a7 : Occurrence,
-    CarryStart («lp.1/Q» e) a a1 ∧ Carry («lp.1/Q» e) a1 a2 ∧ Carry («lp.1/Q» e) a2 a3 ∧ Carry («lp.3/Q» e) a3 a4 ∧ Carry («lp.4/Q» e) a4 a5 ∧ Carry («lp.3/Q» e) a5 a6 ∧ Carry («lp.6/Q» e) a6 a7 ∧ CarryDone (fun _ => True) a7 a ∧
+    CarryStart («lp.1/Q» e) a a1 ∧ Carry («lp.1/Q» e) a1 a2 ∧ Carry («lp.2/Q» e) a2 a3 ∧ Carry («lp.3/Q» e) a3 a4 ∧ Carry («lp.2/Q» e) a4 a5 ∧ Carry («lp.5/Q» e) a5 a6 ∧ Carry («lp.1/Q» e) a6 a7 ∧ CarryDone (fun _ => True) a7 a ∧
     «sem:lp.1» e a1 ∧ «sem:lp.2» e a2 ∧ «sem:lp.3» e a3 ∧ «sem:lp.4» e a4 ∧ «sem:lp.5» e a5 ∧ «sem:lp.6» e a6 ∧ «sem:lp.7» e a7
 
 /-- What a performance `a` of `baso.1`:  `accept AadlEvent via basal_overinfusion` does. -/
@@ -4007,29 +4013,29 @@ theorem «tri:lp.1» (e : Env) (a : Occurrence) (h : «sem:lp.1» e a) :
   reduce_accept h (fun _ h => h)
 
 theorem «tri:lp.2» (e : Env) (a : Occurrence) (h : «sem:lp.2» e a) :
-    Triple («lp.1/Q» e) a («lp.1/Q» e) :=
-  (reduce_send_event_port (M := («lp.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («lp.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    Triple («lp.1/Q» e) a («lp.2/Q» e) :=
+  reduce_assignment h (fun t h => («lp.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:lp.3» (e : Env) (a : Occurrence) (h : «sem:lp.3» e a) :
-    Triple («lp.1/Q» e) a («lp.3/Q» e) :=
-  reduce_assignment h (fun t h => («lp.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    Triple («lp.2/Q» e) a («lp.3/Q» e) :=
+  reduce_assignment h (fun t h => («lp.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:lp.4» (e : Env) (a : Occurrence) (h : «sem:lp.4» e a) :
-    Triple («lp.3/Q» e) a («lp.4/Q» e) :=
-  reduce_assignment h (fun t h => («lp.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    Triple («lp.3/Q» e) a («lp.2/Q» e) :=
+  (reduce_send_event_port (M := («lp.3/Q» e)) h.1 h.2 (fun _ h => h)
+    (fun t h => («lp.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:lp.5» (e : Env) (a : Occurrence) (h : «sem:lp.5» e a) :
-    Triple («lp.4/Q» e) a («lp.3/Q» e) :=
-  (reduce_send_event_port (M := («lp.4/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («lp.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    Triple («lp.2/Q» e) a («lp.5/Q» e) :=
+  reduce_assignment h (fun t h => («lp.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:lp.6» (e : Env) (a : Occurrence) (h : «sem:lp.6» e a) :
-    Triple («lp.3/Q» e) a («lp.6/Q» e) :=
-  reduce_assignment h (fun t h => («lp.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    Triple («lp.5/Q» e) a («lp.1/Q» e) :=
+  (reduce_send_event_port (M := («lp.5/Q» e)) h.1 h.2 (fun _ h => h)
+    (fun t h => («lp.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:lp.7» (e : Env) (a : Occurrence) (h : «sem:lp.7» e a) :
-    Triple («lp.6/Q» e) a (fun _ => True) :=
+    Triple («lp.1/Q» e) a (fun _ => True) :=
   fun _ => trivial
 
 theorem «tri:lp» (e : Env) (a : Occurrence) (h : «sem:lp» e a) :
@@ -4684,36 +4690,24 @@ theorem «out:ass.7@ass» (e : Env) (a : Occurrence) (h : «sem:ass» e a) (hP :
      have p7 := hc6 («tri:ass.6» e a6 hs6 p6)
      exact «out:ass.7@ass.7» e a7 hs7 p7
 
-theorem «out:lp.2@lp.2» (e : Env) (a : Occurrence) (h : «sem:lp.2» e a) (hP : («lp.1/Q» e) (birth a)) :
-    ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) :=
-  ⟨a, h.2, («lp.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
-
-theorem «out:lp.2@lp» (e : Env) (a : Occurrence) (h : «sem:lp» e a) (hP : («lp.1/Q» e) (birth a)) :
-    ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) :=
-  by obtain ⟨a1, a2, a3, a4, a5, a6, a7, hst, hc1, hc2, hc3, hc4, hc5, hc6, hd, hs1, hs2, hs3, hs4, hs5, hs6, hs7⟩ := h
-     have p1 := hst hP
-     have p2 := hc1 («tri:lp.1» e a1 hs1 p1)
-     exact «out:lp.2@lp.2» e a2 hs2 p2
-
-theorem «out:lp.5@lp.5» (e : Env) (a : Occurrence) (h : «sem:lp.5» e a) (hP : («lp.4/Q» e) (birth a)) :
+theorem «out:lp.4@lp.4» (e : Env) (a : Occurrence) (h : «sem:lp.4» e a) (hP : («lp.3/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.warning (effectiveEnd snd) :=
   ⟨a, h.2⟩
 
-theorem «out:lp.5@lp» (e : Env) (a : Occurrence) (h : «sem:lp» e a) (hP : («lp.1/Q» e) (birth a)) :
+theorem «out:lp.4@lp» (e : Env) (a : Occurrence) (h : «sem:lp» e a) (hP : («lp.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.warning (effectiveEnd snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, a7, hst, hc1, hc2, hc3, hc4, hc5, hc6, hd, hs1, hs2, hs3, hs4, hs5, hs6, hs7⟩ := h
      have p1 := hst hP
      have p2 := hc1 («tri:lp.1» e a1 hs1 p1)
      have p3 := hc2 («tri:lp.2» e a2 hs2 p2)
      have p4 := hc3 («tri:lp.3» e a3 hs3 p3)
-     have p5 := hc4 («tri:lp.4» e a4 hs4 p4)
-     exact «out:lp.5@lp.5» e a5 hs5 p5
+     exact «out:lp.4@lp.4» e a4 hs4 p4
 
-theorem «out:lp.7@lp.7» (e : Env) (a : Occurrence) (h : «sem:lp.7» e a) (hP : («lp.6/Q» e) (birth a)) :
+theorem «out:lp.6@lp.6» (e : Env) (a : Occurrence) (h : «sem:lp.6» e a) (hP : («lp.5/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.log_fault (effectiveEnd snd) :=
   ⟨a, h.2⟩
 
-theorem «out:lp.7@lp» (e : Env) (a : Occurrence) (h : «sem:lp» e a) (hP : («lp.1/Q» e) (birth a)) :
+theorem «out:lp.6@lp» (e : Env) (a : Occurrence) (h : «sem:lp» e a) (hP : («lp.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.log_fault (effectiveEnd snd) :=
   by obtain ⟨a1, a2, a3, a4, a5, a6, a7, hst, hc1, hc2, hc3, hc4, hc5, hc6, hd, hs1, hs2, hs3, hs4, hs5, hs6, hs7⟩ := h
      have p1 := hst hP
@@ -4722,8 +4716,7 @@ theorem «out:lp.7@lp» (e : Env) (a : Occurrence) (h : «sem:lp» e a) (hP : (�
      have p4 := hc3 («tri:lp.3» e a3 hs3 p3)
      have p5 := hc4 («tri:lp.4» e a4 hs4 p4)
      have p6 := hc5 («tri:lp.5» e a5 hs5 p5)
-     have p7 := hc6 («tri:lp.6» e a6 hs6 p6)
-     exact «out:lp.7@lp.7» e a7 hs7 p7
+     exact «out:lp.6@lp.6» e a6 hs6 p6
 
 theorem «out:baso.2@baso.2» (e : Env) (a : Occurrence) (h : «sem:baso.2» e a) (hP : («baso.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) :=
@@ -5704,22 +5697,8 @@ theorem «sends:ass.7» (e : Env) {n : ℕ} (r : Run (machine e) n)
   exact «out:ass.7@ass» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
-/-- Whenever `lp` is taken, its send `lp.2` via `pump_at_KVO_rate` is performed, with `pump_at_KVO_rate`'s guaranty true when it starts. -/
-theorem «sends:lp.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
-    (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
-    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.lp) :
-    ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) := by
-  have hp := r.performs i hi
-  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
-    ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
-  rw [hτ] at hp hP
-  obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.lp (r.stateOcc i) t → («lp.1/Q» e) t := fun t h => («lp.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
-  exact «out:lp.2@lp» e eff hs (hc (hpre _ hP))
-
-open AT_2.Alarm_Thread.i in
-/-- Whenever `lp` is taken, its send `lp.5` via `warning` is performed, (`warning` has no guaranty). -/
-theorem «sends:lp.5» (e : Env) {n : ℕ} (r : Run (machine e) n)
+/-- Whenever `lp` is taken, its send `lp.4` via `warning` is performed, (`warning` has no guaranty). -/
+theorem «sends:lp.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
     (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
     {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.lp) :
     ∃ snd : Occurrence, Occurs e.warning (effectiveEnd snd) := by
@@ -5729,11 +5708,11 @@ theorem «sends:lp.5» (e : Env) {n : ℕ} (r : Run (machine e) n)
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
   have hpre : ∀ t, (machine e).pre Trans.lp (r.stateOcc i) t → («lp.1/Q» e) t := fun t h => («lp.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
-  exact «out:lp.5@lp» e eff hs (hc (hpre _ hP))
+  exact «out:lp.4@lp» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
-/-- Whenever `lp` is taken, its send `lp.7` via `log_fault` is performed, (`log_fault` has no guaranty). -/
-theorem «sends:lp.7» (e : Env) {n : ℕ} (r : Run (machine e) n)
+/-- Whenever `lp` is taken, its send `lp.6` via `log_fault` is performed, (`log_fault` has no guaranty). -/
+theorem «sends:lp.6» (e : Env) {n : ℕ} (r : Run (machine e) n)
     (hinit : 0 < n → r.state 0 = State.powerOn ∧ assertion e .powerOn (birth (r.perf 0)))
     {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.lp) :
     ∃ snd : Occurrence, Occurs e.log_fault (effectiveEnd snd) := by
@@ -5743,7 +5722,7 @@ theorem «sends:lp.7» (e : Env) {n : ℕ} (r : Run (machine e) n)
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
   have hpre : ∀ t, (machine e).pre Trans.lp (r.stateOcc i) t → («lp.1/Q» e) t := fun t h => («lp.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
-  exact «out:lp.7@lp» e eff hs (hc (hpre _ hP))
+  exact «out:lp.6@lp» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
 /-- Whenever `baso` is taken, its send `baso.2` via `pump_at_KVO_rate` is performed, with `pump_at_KVO_rate`'s guaranty true when it starts. -/

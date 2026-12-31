@@ -22,9 +22,9 @@ namespace CBA_2.Clinician_Bolus_Authorizer.i
 `P implies Q` at every instant `now`.
 
 ```
-P [2577] << true >>
-S [2577] ->
-Q [2600] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
+P [2614] << true >>
+S [2614] ->
+Q [2637] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
             or (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)) >>
 ``` -/
 theorem requested_serban : holds (cond% << requested_serban : authentication_pass~Occurrence :
@@ -51,9 +51,9 @@ theorem requested_serban : holds (cond% << requested_serban : authentication_pas
 `P implies Q` at every instant `now`.
 
 ```
-P [2581] << true >>
-S [2581] ->
-Q [2678] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
+P [2618] << true >>
+S [2618] ->
+Q [2715] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
             or (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)) >>
 ``` -/
 theorem started_serban : holds (cond% << started_serban : authentication_pass~Occurrence :
@@ -82,9 +82,9 @@ theorem started_serban : holds (cond% << started_serban : authentication_pass~Oc
 ```
 From: Clinician_Bolus_Authorizer.i::scan.1
 By: Assignment
-P [2600] << I[[pumping_mode::itm::value,now]] = PumpingMode::Basal >>
-S [2605] ->
-Q [2606] << (Message::Scan_Badge) = Message::Scan_Badge >>
+P [2637] << I[[pumping_mode::itm::value,now]] = PumpingMode::Basal >>
+S [2642] ->
+Q [2643] << (Message::Scan_Badge) = Message::Scan_Badge >>
 ``` -/
 theorem «scan.1.1» : holds (cond% << scan_1_1 : authentication_pass~Occurrence :
     ((TimedOut({authentication_pass},180.0,now) implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
@@ -112,11 +112,11 @@ theorem «scan.1.1» : holds (cond% << scan_1_1 : authentication_pass~Occurrence
 ```
 From: Clinician_Bolus_Authorizer.i::scan.2
 By: SendEventPort
-P [2606] << (I[[display_message::itm::value,now]] = Message::Scan_Badge)
+P [2643] << (I[[display_message::itm::value,now]] = Message::Scan_Badge)
             and display_message@now
             and Occurs(display_message,now) >>
-S [2608] ->
-Q [2609] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [2645] ->
+Q [2646] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
 ``` -/
 theorem «scan.2.1» : holds (cond% << scan_2_1 : authentication_pass,display_message~Occurrence :
     ((TimedOut({authentication_pass},180.0,now) implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
@@ -146,7 +146,7 @@ theorem «scan.2.1» : holds (cond% << scan_2_1 : authentication_pass,display_me
 ```
 From: Clinician_Bolus_Authorizer.i::scanned.1
 By: Accept
-P [2621] << (scan_done@now and (exists v~Item that
+P [2658] << (scan_done@now and (exists v~Item that
                                   v in I[[scan_done::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
@@ -156,8 +156,8 @@ P [2621] << (scan_done@now and (exists v~Item that
                                                       v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                           >>
-S [2626] ->
-Q [2627] << scan_done@now >>
+S [2663] ->
+Q [2664] << scan_done@now >>
 ``` -/
 theorem «scanned.1.1» :
     holds (cond% << scanned_1_1 : stop_button_pressed,do_scan,scan_done,authentication_pass,scanning~Occurrence :
@@ -190,7 +190,7 @@ theorem «scanned.1.1» :
 ```
 From: Clinician_Bolus_Authorizer.i::pass.1
 By: Accept
-P [2633] << (authentication_pass@now and (exists v~Item that
+P [2670] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -203,8 +203,8 @@ P [2633] << (authentication_pass@now and (exists v~Item that
                                              v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                  >>
-S [2638] ->
-Q [2639] << authentication_pass@now >>
+S [2675] ->
+Q [2676] << authentication_pass@now >>
 ``` -/
 theorem «pass.1.1» :
     holds (cond% << pass_1_1 : stop_button_pressed,authenticate_clinician,authentication_pass,authentication_fail,authenticating~Occurrence :
@@ -239,9 +239,9 @@ theorem «pass.1.1» :
 ```
 From: Clinician_Bolus_Authorizer.i::pass.2
 By: Assignment
-P [2639] << authentication_pass@now >>
-S [2640] ->
-Q [2641] << (Message::Press_Start_To_Begin_Bolus) = Message::Press_Start_To_Begin_Bolus >>
+P [2676] << authentication_pass@now >>
+S [2677] ->
+Q [2678] << (Message::Press_Start_To_Begin_Bolus) = Message::Press_Start_To_Begin_Bolus >>
 ``` -/
 theorem «pass.2.1» : holds (cond% << pass_2_1 : authentication_pass~Occurrence :
     ((TimedOut({authentication_pass},180.0,now) implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
@@ -269,7 +269,7 @@ theorem «pass.2.1» : holds (cond% << pass_2_1 : authentication_pass~Occurrence
 ```
 From: Clinician_Bolus_Authorizer.i::fail.1
 By: Accept
-P [2648] << (authentication_fail@now and (exists v~Item that
+P [2685] << (authentication_fail@now and (exists v~Item that
                                             v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -282,8 +282,8 @@ P [2648] << (authentication_fail@now and (exists v~Item that
                                              v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                  >>
-S [2653] ->
-Q [2654] << authentication_fail@now >>
+S [2690] ->
+Q [2691] << authentication_fail@now >>
 ``` -/
 theorem «fail.1.1» :
     holds (cond% << fail_1_1 : stop_button_pressed,authenticate_clinician,authentication_pass,authentication_fail,authenticating~Occurrence :
@@ -318,9 +318,9 @@ theorem «fail.1.1» :
 ```
 From: Clinician_Bolus_Authorizer.i::fail.2
 By: Assignment
-P [2654] << authentication_fail@now >>
-S [2655] ->
-Q [2656] << (Message::Clinician_Not_Authenticated) = Message::Clinician_Not_Authenticated >>
+P [2691] << authentication_fail@now >>
+S [2692] ->
+Q [2693] << (Message::Clinician_Not_Authenticated) = Message::Clinician_Not_Authenticated >>
 ``` -/
 theorem «fail.2.1» : holds (cond% << fail_2_1 : authentication_pass,authentication_fail~Occurrence :
     ((TimedOut({authentication_pass},180.0,now) implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
@@ -348,7 +348,7 @@ theorem «fail.2.1» : holds (cond% << fail_2_1 : authentication_pass,authentica
 ```
 From: Clinician_Bolus_Authorizer.i::start_.1
 By: Accept
-P [2663] << (start_button_pressed@now and (exists v~Item that
+P [2700] << (start_button_pressed@now and (exists v~Item that
                                              v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticated) ., now are
@@ -357,8 +357,8 @@ P [2663] << (start_button_pressed@now and (exists v~Item that
                              or TimedOut({authentication_pass},180.0,u)
                              or (stop_button_pressed@u and (exists v~Item that
                                    v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [2668] ->
-Q [2669] << start_button_pressed@now >>
+S [2705] ->
+Q [2706] << start_button_pressed@now >>
 ``` -/
 theorem «start_.1.1» :
     holds (cond% << start__1_1 : start_button_pressed,stop_button_pressed,authentication_pass,authenticated~Occurrence :
@@ -392,9 +392,9 @@ theorem «start_.1.1» :
 ```
 From: Clinician_Bolus_Authorizer.i::start_.2
 By: Assignment
-P [2669] << start_button_pressed@now >>
-S [2670] ->
-Q [2671] << (Message::No_Message) = Message::No_Message >>
+P [2706] << start_button_pressed@now >>
+S [2707] ->
+Q [2708] << (Message::No_Message) = Message::No_Message >>
 ``` -/
 theorem «start_.2.1» : holds (cond% << start__2_1 : start_button_pressed,authentication_pass~Occurrence :
     ((TimedOut({authentication_pass},180.0,now) implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
@@ -422,15 +422,15 @@ theorem «start_.2.1» : holds (cond% << start__2_1 : start_button_pressed,authe
 ```
 From: Clinician_Bolus_Authorizer.i::stall.1
 By: SendEventPort
-P [2693] << TimedOut({authentication_pass},180.0,now)
+P [2730] << TimedOut({authentication_pass},180.0,now)
             and (forall u~Instant in birth(authenticated) ., now are
                    not ((start_button_pressed@u and (exists v~Item that
                          v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                              or TimedOut({authentication_pass},180.0,u)
                              or (stop_button_pressed@u and (exists v~Item that
                                    v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [2698] ->
-Q [2563] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [2735] ->
+Q [2600] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «stall.1.1» :
     holds (cond% << stall_1_1 : start_button_pressed,stop_button_pressed,authentication_pass,authenticated~Occurrence :
@@ -463,7 +463,7 @@ theorem «stall.1.1» :
 ```
 From: Clinician_Bolus_Authorizer.i::stall.1
 By: SendEventPort
-P [2693] << (TimedOut({authentication_pass},180.0,now)
+P [2730] << (TimedOut({authentication_pass},180.0,now)
                 and (forall u~Instant in birth(authenticated) ., now are
                        not ((start_button_pressed@u and (exists v~Item that
                              v in I[[start_button_pressed::incomingBuffer::elements,u]]))
@@ -473,8 +473,8 @@ P [2693] << (TimedOut({authentication_pass},180.0,now)
                                            I[[stop_button_pressed::incomingBuffer::elements,u]])))))
             and long_pause@now
             and Occurs(long_pause,now) >>
-S [2698] ->
-Q [2699] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [2735] ->
+Q [2736] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «stall.1.2» :
     holds (cond% << stall_1_2 : start_button_pressed,stop_button_pressed,authentication_pass,long_pause,authenticated~Occurrence :
@@ -508,9 +508,9 @@ theorem «stall.1.2» :
 ```
 From: Clinician_Bolus_Authorizer.i::stall.2
 By: Assignment
-P [2699] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [2700] ->
-Q [2701] << (Message::Inactivity_Timeout) = Message::Inactivity_Timeout >>
+P [2736] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [2737] ->
+Q [2738] << (Message::Inactivity_Timeout) = Message::Inactivity_Timeout >>
 ``` -/
 theorem «stall.2.1» : holds (cond% << stall_2_1 : authentication_pass~Occurrence :
     ((TimedOut({authentication_pass},180.0,now) implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
@@ -538,11 +538,11 @@ theorem «stall.2.1» : holds (cond% << stall_2_1 : authentication_pass~Occurren
 ```
 From: Clinician_Bolus_Authorizer.i::displayed.1
 By: Assignment
-P [2708] << TimedOut({long_pause},3.0,now)
+P [2745] << TimedOut({long_pause},3.0,now)
             and (forall u~Instant in birth(timed_out) ., now are
                    not TimedOut({long_pause},3.0,u)) >>
-S [2713] ->
-Q [2714] << (Message::No_Message) = Message::No_Message >>
+S [2750] ->
+Q [2751] << (Message::No_Message) = Message::No_Message >>
 ``` -/
 theorem «displayed.1.1» : holds (cond% << displayed_1_1 : authentication_pass,long_pause,timed_out~Occurrence :
     ((TimedOut({authentication_pass},180.0,now) implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
@@ -571,7 +571,7 @@ theorem «displayed.1.1» : holds (cond% << displayed_1_1 : authentication_pass,
 ```
 From: Clinician_Bolus_Authorizer.i::no_badge.1
 By: Assignment
-P [2721] << TimedOut({do_scan},180.0,now)
+P [2758] << TimedOut({do_scan},180.0,now)
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
@@ -580,8 +580,8 @@ P [2721] << TimedOut({do_scan},180.0,now)
                                                       v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                           >>
-S [2726] ->
-Q [2727] << (Message::No_Message) = Message::No_Message >>
+S [2763] ->
+Q [2764] << (Message::No_Message) = Message::No_Message >>
 ``` -/
 theorem «no_badge.1.1» :
     holds (cond% << no_badge_1_1 : stop_button_pressed,do_scan,scan_done,authentication_pass,scanning~Occurrence :
@@ -613,7 +613,7 @@ theorem «no_badge.1.1» :
 ```
 From: Clinician_Bolus_Authorizer.i::no_answer.1
 By: Assignment
-P [2734] << TimedOut({authenticate_clinician},180.0,now)
+P [2771] << TimedOut({authenticate_clinician},180.0,now)
             and (forall u~Instant in birth(authenticating) ., now are
                    not ((authentication_pass@u and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
@@ -624,8 +624,8 @@ P [2734] << TimedOut({authenticate_clinician},180.0,now)
                                              v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                  >>
-S [2739] ->
-Q [2740] << (Message::No_Message) = Message::No_Message >>
+S [2776] ->
+Q [2777] << (Message::No_Message) = Message::No_Message >>
 ``` -/
 theorem «no_answer.1.1» :
     holds (cond% << no_answer_1_1 : stop_button_pressed,authenticate_clinician,authentication_pass,authentication_fail,authenticating~Occurrence :

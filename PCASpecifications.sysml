@@ -286,7 +286,7 @@ package PCASpecifications {
     subject design = iPCA_Operation_Threads::Rate_Controller::bolus_refused meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::maximum_clinician_chosen_duration;
     attribute :>> proof = "PCA.PCA_correct";
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_10",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_11",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 
@@ -319,7 +319,7 @@ package PCASpecifications {
     attribute :>> proof = "PBC.PBC_correct";
     attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.rcprnts",
         "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct",
-        "SYS_0.PCA_Function.i.o_g_8",
+        "SYS_0.PCA_Function.i.o_g_9",
         "SYS.PCA_Function_i.PCA_Function_i_correct",
         "WholeSystem.OpenPCA_correct");
   }
@@ -344,7 +344,7 @@ package PCASpecifications {
     ref requirement :>> nlRequirement =
       PCARequirements::minimum_time_between_patient_requested_bolus;
     attribute :>> proof = "PBC.PBC_correct";
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_9",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_10",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 
@@ -409,7 +409,7 @@ package PCASpecifications {
     // iPCA_Control_Panel.sysml
     subject design = iPCA_Control_Panel::UI_Thread::confirm_soft_limit_exception meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::soft_limit_confirmation;
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_20",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_21",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 
@@ -419,7 +419,7 @@ package PCASpecifications {
     // iPCA_Control_Panel.sysml
     subject design = iPCA_Control_Panel::UI_Thread::reject_soft_limit_exception meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::soft_limit_confirmation;
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_22",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_g_23",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 
@@ -431,8 +431,8 @@ package PCASpecifications {
     // loaded drug's
     subject design = iPCA_Feature_Groups::Crypto_Control_iPCA::prescription meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::enter_prescription;
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.cryp_o_sec_9",
-        "SYS_0.PCA_Function.i.cryp_o_sec_9",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.cryp_o_sec_12",
+        "SYS_0.PCA_Function.i.cryp_o_sec_10",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
   }
 
@@ -444,6 +444,17 @@ package PCASpecifications {
     ref requirement :>> nlRequirement = PCARequirements::security;
     attribute :>> usedBy = ("SYS_0.PCA_Function.i.sec_s",
         "SYS.PCA_Function_i.PCA_Function_i_correct");
+  }
+
+  requirement Boss_Thread_long_pause : Specification {
+    @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";}
+    // iPCA_Boss.sysml:  the clinician inactive before infusion begins
+    subject design = iPCA_Boss::Boss_Thread::long_pause meta SysML::Usage;
+    ref requirement :>> nlRequirement = PCARequirements::inactivity_timeout;
+    attribute :>> proof = "BT.BT_correct";
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_16",
+        "SYS_0.Operation_Thread_Group.i.relp",
+        "Inactivity.pause_reaches");
   }
 
   requirement Clinician_Bolus_Authorizer_long_pause : Specification {
@@ -460,7 +471,7 @@ package PCASpecifications {
     subject design = iPCA_Operation_Threads::Reservoir_Volume_Tracker::low_reservoir meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::low_reservoir_warning;
     attribute :>> proof = "RVT.RVT_correct";
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_16",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_17",
         "SYS.PCA_Function_i.PCA_Function_i_correct",
         "ReservoirVolume.low_reaches");
   }
@@ -471,7 +482,7 @@ package PCASpecifications {
     subject design = iPCA_Operation_Threads::Reservoir_Volume_Tracker::empty_reservoir meta SysML::Usage;
     ref requirement :>> nlRequirement = PCARequirements::empty_reservoir_alarm;
     attribute :>> proof = "RVT.RVT_correct";
-    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_17",
+    attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_18",
         "SYS.PCA_Function_i.PCA_Function_i_correct",
         "ReservoirVolume.empty_reaches");
   }

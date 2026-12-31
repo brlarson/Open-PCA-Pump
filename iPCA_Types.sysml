@@ -101,6 +101,7 @@ package iPCA_Types {
     enum Remove_Flushing_Liquid_Then_Press_Stop { doc /* UC8.6 */ }
     enum Press_Start_To_Begin_Bolus { doc /* added, as the next, 2026-12-29:  UC3.2 */ }
     enum Inactivity_Timeout { doc /* RA(4) */ }
+    enum Scan_Badge_Or_Check_Scanner { doc /* added 2026-12-30:  RA(7) */ }
   }
   enum def PcaSound {
     doc /* sounds made by the control panel (BLESS pca_sound;  Sound) */
@@ -285,6 +286,8 @@ package iPCA_Types {
     enum Hard_Limit_Violated;
     enum Soft_Limit_Rejected { doc /* the clinician rejected a soft limit exception */ }
     enum Prescription_Approved;
+    enum Inactivity_Timeout { doc /* EC24, added 2026-12-30 */ }
+    enum Clinician_Reauthenticated { doc /* after it */ }
     enum Door_Closed { doc /* the vial is inserted */ }
     enum Ready_To_Prime { doc /* the time to attach the tube is over */ }
     enum Priming_Started;

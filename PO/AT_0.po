@@ -5260,24 +5260,24 @@ P [1302] << (long_pause@now and (exists v~Item that
                                                                                                   >>
 S [1306] first start;
          then accept AadlEvent via long_pause {
-           @Assert{k=AssertKind::post; f="<< long_pause@now >>";} }
-         then send new AadlEvent() via pump_at_KVO_rate {
-           @Assert{k=AssertKind::post; f="<< long_pause@now >>";} }
+           @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
          then assign currentWarning := iPCA_Types::WarningType::Long_Pause {
            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-             "WarningType::Long_Pause >>";} }
+             "WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
          then assign warning.itm.value := iPCA_Types::WarningType::Long_Pause {
            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
              "WarningType::Long_Pause and "+
-             "I[[warning::itm::value,now]] = WarningType::Long_Pause >>";} }
+             "I[[warning::itm::value,now]] = WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
          then send warning.itm via warning {
            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-             "WarningType::Long_Pause >>";} }
+             "WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
          then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
            currentAlarm, currentWarning, seconds(localClock.currentTime)) {
            @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
-             "WarningType::Long_Pause >>";} }
-         then send log_fault.itm via log_fault;
+             "WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
+         then send log_fault.itm via log_fault {
+           @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
+         then if pumping_mode.itm.value != iPCA_Types::PumpingMode::Off { send new AadlEvent() via pump_at_KVO_rate; }
          then done;
 Q [709] << true >>
 

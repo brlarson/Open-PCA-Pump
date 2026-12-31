@@ -17,7 +17,7 @@ Written by the SFS Proof Assistant's `Correct.py` from `PC_0.po` .. `PC_2.po`, i
 proved in `PC_2.lean`:  regenerate it, rather than edit it, when they change.
 
 - `machine`:  Prescription_Checker.i's state machine as `PO.Machine` sees it:  10 states, 5 of them complete,
-  and 17 transitions;
+  and 20 transitions;
 - `vc_transition`:  each transition's VC from its obligations, each rule of its reduction one of
   `PO`'s or `SFS`'s soundness lemmas, the semantics of each action of its effect what the
   transition's performance does (`performs`);  what its precondition gives is taken at the
@@ -86,6 +86,7 @@ structure Env where
   quit : Occurrence
   incomingBuffer : KerML.Root.Element
   elements : KerML.Root.Element
+  long_pause : Occurrence
   get_drug_record : Occurrence
   vtbi : Occurrence
   square_bolus_rate : Occurrence
@@ -750,8 +751,13 @@ def X_getrx (e : Env) (o : Occurrence) : Condition := fun condNow =>
     e.elements condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
     (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.check_prescription) u) (∃ (v : Item),
     Assert.DSLMem.mem v (GetIn e.check_prescription e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.confirm_soft_limit_exception) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.confirm_soft_limit_exception e.incomingBuffer e.elements u))) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.reject_soft_limit_exception) u) (∃ (v :
+    Item), Assert.DSLMem.mem v (GetIn e.reject_soft_limit_exception e.incomingBuffer e.elements u)))
     (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.quit) u) (∃ (v : Item), Assert.DSLMem.mem
-    v (GetIn e.quit e.incomingBuffer e.elements u)))))
+    v (GetIn e.quit e.incomingBuffer e.elements u)))))))
 
 /-- `getdr`'s condition (its source's occurrence `o`). -/
 def X_getdr (e : Env) (o : Occurrence) : Condition := fun condNow =>
@@ -787,8 +793,10 @@ def X_yessoft (e : Env) (o : Occurrence) : Condition := fun condNow =>
     (GetIn e.confirm_soft_limit_exception e.incomingBuffer e.elements u))) (Assert.DSLOr.disj
     (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.reject_soft_limit_exception) u) (∃ (v :
     Item), Assert.DSLMem.mem v (GetIn e.reject_soft_limit_exception e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.long_pause) u) (∃ (v :
+    Item), Assert.DSLMem.mem v (GetIn e.long_pause e.incomingBuffer e.elements u)))
     (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.quit) u) (∃ (v : Item), Assert.DSLMem.mem
-    v (GetIn e.quit e.incomingBuffer e.elements u))))))
+    v (GetIn e.quit e.incomingBuffer e.elements u)))))))
 
 /-- `nosoft`'s condition (its source's occurrence `o`). -/
 def X_nosoft (e : Env) (o : Occurrence) : Condition := fun condNow =>
@@ -800,8 +808,57 @@ def X_nosoft (e : Env) (o : Occurrence) : Condition := fun condNow =>
     (GetIn e.confirm_soft_limit_exception e.incomingBuffer e.elements u))) (Assert.DSLOr.disj
     (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.reject_soft_limit_exception) u) (∃ (v :
     Item), Assert.DSLMem.mem v (GetIn e.reject_soft_limit_exception e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.long_pause) u) (∃ (v :
+    Item), Assert.DSLMem.mem v (GetIn e.long_pause e.incomingBuffer e.elements u)))
     (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.quit) u) (∃ (v : Item), Assert.DSLMem.mem
-    v (GetIn e.quit e.incomingBuffer e.elements u))))))
+    v (GetIn e.quit e.incomingBuffer e.elements u)))))))
+
+/-- `inactive`'s condition (its source's occurrence `o`). -/
+def X_inactive (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.long_pause) condNow)
+    (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.long_pause e.incomingBuffer e.elements condNow))) (∀
+    u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.confirm_soft_limit_exception) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.confirm_soft_limit_exception e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.reject_soft_limit_exception) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.reject_soft_limit_exception e.incomingBuffer e.elements u))) (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.long_pause) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.long_pause e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.quit) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.quit
+    e.incomingBuffer e.elements u)))))))
+
+/-- `late_confirm`'s condition (its source's occurrence `o`). -/
+def X_late_confirm (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.confirm_soft_limit_exception) condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.confirm_soft_limit_exception e.incomingBuffer e.elements condNow))) (∀ u ∈ Set.Ico (birth o)
+    condNow, Assert.DSLNot.neg (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.check_prescription) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.check_prescription e.incomingBuffer e.elements u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.confirm_soft_limit_exception) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.confirm_soft_limit_exception e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.reject_soft_limit_exception) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.reject_soft_limit_exception e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.quit) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.quit
+    e.incomingBuffer e.elements u)))))))
+
+/-- `late_reject`'s condition (its source's occurrence `o`). -/
+def X_late_reject (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.reject_soft_limit_exception) condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.reject_soft_limit_exception e.incomingBuffer e.elements condNow))) (∀ u ∈ Set.Ico (birth o)
+    condNow, Assert.DSLNot.neg (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.check_prescription) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.check_prescription e.incomingBuffer e.elements u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.confirm_soft_limit_exception) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.confirm_soft_limit_exception e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.reject_soft_limit_exception) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.reject_soft_limit_exception e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.quit) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.quit
+    e.incomingBuffer e.elements u)))))))
 
 /-- `quit_WaitForRx`'s condition (its source's occurrence `o`). -/
 def X_quit_WaitForRx (e : Env) (o : Occurrence) : Condition := fun condNow =>
@@ -809,9 +866,14 @@ def X_quit_WaitForRx (e : Env) (o : Occurrence) : Condition := fun condNow =>
     Item), Assert.DSLMem.mem v (GetIn e.quit e.incomingBuffer e.elements condNow))) (∀ u ∈ Set.Ico
     (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt
     (Assert.DSLCond.toCond e.check_prescription) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
-    e.check_prescription e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
+    e.check_prescription e.incomingBuffer e.elements u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.confirm_soft_limit_exception) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.confirm_soft_limit_exception e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.reject_soft_limit_exception) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn
+    e.reject_soft_limit_exception e.incomingBuffer e.elements u))) (Assert.DSLAnd.conj (interpAt
     (Assert.DSLCond.toCond e.quit) u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.quit
-    e.incomingBuffer e.elements u)))))
+    e.incomingBuffer e.elements u)))))))
 
 /-- `quit_GettingDrugRecord`'s condition (its source's occurrence `o`). -/
 def X_quit_GettingDrugRecord (e : Env) (o : Occurrence) : Condition := fun condNow =>
@@ -841,8 +903,10 @@ def X_quit_SoftLimit (e : Env) (o : Occurrence) : Condition := fun condNow =>
     (GetIn e.confirm_soft_limit_exception e.incomingBuffer e.elements u))) (Assert.DSLOr.disj
     (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.reject_soft_limit_exception) u) (∃ (v :
     Item), Assert.DSLMem.mem v (GetIn e.reject_soft_limit_exception e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.long_pause) u) (∃ (v :
+    Item), Assert.DSLMem.mem v (GetIn e.long_pause e.incomingBuffer e.elements u)))
     (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.quit) u) (∃ (v : Item), Assert.DSLMem.mem
-    v (GetIn e.quit e.incomingBuffer e.elements u))))))
+    v (GetIn e.quit e.incomingBuffer e.elements u)))))))
 
 /-- `quit_BadRx`'s condition (its source's occurrence `o`). -/
 def X_quit_BadRx (e : Env) (o : Occurrence) : Condition := fun condNow =>
@@ -1899,6 +1963,18 @@ def «sem:yessoft» (e : Env) (a : Occurrence) : Prop :=
 def «sem:nosoft» (e : Env) (a : Occurrence) : Prop :=
   True
 
+/-- What a performance `a` of `inactive`:  `first start; then accept AadlEvent via long_pause; then done;` does. -/
+def «sem:inactive» (e : Env) (a : Occurrence) : Prop :=
+  True
+
+/-- What a performance `a` of `late_confirm`:  `first start; then accept AadlEvent via confirm_soft_limit_exception; then done;` does. -/
+def «sem:late_confirm» (e : Env) (a : Occurrence) : Prop :=
+  True
+
+/-- What a performance `a` of `late_reject`:  `first start; then accept AadlEvent via reject_soft_limit_exception; then done;` does. -/
+def «sem:late_reject» (e : Env) (a : Occurrence) : Prop :=
+  True
+
 /-- What a performance `a` of `quit_WaitForRx`:  `first start; then accept AadlEvent via quit { @Assert{k=AssertKind::post; f="<< ` does. -/
 def «sem:quit_WaitForRx» (e : Env) (a : Occurrence) : Prop :=
   True
@@ -2224,6 +2300,18 @@ theorem «tri:yessoft» (e : Env) (a : Occurrence) (h : «sem:yessoft» e a) :
        hd (fun _ h => h)
 
 theorem «tri:nosoft» (e : Env) (a : Occurrence) (h : «sem:nosoft» e a) :
+    Triple (fun _ => True) a (fun _ => True) :=
+  fun _ => trivial
+
+theorem «tri:inactive» (e : Env) (a : Occurrence) (h : «sem:inactive» e a) :
+    Triple (fun _ => True) a (fun _ => True) :=
+  fun _ => trivial
+
+theorem «tri:late_confirm» (e : Env) (a : Occurrence) (h : «sem:late_confirm» e a) :
+    Triple (fun _ => True) a (fun _ => True) :=
+  fun _ => trivial
+
+theorem «tri:late_reject» (e : Env) (a : Occurrence) (h : «sem:late_reject» e a) :
     Triple (fun _ => True) a (fun _ => True) :=
   fun _ => trivial
 
@@ -2573,6 +2661,9 @@ inductive Trans
   | badsoft
   | yessoft
   | nosoft
+  | inactive
+  | late_confirm
+  | late_reject
   | quit_WaitForRx
   | quit_GettingDrugRecord
   | quit_OutputRx
@@ -2604,6 +2695,9 @@ def source : Trans → State
   | .badsoft => .HardLimitsMet
   | .yessoft => .SoftLimit
   | .nosoft => .SoftLimit
+  | .inactive => .SoftLimit
+  | .late_confirm => .WaitForRx
+  | .late_reject => .WaitForRx
   | .quit_WaitForRx => .WaitForRx
   | .quit_GettingDrugRecord => .GettingDrugRecord
   | .quit_OutputRx => .OutputRx
@@ -2623,6 +2717,9 @@ def target : Trans → State
   | .badsoft => .SoftLimit
   | .yessoft => .OutputRx
   | .nosoft => .WaitForRx
+  | .inactive => .WaitForRx
+  | .late_confirm => .WaitForRx
+  | .late_reject => .WaitForRx
   | .quit_WaitForRx => .Done
   | .quit_GettingDrugRecord => .Done
   | .quit_OutputRx => .Done
@@ -2642,6 +2739,9 @@ def condition (e : Env) : Trans → Occurrence → Condition
   | .badsoft, _ => (X_badsoft e)
   | .yessoft, o => (X_yessoft e o)
   | .nosoft, o => (X_nosoft e o)
+  | .inactive, o => (X_inactive e o)
+  | .late_confirm, o => (X_late_confirm e o)
+  | .late_reject, o => (X_late_reject e o)
   | .quit_WaitForRx, o => (X_quit_WaitForRx e o)
   | .quit_GettingDrugRecord, o => (X_quit_GettingDrugRecord e o)
   | .quit_OutputRx, o => (X_quit_OutputRx e o)
@@ -2695,6 +2795,12 @@ def performs (e : Env) : Trans → Occurrence → Occurrence → Prop
       effectiveEnd eff = effectiveEnd a ∧ «sem:yessoft» e eff
   | .nosoft, _, a => ∃ eff : Occurrence, CarryTest (fun _ => True) a eff ∧
       effectiveEnd eff = effectiveEnd a ∧ «sem:nosoft» e eff
+  | .inactive, _, a => ∃ eff : Occurrence, CarryTest (fun _ => True) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:inactive» e eff
+  | .late_confirm, _, a => ∃ eff : Occurrence, CarryTest (fun _ => True) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:late_confirm» e eff
+  | .late_reject, _, a => ∃ eff : Occurrence, CarryTest (fun _ => True) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:late_reject» e eff
   | .quit_WaitForRx, _, a => ∃ eff : Occurrence, CarryTest (fun _ => True) a eff ∧
       effectiveEnd eff = effectiveEnd a ∧ «sem:quit_WaitForRx» e eff
   | .quit_GettingDrugRecord, _, a => ∃ eff : Occurrence, CarryTest (fun _ => True) a eff ∧
@@ -2760,12 +2866,24 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     exact fun hP => he ▸ «tri:badsoft» e eff hs (hc (hpre _ hP))
   · -- yessoft:  SoftLimit -> OutputRx
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.yessoft o t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    have hpre : ∀ t, (machine e).pre Trans.yessoft o t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
     exact fun hP => he ▸ «tri:yessoft» e eff hs (hc (hpre _ hP))
   · -- nosoft:  SoftLimit -> WaitForRx
     obtain ⟨eff, hc, he, hs⟩ := hp
     have hpre : ∀ t, (machine e).pre Trans.nosoft o t → (fun _ => True) t := fun t h => trivial
     exact fun hP => he ▸ «tri:nosoft» e eff hs (hc (hpre _ hP))
+  · -- inactive:  SoftLimit -> WaitForRx
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.inactive o t → (fun _ => True) t := fun t h => trivial
+    exact fun hP => he ▸ «tri:inactive» e eff hs (hc (hpre _ hP))
+  · -- late_confirm:  WaitForRx -> WaitForRx
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.late_confirm o t → (fun _ => True) t := fun t h => trivial
+    exact fun hP => he ▸ «tri:late_confirm» e eff hs (hc (hpre _ hP))
+  · -- late_reject:  WaitForRx -> WaitForRx
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.late_reject o t → (fun _ => True) t := fun t h => trivial
+    exact fun hP => he ▸ «tri:late_reject» e eff hs (hc (hpre _ hP))
   · -- quit_WaitForRx:  WaitForRx -> Done
     obtain ⟨eff, hc, he, hs⟩ := hp
     have hpre : ∀ t, (machine e).pre Trans.quit_WaitForRx o t → (fun _ => True) t := fun t h => trivial
@@ -2995,7 +3113,7 @@ theorem «sends:yessoft.2.1.1» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.1.1@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -3009,7 +3127,7 @@ theorem «sends:yessoft.2.2.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.2.2@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -3023,7 +3141,7 @@ theorem «sends:yessoft.2.3.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.3.2@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -3037,7 +3155,7 @@ theorem «sends:yessoft.2.4.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.4.2@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -3051,7 +3169,7 @@ theorem «sends:yessoft.2.5.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.5.2@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -3065,7 +3183,7 @@ theorem «sends:yessoft.2.6.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.6.2@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -3079,7 +3197,7 @@ theorem «sends:yessoft.2.7.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.7.2@yessoft» e eff hs (hc (hpre _ hP))
 
 end PC

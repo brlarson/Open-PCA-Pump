@@ -60,7 +60,7 @@ package iPCA_Properties {
       * to iPCA_Safety_Subsystem::Alert_Sequence_Watcher */ }
   attribute Inactivity_Timeout_s : Domain::DurationInSeconds = 180.0 as Domain::DurationInSeconds {
     doc /* 3 minutes, Delta_to:  how long an authenticated clinician may do nothing (RA(4));
-      * applies to iPCA_Operation_Threads::Clinician_Bolus_Authorizer */ }
+      * applies to iPCA_Boss::Boss_Thread, iPCA_Operation_Threads::Clinician_Bolus_Authorizer */ }
   attribute Inactivity_Display_s : Domain::DurationInSeconds = 3.0 as Domain::DurationInSeconds {
     doc /* Delta_dt:  how long "inactivity timeout" is displayed (RA(4)) */ }
   attribute Network_Timeout_s : Domain::DurationInSeconds = 30.0 as Domain::DurationInSeconds {
@@ -137,6 +137,10 @@ package iPCA_Properties {
       * iPCA_Operation_Threads::Reservoir_Volume_Tracker, as the next does */ }
   attribute Empty_Reservoir_Volume : iPCA_Types::DrugVolume = 0.5 [SI::mL] {
     doc /* V_ers:  with less drug left, the reservoir is empty (R5.8.0(10)) */ }
+  attribute Badge_Scan_Timeout_s : Domain::DurationInSeconds = 60.0 as Domain::DurationInSeconds {
+    doc /* 1 minute:  with no badge scanned this long, the clinician is asked to scan it or check the
+      * scanner (RA(7), 2026-12-30);  applies to iPCA_Boss::Boss_Thread,
+      * iPCA_Operation_Threads::Clinician_Reauthenticator */ }
 
   // risk-assessment properties:  failure rates for error sources and the likelihood that a
   // failure will be undetected (EMV2::DistributionSpecification, Poisson;  ProbabilityValues

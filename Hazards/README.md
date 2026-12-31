@@ -76,7 +76,7 @@ Harm and severity are from the AADL model's ISO 14971 properties for overdose, u
 | **volume drifts** | `operation_subsystem.operation_process.operation_threads.reservoir_tracker` | The volume calculated drifts from what is left in the reservoir | under infusion | air infused, unnoticed under infusion | **nothing** | none | none |
 | **patient button dead** | `board.button` | The patient's button does nothing when pressed | under infusion, unnoticed under infusion | none | **nothing** | none | none |
 | **scanner misreads** | `operation_subsystem.scanner` | The scanner reads a label as another | none | overdose, under infusion, wrong drug | `boss.authentication_fail` | Refuses | `BT.BT_correct`, `PowerOn.only_way` |
-| **scanner dead** | `operation_subsystem.scanner` | The scanner reads nothing: the infusion can't be started | under infusion | none | **nothing** | none | none |
+| **scanner dead** | `operation_subsystem.scanner` | The scanner reads nothing: the infusion can't be started | under infusion | none | `alarm_thr.long_pause` | Warns | `Inactivity.pause_reaches` |
 | **processor dead** | `board.cpu` | The processor stops: every thread stops with it, Alarm_Thread too | under infusion, unnoticed under infusion | overdose, air infused | `error_detect.halt` | Stops | `StopPump.error_detector_halts` |
 | **memory dead** | `board.cpu.ram` | RAM fails | under infusion, unnoticed under infusion | overdose, air infused | `error_detect.halt` | Stops | `StopPump.error_detector_halts` |
 | **program memory dead** | `board.cpu.rom` | ROM (flash) fails | under infusion, unnoticed under infusion | overdose, air infused | `error_detect.halt` | Stops | `StopPump.error_detector_halts` |
@@ -378,6 +378,6 @@ Minimal cut sets:
 ## What `analyze.py` checked
 
 - Every failure leads to a hazard, except failure light dead, patient presses too soon, screen dead, whose entries in the model say why not. No event causes itself.
-- For 14 failures, what the pump is said to do is what `Alarm_Thread`'s transitions do when told.
-- The 21 theorems named are in `Lean/`.
+- For 15 failures, what the pump is said to do is what `Alarm_Thread`'s transitions do when told.
+- The 22 theorems named are in `Lean/`.
 - The cut sets of up to three failures are the same found another way, by trying all 19,649 sets of up to three.

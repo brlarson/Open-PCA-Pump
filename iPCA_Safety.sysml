@@ -626,7 +626,7 @@ package iPCA_Safety_Subsystem {
       doc /* error during a security operation */
       @Assert{k=AssertKind::'assume'; f="<< I[[iPCA_Assertions::SECURITY_FAULT,now]] = true >>";}
     }
-    //from Clinician_Bolus_Authorizer
+    //from Clinician_Bolus_Authorizer, and during start-up Boss_Thread (2026-12-30)
     port long_pause : '~EventPort' {
       doc /* an authenticated clinician has done nothing for Inactivity_Timeout_s (RA(4),
         * 2026-12-29) */
@@ -1299,30 +1299,30 @@ package iPCA_Safety_Subsystem {
         }
         then normal;
 
-      transition lp : DispatchTransition  // clinician inactive:  warn;  KVO rate (RA(4))
+      transition lp : DispatchTransition  // clinician inactive:  warn;  KVO rate, unless not pumping (RA(4))
         first normal
         if Arrived(long_pause)
         do action {
           first start;
           then accept AadlEvent via long_pause {
-            @Assert{k=AssertKind::post; f="<< long_pause@now >>";} }
-          then send new AadlEvent() via pump_at_KVO_rate {
-            @Assert{k=AssertKind::post; f="<< long_pause@now >>";} }
+            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
           then assign currentWarning := iPCA_Types::WarningType::Long_Pause {
             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-              "WarningType::Long_Pause >>";} }
+              "WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
           then assign warning.itm.value := iPCA_Types::WarningType::Long_Pause {
             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
               "WarningType::Long_Pause and "+
-              "I[[warning::itm::value,now]] = WarningType::Long_Pause >>";} }
+              "I[[warning::itm::value,now]] = WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
           then send warning.itm via warning {
             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentWarning,now]] = "+
-              "WarningType::Long_Pause >>";} }
+              "WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
           then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
             currentAlarm, currentWarning, seconds(localClock.currentTime)) {
             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::warning,now]] = "+
-              "WarningType::Long_Pause >>";} }
-          then send log_fault.itm via log_fault;
+              "WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
+          then send log_fault.itm via log_fault {
+            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
+          then if pumping_mode.itm.value != iPCA_Types::PumpingMode::Off { send new AadlEvent() via pump_at_KVO_rate; }
           then done;
         }
         then normal;

@@ -16039,7 +16039,7 @@ P [1302] << (long_pause@now and (exists v~Item that
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
 S [1307] ->
-Q [1308] << long_pause@now >>
+Q [1308] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «lp.1.1» :
     holds (cond% << lp_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -16144,20 +16144,21 @@ theorem «lp.1.1» :
       or (stop_button_pressed@u and (exists v~Item that v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
       or (quit@u and (exists v~Item that v in I[[quit::incomingBuffer::elements,u]])))))
     implies
-    (long_pause@now)) >>) := by
+    (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
-  exact hP.1.1
+  exact hA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hP.1.1
 
-/-- Alarm_Thread.i: <<P>> -> <<M(pump_at_KVO_rate)>> for output on event port pump_at_KVO_rate (SendEventPort) in lp.2
+/-- Alarm_Thread.i: <<P>> -> <<Q[currentWarning := iPCA_Types::WarningType::Long_Pause]>> for assignment (Assignment, wp) in lp.2
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Alarm_Thread.i::lp.2
-By: SendEventPort
-P [1308] << long_pause@now >>
+By: Assignment
+P [1308] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 S [1309] ->
-Q [496] << PUMP_KVO() >>
+Q [1310] << (WarningType::Long_Pause) = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «lp.2.1» :
     holds (cond% << lp_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -16227,113 +16228,25 @@ theorem «lp.2.1» :
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming) then PumpingMode::Priming
       else PumpingMode::Basal)))
     implies
-    ((long_pause@now)
+    ((I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
     implies
-    ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true or I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true
-      or I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true or I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true
-      or (realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) < realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]]))
-      or I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true or I[[iPCA_Assertions::LONG_PAUSE,now]] = true))) >>) := by
+    ((WarningType::Long_Pause) = WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
-  -- long_pause's assumption, a disjunct of PUMP_KVO()
-  exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ((hA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hP)))))))
+  exact ⟨rfl, hP⟩
 
-/-- Alarm_Thread.i: <<P and pump_at_KVO_rate@now and Occurs(pump_at_KVO_rate,now)>> -> <<Q>> for output on event port pump_at_KVO_rate (SendEventPort) in lp.2
-
-`P implies Q` at every instant `now`.
-
-```
-From: Alarm_Thread.i::lp.2
-By: SendEventPort
-P [1308] << long_pause@now
-            and pump_at_KVO_rate@now
-            and Occurs(pump_at_KVO_rate,now) >>
-S [1309] ->
-Q [1310] << long_pause@now >>
-``` -/
-theorem «lp.2.2» :
-    holds (cond% << lp_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
-    ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
-      and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
-      and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
-      and (low_res@now implies (I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true))
-      and (pump_hpt@now implies (I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true))
-      and (upstream_occlusion@now implies (I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true))
-      and (downstream_occlusion@now implies (I[[iPCA_Assertions::DOWNSTREAM_OCCLUSION,now]] = true))
-      and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
-      and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
-      and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
-      and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
-      realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
-      and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
-      realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]])))) and
-      (voltage_oor@now implies ((realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
-      realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]]) or realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >
-      realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]))))
-      and (supply_failure@now implies ((realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
-      realOf(I[[iPCA_Properties::Power_Failure_Voltage,now]]))))
-      and (battery_backup@now implies ((realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0)))
-      and (no_power@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
-      realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))
-      and (realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) < realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]])
-      or realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) > realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]))))
-      and (basal_overinfusion@now implies (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true))
-      and (bolus_overinfusion@now implies (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true))
-      and (square_bolus_overinfusion@now implies (I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true))
-      and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
-      and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
-      and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
-      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
-      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
-      and (security_fault@now implies (I[[iPCA_Assertions::SECURITY_FAULT,now]] = true))
-      and (long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true))
-      and (alert_stop_start@now implies ((seconds(now) - realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]) <=
-      realOf(I[[iPCA_Properties::Alert_Sequence_Period_s,now]]))))
-      and (I[[Alarm_Thread::issued_max_dose,now]] = true or I[[Alarm_Thread::issued_max_dose,now]] = false)
-      and (I[[Alarm_Thread::issued_defective_battery,now]] = true
-      or I[[Alarm_Thread::issued_defective_battery,now]] = false)
-      and (I[[Alarm_Thread::issued_low_battery,now]] = true or I[[Alarm_Thread::issued_low_battery,now]] = false)
-      and (I[[Alarm_Thread::issued_voltage_oor,now]] = true or I[[Alarm_Thread::issued_voltage_oor,now]] = false)
-      and (I[[Alarm_Thread::issued_supply_failure,now]] = true or I[[Alarm_Thread::issued_supply_failure,now]] = false)
-      and (I[[Alarm_Thread::issued_battery_backup,now]] = true or I[[Alarm_Thread::issued_battery_backup,now]] = false)
-      and (I[[Alarm_Thread::issued_basal_over,now]] = true or I[[Alarm_Thread::issued_basal_over,now]] = false)
-      and (I[[Alarm_Thread::issued_bolus_over,now]] = true or I[[Alarm_Thread::issued_bolus_over,now]] = false)
-      and (I[[Alarm_Thread::issued_square_bolus_over,now]] = true
-      or I[[Alarm_Thread::issued_square_bolus_over,now]] = false)
-      and (I[[Alarm_Thread::issued_basal_under,now]] = true or I[[Alarm_Thread::issued_basal_under,now]] = false)
-      and (I[[Alarm_Thread::issued_bolus_under,now]] = true or I[[Alarm_Thread::issued_bolus_under,now]] = false)
-      and (I[[Alarm_Thread::issued_square_bolus_under,now]] = true
-      or I[[Alarm_Thread::issued_square_bolus_under,now]] = false)
-      and (I[[pumping_mode::itm::value,now]] = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton) then PumpingMode::Patient_Bolus
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus) then PumpingMode::Clinician_Bolus
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming) then PumpingMode::Priming
-      else PumpingMode::Basal)))
-    implies
-    ((long_pause@now and pump_at_KVO_rate@now and Occurs(pump_at_KVO_rate,now))
-    implies
-    (long_pause@now)) >>) := by
-  simp only [holds, id]; intros; rename_i hA hP
-  exact hP.1
-
-/-- Alarm_Thread.i: <<P>> -> <<Q[currentWarning := iPCA_Types::WarningType::Long_Pause]>> for assignment (Assignment, wp) in lp.3
+/-- Alarm_Thread.i: <<P>> -> <<Q[warning.itm.value := iPCA_Types::WarningType::Long_Pause]>> for assignment (Assignment, wp) in lp.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Alarm_Thread.i::lp.3
 By: Assignment
-P [1310] << long_pause@now >>
-S [1311] ->
-Q [1312] << (WarningType::Long_Pause) = WarningType::Long_Pause >>
+P [1310] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1312] ->
+Q [1313] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and (WarningType::Long_Pause) = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «lp.3.1» :
     holds (cond% << lp_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -16403,114 +16316,31 @@ theorem «lp.3.1» :
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming) then PumpingMode::Priming
       else PumpingMode::Basal)))
     implies
-    ((long_pause@now)
+    ((I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
     implies
-    ((WarningType::Long_Pause) = WarningType::Long_Pause)) >>) := by
-  simp only [holds, id]; intros; rfl
+    (I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+      and (WarningType::Long_Pause) = WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)) >>) := by
+  simp only [holds, id]; intros; rename_i hA hP
+  exact ⟨hP.1, rfl, hP.2⟩
 
-/-- Alarm_Thread.i: <<P>> -> <<Q[warning.itm.value := iPCA_Types::WarningType::Long_Pause]>> for assignment (Assignment, wp) in lp.4
+/-- Alarm_Thread.i: <<P and warning@now and Occurs(warning,now)>> -> <<Q>> for output on event port warning (SendEventPort) in lp.4
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Alarm_Thread.i::lp.4
-By: Assignment
-P [1312] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
-S [1314] ->
-Q [1315] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
-                and (WarningType::Long_Pause) = WarningType::Long_Pause >>
-``` -/
-theorem «lp.4.1» :
-    holds (cond% << lp_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
-    ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
-      and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
-      and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
-      and (low_res@now implies (I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true))
-      and (pump_hpt@now implies (I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true))
-      and (upstream_occlusion@now implies (I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true))
-      and (downstream_occlusion@now implies (I[[iPCA_Assertions::DOWNSTREAM_OCCLUSION,now]] = true))
-      and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
-      and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
-      and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
-      and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
-      realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
-      and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
-      realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]])))) and
-      (voltage_oor@now implies ((realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
-      realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]]) or realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >
-      realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]))))
-      and (supply_failure@now implies ((realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
-      realOf(I[[iPCA_Properties::Power_Failure_Voltage,now]]))))
-      and (battery_backup@now implies ((realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0)))
-      and (no_power@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
-      realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))
-      and (realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) < realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]])
-      or realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) > realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]))))
-      and (basal_overinfusion@now implies (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true))
-      and (bolus_overinfusion@now implies (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true))
-      and (square_bolus_overinfusion@now implies (I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true))
-      and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
-      and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
-      and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
-      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
-      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
-      and (security_fault@now implies (I[[iPCA_Assertions::SECURITY_FAULT,now]] = true))
-      and (long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true))
-      and (alert_stop_start@now implies ((seconds(now) - realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]) <=
-      realOf(I[[iPCA_Properties::Alert_Sequence_Period_s,now]]))))
-      and (I[[Alarm_Thread::issued_max_dose,now]] = true or I[[Alarm_Thread::issued_max_dose,now]] = false)
-      and (I[[Alarm_Thread::issued_defective_battery,now]] = true
-      or I[[Alarm_Thread::issued_defective_battery,now]] = false)
-      and (I[[Alarm_Thread::issued_low_battery,now]] = true or I[[Alarm_Thread::issued_low_battery,now]] = false)
-      and (I[[Alarm_Thread::issued_voltage_oor,now]] = true or I[[Alarm_Thread::issued_voltage_oor,now]] = false)
-      and (I[[Alarm_Thread::issued_supply_failure,now]] = true or I[[Alarm_Thread::issued_supply_failure,now]] = false)
-      and (I[[Alarm_Thread::issued_battery_backup,now]] = true or I[[Alarm_Thread::issued_battery_backup,now]] = false)
-      and (I[[Alarm_Thread::issued_basal_over,now]] = true or I[[Alarm_Thread::issued_basal_over,now]] = false)
-      and (I[[Alarm_Thread::issued_bolus_over,now]] = true or I[[Alarm_Thread::issued_bolus_over,now]] = false)
-      and (I[[Alarm_Thread::issued_square_bolus_over,now]] = true
-      or I[[Alarm_Thread::issued_square_bolus_over,now]] = false)
-      and (I[[Alarm_Thread::issued_basal_under,now]] = true or I[[Alarm_Thread::issued_basal_under,now]] = false)
-      and (I[[Alarm_Thread::issued_bolus_under,now]] = true or I[[Alarm_Thread::issued_bolus_under,now]] = false)
-      and (I[[Alarm_Thread::issued_square_bolus_under,now]] = true
-      or I[[Alarm_Thread::issued_square_bolus_under,now]] = false)
-      and (I[[pumping_mode::itm::value,now]] = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton) then PumpingMode::Patient_Bolus
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus) then PumpingMode::Clinician_Bolus
-      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming) then PumpingMode::Priming
-      else PumpingMode::Basal)))
-    implies
-    ((I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause)
-    implies
-    (I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
-      and (WarningType::Long_Pause) = WarningType::Long_Pause)) >>) := by
-  simp only [holds, id]; intros; rename_i hA hP
-  exact ⟨hP, rfl⟩
-
-/-- Alarm_Thread.i: <<P and warning@now and Occurs(warning,now)>> -> <<Q>> for output on event port warning (SendEventPort) in lp.5
-
-`P implies Q` at every instant `now`.
-
-```
-From: Alarm_Thread.i::lp.5
 By: SendEventPort
-P [1315] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
-                and I[[warning::itm::value,now]] = WarningType::Long_Pause)
+P [1313] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[warning::itm::value,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and warning@now
             and Occurs(warning,now) >>
-S [1318] ->
-Q [1319] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
+S [1316] ->
+Q [1317] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
-theorem «lp.5.1» :
-    holds (cond% << lp_5_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+theorem «lp.4.1» :
+    holds (cond% << lp_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -16578,25 +16408,28 @@ theorem «lp.5.1» :
       else PumpingMode::Basal)))
     implies
     (((I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
-      and I[[warning::itm::value,now]] = WarningType::Long_Pause) and warning@now and Occurs(warning,now))
+      and I[[warning::itm::value,now]] = WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
+      and warning@now and Occurs(warning,now))
     implies
-    (I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause)) >>) := by
+    (I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
-  exact hP.1.1
+  exact ⟨hP.1.1, hP.1.2.2⟩
 
-/-- Alarm_Thread.i: <<P>> -> <<Q[log_fault.itm.value := new iPCA_Types::FaultRecord( currentAlarm, currentWarning, seconds(localClock.currentTime))]>> for assignment (Assignment, wp) in lp.6
+/-- Alarm_Thread.i: <<P>> -> <<Q[log_fault.itm.value := new iPCA_Types::FaultRecord( currentAlarm, currentWarning, seconds(localClock.currentTime))]>> for assignment (Assignment, wp) in lp.5
 
 `P implies Q` at every instant `now`.
 
 ```
-From: Alarm_Thread.i::lp.6
+From: Alarm_Thread.i::lp.5
 By: Assignment
-P [1319] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
-S [1321] ->
-Q [1323] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
+P [1317] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1319] ->
+Q [1321] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
-theorem «lp.6.1» :
-    holds (cond% << lp_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+theorem «lp.5.1» :
+    holds (cond% << lp_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -16663,11 +16496,189 @@ theorem «lp.6.1» :
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming) then PumpingMode::Priming
       else PumpingMode::Basal)))
     implies
-    ((I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause)
+    ((I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
     implies
-    (I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause)) >>) := by
+    (I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   exact hP
+
+/-- Alarm_Thread.i: <<P and log_fault@now and Occurs(log_fault,now)>> -> <<Q>> for output on event port log_fault (SendEventPort) in lp.6
+
+`P implies Q` at every instant `now`.
+
+```
+From: Alarm_Thread.i::lp.6
+By: SendEventPort
+P [1321] << (I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
+            and log_fault@now
+            and Occurs(log_fault,now) >>
+S [1323] ->
+Q [1324] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+``` -/
+theorem «lp.6.1» :
+    holds (cond% << lp_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
+    ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
+      and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
+      and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
+      and (low_res@now implies (I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true))
+      and (pump_hpt@now implies (I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true))
+      and (upstream_occlusion@now implies (I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true))
+      and (downstream_occlusion@now implies (I[[iPCA_Assertions::DOWNSTREAM_OCCLUSION,now]] = true))
+      and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
+      and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
+      and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
+      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
+      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
+      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+      realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
+      and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+      realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]])))) and
+      (voltage_oor@now implies ((realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
+      realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]]) or realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >
+      realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]))))
+      and (supply_failure@now implies ((realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
+      realOf(I[[iPCA_Properties::Power_Failure_Voltage,now]]))))
+      and (battery_backup@now implies ((realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0)))
+      and (no_power@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+      realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))
+      and (realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) < realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]])
+      or realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) > realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]))))
+      and (basal_overinfusion@now implies (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true))
+      and (bolus_overinfusion@now implies (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true))
+      and (square_bolus_overinfusion@now implies (I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true))
+      and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
+      and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
+      and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
+      and (security_fault@now implies (I[[iPCA_Assertions::SECURITY_FAULT,now]] = true))
+      and (long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true))
+      and (alert_stop_start@now implies ((seconds(now) - realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]) <=
+      realOf(I[[iPCA_Properties::Alert_Sequence_Period_s,now]]))))
+      and (I[[Alarm_Thread::issued_max_dose,now]] = true or I[[Alarm_Thread::issued_max_dose,now]] = false)
+      and (I[[Alarm_Thread::issued_defective_battery,now]] = true
+      or I[[Alarm_Thread::issued_defective_battery,now]] = false)
+      and (I[[Alarm_Thread::issued_low_battery,now]] = true or I[[Alarm_Thread::issued_low_battery,now]] = false)
+      and (I[[Alarm_Thread::issued_voltage_oor,now]] = true or I[[Alarm_Thread::issued_voltage_oor,now]] = false)
+      and (I[[Alarm_Thread::issued_supply_failure,now]] = true or I[[Alarm_Thread::issued_supply_failure,now]] = false)
+      and (I[[Alarm_Thread::issued_battery_backup,now]] = true or I[[Alarm_Thread::issued_battery_backup,now]] = false)
+      and (I[[Alarm_Thread::issued_basal_over,now]] = true or I[[Alarm_Thread::issued_basal_over,now]] = false)
+      and (I[[Alarm_Thread::issued_bolus_over,now]] = true or I[[Alarm_Thread::issued_bolus_over,now]] = false)
+      and (I[[Alarm_Thread::issued_square_bolus_over,now]] = true
+      or I[[Alarm_Thread::issued_square_bolus_over,now]] = false)
+      and (I[[Alarm_Thread::issued_basal_under,now]] = true or I[[Alarm_Thread::issued_basal_under,now]] = false)
+      and (I[[Alarm_Thread::issued_bolus_under,now]] = true or I[[Alarm_Thread::issued_bolus_under,now]] = false)
+      and (I[[Alarm_Thread::issued_square_bolus_under,now]] = true
+      or I[[Alarm_Thread::issued_square_bolus_under,now]] = false)
+      and (I[[pumping_mode::itm::value,now]] = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton) then PumpingMode::Patient_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus) then PumpingMode::Clinician_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming) then PumpingMode::Priming
+      else PumpingMode::Basal)))
+    implies
+    (((I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause
+      and I[[iPCA_Assertions::LONG_PAUSE,now]] = true) and log_fault@now and Occurs(log_fault,now))
+    implies
+    (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)) >>) := by
+  simp only [holds, id]; intros; rename_i hA hP
+  exact hP.1.2
+
+/-- Alarm_Thread.i: <<P>> -> <<M(pump_at_KVO_rate)>> for output on event port pump_at_KVO_rate (SendEventPort) in lp.7.1
+
+`P implies Q` at every instant `now`.
+
+```
+From: Alarm_Thread.i::lp.7.1
+By: SendEventPort
+P [1324] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
+            and (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Off)) >>
+S [1325] ->
+Q [496] << PUMP_KVO() >>
+``` -/
+theorem «lp.7.1.1» :
+    holds (cond% << lp_7_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
+      and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
+      and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
+      and (low_res@now implies (I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true))
+      and (pump_hpt@now implies (I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true))
+      and (upstream_occlusion@now implies (I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true))
+      and (downstream_occlusion@now implies (I[[iPCA_Assertions::DOWNSTREAM_OCCLUSION,now]] = true))
+      and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
+      and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
+      and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
+      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
+      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
+      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+      realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
+      and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+      realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]])))) and
+      (voltage_oor@now implies ((realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
+      realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]]) or realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >
+      realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]))))
+      and (supply_failure@now implies ((realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
+      realOf(I[[iPCA_Properties::Power_Failure_Voltage,now]]))))
+      and (battery_backup@now implies ((realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0)))
+      and (no_power@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+      realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))
+      and (realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) < realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]])
+      or realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) > realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]))))
+      and (basal_overinfusion@now implies (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true))
+      and (bolus_overinfusion@now implies (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true))
+      and (square_bolus_overinfusion@now implies (I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true))
+      and (basal_underinfusion@now implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true))
+      and (bolus_underinfusion@now implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true))
+      and (square_bolus_underinfusion@now implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true))
+      and (bolus_withheld@now implies ((realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+      realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) > realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))))
+      and (security_fault@now implies (I[[iPCA_Assertions::SECURITY_FAULT,now]] = true))
+      and (long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true))
+      and (alert_stop_start@now implies ((seconds(now) - realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]) <=
+      realOf(I[[iPCA_Properties::Alert_Sequence_Period_s,now]]))))
+      and (I[[Alarm_Thread::issued_max_dose,now]] = true or I[[Alarm_Thread::issued_max_dose,now]] = false)
+      and (I[[Alarm_Thread::issued_defective_battery,now]] = true
+      or I[[Alarm_Thread::issued_defective_battery,now]] = false)
+      and (I[[Alarm_Thread::issued_low_battery,now]] = true or I[[Alarm_Thread::issued_low_battery,now]] = false)
+      and (I[[Alarm_Thread::issued_voltage_oor,now]] = true or I[[Alarm_Thread::issued_voltage_oor,now]] = false)
+      and (I[[Alarm_Thread::issued_supply_failure,now]] = true or I[[Alarm_Thread::issued_supply_failure,now]] = false)
+      and (I[[Alarm_Thread::issued_battery_backup,now]] = true or I[[Alarm_Thread::issued_battery_backup,now]] = false)
+      and (I[[Alarm_Thread::issued_basal_over,now]] = true or I[[Alarm_Thread::issued_basal_over,now]] = false)
+      and (I[[Alarm_Thread::issued_bolus_over,now]] = true or I[[Alarm_Thread::issued_bolus_over,now]] = false)
+      and (I[[Alarm_Thread::issued_square_bolus_over,now]] = true
+      or I[[Alarm_Thread::issued_square_bolus_over,now]] = false)
+      and (I[[Alarm_Thread::issued_basal_under,now]] = true or I[[Alarm_Thread::issued_basal_under,now]] = false)
+      and (I[[Alarm_Thread::issued_bolus_under,now]] = true or I[[Alarm_Thread::issued_bolus_under,now]] = false)
+      and (I[[Alarm_Thread::issued_square_bolus_under,now]] = true
+      or I[[Alarm_Thread::issued_square_bolus_under,now]] = false)
+      and (I[[pumping_mode::itm::value,now]] = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton) then PumpingMode::Patient_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus) then PumpingMode::Clinician_Bolus
+      else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming) then PumpingMode::Priming
+      else PumpingMode::Basal)))
+    implies
+    (((I[[iPCA_Assertions::LONG_PAUSE,now]] = true) and (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Off)))
+    implies
+    ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true or I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true
+      or I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true or I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true
+      or (realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) < realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]]))
+      or I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true or I[[iPCA_Assertions::LONG_PAUSE,now]] = true))) >>) := by
+  simp only [holds, id]; intros; rename_i hA hP
+  exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr hP.1)))))
 
 /-- Alarm_Thread.i: <<P>> -> <<Q>> for input on port basal_overinfusion (Accept) in baso.1
 

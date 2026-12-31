@@ -426,8 +426,8 @@ package PCAVerification {
         "PO/PBC_0.po Patient_Bolus_Checker.i::toosoon",
         "PO/SYS_0.po Operation_Thread_Group.i::rcprnts",
         "PO/SYS_0.po Operation_Thread_Group.i::mtbb_value",
-        "PO/SYS_0.po PCA_Function.i::o_g_8",
-        "PO/SYS_0.po PCA_Function.i::o_g_9");
+        "PO/SYS_0.po PCA_Function.i::o_g_9",
+        "PO/SYS_0.po PCA_Function.i::o_g_10");
   }
 
   verification <'V4.2.0(4)'> verify_maximum_VTBI : PCA_VCP {
@@ -1790,8 +1790,8 @@ package PCAVerification {
     attribute :>> po = ("PO/PC_0.po Prescription_Checker.i::badsoft",
         "PO/PC_0.po Prescription_Checker.i::yessoft",
         "PO/PC_0.po Prescription_Checker.i::nosoft",
-        "PO/SYS_0.po PCA_Function.i::o_g_20",
-        "PO/SYS_0.po PCA_Function.i::o_g_22");
+        "PO/SYS_0.po PCA_Function.i::o_g_21",
+        "PO/SYS_0.po PCA_Function.i::o_g_23");
   }
 
   verification <'V5.5.0(10)'> verify_hard_limit : PCA_VCP {
@@ -2329,7 +2329,7 @@ package PCAVerification {
         "AT.AT_correct",
         "HazardsAnswered.slows_within");
     attribute :>> po = ("PO/RVT_0.po Reservoir_Volume_Tracker.i::is_low",
-        "PO/SYS_0.po PCA_Function.i::o_s_16",
+        "PO/SYS_0.po PCA_Function.i::o_s_17",
         "PO/AT_0.po Alarm_Thread.i::lr");
   }
 
@@ -2354,7 +2354,7 @@ package PCAVerification {
         "HazardsAnswered.stops_within");
     attribute :>> po = ("PO/RVT_0.po Reservoir_Volume_Tracker.i::is_empty",
         "PO/RVT_0.po Reservoir_Volume_Tracker.i::low_is_empty",
-        "PO/SYS_0.po PCA_Function.i::o_s_17",
+        "PO/SYS_0.po PCA_Function.i::o_s_18",
         "PO/AT_0.po Alarm_Thread.i::er");
   }
 
@@ -3078,16 +3078,42 @@ package PCAVerification {
 
   verification <'VA(4)-initialization'> verify_inactivity_timeout_initialization : PCA_VCP {
     doc /* Pause for ever longer times between the clinician's authentication and the start of
-      * infusion.  actualValue:  the pause;  alarmed:  the long pause warning is issued,
-      * "inactivity timeout" is displayed for 3 seconds, and the clinician must be authenticated
-      * again.
-      * Gap:  the design has no timer for it. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
+      * infusion, at each step that waits for the clinician:  scanning the wristband, scanning the
+      * label, answering a soft limit, inserting the vial, priming, and starting.  actualValue:  the
+      * pause;  alarmed:  the long pause warning is issued, "inactivity timeout" is displayed for 3
+      * seconds, the clinician must be authenticated again, and the step is then asked for again.
+      * Press start, close the door and scan a label meanwhile:  none has an effect.
+      * Proved:  Boss_Thread sends long_pause 3 minutes after it asked for the step, to Alarm_Thread,
+      * which issues the warning, and to Clinician_Reauthenticator;  from then only
+      * authentication_pass gets it going again, whatever else it hears, and infusion still comes only
+      * by every step of UC1.
+      * By inspection:  Clinician_Reauthenticator displays "inactivity timeout" for 3 seconds, and has
+      * the badge scanned and authenticated until it passes.
+      * Limits:  the control panel's thread has no behavior, so that it displays what it is told is
+      * not modeled. */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
     objective { verify PCARequirements::inactivity_timeout; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 3 [SI::min];
     }
+    attribute :>> proof = ("Inactivity.pause_reaches",
+        "Inactivity.out_only_by_pass",
+        "Inactivity.locked_does_not_infuse",
+        "PowerOn.only_way",
+        "BT.BT_correct",
+        "CRA.CRA_correct",
+        "AT.AT_correct",
+        "HazardsAnswered.every_hazard_answered");
+    attribute :>> po = ("PO/BT_0.po Boss_Thread.i::EC24_wristband_pause",
+        "PO/BT_0.po Boss_Thread.i::EC24_label_pause",
+        "PO/BT_0.po Boss_Thread.i::EC24_check_pause",
+        "PO/BT_0.po Boss_Thread.i::EC24_vial_pause",
+        "PO/BT_0.po Boss_Thread.i::EC24_prime_pause",
+        "PO/BT_0.po Boss_Thread.i::EC24_needle_pause",
+        "PO/SYS_0.po PCA_Function.i::o_s_16",
+        "PO/SYS_0.po Operation_Thread_Group.i::relp",
+        "PO/AT_0.po Alarm_Thread.i::lp");
   }
 
   verification <'VA(4)-bolus'> verify_inactivity_timeout_bolus : PCA_VCP {
@@ -3108,8 +3134,9 @@ package PCAVerification {
     }
     attribute :>> proof = ("CBA.CBA_correct",
         "AT.AT_correct",
-        "HazardsAnswered.slows_within");
+        "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/CBA_0.po Clinician_Bolus_Authorizer.i::stall",
+        "PO/SYS_0.po PCA_Function.i::o_s_15",
         "PO/AT_0.po Alarm_Thread.i::lp");
   }
 
@@ -3143,5 +3170,23 @@ package PCAVerification {
         "HazardsAnswered.every_hazard_answered");
     attribute :>> po = ("PO/PWC_0.po Power_Control.i::bbc1",
         "PO/AT_0.po Alarm_Thread.i::bbu");
+  }
+
+  verification <'VA(7)'> verify_badge_scan_timeout : PCA_VCP {
+    doc /* Turn the pump on and scan no badge, then the same with the scanner disconnected.
+      * actualValue:  how long none is scanned;  alarmed:  the control panel asks to scan the badge or
+      * check the scanner.
+      * By inspection:  Boss_Thread displays that 1 minute after it asked for the scan, and asks the
+      * scanner again;  so does Clinician_Reauthenticator (EC24). */
+    @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
+    objective { verify PCARequirements::badge_scan_timeout; }
+    attribute :>> actualValue : ISQBase::DurationValue;
+    constraint :>> criterion : AlarmAboveCriterion {
+      attribute :>> threshold : ISQBase::DurationValue = 1 [SI::min];
+    }
+    attribute :>> proof = ("BT.BT_correct",
+        "CRA.CRA_correct");
+    attribute :>> po = ("PO/BT_0.po Boss_Thread.i::UC1_3_rescan",
+        "PO/CRA_0.po Clinician_Reauthenticator.i::check_scanner");
   }
 }

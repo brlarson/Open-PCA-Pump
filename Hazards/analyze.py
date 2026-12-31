@@ -107,14 +107,17 @@ def check_shape():
 
 
 def check_responses():
-    """response is the most that Alarm_Thread does on the ports it is told at"""
+    """response is the most that Alarm_Thread does on the ports it is told at;  what it does only if it
+    is pumping, a failure that comes before the infusion may leave out"""
     safety = (ROOT / "iPCA_Safety.sysml").read_text()
     thread = safety[safety.index("whitebox part def 'Alarm_Thread.i'"):safety.index("part def Alarm_Signal_Thread")]
-    does = {}
+    does, if_pumping = {}, set()
     for t in re.split(r"\n\s+transition ", thread)[1:]:
         ports = re.findall(r"if Arrived\((\w+)\)", t)
         does.update({p: 2 if "via stop_pumping_completely" in t else 1 if "via pump_at_KVO_rate" in t else 0
                      for p in ports})
+        if re.search(r"if pumping_mode\.itm\.value != iPCA_Types::PumpingMode::Off \{ send .* via pump_at_KVO_rate", t):
+            if_pumping.update(ports)
     checked = 0
     for n in basic:
         ports = [p.split(".")[-1] for p in events[n]["found_at"] if ".alarm_thr." in p]
@@ -124,7 +127,7 @@ def check_responses():
             if p not in does:
                 fail(f"{n}: Alarm_Thread has no transition on {p}")
         said = {"Response::Stops": 2, "Response::Slows": 1, "Response::Warns": 0}[events[n]["response"][0]]
-        if max(does[p] for p in ports) != said:
+        if max(does[p] for p in ports) != said and not (said == 0 and set(ports) <= if_pumping):
             fail(f"{n}: the model says {events[n]['response'][0]}, Alarm_Thread otherwise")
         checked += 1
     return checked

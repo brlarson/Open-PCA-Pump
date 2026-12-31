@@ -18,7 +18,7 @@ Boss_Thread (`BT.lean`) leads the clinician through use case UC1, and tells Rate
 (`PCA.lean`) when to prime and when to infuse.  This file puts the two together:
 
 - `only_way`:  in every run of Boss_Thread from the power switch, if it is infusing
-  (`UC1_15_continue_basal`), its first 16 transitions were `way`, UC1's, in that order, and at each what
+  (`UC1_15_continue_basal`), it has done UC1's 16 steps (`way`), in that order, and at each what
   the use case waits for had come (`needs`):  the power-on self-test done, the clinician's, patient's and
   prescription's authentication passed, the prescription found okay, the door closed and then 20 s to
   attach the tube, 'start' to prime, 'stop', and 'start' to infuse;
@@ -52,7 +52,8 @@ def way : ℕ → BT.Trans
   | 7 => .UC1_6 | 8 => .UC1_7 | 9 => .UC1_8 | 10 => .UC1_9c | 11 => .UC1_10 | 12 => .UC1_11
   | 13 => .UC1_12 | 14 => .UC1_13 | _ => .UC1_15
 
-/-- How far along it a state is;  16, infusing, or stopped by the button since. -/
+/-- How far along it a state is;  16, infusing, or stopped by the button since.  The clinician found
+inactive (EC24), it is as far as the step that was waiting. -/
 def stage : BT.State → Option ℕ
   | .UC1_1_press_power_switch => some 0
   | .EC4_POST => some 1
@@ -60,16 +61,16 @@ def stage : BT.State → Option ℕ
   | .UC1_3_display_scan_badge => some 3
   | .UC1_3_do_scan => some 4
   | .UC1_4_authenticate_clinician => some 5
-  | .UC1_5_display_scan_wristband => some 6
+  | .UC1_5_display_scan_wristband | .EC24_wristband => some 6
   | .UC1_6_authenticate_patient => some 7
-  | .UC1_7_display_scan_Rx => some 8
+  | .UC1_7_display_scan_Rx | .EC24_label => some 8
   | .UC1_8_authenticate_Rx => some 9
-  | .UC1_9_drug_check => some 10
-  | .UC1_10_display_insert_vial => some 11
+  | .UC1_9_drug_check | .EC24_check => some 10
+  | .UC1_10_display_insert_vial | .EC24_vial => some 11
   | .UC1_11_display_attach_tube => some 12
-  | .UC1_12_display_prime_pump => some 13
+  | .UC1_12_display_prime_pump | .EC24_prime => some 13
   | .UC1_12_prime_start => some 14
-  | .UC1_13_display_insert_needle => some 15
+  | .UC1_13_display_insert_needle | .EC24_needle => some 15
   | .UC1_15_continue_basal | .UC1_16_stop_button_pressed => some 16
   | _ => none
 
@@ -84,12 +85,18 @@ def needs (e : BT.Env) (t : Time) : BT.Trans → Prop
   | .UC1_2 => Hears e e.stop_button_pressed t
   | .UC1_3a | .UC1_5 | .UC1_7 => Hears e e.scan_done t
   | .UC1_4 | .UC1_6 | .UC1_8 => Hears e e.authentication_pass t
-  | .UC1_9c => Hears e e.prescription_okay t
+  | .UC1_9c | .EC24_check_okay => Hears e e.prescription_okay t
   | .UC1_10 => Hears e e.door_closed t
   | .UC1_11 => TimedOut {e.door_closed} (20.0 : ℝ) t
   | .UC1_12 | .UC1_15 | .UC7 | .UC5 => Hears e e.start_button_pressed t
   | .UC1_13 | .UC1_16 | .UC8_5 => Hears e e.stop_button_pressed t
   | .UC8_4 => Hears e e.flush_button_pressed t
+  | .UC1_3_rescan => TimedOut {e.do_scan} (60.0 : ℝ) t
+  | .EC24_wristband_pause | .EC24_label_pause | .EC24_vial_pause | .EC24_prime_pause
+  | .EC24_needle_pause => TimedOut {e.display_message} (180.0 : ℝ) t
+  | .EC24_check_pause => TimedOut {e.check_prescription} (180.0 : ℝ) t
+  | .EC24_wristband_resume | .EC24_label_resume | .EC24_check_resume | .EC24_vial_resume
+  | .EC24_prime_resume | .EC24_needle_resume => Hears e e.authentication_pass t
   | .EC20 => Hears e e.low_reservoir t
   | .EC21 => Hears e e.empty_reservoir t
   | _ => True
@@ -100,50 +107,63 @@ theorem needs_of {τ : BT.Trans} {o : Occurrence} {t : Time} (h : BT.condition e
     needs e t τ := by
   cases τ <;> first | trivial | exact h.1
 
-theorem one_way_in (τ : BT.Trans) (m : ℕ) (h : stage (BT.target τ) = some m) :
-    (m = 16 ∧ stage (BT.source τ) = some 16) ∨
-      ∃ k, m = k + 1 ∧ stage (BT.source τ) = some k ∧ τ = way k ∧ k < 16 := by
-  cases τ <;> cases h <;> first
-    | exact .inl ⟨rfl, rfl⟩
-    | exact .inr ⟨_, rfl, rfl, rfl, by decide⟩
+/-- What carries out UC1's `k`th step:  `way k`, or, for the prescription's approval, `EC24_check_okay`,
+which hears it just as the clinician is found inactive. -/
+def Does (k : ℕ) (τ : BT.Trans) : Prop := τ = way k ∨ (k = 10 ∧ τ = .EC24_check_okay)
 
-/-- **The way.**  Wherever along it Boss_Thread is, its first transitions were `way`'s. -/
+theorem one_way_in (τ : BT.Trans) (m : ℕ) (h : stage (BT.target τ) = some m) :
+    stage (BT.source τ) = some m ∨
+      ∃ k, m = k + 1 ∧ stage (BT.source τ) = some k ∧ Does k τ ∧ k < 16 := by
+  cases τ <;> cases h <;> first
+    | exact .inl rfl
+    | exact .inr ⟨_, rfl, rfl, .inl rfl, by decide⟩
+    | exact .inr ⟨_, rfl, rfl, .inr ⟨rfl, rfl⟩, by decide⟩
+
+/-- **The way.**  Wherever along it Boss_Thread is, it has done each of UC1's steps before, in order:
+the `k`th at `f k`. -/
 theorem so_far {n : ℕ} (r : Run (BT.machine e) n) (h0 : r.state 0 = .UC1_1_press_power_switch) :
     ∀ i ≤ n, ∀ m, stage (r.state i) = some m →
-      m ≤ i ∧ (m < 16 → i = m) ∧ ∀ k < m, r.step k = way k := by
+      ∃ f : ℕ → ℕ, (∀ k < m, f k < i ∧ Does k (r.step (f k))) ∧ ∀ j k, j < k → k < m → f j < f k := by
   intro i
   induction i with
   | zero =>
     intro _ m hm
     rw [h0] at hm
     obtain rfl : 0 = m := Option.some.inj hm
-    exact ⟨le_rfl, fun _ => rfl, fun k hk => absurd hk (Nat.not_lt_zero k)⟩
+    exact ⟨id, fun k hk => absurd hk (Nat.not_lt_zero k), fun _ k _ hk => absurd hk (Nat.not_lt_zero k)⟩
   | succ i ih =>
     intro hi m hm
     have hi' : i < n := hi
     rw [← r.target_step i hi'] at hm
     have hs := r.source_step i hi'
-    rcases one_way_in _ m hm with ⟨rfl, h⟩ | ⟨k, rfl, h, hw, hk⟩
-    · have h' : stage (r.state i) = some 16 := hs ▸ h
-      obtain ⟨h1, -, h3⟩ := ih hi'.le 16 h'
-      exact ⟨by omega, fun h => absurd h (lt_irrefl _), h3⟩
-    · have h' : stage (r.state i) = some k := hs ▸ h
-      obtain ⟨-, h2, h3⟩ := ih hi'.le k h'
-      obtain rfl := h2 hk
-      refine ⟨le_rfl, fun _ => rfl, fun j hj => ?_⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | rfl
-      · exact h3 j hj
-      · exact hw
+    rcases one_way_in _ m hm with h | ⟨k, rfl, h, hw, -⟩
+    · -- it stays where it was
+      obtain ⟨f, h1, h2⟩ := ih hi'.le m (hs ▸ h)
+      exact ⟨f, fun k hk => ⟨Nat.lt_succ_of_lt (h1 k hk).1, (h1 k hk).2⟩, h2⟩
+    · obtain ⟨f, h1, h2⟩ := ih hi'.le k (hs ▸ h)
+      refine ⟨Function.update f k i, fun l hl => ?_, fun j l hjl hl => ?_⟩
+      · rcases Nat.lt_succ_iff_lt_or_eq.mp hl with hl | rfl
+        · rw [Function.update_of_ne hl.ne]
+          exact ⟨Nat.lt_succ_of_lt (h1 l hl).1, (h1 l hl).2⟩
+        · rw [Function.update_self]
+          exact ⟨Nat.lt_succ_self i, hw⟩
+      · rcases Nat.lt_succ_iff_lt_or_eq.mp hl with hl | rfl
+        · rw [Function.update_of_ne hl.ne, Function.update_of_ne (hjl.trans hl).ne]
+          exact h2 j l hjl hl
+        · rw [Function.update_self, Function.update_of_ne hjl.ne]
+          exact (h1 j hjl).1
 
-/-- **The only way to infusing.**  If Boss_Thread is infusing, it came by the whole of UC1, and each step
-had what it waits for. -/
+/-- **The only way to infusing.**  If Boss_Thread is infusing, it came by the whole of UC1:  it did each of
+its 16 steps, in order, and each had what it waits for.  Between them it may have asked for the badge
+again (`UC1_3_rescan`), or found the clinician inactive (EC24, `Inactivity.lean`). -/
 theorem only_way {n : ℕ} (r : Run (BT.machine e) n) (h0 : r.state 0 = .UC1_1_press_power_switch)
     {i : ℕ} (hi : i ≤ n) (h : r.state i = .UC1_15_continue_basal) :
-    16 ≤ i ∧ ∀ k < 16, r.step k = way k ∧ needs e (birth (r.perf k)) (way k) := by
-  obtain ⟨h1, -, h3⟩ := so_far r h0 i hi 16 (by rw [h]; rfl)
-  refine ⟨h1, fun k hk => ⟨h3 k hk, ?_⟩⟩
-  rw [← h3 k hk]
-  exact needs_of (r.taken k (by omega))
+    ∃ f : ℕ → ℕ, (∀ k < 16, f k < i ∧ Does k (r.step (f k)) ∧
+        needs e (birth (r.perf (f k))) (r.step (f k))) ∧
+      ∀ j k, j < k → k < 16 → f j < f k := by
+  obtain ⟨f, h1, h2⟩ := so_far r h0 i hi 16 (by rw [h]; rfl)
+  exact ⟨f, fun k hk => ⟨(h1 k hk).1, (h1 k hk).2,
+    needs_of (r.taken (f k) (lt_of_lt_of_le (h1 k hk).1 hi))⟩, h2⟩
 
 /-! ## What it tells Rate_Controller -/
 
@@ -174,16 +194,17 @@ sent, as Rate_Controller's port assumes. -/
 theorem begin_infusion_reaches (c : Paths e ep) {eg : SYS.Operation_Thread_Group_i.Env}
     (w : Wiring e eg) (h0 : FromSwitch r) {i : ℕ} (hi : i < n)
     (h : r.step i = BT.Trans.UC1_9c ∨ r.step i = BT.Trans.UC1_15 ∨ r.step i = BT.Trans.UC7 ∨
-      r.step i = BT.Trans.UC5) :
+      r.step i = BT.Trans.UC5 ∨ r.step i = BT.Trans.EC24_check_okay) :
     ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target eg .bi () (birth snd) ∧
       ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives ep.begin_infusion u := by
   obtain ⟨snd, ho, hM⟩ : ∃ snd : Occurrence, Occurs e.begin_infusion (effectiveEnd snd) ∧
       BT.M_UC1_10_display_insert_vial e (birth snd) := by
-    rcases h with h | h | h | h
+    rcases h with h | h | h | h | h
     · exact BT.«sends:UC1_9c.4» e r h0 hi h
     · exact BT.«sends:UC1_15.2» e r h0 hi h
     · exact BT.«sends:UC7.2» e r h0 hi h
     · exact BT.«sends:UC5.2» e r h0 hi h
+    · exact BT.«sends:EC24_check_okay.2» e r h0 hi h
   refine ⟨snd, ?_, c.bi _ ho⟩
   simp only [SYS.Operation_Thread_Group_i.target, w.iPCA_Assertions, w.RxOKAY]
   exact hM
@@ -515,7 +536,7 @@ theorem start_button_acts (c : Paths e ep) (q : Queued ep ep.begin_infusion)
           rp.state (k + 1) = .PumpBasalRate ∧ birth (rp.perf k) = u ∧
             ∃ snd : Occurrence, realOf (GetIn ep.infusion_flow_rate ep.itm ep.value (birth snd)) =
               realOf (Get ep.Rate_Controller ep.BASAL_RATE (birth snd)) := by
-  obtain ⟨snd, hb, u, hu, ha⟩ := begin_infusion_reaches c w h0 hi (.inr h)
+  obtain ⟨snd, hb, u, hu, ha⟩ := begin_infusion_reaches c w h0 hi (.inr (h.imp_right (Or.imp_right .inl)))
   refine ⟨snd, hb, u, hu, fun rp hinit k l => ?_⟩
   rcases l with l | l
   · obtain ⟨h3, h4⟩ := acts (r := rp) l.hk (τ := .sap) l.state trivial l.entered l.since

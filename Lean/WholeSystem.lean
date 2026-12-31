@@ -10,6 +10,8 @@ import PWC
 import MDW
 import RVT
 import ReservoirVolume
+import CRA
+import Inactivity
 import FRC
 import ASG
 import ASW
@@ -37,7 +39,7 @@ subcomponents is correct, and a STOP_PUMP condition reaches the pump's `halt`.  
 together what the other files prove:
 
 - **the threads** (`PCA.lean`, `PBC.lean`, `PC.lean`, `AT.lean`, `DL.lean`, `EL.lean`, `FL.lean`,
-  `PWC.lean`, `MDW.lean`, `FRC.lean`, `ASG.lean`, `ASW.lean`, `CBA.lean`, and since 2026-12-29 `BT.lean`,
+  `PWC.lean`, `MDW.lean`, `FRC.lean`, `ASG.lean`, `ASW.lean`, `CBA.lean`, `RVT.lean`, `CRA.lean`, and `BT.lean`,
   Boss_Thread, written by the SFS Proof Assistant's Correct.py):  every run of each that starts in
   `powerOn` (Boss_Thread, at its power switch) with its assertion true is correct (`PO.Correct`:  each state's assertion holds when it
   is dispatched or left, the invariant at each entry to a complete state, and an execution state is
@@ -65,6 +67,9 @@ together what the other files prove:
 - **the clinician's way to infusing** (`PowerOn.lean`, 2026-12-29):  Boss_Thread infuses only by way of
   every step of UC1, and what it tells Rate_Controller, to prime, to infuse, to stop and to flush,
   arrives there, `RxOKAY` true when it says to infuse;
+- **an inactive clinician** (`Inactivity.lean`, 2026-12-30):  found so before infusion begins,
+  Alarm_Thread and Clinician_Reauthenticator hear of it, and Boss_Thread goes on only once the clinician
+  has been authenticated again;
 - **a low or an empty reservoir** (`ReservoirVolume.lean`, 2026-12-30):  whenever
   Reservoir_Volume_Tracker finds it, what Alarm_Thread's and Boss_Thread's ports assume holds when it
   sends, and the event arrives at both;
@@ -145,6 +150,7 @@ structure Model where
   cba : CBA.Env
   boss : BT.Env
   tracker : RVT.Env
+  reauth : CRA.Env
   /-- the components with subcomponents -/
   genericMedicalFunction : SYS.Generic_Medical_Function_i.Env
   safety : SYS.Safety_i.Env
@@ -200,6 +206,10 @@ structure Model where
   emptyPath : ReservoirVolume.Path tracker.empty_reservoir alarm.empty_res
   lowToBoss : EventConnectionSemantics tracker.low_reservoir boss.low_reservoir
   emptyToBoss : EventConnectionSemantics tracker.empty_reservoir boss.empty_reservoir
+  /-- Boss_Thread's `long_pause`, to Alarm_Thread and to Clinician_Reauthenticator -/
+  pauseWiring : Inactivity.Wiring boss operationThreadGroup pcaFunction
+  pausePath : ReservoirVolume.Path boss.long_pause alarm.long_pause
+  pauseToReauth : EventConnectionSemantics boss.long_pause reauth.long_pause
 
 /-- What it is for the Open PCA Pump to be correct. -/
 structure Correct (M : Model) : Prop where
@@ -264,12 +274,31 @@ structure Correct (M : Model) : Prop where
   tracker : ∀ {n} (r : Run (RVT.machine M.tracker) n),
     (0 < n → r.state 0 = RVT.State.powerOn ∧ RVT.assertion M.tracker .powerOn (birth (r.perf 0))) →
       PO.Correct (RVT.machine M.tracker) r
+  /-- `Clinician_Reauthenticator`:  every run starting in `powerOn` with its assertion true -/
+  reauth : ∀ {n} (r : Run (CRA.machine M.reauth) n),
+    (0 < n → r.state 0 = CRA.State.powerOn ∧ CRA.assertion M.reauth .powerOn (birth (r.perf 0))) →
+      PO.Correct (CRA.machine M.reauth) r
+  /-- found inactive before infusion begins, the clinician must be authenticated again:  until then
+  Boss_Thread does nothing else -/
+  authenticatedAgain : ∀ {n} (r : Run (BT.machine M.boss) n) {i}, i < n →
+    Inactivity.Locked (r.state i) → ¬ Inactivity.Locked (r.state (i + 1)) →
+      PowerOn.Hears M.boss M.boss.authentication_pass (birth (r.perf i))
+  /-- and Alarm_Thread and Clinician_Reauthenticator hear of it -/
+  pauseReaches : ∀ {n} (r : Run (BT.machine M.boss) n),
+    (0 < n → r.state 0 = BT.State.UC1_1_press_power_switch ∧
+      BT.assertion M.boss .UC1_1_press_power_switch (birth (r.perf 0))) →
+    ∀ {i}, i < n → Inactivity.Pauses (r.step i) →
+    ∃ snd : Occurrence,
+      (SYS.PCA_Function_i.target M.pcaFunction .o_s_16 () (birth snd) ∧
+        ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.alarm.long_pause u) ∧
+      (SYS.Operation_Thread_Group_i.target M.operationThreadGroup .relp () (birth snd) ∧
+        ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.reauth.long_pause u)
   /-- a low reservoir, by its reckoning, reaches Alarm_Thread, and Boss_Thread -/
   lowReservoirReaches : ∀ {n} (r : Run (RVT.machine M.tracker) n),
     (0 < n → r.state 0 = RVT.State.powerOn ∧ RVT.assertion M.tracker .powerOn (birth (r.perf 0))) →
     ∀ {i}, i < n → r.step i = RVT.Trans.is_low →
     ∃ snd : Occurrence,
-      (SYS.PCA_Function_i.target M.pcaFunction .o_s_16 () (birth snd) ∧
+      (SYS.PCA_Function_i.target M.pcaFunction .o_s_17 () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.alarm.low_res u) ∧
       (SYS.Operation_Thread_Group_i.target M.operationThreadGroup .blr () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.boss.low_reservoir u)
@@ -278,15 +307,16 @@ structure Correct (M : Model) : Prop where
     (0 < n → r.state 0 = RVT.State.powerOn ∧ RVT.assertion M.tracker .powerOn (birth (r.perf 0))) →
     ∀ {i}, i < n → (r.step i = RVT.Trans.is_empty ∨ r.step i = RVT.Trans.low_is_empty) →
     ∃ snd : Occurrence,
-      (SYS.PCA_Function_i.target M.pcaFunction .o_s_17 () (birth snd) ∧
+      (SYS.PCA_Function_i.target M.pcaFunction .o_s_18 () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.alarm.empty_res u) ∧
       (SYS.Operation_Thread_Group_i.target M.operationThreadGroup .ber () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.boss.empty_reservoir u)
   /-- Boss_Thread infuses only by way of every step of UC1, each with what it waits for -/
   onlyWay : ∀ {n} (r : Run (BT.machine M.boss) n), r.state 0 = BT.State.UC1_1_press_power_switch →
     ∀ {i}, i ≤ n → r.state i = BT.State.UC1_15_continue_basal →
-    16 ≤ i ∧ ∀ k < 16, r.step k = PowerOn.way k ∧
-      PowerOn.needs M.boss (birth (r.perf k)) (PowerOn.way k)
+    ∃ f : ℕ → ℕ, (∀ k < 16, f k < i ∧ PowerOn.Does k (r.step (f k)) ∧
+        PowerOn.needs M.boss (birth (r.perf (f k))) (r.step (f k))) ∧
+      ∀ j k, j < k → k < 16 → f j < f k
   /-- told to infuse, for a prescription found okay and on the start button, `RxOKAY` true, it reaches
   Rate_Controller -/
   beginInfusionReaches : ∀ {n} (r : Run (BT.machine M.boss) n),
@@ -295,7 +325,8 @@ structure Correct (M : Model) : Prop where
     ∀ {i}, i < n → (r.step i = BT.Trans.UC1_9c ∨
       r.step i = BT.Trans.UC1_15 ∨
       r.step i = BT.Trans.UC7 ∨
-      r.step i = BT.Trans.UC5) →
+      r.step i = BT.Trans.UC5 ∨
+      r.step i = BT.Trans.EC24_check_okay) →
     ∃ snd : Occurrence, SYS.Operation_Thread_Group_i.target M.operationThreadGroup .bi () (birth snd) ∧
       ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.pca.begin_infusion u
   /-- the stop button, while infusing, reaches Rate_Controller -/
@@ -709,6 +740,10 @@ theorem OpenPCA_correct (M : Model) : Correct M where
   pwc r hinit := PWC.PWC_correct M.pwc r hinit
   mdw r hinit := MDW.MDW_correct M.mdw r hinit
   tracker r hinit := RVT.RVT_correct M.tracker r hinit
+  reauth r hinit := CRA.CRA_correct M.reauth r hinit
+  authenticatedAgain r _ hi h h' := Inactivity.out_only_by_pass r hi h h'
+  pauseReaches _ hinit _ hi h :=
+    Inactivity.pause_reaches M.pauseWiring M.pausePath M.pauseToReauth hinit hi h
   lowReservoirReaches _ hinit _ hi h :=
     ReservoirVolume.low_reaches M.trackerWiring M.lowPath M.lowToBoss hinit hi h
   emptyReservoirReaches _ hinit _ hi h :=

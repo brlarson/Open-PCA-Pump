@@ -30,7 +30,11 @@ package PCAUseCase {
    *     not to basal (2026-12-29);
    *   - EC5 has no alarm for a memory, processor or thread monitor fault, after which threads can't
    *     be assumed to be operating:  hardware halts the pump, lights the hardware fault indicator
-   *     and logs the fault (2026-12-30).
+   *     and logs the fault (2026-12-30);
+   *   - EC24, inactivity timeout, has a timer:  UC1, EC2, UC9 and UC3 start it when they ask the
+   *     clinician to do something (uc1_5_ask, ...), stop it when it is done, and include EC24 where it
+   *     runs out;  EC24 says what follows:  before infusion, the badge scanned and authenticated
+   *     again, and the step asked for again;  for a bolus, the request dropped (2026-12-30).
    *
    * The exception cases (Requirements 3.2, Exception Cases:  EC1 .. EC24) are use case defs too,
    * the same way, their exception success scenario their steps (EC22's are lettered a .. f, as
@@ -62,12 +66,13 @@ package PCAUseCase {
    *     (include use case ec4 : Power_On_Self_Test_Failure), at the step the stub stands for, or
    *     is that step (UC1's uc1_12, UC9);
    *   - a timer or waiting place with two outcomes is a decide node.
+   * The inactivity timers, and the EC24 they lead to, are not in the maps yet (2026-12-30).
    * Steps are named after the maps' step numbers, which may not be the Requirements':  uc1_4 is
    * UC1.4 (uc1_10, UC1.10a and UC1.10b), uc3_1 is UC3.1, the Requirements' step 3, and ec7_1a is
    * EC7.1a, its item (a).  A map's step that is two here has a suffix (UC8.3, uc8_3_remove and
    * uc8_3_place).  A step no map numbers keeps the Requirements' number, s1, s2, ... :  UC1's s18
    * (the map's UC1.18 is the Flush stub, uc8), UC3's s1 and s2, UC8's s4, s3 and s4 of EC9 to EC12,
-   * and all those of UC7, EC3 to EC5 and EC13 to EC24.
+   * and all those of UC7, EC3 to EC5, EC13 to EC19 and EC22 to EC24.
    * UC1 holds its maps' decisions:  UC1, initialize, operate, exception and terminate's, and the
    * checks that select an exception case (UC1.2's, UC1.9's).  UC1's step 12 is UC9, included, which
    * holds its own check (UC9.3) and EC6:  UC1 decides which of its ends it reached (primed).
@@ -206,15 +211,31 @@ package PCAUseCase {
     then decide check_clinician_authentication {
       doc /* initialize's Check Clinician Authentication */
     }
-      if vars.clinician_authentic then uc1_5;
+      if vars.clinician_authentic then ask_wristband;
       if not vars.clinician_authentic then ec14;
     include use case ec14 : Clinician_Authentication_Failure {
       ref part :>> vars = Normal_Operation::vars;
     }
     then initialization_failure;
-    action uc1_5 { doc /* Clinician scans patient information (wristband) */
+    merge ask_wristband { doc /* EC24 comes back here */ }
+    then action uc1_5_ask { doc /* Clinician is asked to scan the patient's wristband:  the inactivity timer starts */
       // initialize's show:  "Scan Patient Wristband"
-      assign vars.'message' := Scenario_Message::Scan_Patient_Wristband;
+      first start;
+      then assign vars.'message' := Scenario_Message::Scan_Patient_Wristband;
+      then assign vars.inactivity_timer := Awaited_Step::Wristband_Scan;
+      then done;
+    }
+    then decide uc1_5_timer { doc /* the inactivity timer:  the wristband scanned, or 3 minutes since uc1_5_ask
+      * without it */ }
+      if not (vars.inactive_at == Awaited_Step::Wristband_Scan) then uc1_5;
+      if vars.inactive_at == Awaited_Step::Wristband_Scan then ec24_wristband;
+    include use case ec24_wristband : Inactivity_Timeout {
+      ref part :>> vars = Normal_Operation::vars;
+    }
+    then ask_wristband;
+    action uc1_5 { doc /* Clinician scans patient information (wristband) (Exception Case: Inactivity
+      * Timeout):  the timer stops */
+      assign vars.inactivity_timer := Awaited_Step::Nothing;
     }
     then action uc1_6 { doc /* Patient is authenticated to receive medical care (Exception Case:
       * Patient Authentication Failure) */
@@ -222,16 +243,31 @@ package PCAUseCase {
       assign vars.patient_ok := vars.patient_authentic;
     }
     then decide check_patient_authentication { doc /* initialize's Check Patient Authentication */ }
-      if vars.patient_authentic then uc1_7;
+      if vars.patient_authentic then ask_label;
       if not vars.patient_authentic then ec15;
     include use case ec15 : Patient_Authentication_Failure {
       ref part :>> vars = Normal_Operation::vars;
     }
     then initialization_failure;
-    action uc1_7 { doc /* Clinician scans drug information and patient's prescription from drug
-      * container (vial) */
+    merge ask_label { doc /* EC24 comes back here */ }
+    then action uc1_7_ask { doc /* Clinician is asked to scan the drug's label:  the inactivity timer starts */
       // initialize's Show:  "Scan Drug Label"
-      assign vars.'message' := Scenario_Message::Scan_Drug_Label;
+      first start;
+      then assign vars.'message' := Scenario_Message::Scan_Drug_Label;
+      then assign vars.inactivity_timer := Awaited_Step::Label_Scan;
+      then done;
+    }
+    then decide uc1_7_timer { doc /* the inactivity timer:  the label scanned, or 3 minutes since uc1_7_ask
+      * without it */ }
+      if not (vars.inactive_at == Awaited_Step::Label_Scan) then uc1_7;
+      if vars.inactive_at == Awaited_Step::Label_Scan then ec24_label;
+    include use case ec24_label : Inactivity_Timeout {
+      ref part :>> vars = Normal_Operation::vars;
+    }
+    then ask_label;
+    action uc1_7 { doc /* Clinician scans drug information and patient's prescription from drug
+      * container (vial) (Exception Case: Inactivity Timeout):  the timer stops */
+      assign vars.inactivity_timer := Awaited_Step::Nothing;
     }
     then action uc1_8 { doc /* Prescription is authenticated for the patient (Exception Case:
       * Prescription Authentication Failure) */ }
@@ -241,7 +277,7 @@ package PCAUseCase {
     include use case ec16 : Prescription_Authentication_Failure;
     then initialization_failure;
     action uc1_9 { doc /* PCA pump compares prescription with its drug library (Exception Cases:
-      * Drug Library Soft Limit and Drug Library Hard Limit) */ }
+      * Drug Library Soft Limit, which includes Inactivity Timeout, and Drug Library Hard Limit) */ }
     then decide drug_in_library { doc /* UC1.9's OrFork5966 (the UC1.9 drug library check stub) */ }
       if vars.drug_in_library then ec3;
       if not vars.drug_in_library then initialization_failure;
@@ -271,12 +307,26 @@ package PCAUseCase {
       // infusing (UC1.14) need first
       assign vars.Rx_ready := true;
     }
-    then action uc1_10 { doc /* Clinician puts drug vial into the reservoir and closes and locks the
-      * door */
+    then ask_vial;
+    merge ask_vial { doc /* EC24 comes back here */ }
+    then action uc1_10_ask { doc /* Clinician is asked to insert the vial and close the door:  the inactivity timer starts */
+      assign vars.inactivity_timer := Awaited_Step::Door_Closing;
+    }
+    then decide uc1_10_timer { doc /* the inactivity timer:  the door closed, or 3 minutes since uc1_10_ask
+      * without it */ }
+      if not (vars.inactive_at == Awaited_Step::Door_Closing) then uc1_10;
+      if vars.inactive_at == Awaited_Step::Door_Closing then ec24_vial;
+    include use case ec24_vial : Inactivity_Timeout {
+      ref part :>> vars = Normal_Operation::vars;
+    }
+    then ask_vial;
+    action uc1_10 { doc /* Clinician puts drug vial into the reservoir and closes and locks the
+      * door (Exception Case: Inactivity Timeout):  the timer stops */
       // initialize's UC1.10a insert vial and UC1.10b close door (door:=Closed)
       first start;
       then assign vars.vial_inserted := true;
       then assign vars.door_closed := true;
+      then assign vars.inactivity_timer := Awaited_Step::Nothing;
       then done;
     }
     then action uc1_11 { doc /* Clinician attaches infusion tube and needle to pump */
@@ -284,24 +334,40 @@ package PCAUseCase {
       assign vars.tube_attached := true;
     }
     then include use case uc1_12 : Prime_Pump {
-      doc /* Clinician primes pump (Exception Case: Pump Priming Failure) */
-      // the UC1.12 prime stub:  UC9 elaborates this step, and includes EC6
+      doc /* Clinician primes pump (Exception Cases: Pump Priming Failure and Inactivity Timeout) */
+      // the UC1.12 prime stub:  UC9 elaborates this step, and includes EC6 and EC24
       ref part :>> vars = Normal_Operation::vars;
     }
     then decide primed {
       doc /* the UC1.12 prime stub's ends:  UC1.12end (primed in time), or Prime Failed */
     }
       if vars.bad_prime then initialization_failure;
-      if not vars.bad_prime then uc1_13;
-    action uc1_13 { doc /* Clinician inserts infusion needle into patient's vein */
+      if not vars.bad_prime then ask_needle;
+    merge ask_needle { doc /* EC24 comes back here */ }
+    then action uc1_13_ask { doc /* Clinician is asked to insert the needle, then press the
+      * Start button:  the inactivity timer starts */
+      assign vars.inactivity_timer := Awaited_Step::Start_Infusion;
+    }
+    then decide uc1_13_timer { doc /* the inactivity timer:  Start pressed (uc1_14), or 3 minutes since uc1_13_ask
+      * without it */ }
+      if not (vars.inactive_at == Awaited_Step::Start_Infusion) then uc1_13;
+      if vars.inactive_at == Awaited_Step::Start_Infusion then ec24_needle;
+    include use case ec24_needle : Inactivity_Timeout {
+      ref part :>> vars = Normal_Operation::vars;
+    }
+    then ask_needle;
+    action uc1_13 { doc /* Clinician inserts infusion needle into patient's vein (Exception Case:
+      * Inactivity Timeout) */
       // initialize's UC1.13 insert needle
       assign vars.needle_in_vein := true;
     }
     then resume_join;
     merge resume_join { doc /* initialize's resume join:  UC1.20, resuming after stop (UC7) */ }
-    then action uc1_14 { doc /* Clinician presses Start button to begin basal-rate infusion */
+    then action uc1_14 { doc /* Clinician presses Start button to begin basal-rate infusion (Exception
+      * Case: Inactivity Timeout):  the timer stops */
       // initialize's UC1.14 start button
       first start;
+      then assign vars.inactivity_timer := Awaited_Step::Nothing;
       then assign vars.phase := Phase::Operating;
       then assign vars.'message' := Scenario_Message::Infusing_Basal_Rate;
       then assign vars.pump_rate := PumpingMode::Basal;
@@ -525,11 +591,34 @@ package PCAUseCase {
       require constraint { doc /* Resume basal rate infusion */ }
     }
 
+    ref part :>> vars;  // redefined, to be named where EC14 and EC24 are included
+
     first start;
     then action s1 { doc /* Clinician scans own badge */ }
     then action s2 { doc /* Clinician is authenticated to operate PCA pump (Exception Case:
       * Clinician Authentication Failure) */ }
-    then decide choose_duration {
+    then decide check_clinician_authentication { doc /* not in the map */ }
+      if vars.clinician_authentic then uc3_2_ask;
+      if not vars.clinician_authentic then ec14;
+    include use case ec14 : Clinician_Authentication_Failure {
+      doc /* no bolus;  basal rate infusion goes on */
+      ref part :>> vars = Clinician_Requested_Bolus::vars;
+    }
+    then finished;
+    action uc3_2_ask { doc /* Clinician is asked to press the Start button to begin the bolus:  the
+      * inactivity timer starts */
+      assign vars.inactivity_timer := Awaited_Step::Start_Bolus;
+    }
+    then decide uc3_2_timer { doc /* the inactivity timer (not in the map):  Start pressed (uc3_2), or 3
+      * minutes since uc3_2_ask without it */ }
+      if not (vars.inactive_at == Awaited_Step::Start_Bolus) then choose_duration;
+      if vars.inactive_at == Awaited_Step::Start_Bolus then ec24;
+    include use case ec24 : Inactivity_Timeout {
+      doc /* no bolus;  the pump is left at the KVO rate */
+      ref part :>> vars = Clinician_Requested_Bolus::vars;
+    }
+    then finished;
+    decide choose_duration {
       doc /* UC3's OrFork5914:  the clinician chooses a duration, or not (each condition true) */
     }
       if true then uc3_1;
@@ -539,9 +628,11 @@ package PCAUseCase {
     then duration_chosen;
     merge duration_chosen { doc /* UC3's OrJoin5931 */ }
     then action uc3_2 { doc /* Clinician requests bolus infusion on Control Panel, by pressing the
-      * Start Button (Exception Case: Inactivity Timeout).  With a duration outside its limits
-      * (R4.3.0(5), (6)), the bolus is refused, basal rate infusion goes on, and the Control Panel
-      * says so (decided 2026-12-29;  the Requirements and the map don't say) */ }
+      * Start Button (Exception Case: Inactivity Timeout):  the timer stops.  With a duration outside
+      * its limits (R4.3.0(5), (6)), the bolus is refused, basal rate infusion goes on, and the
+      * Control Panel says so (decided 2026-12-29;  the Requirements and the map don't say) */
+      assign vars.inactivity_timer := Awaited_Step::Nothing;
+    }
     then action uc3_3 { doc /* Begin infusing bolus at rate so that prescribed VTBI is infused over
       * the duration selected by the clinician, interrupted by a patient-requested bolus, and
       * resumed
@@ -561,7 +652,7 @@ package PCAUseCase {
       assign vars.pump_rate := PumpingMode::Basal;
     }
     then finished;
-    merge finished { doc /* UC3's ends, pump basal rate and EC13 */ }
+    merge finished { doc /* UC3's ends, pump basal rate and EC13, and EC14's and EC24's */ }
     then done;
   }
 
@@ -803,6 +894,10 @@ package PCAUseCase {
         doc /* If primed in time, tube and needle filled with drug, residual air expelled (the
           * Requirements have UC8's, "Drug Flushed from Pump") */
       }
+      require constraint Still_Not_Infusing {
+        doc /* Infusion still not begun, whether primed, or the clinician was inactive (EC24) */
+        vars.pump_rate == PumpingMode::Off
+      }
       require constraint UC1_12end {
         doc /* UC9's end point UC1.12end (primed in time):  primed */
         not vars.bad_prime implies vars.primed
@@ -812,16 +907,33 @@ package PCAUseCase {
         vars.bad_prime implies not vars.primed
       }
     }
-    ref part :>> vars;  // redefined, to be named where EC6 is included
+    ref part :>> vars;  // redefined, to be named where EC6 and EC24 are included
 
     first start;
-    then action uc9_1 { doc /* Message displayed to start priming */
+    then ask_start;
+    merge ask_start { doc /* EC24 comes back here */ }
+    then action uc9_1 { doc /* Message displayed to start priming:  the inactivity timer starts */
       // UC9's UC9.1 show:  "Prime Pump"
-      assign vars.'message' := Scenario_Message::Prime_Pump;
+      first start;
+      then assign vars.'message' := Scenario_Message::Prime_Pump;
+      then assign vars.inactivity_timer := Awaited_Step::Start_Priming;
+      then done;
     }
-    then action uc9_2 { doc /* Clinician presses Start Button */
+    then decide uc9_2_timer { doc /* the inactivity timer (not in the map):  Start pressed, or 3 minutes
+      * since uc9_1 without it */ }
+      if not (vars.inactive_at == Awaited_Step::Start_Priming) then uc9_2;
+      if vars.inactive_at == Awaited_Step::Start_Priming then ec24;
+    include use case ec24 : Inactivity_Timeout {
+      ref part :>> vars = Prime_Pump::vars;
+    }
+    then ask_start;
+    action uc9_2 { doc /* Clinician presses Start Button (Exception Case: Inactivity Timeout):  the
+      * timer stops */
       // UC9's UC9.2 Clinician presses Start button
-      assign vars.primed := not vars.bad_prime;
+      first start;
+      then assign vars.inactivity_timer := Awaited_Step::Nothing;
+      then assign vars.primed := not vars.bad_prime;
+      then done;
     }
     then action uc9_3 { doc /* Pump drug until Clinician presses Stop Button (time-out Exception
       * Case: Pump Priming Failure) */ }
@@ -885,6 +997,14 @@ package PCAUseCase {
       assume constraint { doc /* Drug library loaded into PCA pump by pharmacy */ }
       require constraint { doc /* Either Clinician sets infusion rate within soft limits, or
         * Clinician explicitly authorizes infusion rate exceeding soft limits */ }
+      assume constraint not_infusing_yet {
+        doc /* nothing is infused before the prescription is checked */
+        vars.pump_rate == PumpingMode::Off
+      }
+      require constraint not_infusing_still {
+        doc /* nor while the clinician decides, or is inactive (EC24) */
+        vars.pump_rate == PumpingMode::Off
+      }
       assume constraint EC2_Soft_Limit {
         doc /* EC2's start point EC2 Soft Limit:  hard_ok */
         vars.hard_ok
@@ -902,8 +1022,15 @@ package PCAUseCase {
 
     // the EC2 map:  EC2.1 check soft limit;  violated, EC2.2 .. EC2.4, then the clinician's
     // decision.  Its two ends are both done (a use case has one):  Rx okay through OrJoin1006,
-    // Soft Limit Rejected after ec2_5_rejected;  UC1 tells them apart by Rx_ok
+    // Soft Limit Rejected after ec2_5_rejected;  UC1 tells them apart by Rx_ok.  Not in the map:  the
+    // inactivity timer, from ec2_2 to ec2_4.  (Boss_Thread, which is not told of the warning, times
+    // the whole check, and has it all done again, not only the soft limits':  what the pump itself
+    // does in it takes little time, and comes out the same.)
+    ref part :>> vars;  // redefined, to be named where EC24 is included
+
     first start;
+    then check_soft_limit;
+    merge check_soft_limit { doc /* EC24 comes back here */ }
     then action ec2_1 { doc /* Detection that entered infusion rate exceeded soft limit of drug
       * library by:  less volume than VTBI Lower Soft limit;  more volume than VTBI Upper Soft
       * limit;
@@ -917,14 +1044,28 @@ package PCAUseCase {
     }
       if vars.soft_limit then ec2_2;
       if not vars.soft_limit then Rx_okay;
-    action ec2_2 { doc /* Warning sound and message on Control Panel and Clinician Console */
+    action ec2_2 { doc /* Warning sound and message on Control Panel and Clinician Console:  the
+      * inactivity timer starts */
       // EC2's EC2.2 Show:  Soft Limit Message
-      assign vars.'message' := Scenario_Message::Rx_Exceeds_Soft_Limit;
+      first start;
+      then assign vars.'message' := Scenario_Message::Rx_Exceeds_Soft_Limit;
+      then assign vars.inactivity_timer := Awaited_Step::Soft_Limit_Answer;
+      then done;
     }
     then action ec2_3 { doc /* Attempt to exceed soft limit recorded in Event Log */ }
-    then action ec2_4 { doc /* Clinician confirms or rejects VTBI or basal rate:  If confirmed,
+    then decide ec2_4_timer { doc /* the inactivity timer:  the clinician's answer, or 3 minutes since
+      * ec2_2 without one */ }
+      if not (vars.inactive_at == Awaited_Step::Soft_Limit_Answer) then ec2_4;
+      if vars.inactive_at == Awaited_Step::Soft_Limit_Answer then ec24;
+    include use case ec24 : Inactivity_Timeout {
+      ref part :>> vars = Drug_Library_Soft_Limit::vars;
+    }
+    then check_soft_limit;
+    action ec2_4 { doc /* Clinician confirms or rejects VTBI or basal rate:  If confirmed,
       * programmed or prescribed rate used for infusion;  if rejected, typical VTBI or basal rate
-      * from Drug Library used for infusion */ }
+      * from Drug Library used for infusion (Exception Case: Inactivity Timeout):  the timer stops */
+      assign vars.inactivity_timer := Awaited_Step::Nothing;
+    }
     then decide approve_soft_limit { doc /* EC2's OrFork973 */ }
       if vars.approve_soft_limit then ec2_5_approved;
       if not vars.approve_soft_limit then ec2_5_rejected;
@@ -1481,11 +1622,22 @@ package PCAUseCase {
       require constraint { doc /* Warning sounded and displayed; pump rate limited to KVO rate */ }
     }
     first start;
-    then action s1 { doc /* Remaining volume of drug falls below a reservoir low limit, either
+    then action ec20_1 { doc /* Remaining volume of drug falls below a reservoir low limit, either
       * measured or determined */ }
-    then action s2 { doc /* Warning sounded and displayed by Control Panel and Clinician Console */ }
-    then action s3 { doc /* Pump rate limited to KVO rate */ }
-    then action s4 { doc /* Occurrence recorded in Fault Log */ }
+    then action ec20_2 { doc /* Warning sounded and displayed by Control Panel and Clinician Console */
+      first start;
+      then fork both { doc /* EC20's AndFork6914 */ }
+        then ec20_2a;
+        then ec20_2b;
+      action ec20_2a { doc /* EC20.2a Warning on Control Panel */ }
+      action ec20_2b { doc /* EC20.2b Warning to Clinician Console */ }
+      first ec20_2a then both_done;
+      first ec20_2b then both_done;
+      join both_done { doc /* EC20's AndJoin6974 */ }
+      then done;
+    }
+    then action ec20_3 { doc /* Pump rate limited to KVO rate */ }
+    then action ec20_4 { doc /* Occurrence recorded in Fault Log */ }
     then done;
   }
 
@@ -1498,11 +1650,22 @@ package PCAUseCase {
       require constraint { doc /* Alarm sounded and displayed; pumping halted */ }
     }
     first start;
-    then action s1 { doc /* Remaining volume of drug falls below a reservoir empty limit, either
+    then action ec21_1 { doc /* Remaining volume of drug falls below a reservoir empty limit, either
       * measured or determined */ }
-    then action s2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */ }
-    then action s3 { doc /* Pumping halted */ }
-    then action s4 { doc /* Occurrence recorded in Fault Log */ }
+    then action ec21_2 { doc /* Alarm sounded and displayed by Control Panel and Clinician Console */
+      first start;
+      then fork both { doc /* EC21's AndFork7277 */ }
+        then ec21_2a;
+        then ec21_2b;
+      action ec21_2a { doc /* EC21.2a Alarm on Control Panel */ }
+      action ec21_2b { doc /* EC21.2b Alarm to Clinician Console */ }
+      first ec21_2a then both_done;
+      first ec21_2b then both_done;
+      join both_done { doc /* EC21's AndJoin7299 */ }
+      then done;
+    }
+    then action ec21_3 { doc /* Pumping halted */ }
+    then action ec21_4 { doc /* Occurrence recorded in Fault Log */ }
     then done;
   }
 
@@ -1549,35 +1712,145 @@ package PCAUseCase {
     then done;
   }
 
-  use case def <EC24> Inactivity_Timeout {
+  use case def <EC24> Inactivity_Timeout :> Scenario_Use_Case {
     doc /* Inactivity following clinician authentication indicates that the clinician may have been
-      * called away, thus requiring re-authentication. */
+      * called away, thus requiring re-authentication.
+      *
+      * The timer runs in the use case that includes this one, once for each step it awaits.  Its limit
+      * is T_to = 3 minutes (iPCA_Properties::Inactivity_Timeout_s).  It is
+      *
+      *   started when the clinician is asked to      stopped by             included, if it runs out, at
+      *   scan the wristband (UC1's uc1_5_ask)        the scan (uc1_5)       UC1's ec24_wristband
+      *   scan the drug's label (uc1_7_ask)           the scan (uc1_7)       UC1's ec24_label
+      *   answer a soft limit (EC2's ec2_2)           the answer (ec2_4)     EC2's ec24
+      *   insert the vial, close the door             the door's closing
+      *     (uc1_10_ask)                                (uc1_10)             UC1's ec24_vial
+      *   press Start to prime (UC9's uc9_1)          pressing Start         UC9's ec24
+      *                                                 (uc9_2)
+      *   insert the needle, press Start              pressing Start
+      *     (uc1_13_ask)                                (uc1_14)             UC1's ec24_needle
+      *   press Start to begin a bolus                pressing Start
+      *     (UC3's uc3_2_ask)                           (uc3_2)              UC3's ec24
+      *
+      * vars.inactivity_timer is the step it was started for, Nothing once stopped;  vars.inactive_at,
+      * the step at which it runs out. */
     subject pump : PCA_Pump_System;
     actor clinician : Clinician;
     objective {
       assume constraint { doc /* clinician authenticated and action expected */ }
+      assume constraint timer_ran_out {
+        doc /* The timer was started for a step, not stopped, and ran out */
+        not (vars.inactivity_timer == Awaited_Step::Nothing) and
+          vars.inactive_at == vars.inactivity_timer
+      }
+      assume constraint not_infusing {
+        doc /* Before infusion:  the pump is off */
+        not (vars.inactivity_timer == Awaited_Step::Start_Bolus) implies
+          vars.pump_rate == PumpingMode::Off
+      }
       require constraint { doc /* require new clinician authentication */ }
+      require constraint authenticated_again {
+        doc /* Before infusion:  a clinician was authenticated again, and the pump is still off.  Then
+          * the step interrupted is asked for again */
+        not (vars.inactivity_timer == Awaited_Step::Start_Bolus) implies
+          (vars.clinician_authentic and vars.pump_rate == PumpingMode::Off)
+      }
+      require constraint bolus_dropped {
+        doc /* Clinician-requested bolus:  the request is dropped, and the pump is at the KVO rate */
+        vars.inactivity_timer == Awaited_Step::Start_Bolus implies
+          vars.pump_rate == PumpingMode::KVO
+      }
     }
+
+    // the Requirements have s1 only;  the rest is the design's (2026-12-29 for the bolus, 2026-12-30
+    // before infusion;  RA(4), RA(7)).  No map has it yet
     first start;
-    then action s1 { doc /* During initialization, following clinician authentication (UC1.4) and
-      * before start of infusion (UC1.14), following clinician
-      * authentication for clinician requested bolus (UC3.2) and before its commencement, (UC3.5)
-      * inactivity of T_to = 3 minutes will require new clinician authentication. */ }
-      // the long pause warning, and the KVO rate if it was a bolus, are RA(4)'s and R5.4.1(2)'s
+    then action s1 {
+      doc /* During initialization, following clinician authentication (UC1.4) and
+        * before start of infusion (UC1.14), following clinician
+        * authentication for clinician requested bolus (UC3.2) and before its commencement, (UC3.5)
+        * inactivity of T_to = 3 minutes will require new clinician authentication:  the timer has run
+        * out */
+    }
+    then action s2 {
+      doc /* Long pause warning issued, and "inactivity timeout" displayed for 3 seconds.  A pump that is
+        * infusing goes to the KVO rate (R5.4.1(2)'s table);  before infusion it stays off.  The
+        * warning is recorded in the Fault Log, and, before infusion, the timeout in the Event Log */
+      first start;
+      then assign vars.'message' := Scenario_Message::Inactivity_Timeout;
+      then if vars.inactivity_timer == Awaited_Step::Start_Bolus { assign vars.pump_rate := PumpingMode::KVO; }
+      then done;
+    }
+    then decide what_was_awaited { doc /* a bolus, or a step before infusion */ }
+      if vars.inactivity_timer == Awaited_Step::Start_Bolus then s6;
+      if not (vars.inactivity_timer == Awaited_Step::Start_Bolus) then ask_for_badge;
+
+    // before infusion:  the clinician must be authenticated again
+    merge ask_for_badge { doc /* there is no other way out than s5 */ }
+    then action s3 { doc /* Clinician is asked to scan own badge:  the badge scan timer, 1 minute,
+      * starts */
+      assign vars.'message' := Scenario_Message::Scan_Your_Badge;
+    }
+    then wait_for_badge;
+    merge wait_for_badge;
+    then decide badge_scan_timer { doc /* the badge scanned, or 1 minute without it (RA(7)) */ }
+      if vars.badge_scanned then s4;
+      if not vars.badge_scanned then s3_rescan;
+    action s3_rescan { doc /* "Scan badge, or check the scanner" displayed, and the scanner told to scan
+      * again, as at UC1.3:  the badge scan timer starts again */
+      assign vars.'message' := Scenario_Message::Scan_Badge_Or_Check_Scanner;
+    }
+    then wait_for_badge;
+    action s4 { doc /* Clinician is authenticated to operate PCA pump */ }
+    then decide check_clinician_authentication { doc /* authenticated;  or refused, or no answer from the
+      * security subsystem for 3 minutes */ }
+      if vars.clinician_authentic then s5;
+      if not vars.clinician_authentic then s4_failed;
+    action s4_failed { doc /* If refused, "clinician not authenticated" displayed for 3 seconds */
+      assign vars.'message' := Scenario_Message::Clinician_Not_Authenticated;
+    }
+    then ask_for_badge;
+    action s5 {
+      doc /* The authentication is recorded in the Event Log, and the step interrupted is asked for again,
+        * which starts its timer again.  What was done between s2 and s5, by no one authenticated, does
+        * not count:  a scan is not taken for the wristband's or the label's;  a soft limit's question
+        * was dropped at s2, and is asked again;  a door closed must be opened and closed again;  Start,
+        * pressed, neither primed nor infused, and must be pressed again */
+      // inactive_at:  that timer may run out again, or another's
+      assign vars.inactive_at := Awaited_Step::Nothing;
+    }
+    then ended;
+
+    // clinician-requested bolus
+    action s6 { doc /* The request is dropped, and the pump stays at the KVO rate, from which the Start
+      * button does not resume the basal rate.  Another request, once at the basal rate again, needs
+      * another authentication (UC3's s1 and s2) */
+      assign vars.inactive_at := Awaited_Step::Nothing;
+    }
+    then ended;
+    merge ended;
     then done;
   }
 
   // ---------------------------------------------------------------- use case steps' exception
   // cases
-  // each step that names an exception case depends on it
+  // each step that names an exception case depends on it, for tracing only:  the branch to it is where
+  // the use case includes it (UC1's ec4, UC3's ec24, ...)
 
   dependency from Normal_Operation::uc1_1 to Power_On_Self_Test_Failure;
   dependency from Normal_Operation::uc1_2 to Sound_Failure;
   dependency from Normal_Operation::uc1_4 to Clinician_Authentication_Failure;
+  dependency from Normal_Operation::uc1_5 to Inactivity_Timeout;
   dependency from Normal_Operation::uc1_6 to Patient_Authentication_Failure;
+  dependency from Normal_Operation::uc1_7 to Inactivity_Timeout;
   dependency from Normal_Operation::uc1_8 to Prescription_Authentication_Failure;
   dependency from Normal_Operation::uc1_9 to Drug_Library_Soft_Limit, Drug_Library_Hard_Limit;
-  dependency from Normal_Operation::uc1_12 to Pump_Priming_Failure;
+  dependency from Drug_Library_Soft_Limit::ec2_4 to Inactivity_Timeout;
+  dependency from Normal_Operation::uc1_10 to Inactivity_Timeout;
+  dependency from Normal_Operation::uc1_12 to Pump_Priming_Failure, Inactivity_Timeout;
+  dependency from Prime_Pump::uc9_2 to Inactivity_Timeout;
+  dependency from Normal_Operation::uc1_13 to Inactivity_Timeout;
+  dependency from Normal_Operation::uc1_14 to Inactivity_Timeout;
   dependency from Patient_Requested_Bolus::uc2_2 to Bolus_Request_Too_Soon;
   dependency from Patient_Requested_Bolus::uc2_3 to Maximum_Safe_Dose;
   dependency from Clinician_Requested_Bolus::s2 to Clinician_Authentication_Failure;

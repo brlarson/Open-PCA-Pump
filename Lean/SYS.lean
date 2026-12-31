@@ -14,7 +14,7 @@ set_option linter.unusedVariables false
 Written by the SFS Proof Assistant's `Composite.py` from `SYS_0.po`, its obligations proved in
 `SYS_0.lean`:  regenerate it, rather than edit it, when they change.
 
-Each component with a connection obligation (9, 61 connections) is correct, as
+Each component with a connection obligation (9, 64 connections) is correct, as
 `PO.Composite` says (VCgen's compositional VCs):  at every instant, what each connection's source
 end asserts -- a subcomponent's guaranty, with its assumptions, or a value sent -- its target end
 may rely on -- the connected subcomponent's assumption, or the value expected.  For each:
@@ -283,11 +283,22 @@ structure Env where
   patient_request_too_soon : Occurrence
   prescription : Occurrence
   CLINICIAN_APPROVED_SOFT_LIMIT : KerML.Root.Element
+  authentication_pass : Occurrence
+  LONG_PAUSE : KerML.Root.Element
+  pumping_mode : Occurrence
+  Rate_Controller : Occurrence
+  check_prescription : Occurrence
+  display_message : Occurrence
+  empty_reservoir : Occurrence
+  low_reservoir : Occurrence
+  prescription_okay : Occurrence
+  NEW_EVENT_RECORD : KerML.Root.Element
+  log_event : Occurrence
   LOW_RESERVOIR : KerML.Root.Element
+  EMPTY_RESERVOIR : KerML.Root.Element
   volume : KerML.Root.Element
   reservoir_tracker : Occurrence
   Low_Reservoir_Volume : KerML.Root.Element
-  EMPTY_RESERVOIR : KerML.Root.Element
   Empty_Reservoir_Volume : KerML.Root.Element
   num_samples : KerML.Root.Element
   upstream_flow_rate : Occurrence
@@ -317,7 +328,6 @@ structure Env where
   BOLUS_UNDER_INFUSION : KerML.Root.Element
   SQUARE_UNDER_INFUSION : KerML.Root.Element
   INPUT_NEEDED : KerML.Root.Element
-  LONG_PAUSE : KerML.Root.Element
   DRUG_NOT_IN_LIBRARY : KerML.Root.Element
   HARD_LIMIT_VIOLATED : KerML.Root.Element
   Minimum_Power_Voltage : KerML.Root.Element
@@ -368,7 +378,6 @@ structure Env where
   issued_basal_under : KerML.Root.Element
   issued_bolus_under : KerML.Root.Element
   issued_square_bolus_under : KerML.Root.Element
-  pumping_mode : Occurrence
   TM_FAIL : KerML.Root.Element
   RAM_FAIL : KerML.Root.Element
   ROM_FAIL : KerML.Root.Element
@@ -387,35 +396,39 @@ structure Env where
 /-- Its connections with a VC (one whose target end asserts nothing is trivially true). -/
 inductive Conn
   /-- `security_subsystem.crypto_control.prescription to operation_subsystem.operation_process.operation_threads.prescription_checker.prescription` -/
-  | cryp_o_sec_9
+  | cryp_o_sec_10
   /-- `security_subsystem.crypto_control.prescription to operation_subsystem.operation_process.operation_threads.prescription_checker.prescription` -/
-  | cryp_o_sec_9_value
+  | cryp_o_sec_10_value
   /-- `security_subsystem.crypto_control.prescription to operation_subsystem.operation_process.operation_threads.prescription_checker.prescription` -/
-  | cryp_o_sec_11
+  | cryp_o_sec_12
   /-- `security_subsystem.crypto_control.prescription to operation_subsystem.operation_process.operation_threads.prescription_checker.prescription` -/
-  | cryp_o_sec_11_value
+  | cryp_o_sec_12_value
   /-- `communication_subsystem.from_maintenance.load_drug_library to operation_subsystem.operation_process.drug_library.load_drug_library` -/
   | mo_t_c_1_value
   /-- `operation_subsystem.operation_process.operation_threads.patient_bolus_checker.patient_request_not_too_soon to gui_subsystem.control_panel.ui_process.ui_thread.patient_request_not_too_soon` -/
-  | o_g_8
-  /-- `operation_subsystem.operation_process.operation_threads.patient_bolus_checker.patient_request_too_soon to gui_subsystem.control_panel.ui_process.ui_thread.patient_request_too_soon` -/
   | o_g_9
-  /-- `operation_subsystem.operation_process.operation_threads.rate_controller.bolus_refused to gui_subsystem.control_panel.ui_process.ui_thread.bolus_refused` -/
+  /-- `operation_subsystem.operation_process.operation_threads.patient_bolus_checker.patient_request_too_soon to gui_subsystem.control_panel.ui_process.ui_thread.patient_request_too_soon` -/
   | o_g_10
+  /-- `operation_subsystem.operation_process.operation_threads.rate_controller.bolus_refused to gui_subsystem.control_panel.ui_process.ui_thread.bolus_refused` -/
+  | o_g_11
   /-- `gui_subsystem.control_panel.ui_process.ui_thread.confirm_soft_limit_exception to operation_subsystem.operation_process.operation_threads.prescription_checker.confirm_soft_limit_exception` -/
-  | o_g_20
+  | o_g_21
   /-- `gui_subsystem.control_panel.ui_process.ui_thread.reject_soft_limit_exception to operation_subsystem.operation_process.operation_threads.prescription_checker.reject_soft_limit_exception` -/
-  | o_g_22
+  | o_g_23
   /-- `operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate to safety_subsystem.from_operation.infusion_flow_rate` -/
   | o_s_1_value
   /-- `operation_subsystem.operation_process.operation_threads.patient_bolus_checker.bolus_withheld to safety_subsystem.from_operation.bolus_withheld` -/
   | o_s_6
   /-- `operation_subsystem.operation_process.operation_threads.rate_controller.Pumping_Mode to safety_subsystem.from_operation.Pumping_Mode` -/
   | o_s_9_value
-  /-- `operation_subsystem.operation_process.operation_threads.reservoir_tracker.low_reservoir to safety_subsystem.from_operation.low_reservoir` -/
+  /-- `operation_subsystem.operation_process.operation_threads.bolus_authorizer.long_pause to safety_subsystem.from_operation.long_pause` -/
+  | o_s_15
+  /-- `operation_subsystem.operation_process.operation_threads.boss.long_pause to safety_subsystem.from_operation.long_pause` -/
   | o_s_16
-  /-- `operation_subsystem.operation_process.operation_threads.reservoir_tracker.empty_reservoir to safety_subsystem.from_operation.empty_reservoir` -/
+  /-- `operation_subsystem.operation_process.operation_threads.reservoir_tracker.low_reservoir to safety_subsystem.from_operation.low_reservoir` -/
   | o_s_17
+  /-- `operation_subsystem.operation_process.operation_threads.reservoir_tracker.empty_reservoir to safety_subsystem.from_operation.empty_reservoir` -/
+  | o_s_18
   /-- `operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate to sensors_actuators.pump.rate` -/
   | o_sa_1_value
   /-- `sensors_actuators.button.request_bolus to operation_subsystem.operation_process.operation_threads.patient_bolus_checker.patient_button_request` -/
@@ -439,21 +452,23 @@ inductive Conn
 
 /-- The type of the value each connection carries (`Unit` for an event or a guaranty). -/
 def Val : Conn → Type
-  | .cryp_o_sec_9 => Unit
-  | .cryp_o_sec_9_value => Set Item
-  | .cryp_o_sec_11 => Unit
-  | .cryp_o_sec_11_value => Set Item
+  | .cryp_o_sec_10 => Unit
+  | .cryp_o_sec_10_value => Set Item
+  | .cryp_o_sec_12 => Unit
+  | .cryp_o_sec_12_value => Set Item
   | .mo_t_c_1_value => Set Item
-  | .o_g_8 => Unit
   | .o_g_9 => Unit
   | .o_g_10 => Unit
-  | .o_g_20 => Unit
-  | .o_g_22 => Unit
+  | .o_g_11 => Unit
+  | .o_g_21 => Unit
+  | .o_g_23 => Unit
   | .o_s_1_value => ℝ
   | .o_s_6 => Unit
   | .o_s_9_value => Set Item
+  | .o_s_15 => Unit
   | .o_s_16 => Unit
   | .o_s_17 => Unit
+  | .o_s_18 => Unit
   | .o_sa_1_value => ℝ
   | .o_sa_5 => Unit
   | .o_sa_7_value => ℝ
@@ -467,19 +482,19 @@ def Val : Conn → Type
 
 /-- Each connection's source end's assertion (its theorem's `P`). -/
 def source (e : Env) : (k : Conn) → Val k → Condition
-  | .cryp_o_sec_9, _ => fun condNow =>
+  | .cryp_o_sec_10, _ => fun condNow =>
     Assert.DSLEq.eq (interpValAt (featureAccess (featureAccess (featureAccess e.cryp_o_sec e.itm)
     e.value) e.code).valueAt condNow) (Get e.iPCA_Assertions e.DRUG_CODE condNow)
-  | .cryp_o_sec_9_value, val => fun condNow =>
+  | .cryp_o_sec_10_value, val => fun condNow =>
     Assert.DSLEq.eq (show Set Item from val) (Get e.iPCA_Assertions e.PATIENT_PRESCRIPTION condNow)
-  | .cryp_o_sec_11, _ => fun condNow =>
+  | .cryp_o_sec_12, _ => fun condNow =>
     Assert.DSLEq.eq (interpValAt (featureAccess (featureAccess (featureAccess e.cryp_o_sec e.itm)
     e.value) e.code).valueAt condNow) (Get e.iPCA_Assertions e.DRUG_CODE condNow)
-  | .cryp_o_sec_11_value, val => fun condNow =>
+  | .cryp_o_sec_12_value, val => fun condNow =>
     Assert.DSLEq.eq (show Set Item from val) (Get e.iPCA_Assertions e.PATIENT_PRESCRIPTION condNow)
   | .mo_t_c_1_value, val => fun condNow =>
     Assert.DSLEq.eq (show Set Item from val) (Get e.iPCA_Assertions e.DRUG_LIBRARY condNow)
-  | .o_g_8, _ => fun condNow =>
+  | .o_g_9, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.patient_bolus_checker e.last_patient_bolus condNow)
     (Get e.iPCA_Assertions e.LAST_PATIENT_BOLUS condNow)) (Assert.DSLAnd.conj (interpAt
     (Assert.DSLCond.toCond e.patient_button_request) condNow → Assert.DSLEq.eq (Get
@@ -501,7 +516,7 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Assert.DSLLt.lt (realOf (Get e.iPCA_Assertions e.MAX_DRUG_PER_HOUR condNow)) (realOf (Get
     e.iPCA_Assertions e.DRUG_IN_LAST_HOUR condNow) + realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
     condNow)))))))))))))
-  | .o_g_9, _ => fun condNow =>
+  | .o_g_10, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.patient_bolus_checker e.last_patient_bolus condNow)
     (Get e.iPCA_Assertions e.LAST_PATIENT_BOLUS condNow)) (Assert.DSLAnd.conj (interpAt
     (Assert.DSLCond.toCond e.patient_button_request) condNow → Assert.DSLEq.eq (Get
@@ -524,7 +539,7 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     e.patient_bolus_checker e.last_patient_bolus condNow))) (Assert.DSLLe.le (seconds condNow -
     realOf (Get e.patient_bolus_checker e.MINIMUM_TIME_BETWEEN_BOLUS condNow)) (seconds (instantOf
     (Get e.patient_bolus_checker e.last_patient_bolus condNow))))))))))))))
-  | .o_g_10, _ => fun condNow =>
+  | .o_g_11, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (Get e.iPCA_Assertions
     e.LAST_ACTION_A condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.rate_controller
     e.square_duration condNow)) (realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow)))
@@ -568,7 +583,7 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow))) (Assert.DSLLe.le (realOf (Get
     e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow)) (realOf (Get e.iPCA_Properties
     e.Maximum_Bolus_Duration condNow)))))))))))))))))))))))))))
-  | .o_g_20, _ => fun condNow =>
+  | .o_g_21, _ => fun condNow =>
     Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow →
     e.PATIENT_REQUEST_NOT_TOO_SOON condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
     e.patient_request_too_soon) condNow → Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
@@ -585,7 +600,7 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     condNow)))))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.prescription e.itm e.value condNow)
     (Get e.iPCA_Assertions e.PATIENT_PRESCRIPTION condNow)) (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem))))
-  | .o_g_22, _ => fun condNow =>
+  | .o_g_23, _ => fun condNow =>
     Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.patient_request_not_too_soon) condNow →
     e.PATIENT_REQUEST_NOT_TOO_SOON condNow) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
     e.patient_request_too_soon) condNow → Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions
@@ -739,7 +754,37 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode" "Clinician_Bolus" else if
     Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "StartPriming") then
     enumItem "PumpingMode" "Priming" else enumItem "PumpingMode" "Basal")))))))))))))))))))))))
+  | .o_s_15, _ => fun condNow =>
+    Assert.DSLAnd.conj (TimedOut {e.authentication_pass} (180.0 : ℝ) condNow → Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
+    e.pumping_mode e.itm e.value condNow) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "StopButton"))
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming")))
+    then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOalarm"))
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "TooMuchJuice")))
+    then enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem
+    "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode" "Clinician_Bolus" else if
+    Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "StartPriming") then
+    enumItem "PumpingMode" "Priming" else enumItem "PumpingMode" "Basal")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem))
   | .o_s_16, _ => fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.NEW_EVENT_RECORD condNow) (GetIn
+    e.log_event e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLOr.disj (TimedOut
+    {e.display_message} (180.0 : ℝ) condNow) (TimedOut {e.check_prescription} (180.0 : ℝ) condNow) →
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem) (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.prescription_okay) condNow → Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.low_reservoir) condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LOW_RESERVOIR condNow) trueItem) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.empty_reservoir) condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions e.EMPTY_RESERVOIR condNow)
+    trueItem) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem)))))
+  | .o_s_17, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LOW_RESERVOIR condNow) trueItem ↔
     Assert.DSLLt.lt (realOf (Get e.reservoir_tracker e.volume condNow)) (realOf (Get
     e.iPCA_Properties e.Low_Reservoir_Volume condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
@@ -754,7 +799,7 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     condNow)) (1e-6 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
     e.Empty_Reservoir_Volume condNow)) (5e-7 : ℝ)) (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.LOW_RESERVOIR condNow) trueItem)))))))
-  | .o_s_17, _ => fun condNow =>
+  | .o_s_18, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LOW_RESERVOIR condNow) trueItem ↔
     Assert.DSLLt.lt (realOf (Get e.reservoir_tracker e.volume condNow)) (realOf (Get
     e.iPCA_Properties e.Low_Reservoir_Volume condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
@@ -1024,36 +1069,36 @@ def source (e : Env) : (k : Conn) → Val k → Condition
 
 /-- Each connection's target end's assertion (its theorem's `Q`). -/
 def target (e : Env) : (k : Conn) → Val k → Condition
-  | .cryp_o_sec_9, _ => fun condNow =>
+  | .cryp_o_sec_10, _ => fun condNow =>
     Assert.DSLEq.eq (interpValAt (featureAccess (featureAccess (featureAccess e.cryp_o_sec e.itm)
     e.value) e.code).valueAt condNow) (Get e.iPCA_Assertions e.DRUG_CODE condNow)
-  | .cryp_o_sec_9_value, val => fun condNow =>
+  | .cryp_o_sec_10_value, val => fun condNow =>
     Assert.DSLEq.eq (show Set Item from val) (Get e.iPCA_Assertions e.PATIENT_PRESCRIPTION condNow)
-  | .cryp_o_sec_11, _ => fun condNow =>
+  | .cryp_o_sec_12, _ => fun condNow =>
     Assert.DSLEq.eq (interpValAt (featureAccess (featureAccess (featureAccess e.cryp_o_sec e.itm)
     e.value) e.code).valueAt condNow) (Get e.iPCA_Assertions e.DRUG_CODE condNow)
-  | .cryp_o_sec_11_value, val => fun condNow =>
+  | .cryp_o_sec_12_value, val => fun condNow =>
     Assert.DSLEq.eq (show Set Item from val) (Get e.iPCA_Assertions e.PATIENT_PRESCRIPTION condNow)
   | .mo_t_c_1_value, val => fun condNow =>
     Assert.DSLEq.eq (show Set Item from val) (Get e.iPCA_Assertions e.DRUG_LIBRARY condNow)
-  | .o_g_8, _ => fun condNow =>
-    e.PATIENT_REQUEST_NOT_TOO_SOON condNow
   | .o_g_9, _ => fun condNow =>
+    e.PATIENT_REQUEST_NOT_TOO_SOON condNow
+  | .o_g_10, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.PATIENT_BUTTON_REQUEST condNow)
     trueItem) (Assert.DSLAnd.conj (e.PATIENT_REQUEST_NOT_TOO_SOON (instantOf (Get e.iPCA_Assertions
     e.LAST_PATIENT_BOLUS condNow))) (Assert.DSLLe.le (seconds condNow - realOf (Get
     e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow)) (seconds (instantOf (Get
     e.iPCA_Assertions e.LAST_PATIENT_BOLUS condNow)))))
-  | .o_g_10, _ => fun condNow =>
+  | .o_g_11, _ => fun condNow =>
     Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLt.lt (0 : ℕ) (realOf (Get e.iPCA_Assertions
     e.SQUARE_BOLUS_DURATION condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (Get
     e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS condNow)) (realOf (Get e.iPCA_Assertions
     e.SQUARE_BOLUS_DURATION condNow))) (Assert.DSLLe.le (realOf (Get e.iPCA_Assertions
     e.SQUARE_BOLUS_DURATION condNow)) (realOf (Get e.iPCA_Properties e.Maximum_Bolus_Duration
     condNow)))))
-  | .o_g_20, _ => fun condNow =>
+  | .o_g_21, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem
-  | .o_g_22, _ => fun condNow =>
+  | .o_g_23, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.CLINICIAN_APPROVED_SOFT_LIMIT condNow) falseItem
   | .o_s_1_value, val => fun condNow =>
     Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
@@ -1103,9 +1148,13 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
     condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
     enumItem "PumpingMode" "Basal")
+  | .o_s_15, _ => fun condNow =>
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem
   | .o_s_16, _ => fun condNow =>
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LOW_RESERVOIR condNow) trueItem
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem
   | .o_s_17, _ => fun condNow =>
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LOW_RESERVOIR condNow) trueItem
+  | .o_s_18, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.EMPTY_RESERVOIR condNow) trueItem
   | .o_sa_1_value, val => fun condNow =>
     Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
@@ -1243,24 +1292,18 @@ theorem vcs (e : Env) :
     (composite e).VCs where
   connection k v t h := by
     cases k with
-    | cryp_o_sec_9 =>
-      exact SYS_0.PCA_Function.i.cryp_o_sec_9 e.itm e.value e.code e.cryp_o_sec e.DRUG_CODE
+    | cryp_o_sec_10 =>
+      exact SYS_0.PCA_Function.i.cryp_o_sec_10 e.itm e.value e.code e.cryp_o_sec e.DRUG_CODE
         e.iPCA_Assertions t h
-    | cryp_o_sec_9_value =>
-      exact SYS_0.PCA_Function.i.cryp_o_sec_9_value v e.PATIENT_PRESCRIPTION e.iPCA_Assertions t h
-    | cryp_o_sec_11 =>
-      exact SYS_0.PCA_Function.i.cryp_o_sec_11 e.itm e.value e.code e.cryp_o_sec e.DRUG_CODE
+    | cryp_o_sec_10_value =>
+      exact SYS_0.PCA_Function.i.cryp_o_sec_10_value v e.PATIENT_PRESCRIPTION e.iPCA_Assertions t h
+    | cryp_o_sec_12 =>
+      exact SYS_0.PCA_Function.i.cryp_o_sec_12 e.itm e.value e.code e.cryp_o_sec e.DRUG_CODE
         e.iPCA_Assertions t h
-    | cryp_o_sec_11_value =>
-      exact SYS_0.PCA_Function.i.cryp_o_sec_11_value v e.PATIENT_PRESCRIPTION e.iPCA_Assertions t h
+    | cryp_o_sec_12_value =>
+      exact SYS_0.PCA_Function.i.cryp_o_sec_12_value v e.PATIENT_PRESCRIPTION e.iPCA_Assertions t h
     | mo_t_c_1_value =>
       exact SYS_0.PCA_Function.i.mo_t_c_1_value v e.DRUG_LIBRARY e.iPCA_Assertions t h
-    | o_g_8 =>
-      exact SYS_0.PCA_Function.i.o_g_8 e.PATIENT_REQUEST_NOT_TOO_SOON e.patient_button_request
-        e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS e.last_patient_bolus
-        e.patient_bolus_checker e.LAST_PATIENT_BOLUS e.itm e.value e.minimum_time_between_bolus
-        e.bolus_allowed e.vtbi e.PRESCRIBED_VTBI e.max_drug_per_hour e.MAX_DRUG_PER_HOUR
-        e.drug_in_last_hour e.DRUG_IN_LAST_HOUR t (e.assume t) h
     | o_g_9 =>
       exact SYS_0.PCA_Function.i.o_g_9 e.PATIENT_REQUEST_NOT_TOO_SOON e.patient_button_request
         e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS e.last_patient_bolus
@@ -1268,7 +1311,13 @@ theorem vcs (e : Env) :
         e.bolus_allowed e.vtbi e.PRESCRIBED_VTBI e.max_drug_per_hour e.MAX_DRUG_PER_HOUR
         e.drug_in_last_hour e.DRUG_IN_LAST_HOUR t (e.assume t) h
     | o_g_10 =>
-      exact SYS_0.PCA_Function.i.o_g_10 e.PATIENT_REQUEST_NOT_TOO_SOON e.at_max_drug_per_hour
+      exact SYS_0.PCA_Function.i.o_g_10 e.PATIENT_REQUEST_NOT_TOO_SOON e.patient_button_request
+        e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS e.last_patient_bolus
+        e.patient_bolus_checker e.LAST_PATIENT_BOLUS e.itm e.value e.minimum_time_between_bolus
+        e.bolus_allowed e.vtbi e.PRESCRIBED_VTBI e.max_drug_per_hour e.MAX_DRUG_PER_HOUR
+        e.drug_in_last_hour e.DRUG_IN_LAST_HOUR t (e.assume t) h
+    | o_g_11 =>
+      exact SYS_0.PCA_Function.i.o_g_11 e.PATIENT_REQUEST_NOT_TOO_SOON e.at_max_drug_per_hour
         e.begin_infusion e.patient_request_not_too_soon e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions
         e.MINIMUM_TIME_BETWEEN_BOLUS e.la e.rate_controller e.LAST_ACTION_A e.square_duration
         e.SQUARE_BOLUS_DURATION e.RxOKAY e.Samples_Per_Hour e.iPCA_Properties e.Period
@@ -1276,14 +1325,14 @@ theorem vcs (e : Env) :
         e.SQUARE_BOLUS_RATE e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi
         e.minimum_time_between_bolus e.Prime_Rate e.Max_Rate e.Maximum_Bolus_Duration e.KVO_Rate t
         (e.assume t) h
-    | o_g_20 =>
-      exact SYS_0.PCA_Function.i.o_g_20 e.PATIENT_REQUEST_NOT_TOO_SOON e.bolus_refused
+    | o_g_21 =>
+      exact SYS_0.PCA_Function.i.o_g_21 e.PATIENT_REQUEST_NOT_TOO_SOON e.bolus_refused
         e.patient_request_not_too_soon e.patient_request_too_soon e.PATIENT_BUTTON_REQUEST
         e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS e.LAST_PATIENT_BOLUS e.SQUARE_BOLUS_DURATION
         e.Maximum_Bolus_Duration e.iPCA_Properties e.itm e.value e.prescription
         e.PATIENT_PRESCRIPTION e.CLINICIAN_APPROVED_SOFT_LIMIT t (e.assume t) h
-    | o_g_22 =>
-      exact SYS_0.PCA_Function.i.o_g_22 e.PATIENT_REQUEST_NOT_TOO_SOON e.bolus_refused
+    | o_g_23 =>
+      exact SYS_0.PCA_Function.i.o_g_23 e.PATIENT_REQUEST_NOT_TOO_SOON e.bolus_refused
         e.patient_request_not_too_soon e.patient_request_too_soon e.PATIENT_BUTTON_REQUEST
         e.iPCA_Assertions e.MINIMUM_TIME_BETWEEN_BOLUS e.LAST_PATIENT_BOLUS e.SQUARE_BOLUS_DURATION
         e.Maximum_Bolus_Duration e.iPCA_Properties e.itm e.value e.prescription
@@ -1312,13 +1361,20 @@ theorem vcs (e : Env) :
         e.SQUARE_BOLUS_RATE e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi
         e.minimum_time_between_bolus e.Prime_Rate e.Max_Rate e.Maximum_Bolus_Duration e.KVO_Rate v t
         (e.assume t) h
+    | o_s_15 =>
+      exact SYS_0.PCA_Function.i.o_s_15 e.authentication_pass e.LONG_PAUSE e.iPCA_Assertions e.itm
+        e.value e.pumping_mode e.la e.Rate_Controller t h
     | o_s_16 =>
-      exact SYS_0.PCA_Function.i.o_s_16 e.LOW_RESERVOIR e.iPCA_Assertions e.volume e.reservoir_tracker
+      exact SYS_0.PCA_Function.i.o_s_16 e.check_prescription e.display_message e.empty_reservoir
+        e.low_reservoir e.prescription_okay e.NEW_EVENT_RECORD e.iPCA_Assertions e.itm e.value
+        e.log_event e.LONG_PAUSE e.RxOKAY e.LOW_RESERVOIR e.EMPTY_RESERVOIR t h
+    | o_s_17 =>
+      exact SYS_0.PCA_Function.i.o_s_17 e.LOW_RESERVOIR e.iPCA_Assertions e.volume e.reservoir_tracker
         e.Low_Reservoir_Volume e.iPCA_Properties e.EMPTY_RESERVOIR e.Empty_Reservoir_Volume
         e.num_samples e.itm e.value e.upstream_flow_rate e.Period e.UPSTREAM_FLOW_RATE e.PCA_Period
         t h
-    | o_s_17 =>
-      exact SYS_0.PCA_Function.i.o_s_17 e.LOW_RESERVOIR e.iPCA_Assertions e.volume e.reservoir_tracker
+    | o_s_18 =>
+      exact SYS_0.PCA_Function.i.o_s_18 e.LOW_RESERVOIR e.iPCA_Assertions e.volume e.reservoir_tracker
         e.Low_Reservoir_Volume e.iPCA_Properties e.EMPTY_RESERVOIR e.Empty_Reservoir_Volume
         e.num_samples e.itm e.value e.upstream_flow_rate e.Period e.UPSTREAM_FLOW_RATE e.PCA_Period
         t h
@@ -1450,11 +1506,14 @@ structure Env where
   dc : KerML.Root.Element
   k : KerML.Root.Element
   tdr : Occurrence
+  check_prescription : Occurrence
+  display_message : Occurrence
   empty_reservoir : Occurrence
   low_reservoir : Occurrence
   prescription_okay : Occurrence
   NEW_EVENT_RECORD : KerML.Root.Element
   log_event : Occurrence
+  LONG_PAUSE : KerML.Root.Element
   LOW_RESERVOIR : KerML.Root.Element
   EMPTY_RESERVOIR : KerML.Root.Element
 
@@ -1601,13 +1660,16 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     condNow)))))))))
   | .le_value, val => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.NEW_EVENT_RECORD condNow) (GetIn
-    e.log_event e.itm e.value condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
-    e.prescription_okay) condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow)
-    trueItem) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.low_reservoir) condNow →
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LOW_RESERVOIR condNow) trueItem) (Assert.DSLAnd.conj
-    (interpAt (Assert.DSLCond.toCond e.empty_reservoir) condNow → Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.EMPTY_RESERVOIR condNow) trueItem) (Assert.DSLEq.eq (show Set Item from val)
-    (Get e.iPCA_Assertions e.NEW_EVENT_RECORD condNow)))))
+    e.log_event e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLOr.disj (TimedOut
+    {e.display_message} (180.0 : ℝ) condNow) (TimedOut {e.check_prescription} (180.0 : ℝ) condNow) →
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem) (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.prescription_okay) condNow → Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.low_reservoir) condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LOW_RESERVOIR condNow) trueItem) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.empty_reservoir) condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions e.EMPTY_RESERVOIR condNow)
+    trueItem) (Assert.DSLEq.eq (show Set Item from val) (Get e.iPCA_Assertions e.NEW_EVENT_RECORD
+    condNow))))))
 
 /-- Each connection's target end's assertion (its theorem's `Q`). -/
 def target (e : Env) : (k : Conn) → Val k → Condition
@@ -1657,9 +1719,9 @@ theorem vcs (e : Env) :
         e.DRUG_LIBRARY e.iPCA_Assertions e.records e.code e.dc e.k e.itm e.value e.DRUG_CODE
         e.Drug_Library_Size e.iPCA_Properties t h
     | le_value =>
-      exact SYS_0.Operation_Process.i.le_value e.empty_reservoir e.low_reservoir e.prescription_okay
-        e.NEW_EVENT_RECORD e.iPCA_Assertions e.itm e.value e.log_event e.RxOKAY e.LOW_RESERVOIR
-        e.EMPTY_RESERVOIR v t h
+      exact SYS_0.Operation_Process.i.le_value e.check_prescription e.display_message e.empty_reservoir
+        e.low_reservoir e.prescription_okay e.NEW_EVENT_RECORD e.iPCA_Assertions e.itm e.value
+        e.log_event e.LONG_PAUSE e.RxOKAY e.LOW_RESERVOIR e.EMPTY_RESERVOIR v t h
 
 /-- **`Operation_Process.i` is correct.**  At every instant, what each connection's source end
 asserts, its target end may rely on. -/
@@ -1678,6 +1740,8 @@ attribute [local instance 10000] Classical.propDecidable
 
 /-- Operation_Thread_Group.i's features, as its obligations bind them, and their assumptions (every obligation's `A`), which hold at every instant. -/
 structure Env where
+  check_prescription : Occurrence
+  display_message : Occurrence
   empty_reservoir : Occurrence
   low_reservoir : Occurrence
   prescription_okay : Occurrence
@@ -1686,6 +1750,7 @@ structure Env where
   itm : KerML.Root.Element
   value : KerML.Root.Element
   log_event : Occurrence
+  LONG_PAUSE : KerML.Root.Element
   RxOKAY : KerML.Root.Element
   LOW_RESERVOIR : KerML.Root.Element
   EMPTY_RESERVOIR : KerML.Root.Element
@@ -1791,6 +1856,8 @@ inductive Conn
   | rcprnts
   /-- `rate_controller.Pumping_Mode to bolus_authorizer.pumping_mode` -/
   | bapm_value
+  /-- `boss.long_pause to reauthenticator.long_pause` -/
+  | relp
   /-- `reservoir_tracker.low_reservoir to boss.low_reservoir` -/
   | blr
   /-- `reservoir_tracker.empty_reservoir to boss.empty_reservoir` -/
@@ -1827,6 +1894,7 @@ def Val : Conn → Type
   | .bi => Unit
   | .rcprnts => Unit
   | .bapm_value => Set Item
+  | .relp => Unit
   | .blr => Unit
   | .ber => Unit
   | .pom => Unit
@@ -1847,13 +1915,15 @@ def Val : Conn → Type
 def source (e : Env) : (k : Conn) → Val k → Condition
   | .bi, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.NEW_EVENT_RECORD condNow) (GetIn
-    e.log_event e.itm e.value condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
-    e.prescription_okay) condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow)
-    trueItem) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.low_reservoir) condNow →
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LOW_RESERVOIR condNow) trueItem) (Assert.DSLAnd.conj
-    (interpAt (Assert.DSLCond.toCond e.empty_reservoir) condNow → Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.EMPTY_RESERVOIR condNow) trueItem) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.RxOKAY condNow) trueItem))))
+    e.log_event e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLOr.disj (TimedOut
+    {e.display_message} (180.0 : ℝ) condNow) (TimedOut {e.check_prescription} (180.0 : ℝ) condNow) →
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem) (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.prescription_okay) condNow → Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.low_reservoir) condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LOW_RESERVOIR condNow) trueItem) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.empty_reservoir) condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions e.EMPTY_RESERVOIR condNow)
+    trueItem) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem)))))
   | .rcprnts, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.patient_bolus_checker e.last_patient_bolus condNow)
     (Get e.iPCA_Assertions e.LAST_PATIENT_BOLUS condNow)) (Assert.DSLAnd.conj (interpAt
@@ -1929,6 +1999,17 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode" "Clinician_Bolus" else if
     Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "StartPriming") then
     enumItem "PumpingMode" "Priming" else enumItem "PumpingMode" "Basal")))))))))))))))))))))))
+  | .relp, _ => fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.NEW_EVENT_RECORD condNow) (GetIn
+    e.log_event e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLOr.disj (TimedOut
+    {e.display_message} (180.0 : ℝ) condNow) (TimedOut {e.check_prescription} (180.0 : ℝ) condNow) →
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem) (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.prescription_okay) condNow → Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.RxOKAY condNow) trueItem) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond e.low_reservoir) condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LOW_RESERVOIR condNow) trueItem) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    e.empty_reservoir) condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions e.EMPTY_RESERVOIR condNow)
+    trueItem) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem)))))
   | .blr, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LOW_RESERVOIR condNow) trueItem ↔
     Assert.DSLLt.lt (realOf (Get e.reservoir_tracker e.volume condNow)) (realOf (Get
@@ -3025,6 +3106,8 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode" "Clinician_Bolus" else if
     Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "StartPriming") then
     enumItem "PumpingMode" "Priming" else enumItem "PumpingMode" "Basal")
+  | .relp, _ => fun condNow =>
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem
   | .blr, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.LOW_RESERVOIR condNow) trueItem
   | .ber, _ => fun condNow =>
@@ -3097,9 +3180,9 @@ theorem vcs (e : Env) :
   connection k v t h := by
     cases k with
     | bi =>
-      exact SYS_0.Operation_Thread_Group.i.bi e.empty_reservoir e.low_reservoir e.prescription_okay
-        e.NEW_EVENT_RECORD e.iPCA_Assertions e.itm e.value e.log_event e.RxOKAY e.LOW_RESERVOIR
-        e.EMPTY_RESERVOIR t h
+      exact SYS_0.Operation_Thread_Group.i.bi e.check_prescription e.display_message e.empty_reservoir
+        e.low_reservoir e.prescription_okay e.NEW_EVENT_RECORD e.iPCA_Assertions e.itm e.value
+        e.log_event e.LONG_PAUSE e.RxOKAY e.LOW_RESERVOIR e.EMPTY_RESERVOIR t h
     | rcprnts =>
       exact SYS_0.Operation_Thread_Group.i.rcprnts e.PATIENT_REQUEST_NOT_TOO_SOON
         e.patient_button_request e.PATIENT_BUTTON_REQUEST e.iPCA_Assertions
@@ -3117,6 +3200,10 @@ theorem vcs (e : Env) :
         e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi
         e.minimum_time_between_bolus e.Prime_Rate e.Max_Rate e.Maximum_Bolus_Duration e.KVO_Rate v t
         (e.assume t) h
+    | relp =>
+      exact SYS_0.Operation_Thread_Group.i.relp e.check_prescription e.display_message e.empty_reservoir
+        e.low_reservoir e.prescription_okay e.NEW_EVENT_RECORD e.iPCA_Assertions e.itm e.value
+        e.log_event e.LONG_PAUSE e.RxOKAY e.LOW_RESERVOIR e.EMPTY_RESERVOIR t h
     | blr =>
       exact SYS_0.Operation_Thread_Group.i.blr e.LOW_RESERVOIR e.iPCA_Assertions e.volume
         e.reservoir_tracker e.Low_Reservoir_Volume e.iPCA_Properties e.EMPTY_RESERVOIR

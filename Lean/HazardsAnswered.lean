@@ -451,8 +451,8 @@ theorem arrives_within (sw : Swift r) {τs : List Trans} {p q : Occurrence} {D :
   rwa [seconds_eq_of_within (sw.negligible k hk) h1 h2] at h5
 
 /-- The hazards for which the pump is slowed to the KVO rate.  (`StopPump.stopping`:  those that stop
-it.) -/
-def slowing : List Trans := [.md, .lr, .btlo, .lp, .baso, .bolo, .sbo]
+it.)  Not here:  an inactive clinician (`lp`), for whom it is slowed only if it is pumping. -/
+def slowing : List Trans := [.md, .lr, .btlo, .baso, .bolo, .sbo]
 
 /-- **From a hazard that stops the pump to its `halt`:  at most the connections' delay.** -/
 theorem stops_within (sw : Swift r) {i : ℕ} (hs : r.state i = .normal)

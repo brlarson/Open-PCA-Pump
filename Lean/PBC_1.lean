@@ -22,9 +22,9 @@ namespace PBC_1.Patient_Bolus_Checker.i
 `P implies Q` at every instant `now`.
 
 ```
-P [2415] << LPB() >>
-S [2414] ->
-Q [2345] << (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
+P [2452] << LPB() >>
+S [2451] ->
+Q [2382] << (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
                 implies
                 (PATIENT_REQUEST_NOT_TOO_SOON(I[[Patient_Bolus_Checker::last_patient_bolus,now]])
                 and not (exists t~Instant that
@@ -79,9 +79,9 @@ theorem run_invariant (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 `P implies Q` at every instant `now`.
 
 ```
-P [2417] << LPB() and patient_button_request@now >>
-S [2416] ->
-Q [2442] << (((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
+P [2454] << LPB() and patient_button_request@now >>
+S [2453] ->
+Q [2479] << (((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
                 or (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) >
                 seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))
                 and (realOf(I[[drug_in_last_hour::itm::value,now]]) +
@@ -166,9 +166,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::go
 By: reduce succession
-P [2413] << now = start >>
-S [2426] assign bolus_allowed := false
-Q [2415] << LPB() >>
+P [2450] << now = start >>
+S [2463] assign bolus_allowed := false
+Q [2452] << LPB() >>
 ```
 
 Reduced in `PBC_2` (its obligations derived from `Patient_Bolus_Checker.i::go.1`):  no theorem.  As a theorem
@@ -185,7 +185,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::button
 By: reduce succession
-P [2415] << LPB()
+P [2452] << LPB()
             and (patient_button_request@now and (exists v~Item that
                   v in I[[patient_button_request::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(run) ., now are
@@ -193,8 +193,8 @@ P [2415] << LPB()
                          v in I[[patient_button_request::incomingBuffer::elements,u]]))
                              or (quit@u and (exists v~Item that
                                                v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [2436] accept AadlEvent via patient_button_request
-Q [2437] << LPB() and patient_button_request@now >>
+S [2473] accept AadlEvent via patient_button_request
+Q [2474] << LPB() and patient_button_request@now >>
 ```
 
 Reduced in `PBC_2` (its obligations derived from `Patient_Bolus_Checker.i::button.1`):  no theorem.  As a theorem
@@ -209,15 +209,15 @@ effect by its action's rules from `PBC_2`'s obligations, as a proof of the part 
 ```
 From: Patient_Bolus_Checker.i::nottoosoon
 By: reduce succession
-P [2417] << (LPB() and patient_button_request@now)
+P [2454] << (LPB() and patient_button_request@now)
             and (((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
                 or (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) >
                 seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))
                 and (realOf(I[[drug_in_last_hour::itm::value,now]]) +
                 realOf(I[[vtbi::itm::value,now]]) <=
                 realOf(I[[max_drug_per_hour::itm::value,now]]))) >>
-S [2450] ->
-Q [2451] << LPB() and patient_button_request@now and
+S [2487] ->
+Q [2488] << LPB() and patient_button_request@now and
                 (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
                 or seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
                 > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))
@@ -289,13 +289,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::nottoosoon
 By: reduce succession
-P [2451] << LPB() and patient_button_request@now and
+P [2488] << LPB() and patient_button_request@now and
                 (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
                 or seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
                 > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))
                 and not BOLUS_PASSES_MAX_DRUG_PER_HOUR() >>
-S [2450] send new AadlEvent() via patient_request_not_too_soon
-Q [2457] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
+S [2487] send new AadlEvent() via patient_request_not_too_soon
+Q [2494] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 ```
 
 Reduced in `PBC_2` (its obligations derived from `Patient_Bolus_Checker.i::nottoosoon.2`):  no theorem.  As a theorem
@@ -312,9 +312,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::nottoosoon
 By: reduce succession
-P [2457] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
-S [2458] assign last_patient_bolus := localClock.currentTime
-Q [2459] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+P [2494] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
+S [2495] assign last_patient_bolus := localClock.currentTime
+Q [2496] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now >>
 ```
 
@@ -332,10 +332,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::nottoosoon
 By: reduce succession
-P [2459] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+P [2496] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now >>
-S [2461] assign bolus_allowed := true
-Q [2462] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+S [2498] assign bolus_allowed := true
+Q [2499] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now and I[[Patient_Bolus_Checker::bolus_allowed,now]] = true >>
 ```
 
@@ -351,10 +351,10 @@ effect by its action's rules from `PBC_2`'s obligations, as a proof of the part 
 ```
 From: Patient_Bolus_Checker.i::nottoosoon
 By: reduce succession
-P [2462] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+P [2499] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now and I[[Patient_Bolus_Checker::bolus_allowed,now]] = true >>
-S [2465] ->
-Q [2415] << LPB() >>
+S [2502] ->
+Q [2452] << LPB() >>
 ``` -/
 theorem «nottoosoon.5» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << nottoosoon_5 : patient_button_request~Occurrence :
@@ -420,15 +420,15 @@ theorem «nottoosoon.5» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Patient_Bolus_Checker.i::overlimit
 By: reduce succession
-P [2417] << (LPB() and patient_button_request@now)
+P [2454] << (LPB() and patient_button_request@now)
             and (((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
                 or (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) >
                 seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))
                 and (realOf(I[[drug_in_last_hour::itm::value,now]]) +
                 realOf(I[[vtbi::itm::value,now]]) > realOf(I[[max_drug_per_hour::itm::value,now]])))
                 >>
-S [2477] ->
-Q [2478] << LPB() and patient_button_request@now and
+S [2514] ->
+Q [2515] << LPB() and patient_button_request@now and
                 (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
                 or seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
                 > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))
@@ -500,13 +500,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::overlimit
 By: reduce succession
-P [2478] << LPB() and patient_button_request@now and
+P [2515] << LPB() and patient_button_request@now and
                 (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
                 or seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
                 > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))
                 and BOLUS_PASSES_MAX_DRUG_PER_HOUR() >>
-S [2477] send new AadlEvent() via bolus_withheld
-Q [2484] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
+S [2514] send new AadlEvent() via bolus_withheld
+Q [2521] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 ```
 
 Reduced in `PBC_2` (its obligations derived from `Patient_Bolus_Checker.i::overlimit.2`):  no theorem.  As a theorem
@@ -523,9 +523,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::overlimit
 By: reduce succession
-P [2484] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
-S [2485] assign last_patient_bolus := localClock.currentTime
-Q [2486] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+P [2521] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
+S [2522] assign last_patient_bolus := localClock.currentTime
+Q [2523] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now >>
 ```
 
@@ -543,10 +543,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::overlimit
 By: reduce succession
-P [2486] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+P [2523] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now >>
-S [2488] assign bolus_allowed := true
-Q [2489] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+S [2525] assign bolus_allowed := true
+Q [2526] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now and I[[Patient_Bolus_Checker::bolus_allowed,now]] = true >>
 ```
 
@@ -562,10 +562,10 @@ effect by its action's rules from `PBC_2`'s obligations, as a proof of the part 
 ```
 From: Patient_Bolus_Checker.i::overlimit
 By: reduce succession
-P [2489] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+P [2526] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now and I[[Patient_Bolus_Checker::bolus_allowed,now]] = true >>
-S [2492] ->
-Q [2415] << LPB() >>
+S [2529] ->
+Q [2452] << LPB() >>
 ``` -/
 theorem «overlimit.5» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << overlimit_5 : patient_button_request~Occurrence :
@@ -633,12 +633,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::toosoon
 By: reduce succession
-P [2417] << (LPB() and patient_button_request@now)
+P [2454] << (LPB() and patient_button_request@now)
             and ((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true)
                 and (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) <=
                 seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) >>
-S [2503] send new AadlEvent() via patient_request_too_soon
-Q [2415] << LPB() >>
+S [2540] send new AadlEvent() via patient_request_too_soon
+Q [2452] << LPB() >>
 ```
 
 Reduced in `PBC_2` (its obligations derived from `Patient_Bolus_Checker.i::toosoon.1`):  no theorem.  As a theorem
@@ -655,7 +655,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::quit_run
 By: reduce succession
-P [2415] << LPB()
+P [2452] << LPB()
             and (quit@now and (exists v~Item that
                                  v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(run) ., now are
@@ -663,8 +663,8 @@ P [2415] << LPB()
                          v in I[[patient_button_request::incomingBuffer::elements,u]]))
                              or (quit@u and (exists v~Item that
                                                v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [2513] accept AadlEvent via quit
-Q [2514] << LPB() and quit@now >>
+S [2550] accept AadlEvent via quit
+Q [2551] << LPB() and quit@now >>
 ```
 
 Reduced in `PBC_2` (its obligations derived from `Patient_Bolus_Checker.i::quit_run.1`):  no theorem.  As a theorem

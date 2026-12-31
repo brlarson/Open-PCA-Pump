@@ -311,11 +311,14 @@ package iPCA_Error_Model {
     attribute :>> proof = ("BT.BT_correct", "PowerOn.only_way");
   }
   occurrence scanner_dead : Failure {
-    doc /* The scanner reads nothing:  the infusion can't be started.  Boss_Thread waits for the scan
-         * with no time limit, so nothing says why (PCAVerification's gap, no inactivity timer during
-         * initialization) */
+    doc /* The scanner reads nothing:  the infusion can't be started.  Dead when a badge is asked for,
+         * the clinician is asked after 1 minute to check it (RA(7));  dying later, after 3 minutes
+         * (EC24) the long pause warning is issued, and then the same */
     ref :>> component = pump.func.operation_subsystem.scanner;
     attribute :>> rate = iPCA_Properties::ScannerFailureRate;
+    ref :>> found_at = pump.func.safety_subsystem.alarm_process.alarm_thr.long_pause;
+    attribute :>> response = Response::Warns;
+    attribute :>> proof = "Inactivity.pause_reaches";
   }
 
   // -- the processor, its memory and bus, and what looks for their faults

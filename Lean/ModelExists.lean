@@ -518,7 +518,8 @@ noncomputable def bolusCheckerEnv : PBC.Env :=
 
 /-- `Prescription_Checker`'s features and assumptions. -/
 noncomputable def prescriptionCheckerEnv : PC.Env :=
-  { the_drug_record := port h never (record h), drug_not_in_library := port h never no,
+  { long_pause := port h never no,
+    the_drug_record := port h never (record h), drug_not_in_library := port h never no,
     confirm_soft_limit_exception := port h never no, reject_soft_limit_exception := port h never no,
     RxOKAY := el "RxOKAY", iPCA_Assertions := ghosts h S, myRx := el "myRx", code := el "code",
     Prescription_Checker := prescriptionChecker h, myDrugRecord := el "myDrugRecord",
@@ -882,18 +883,34 @@ noncomputable def bossEnv : BT.Env :=
     do_scan := port h never no, end_priming := port h never no, priming_failure := port h never no,
     halt_infusion := port h never no, begin_flushing := port h never no,
     end_flushing := port h never no, prescription_okay := port h never no,
-    vial_loaded := port h never no, low_reservoir := port h never no,
+    long_pause := port h never no, LONG_PAUSE := el "LONG_PAUSE", vial_loaded := port h never no, low_reservoir := port h never no,
     empty_reservoir := port h never no, LOW_RESERVOIR := el "LOW_RESERVOIR",
     EMPTY_RESERVOIR := el "EMPTY_RESERVOIR",
     NEW_EVENT_RECORD := el "NEW_EVENT_RECORD", itm := el "itm", value := el "value",
     RxOKAY := el "RxOKAY", incomingBuffer := el "incomingBuffer", elements := el "elements",
     what := el "what",
     assume := fun t => by
-      assumption_holds }
+      refine ⟨?_, fun ht => (ht.elim (no_timeout h no _ t) (no_timeout h no _ t)).elim, ?_⟩
+      · simp [Get, GetIn, interpValAt, access_obj, look, port, ghosts, eq_iff]
+      · simp only [event_no, false_implies, conj_iff, and_self] }
+
+/-- `Clinician_Reauthenticator`'s features and assumptions. -/
+noncomputable def reauthenticatorEnv : CRA.Env :=
+  { long_pause := port h never no, LONG_PAUSE := el "LONG_PAUSE", iPCA_Assertions := ghosts h S,
+    itm := el "itm", value := el "value", incomingBuffer := el "incomingBuffer",
+    elements := el "elements", do_scan := port h never no, scan_done := port h never no,
+    authenticate_clinician := port h never no, authentication_pass := port h never no,
+    authentication_fail := port h never no, display_message := port h never no,
+    assume := fun t => fun ht => ((event_no h no t).mp ht).elim }
 
 /-- `PCA_Function.i`'s features and assumptions. -/
 noncomputable def pcaFunctionEnv : SYS.PCA_Function_i.Env :=
-  { itm := el "itm", value := el "value", code := el "code", cryp_o_sec := port h never no,
+  { authentication_pass := port h never no, Rate_Controller := rateController h S,
+    check_prescription := port h never no, display_message := port h never no,
+    empty_reservoir := port h never no, low_reservoir := port h never no,
+    prescription_okay := port h never no, NEW_EVENT_RECORD := el "NEW_EVENT_RECORD",
+    log_event := port h atStart newEvent,
+    itm := el "itm", value := el "value", code := el "code", cryp_o_sec := port h never no,
     DRUG_CODE := el "DRUG_CODE", iPCA_Assertions := ghosts h S,
     PATIENT_PRESCRIPTION := el "PATIENT_PRESCRIPTION", DRUG_LIBRARY := el "DRUG_LIBRARY",
     PATIENT_REQUEST_NOT_TOO_SOON := NotTooSoonP h S, patient_button_request := port h S.requestAt no,
@@ -974,7 +991,9 @@ noncomputable def pcaFunctionEnv : SYS.PCA_Function_i.Env :=
 
 /-- `Operation_Thread_Group.i`'s features and assumptions. -/
 noncomputable def threadGroupEnv : SYS.Operation_Thread_Group_i.Env :=
-  { log_event := port h atStart newEvent, NEW_EVENT_RECORD := el "NEW_EVENT_RECORD",
+  { check_prescription := port h never no, display_message := port h never no,
+    LONG_PAUSE := el "LONG_PAUSE",
+    log_event := port h atStart newEvent, NEW_EVENT_RECORD := el "NEW_EVENT_RECORD",
     prescription_okay := port h never no, RxOKAY := el "RxOKAY", iPCA_Assertions := ghosts h S,
     PATIENT_REQUEST_NOT_TOO_SOON := NotTooSoonP h S, patient_button_request := port h S.requestAt no,
     PATIENT_BUTTON_REQUEST := el "PATIENT_BUTTON_REQUEST",
@@ -1045,7 +1064,9 @@ noncomputable def contextEnv : SYS.Open_PCA_Context_i.Env :=
 
 /-- `Operation_Process.i`'s features and assumptions. -/
 noncomputable def operationProcessEnv : SYS.Operation_Process_i.Env :=
-  { confirm_soft_limit_exception := port h never no, drug_not_in_library := port h never no,
+  { check_prescription := port h never no, display_message := port h never no,
+    LONG_PAUSE := el "LONG_PAUSE",
+    confirm_soft_limit_exception := port h never no, drug_not_in_library := port h never no,
     reject_soft_limit_exception := port h never no, the_drug_record := port h never (record h),
     RxOKAY := el "RxOKAY", iPCA_Assertions := ghosts h S, myRx := el "myRx", code := el "code",
     prescription_checker := prescriptionChecker h, myDrugRecord := el "myDrugRecord",
@@ -1167,6 +1188,7 @@ noncomputable def model : WholeSystem.Model where
   cba := authorizerEnv h S
   boss := bossEnv h S
   tracker := trackerEnv h S
+  reauth := reauthenticatorEnv h S
   genericMedicalFunction := gmfEnv h S
   safety := safetyEnv h S
   context := contextEnv h S
@@ -1226,6 +1248,9 @@ noncomputable def model : WholeSystem.Model where
   emptyPath := noEvents h
   lowToBoss := (connected h never no no).1
   emptyToBoss := (connected h never no no).1
+  pauseWiring := by constructor <;> rfl
+  pausePath := noEvents h
+  pauseToReauth := (connected h never no no).1
 
 include h in
 /-- **A `Model` exists**, for some port events and arrivals, whenever feature access is rich:
@@ -1239,7 +1264,7 @@ theorem model_shares :
     ∀ o ∈ [M.pbc.iPCA_Assertions, M.pc.iPCA_Assertions, M.alarm.iPCA_Assertions,
       M.dl.iPCA_Assertions, M.el.iPCA_Assertions, M.fl.iPCA_Assertions, M.pwc.iPCA_Assertions,
       M.mdw.iPCA_Assertions, M.frc.iPCA_Assertions, M.asw.iPCA_Assertions, M.cba.iPCA_Assertions,
-      M.boss.iPCA_Assertions, M.tracker.iPCA_Assertions,
+      M.boss.iPCA_Assertions, M.tracker.iPCA_Assertions, M.reauth.iPCA_Assertions,
       M.genericMedicalFunction.iPCA_Assertions, M.safety.iPCA_Assertions,
       M.context.iPCA_Assertions, M.pcaFunction.iPCA_Assertions,
       M.operationProcess.iPCA_Assertions, M.operationThreadGroup.iPCA_Assertions,
@@ -1247,7 +1272,7 @@ theorem model_shares :
       o = M.pca.iPCA_Assertions := by
   intro M o ho
   simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-  rcases ho with e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e <;>
+  rcases ho with e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e <;>
     exact e
 
 /-- In the `steady` one Alarm_Thread sends `stop_pumping_completely`, and it arrives at the pump's

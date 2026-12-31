@@ -7249,7 +7249,7 @@ P [1302] << (long_pause@now and (exists v~Item that
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
 S [1307] accept AadlEvent via long_pause
-Q [1308] << long_pause@now >>
+Q [1308] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lp.1`):  no theorem.  As a theorem
@@ -7266,9 +7266,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1308] << long_pause@now >>
-S [1309] send new AadlEvent() via pump_at_KVO_rate
-Q [1310] << long_pause@now >>
+P [1308] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1309] assign currentWarning := iPCA_Types::WarningType::Long_Pause
+Q [1310] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lp.2`):  no theorem.  As a theorem
@@ -7285,9 +7286,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1310] << long_pause@now >>
-S [1311] assign currentWarning := iPCA_Types::WarningType::Long_Pause
-Q [1312] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
+P [1310] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1312] assign warning.itm.value := iPCA_Types::WarningType::Long_Pause
+Q [1313] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[warning::itm::value,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lp.3`):  no theorem.  As a theorem
@@ -7304,10 +7308,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1312] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
-S [1314] assign warning.itm.value := iPCA_Types::WarningType::Long_Pause
-Q [1315] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
-                and I[[warning::itm::value,now]] = WarningType::Long_Pause >>
+P [1313] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[warning::itm::value,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1316] send warning.itm via warning
+Q [1317] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lp.4`):  no theorem.  As a theorem
@@ -7324,10 +7330,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1315] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
-                and I[[warning::itm::value,now]] = WarningType::Long_Pause >>
-S [1318] send warning.itm via warning
-Q [1319] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
+P [1317] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1319] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+           currentAlarm, currentWarning, seconds(localClock.currentTime))
+Q [1321] << I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lp.5`):  no theorem.  As a theorem
@@ -7344,10 +7352,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1319] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
-S [1321] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
-           currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1323] << I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause >>
+P [1321] << I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1323] send log_fault.itm via log_fault
+Q [1324] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lp.6`):  no theorem.  As a theorem
@@ -7355,21 +7363,22 @@ it would be false, `holds` closing over `effect`, any occurrence; it holds of th
 effect by its action's rules from `AT_2`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
 
-/-! ### Alarm_Thread.i::lp.7
+/-! ### Alarm_Thread.i::lp.7.1
 
-Alarm_Thread.i: <<Q6>> S7 <<Q>> in sequential composition for lp
+Alarm_Thread.i: <<P and B>> S <<Q>> for if in lp.7
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-From: Alarm_Thread.i::lp
-By: reduce succession
-P [1323] << I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause >>
-S [1325] send log_fault.itm via log_fault
+From: Alarm_Thread.i::lp.7
+By: reduce if
+P [1324] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
+            and (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Off)) >>
+S [1325] send new AadlEvent() via pump_at_KVO_rate
 Q [709] << true >>
 ```
 
-Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lp.7`):  no theorem.  As a theorem
+Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lp.7.1`):  no theorem.  As a theorem
 it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
 effect by its action's rules from `AT_2`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/

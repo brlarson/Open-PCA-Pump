@@ -26,10 +26,10 @@ package BossConformance {
   @At about Boss::UC1_3_do_scan { node = UC1::uc1_3 meta SysML::Usage; }
   @At about Boss::UC1_4_authenticate_clinician { node = UC1::uc1_4 meta SysML::Usage; }
   @At about Boss::EC14_clinician_authentication_fail { node = UC1::ec14 meta SysML::Usage; }
-  @At about Boss::UC1_5_display_scan_wristband { node = UC1::uc1_5 meta SysML::Usage; }
+  @At about Boss::UC1_5_display_scan_wristband { node = UC1::uc1_5_timer meta SysML::Usage; }
   @At about Boss::UC1_6_authenticate_patient { node = UC1::uc1_6 meta SysML::Usage; }
   @At about Boss::EC15_patient_authentication_fail { node = UC1::ec15 meta SysML::Usage; }
-  @At about Boss::UC1_7_display_scan_Rx { node = UC1::uc1_7 meta SysML::Usage; }
+  @At about Boss::UC1_7_display_scan_Rx { node = UC1::uc1_7_timer meta SysML::Usage; }
   @At about Boss::UC1_8_authenticate_Rx { node = UC1::uc1_8 meta SysML::Usage; }
   @At about Boss::EC16_Rx_authentication_fail { node = UC1::ec16 meta SysML::Usage; }
   @At about Boss::UC1_9_drug_check { node = UC1::uc1_9 meta SysML::Usage; }
@@ -38,14 +38,22 @@ package BossConformance {
   }
   @At about Boss::EC3_hard_limit_fail { node = UC1::initialization_failure meta SysML::Usage; }
   @At about Boss::EC2_soft_limit_rejected { node = UC1::initialization_failure meta SysML::Usage; }
-  @At about Boss::UC1_10_display_insert_vial { node = UC1::uc1_10 meta SysML::Usage; }
+  @At about Boss::UC1_10_display_insert_vial { node = UC1::uc1_10_timer meta SysML::Usage; }
   @At about Boss::UC1_11_display_attach_tube { node = UC1::uc1_11 meta SysML::Usage; }
   @At about Boss::UC1_12_display_prime_pump { node = UC1::uc1_12 meta SysML::Usage; }
   @At about Boss::UC1_12_prime_start { node = UC1::uc1_12 meta SysML::Usage; }
   @At about Boss::EC6_display_priming_fail {
     node = UC1::initialization_failure meta SysML::Usage;
   }
-  @At about Boss::UC1_13_display_insert_needle { node = UC1::uc1_13 meta SysML::Usage; }
+  @At about Boss::UC1_13_display_insert_needle { node = UC1::uc1_13_timer meta SysML::Usage; }
+  // EC24, included where the inactivity timer of a step runs out;  the soft limit's and priming's are in
+  // EC2 and UC9, which UC1 includes, so these states stay at UC1.9 and UC1.12
+  @At about Boss::EC24_wristband { node = UC1::ec24_wristband meta SysML::Usage; }
+  @At about Boss::EC24_label { node = UC1::ec24_label meta SysML::Usage; }
+  @At about Boss::EC24_check { node = UC1::uc1_9 meta SysML::Usage; }
+  @At about Boss::EC24_vial { node = UC1::ec24_vial meta SysML::Usage; }
+  @At about Boss::EC24_prime { node = UC1::uc1_12 meta SysML::Usage; }
+  @At about Boss::EC24_needle { node = UC1::ec24_needle meta SysML::Usage; }
   @At about Boss::UC1_15_continue_basal {
     node = UC1::uc1_15 meta SysML::Usage;
     // an error (but a low or an empty reservoir, EC20 and EC21), a patient's or a clinician's
@@ -82,7 +90,8 @@ package BossConformance {
   }
   @Takes about Boss::UC1_3a { steps = UC1::uc1_3 meta SysML::Usage; }
   @Takes about Boss::UC1_4 {
-    steps = UC1::uc1_4 meta SysML::Usage;
+    steps = (UC1::uc1_4 meta SysML::Usage,
+      UC1::uc1_5_ask meta SysML::Usage);
     means = "vars.clinician_authentic";
   }
   @Takes about Boss::EC14 {
@@ -91,9 +100,13 @@ package BossConformance {
   }
   @Takes about Boss::EC14a_stop_button_pressed { steps = UC1::ec14 meta SysML::Usage; }
   @Takes about Boss::EC14a_timeout { steps = UC1::ec14 meta SysML::Usage; }
-  @Takes about Boss::UC1_5 { steps = UC1::uc1_5 meta SysML::Usage; }
+  @Takes about Boss::UC1_5 {
+    steps = UC1::uc1_5 meta SysML::Usage;
+    means = "not (vars.inactive_at == Awaited_Step::Wristband_Scan)";
+  }
   @Takes about Boss::UC1_6 {
-    steps = UC1::uc1_6 meta SysML::Usage;
+    steps = (UC1::uc1_6 meta SysML::Usage,
+      UC1::uc1_7_ask meta SysML::Usage);
     means = "vars.patient_authentic";
   }
   @Takes about Boss::EC15 {
@@ -102,7 +115,10 @@ package BossConformance {
   }
   @Takes about Boss::EC15a_stop_button_pressed { steps = UC1::ec15 meta SysML::Usage; }
   @Takes about Boss::EC15a_timeout { steps = UC1::ec15 meta SysML::Usage; }
-  @Takes about Boss::UC1_7 { steps = UC1::uc1_7 meta SysML::Usage; }
+  @Takes about Boss::UC1_7 {
+    steps = UC1::uc1_7 meta SysML::Usage;
+    means = "not (vars.inactive_at == Awaited_Step::Label_Scan)";
+  }
   @Takes about Boss::UC1_8 { steps = UC1::uc1_8 meta SysML::Usage; means = "vars.Rx_authentic"; }
   @Takes about Boss::EC16 { steps = UC1::uc1_8 meta SysML::Usage; means = "not vars.Rx_authentic"; }
   @Takes about Boss::EC16a_stop_button_pressed { steps = UC1::ec16 meta SysML::Usage; }
@@ -158,16 +174,24 @@ package BossConformance {
     steps = (UC1::uc1_9 meta SysML::Usage,
       UC1::ec3 meta SysML::Usage,
       UC1::ec2 meta SysML::Usage,
-      UC1::uc1_9_ready meta SysML::Usage);
+      UC1::uc1_9_ready meta SysML::Usage,
+      UC1::uc1_10_ask meta SysML::Usage);
     means = "vars.drug_in_library and vars.hard_ok and vars.Rx_ok";
   }
-  @Takes about Boss::UC1_10 { steps = UC1::uc1_10 meta SysML::Usage; }
+  @Takes about Boss::UC1_10 {
+    steps = UC1::uc1_10 meta SysML::Usage;
+    means = "not (vars.inactive_at == Awaited_Step::Door_Closing)";
+  }
   @Takes about Boss::UC1_11 { steps = UC1::uc1_11 meta SysML::Usage; }
   @Takes about Boss::UC1_12 {
     doc /* no step:  it stays at UC1.12 (uc1_12), from showing prime pump to priming, on the
       * start button;  UC1_13 and EC6 carry out uc1_12 */
   }
-  @Takes about Boss::UC1_13 { steps = UC1::uc1_12 meta SysML::Usage; means = "not vars.bad_prime"; }
+  @Takes about Boss::UC1_13 {
+    steps = (UC1::uc1_12 meta SysML::Usage,
+      UC1::uc1_13_ask meta SysML::Usage);
+    means = "not vars.bad_prime";
+  }
   @Takes about Boss::EC6 { steps = UC1::uc1_12 meta SysML::Usage; means = "vars.bad_prime"; }
   @Takes about Boss::EC6a_stop_button_pressed {
     doc /* no step:  the stop button, after priming fails, ends the infusion, from
@@ -182,6 +206,62 @@ package BossConformance {
   @Takes about Boss::UC1_15 {
     steps = (UC1::uc1_13 meta SysML::Usage,
       UC1::uc1_14 meta SysML::Usage);
+    means = "not (vars.inactive_at == Awaited_Step::Start_Infusion)";
+  }
+  @Takes about Boss::UC1_3_rescan {
+    doc /* no step:  it stays at UC1.3 (uc1_3), asking for the badge again */
+  }
+  // EC24:  _pause, the step's timer runs out;  _resume, the clinician authenticated again, the step
+  // asked for again;  the others stay in EC24.  For check and prime, EC24 is within EC2 and UC9:  no
+  // step of UC1's
+  @Takes about Boss::EC24_wristband_pause {
+    means = "vars.inactive_at == Awaited_Step::Wristband_Scan";
+  }
+  @Takes about Boss::EC24_wristband_resume {
+    steps = (UC1::ec24_wristband meta SysML::Usage,
+      UC1::uc1_5_ask meta SysML::Usage);
+  }
+  @Takes about Boss::EC24_wristband_scan;
+  @Takes about Boss::EC24_wristband_fail;
+  @Takes about Boss::EC24_label_pause {
+    means = "vars.inactive_at == Awaited_Step::Label_Scan";
+  }
+  @Takes about Boss::EC24_label_resume {
+    steps = (UC1::ec24_label meta SysML::Usage,
+      UC1::uc1_7_ask meta SysML::Usage);
+  }
+  @Takes about Boss::EC24_label_scan;
+  @Takes about Boss::EC24_label_fail;
+  @Takes about Boss::EC24_check_pause;
+  @Takes about Boss::EC24_check_resume;
+  @Takes about Boss::EC24_vial_pause {
+    means = "vars.inactive_at == Awaited_Step::Door_Closing";
+  }
+  @Takes about Boss::EC24_vial_resume {
+    steps = (UC1::ec24_vial meta SysML::Usage,
+      UC1::uc1_10_ask meta SysML::Usage);
+  }
+  @Takes about Boss::EC24_vial_door;
+  @Takes about Boss::EC24_prime_pause;
+  @Takes about Boss::EC24_prime_resume;
+  @Takes about Boss::EC24_prime_start;
+  @Takes about Boss::EC24_needle_pause {
+    means = "vars.inactive_at == Awaited_Step::Start_Infusion";
+  }
+  @Takes about Boss::EC24_needle_resume {
+    steps = (UC1::ec24_needle meta SysML::Usage,
+      UC1::uc1_13_ask meta SysML::Usage);
+  }
+  @Takes about Boss::EC24_needle_start;
+  @Takes about Boss::EC24_check_okay {
+    doc /* the approval at the very instant the check's timer runs out:  as UC1_9c, but Boss_Thread was
+      * already in EC24, so the clinician is to be authenticated again before the vial is put in */
+    steps = (UC1::uc1_9 meta SysML::Usage,
+      UC1::ec3 meta SysML::Usage,
+      UC1::ec2 meta SysML::Usage,
+      UC1::uc1_9_ready meta SysML::Usage,
+      UC1::uc1_10_ask meta SysML::Usage);
+    means = "vars.drug_in_library and vars.hard_ok and vars.Rx_ok and vars.inactive_at == Awaited_Step::Door_Closing";
   }
   @Takes about Boss::UC1_16 {
     steps = (UC1::uc1_15 meta SysML::Usage,
@@ -266,8 +346,18 @@ package BossConformance {
     transitions = (Boss::EC14a_stop_button_pressed meta SysML::Usage,
       Boss::EC14a_timeout meta SysML::Usage);
   }
-  @CarriedOutBy about UC1::uc1_5 {
+  @CarriedOutBy about UC1::uc1_5_ask {
+    transitions = (Boss::UC1_4 meta SysML::Usage,
+      Boss::EC24_wristband_resume meta SysML::Usage);
+  }
+  @CarriedOutBy about UC1::uc1_5_timer {
     states = Boss::UC1_5_display_scan_wristband meta SysML::Usage;
+  }
+  @CarriedOutBy about UC1::ec24_wristband {
+    states = Boss::EC24_wristband meta SysML::Usage;
+    transitions = Boss::EC24_wristband_resume meta SysML::Usage;
+  }
+  @CarriedOutBy about UC1::uc1_5 {
     transitions = Boss::UC1_5 meta SysML::Usage;
   }
   @CarriedOutBy about UC1::uc1_6 {
@@ -280,8 +370,18 @@ package BossConformance {
     transitions = (Boss::EC15a_stop_button_pressed meta SysML::Usage,
       Boss::EC15a_timeout meta SysML::Usage);
   }
-  @CarriedOutBy about UC1::uc1_7 {
+  @CarriedOutBy about UC1::uc1_7_ask {
+    transitions = (Boss::UC1_6 meta SysML::Usage,
+      Boss::EC24_label_resume meta SysML::Usage);
+  }
+  @CarriedOutBy about UC1::uc1_7_timer {
     states = Boss::UC1_7_display_scan_Rx meta SysML::Usage;
+  }
+  @CarriedOutBy about UC1::ec24_label {
+    states = Boss::EC24_label meta SysML::Usage;
+    transitions = Boss::EC24_label_resume meta SysML::Usage;
+  }
+  @CarriedOutBy about UC1::uc1_7 {
     transitions = Boss::UC1_7 meta SysML::Usage;
   }
   @CarriedOutBy about UC1::uc1_8 {
@@ -295,26 +395,42 @@ package BossConformance {
       Boss::EC16a_timeout meta SysML::Usage);
   }
   @CarriedOutBy about UC1::uc1_9 {
-    states = Boss::UC1_9_drug_check meta SysML::Usage;
+    states = (Boss::UC1_9_drug_check meta SysML::Usage,
+      Boss::EC24_check meta SysML::Usage);
     transitions = (Boss::UC1_9a meta SysML::Usage,
       Boss::EC3 meta SysML::Usage,
       Boss::EC2 meta SysML::Usage,
-      Boss::UC1_9c meta SysML::Usage);
+      Boss::UC1_9c meta SysML::Usage,
+      Boss::EC24_check_okay meta SysML::Usage);
   }
   @CarriedOutBy about UC1::ec3 {
     transitions = (Boss::EC3 meta SysML::Usage,
       Boss::EC2 meta SysML::Usage,
-      Boss::UC1_9c meta SysML::Usage);
+      Boss::UC1_9c meta SysML::Usage,
+      Boss::EC24_check_okay meta SysML::Usage);
   }
   @CarriedOutBy about UC1::ec2 {
     transitions = (Boss::EC2 meta SysML::Usage,
-      Boss::UC1_9c meta SysML::Usage);
+      Boss::UC1_9c meta SysML::Usage,
+      Boss::EC24_check_okay meta SysML::Usage);
   }
   @CarriedOutBy about UC1::uc1_9_ready {
-    transitions = Boss::UC1_9c meta SysML::Usage;
+    transitions = (Boss::UC1_9c meta SysML::Usage,
+      Boss::EC24_check_okay meta SysML::Usage);
+  }
+  @CarriedOutBy about UC1::uc1_10_ask {
+    transitions = (Boss::UC1_9c meta SysML::Usage,
+      Boss::EC24_vial_resume meta SysML::Usage,
+      Boss::EC24_check_okay meta SysML::Usage);
+  }
+  @CarriedOutBy about UC1::uc1_10_timer {
+    states = Boss::UC1_10_display_insert_vial meta SysML::Usage;
+  }
+  @CarriedOutBy about UC1::ec24_vial {
+    states = Boss::EC24_vial meta SysML::Usage;
+    transitions = Boss::EC24_vial_resume meta SysML::Usage;
   }
   @CarriedOutBy about UC1::uc1_10 {
-    states = Boss::UC1_10_display_insert_vial meta SysML::Usage;
     transitions = Boss::UC1_10 meta SysML::Usage;
   }
   @CarriedOutBy about UC1::uc1_11 {
@@ -323,12 +439,23 @@ package BossConformance {
   }
   @CarriedOutBy about UC1::uc1_12 {
     states = (Boss::UC1_12_display_prime_pump meta SysML::Usage,
-      Boss::UC1_12_prime_start meta SysML::Usage);
+      Boss::UC1_12_prime_start meta SysML::Usage,
+      Boss::EC24_prime meta SysML::Usage);
     transitions = (Boss::UC1_13 meta SysML::Usage,
       Boss::EC6 meta SysML::Usage);
   }
-  @CarriedOutBy about UC1::uc1_13 {
+  @CarriedOutBy about UC1::uc1_13_ask {
+    transitions = (Boss::UC1_13 meta SysML::Usage,
+      Boss::EC24_needle_resume meta SysML::Usage);
+  }
+  @CarriedOutBy about UC1::uc1_13_timer {
     states = Boss::UC1_13_display_insert_needle meta SysML::Usage;
+  }
+  @CarriedOutBy about UC1::ec24_needle {
+    states = Boss::EC24_needle meta SysML::Usage;
+    transitions = Boss::EC24_needle_resume meta SysML::Usage;
+  }
+  @CarriedOutBy about UC1::uc1_13 {
     transitions = Boss::UC1_15 meta SysML::Usage;
   }
   @CarriedOutBy about UC1::uc1_14 {

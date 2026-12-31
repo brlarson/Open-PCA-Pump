@@ -97,7 +97,8 @@ package PCARequirements {
    *   - the alarm table's power supply failure alarm, battery-backup warning and long pause
    *     warning have no requirement;  nor do EC6 (Pump Priming Failure) and EC24 (Inactivity
    *     Timeout), nor priming and flushing (UC8, UC9) beyond the buttons and pumping drug.
-   *     Written here (2026-12-29), RA(1) .. RA(6), A for added:  no number of the Requirements'.
+   *     Written here (2026-12-29), RA(1) .. RA(6), and RA(7) since
+   *     (2026-12-30), A for added:  no number of the Requirements'.
    */
   private import iPCA_Medical_Device::PCA_Pump_System;
   private import Assert::Satisfies;
@@ -353,6 +354,7 @@ package PCARequirements {
     require provisioning_channel_disjointness;
     require provisioning_unitarily;
     require inactivity_timeout;
+    require badge_scan_timeout;
   }
 
   // 8 Labeling of Nonfunctional Requirements
@@ -433,7 +435,7 @@ package PCARequirements {
       steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage,
         EC7::ec7_3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
         EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::s3 meta SysML::Usage,
-        EC19::s2 meta SysML::Usage, EC20::s3 meta SysML::Usage, EC21::s3 meta SysML::Usage,
+        EC19::s2 meta SysML::Usage, EC20::ec20_3 meta SysML::Usage, EC21::ec21_3 meta SysML::Usage,
         EC23::s1 meta SysML::Usage);
     }
     @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
@@ -514,7 +516,7 @@ package PCARequirements {
       steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage,
         EC7::ec7_3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
         EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::s3 meta SysML::Usage,
-        EC19::s2 meta SysML::Usage, EC20::s3 meta SysML::Usage, EC21::s3 meta SysML::Usage,
+        EC19::s2 meta SysML::Usage, EC20::ec20_3 meta SysML::Usage, EC21::ec21_3 meta SysML::Usage,
         EC23::s1 meta SysML::Usage);
     }
     @Upholds { steps = UC2::uc2_3 meta SysML::Usage; }
@@ -567,7 +569,7 @@ package PCARequirements {
       steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage,
         EC7::ec7_3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
         EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::s3 meta SysML::Usage,
-        EC19::s2 meta SysML::Usage, EC20::s3 meta SysML::Usage, EC21::s3 meta SysML::Usage,
+        EC19::s2 meta SysML::Usage, EC20::ec20_3 meta SysML::Usage, EC21::ec21_3 meta SysML::Usage,
         EC23::s1 meta SysML::Usage);
     }
     @Upholds { steps = UC3::uc3_3 meta SysML::Usage; }
@@ -646,7 +648,7 @@ package PCARequirements {
       steps = (UC1::uc1_16 meta SysML::Usage, UC9::uc9_5 meta SysML::Usage,
         EC4::s4 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
         EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC19::s2 meta SysML::Usage,
-        EC21::s3 meta SysML::Usage);
+        EC21::ec21_3 meta SysML::Usage);
     }
   }
 
@@ -690,7 +692,7 @@ package PCARequirements {
         EC11::ec11_2_clinician_console meta SysML::Usage,
         EC12::ec12_2_control_panel meta SysML::Usage,
         EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
-        EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage, EC21::s2 meta SysML::Usage);
+        EC19::s1 meta SysML::Usage, EC20::ec20_2 meta SysML::Usage, EC21::ec21_2 meta SysML::Usage);
     }
     require basal_over_infusion_alarm;
     require basal_under_infusion_warning;
@@ -725,6 +727,7 @@ package PCARequirements {
     require power_supply_failure_alarm;
     require battery_backup_warning;
     require inactivity_timeout;
+    require badge_scan_timeout;
   }
 
   requirement <'R5.4.0(2)'> basal_over_infusion_alarm : PCA_Requirement {
@@ -827,7 +830,7 @@ package PCARequirements {
         EC11::ec11_2_clinician_console meta SysML::Usage,
         EC12::ec12_2_control_panel meta SysML::Usage,
         EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
-        EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage, EC21::s2 meta SysML::Usage);
+        EC19::s1 meta SysML::Usage, EC20::ec20_2 meta SysML::Usage, EC21::ec21_2 meta SysML::Usage);
     }
   }
 
@@ -869,7 +872,7 @@ package PCARequirements {
       steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage,
         EC7::ec7_3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
         EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::s3 meta SysML::Usage,
-        EC19::s2 meta SysML::Usage, EC20::s3 meta SysML::Usage, EC21::s3 meta SysML::Usage,
+        EC19::s2 meta SysML::Usage, EC20::ec20_3 meta SysML::Usage, EC21::ec21_3 meta SysML::Usage,
         EC23::s1 meta SysML::Usage);
     }
     require alarm_stops_basal_rate;
@@ -979,7 +982,7 @@ package PCARequirements {
         EC11::ec11_2_clinician_console meta SysML::Usage,
         EC12::ec12_2_control_panel meta SysML::Usage,
         EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
-        EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage, EC21::s2 meta SysML::Usage);
+        EC19::s1 meta SysML::Usage, EC20::ec20_2 meta SysML::Usage, EC21::ec21_2 meta SysML::Usage);
     }
   }
 
@@ -1076,7 +1079,7 @@ package PCARequirements {
         EC11::ec11_2_clinician_console meta SysML::Usage,
         EC12::ec12_2_control_panel meta SysML::Usage,
         EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
-        EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage, EC21::s2 meta SysML::Usage);
+        EC19::s1 meta SysML::Usage, EC20::ec20_2 meta SysML::Usage, EC21::ec21_2 meta SysML::Usage);
     }
     require visual_alarm_signal;
     require alarm_indicator_appearance;
@@ -1099,7 +1102,7 @@ package PCARequirements {
         EC11::ec11_2_clinician_console meta SysML::Usage,
         EC12::ec12_2_control_panel meta SysML::Usage,
         EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
-        EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage, EC21::s2 meta SysML::Usage);
+        EC19::s1 meta SysML::Usage, EC20::ec20_2 meta SysML::Usage, EC21::ec21_2 meta SysML::Usage);
     }
     require audible_alarms_signals;
     require auditory_volume;
@@ -1212,7 +1215,7 @@ package PCARequirements {
         EC5::s3 meta SysML::Usage, EC6::ec6_3 meta SysML::Usage, EC7::ec7_4 meta SysML::Usage,
         EC8::ec8_3 meta SysML::Usage, EC9::s4 meta SysML::Usage, EC10::s4 meta SysML::Usage,
         EC11::s4 meta SysML::Usage, EC12::s4 meta SysML::Usage, EC13::s4 meta SysML::Usage,
-        EC19::s3 meta SysML::Usage, EC20::s4 meta SysML::Usage, EC21::s4 meta SysML::Usage);
+        EC19::s3 meta SysML::Usage, EC20::ec20_4 meta SysML::Usage, EC21::ec21_4 meta SysML::Usage);
     }
     require time_stamp;
     require log_retention;
@@ -1271,7 +1274,7 @@ package PCARequirements {
         EC11::ec11_2_clinician_console meta SysML::Usage,
         EC12::ec12_2_control_panel meta SysML::Usage,
         EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
-        EC19::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage, EC21::s2 meta SysML::Usage);
+        EC19::s1 meta SysML::Usage, EC20::ec20_2 meta SysML::Usage, EC21::ec21_2 meta SysML::Usage);
     }
   }
 
@@ -1317,7 +1320,7 @@ package PCARequirements {
     doc /* The drug reservoir shall measure its contents. */
     // the Requirements cite EC20 EC21;  in the design nothing in the reservoir measures them, and
     // Reservoir_Volume_Tracker calculates them (2026-12-30), as EC20's "measured or determined" allows
-    @Satisfies { steps = (EC20::s1 meta SysML::Usage, EC21::s1 meta SysML::Usage); }
+    @Satisfies { steps = (EC20::ec20_1 meta SysML::Usage, EC21::ec21_1 meta SysML::Usage); }
     require reservoir_tolerance;
   }
 
@@ -1371,7 +1374,7 @@ package PCARequirements {
     doc /* If the drug volume in the reservoir measures less than V_lra = 1 ml, and an infusion
       * is in progress, a low-reservoir warning shall be issued. */
     // the Requirements cite EC2 by mistake for EC20
-    @Satisfies { steps = (EC20::s1 meta SysML::Usage, EC20::s2 meta SysML::Usage); }
+    @Satisfies { steps = (EC20::ec20_1 meta SysML::Usage, EC20::ec20_2 meta SysML::Usage); }
     require reservoir_contents;
   }
 
@@ -1380,7 +1383,7 @@ package PCARequirements {
       * is in progress, an empty-reservoir alarm shall be issued stopping the pump. */
     // the Requirements cite EC3 by mistake for EC21
     @Satisfies {
-      steps = (EC21::s1 meta SysML::Usage, EC21::s2 meta SysML::Usage, EC21::s3 meta SysML::Usage);
+      steps = (EC21::ec21_1 meta SysML::Usage, EC21::ec21_2 meta SysML::Usage, EC21::ec21_3 meta SysML::Usage);
     }
     require reservoir_contents;
   }
@@ -1533,7 +1536,7 @@ package PCARequirements {
     doc /* When an empty-reservoir alarm occurs, the current pump stroke shall be completed prior
       * to stopping the pump. (If the mechanical pump chosen has a pump stroke.) */
     // the Requirements cite EC21
-    @Satisfies { steps = EC21::s3 meta SysML::Usage; }
+    @Satisfies { steps = EC21::ec21_3 meta SysML::Usage; }
   }
 
   requirement <'R6.2.0(8)'> open_door_alarm : PCA_Requirement {
@@ -1829,11 +1832,18 @@ package PCARequirements {
     doc /* If the clinician, once authenticated, does nothing for Delta_to = 3 minutes before
       * infusion starts, or before a clinician-requested bolus commences, the pump shall issue a
       * long pause warning, display "inactivity timeout" for Delta_dt = 3 seconds, and require new
-      * clinician authentication. */
+      * clinician authentication.  Before infusion starts, once the clinician is authenticated again,
+      * the pump shall ask again for the step that was awaited, and disregard what was done
+      * meanwhile. */
     // from EC24, whose summary is "long pause after authentication":  the alarm table's long pause
     // warning (R5.4.1(2):  LOW, KVO) is this timeout's, so a bolus not begun in time takes the pump
-    // to the KVO rate (both decided 2026-12-29)
-    @Satisfies { steps = EC24::s1 meta SysML::Usage; }
+    // to the KVO rate (both decided 2026-12-29);  before infusion starts nothing is pumped, and the
+    // rate stays off.  The last sentence was added 2026-12-30
+    @Satisfies {
+      steps = (EC24::s1 meta SysML::Usage, EC24::s2 meta SysML::Usage, EC24::s3 meta SysML::Usage,
+        EC24::s4 meta SysML::Usage, EC24::s4_failed meta SysML::Usage, EC24::s5 meta SysML::Usage,
+        EC24::s6 meta SysML::Usage);
+    }
   }
 
   requirement <'RA(5)'> power_supply_failure_alarm : PCA_Requirement {
@@ -1847,6 +1857,15 @@ package PCARequirements {
     doc /* While the battery supplies the pump, it shall issue a battery-backup warning, and infuse
       * at its previous rate. */
     // from the alarm table (R5.4.1(2):  LOW, previous pump rate)
+  }
+
+  requirement <'RA(7)'> badge_scan_timeout : PCA_Requirement {
+    doc /* If no badge is scanned within Delta_bs = 1 minute of being asked for, the pump shall ask to
+      * scan the badge or check the scanner, and scan again. */
+    // added 2026-12-30:  EC24 follows the clinician's authentication, so it does not find a scanner
+    // that has not worked since the pump was turned on.  The minute is a design choice, the one the
+    // BLESS annex had, to be validated
+    @Satisfies { steps = (UC1::uc1_3 meta SysML::Usage, EC24::s3_rescan meta SysML::Usage); }
   }
 
   // the requirements' allocation to the architecture (Requirements 9, Functional Architecture)
@@ -2188,6 +2207,15 @@ package PCARequirements {
       pump.func.operation_subsystem.operation_process.operation_threads.boss;
     allocate inactivity_timeout to
       pump.func.operation_subsystem.operation_process.operation_threads.bolus_authorizer;
+    allocate inactivity_timeout to
+      pump.func.operation_subsystem.operation_process.operation_threads.reauthenticator;
+    allocate inactivity_timeout to
+      pump.func.operation_subsystem.operation_process.operation_threads.prescription_checker;
+    allocate badge_scan_timeout to
+      pump.func.operation_subsystem.operation_process.operation_threads.boss;
+    allocate badge_scan_timeout to
+      pump.func.operation_subsystem.operation_process.operation_threads.reauthenticator;
+    allocate badge_scan_timeout to pump.func.gui_subsystem;
     allocate inactivity_timeout to pump.func.gui_subsystem;
     allocate inactivity_timeout to pump.func.safety_subsystem.alarm_process.alarm_thr;
     allocate power_supply_failure_alarm to pump.func.power_subsystem.pwr;

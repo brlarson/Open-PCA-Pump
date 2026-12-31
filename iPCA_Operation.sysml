@@ -506,6 +506,7 @@ package iPCA_Operation {
     port priming_failure : EventPort { doc /* priming time-out */ }
     port long_pause : EventPort {
       doc /* an authenticated clinician has done nothing for too long (RA(4), 2026-12-29) */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";}
     }
     //pump mode
     port load_drug_library : iPCA_Types::'~DrugLibraryEventPort';
@@ -799,6 +800,7 @@ package iPCA_Operation {
     port priming_failure : EventPort;
     port long_pause : EventPort {
       doc /* an authenticated clinician has done nothing for too long (RA(4), 2026-12-29) */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";}
     }
     //pump mode
     port alarm : iPCA_Types::'~AlarmTypeEventPort' { doc /* alarm indication */ }
@@ -845,6 +847,8 @@ package iPCA_Operation {
     part patient_bolus_checker : iPCA_Operation_Threads::'Patient_Bolus_Checker.i';
     //authenticates a clinician who requests a bolus (added 2026-12-29)
     part bolus_authorizer : iPCA_Operation_Threads::'Clinician_Bolus_Authorizer.i';
+    //authenticates again a clinician inactive during start-up (EC24, added 2026-12-30)
+    part reauthenticator : iPCA_Operation_Threads::'Clinician_Reauthenticator.i';
     //calculates the volume left in the reservoir (added 2026-12-30)
     part reservoir_tracker : iPCA_Operation_Threads::'Reservoir_Volume_Tracker.i';
     //			patient_bolus_checker: thread iPCA_Operation_Threads::Patient_Bolus_Checker.no_mitigation;
@@ -933,6 +937,20 @@ package iPCA_Operation {
     interface badm : EventDataConnectionOut
         connect bolus_authorizer.display_message to display_message;
     interface balp : EventConnectionOut connect bolus_authorizer.long_pause to long_pause;
+    //the clinician inactive during start-up (EC24, 2026-12-30)
+    interface bolp : EventConnectionOut connect boss.long_pause to long_pause;
+    interface relp : EventConnection connect boss.long_pause to reauthenticator.long_pause;
+    interface pclp : EventConnection connect boss.long_pause to prescription_checker.long_pause;
+    interface reds : EventConnectionOut connect reauthenticator.do_scan to do_scan;
+    interface resd : EventConnectionIn connect scan_done to reauthenticator.scan_done;
+    interface reac : EventConnectionOut
+        connect reauthenticator.authenticate_clinician to authenticate_clinician;
+    interface reps : EventConnectionIn
+        connect authentication_pass to reauthenticator.authentication_pass;
+    interface refl : EventConnectionIn
+        connect authentication_fail to reauthenticator.authentication_fail;
+    interface redm : EventDataConnectionOut
+        connect reauthenticator.display_message to display_message;
     //the volume left in the reservoir (2026-12-30):  low and empty, to the alarm thread and the boss
     interface ufr : DataConnectionIn
         connect upstream_flow_rate to reservoir_tracker.upstream_flow_rate;

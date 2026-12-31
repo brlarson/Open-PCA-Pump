@@ -1752,7 +1752,11 @@ package iPCA_Operation_Threads {
      *     are sequential;
      *   - quit, from five states, is one transition from each, quit_<state>;  initial state
      *     Start is powerOn;
-     *   - the patient's bolus rate has limits too, upper soft and hard (2026-12-29, R4.2.0(4)).
+     *   - the patient's bolus rate has limits too, upper soft and hard (2026-12-29, R4.2.0(4));
+     *   - a soft limit left unanswered is dropped when Boss_Thread finds the clinician inactive
+     *     (EC24, 2026-12-30):  once authenticated again, the clinician is asked again, as Boss_Thread
+     *     asks for the check again.  An answer in between, by no one authenticated, is taken and
+     *     ignored.
      */
     @Assert{n="Rx_VALID"; f="<< Rx_VALID : : I[[Prescription_Checker::myRx::code,now]] = I[[Prescription_Checker::myDrugRecord::code,now]] and "+
       "I[[Prescription_Checker::myRx::drug_name,now]] = "+
@@ -1913,6 +1917,9 @@ package iPCA_Operation_Threads {
     }
     //    Hard_Limit_Okay: out event port  --prescription exceeds hard limit in drug library
     //      {BLESS::Assertion => "<<not HARD_LIMIT_VIOLATED()>>";};
+    port long_pause : '~EventPort' {
+      doc /* from Boss_Thread:  the clinician has done nothing for too long (EC24, 2026-12-30) */
+    }
     port quit : '~EventPort' { doc /* replace "stop" for parent halting of thread */ }
     attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Sporadic);
 
@@ -2228,6 +2235,36 @@ package iPCA_Operation_Threads {
             @Assert{k=AssertKind::post; f="<< SOFT_LIMIT_VIOLATED() and Rx_VALID() and "+
               "AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED() and "+
               "AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and reject_soft_limit_exception@now >>";} }
+          then done;
+        }
+        then WaitForRx;
+
+      transition inactive : DispatchTransition  // no answer (EC24):  drop it;  Boss_Thread asks for the check again
+        first SoftLimit
+        if Arrived(long_pause)
+        do action {
+          first start;
+          then accept AadlEvent via long_pause;
+          then done;
+        }
+        then WaitForRx;
+
+      transition late_confirm : DispatchTransition  // an answer to nothing asked:  ignore it
+        first WaitForRx
+        if Arrived(confirm_soft_limit_exception)
+        do action {
+          first start;
+          then accept AadlEvent via confirm_soft_limit_exception;
+          then done;
+        }
+        then WaitForRx;
+
+      transition late_reject : DispatchTransition
+        first WaitForRx
+        if Arrived(reject_soft_limit_exception)
+        do action {
+          first start;
+          then accept AadlEvent via reject_soft_limit_exception;
           then done;
         }
         then WaitForRx;
@@ -3015,6 +3052,169 @@ package iPCA_Operation_Threads {
         first look_empty
         if not vial_loaded.itm.value
         then no_vial;
+    }
+  }
+
+  //authenticates again a clinician who was inactive during start-up (added 2026-12-30)
+  //contained by PCA_Operation::Operation_Thread_Group
+  #blackbox part def Clinician_Reauthenticator :> Thread {
+    doc
+    /*
+     * EC24, Inactivity Timeout, before infusion begins (RA(4)).  Boss_Thread, waiting for an
+     * authenticated clinician to do the next step, sends long_pause after Inactivity_Timeout_s, and
+     * waits.  This displays "inactivity timeout" for Inactivity_Display_s, asks for the clinician's
+     * badge, and has it authenticated.  On authentication_pass, which Boss_Thread hears too, it is
+     * done, and Boss_Thread asks for the step again.  If authentication fails, it says so for as long,
+     * and asks again;  there is no other way out.
+     *
+     * With no badge scanned for Badge_Scan_Timeout_s, it asks to scan it or check the scanner
+     * (RA(7)), and scans again.  With no answer from the security subsystem for Inactivity_Timeout_s,
+     * it asks for the badge again.
+     */
+    port long_pause : '~EventPort' {
+      doc /* from Boss_Thread:  the clinician has done nothing for Inactivity_Timeout_s */
+      @Assert{k=AssertKind::'assume'; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";}
+    }
+    port do_scan : EventPort { doc /* tell scanner to scan */ }
+    port scan_done : '~EventPort' { doc /* scan completed */ }
+    port authenticate_clinician : EventPort { doc /* do clinician authentication */ }
+    port authentication_pass : '~EventPort' { doc /* authentication passed */ }
+    port authentication_fail : '~EventPort' { doc /* authentication failed */ }
+    port display_message : iPCA_Types::MessageEventPort {
+      doc /* message to be displayed on control panel */ }
+    attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Sporadic);
+  }
+
+  #whitebox part def 'Clinician_Reauthenticator.i' :> Clinician_Reauthenticator {
+    state Clinician_Reauthenticator_States : StateMachine {
+      state powerOn : InitialState;
+      state ready : CompleteState;  /* the clinician is not inactive */
+      state timed_out : CompleteState;  /* "inactivity timeout" is displayed */
+      state scanning : CompleteState;  /* wait for a badge */
+      state authenticating : CompleteState;
+      state refused : CompleteState;  /* "clinician not authenticated" is displayed */
+
+      entry; then powerOn;
+
+      transition begin : Transition
+        first powerOn
+        then ready;
+
+      transition pause : DispatchTransition
+        first ready
+        if Arrived(long_pause)
+        do action {
+          first start;
+          then accept AadlEvent via long_pause {
+            @Assert{k=AssertKind::post; f="<< long_pause@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Inactivity_Timeout {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Inactivity_Timeout >>";} }
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then timed_out;
+
+      transition ask : DispatchTransition
+        first timed_out
+        if Timeout(long_pause, iPCA_Properties::Inactivity_Display_s)
+        do action {
+          first start;
+          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Scan_Badge >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Scan_Badge >>";} }
+          then send new AadlEvent() via do_scan;
+          then done;
+        }
+        then scanning;
+
+      transition scanned : DispatchTransition
+        first scanning
+        if Arrived(scan_done)
+        do action {
+          first start;
+          then accept AadlEvent via scan_done {
+            @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
+          then send new AadlEvent() via authenticate_clinician;
+          then done;
+        }
+        then authenticating;
+
+      transition check_scanner : DispatchTransition  // RA(7)
+        first scanning
+        if Timeout(do_scan, iPCA_Properties::Badge_Scan_Timeout_s)
+        do action {
+          first start;
+          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge_Or_Check_Scanner {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Scan_Badge_Or_Check_Scanner >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Scan_Badge_Or_Check_Scanner >>";} }
+          then send new AadlEvent() via do_scan;
+          then done;
+        }
+        then scanning;
+
+      transition pass : DispatchTransition  // Boss_Thread asks for the step again
+        first authenticating
+        if Arrived(authentication_pass)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_pass;
+          then done;
+        }
+        then ready;
+
+      transition fail : DispatchTransition
+        first authenticating
+        if Arrived(authentication_fail)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_fail {
+            @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Clinician_Not_Authenticated >>";} }
+          then send display_message.itm via display_message;
+          then done;
+        }
+        then refused;
+
+      transition ask_again : DispatchTransition
+        first refused
+        if Timeout(authentication_fail, iPCA_Properties::Inactivity_Display_s)
+        do action {
+          first start;
+          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Scan_Badge >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Scan_Badge >>";} }
+          then send new AadlEvent() via do_scan;
+          then done;
+        }
+        then scanning;
+
+      transition no_answer : DispatchTransition  // from the security subsystem
+        first authenticating
+        if Timeout(authenticate_clinician, iPCA_Properties::Inactivity_Timeout_s)
+        do action {
+          first start;
+          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Scan_Badge >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Scan_Badge >>";} }
+          then send new AadlEvent() via do_scan;
+          then done;
+        }
+        then scanning;
     }
   }
 }

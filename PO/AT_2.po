@@ -6158,78 +6158,87 @@ P [1302] << (long_pause@now and (exists v~Item that
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
 S [1307] ->
-Q [1308] << long_pause@now >>
-
--- Alarm_Thread.i: <<P>> -> <<M(pump_at_KVO_rate)>> for output on event port pump_at_KVO_rate
---   (SendEventPort) in lp.2
-Theorem Alarm_Thread.i::lp.2.1
-From: Alarm_Thread.i::lp.2
-By: SendEventPort
-P [1308] << long_pause@now >>
-S [1309] ->
-Q [496] << PUMP_KVO() >>
-
--- Alarm_Thread.i: <<P and pump_at_KVO_rate@now and Occurs(pump_at_KVO_rate,now)>> -> <<Q>> for
---   output on event port pump_at_KVO_rate (SendEventPort) in lp.2
-Theorem Alarm_Thread.i::lp.2.2
-From: Alarm_Thread.i::lp.2
-By: SendEventPort
-P [1308] << long_pause@now
-            and pump_at_KVO_rate@now
-            and Occurs(pump_at_KVO_rate,now) >>
-S [1309] ->
-Q [1310] << long_pause@now >>
+Q [1308] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 
 -- Alarm_Thread.i: <<P>> -> <<Q[currentWarning := iPCA_Types::WarningType::Long_Pause]>> for
+--   assignment (Assignment, wp) in lp.2
+Theorem Alarm_Thread.i::lp.2.1
+From: Alarm_Thread.i::lp.2
+By: Assignment
+P [1308] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1309] ->
+Q [1310] << (WarningType::Long_Pause) = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+
+-- Alarm_Thread.i: <<P>> -> <<Q[warning.itm.value := iPCA_Types::WarningType::Long_Pause]>> for
 --   assignment (Assignment, wp) in lp.3
 Theorem Alarm_Thread.i::lp.3.1
 From: Alarm_Thread.i::lp.3
 By: Assignment
-P [1310] << long_pause@now >>
-S [1311] ->
-Q [1312] << (WarningType::Long_Pause) = WarningType::Long_Pause >>
+P [1310] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1312] ->
+Q [1313] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and (WarningType::Long_Pause) = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 
--- Alarm_Thread.i: <<P>> -> <<Q[warning.itm.value := iPCA_Types::WarningType::Long_Pause]>> for
---   assignment (Assignment, wp) in lp.4
-Theorem Alarm_Thread.i::lp.4.1
-From: Alarm_Thread.i::lp.4
-By: Assignment
-P [1312] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
-S [1314] ->
-Q [1315] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
-                and (WarningType::Long_Pause) = WarningType::Long_Pause >>
-
--- Alarm_Thread.i: <<P>> -> <<M(warning)>> for output on event port warning (SendEventPort) in lp.5
+-- Alarm_Thread.i: <<P>> -> <<M(warning)>> for output on event port warning (SendEventPort) in lp.4
 --   trivially true:  port warning has no assertion:  M(warning) is true
 
 -- Alarm_Thread.i: <<P and warning@now and Occurs(warning,now)>> -> <<Q>> for output on event port
---   warning (SendEventPort) in lp.5
-Theorem Alarm_Thread.i::lp.5.1
-From: Alarm_Thread.i::lp.5
+--   warning (SendEventPort) in lp.4
+Theorem Alarm_Thread.i::lp.4.1
+From: Alarm_Thread.i::lp.4
 By: SendEventPort
-P [1315] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
-                and I[[warning::itm::value,now]] = WarningType::Long_Pause)
+P [1313] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[warning::itm::value,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and warning@now
             and Occurs(warning,now) >>
-S [1318] ->
-Q [1319] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
+S [1316] ->
+Q [1317] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 
 -- Alarm_Thread.i: <<P>> -> <<Q[log_fault.itm.value := new
 --   iPCA_Types::FaultRecord( currentAlarm, currentWarning, seconds(localClock.currentTime))]>> for
---   assignment (Assignment, wp) in lp.6
-Theorem Alarm_Thread.i::lp.6.1
-From: Alarm_Thread.i::lp.6
+--   assignment (Assignment, wp) in lp.5
+Theorem Alarm_Thread.i::lp.5.1
+From: Alarm_Thread.i::lp.5
 By: Assignment
-P [1319] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
-S [1321] ->
-Q [1323] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
+P [1317] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1319] ->
+Q [1321] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 
 -- Alarm_Thread.i: <<P>> -> <<M(log_fault)>> for output on event port log_fault (SendEventPort) in
---   lp.7
+--   lp.6
 --   trivially true:  port log_fault has no assertion:  M(log_fault) is true
 
 -- Alarm_Thread.i: <<P and log_fault@now and Occurs(log_fault,now)>> -> <<Q>> for output on event
---   port log_fault (SendEventPort) in lp.7
+--   port log_fault (SendEventPort) in lp.6
+Theorem Alarm_Thread.i::lp.6.1
+From: Alarm_Thread.i::lp.6
+By: SendEventPort
+P [1321] << (I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
+            and log_fault@now
+            and Occurs(log_fault,now) >>
+S [1323] ->
+Q [1324] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+
+-- Alarm_Thread.i: <<P>> -> <<M(pump_at_KVO_rate)>> for output on event port pump_at_KVO_rate
+--   (SendEventPort) in lp.7.1
+Theorem Alarm_Thread.i::lp.7.1.1
+From: Alarm_Thread.i::lp.7.1
+By: SendEventPort
+P [1324] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
+            and (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Off)) >>
+S [1325] ->
+Q [496] << PUMP_KVO() >>
+
+-- Alarm_Thread.i: <<P and pump_at_KVO_rate@now and Occurs(pump_at_KVO_rate,now)>> -> <<Q>> for
+--   output on event port pump_at_KVO_rate (SendEventPort) in lp.7.1
 --   trivially true:  Q is true
 
 -- Alarm_Thread.i: <<P>> -> <<Q>> for input on port basal_overinfusion (Accept) in baso.1

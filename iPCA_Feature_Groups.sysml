@@ -634,6 +634,7 @@ package iPCA_Feature_Groups {
     port hw_detected_failure : '~EventPort';
     port long_pause : EventPort {
       doc /* an authenticated clinician has done nothing for too long (RA(4), 2026-12-29) */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";}
     }
     port low_reservoir : EventPort {
       doc /* warning: little drug left (EC20, 2026-12-30) */
@@ -666,7 +667,9 @@ package iPCA_Feature_Groups {
     port post_fail : EventPort;
     port post_done : EventPort;
     port hw_detected_failure : EventPort;
-    port long_pause : '~EventPort';
+    port long_pause : '~EventPort' {
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";}
+    }
     port low_reservoir : '~EventPort' {
       @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true >>";}
     }

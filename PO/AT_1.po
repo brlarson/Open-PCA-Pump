@@ -5863,58 +5863,70 @@ P [1302] << (long_pause@now and (exists v~Item that
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
 S [1307] accept AadlEvent via long_pause
-Q [1308] << long_pause@now >>
+Q [1308] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 
 -- Alarm_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for lp
 Theorem Alarm_Thread.i::lp.2
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1308] << long_pause@now >>
-S [1309] send new AadlEvent() via pump_at_KVO_rate
-Q [1310] << long_pause@now >>
+P [1308] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1309] assign currentWarning := iPCA_Types::WarningType::Long_Pause
+Q [1310] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 
 -- Alarm_Thread.i: <<Q2>> S3 <<Q3>> in sequential composition for lp
 Theorem Alarm_Thread.i::lp.3
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1310] << long_pause@now >>
-S [1311] assign currentWarning := iPCA_Types::WarningType::Long_Pause
-Q [1312] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
+P [1310] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1312] assign warning.itm.value := iPCA_Types::WarningType::Long_Pause
+Q [1313] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[warning::itm::value,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 
 -- Alarm_Thread.i: <<Q3>> S4 <<Q4>> in sequential composition for lp
 Theorem Alarm_Thread.i::lp.4
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1312] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
-S [1314] assign warning.itm.value := iPCA_Types::WarningType::Long_Pause
-Q [1315] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
-                and I[[warning::itm::value,now]] = WarningType::Long_Pause >>
+P [1313] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[warning::itm::value,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1316] send warning.itm via warning
+Q [1317] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 
 -- Alarm_Thread.i: <<Q4>> S5 <<Q5>> in sequential composition for lp
 Theorem Alarm_Thread.i::lp.5
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1315] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
-                and I[[warning::itm::value,now]] = WarningType::Long_Pause >>
-S [1318] send warning.itm via warning
-Q [1319] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
+P [1317] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1319] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+           currentAlarm, currentWarning, seconds(localClock.currentTime))
+Q [1321] << I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 
 -- Alarm_Thread.i: <<Q5>> S6 <<Q6>> in sequential composition for lp
 Theorem Alarm_Thread.i::lp.6
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1319] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause >>
-S [1321] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
-           currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1323] << I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause >>
+P [1321] << I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause
+                and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1323] send log_fault.itm via log_fault
+Q [1324] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 
--- Alarm_Thread.i: <<Q6>> S7 <<Q>> in sequential composition for lp
-Theorem Alarm_Thread.i::lp.7
-From: Alarm_Thread.i::lp
-By: reduce succession
-P [1323] << I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause >>
-S [1325] send log_fault.itm via log_fault
+-- Alarm_Thread.i: <<P and B>> S <<Q>> for if in lp.7
+Theorem Alarm_Thread.i::lp.7.1
+From: Alarm_Thread.i::lp.7
+By: reduce if
+P [1324] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
+            and (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Off)) >>
+S [1325] send new AadlEvent() via pump_at_KVO_rate
 Q [709] << true >>
+
+-- Alarm_Thread.i: <<P and not B>> -> <<Q>> for if (IfThen) in lp.7
+--   trivially true:  Q is true
 
 -- Alarm_Thread.i: <<P>> S1 <<Q1>> in sequential composition for baso
 Theorem Alarm_Thread.i::baso.1

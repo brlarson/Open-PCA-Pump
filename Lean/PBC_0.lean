@@ -22,9 +22,9 @@ namespace PBC_0.Patient_Bolus_Checker.i
 `P implies Q` at every instant `now`.
 
 ```
-P [2415] << LPB() >>
-S [2414] ->
-Q [2345] << (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
+P [2452] << LPB() >>
+S [2451] ->
+Q [2382] << (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
                 implies
                 (PATIENT_REQUEST_NOT_TOO_SOON(I[[Patient_Bolus_Checker::last_patient_bolus,now]])
                 and not (exists t~Instant that
@@ -79,9 +79,9 @@ theorem run_invariant (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 `P implies Q` at every instant `now`.
 
 ```
-P [2417] << LPB() and patient_button_request@now >>
-S [2416] ->
-Q [2442] << (((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
+P [2454] << LPB() and patient_button_request@now >>
+S [2453] ->
+Q [2479] << (((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
                 or (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) >
                 seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))
                 and (realOf(I[[drug_in_last_hour::itm::value,now]]) +
@@ -164,11 +164,11 @@ Patient_Bolus_Checker.i: <<M(powerOn) and x>> A <<M(run)>> for go: powerOn-[x]->
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2413] << now = start >>
-S [2425] first start;
+P [2450] << now = start >>
+S [2462] first start;
          then assign bolus_allowed := false;
          then done;
-Q [2415] << LPB() >>
+Q [2452] << LPB() >>
 ```
 
 Reduced in `PBC_1` (its obligations derived from `Patient_Bolus_Checker.i::go`):  no theorem.  As a theorem
@@ -183,7 +183,7 @@ Patient_Bolus_Checker.i: <<M(run) and x>> A <<M(check_last_bolus_time)>> for but
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2415] << LPB()
+P [2452] << LPB()
             and (patient_button_request@now and (exists v~Item that
                   v in I[[patient_button_request::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(run) ., now are
@@ -191,11 +191,11 @@ P [2415] << LPB()
                          v in I[[patient_button_request::incomingBuffer::elements,u]]))
                              or (quit@u and (exists v~Item that
                                                v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [2435] first start;
+S [2472] first start;
          then accept AadlEvent via patient_button_request {
            @Assert{k=AssertKind::post; f="<< LPB() and patient_button_request@now >>";} }
          then done;
-Q [2417] << LPB() and patient_button_request@now >>
+Q [2454] << LPB() and patient_button_request@now >>
 ```
 
 Reduced in `PBC_1` (its obligations derived from `Patient_Bolus_Checker.i::button`):  no theorem.  As a theorem
@@ -210,14 +210,14 @@ Patient_Bolus_Checker.i: <<M(check_last_bolus_time) and x>> A <<M(run)>> for not
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2417] << (LPB() and patient_button_request@now)
+P [2454] << (LPB() and patient_button_request@now)
             and (((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
                 or (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) >
                 seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))
                 and (realOf(I[[drug_in_last_hour::itm::value,now]]) +
                 realOf(I[[vtbi::itm::value,now]]) <=
                 realOf(I[[max_drug_per_hour::itm::value,now]]))) >>
-S [2449] first start;
+S [2486] first start;
          then send new AadlEvent() via patient_request_not_too_soon {
            @Assert{k=AssertKind::pre; f="<< LPB() and patient_button_request@now and "+
              "(I[[Patient_Bolus_Checker::bolus_allowed,now]] = false or "+
@@ -234,7 +234,7 @@ S [2449] first start;
              "I[[Patient_Bolus_Checker::last_patient_bolus,now]] = now and "+
              "I[[Patient_Bolus_Checker::bolus_allowed,now]] = true >>";} }
          then done;
-Q [2415] << LPB() >>
+Q [2452] << LPB() >>
 ```
 
 Reduced in `PBC_1` (its obligations derived from `Patient_Bolus_Checker.i::nottoosoon`):  no theorem.  As a theorem
@@ -249,14 +249,14 @@ Patient_Bolus_Checker.i: <<M(check_last_bolus_time) and x>> A <<M(run)>> for ove
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2417] << (LPB() and patient_button_request@now)
+P [2454] << (LPB() and patient_button_request@now)
             and (((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
                 or (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) >
                 seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))
                 and (realOf(I[[drug_in_last_hour::itm::value,now]]) +
                 realOf(I[[vtbi::itm::value,now]]) > realOf(I[[max_drug_per_hour::itm::value,now]])))
                 >>
-S [2476] first start;
+S [2513] first start;
          then send new AadlEvent() via bolus_withheld {
            @Assert{k=AssertKind::pre; f="<< LPB() and patient_button_request@now and "+
              "(I[[Patient_Bolus_Checker::bolus_allowed,now]] = false or "+
@@ -273,7 +273,7 @@ S [2476] first start;
              "I[[Patient_Bolus_Checker::last_patient_bolus,now]] = now and "+
              "I[[Patient_Bolus_Checker::bolus_allowed,now]] = true >>";} }
          then done;
-Q [2415] << LPB() >>
+Q [2452] << LPB() >>
 ```
 
 Reduced in `PBC_1` (its obligations derived from `Patient_Bolus_Checker.i::overlimit`):  no theorem.  As a theorem
@@ -288,14 +288,14 @@ Patient_Bolus_Checker.i: <<M(check_last_bolus_time) and x>> A <<M(run)>> for too
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2417] << (LPB() and patient_button_request@now)
+P [2454] << (LPB() and patient_button_request@now)
             and ((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true)
                 and (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) <=
                 seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) >>
-S [2502] first start;
+S [2539] first start;
          then send new AadlEvent() via patient_request_too_soon;
          then done;
-Q [2415] << LPB() >>
+Q [2452] << LPB() >>
 ```
 
 Reduced in `PBC_1` (its obligations derived from `Patient_Bolus_Checker.i::toosoon`):  no theorem.  As a theorem
@@ -310,7 +310,7 @@ Patient_Bolus_Checker.i: <<M(run) and x>> A <<M(done_)>> for quit_run: run-[x]->
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2415] << LPB()
+P [2452] << LPB()
             and (quit@now and (exists v~Item that
                                  v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(run) ., now are
@@ -318,11 +318,11 @@ P [2415] << LPB()
                          v in I[[patient_button_request::incomingBuffer::elements,u]]))
                              or (quit@u and (exists v~Item that
                                                v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [2512] first start;
+S [2549] first start;
          then accept AadlEvent via quit {
            @Assert{k=AssertKind::post; f="<< LPB() and quit@now >>";} }
          then done;
-Q [2418] << true >>
+Q [2455] << true >>
 ```
 
 Reduced in `PBC_1` (its obligations derived from `Patient_Bolus_Checker.i::quit_run`):  no theorem.  As a theorem

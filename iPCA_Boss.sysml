@@ -81,6 +81,16 @@ package iPCA_Boss {
       "I[[log_event::itm::value,now]] >>";
       doc /* the ghost new event record is the one at log_event (2026-12-29):  this thread is the
         * only one that makes any */}
+    port long_pause : EventPort {
+      doc /* the clinician, authenticated, has done nothing for Inactivity_Timeout_s before infusion
+        * begins (EC24, RA(4), 2026-12-30):  to Alarm_Thread, Clinician_Reauthenticator and
+        * Prescription_Checker */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";}
+    }
+    @Assert{k=AssertKind::'assume'; f="<< (TimedOut({display_message},180.0,now) or "+
+      "TimedOut({check_prescription},180.0,now)) implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";
+      doc /* what LONG_PAUSE means here:  Inactivity_Timeout_s (180 s) since the clinician was asked for
+        * the step, or, for a soft limit's, since the check was */}
     port vial_loaded : BLESS_Types::BooleanPort {
       doc /* the drug's vial is in the reservoir, from the door's closing (UC1.10b) until it is to be
         * replaced (UC8.2):  Reservoir_Volume_Tracker calculates what is left in it meanwhile
@@ -150,8 +160,19 @@ package iPCA_Boss {
        * would not resume it.  Either, if it comes before infusing begins or after a stop, waits at its
        * port until UC1_15_continue_basal.
        *
+       * EC24, inactivity (2026-12-30):  while it waits for the authenticated clinician, to scan the
+       * wristband or the label, answer a soft limit, insert the vial, press start to prime, or insert
+       * the needle and press start, it sends long_pause after Inactivity_Timeout_s (EC24_*_pause) and
+       * stays at the step, in a state of its own, until the clinician is authenticated again
+       * (EC24_*_resume), by Clinician_Reauthenticator;  then it asks for the step again.  Meanwhile it
+       * takes and ignores what the step waits for, and what the badge's scan sends, or a badge could
+       * pass for a wristband, and a start button pressed by no one authenticated start the infusion.
+       * So a door closed meanwhile must be opened and closed again.  Before the clinician is
+       * authenticated there is no EC24, only the badge's scan, and the scanner may be dead:  after
+       * Badge_Scan_Timeout_s, UC1_3_rescan asks to check it (RA(7)).
+       *
        * Each transition sends one record of what it sensed or did via log_event (2026-12-29);  the
-       * annex sent none.  UC1_3 and UC1_17 don't:  each follows another at the same instant, and a
+       * annex sent none.  UC1_3_rescan, and those that ignore an event during EC24, don't;  UC1_3 and UC1_17 don't:  each follows another at the same instant, and a
        * second record then could overwrite the first at the logger's port.
        *
        * The time-outs are the annex's, and Prime_Time_s iPCA_Properties.aadl's.  Neither the
@@ -197,6 +218,15 @@ package iPCA_Boss {
         @Assert{k=AssertKind::stateAssertion; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
       state EC6_display_priming_fail : CompleteState;
       state UC1_13_display_insert_needle : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+      state EC24_wristband : CompleteState;
+      state EC24_label : CompleteState;
+      state EC24_check : CompleteState;
+      state EC24_vial : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+      state EC24_prime : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+      state EC24_needle : CompleteState {
         @Assert{k=AssertKind::stateAssertion; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
       state UC1_15_continue_basal : CompleteState {
         @Assert{k=AssertKind::stateAssertion; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -392,6 +422,22 @@ package iPCA_Boss {
           then done;
         }
         then UC1_4_authenticate_clinician;
+
+      transition UC1_3_rescan : DispatchTransition  // no badge scanned:  is the scanner working? (RA(7))
+        first UC1_3_do_scan
+        if Timeout(do_scan, iPCA_Properties::Badge_Scan_Timeout_s)
+        do action {
+          first start;
+          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge_Or_Check_Scanner {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Scan_Badge_Or_Check_Scanner >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Scan_Badge_Or_Check_Scanner >>";} }
+          then send new AadlEvent() via do_scan;
+          then done;
+        }
+        then UC1_3_do_scan;
 
       transition UC1_4 : DispatchTransition  // clinician authentication passed
         first UC1_4_authenticate_clinician
@@ -963,6 +1009,335 @@ package iPCA_Boss {
           then done;
         }
         then UC1_15_continue_basal;
+
+      transition EC24_wristband_pause : DispatchTransition  // inactive:  the clinician must be authenticated again
+        first UC1_5_display_scan_wristband
+        if Timeout(display_message, iPCA_Properties::Inactivity_Timeout_s)
+        do action {
+          first start;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
+              "I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
+          then send log_event.itm via log_event {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
+              "I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
+          then send new AadlEvent() via long_pause;
+          then done;
+        }
+        then EC24_wristband;
+
+      transition EC24_wristband_resume : DispatchTransition  // authenticated:  ask for the step again
+        first EC24_wristband
+        if Arrived(authentication_pass)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_pass {
+            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Scan_Wristband {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Wristband >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Wristband >>";} }
+          then send new AadlEvent() via do_scan {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Wristband >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Reauthenticated) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_5_display_scan_wristband;
+
+      transition EC24_wristband_scan : DispatchTransition  // the badge's, or late:  not the step's
+        first EC24_wristband
+        if Arrived(scan_done)
+        do action {
+          first start;
+          then accept AadlEvent via scan_done;
+          then done;
+        }
+        then EC24_wristband;
+
+      transition EC24_wristband_fail : DispatchTransition  // the badge's
+        first EC24_wristband
+        if Arrived(authentication_fail)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_fail;
+          then done;
+        }
+        then EC24_wristband;
+
+      transition EC24_label_pause : DispatchTransition
+        first UC1_7_display_scan_Rx
+        if Timeout(display_message, iPCA_Properties::Inactivity_Timeout_s)
+        do action {
+          first start;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
+              "I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
+          then send log_event.itm via log_event {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
+              "I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
+          then send new AadlEvent() via long_pause;
+          then done;
+        }
+        then EC24_label;
+
+      transition EC24_label_resume : DispatchTransition
+        first EC24_label
+        if Arrived(authentication_pass)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_pass {
+            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Scan_Rx {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Rx >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Rx >>";} }
+          then send new AadlEvent() via do_scan {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Rx >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Reauthenticated) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_7_display_scan_Rx;
+
+      transition EC24_label_scan : DispatchTransition  // the badge's, or late:  not the step's
+        first EC24_label
+        if Arrived(scan_done)
+        do action {
+          first start;
+          then accept AadlEvent via scan_done;
+          then done;
+        }
+        then EC24_label;
+
+      transition EC24_label_fail : DispatchTransition  // the badge's
+        first EC24_label
+        if Arrived(authentication_fail)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_fail;
+          then done;
+        }
+        then EC24_label;
+
+      transition EC24_check_pause : DispatchTransition
+        first UC1_9_drug_check
+        if Timeout(check_prescription, iPCA_Properties::Inactivity_Timeout_s)
+        do action {
+          first start;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
+              "I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
+          then send log_event.itm via log_event {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
+              "I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
+          then send new AadlEvent() via long_pause;
+          then done;
+        }
+        then EC24_check;
+
+      transition EC24_check_resume : DispatchTransition
+        first EC24_check
+        if Arrived(authentication_pass)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_pass {
+            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
+          then send new AadlEvent() via check_prescription {
+            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Reauthenticated) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_9_drug_check;
+
+      transition EC24_vial_pause : DispatchTransition
+        first UC1_10_display_insert_vial
+        if Timeout(display_message, iPCA_Properties::Inactivity_Timeout_s)
+        do action {
+          first start;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
+              "I[[iPCA_Assertions::LONG_PAUSE,now]] = true and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send log_event.itm via log_event {
+            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send new AadlEvent() via long_pause;
+          then done;
+        }
+        then EC24_vial;
+
+      transition EC24_vial_resume : DispatchTransition
+        first EC24_vial
+        if Arrived(authentication_pass)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_pass {
+            @Assert{k=AssertKind::post; f="<< authentication_pass@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_and_Close_Door {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Reauthenticated) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_10_display_insert_vial;
+
+      transition EC24_vial_door : DispatchTransition  // by no one authenticated:  it is asked for again
+        first EC24_vial
+        if Arrived(door_closed)
+        do action {
+          first start;
+          then accept AadlEvent via door_closed {
+            @Assert{k=AssertKind::post; f="<< door_closed@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then done;
+        }
+        then EC24_vial;
+
+      transition EC24_prime_pause : DispatchTransition
+        first UC1_12_display_prime_pump
+        if Timeout(display_message, iPCA_Properties::Inactivity_Timeout_s)
+        do action {
+          first start;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
+              "I[[iPCA_Assertions::LONG_PAUSE,now]] = true and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send log_event.itm via log_event {
+            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send new AadlEvent() via long_pause;
+          then done;
+        }
+        then EC24_prime;
+
+      transition EC24_prime_resume : DispatchTransition
+        first EC24_prime
+        if Arrived(authentication_pass)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_pass {
+            @Assert{k=AssertKind::post; f="<< authentication_pass@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Press_start_to_begin_priming {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Reauthenticated) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_12_display_prime_pump;
+
+      transition EC24_prime_start : DispatchTransition  // by no one authenticated
+        first EC24_prime
+        if Arrived(start_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via start_button_pressed {
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then done;
+        }
+        then EC24_prime;
+
+      transition EC24_needle_pause : DispatchTransition
+        first UC1_13_display_insert_needle
+        if Timeout(display_message, iPCA_Properties::Inactivity_Timeout_s)
+        do action {
+          first start;
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
+              "I[[iPCA_Assertions::LONG_PAUSE,now]] = true and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send log_event.itm via log_event {
+            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send new AadlEvent() via long_pause;
+          then done;
+        }
+        then EC24_needle;
+
+      transition EC24_needle_resume : DispatchTransition
+        first EC24_needle
+        if Arrived(authentication_pass)
+        do action {
+          first start;
+          then accept AadlEvent via authentication_pass {
+            @Assert{k=AssertKind::post; f="<< authentication_pass@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then assign display_message.itm.value := iPCA_Types::Message::Insert_Needle_Then_Press_Start {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send display_message.itm via display_message {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Reauthenticated) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_13_display_insert_needle;
+
+      transition EC24_needle_start : DispatchTransition  // by no one authenticated
+        first EC24_needle
+        if Arrived(start_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via start_button_pressed {
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then done;
+        }
+        then EC24_needle;
+
+      transition EC24_check_okay : DispatchTransition  // approved just as the clinician was found inactive
+        first EC24_check
+        if Arrived(prescription_okay)
+        do action {
+          first start;
+          then accept AadlEvent via prescription_okay {
+            @Assert{k=AssertKind::post; f="<< prescription_okay@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send new AadlEvent() via begin_infusion {
+            @Assert{k=AssertKind::post; f="<< prescription_okay@now and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Approved) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Approved and "+
+              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then EC24_vial;
 
       transition UC1_16 : DispatchTransition  // stop button
         first UC1_15_continue_basal

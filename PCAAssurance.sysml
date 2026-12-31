@@ -74,6 +74,10 @@ package PCAAssurance {
       doc /* the pump's requirements, which the claims require and the references cite */
       subject :>> pump = 'Open PCA Pump Assurance Case'::pump;
     }
+    ref verification verifications : PCAVerification::Open_PCA_Pump_Verification {
+      doc /* the pump's verification cases, which the references cite */
+      subject :>> pump = 'Open PCA Pump Assurance Case'::pump;
+    }
 
     item 'An argument that Kansas State University\'s Open PCA Pump design is both acceptably safe and effective' : Information :> information {
       doc
@@ -242,39 +246,39 @@ package PCAAssurance {
 
             :>> location = "Basal Rate SFT.txt, PCAVerification.sysml";
             ref :>> artifacts = (
-              PCAVerification::verify_basal_flow_rate,
-              PCAVerification::verify_basal_infusion_flow_range_low,
-              PCAVerification::verify_basal_infusion_flow_range_high,
-              PCAVerification::verify_basal_infusion_flow_tolerance);
+              verifications.verify_basal_flow_rate,
+              verifications.verify_basal_infusion_flow_range_low,
+              verifications.verify_basal_infusion_flow_range_high,
+              verifications.verify_basal_infusion_flow_tolerance);
           }
           item 'Patient-Bolus Request SFT' : Reference :> evidence {
             :>> location = "PCAVerification.sysml";
             ref :>> artifacts = (
-              PCAVerification::verify_patient_requested_bolus,
-              PCAVerification::verify_patient_requested_bolus_maximum,
-              PCAVerification::verify_patient_bolus_VTBI);
+              verifications.verify_patient_requested_bolus,
+              verifications.verify_patient_requested_bolus_maximum,
+              verifications.verify_patient_bolus_VTBI);
           }
           item 'Clinician-Requested Bolust SFT' : Reference :> evidence {
             :>> location = "PCAVerification.sysml";
             ref :>> artifacts = (
-              PCAVerification::verify_clinician_bolus_request,
-              PCAVerification::verify_clinician_requested_bolus,
-              PCAVerification::verify_clinician_requested_bolus_maximum,
-              PCAVerification::verify_square_bolus);
+              verifications.verify_clinician_bolus_request,
+              verifications.verify_clinician_requested_bolus,
+              verifications.verify_clinician_requested_bolus_maximum,
+              verifications.verify_square_bolus);
           }
           item 'Stop Infusion SFT' : Reference :> evidence {
             :>> location = "PCAVerification.sysml";
-            ref :>> artifacts = PCAVerification::verify_stop_infusion;
+            ref :>> artifacts = verifications.verify_stop_infusion;
           }
           item 'KVO or Stop on Warning or Alarm SFT' : Reference :> evidence {
             :>> location = "PCAVerification.sysml";
             ref :>> artifacts = (
-              PCAVerification::verify_alarm_pump_rate,
-              PCAVerification::verify_alarm_stops_basal_rate,
-              PCAVerification::verify_alarm_stops_patient_requested_bolus,
-              PCAVerification::verify_alarm_halts_clinician_requested_bolus,
-              PCAVerification::verify_minimum_KVO_flow_rate,
-              PCAVerification::verify_halt_pumping);
+              verifications.verify_alarm_pump_rate,
+              verifications.verify_alarm_stops_basal_rate,
+              verifications.verify_alarm_stops_patient_requested_bolus,
+              verifications.verify_alarm_halts_clinician_requested_bolus,
+              verifications.verify_minimum_KVO_flow_rate,
+              verifications.verify_halt_pumping);
           }
         }
         item 'Software Tests' : Information :> information;
@@ -583,7 +587,7 @@ package PCAAssurance {
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
                           reqs.basal_flow_rate,
-                          PCAVerification::verify_basal_flow_rate);
+                          verifications.verify_basal_flow_rate);
                       }
                     }
                     requirement 'Basal Rate System Feature Test Report' : Fact :> premises {
@@ -613,8 +617,8 @@ package PCAAssurance {
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
                           reqs.patient_requested_bolus,
-                          PCAVerification::verify_patient_requested_bolus,
-                          PCAVerification::verify_patient_requested_bolus_maximum);
+                          verifications.verify_patient_requested_bolus,
+                          verifications.verify_patient_requested_bolus_maximum);
                       }
                     }
                     requirement 'Patient-Bolus Request System Feature Test Report' : Fact :> premises {
@@ -638,8 +642,8 @@ package PCAAssurance {
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
                           reqs.clinician_requested_bolus,
-                          PCAVerification::verify_clinician_requested_bolus,
-                          PCAVerification::verify_clinician_requested_bolus_maximum);
+                          verifications.verify_clinician_requested_bolus,
+                          verifications.verify_clinician_requested_bolus_maximum);
                       }
                     }
                     requirement 'Clinician-Requested Bolus System Feature Test Report' : Fact :> premises {
@@ -663,7 +667,7 @@ package PCAAssurance {
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
                           reqs.stop_infusion,
-                          PCAVerification::verify_stop_infusion);
+                          verifications.verify_stop_infusion);
                       }
                     }
                     requirement 'Stop Infusion System Feature Test Report' : Fact :> premises {
@@ -694,7 +698,7 @@ package PCAAssurance {
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
                           reqs.alarm_stops_patient_requested_bolus,
-                          PCAVerification::verify_alarm_stops_patient_requested_bolus);
+                          verifications.verify_alarm_stops_patient_requested_bolus);
                       }
                       item 'Requirement R4.3.0(4): alarm_halts_clinician_requested_bolus' : Reference :> evidence {
                         doc
@@ -706,7 +710,7 @@ package PCAAssurance {
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
                           reqs.alarm_halts_clinician_requested_bolus,
-                          PCAVerification::verify_alarm_halts_clinician_requested_bolus);
+                          verifications.verify_alarm_halts_clinician_requested_bolus);
                       }
                       item 'Requirement R4.1.0(4): alarm_stops_basal_rate' : Reference :> evidence {
                         doc
@@ -718,7 +722,7 @@ package PCAAssurance {
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
                           reqs.alarm_stops_basal_rate,
-                          PCAVerification::verify_alarm_stops_basal_rate);
+                          verifications.verify_alarm_stops_basal_rate);
                       }
                     }
                     requirement 'KVO or Stop on Warning or Alarm System Feature Test Report' : Fact :> premises {
@@ -749,7 +753,7 @@ package PCAAssurance {
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
                           reqs.alarm_stops_patient_requested_bolus,
-                          PCAVerification::verify_alarm_stops_patient_requested_bolus);
+                          verifications.verify_alarm_stops_patient_requested_bolus);
                       }
                       item 'Requirement R4.3.0(4): alarm_halts_clinician_requested_bolus' : Reference :> evidence {
                         doc
@@ -761,7 +765,7 @@ package PCAAssurance {
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
                           reqs.alarm_halts_clinician_requested_bolus,
-                          PCAVerification::verify_alarm_halts_clinician_requested_bolus);
+                          verifications.verify_alarm_halts_clinician_requested_bolus);
                       }
                       item 'Requirement R4.1.0(4): alarm_stops_basal_rate' : Reference :> evidence {
                         doc
@@ -773,7 +777,7 @@ package PCAAssurance {
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
                           reqs.alarm_stops_basal_rate,
-                          PCAVerification::verify_alarm_stops_basal_rate);
+                          verifications.verify_alarm_stops_basal_rate);
                       }
                     }
                     requirement 'Patient-Bolus Request System Feature Test Report' : Fact :> premises {
@@ -955,7 +959,7 @@ package PCAAssurance {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.detect_air_in_line_embolism,
-                                  PCAVerification::verify_detect_air_in_line_embolism);
+                                  verifications.verify_detect_air_in_line_embolism);
                               }
                             }
                             requirement 'Trace mitigation to architecture' : Fact :> premises {
@@ -976,17 +980,17 @@ package PCAAssurance {
                                   item 'Reference to test demonstrating mitigation' : Reference :> evidence {
                                     :>> location = "PCAVerification.sysml";
                                     ref :>> artifacts = (
-                                      PCAVerification::verify_detect_air_in_line_embolism);
+                                      verifications.verify_detect_air_in_line_embolism);
                                   }
                                   item 'Reference to another test demonstrating mitigation' : Reference :> evidence {
                                     :>> location = "PCAVerification.sysml";
-                                    ref :>> artifacts = PCAVerification::verify_air_in_line_alarm;
+                                    ref :>> artifacts = verifications.verify_air_in_line_alarm;
                                   }
                                 }
                                 requirement 'Trace mitigation to software correctness proof' : Fact :> premises {
                                   item 'Links to formal specification and proof' : Reference :> evidence {
                                     :>> location = "PCAVerification.sysml";
-                                    ref :>> artifacts = PCAVerification::verify_air_in_line_alarm;
+                                    ref :>> artifacts = verifications.verify_air_in_line_alarm;
                                     comment
                                     /*
                                      * SFS (2026-12-16):  the formal specification is now the
@@ -1032,13 +1036,13 @@ package PCAAssurance {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.detect_upstream_occlusion,
-                                  PCAVerification::verify_detect_upstream_occlusion);
+                                  verifications.verify_detect_upstream_occlusion);
                               }
                               item 'Requirement R5.1.0(2): detect_downstream_occlusion' : Reference :> evidence {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.detect_downstream_occlusion,
-                                  PCAVerification::verify_detect_downstream_occlusion);
+                                  verifications.verify_detect_downstream_occlusion);
                               }
                             }
                             requirement 'Trace mitigation to architecture' : Fact :> premises {
@@ -1059,12 +1063,12 @@ package PCAAssurance {
                                   item 'Reference to test demonstrating mitigation' : Reference :> evidence {
                                     :>> location = "PCAVerification.sysml";
                                     ref :>> artifacts = (
-                                      PCAVerification::verify_detect_upstream_occlusion);
+                                      verifications.verify_detect_upstream_occlusion);
                                   }
                                   item 'Reference to another test demonstrating mitigation' : Reference :> evidence {
                                     :>> location = "PCAVerification.sysml";
                                     ref :>> artifacts = (
-                                      PCAVerification::verify_detect_downstream_occlusion);
+                                      verifications.verify_detect_downstream_occlusion);
                                   }
                                 }
                                 requirement 'Trace mitigation to software correctness proof' : Fact :> premises {
@@ -1094,19 +1098,19 @@ package PCAAssurance {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.upstream_occlusion_alarm,
-                                  PCAVerification::verify_upstream_occlusion_alarm);
+                                  verifications.verify_upstream_occlusion_alarm);
                               }
                               item 'Requirement R6.2.0(5): downstream_occlusion_alarm' : Reference :> evidence {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.downstream_occlusion_alarm,
-                                  PCAVerification::verify_downstream_occlusion_alarm);
+                                  verifications.verify_downstream_occlusion_alarm);
                               }
                               item 'Requirement R5.4.1(2): alarm_pump_rate' : Reference :> evidence {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.alarm_pump_rate,
-                                  PCAVerification::verify_alarm_pump_rate);
+                                  verifications.verify_alarm_pump_rate);
                                 comment
                                 /*
                                  * SFS (2026-12-28):  by which an occlusion alarm stops the pump.
@@ -1131,23 +1135,23 @@ package PCAAssurance {
                                   item 'Reference to test demonstrating mitigation' : Reference :> evidence {
                                     :>> location = "PCAVerification.sysml";
                                     ref :>> artifacts = (
-                                      PCAVerification::verify_upstream_occlusion_alarm,
-                                      PCAVerification::verify_downstream_occlusion_alarm);
+                                      verifications.verify_upstream_occlusion_alarm,
+                                      verifications.verify_downstream_occlusion_alarm);
                                   }
                                   item 'Reference to another test demonstrating mitigation' : Reference :> evidence {
                                     :>> location = "PCAVerification.sysml";
                                     ref :>> artifacts = (
-                                      PCAVerification::verify_occlusion_alarm,
-                                      PCAVerification::verify_halt_pumping);
+                                      verifications.verify_occlusion_alarm,
+                                      verifications.verify_halt_pumping);
                                   }
                                 }
                                 requirement 'Trace mitigation to software correctness proof' : Fact :> premises {
                                   item 'Links to formal specification and proof' : Reference :> evidence {
                                     :>> location = "PCAVerification.sysml";
                                     ref :>> artifacts = (
-                                      PCAVerification::verify_upstream_occlusion_alarm,
-                                      PCAVerification::verify_downstream_occlusion_alarm,
-                                      PCAVerification::verify_halt_pumping);
+                                      verifications.verify_upstream_occlusion_alarm,
+                                      verifications.verify_downstream_occlusion_alarm,
+                                      verifications.verify_halt_pumping);
                                     comment
                                     /*
                                      * SFS (2026-12-16):  the formal specification is now the
@@ -1187,22 +1191,22 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.basal_over_infusion_alarm,
-                              PCAVerification::verify_basal_over_infusion_alarm,
-                              PCAVerification::verify_basal_over_infusion_alarm_immediate);
+                              verifications.verify_basal_over_infusion_alarm,
+                              verifications.verify_basal_over_infusion_alarm_immediate);
                           }
                           item 'Requirement R5.4.0(4): bolus_over_infusion_alarm' : Reference :> evidence {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.bolus_over_infusion_alarm,
-                              PCAVerification::verify_bolus_over_infusion_alarm,
-                              PCAVerification::verify_bolus_over_infusion_alarm_immediate);
+                              verifications.verify_bolus_over_infusion_alarm,
+                              verifications.verify_bolus_over_infusion_alarm_immediate);
                           }
                           item 'Requirement R5.4.0(6): square_bolus_over_infusion_alarm' : Reference :> evidence {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.square_bolus_over_infusion_alarm,
-                              PCAVerification::verify_square_bolus_over_infusion_alarm,
-                              PCAVerification::verify_square_bolus_over_infusion_alarm_immediate);
+                              verifications.verify_square_bolus_over_infusion_alarm,
+                              verifications.verify_square_bolus_over_infusion_alarm_immediate);
                           }
                         }
                         requirement 'Trace mitigation to mechanical pump design' : Fact :> premises {
@@ -1247,13 +1251,13 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.reverse_flow,
-                              PCAVerification::verify_reverse_flow);
+                              verifications.verify_reverse_flow);
                           }
                           item 'Requirement R6.2.0(2): continuous_reverse_delivery' : Reference :> evidence {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.continuous_reverse_delivery,
-                              PCAVerification::verify_continuous_reverse_delivery);
+                              verifications.verify_continuous_reverse_delivery);
                           }
                         }
                         requirement 'Trace mitigation to mechanical pump design' : Fact :> premises {
@@ -1281,8 +1285,8 @@ package PCAAssurance {
                               item 'Attestation no reverse flow occurs' : Reference :> evidence {
                                 :>> location = "PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCAVerification::verify_reverse_flow,
-                                  PCAVerification::verify_continuous_reverse_delivery);
+                                  verifications.verify_reverse_flow,
+                                  verifications.verify_continuous_reverse_delivery);
                               }
                             }
                             requirement 'Mechanical engineering analysis that reverse flow is impossible' : Fact :> premises {
@@ -1309,7 +1313,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.minimum_time_between_patient_requested_bolus,
-                              PCAVerification::verify_minimum_time_between_patient_requested_bolus);
+                              verifications.verify_minimum_time_between_patient_requested_bolus);
                           }
                           item 'Architecture: PCA_Operation_Threads::Patient_Bolus_Checker.imp' : Reference :> evidence {
                             :>> location = "iPCA_Operation_Threads.sysml";
@@ -1325,7 +1329,7 @@ package PCAAssurance {
                           item 'SFT: Attempt to press patient button before minimum time between boluses expires' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCAVerification::verify_minimum_time_between_patient_requested_bolus);
+                              verifications.verify_minimum_time_between_patient_requested_bolus);
                           }
                         }
                       }
@@ -1351,8 +1355,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.basal_over_infusion_alarm,
-                              PCAVerification::verify_basal_over_infusion_alarm,
-                              PCAVerification::verify_basal_over_infusion_alarm_immediate);
+                              verifications.verify_basal_over_infusion_alarm,
+                              verifications.verify_basal_over_infusion_alarm_immediate);
                           }
                           item 'Requirement R5.4.0(3): basal_under_infusion_warning' : Reference :> evidence {
                             doc
@@ -1364,8 +1368,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.basal_under_infusion_warning,
-                              PCAVerification::verify_basal_under_infusion_warning,
-                              PCAVerification::verify_basal_under_infusion_warning_immediate);
+                              verifications.verify_basal_under_infusion_warning,
+                              verifications.verify_basal_under_infusion_warning_immediate);
                           }
                           item 'Requirement R5.4.0(4): bolus_over_infusion_alarm' : Reference :> evidence {
                             doc
@@ -1377,8 +1381,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.bolus_over_infusion_alarm,
-                              PCAVerification::verify_bolus_over_infusion_alarm,
-                              PCAVerification::verify_bolus_over_infusion_alarm_immediate);
+                              verifications.verify_bolus_over_infusion_alarm,
+                              verifications.verify_bolus_over_infusion_alarm_immediate);
                           }
                           item 'Requirement R5.4.0(5): bolus_under_infusion_warning' : Reference :> evidence {
                             doc
@@ -1390,8 +1394,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.bolus_under_infusion_warning,
-                              PCAVerification::verify_bolus_under_infusion_warning,
-                              PCAVerification::verify_bolus_under_infusion_warning_immediate);
+                              verifications.verify_bolus_under_infusion_warning,
+                              verifications.verify_bolus_under_infusion_warning_immediate);
                           }
                           item 'Requirement R5.4.0(6): square_bolus_over_infusion_alarm' : Reference :> evidence {
                             doc
@@ -1403,8 +1407,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.square_bolus_over_infusion_alarm,
-                              PCAVerification::verify_square_bolus_over_infusion_alarm,
-                              PCAVerification::verify_square_bolus_over_infusion_alarm_immediate);
+                              verifications.verify_square_bolus_over_infusion_alarm,
+                              verifications.verify_square_bolus_over_infusion_alarm_immediate);
                           }
                           item 'Requirement R5.4.0(7): square_bolus_under_infusion_warning' : Reference :> evidence {
                             doc
@@ -1417,8 +1421,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.square_bolus_under_infusion_warning,
-                              PCAVerification::verify_square_bolus_under_infusion_warning,
-                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
+                              verifications.verify_square_bolus_under_infusion_warning,
+                              verifications.verify_square_bolus_under_infusion_warning_immediate);
                           }
                           item 'Architecture: PCA_Alarm::Flow_Rate_Checker.imp' : Reference :> evidence {
                             :>> location = "iPCA_Safety.sysml";
@@ -1433,18 +1437,18 @@ package PCAAssurance {
                           item 'SFT: Force variance of flow rate, check if appropriat alarm or warning is railed' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCAVerification::verify_basal_over_infusion_alarm,
-                              PCAVerification::verify_basal_over_infusion_alarm_immediate,
-                              PCAVerification::verify_basal_under_infusion_warning,
-                              PCAVerification::verify_basal_under_infusion_warning_immediate,
-                              PCAVerification::verify_bolus_over_infusion_alarm,
-                              PCAVerification::verify_bolus_over_infusion_alarm_immediate,
-                              PCAVerification::verify_bolus_under_infusion_warning,
-                              PCAVerification::verify_bolus_under_infusion_warning_immediate,
-                              PCAVerification::verify_square_bolus_over_infusion_alarm,
-                              PCAVerification::verify_square_bolus_over_infusion_alarm_immediate,
-                              PCAVerification::verify_square_bolus_under_infusion_warning,
-                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
+                              verifications.verify_basal_over_infusion_alarm,
+                              verifications.verify_basal_over_infusion_alarm_immediate,
+                              verifications.verify_basal_under_infusion_warning,
+                              verifications.verify_basal_under_infusion_warning_immediate,
+                              verifications.verify_bolus_over_infusion_alarm,
+                              verifications.verify_bolus_over_infusion_alarm_immediate,
+                              verifications.verify_bolus_under_infusion_warning,
+                              verifications.verify_bolus_under_infusion_warning_immediate,
+                              verifications.verify_square_bolus_over_infusion_alarm,
+                              verifications.verify_square_bolus_over_infusion_alarm_immediate,
+                              verifications.verify_square_bolus_under_infusion_warning,
+                              verifications.verify_square_bolus_under_infusion_warning_immediate);
                           }
                         }
                       }
@@ -1465,7 +1469,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.minimize_drug_leakage,
-                              PCAVerification::verify_minimize_drug_leakage);
+                              verifications.verify_minimize_drug_leakage);
                           }
                         }
                       }
@@ -1491,8 +1495,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.basal_over_infusion_alarm,
-                              PCAVerification::verify_basal_over_infusion_alarm,
-                              PCAVerification::verify_basal_over_infusion_alarm_immediate);
+                              verifications.verify_basal_over_infusion_alarm,
+                              verifications.verify_basal_over_infusion_alarm_immediate);
                           }
                           item 'Requirement R5.4.0(3): basal_under_infusion_warning' : Reference :> evidence {
                             doc
@@ -1504,8 +1508,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.basal_under_infusion_warning,
-                              PCAVerification::verify_basal_under_infusion_warning,
-                              PCAVerification::verify_basal_under_infusion_warning_immediate);
+                              verifications.verify_basal_under_infusion_warning,
+                              verifications.verify_basal_under_infusion_warning_immediate);
                           }
                           item 'Requirement R5.4.0(4): bolus_over_infusion_alarm' : Reference :> evidence {
                             doc
@@ -1517,8 +1521,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.bolus_over_infusion_alarm,
-                              PCAVerification::verify_bolus_over_infusion_alarm,
-                              PCAVerification::verify_bolus_over_infusion_alarm_immediate);
+                              verifications.verify_bolus_over_infusion_alarm,
+                              verifications.verify_bolus_over_infusion_alarm_immediate);
                           }
                           item 'Requirement R5.4.0(5): bolus_under_infusion_warning' : Reference :> evidence {
                             doc
@@ -1530,8 +1534,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.bolus_under_infusion_warning,
-                              PCAVerification::verify_bolus_under_infusion_warning,
-                              PCAVerification::verify_bolus_under_infusion_warning_immediate);
+                              verifications.verify_bolus_under_infusion_warning,
+                              verifications.verify_bolus_under_infusion_warning_immediate);
                           }
                           item 'Requirement R5.4.0(6): square_bolus_over_infusion_alarm' : Reference :> evidence {
                             doc
@@ -1543,8 +1547,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.square_bolus_over_infusion_alarm,
-                              PCAVerification::verify_square_bolus_over_infusion_alarm,
-                              PCAVerification::verify_square_bolus_over_infusion_alarm_immediate);
+                              verifications.verify_square_bolus_over_infusion_alarm,
+                              verifications.verify_square_bolus_over_infusion_alarm_immediate);
                           }
                           item 'Requirement R5.4.0(7): square_bolus_under_infusion_warning' : Reference :> evidence {
                             doc
@@ -1557,8 +1561,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.square_bolus_under_infusion_warning,
-                              PCAVerification::verify_square_bolus_under_infusion_warning,
-                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
+                              verifications.verify_square_bolus_under_infusion_warning,
+                              verifications.verify_square_bolus_under_infusion_warning_immediate);
                           }
                           item 'Architecture: PCA_Alarm::Flow_Rate_Checker.imp' : Reference :> evidence {
                             :>> location = "iPCA_Safety.sysml";
@@ -1573,18 +1577,18 @@ package PCAAssurance {
                           item 'SFT: Force variance of flow rate, check if appropriat alarm or warning is railed' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCAVerification::verify_basal_over_infusion_alarm,
-                              PCAVerification::verify_basal_over_infusion_alarm_immediate,
-                              PCAVerification::verify_basal_under_infusion_warning,
-                              PCAVerification::verify_basal_under_infusion_warning_immediate,
-                              PCAVerification::verify_bolus_over_infusion_alarm,
-                              PCAVerification::verify_bolus_over_infusion_alarm_immediate,
-                              PCAVerification::verify_bolus_under_infusion_warning,
-                              PCAVerification::verify_bolus_under_infusion_warning_immediate,
-                              PCAVerification::verify_square_bolus_over_infusion_alarm,
-                              PCAVerification::verify_square_bolus_over_infusion_alarm_immediate,
-                              PCAVerification::verify_square_bolus_under_infusion_warning,
-                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
+                              verifications.verify_basal_over_infusion_alarm,
+                              verifications.verify_basal_over_infusion_alarm_immediate,
+                              verifications.verify_basal_under_infusion_warning,
+                              verifications.verify_basal_under_infusion_warning_immediate,
+                              verifications.verify_bolus_over_infusion_alarm,
+                              verifications.verify_bolus_over_infusion_alarm_immediate,
+                              verifications.verify_bolus_under_infusion_warning,
+                              verifications.verify_bolus_under_infusion_warning_immediate,
+                              verifications.verify_square_bolus_over_infusion_alarm,
+                              verifications.verify_square_bolus_over_infusion_alarm_immediate,
+                              verifications.verify_square_bolus_under_infusion_warning,
+                              verifications.verify_square_bolus_under_infusion_warning_immediate);
                           }
                         }
                       }
@@ -1635,8 +1639,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.temperature_range,
-                              PCAVerification::verify_temperature_range_low,
-                              PCAVerification::verify_temperature_range_high);
+                              verifications.verify_temperature_range_low,
+                              verifications.verify_temperature_range_high);
                           }
                           item 'Requirement: labeling' : Reference :> evidence {
                             doc
@@ -1660,8 +1664,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.atmospheric_pressure,
-                              PCAVerification::verify_atmospheric_pressure_low,
-                              PCAVerification::verify_atmospheric_pressure_high);
+                              verifications.verify_atmospheric_pressure_low,
+                              verifications.verify_atmospheric_pressure_high);
                           }
                           item 'Requirement: labeling' : Reference :> evidence {
                             doc
@@ -1685,8 +1689,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.relative_humidity,
-                              PCAVerification::verify_relative_humidity_low,
-                              PCAVerification::verify_relative_humidity_high);
+                              verifications.verify_relative_humidity_low,
+                              verifications.verify_relative_humidity_high);
                           }
                           item 'Requirement: labeling' : Reference :> evidence {
                             doc
@@ -1710,7 +1714,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.splashing,
-                              PCAVerification::verify_splashing);
+                              verifications.verify_splashing);
                           }
                           item 'Requirement: labeling' : Reference :> evidence {
                             doc
@@ -1760,7 +1764,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.component_failure,
-                              PCAVerification::verify_component_failure);
+                              verifications.verify_component_failure);
                           }
                         }
                         requirement 'Hospital procedures prevent contamination' : Fact :> premises {
@@ -1805,7 +1809,7 @@ package PCAAssurance {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.prescription_authentication,
-                                  PCAVerification::verify_prescription_authentication);
+                                  verifications.verify_prescription_authentication);
                               }
                               item 'Architecture: PCA_Security::Security' : Reference :> evidence {
                                 :>> location = "iPCA_Security.sysml";
@@ -1820,8 +1824,8 @@ package PCAAssurance {
                               item 'Only authenticated prescription scanned from the drug container can be used' : Reference :> evidence {
                                 :>> location = "PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCAVerification::verify_prescription_authentication,
-                                  PCAVerification::verify_enter_prescription);
+                                  verifications.verify_prescription_authentication,
+                                  verifications.verify_enter_prescription);
                               }
                             }
                           }
@@ -1848,7 +1852,7 @@ package PCAAssurance {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.tamper_resistant_door,
-                                  PCAVerification::verify_tamper_resistant_door);
+                                  verifications.verify_tamper_resistant_door);
                               }
                               item 'Requirement R6.5.0(4): pump_case' : Reference :> evidence {
                                 doc
@@ -1860,7 +1864,7 @@ package PCAAssurance {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.pump_case,
-                                  PCAVerification::verify_pump_case);
+                                  verifications.verify_pump_case);
                               }
                             }
                           }
@@ -1882,7 +1886,7 @@ package PCAAssurance {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.tamper_resistant_door,
-                                  PCAVerification::verify_tamper_resistant_door);
+                                  verifications.verify_tamper_resistant_door);
                               }
                               item 'Requirement R6.5.0(4): pump_case' : Reference :> evidence {
                                 doc
@@ -1894,7 +1898,7 @@ package PCAAssurance {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.pump_case,
-                                  PCAVerification::verify_pump_case);
+                                  verifications.verify_pump_case);
                               }
                             }
                           }
@@ -1921,7 +1925,7 @@ package PCAAssurance {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.door_closed_and_locked,
-                                  PCAVerification::verify_door_closed_and_locked);
+                                  verifications.verify_door_closed_and_locked);
                               }
                             }
                             requirement 'Opening the door when infusing raises alarm' : Fact :> premises {
@@ -1935,7 +1939,7 @@ package PCAAssurance {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.open_door_alarm,
-                                  PCAVerification::verify_open_door_alarm);
+                                  verifications.verify_open_door_alarm);
                               }
                             }
                           }
@@ -1973,7 +1977,7 @@ package PCAAssurance {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.electromagnetically_compatible,
-                                  PCAVerification::verify_electromagnetically_compatible);
+                                  verifications.verify_electromagnetically_compatible);
                               }
                             }
                           }
@@ -1994,7 +1998,7 @@ package PCAAssurance {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.electrostatic_discharge,
-                                  PCAVerification::verify_electrostatic_discharge);
+                                  verifications.verify_electrostatic_discharge);
                               }
                             }
                           }
@@ -2015,7 +2019,7 @@ package PCAAssurance {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
                                   reqs.filter_power_interference,
-                                  PCAVerification::verify_filter_power_interference);
+                                  verifications.verify_filter_power_interference);
                               }
                             }
                           }
@@ -2053,8 +2057,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.battery_backup,
-                              PCAVerification::verify_battery_backup,
-                              PCAVerification::verify_battery_backup_design);
+                              verifications.verify_battery_backup,
+                              verifications.verify_battery_backup_design);
                           }
                           item 'Architecture: PCA_Power::power_control.imp' : Reference :> evidence {
                             :>> location = "iPCA_Power.sysml";
@@ -2086,8 +2090,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.low_battery_warning,
-                              PCAVerification::verify_low_battery_warning,
-                              PCAVerification::verify_low_battery_warning_design);
+                              verifications.verify_low_battery_warning,
+                              verifications.verify_low_battery_warning_design);
                           }
                           item 'Requirement R6.3.0(5): battery_failure_alarm' : Reference :> evidence {
                             doc
@@ -2099,7 +2103,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.battery_failure_alarm,
-                              PCAVerification::verify_battery_failure_alarm);
+                              verifications.verify_battery_failure_alarm);
                           }
                           item 'Architecture: PCA_Power::power_control.imp' : Reference :> evidence {
                             :>> location = "iPCA_Power.sysml";
@@ -2130,7 +2134,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.voltage_out_of_range_warning,
-                              PCAVerification::verify_voltage_out_of_range_warning);
+                              verifications.verify_voltage_out_of_range_warning);
                           }
                           item 'Architecture: PCA_Power::power_control.imp' : Reference :> evidence {
                             :>> location = "iPCA_Power.sysml";
@@ -2161,7 +2165,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.battery_failure_alarm,
-                              PCAVerification::verify_battery_failure_alarm);
+                              verifications.verify_battery_failure_alarm);
                           }
                           item 'Architecture: PCA_Power::power_control.imp' : Reference :> evidence {
                             :>> location = "iPCA_Power.sysml";
@@ -2192,7 +2196,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.leakage_current,
-                              PCAVerification::verify_leakage_current);
+                              verifications.verify_leakage_current);
                           }
                         }
                       }
@@ -2213,8 +2217,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.battery_backup,
-                              PCAVerification::verify_battery_backup,
-                              PCAVerification::verify_battery_backup_design);
+                              verifications.verify_battery_backup,
+                              verifications.verify_battery_backup_design);
                           }
                           item 'Architecture: PCA_Power::power_control.imp' : Reference :> evidence {
                             :>> location = "iPCA_Power.sysml";
@@ -2259,7 +2263,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.electromagnetically_compatible,
-                              PCAVerification::verify_electromagnetically_compatible);
+                              verifications.verify_electromagnetically_compatible);
                           }
                         }
                       }
@@ -2309,7 +2313,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.safety_architecture,
-                              PCAVerification::verify_safety_architecture);
+                              verifications.verify_safety_architecture);
                           }
                           item 'Architecture: PCA_Safety::safety.imp' : Reference :> evidence {
                             :>> location = "iPCA_Safety.sysml";
@@ -2339,7 +2343,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.stand_alone,
-                              PCAVerification::verify_stand_alone);
+                              verifications.verify_stand_alone);
                           }
                           item 'Architecture: PCA_Operation_Threads::ICE_thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Communication.sysml";
@@ -2373,7 +2377,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.continuous_fault_detection,
-                              PCAVerification::verify_continuous_fault_detection);
+                              verifications.verify_continuous_fault_detection);
                           }
                           item 'Requirement R6.4.0(4): single_event_upsets' : Reference :> evidence {
                             doc
@@ -2385,7 +2389,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.single_event_upsets,
-                              PCAVerification::verify_single_event_upsets);
+                              verifications.verify_single_event_upsets);
                           }
                           item 'Requirement R6.4.0(5): masked_faults' : Reference :> evidence {
                             doc
@@ -2397,7 +2401,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.masked_faults,
-                              PCAVerification::verify_masked_faults);
+                              verifications.verify_masked_faults);
                           }
                           item 'Requirement R6.4.0(6): hardware_detected_faults' : Reference :> evidence {
                             doc
@@ -2409,7 +2413,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.hardware_detected_faults,
-                              PCAVerification::verify_hardware_detected_faults);
+                              verifications.verify_hardware_detected_faults);
                           }
                         }
                       }
@@ -2443,7 +2447,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.safety_architecture,
-                              PCAVerification::verify_safety_architecture);
+                              verifications.verify_safety_architecture);
                           }
                           item 'Architecture: PCA_Safety::safety.imp' : Reference :> evidence {
                             :>> location = "iPCA_Safety.sysml";
@@ -2464,7 +2468,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.upstream_occlusion_alarm,
-                              PCAVerification::verify_upstream_occlusion_alarm);
+                              verifications.verify_upstream_occlusion_alarm);
                           }
                           item 'Requirement R6.2.0(5): downstream_occlusion_alarm' : Reference :> evidence {
                             doc
@@ -2476,7 +2480,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.downstream_occlusion_alarm,
-                              PCAVerification::verify_downstream_occlusion_alarm);
+                              verifications.verify_downstream_occlusion_alarm);
                           }
                         }
                         requirement 'Flow sensor failure detected and warning or alarm issued' : Fact :> premises {
@@ -2490,8 +2494,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.basal_over_infusion_alarm,
-                              PCAVerification::verify_basal_over_infusion_alarm,
-                              PCAVerification::verify_basal_over_infusion_alarm_immediate);
+                              verifications.verify_basal_over_infusion_alarm,
+                              verifications.verify_basal_over_infusion_alarm_immediate);
                           }
                           item 'Requirement R5.4.0(3): basal_under_infusion_warning' : Reference :> evidence {
                             doc
@@ -2503,8 +2507,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.basal_under_infusion_warning,
-                              PCAVerification::verify_basal_under_infusion_warning,
-                              PCAVerification::verify_basal_under_infusion_warning_immediate);
+                              verifications.verify_basal_under_infusion_warning,
+                              verifications.verify_basal_under_infusion_warning_immediate);
                           }
                           item 'Requirement R5.4.0(4): bolus_over_infusion_alarm' : Reference :> evidence {
                             doc
@@ -2516,8 +2520,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.bolus_over_infusion_alarm,
-                              PCAVerification::verify_bolus_over_infusion_alarm,
-                              PCAVerification::verify_bolus_over_infusion_alarm_immediate);
+                              verifications.verify_bolus_over_infusion_alarm,
+                              verifications.verify_bolus_over_infusion_alarm_immediate);
                           }
                           item 'Requirement R5.4.0(5): bolus_under_infusion_warning' : Reference :> evidence {
                             doc
@@ -2529,8 +2533,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.bolus_under_infusion_warning,
-                              PCAVerification::verify_bolus_under_infusion_warning,
-                              PCAVerification::verify_bolus_under_infusion_warning_immediate);
+                              verifications.verify_bolus_under_infusion_warning,
+                              verifications.verify_bolus_under_infusion_warning_immediate);
                           }
                           item 'Requirement R5.4.0(6): square_bolus_over_infusion_alarm' : Reference :> evidence {
                             doc
@@ -2542,8 +2546,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.square_bolus_over_infusion_alarm,
-                              PCAVerification::verify_square_bolus_over_infusion_alarm,
-                              PCAVerification::verify_square_bolus_over_infusion_alarm_immediate);
+                              verifications.verify_square_bolus_over_infusion_alarm,
+                              verifications.verify_square_bolus_over_infusion_alarm_immediate);
                           }
                           item 'Requirement R5.4.0(7): square_bolus_under_infusion_warning' : Reference :> evidence {
                             doc
@@ -2556,8 +2560,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.square_bolus_under_infusion_warning,
-                              PCAVerification::verify_square_bolus_under_infusion_warning,
-                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
+                              verifications.verify_square_bolus_under_infusion_warning,
+                              verifications.verify_square_bolus_under_infusion_warning_immediate);
                           }
                           item 'Architecture: PCA_Alarm::Flow_Rate_Checker.imp' : Reference :> evidence {
                             :>> location = "iPCA_Safety.sysml";
@@ -2572,18 +2576,18 @@ package PCAAssurance {
                           item 'SFT: Force variance of flow rate, check if appropriat alarm or warning is railed' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCAVerification::verify_basal_over_infusion_alarm,
-                              PCAVerification::verify_basal_over_infusion_alarm_immediate,
-                              PCAVerification::verify_basal_under_infusion_warning,
-                              PCAVerification::verify_basal_under_infusion_warning_immediate,
-                              PCAVerification::verify_bolus_over_infusion_alarm,
-                              PCAVerification::verify_bolus_over_infusion_alarm_immediate,
-                              PCAVerification::verify_bolus_under_infusion_warning,
-                              PCAVerification::verify_bolus_under_infusion_warning_immediate,
-                              PCAVerification::verify_square_bolus_over_infusion_alarm,
-                              PCAVerification::verify_square_bolus_over_infusion_alarm_immediate,
-                              PCAVerification::verify_square_bolus_under_infusion_warning,
-                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
+                              verifications.verify_basal_over_infusion_alarm,
+                              verifications.verify_basal_over_infusion_alarm_immediate,
+                              verifications.verify_basal_under_infusion_warning,
+                              verifications.verify_basal_under_infusion_warning_immediate,
+                              verifications.verify_bolus_over_infusion_alarm,
+                              verifications.verify_bolus_over_infusion_alarm_immediate,
+                              verifications.verify_bolus_under_infusion_warning,
+                              verifications.verify_bolus_under_infusion_warning_immediate,
+                              verifications.verify_square_bolus_over_infusion_alarm,
+                              verifications.verify_square_bolus_over_infusion_alarm_immediate,
+                              verifications.verify_square_bolus_under_infusion_warning,
+                              verifications.verify_square_bolus_under_infusion_warning_immediate);
                           }
                         }
                       }
@@ -2605,7 +2609,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.prescription_authentication,
-                              PCAVerification::verify_prescription_authentication);
+                              verifications.verify_prescription_authentication);
                           }
                           item 'Requirement R5.10.0(3): drugs_package_label' : Reference :> evidence {
                             doc
@@ -2617,7 +2621,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.drugs_package_label,
-                              PCAVerification::verify_drugs_package_label);
+                              verifications.verify_drugs_package_label);
                           }
                           item 'Architecture: PCA_Mechanical::scanner.imp' : Reference :> evidence {
                             :>> location = "iPCA_Operation.sysml";
@@ -2642,8 +2646,8 @@ package PCAAssurance {
                           item 'SFT: read prescription from label, check authentication' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCAVerification::verify_drugs_package_label,
-                              PCAVerification::verify_prescription_authentication);
+                              verifications.verify_drugs_package_label,
+                              verifications.verify_prescription_authentication);
                           }
                         }
                       }
@@ -2683,7 +2687,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.continuous_fault_detection,
-                              PCAVerification::verify_continuous_fault_detection);
+                              verifications.verify_continuous_fault_detection);
                           }
                           item 'Requirement R6.4.0(4): single_event_upsets' : Reference :> evidence {
                             doc
@@ -2695,7 +2699,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.single_event_upsets,
-                              PCAVerification::verify_single_event_upsets);
+                              verifications.verify_single_event_upsets);
                           }
                           item 'Requirement R6.4.0(5): masked_faults' : Reference :> evidence {
                             doc
@@ -2707,7 +2711,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.masked_faults,
-                              PCAVerification::verify_masked_faults);
+                              verifications.verify_masked_faults);
                           }
                           item 'Requirement R6.4.0(6): hardware_detected_faults' : Reference :> evidence {
                             doc
@@ -2719,7 +2723,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.hardware_detected_faults,
-                              PCAVerification::verify_hardware_detected_faults);
+                              verifications.verify_hardware_detected_faults);
                           }
                           item 'Architecture: PCA_Safety::error_detector.imp' : Reference :> evidence {
                             :>> location = "iPCA_Hardware.sysml";
@@ -2752,7 +2756,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.network_alarms,
-                              PCAVerification::verify_network_alarms);
+                              verifications.verify_network_alarms);
                           }
                           item 'Architecture: PCA_System::ice_bus_adaptor.imp' : Reference :> evidence {
                             :>> location = "iPCA_Communication.sysml";
@@ -2814,7 +2818,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.network_KVO_rate,
-                              PCAVerification::verify_network_KVO_rate);
+                              verifications.verify_network_KVO_rate);
                           }
                           item 'Requirement R5.7.0(7): network_inactivate_alarms' : Reference :> evidence {
                             doc
@@ -2826,7 +2830,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.network_inactivate_alarms,
-                              PCAVerification::verify_network_inactivate_alarms);
+                              verifications.verify_network_inactivate_alarms);
                           }
                         }
                       }
@@ -2858,7 +2862,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.drug_library_authentication,
-                              PCAVerification::verify_drug_library_authentication);
+                              verifications.verify_drug_library_authentication);
                           }
                           item 'Architecture: PCA_Security::security.imp' : Reference :> evidence {
                             :>> location = "iPCA_Security.sysml";
@@ -2911,7 +2915,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.prescription_authentication,
-                              PCAVerification::verify_prescription_authentication);
+                              verifications.verify_prescription_authentication);
                           }
                           item 'Requirement R5.10.0(3): drugs_package_label' : Reference :> evidence {
                             doc
@@ -2923,7 +2927,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.drugs_package_label,
-                              PCAVerification::verify_drugs_package_label);
+                              verifications.verify_drugs_package_label);
                           }
                           item 'Architecture: PCA_Mechanical::scanner.imp' : Reference :> evidence {
                             :>> location = "iPCA_Operation.sysml";
@@ -2948,8 +2952,8 @@ package PCAAssurance {
                           item 'SFT: read prescription from label, check authentication' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCAVerification::verify_drugs_package_label,
-                              PCAVerification::verify_prescription_authentication);
+                              verifications.verify_drugs_package_label,
+                              verifications.verify_prescription_authentication);
                           }
                         }
                       }
@@ -2971,7 +2975,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.sound_of_audible_alarm,
-                              PCAVerification::verify_sound_of_audible_alarm);
+                              verifications.verify_sound_of_audible_alarm);
                           }
                         }
                         requirement 'Redundant alarm when connected to ICE' : Fact :> premises {
@@ -2985,7 +2989,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.network_alarms,
-                              PCAVerification::verify_network_alarms);
+                              verifications.verify_network_alarms);
                           }
                         }
                       }
@@ -3018,8 +3022,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.basal_under_infusion_warning,
-                              PCAVerification::verify_basal_under_infusion_warning,
-                              PCAVerification::verify_basal_under_infusion_warning_immediate);
+                              verifications.verify_basal_under_infusion_warning,
+                              verifications.verify_basal_under_infusion_warning_immediate);
                           }
                           item 'Requirement R5.4.0(5): bolus_under_infusion_warning' : Reference :> evidence {
                             doc
@@ -3031,8 +3035,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.bolus_under_infusion_warning,
-                              PCAVerification::verify_bolus_under_infusion_warning,
-                              PCAVerification::verify_bolus_under_infusion_warning_immediate);
+                              verifications.verify_bolus_under_infusion_warning,
+                              verifications.verify_bolus_under_infusion_warning_immediate);
                           }
                           item 'Requirement R5.4.0(7): square_bolus_under_infusion_warning' : Reference :> evidence {
                             doc
@@ -3045,8 +3049,8 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.square_bolus_under_infusion_warning,
-                              PCAVerification::verify_square_bolus_under_infusion_warning,
-                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
+                              verifications.verify_square_bolus_under_infusion_warning,
+                              verifications.verify_square_bolus_under_infusion_warning_immediate);
                           }
                           item 'Architecture: PCA_Alarm::Flow_Rate_Checker.imp' : Reference :> evidence {
                             :>> location = "iPCA_Safety.sysml";
@@ -3061,9 +3065,9 @@ package PCAAssurance {
                           item 'SFT: artificially force pump stoppage, check for warning(s)' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCAVerification::verify_basal_under_infusion_warning_immediate,
-                              PCAVerification::verify_bolus_under_infusion_warning_immediate,
-                              PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
+                              verifications.verify_basal_under_infusion_warning_immediate,
+                              verifications.verify_bolus_under_infusion_warning_immediate,
+                              verifications.verify_square_bolus_under_infusion_warning_immediate);
                           }
                         }
                       }
@@ -3135,7 +3139,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.clinician_authentication,
-                              PCAVerification::verify_clinician_authentication);
+                              verifications.verify_clinician_authentication);
                           }
                           item 'Architecture: PCA_Security::Security' : Reference :> evidence {
                             :>> location = "iPCA_Security.sysml";
@@ -3148,7 +3152,7 @@ package PCAAssurance {
                           }
                           item 'System Feture Test: Pump can only be operated by authenticated clinician' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
-                            ref :>> artifacts = PCAVerification::verify_clinician_authentication;
+                            ref :>> artifacts = verifications.verify_clinician_authentication;
                           }
                         }
                         requirement 'Clinicians are properly trained' : Fact :> premises {
@@ -3182,7 +3186,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.prescription_authentication,
-                              PCAVerification::verify_prescription_authentication);
+                              verifications.verify_prescription_authentication);
                           }
                           item 'Architecture: PCA_Security::Security' : Reference :> evidence {
                             :>> location = "iPCA_Security.sysml";
@@ -3196,8 +3200,8 @@ package PCAAssurance {
                           item 'SFT 2.2.H.2: Only authenticated prescription scanned from the drug container can be used' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCAVerification::verify_prescription_authentication,
-                              PCAVerification::verify_enter_prescription);
+                              verifications.verify_prescription_authentication,
+                              verifications.verify_enter_prescription);
                           }
                         }
                         requirement 'Physician prescribes correctly' : Fact :> premises {
@@ -3228,7 +3232,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.stop_button,
-                              PCAVerification::verify_stop_button);
+                              verifications.verify_stop_button);
                           }
                           item 'Requirement R5.5.0(6): stop_infusion' : Reference :> evidence {
                             doc
@@ -3240,7 +3244,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.stop_infusion,
-                              PCAVerification::verify_stop_infusion);
+                              verifications.verify_stop_infusion);
                           }
                           item 'PCA_Control_Panel::ui_thread' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -3264,7 +3268,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.start_button,
-                              PCAVerification::verify_start_button);
+                              verifications.verify_start_button);
                           }
                           item 'Requirement R5.5.0(22): resume_infusion' : Reference :> evidence {
                             doc
@@ -3276,7 +3280,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.resume_infusion,
-                              PCAVerification::verify_resume_infusion);
+                              verifications.verify_resume_infusion);
                           }
                           item 'PCA_Control_Panel::ui_thread' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -3319,7 +3323,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.sound_of_audible_alarm,
-                              PCAVerification::verify_sound_of_audible_alarm);
+                              verifications.verify_sound_of_audible_alarm);
                           }
                           item 'Architecture: PCA_Control_Panel::pca_speaker' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -3354,7 +3358,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.issue_alarms_and_warnings,
-                              PCAVerification::verify_issue_alarms_and_warnings);
+                              verifications.verify_issue_alarms_and_warnings);
                           }
                         }
                         requirement 'Audibly sounds alarms' : Fact :> premises {
@@ -3368,7 +3372,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.sound_alarm,
-                              PCAVerification::verify_sound_alarm);
+                              verifications.verify_sound_alarm);
                           }
                           item 'Architecture: PCA_Control_Panel::pca_speaker' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -3398,7 +3402,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.inactivate_audible_alarms_indefinitely,
-                              PCAVerification::verify_inactivate_audible_alarms_indefinitely);
+                              verifications.verify_inactivate_audible_alarms_indefinitely);
                           }
                           item 'Requirement R5.5.0(15): inactivate_audible_alarms_temporarily' : Reference :> evidence {
                             doc
@@ -3411,7 +3415,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.inactivate_audible_alarms_temporarily,
-                              PCAVerification::verify_inactivate_audible_alarms_temporarily);
+                              verifications.verify_inactivate_audible_alarms_temporarily);
                           }
                         }
                         requirement <'C2.2.H.4.2'> 'Claim 2.2.H.4.2: Background noise will not cause user(s) to fail to detect notification(s)' : Claim :> premises {
@@ -3432,7 +3436,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.auditory_volume,
-                              PCAVerification::verify_auditory_volume);
+                              verifications.verify_auditory_volume);
                           }
                           item 'Architecture: PCA_Control_Panel::pca_speaker' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -3466,7 +3470,7 @@ package PCAAssurance {
                         requirement 'Trace Mitigation to Test' : Fact :> premises {
                           item 'Prescription Authentication Test' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
-                            ref :>> artifacts = PCAVerification::verify_prescription_authentication;
+                            ref :>> artifacts = verifications.verify_prescription_authentication;
                           }
                         }
                         requirement 'Trace Mitigation to Requirements' : Fact :> premises {
@@ -3480,7 +3484,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.prescription_authentication,
-                              PCAVerification::verify_prescription_authentication);
+                              verifications.verify_prescription_authentication);
                           }
                         }
                       }
@@ -3504,7 +3508,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.clinician_authentication,
-                              PCAVerification::verify_clinician_authentication);
+                              verifications.verify_clinician_authentication);
                           }
                           item 'PCA_Security::Security' : Reference :> evidence {
                             :>> location = "iPCA_Security.sysml";
@@ -3517,7 +3521,7 @@ package PCAAssurance {
                           }
                           item 'Pump can only be operated by authenticated clinician' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
-                            ref :>> artifacts = PCAVerification::verify_clinician_authentication;
+                            ref :>> artifacts = verifications.verify_clinician_authentication;
                           }
                         }
                         requirement 'Clinicians are properly trained' : Fact :> premises {
@@ -3552,7 +3556,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.prescription_authentication,
-                              PCAVerification::verify_prescription_authentication);
+                              verifications.verify_prescription_authentication);
                           }
                           item 'Architecture: PCA_Security::Security' : Reference :> evidence {
                             :>> location = "iPCA_Security.sysml";
@@ -3566,8 +3570,8 @@ package PCAAssurance {
                           item 'SFT: Only authenticated prescription scanned from the drug container can be used' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCAVerification::verify_prescription_authentication,
-                              PCAVerification::verify_enter_prescription);
+                              verifications.verify_prescription_authentication,
+                              verifications.verify_enter_prescription);
                           }
                         }
                         requirement 'Drug library enforces hard/soft limits' : Fact :> premises {
@@ -3581,7 +3585,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.drug_library_checking,
-                              PCAVerification::verify_drug_library_checking);
+                              verifications.verify_drug_library_checking);
                           }
                           item 'Architecture: PCA_Drug_Library::drug_library_thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Drug_Library.sysml";
@@ -3608,10 +3612,10 @@ package PCAAssurance {
                           item 'SFT: Drug library is accessed for drug prescribed and hard/soft limits checked' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCAVerification::verify_drug_in_library,
-                              PCAVerification::verify_drug_library_checking,
-                              PCAVerification::verify_soft_limit_confirmation,
-                              PCAVerification::verify_hard_limit);
+                              verifications.verify_drug_in_library,
+                              verifications.verify_drug_library_checking,
+                              verifications.verify_soft_limit_confirmation,
+                              verifications.verify_hard_limit);
                           }
                         }
                       }
@@ -3635,7 +3639,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.audible_alarms_signals,
-                              PCAVerification::verify_audible_alarms_signals);
+                              verifications.verify_audible_alarms_signals);
                           }
                           item 'Requirement R5.4.3(2): auditory_volume' : Reference :> evidence {
                             doc
@@ -3647,7 +3651,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.auditory_volume,
-                              PCAVerification::verify_auditory_volume);
+                              verifications.verify_auditory_volume);
                           }
                           item 'Requirement R5.4.3(3): alarm_melody' : Reference :> evidence {
                             doc
@@ -3659,7 +3663,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.alarm_melody,
-                              PCAVerification::verify_alarm_melody);
+                              verifications.verify_alarm_melody);
                           }
                           item 'Architecture: PCA_Control_Panel::pca_speaker.imp and PCA_Control_Panel.ui_thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -3676,10 +3680,10 @@ package PCAAssurance {
                           item 'SFT: Measure alarm/warning volume and tone' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCAVerification::verify_audible_alarms_signals,
-                              PCAVerification::verify_auditory_volume,
-                              PCAVerification::verify_alarm_melody,
-                              PCAVerification::verify_harmonic_components);
+                              verifications.verify_audible_alarms_signals,
+                              verifications.verify_auditory_volume,
+                              verifications.verify_alarm_melody,
+                              verifications.verify_harmonic_components);
                           }
                         }
                         requirement <'C2.2.H.8.1'> 'Claim 2.2.H.8.1: False alarms/warnings are minimized to reduce alarm fatigue' : Claim :> premises {
@@ -3700,7 +3704,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.network_alarms,
-                              PCAVerification::verify_network_alarms);
+                              verifications.verify_network_alarms);
                           }
                           item 'Architecture: PCA_Operation_Threads::ICE_Thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Communication.sysml";
@@ -3724,7 +3728,7 @@ package PCAAssurance {
                           }
                           item 'SFT: Alarms/warning relayed to ICE console' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
-                            ref :>> artifacts = PCAVerification::verify_network_alarms;
+                            ref :>> artifacts = verifications.verify_network_alarms;
                           }
                         }
                       }
@@ -3753,7 +3757,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.audible_alarms_signals,
-                              PCAVerification::verify_audible_alarms_signals);
+                              verifications.verify_audible_alarms_signals);
                           }
                           item 'Requirement R5.4.3(2): auditory_volume' : Reference :> evidence {
                             doc
@@ -3765,7 +3769,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.auditory_volume,
-                              PCAVerification::verify_auditory_volume);
+                              verifications.verify_auditory_volume);
                           }
                           item 'Requirement R5.4.3(3): alarm_melody' : Reference :> evidence {
                             doc
@@ -3777,7 +3781,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.alarm_melody,
-                              PCAVerification::verify_alarm_melody);
+                              verifications.verify_alarm_melody);
                           }
                           item 'Architecture: PCA_Control_Panel::pca_speaker.imp and PCA_Control_Panel.ui_thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -3794,10 +3798,10 @@ package PCAAssurance {
                           item 'SFT: Measure alarm/warning volume and tone' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCAVerification::verify_audible_alarms_signals,
-                              PCAVerification::verify_auditory_volume,
-                              PCAVerification::verify_alarm_melody,
-                              PCAVerification::verify_harmonic_components);
+                              verifications.verify_audible_alarms_signals,
+                              verifications.verify_auditory_volume,
+                              verifications.verify_alarm_melody,
+                              verifications.verify_harmonic_components);
                           }
                         }
                         requirement <'C2.2.H.9.2'> 'Claim 2.2.H.9.2: Messages are meaningful and unambiguous' : Claim :> premises {
@@ -3819,7 +3823,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.helpful_messages,
-                              PCAVerification::verify_helpful_messages);
+                              verifications.verify_helpful_messages);
                           }
                           item 'Architecture: PCA_Control_Panel.ui_thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -3833,7 +3837,7 @@ package PCAAssurance {
                           }
                           item 'SFT: Verify helpful messages' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
-                            ref :>> artifacts = PCAVerification::verify_helpful_messages;
+                            ref :>> artifacts = verifications.verify_helpful_messages;
                           }
                         }
                       }
@@ -3858,7 +3862,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.display_infusion_rate,
-                              PCAVerification::verify_display_infusion_rate);
+                              verifications.verify_display_infusion_rate);
                           }
                           item 'Architecture: PCA_Control_Panel::ui_thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Control_Panel.sysml";
@@ -3880,7 +3884,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.network_operating_status,
-                              PCAVerification::verify_network_operating_status);
+                              verifications.verify_network_operating_status);
                           }
                           item 'Architecture: PCA_Operation_Threads::ICE_Thread.imp' : Reference :> evidence {
                             :>> location = "iPCA_Communication.sysml";
@@ -3895,8 +3899,8 @@ package PCAAssurance {
                           item 'SFT: Check that infusion rate/operating status displayed on control panel and ICE console' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCAVerification::verify_display_infusion_rate,
-                              PCAVerification::verify_network_operating_status);
+                              verifications.verify_display_infusion_rate,
+                              verifications.verify_network_operating_status);
                           }
                         }
                       }
@@ -3924,7 +3928,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.minimum_time_between_patient_requested_bolus,
-                              PCAVerification::verify_minimum_time_between_patient_requested_bolus);
+                              verifications.verify_minimum_time_between_patient_requested_bolus);
                           }
                         }
                         requirement 'Trace Mitigation to Architecture' : Fact :> premises {
@@ -3944,7 +3948,7 @@ package PCAAssurance {
                           item 'SFT: Show that no patient bolus delivered before minimum time between bolus' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCAVerification::verify_minimum_time_between_patient_requested_bolus);
+                              verifications.verify_minimum_time_between_patient_requested_bolus);
                           }
                         }
                       }
@@ -3970,7 +3974,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.patient_authentication,
-                              PCAVerification::verify_patient_authentication);
+                              verifications.verify_patient_authentication);
                           }
                         }
                         requirement 'Trace to Architecture' : Fact :> premises {
@@ -4004,7 +4008,7 @@ package PCAAssurance {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
                               reqs.clinician_authentication,
-                              PCAVerification::verify_clinician_authentication);
+                              verifications.verify_clinician_authentication);
                           }
                         }
                         requirement 'Architecture: PCA_Security::security.imp' : Fact :> premises {
@@ -4022,7 +4026,7 @@ package PCAAssurance {
                         requirement 'Trace Mitigation to Test' : Fact :> premises {
                           item 'Reference to test demonstrating mitigation' : Reference :> evidence {
                             :>> location = "PCAVerification.sysml";
-                            ref :>> artifacts = PCAVerification::verify_clinician_authentication;
+                            ref :>> artifacts = verifications.verify_clinician_authentication;
                           }
                         }
                       }

@@ -54,12 +54,15 @@ def read():
     text = text[text.index("  // the pump's errors\n"):]
     events, gates = {}, []
     body = re.sub(r"(?m)^\s*//.*\n", "", text[text.index("\n") + 1:])
-    body = re.sub(r"^\s*part pump :.*?\}\n", "", body, count=1, flags=re.S)
+    body, n = re.subn(r"^\s*occurrence def Pump_Errors \{\s*doc\s*/\*.*?\*/\s*ref part pump :.*?\}\n", "", body,
+                      count=1, flags=re.S)
+    if n != 1:
+        fail("no Pump_Errors, with its doc and its pump")
     occurrence = re.compile(r"\s*occurrence (\w+) : (\w+) \{\s*doc\s*/\*(.*?)\*/(.*?)\}(?=\n)", re.S)
     alone = re.compile(r"\s*connection : Alone\s+connect (\w+) to (\w+);")
     together = re.compile(r"\s*connection : Together\s+connect \((\w+),\s*(\w+),\s*(\w+)\);")
     at = 0
-    while body[at:].strip() != "}":
+    while body[at:].split() != ["}", "}"]:  # Pump_Errors' end, and the package's
         if m := occurrence.match(body, at):
             name, kind, doc, rest = m.groups()
             left = re.sub(r"(ref|attribute) :>> \w+ =.*?;", "", rest, flags=re.S).strip()

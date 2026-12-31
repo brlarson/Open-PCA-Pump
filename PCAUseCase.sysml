@@ -36,7 +36,10 @@ package PCAUseCase {
    *     runs out;  EC24 says what follows:  before infusion, the badge scanned and authenticated
    *     again, and the step asked for again;  for a bolus, the request dropped (2026-12-30).
    *   - UC1.3 has a timer too, not EC24's:  no badge scanned within 1 minute, the clinician is asked
-   *     to scan it or to check the scanner (RA(7);  2026-12-31).
+   *     to scan it or to check the scanner (RA(7);  2026-12-31);
+   *   - EC13, the maximum drug per hour reached, pumps at the KVO rate until the clinician presses
+   *     Stop, which is UC1.16's, but Start does not then resume the infusion (2026-12-31).  UC1
+   *     includes it, from UC2, UC3 or the basal rate.  A patient's bolus withheld only warns (UC2).
    *
    * The exception cases (Requirements 3.2, Exception Cases:  EC1 .. EC24) are use case defs too,
    * the same way, their exception success scenario their steps (EC22's are lettered a .. f, as
@@ -80,7 +83,7 @@ package PCAUseCase {
    * EC7.1a, its item (a).  A map's step that is two here has a suffix (UC8.3, uc8_3_remove and
    * uc8_3_place).  A step no map numbers keeps the Requirements' number, s1, s2, ... :  UC1's s18
    * (the map's UC1.18 is the Flush stub, uc8), UC3's s1 and s2, UC8's s4, s3 and s4 of EC9 to EC12,
-   * and all those of UC7, EC3 to EC5, EC13 to EC19 and EC22 to EC24.
+   * and all those of UC7, EC3 to EC5, EC14 to EC19 and EC22 to EC24.
    * UC1 holds its maps' decisions:  UC1, initialize, operate, exception and terminate's, and the
    * checks that select an exception case (UC1.2's, UC1.9's).  UC1's step 12 is UC9, included, which
    * holds its own check (UC9.3) and EC6:  UC1 decides which of its ends it reached (primed).
@@ -529,7 +532,7 @@ package PCAUseCase {
       if vars.error_detected then exceptions;
       if not vars.error_detected then press_stop_button;
     decide press_stop_button { doc /* operate's press stop button */ }
-      if vars.stop_button then uc1_16;
+      if vars.stop_button then stopped;
       if not vars.stop_button then press_patient_button;
     decide press_patient_button { doc /* operate's press patient button */ }
       if vars.patient_bolus_request then uc2;
@@ -566,10 +569,9 @@ package PCAUseCase {
       }
     }
     then decide which_exception {
-      doc /* exception's OrFork4916:  each branch's condition is true in the map;  here, the hazard
-        * there is, the first if several (Scenario_State's hazard).  After the maximum dose,
-        * which UC2 and UC3 handle (EC13), infusion goes on, at the KVO rate, or, a patient's
-        * bolus having been withheld, at the current rate */
+      doc /* exception's OrFork4916:  each branch's condition is !maximum_safe_dose in the map,
+        * but EC13's, maximum_safe_dose;  here, the hazard
+        * there is, the first if several (Scenario_State's hazard) */
     }
       if vars.hazard == Hazard::External then uc4;
       if vars.hazard == Hazard::Over_Flow then ec7;
@@ -581,7 +583,7 @@ package PCAUseCase {
       if vars.hazard == Hazard::Network_Failure then ec18;
       if vars.hazard == Hazard::Reservoir_Low then ec20;
       if vars.hazard == Hazard::Reservoir_Empty then ec21;
-      if vars.hazard == Hazard::Maximum_Dose then resume_infusion;
+      if vars.hazard == Hazard::Maximum_Dose then ec13;
     include use case uc4 : Externally_Detected_Hazard {
       ref part :>> vars = Normal_Operation::vars;
     }
@@ -606,6 +608,11 @@ package PCAUseCase {
     then error_halt;
     include use case ec12 : Air_In_Line_Embolism;
     then error_halt;
+    include use case ec13 : Maximum_Safe_Dose {
+      doc /* the EC13 stub, to exception's end Max Drug Stop, and operate's OrJoin before its end UC1.16-19 */
+      ref part :>> vars = Normal_Operation::vars;
+    }
+    then stopped;
     include use case ec18 : Network_Failure;
     then resume_infusion;
     include use case ec20 : Reservoir_Low;
@@ -621,7 +628,8 @@ package PCAUseCase {
 
     // terminate (UC1.17-19):  stopped, the clinician resumes (UC7) or ends the infusion;  an
     // initialization failure or an error halt ends it the same way (UC1's Exception Case Join)
-    action uc1_16 { doc /* Clinician presses Stop button to halt infusion */
+    merge stopped { doc /* operate's OrJoin before UC1.16-19:  Stop pressed, or pressed at EC13's KVO rate */ }
+    then action uc1_16 { doc /* Clinician presses Stop button to halt infusion */
       // terminate's stop pumping
       assign vars.pump_rate := PumpingMode::Off;
       assert constraint post_UC1_16_19 {
@@ -692,8 +700,11 @@ package PCAUseCase {
     then finished;
     decide withheld { doc /* UC2's OrFork withheld:  a bolus that would pass the maximum safe dose is not begun
       * (R4.2.0(5)) */ }
-      if vars.maximum_safe_dose then maximum_dose;
-      if not vars.maximum_safe_dose then uc2_3;
+      if vars.bolus_withheld then uc2_withheld;
+      if not vars.bolus_withheld then uc2_3;
+    action uc2_withheld { doc /* Max dose warning sounded, displayed and recorded;  no bolus:  infusion goes on
+      * at its current rate */ }
+    then finished;
     action uc2_3 { doc /* If not too soon, begin infusing VTBI (Exception Case: Maximum Safe
       * Dose) */ }
     then state uc2_3_timer {
@@ -713,10 +724,7 @@ package PCAUseCase {
       action finish : Actions::TerminateAction { in :>> terminatedOccurrence = uc2_3_timer; }
     }
     first [1] uc2_3_timer.run_out then [1] uc2_4;
-    first [0..1] uc2_3_timer.reach_maximum then [1] maximum_dose;
-    merge maximum_dose;
-    then include use case ec13 : Maximum_Safe_Dose;
-    then finished;
+    first [0..1] uc2_3_timer.reach_maximum then [1] finished;  // to EC13, in UC1
     action uc2_4 { doc /* After prescribed volume-to-be-infused (VTBI) has been infused, resume
       * basal rate infusion */ }
     then finished;
@@ -748,7 +756,8 @@ package PCAUseCase {
     then action s1 { doc /* Clinician scans own badge */ }
     then action s2 { doc /* Clinician is authenticated to operate PCA pump (Exception Case:
       * Clinician Authentication Failure) */ }
-    then decide check_clinician_authentication { doc /* not in the map */ }
+    then decide check_clinician_authentication { doc /* not in the map, nor are s1 and s2 (left out on purpose,
+      * 2026-12-31) */ }
       if vars.clinician_authentic then uc3_2_ask;
       if not vars.clinician_authentic then ec14;
     include use case ec14 : Clinician_Authentication_Failure {
@@ -852,11 +861,8 @@ package PCAUseCase {
       action finish : Actions::TerminateAction { in :>> terminatedOccurrence = uc3_3_timer; }
     }
     first [1] uc3_3_timer.run_out then [1] uc3_4;
-    first [0..1] uc3_3_timer.reach_maximum then [1] maximum_dose;
-    first [0..1] uc3_3_timer.reach_maximum_suspended then [1] maximum_dose;
-    merge maximum_dose;
-    then include use case ec13 : Maximum_Safe_Dose;
-    then finished;
+    first [0..1] uc3_3_timer.reach_maximum then [1] finished;  // to EC13, in UC1
+    first [0..1] uc3_3_timer.reach_maximum_suspended then [1] finished;
     action uc3_4 { doc /* When the duration ends, resume basal rate infusion */
       // UC3's UC3.4 resume basal rate
       assign vars.pump_rate := PumpingMode::Basal;
@@ -1746,24 +1752,52 @@ package PCAUseCase {
     then done;
   }
 
-  use case def <EC13> Maximum_Safe_Dose {
-    doc /* Maximum dose of drug over period of time allowed by Drug Library reached, or a patient's
-      * bolus withheld that would pass it (2026-12-29, R4.2.0(5)). */
+  use case def <EC13> Maximum_Safe_Dose :> Scenario_Use_Case {
+    doc /* Maximum dose of drug over period of time allowed by Drug Library (the maximum drug per hour)
+      * reached.  (A patient's bolus that would pass it is not begun, and only warns:  UC2's
+      * uc2_withheld, R4.2.0(5).) */
     subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
     objective {
       frame concern g2 : Not_Too_Much_Drug;
       assume constraint { doc /* normal operation */ }
+      assume constraint maximum_reached {
+        doc /* The maximum drug per hour has been infused (vars.maximum_safe_dose), and there is no
+          * worse hazard */
+        vars.hazard == Hazard::Maximum_Dose
+      }
       require constraint { doc /* Alarm sounded and displayed */ }
-      require constraint { doc /* Infusion switched to KVO rate, if the maximum was reached;  if a
-        * patient's bolus was withheld, infusion goes on at the current rate */ }
+      require constraint { doc /* Infusion switched to KVO rate, until the clinician presses Stop */ }
+      require constraint stop_pressed {
+        doc /* EC13's end point EC13 stopped:  stop_button and pump_rate=KVO.  UC1.16 stops the pump */
+        vars.stop_button and vars.pump_rate == PumpingMode::KVO
+      }
+      require constraint not_resumed {
+        doc /* Start does not then resume the infusion */
+        not vars.resume_infusion
+      }
     }
     first start;
-    then action s1 { doc /* Total drug dose for period of time in Drug Library exceeded, or a
-      * patient's bolus would exceed it and is not begun:  issue max dose warning */ }
-    then action s2 { doc /* Warning sounded and displayed by Control Panel and Clinician Console */ }
-    then action s3 { doc /* Infusion switched to KVO rate, the maximum reached;  it goes on at the
-      * current rate, a patient's bolus withheld */ }
-    then action s4 { doc /* Event recorded in Fault Log and Event Log */ }
+    then action ec13_1 { doc /* Total drug dose for period of time in Drug Library exceeded:  issue max dose
+      * warning */ }
+    then action ec13_2 { doc /* Warning sounded and displayed by Control Panel and Clinician Console (EC13's
+      * EC13.2a and EC13.2b, after its AndFork) */ }
+    then action ec13_3 { doc /* Infusion switched to KVO rate */
+      // EC13's EC13.3 Change Rate to KVO
+      assign vars.pump_rate := PumpingMode::KVO;
+    }
+    then action ec13_4 { doc /* Event recorded in Fault Log and Event Log */ }
+    then action ec13_5 { doc /* Infusion goes on at the KVO rate until the clinician presses the Stop button:  the
+      * Start button does not resume the basal rate, nor is a bolus infused (Rate_Controller's
+      * PumpKVORate;  not in the Requirements, decided 2026-12-31).  An alarm that halts the pump still
+      * does.  The pump then stops (uc1_16), and the Start button does not resume the infusion */
+      // EC13's waiting place pump KVO until Stop, and EC13.5 Clinician presses Stop
+      first start;
+      then accept Stop_Pressed via pump;
+      then assign vars.stop_button := true;
+      then assign vars.resume_infusion := false;
+      then done;
+    }
     then done;
   }
 

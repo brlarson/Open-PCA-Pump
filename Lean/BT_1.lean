@@ -26,9 +26,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_1
 By: reduce succession
-P [246] << true >>
-S [250] assign display_message.itm.value := iPCA_Types::Message::No_Message
-Q [251] << I[[display_message::itm::value,now]] = Message::No_Message >>
+P [258] << true >>
+S [262] assign display_message.itm.value := iPCA_Types::Message::No_Message
+Q [263] << I[[display_message::itm::value,now]] = Message::No_Message >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_1.1`):  no theorem.  As a theorem
@@ -45,9 +45,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_1
 By: reduce succession
-P [251] << I[[display_message::itm::value,now]] = Message::No_Message >>
-S [252] send display_message.itm via display_message
-Q [253] << I[[display_message::itm::value,now]] = Message::No_Message >>
+P [263] << I[[display_message::itm::value,now]] = Message::No_Message >>
+S [264] send display_message.itm via display_message
+Q [265] << I[[display_message::itm::value,now]] = Message::No_Message >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_1.2`):  no theorem.  As a theorem
@@ -64,9 +64,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_1
 By: reduce succession
-P [253] << I[[display_message::itm::value,now]] = Message::No_Message >>
-S [254] assign sound_type.itm.value := iPCA_Types::PcaSound::Silence
-Q [255] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+P [265] << I[[display_message::itm::value,now]] = Message::No_Message >>
+S [266] assign sound_type.itm.value := iPCA_Types::PcaSound::Silence
+Q [267] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_1.3`):  no theorem.  As a theorem
@@ -83,9 +83,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_1
 By: reduce succession
-P [255] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
-S [256] send sound_type.itm via sound_type
-Q [257] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+P [267] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+S [268] send sound_type.itm via sound_type
+Q [269] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_1.4`):  no theorem.  As a theorem
@@ -102,9 +102,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_1
 By: reduce succession
-P [257] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
-S [258] assign vial_loaded.itm.value := false
-Q [259] << I[[vial_loaded::itm::value,now]] = false >>
+P [269] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+S [270] assign vial_loaded.itm.value := false
+Q [271] << I[[vial_loaded::itm::value,now]] = false >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_1.5`):  no theorem.  As a theorem
@@ -121,9 +121,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_1
 By: reduce succession
-P [259] << I[[vial_loaded::itm::value,now]] = false >>
-S [260] send vial_loaded.itm via vial_loaded
-Q [261] << I[[vial_loaded::itm::value,now]] = false >>
+P [271] << I[[vial_loaded::itm::value,now]] = false >>
+S [272] send vial_loaded.itm via vial_loaded
+Q [273] << I[[vial_loaded::itm::value,now]] = false >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_1.6`):  no theorem.  As a theorem
@@ -140,10 +140,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_1
 By: reduce succession
-P [261] << I[[vial_loaded::itm::value,now]] = false >>
-S [262] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [273] << I[[vial_loaded::itm::value,now]] = false >>
+S [274] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Power_On)
-Q [264] << I[[log_event::itm::value::what,now]] = LoggedEvent::Power_On >>
+Q [276] << I[[log_event::itm::value::what,now]] = LoggedEvent::Power_On >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_1.7`):  no theorem.  As a theorem
@@ -160,9 +160,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_1
 By: reduce succession
-P [264] << I[[log_event::itm::value::what,now]] = LoggedEvent::Power_On >>
-S [265] send log_event.itm via log_event
-Q [194] << true >>
+P [276] << I[[log_event::itm::value::what,now]] = LoggedEvent::Power_On >>
+S [277] send log_event.itm via log_event
+Q [205] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_1.8`):  no theorem.  As a theorem
@@ -179,7 +179,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4
 By: reduce succession
-P [270] << (post_fail@now and (exists v~Item that
+P [282] << (post_fail@now and (exists v~Item that
                                  v in I[[post_fail::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC4_POST) ., now are
                   not ((post_fail@u and (exists v~Item that
@@ -188,8 +188,8 @@ P [270] << (post_fail@now and (exists v~Item that
                                                      v in
                                                       I[[post_done::incomingBuffer::elements,u]]))))
                                                          >>
-S [275] accept AadlEvent via post_fail
-Q [276] << post_fail@now >>
+S [287] accept AadlEvent via post_fail
+Q [288] << post_fail@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4.1`):  no theorem.  As a theorem
@@ -206,9 +206,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4
 By: reduce succession
-P [276] << post_fail@now >>
-S [277] assign display_message.itm.value := iPCA_Types::Message::POST_failure
-Q [278] << I[[display_message::itm::value,now]] = Message::POST_failure >>
+P [288] << post_fail@now >>
+S [289] assign display_message.itm.value := iPCA_Types::Message::POST_failure
+Q [290] << I[[display_message::itm::value,now]] = Message::POST_failure >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4.2`):  no theorem.  As a theorem
@@ -225,9 +225,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4
 By: reduce succession
-P [278] << I[[display_message::itm::value,now]] = Message::POST_failure >>
-S [279] send display_message.itm via display_message
-Q [280] << I[[display_message::itm::value,now]] = Message::POST_failure >>
+P [290] << I[[display_message::itm::value,now]] = Message::POST_failure >>
+S [291] send display_message.itm via display_message
+Q [292] << I[[display_message::itm::value,now]] = Message::POST_failure >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4.3`):  no theorem.  As a theorem
@@ -244,9 +244,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4
 By: reduce succession
-P [280] << I[[display_message::itm::value,now]] = Message::POST_failure >>
-S [281] assign sound_type.itm.value := iPCA_Types::PcaSound::Beep
-Q [282] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
+P [292] << I[[display_message::itm::value,now]] = Message::POST_failure >>
+S [293] assign sound_type.itm.value := iPCA_Types::PcaSound::Beep
+Q [294] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4.4`):  no theorem.  As a theorem
@@ -263,9 +263,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4
 By: reduce succession
-P [282] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
-S [283] send sound_type.itm via sound_type
-Q [284] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
+P [294] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
+S [295] send sound_type.itm via sound_type
+Q [296] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4.5`):  no theorem.  As a theorem
@@ -282,10 +282,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4
 By: reduce succession
-P [284] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
-S [285] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [296] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
+S [297] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::POST_Failed)
-Q [287] << I[[log_event::itm::value::what,now]] = LoggedEvent::POST_Failed >>
+Q [299] << I[[log_event::itm::value::what,now]] = LoggedEvent::POST_Failed >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4.6`):  no theorem.  As a theorem
@@ -302,9 +302,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4
 By: reduce succession
-P [287] << I[[log_event::itm::value::what,now]] = LoggedEvent::POST_Failed >>
-S [288] send log_event.itm via log_event
-Q [195] << true >>
+P [299] << I[[log_event::itm::value::what,now]] = LoggedEvent::POST_Failed >>
+S [300] send log_event.itm via log_event
+Q [206] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4.7`):  no theorem.  As a theorem
@@ -321,11 +321,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4a
 By: reduce succession
-P [293] << TimedOut({post_fail},2.0,now)
+P [305] << TimedOut({post_fail},2.0,now)
            and (forall u~Instant in birth(EC4_POST_fail) ., now are
                   not TimedOut({post_fail},2.0,u)) >>
-S [298] assign sound_type.itm.value := iPCA_Types::PcaSound::Silence
-Q [299] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+S [310] assign sound_type.itm.value := iPCA_Types::PcaSound::Silence
+Q [311] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4a.1`):  no theorem.  As a theorem
@@ -342,9 +342,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4a
 By: reduce succession
-P [299] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
-S [300] send sound_type.itm via sound_type
-Q [301] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+P [311] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+S [312] send sound_type.itm via sound_type
+Q [313] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4a.2`):  no theorem.  As a theorem
@@ -361,10 +361,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4a
 By: reduce succession
-P [301] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
-S [302] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [313] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+S [314] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out)
-Q [304] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+Q [316] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4a.3`):  no theorem.  As a theorem
@@ -381,9 +381,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4a
 By: reduce succession
-P [304] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
-S [305] send log_event.itm via log_event
-Q [236] << true >>
+P [316] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+S [317] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4a.4`):  no theorem.  As a theorem
@@ -400,7 +400,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4b
 By: reduce succession
-P [310] << (post_done@now and (exists v~Item that
+P [322] << (post_done@now and (exists v~Item that
                                  v in I[[post_done::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC4_POST) ., now are
                   not ((post_fail@u and (exists v~Item that
@@ -409,8 +409,8 @@ P [310] << (post_done@now and (exists v~Item that
                                                      v in
                                                       I[[post_done::incomingBuffer::elements,u]]))))
                                                          >>
-S [315] accept AadlEvent via post_done
-Q [316] << post_done@now >>
+S [327] accept AadlEvent via post_done
+Q [328] << post_done@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4b.1`):  no theorem.  As a theorem
@@ -427,9 +427,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4b
 By: reduce succession
-P [316] << post_done@now >>
-S [317] assign display_message.itm.value := iPCA_Types::Message::If_Beep_Press_Stop_Button
-Q [318] << I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button >>
+P [328] << post_done@now >>
+S [329] assign display_message.itm.value := iPCA_Types::Message::If_Beep_Press_Stop_Button
+Q [330] << I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4b.2`):  no theorem.  As a theorem
@@ -446,9 +446,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4b
 By: reduce succession
-P [318] << I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button >>
-S [319] send display_message.itm via display_message
-Q [320] << I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button >>
+P [330] << I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button >>
+S [331] send display_message.itm via display_message
+Q [332] << I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4b.3`):  no theorem.  As a theorem
@@ -465,9 +465,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4b
 By: reduce succession
-P [320] << I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button >>
-S [321] assign sound_type.itm.value := iPCA_Types::PcaSound::Beep
-Q [322] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
+P [332] << I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button >>
+S [333] assign sound_type.itm.value := iPCA_Types::PcaSound::Beep
+Q [334] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4b.4`):  no theorem.  As a theorem
@@ -484,9 +484,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4b
 By: reduce succession
-P [322] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
-S [323] send sound_type.itm via sound_type
-Q [324] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
+P [334] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
+S [335] send sound_type.itm via sound_type
+Q [336] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4b.5`):  no theorem.  As a theorem
@@ -503,10 +503,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4b
 By: reduce succession
-P [324] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
-S [325] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [336] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
+S [337] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::POST_Passed)
-Q [327] << I[[log_event::itm::value::what,now]] = LoggedEvent::POST_Passed >>
+Q [339] << I[[log_event::itm::value::what,now]] = LoggedEvent::POST_Passed >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4b.6`):  no theorem.  As a theorem
@@ -523,9 +523,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC4b
 By: reduce succession
-P [327] << I[[log_event::itm::value::what,now]] = LoggedEvent::POST_Passed >>
-S [328] send log_event.itm via log_event
-Q [196] << true >>
+P [339] << I[[log_event::itm::value::what,now]] = LoggedEvent::POST_Passed >>
+S [340] send log_event.itm via log_event
+Q [207] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC4b.7`):  no theorem.  As a theorem
@@ -542,15 +542,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_2
 By: reduce succession
-P [333] << (stop_button_pressed@now and (exists v~Item that
+P [345] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_2_make_sound) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({post_done},10.0,u))) >>
-S [338] accept AadlEvent via stop_button_pressed
-Q [339] << stop_button_pressed@now >>
+S [350] accept AadlEvent via stop_button_pressed
+Q [351] << stop_button_pressed@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_2.1`):  no theorem.  As a theorem
@@ -567,10 +567,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_2
 By: reduce succession
-P [339] << stop_button_pressed@now >>
-S [340] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [351] << stop_button_pressed@now >>
+S [352] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Audio_Confirmed)
-Q [342] << I[[log_event::itm::value::what,now]] = LoggedEvent::Audio_Confirmed >>
+Q [354] << I[[log_event::itm::value::what,now]] = LoggedEvent::Audio_Confirmed >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_2.2`):  no theorem.  As a theorem
@@ -587,9 +587,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_2
 By: reduce succession
-P [342] << I[[log_event::itm::value::what,now]] = LoggedEvent::Audio_Confirmed >>
-S [343] send log_event.itm via log_event
-Q [198] << true >>
+P [354] << I[[log_event::itm::value::what,now]] = LoggedEvent::Audio_Confirmed >>
+S [355] send log_event.itm via log_event
+Q [209] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_2.3`):  no theorem.  As a theorem
@@ -606,13 +606,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC17
 By: reduce succession
-P [348] << TimedOut({post_done},10.0,now)
+P [360] << TimedOut({post_done},10.0,now)
            and (forall u~Instant in birth(UC1_2_make_sound) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({post_done},10.0,u))) >>
-S [353] assign display_message.itm.value := iPCA_Types::Message::Sound_Failure
-Q [354] << I[[display_message::itm::value,now]] = Message::Sound_Failure >>
+S [365] assign display_message.itm.value := iPCA_Types::Message::Sound_Failure
+Q [366] << I[[display_message::itm::value,now]] = Message::Sound_Failure >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC17.1`):  no theorem.  As a theorem
@@ -629,9 +629,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC17
 By: reduce succession
-P [354] << I[[display_message::itm::value,now]] = Message::Sound_Failure >>
-S [355] send display_message.itm via display_message
-Q [356] << I[[display_message::itm::value,now]] = Message::Sound_Failure >>
+P [366] << I[[display_message::itm::value,now]] = Message::Sound_Failure >>
+S [367] send display_message.itm via display_message
+Q [368] << I[[display_message::itm::value,now]] = Message::Sound_Failure >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC17.2`):  no theorem.  As a theorem
@@ -648,9 +648,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC17
 By: reduce succession
-P [356] << I[[display_message::itm::value,now]] = Message::Sound_Failure >>
-S [357] assign sound_type.itm.value := iPCA_Types::PcaSound::Silence
-Q [358] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+P [368] << I[[display_message::itm::value,now]] = Message::Sound_Failure >>
+S [369] assign sound_type.itm.value := iPCA_Types::PcaSound::Silence
+Q [370] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC17.3`):  no theorem.  As a theorem
@@ -667,9 +667,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC17
 By: reduce succession
-P [358] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
-S [359] send sound_type.itm via sound_type
-Q [360] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+P [370] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+S [371] send sound_type.itm via sound_type
+Q [372] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC17.4`):  no theorem.  As a theorem
@@ -686,10 +686,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC17
 By: reduce succession
-P [360] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
-S [361] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [372] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+S [373] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Audio_Not_Confirmed)
-Q [363] << I[[log_event::itm::value::what,now]] = LoggedEvent::Audio_Not_Confirmed >>
+Q [375] << I[[log_event::itm::value::what,now]] = LoggedEvent::Audio_Not_Confirmed >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC17.5`):  no theorem.  As a theorem
@@ -706,9 +706,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC17
 By: reduce succession
-P [363] << I[[log_event::itm::value::what,now]] = LoggedEvent::Audio_Not_Confirmed >>
-S [364] send log_event.itm via log_event
-Q [197] << true >>
+P [375] << I[[log_event::itm::value::what,now]] = LoggedEvent::Audio_Not_Confirmed >>
+S [376] send log_event.itm via log_event
+Q [208] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC17.6`):  no theorem.  As a theorem
@@ -725,15 +725,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC17a_stop_button_pressed
 By: reduce succession
-P [369] << (stop_button_pressed@now and (exists v~Item that
+P [381] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC17_audio_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({post_done},15.0,u))) >>
-S [374] accept AadlEvent via stop_button_pressed
-Q [375] << stop_button_pressed@now >>
+S [386] accept AadlEvent via stop_button_pressed
+Q [387] << stop_button_pressed@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC17a_stop_button_pressed.1`):  no theorem.  As a theorem
@@ -750,10 +750,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC17a_stop_button_pressed
 By: reduce succession
-P [375] << stop_button_pressed@now >>
-S [376] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [387] << stop_button_pressed@now >>
+S [388] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged)
-Q [378] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+Q [390] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC17a_stop_button_pressed.2`):  no theorem.  As a theorem
@@ -770,9 +770,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC17a_stop_button_pressed
 By: reduce succession
-P [378] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
-S [379] send log_event.itm via log_event
-Q [236] << true >>
+P [390] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+S [391] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC17a_stop_button_pressed.3`):  no theorem.  As a theorem
@@ -789,14 +789,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC17a_timeout
 By: reduce succession
-P [384] << TimedOut({post_done},15.0,now)
+P [396] << TimedOut({post_done},15.0,now)
            and (forall u~Instant in birth(EC17_audio_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({post_done},15.0,u))) >>
-S [389] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [401] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out)
-Q [391] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+Q [403] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC17a_timeout.1`):  no theorem.  As a theorem
@@ -813,9 +813,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC17a_timeout
 By: reduce succession
-P [391] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
-S [392] send log_event.itm via log_event
-Q [236] << true >>
+P [403] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+S [404] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC17a_timeout.2`):  no theorem.  As a theorem
@@ -832,9 +832,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_3
 By: reduce succession
-P [397] << true >>
-S [401] assign display_message.itm.value := iPCA_Types::Message::Scan_Badge
-Q [402] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+P [409] << true >>
+S [413] assign display_message.itm.value := iPCA_Types::Message::Scan_Badge
+Q [414] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_3.1`):  no theorem.  As a theorem
@@ -851,9 +851,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_3
 By: reduce succession
-P [402] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
-S [403] send display_message.itm via display_message
-Q [404] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+P [414] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [415] send display_message.itm via display_message
+Q [416] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_3.2`):  no theorem.  As a theorem
@@ -870,9 +870,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_3
 By: reduce succession
-P [404] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
-S [405] send new AadlEvent() via do_scan
-Q [199] << true >>
+P [416] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [417] send new AadlEvent() via do_scan
+Q [210] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_3.3`):  no theorem.  As a theorem
@@ -889,14 +889,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_3a
 By: reduce succession
-P [410] << (scan_done@now and (exists v~Item that
+P [422] << (scan_done@now and (exists v~Item that
                                  v in I[[scan_done::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_3_do_scan) ., now are
                   not ((scan_done@u and (exists v~Item that
                                            v in I[[scan_done::incomingBuffer::elements,u]]))
                                                or TimedOut({do_scan},60.0,u))) >>
-S [415] accept AadlEvent via scan_done
-Q [416] << scan_done@now >>
+S [427] accept AadlEvent via scan_done
+Q [428] << scan_done@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_3a.1`):  no theorem.  As a theorem
@@ -913,9 +913,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_3a
 By: reduce succession
-P [416] << scan_done@now >>
-S [417] send new AadlEvent() via authenticate_clinician
-Q [418] << scan_done@now >>
+P [428] << scan_done@now >>
+S [429] send new AadlEvent() via authenticate_clinician
+Q [430] << scan_done@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_3a.2`):  no theorem.  As a theorem
@@ -932,10 +932,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_3a
 By: reduce succession
-P [418] << scan_done@now >>
-S [419] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [430] << scan_done@now >>
+S [431] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Badge_Scanned)
-Q [421] << I[[log_event::itm::value::what,now]] = LoggedEvent::Badge_Scanned >>
+Q [433] << I[[log_event::itm::value::what,now]] = LoggedEvent::Badge_Scanned >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_3a.3`):  no theorem.  As a theorem
@@ -952,9 +952,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_3a
 By: reduce succession
-P [421] << I[[log_event::itm::value::what,now]] = LoggedEvent::Badge_Scanned >>
-S [422] send log_event.itm via log_event
-Q [200] << true >>
+P [433] << I[[log_event::itm::value::what,now]] = LoggedEvent::Badge_Scanned >>
+S [434] send log_event.itm via log_event
+Q [211] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_3a.4`):  no theorem.  As a theorem
@@ -971,13 +971,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_3_rescan
 By: reduce succession
-P [427] << TimedOut({do_scan},60.0,now)
+P [439] << TimedOut({do_scan},60.0,now)
            and (forall u~Instant in birth(UC1_3_do_scan) ., now are
                   not ((scan_done@u and (exists v~Item that
                                            v in I[[scan_done::incomingBuffer::elements,u]]))
                                                or TimedOut({do_scan},60.0,u))) >>
-S [432] assign display_message.itm.value := iPCA_Types::Message::Scan_Badge_Or_Check_Scanner
-Q [433] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
+S [444] assign display_message.itm.value := iPCA_Types::Message::Scan_Badge_Or_Check_Scanner
+Q [445] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_3_rescan.1`):  no theorem.  As a theorem
@@ -994,9 +994,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_3_rescan
 By: reduce succession
-P [433] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
-S [435] send display_message.itm via display_message
-Q [436] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
+P [445] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
+S [447] send display_message.itm via display_message
+Q [448] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_3_rescan.2`):  no theorem.  As a theorem
@@ -1013,9 +1013,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_3_rescan
 By: reduce succession
-P [436] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
-S [438] send new AadlEvent() via do_scan
-Q [199] << true >>
+P [448] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
+S [450] send new AadlEvent() via do_scan
+Q [210] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_3_rescan.3`):  no theorem.  As a theorem
@@ -1032,7 +1032,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_4
 By: reduce succession
-P [443] << (authentication_pass@now and (exists v~Item that
+P [455] << (authentication_pass@now and (exists v~Item that
                                            v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_4_authenticate_clinician) ., now are
@@ -1040,8 +1040,8 @@ P [443] << (authentication_pass@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [448] accept AadlEvent via authentication_pass
-Q [449] << authentication_pass@now >>
+S [460] accept AadlEvent via authentication_pass
+Q [461] << authentication_pass@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_4.1`):  no theorem.  As a theorem
@@ -1058,9 +1058,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_4
 By: reduce succession
-P [449] << authentication_pass@now >>
-S [450] assign display_message.itm.value := iPCA_Types::Message::Scan_Wristband
-Q [451] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+P [461] << authentication_pass@now >>
+S [462] assign display_message.itm.value := iPCA_Types::Message::Scan_Wristband
+Q [463] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_4.2`):  no theorem.  As a theorem
@@ -1077,9 +1077,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_4
 By: reduce succession
-P [451] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
-S [452] send display_message.itm via display_message
-Q [453] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+P [463] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+S [464] send display_message.itm via display_message
+Q [465] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_4.3`):  no theorem.  As a theorem
@@ -1096,9 +1096,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_4
 By: reduce succession
-P [453] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
-S [454] send new AadlEvent() via do_scan
-Q [455] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+P [465] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+S [466] send new AadlEvent() via do_scan
+Q [467] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_4.4`):  no theorem.  As a theorem
@@ -1115,10 +1115,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_4
 By: reduce succession
-P [455] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
-S [456] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [467] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+S [468] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Authenticated)
-Q [458] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Authenticated >>
+Q [470] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Authenticated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_4.5`):  no theorem.  As a theorem
@@ -1135,9 +1135,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_4
 By: reduce succession
-P [458] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Authenticated >>
-S [459] send log_event.itm via log_event
-Q [202] << true >>
+P [470] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Authenticated >>
+S [471] send log_event.itm via log_event
+Q [213] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_4.6`):  no theorem.  As a theorem
@@ -1154,7 +1154,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC14
 By: reduce succession
-P [464] << (authentication_fail@now and (exists v~Item that
+P [476] << (authentication_fail@now and (exists v~Item that
                                            v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_4_authenticate_clinician) ., now are
@@ -1162,8 +1162,8 @@ P [464] << (authentication_fail@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [469] accept AadlEvent via authentication_fail
-Q [470] << authentication_fail@now >>
+S [481] accept AadlEvent via authentication_fail
+Q [482] << authentication_fail@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC14.1`):  no theorem.  As a theorem
@@ -1180,9 +1180,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC14
 By: reduce succession
-P [470] << authentication_fail@now >>
-S [471] assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated
-Q [472] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
+P [482] << authentication_fail@now >>
+S [483] assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated
+Q [484] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC14.2`):  no theorem.  As a theorem
@@ -1199,9 +1199,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC14
 By: reduce succession
-P [472] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
-S [473] send display_message.itm via display_message
-Q [474] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
+P [484] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
+S [485] send display_message.itm via display_message
+Q [486] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC14.3`):  no theorem.  As a theorem
@@ -1218,10 +1218,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC14
 By: reduce succession
-P [474] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
-S [475] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [486] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
+S [487] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Not_Authenticated)
-Q [477] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Not_Authenticated >>
+Q [489] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Not_Authenticated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC14.4`):  no theorem.  As a theorem
@@ -1238,9 +1238,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC14
 By: reduce succession
-P [477] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Not_Authenticated >>
-S [478] send log_event.itm via log_event
-Q [201] << true >>
+P [489] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Not_Authenticated >>
+S [490] send log_event.itm via log_event
+Q [212] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC14.5`):  no theorem.  As a theorem
@@ -1257,15 +1257,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC14a_stop_button_pressed
 By: reduce succession
-P [483] << (stop_button_pressed@now and (exists v~Item that
+P [495] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC14_clinician_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_clinician},90.0,u))) >>
-S [488] accept AadlEvent via stop_button_pressed
-Q [489] << stop_button_pressed@now >>
+S [500] accept AadlEvent via stop_button_pressed
+Q [501] << stop_button_pressed@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC14a_stop_button_pressed.1`):  no theorem.  As a theorem
@@ -1282,10 +1282,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC14a_stop_button_pressed
 By: reduce succession
-P [489] << stop_button_pressed@now >>
-S [490] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [501] << stop_button_pressed@now >>
+S [502] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged)
-Q [492] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+Q [504] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC14a_stop_button_pressed.2`):  no theorem.  As a theorem
@@ -1302,9 +1302,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC14a_stop_button_pressed
 By: reduce succession
-P [492] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
-S [493] send log_event.itm via log_event
-Q [236] << true >>
+P [504] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+S [505] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC14a_stop_button_pressed.3`):  no theorem.  As a theorem
@@ -1321,14 +1321,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC14a_timeout
 By: reduce succession
-P [498] << TimedOut({authenticate_clinician},90.0,now)
+P [510] << TimedOut({authenticate_clinician},90.0,now)
            and (forall u~Instant in birth(EC14_clinician_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_clinician},90.0,u))) >>
-S [503] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [515] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out)
-Q [505] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+Q [517] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC14a_timeout.1`):  no theorem.  As a theorem
@@ -1345,9 +1345,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC14a_timeout
 By: reduce succession
-P [505] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
-S [506] send log_event.itm via log_event
-Q [236] << true >>
+P [517] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+S [518] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC14a_timeout.2`):  no theorem.  As a theorem
@@ -1364,14 +1364,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_5
 By: reduce succession
-P [511] << (scan_done@now and (exists v~Item that
+P [523] << (scan_done@now and (exists v~Item that
                                  v in I[[scan_done::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_5_display_scan_wristband) ., now are
                   not ((scan_done@u and (exists v~Item that
                                            v in I[[scan_done::incomingBuffer::elements,u]]))
                                                or TimedOut({display_message},180.0,u))) >>
-S [516] accept AadlEvent via scan_done
-Q [517] << scan_done@now >>
+S [528] accept AadlEvent via scan_done
+Q [529] << scan_done@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_5.1`):  no theorem.  As a theorem
@@ -1388,9 +1388,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_5
 By: reduce succession
-P [517] << scan_done@now >>
-S [518] send new AadlEvent() via authenticate_patient
-Q [519] << scan_done@now >>
+P [529] << scan_done@now >>
+S [530] send new AadlEvent() via authenticate_patient
+Q [531] << scan_done@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_5.2`):  no theorem.  As a theorem
@@ -1407,10 +1407,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_5
 By: reduce succession
-P [519] << scan_done@now >>
-S [520] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [531] << scan_done@now >>
+S [532] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Wristband_Scanned)
-Q [522] << I[[log_event::itm::value::what,now]] = LoggedEvent::Wristband_Scanned >>
+Q [534] << I[[log_event::itm::value::what,now]] = LoggedEvent::Wristband_Scanned >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_5.3`):  no theorem.  As a theorem
@@ -1427,9 +1427,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_5
 By: reduce succession
-P [522] << I[[log_event::itm::value::what,now]] = LoggedEvent::Wristband_Scanned >>
-S [523] send log_event.itm via log_event
-Q [203] << true >>
+P [534] << I[[log_event::itm::value::what,now]] = LoggedEvent::Wristband_Scanned >>
+S [535] send log_event.itm via log_event
+Q [214] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_5.4`):  no theorem.  As a theorem
@@ -1446,7 +1446,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_6
 By: reduce succession
-P [528] << (authentication_pass@now and (exists v~Item that
+P [540] << (authentication_pass@now and (exists v~Item that
                                            v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_6_authenticate_patient) ., now are
@@ -1454,8 +1454,8 @@ P [528] << (authentication_pass@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [533] accept AadlEvent via authentication_pass
-Q [534] << authentication_pass@now >>
+S [545] accept AadlEvent via authentication_pass
+Q [546] << authentication_pass@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_6.1`):  no theorem.  As a theorem
@@ -1472,9 +1472,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_6
 By: reduce succession
-P [534] << authentication_pass@now >>
-S [535] assign display_message.itm.value := iPCA_Types::Message::Scan_Rx
-Q [536] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+P [546] << authentication_pass@now >>
+S [547] assign display_message.itm.value := iPCA_Types::Message::Scan_Rx
+Q [548] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_6.2`):  no theorem.  As a theorem
@@ -1491,9 +1491,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_6
 By: reduce succession
-P [536] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
-S [537] send display_message.itm via display_message
-Q [538] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+P [548] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+S [549] send display_message.itm via display_message
+Q [550] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_6.3`):  no theorem.  As a theorem
@@ -1510,9 +1510,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_6
 By: reduce succession
-P [538] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
-S [539] send new AadlEvent() via do_scan
-Q [540] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+P [550] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+S [551] send new AadlEvent() via do_scan
+Q [552] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_6.4`):  no theorem.  As a theorem
@@ -1529,10 +1529,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_6
 By: reduce succession
-P [540] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
-S [541] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [552] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+S [553] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Patient_Authenticated)
-Q [543] << I[[log_event::itm::value::what,now]] = LoggedEvent::Patient_Authenticated >>
+Q [555] << I[[log_event::itm::value::what,now]] = LoggedEvent::Patient_Authenticated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_6.5`):  no theorem.  As a theorem
@@ -1549,9 +1549,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_6
 By: reduce succession
-P [543] << I[[log_event::itm::value::what,now]] = LoggedEvent::Patient_Authenticated >>
-S [544] send log_event.itm via log_event
-Q [205] << true >>
+P [555] << I[[log_event::itm::value::what,now]] = LoggedEvent::Patient_Authenticated >>
+S [556] send log_event.itm via log_event
+Q [216] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_6.6`):  no theorem.  As a theorem
@@ -1568,7 +1568,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC15
 By: reduce succession
-P [549] << (authentication_fail@now and (exists v~Item that
+P [561] << (authentication_fail@now and (exists v~Item that
                                            v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_6_authenticate_patient) ., now are
@@ -1576,8 +1576,8 @@ P [549] << (authentication_fail@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [554] accept AadlEvent via authentication_fail
-Q [555] << authentication_fail@now >>
+S [566] accept AadlEvent via authentication_fail
+Q [567] << authentication_fail@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC15.1`):  no theorem.  As a theorem
@@ -1594,9 +1594,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC15
 By: reduce succession
-P [555] << authentication_fail@now >>
-S [556] assign display_message.itm.value := iPCA_Types::Message::Patient_Not_Authenticated
-Q [557] << I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated >>
+P [567] << authentication_fail@now >>
+S [568] assign display_message.itm.value := iPCA_Types::Message::Patient_Not_Authenticated
+Q [569] << I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC15.2`):  no theorem.  As a theorem
@@ -1613,9 +1613,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC15
 By: reduce succession
-P [557] << I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated >>
-S [558] send display_message.itm via display_message
-Q [559] << I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated >>
+P [569] << I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated >>
+S [570] send display_message.itm via display_message
+Q [571] << I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC15.3`):  no theorem.  As a theorem
@@ -1632,10 +1632,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC15
 By: reduce succession
-P [559] << I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated >>
-S [560] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [571] << I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated >>
+S [572] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Patient_Not_Authenticated)
-Q [562] << I[[log_event::itm::value::what,now]] = LoggedEvent::Patient_Not_Authenticated >>
+Q [574] << I[[log_event::itm::value::what,now]] = LoggedEvent::Patient_Not_Authenticated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC15.4`):  no theorem.  As a theorem
@@ -1652,9 +1652,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC15
 By: reduce succession
-P [562] << I[[log_event::itm::value::what,now]] = LoggedEvent::Patient_Not_Authenticated >>
-S [563] send log_event.itm via log_event
-Q [204] << true >>
+P [574] << I[[log_event::itm::value::what,now]] = LoggedEvent::Patient_Not_Authenticated >>
+S [575] send log_event.itm via log_event
+Q [215] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC15.5`):  no theorem.  As a theorem
@@ -1671,15 +1671,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC15a_stop_button_pressed
 By: reduce succession
-P [568] << (stop_button_pressed@now and (exists v~Item that
+P [580] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC15_patient_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_patient},90.0,u))) >>
-S [573] accept AadlEvent via stop_button_pressed
-Q [574] << stop_button_pressed@now >>
+S [585] accept AadlEvent via stop_button_pressed
+Q [586] << stop_button_pressed@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC15a_stop_button_pressed.1`):  no theorem.  As a theorem
@@ -1696,10 +1696,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC15a_stop_button_pressed
 By: reduce succession
-P [574] << stop_button_pressed@now >>
-S [575] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [586] << stop_button_pressed@now >>
+S [587] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged)
-Q [577] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+Q [589] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC15a_stop_button_pressed.2`):  no theorem.  As a theorem
@@ -1716,9 +1716,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC15a_stop_button_pressed
 By: reduce succession
-P [577] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
-S [578] send log_event.itm via log_event
-Q [236] << true >>
+P [589] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+S [590] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC15a_stop_button_pressed.3`):  no theorem.  As a theorem
@@ -1735,14 +1735,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC15a_timeout
 By: reduce succession
-P [583] << TimedOut({authenticate_patient},90.0,now)
+P [595] << TimedOut({authenticate_patient},90.0,now)
            and (forall u~Instant in birth(EC15_patient_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_patient},90.0,u))) >>
-S [588] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [600] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out)
-Q [590] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+Q [602] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC15a_timeout.1`):  no theorem.  As a theorem
@@ -1759,9 +1759,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC15a_timeout
 By: reduce succession
-P [590] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
-S [591] send log_event.itm via log_event
-Q [236] << true >>
+P [602] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+S [603] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC15a_timeout.2`):  no theorem.  As a theorem
@@ -1778,14 +1778,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_7
 By: reduce succession
-P [596] << (scan_done@now and (exists v~Item that
+P [608] << (scan_done@now and (exists v~Item that
                                  v in I[[scan_done::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_7_display_scan_Rx) ., now are
                   not ((scan_done@u and (exists v~Item that
                                            v in I[[scan_done::incomingBuffer::elements,u]]))
                                                or TimedOut({display_message},180.0,u))) >>
-S [601] accept AadlEvent via scan_done
-Q [602] << scan_done@now >>
+S [613] accept AadlEvent via scan_done
+Q [614] << scan_done@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_7.1`):  no theorem.  As a theorem
@@ -1802,9 +1802,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_7
 By: reduce succession
-P [602] << scan_done@now >>
-S [603] send new AadlEvent() via authenticate_prescription
-Q [604] << scan_done@now >>
+P [614] << scan_done@now >>
+S [615] send new AadlEvent() via authenticate_prescription
+Q [616] << scan_done@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_7.2`):  no theorem.  As a theorem
@@ -1821,10 +1821,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_7
 By: reduce succession
-P [604] << scan_done@now >>
-S [605] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [616] << scan_done@now >>
+S [617] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Scanned)
-Q [607] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Scanned >>
+Q [619] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Scanned >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_7.3`):  no theorem.  As a theorem
@@ -1841,9 +1841,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_7
 By: reduce succession
-P [607] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Scanned >>
-S [608] send log_event.itm via log_event
-Q [206] << true >>
+P [619] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Scanned >>
+S [620] send log_event.itm via log_event
+Q [217] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_7.4`):  no theorem.  As a theorem
@@ -1860,7 +1860,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_8
 By: reduce succession
-P [613] << (authentication_pass@now and (exists v~Item that
+P [625] << (authentication_pass@now and (exists v~Item that
                                            v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_8_authenticate_Rx) ., now are
@@ -1868,8 +1868,8 @@ P [613] << (authentication_pass@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [618] accept AadlEvent via authentication_pass
-Q [619] << authentication_pass@now >>
+S [630] accept AadlEvent via authentication_pass
+Q [631] << authentication_pass@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_8.1`):  no theorem.  As a theorem
@@ -1886,9 +1886,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_8
 By: reduce succession
-P [619] << authentication_pass@now >>
-S [620] send new AadlEvent() via check_prescription
-Q [621] << authentication_pass@now >>
+P [631] << authentication_pass@now >>
+S [632] send new AadlEvent() via check_prescription
+Q [633] << authentication_pass@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_8.2`):  no theorem.  As a theorem
@@ -1905,10 +1905,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_8
 By: reduce succession
-P [621] << authentication_pass@now >>
-S [622] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [633] << authentication_pass@now >>
+S [634] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Authenticated)
-Q [624] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Authenticated >>
+Q [636] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Authenticated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_8.3`):  no theorem.  As a theorem
@@ -1925,9 +1925,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_8
 By: reduce succession
-P [624] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Authenticated >>
-S [625] send log_event.itm via log_event
-Q [208] << true >>
+P [636] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Authenticated >>
+S [637] send log_event.itm via log_event
+Q [219] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_8.4`):  no theorem.  As a theorem
@@ -1944,7 +1944,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC16
 By: reduce succession
-P [630] << (authentication_fail@now and (exists v~Item that
+P [642] << (authentication_fail@now and (exists v~Item that
                                            v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_8_authenticate_Rx) ., now are
@@ -1952,8 +1952,8 @@ P [630] << (authentication_fail@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [635] accept AadlEvent via authentication_fail
-Q [636] << authentication_fail@now >>
+S [647] accept AadlEvent via authentication_fail
+Q [648] << authentication_fail@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC16.1`):  no theorem.  As a theorem
@@ -1970,9 +1970,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC16
 By: reduce succession
-P [636] << authentication_fail@now >>
-S [637] assign display_message.itm.value := iPCA_Types::Message::Prescription_Not_Authenticated
-Q [638] << I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated >>
+P [648] << authentication_fail@now >>
+S [649] assign display_message.itm.value := iPCA_Types::Message::Prescription_Not_Authenticated
+Q [650] << I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC16.2`):  no theorem.  As a theorem
@@ -1989,9 +1989,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC16
 By: reduce succession
-P [638] << I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated >>
-S [639] send display_message.itm via display_message
-Q [640] << I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated >>
+P [650] << I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated >>
+S [651] send display_message.itm via display_message
+Q [652] << I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC16.3`):  no theorem.  As a theorem
@@ -2008,10 +2008,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC16
 By: reduce succession
-P [640] << I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated >>
-S [641] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [652] << I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated >>
+S [653] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Not_Authenticated)
-Q [643] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Not_Authenticated >>
+Q [655] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Not_Authenticated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC16.4`):  no theorem.  As a theorem
@@ -2028,9 +2028,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC16
 By: reduce succession
-P [643] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Not_Authenticated >>
-S [644] send log_event.itm via log_event
-Q [207] << true >>
+P [655] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Not_Authenticated >>
+S [656] send log_event.itm via log_event
+Q [218] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC16.5`):  no theorem.  As a theorem
@@ -2047,15 +2047,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC16a_stop_button_pressed
 By: reduce succession
-P [649] << (stop_button_pressed@now and (exists v~Item that
+P [661] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC16_Rx_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_prescription},90.0,u))) >>
-S [654] accept AadlEvent via stop_button_pressed
-Q [655] << stop_button_pressed@now >>
+S [666] accept AadlEvent via stop_button_pressed
+Q [667] << stop_button_pressed@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC16a_stop_button_pressed.1`):  no theorem.  As a theorem
@@ -2072,10 +2072,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC16a_stop_button_pressed
 By: reduce succession
-P [655] << stop_button_pressed@now >>
-S [656] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [667] << stop_button_pressed@now >>
+S [668] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged)
-Q [658] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+Q [670] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC16a_stop_button_pressed.2`):  no theorem.  As a theorem
@@ -2092,9 +2092,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC16a_stop_button_pressed
 By: reduce succession
-P [658] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
-S [659] send log_event.itm via log_event
-Q [236] << true >>
+P [670] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+S [671] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC16a_stop_button_pressed.3`):  no theorem.  As a theorem
@@ -2111,14 +2111,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC16a_timeout
 By: reduce succession
-P [664] << TimedOut({authenticate_prescription},90.0,now)
+P [676] << TimedOut({authenticate_prescription},90.0,now)
            and (forall u~Instant in birth(EC16_Rx_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_prescription},90.0,u))) >>
-S [669] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [681] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out)
-Q [671] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+Q [683] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC16a_timeout.1`):  no theorem.  As a theorem
@@ -2135,9 +2135,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC16a_timeout
 By: reduce succession
-P [671] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
-S [672] send log_event.itm via log_event
-Q [236] << true >>
+P [683] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+S [684] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC16a_timeout.2`):  no theorem.  As a theorem
@@ -2154,7 +2154,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9a
 By: reduce succession
-P [677] << (drug_not_in_library@now and (exists v~Item that
+P [689] << (drug_not_in_library@now and (exists v~Item that
                                            v in
                                             I[[drug_not_in_library::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_9_drug_check) ., now are
@@ -2171,8 +2171,8 @@ P [677] << (drug_not_in_library@now and (exists v~Item that
                                                           or
                                                           TimedOut({check_prescription},180.0,u)))
                                                           >>
-S [682] accept AadlEvent via drug_not_in_library
-Q [683] << drug_not_in_library@now >>
+S [694] accept AadlEvent via drug_not_in_library
+Q [695] << drug_not_in_library@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_9a.1`):  no theorem.  As a theorem
@@ -2189,9 +2189,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9a
 By: reduce succession
-P [683] << drug_not_in_library@now >>
-S [684] assign display_message.itm.value := iPCA_Types::Message::drug_not_in_library
-Q [685] << I[[display_message::itm::value,now]] = Message::drug_not_in_library >>
+P [695] << drug_not_in_library@now >>
+S [696] assign display_message.itm.value := iPCA_Types::Message::drug_not_in_library
+Q [697] << I[[display_message::itm::value,now]] = Message::drug_not_in_library >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_9a.2`):  no theorem.  As a theorem
@@ -2208,9 +2208,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9a
 By: reduce succession
-P [685] << I[[display_message::itm::value,now]] = Message::drug_not_in_library >>
-S [686] send display_message.itm via display_message
-Q [687] << I[[display_message::itm::value,now]] = Message::drug_not_in_library >>
+P [697] << I[[display_message::itm::value,now]] = Message::drug_not_in_library >>
+S [698] send display_message.itm via display_message
+Q [699] << I[[display_message::itm::value,now]] = Message::drug_not_in_library >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_9a.3`):  no theorem.  As a theorem
@@ -2227,10 +2227,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9a
 By: reduce succession
-P [687] << I[[display_message::itm::value,now]] = Message::drug_not_in_library >>
-S [688] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [699] << I[[display_message::itm::value,now]] = Message::drug_not_in_library >>
+S [700] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Drug_Not_In_Library)
-Q [690] << I[[log_event::itm::value::what,now]] = LoggedEvent::Drug_Not_In_Library >>
+Q [702] << I[[log_event::itm::value::what,now]] = LoggedEvent::Drug_Not_In_Library >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_9a.4`):  no theorem.  As a theorem
@@ -2247,9 +2247,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9a
 By: reduce succession
-P [690] << I[[log_event::itm::value::what,now]] = LoggedEvent::Drug_Not_In_Library >>
-S [691] send log_event.itm via log_event
-Q [209] << true >>
+P [702] << I[[log_event::itm::value::what,now]] = LoggedEvent::Drug_Not_In_Library >>
+S [703] send log_event.itm via log_event
+Q [220] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_9a.5`):  no theorem.  As a theorem
@@ -2266,15 +2266,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9b_stop_button_pressed
 By: reduce succession
-P [696] << (stop_button_pressed@now and (exists v~Item that
+P [708] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_9_drug_not_in_library) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({check_prescription},90.0,u))) >>
-S [701] accept AadlEvent via stop_button_pressed
-Q [702] << stop_button_pressed@now >>
+S [713] accept AadlEvent via stop_button_pressed
+Q [714] << stop_button_pressed@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_9b_stop_button_pressed.1`):  no theorem.  As a theorem
@@ -2291,10 +2291,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9b_stop_button_pressed
 By: reduce succession
-P [702] << stop_button_pressed@now >>
-S [703] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [714] << stop_button_pressed@now >>
+S [715] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged)
-Q [705] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+Q [717] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_9b_stop_button_pressed.2`):  no theorem.  As a theorem
@@ -2311,9 +2311,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9b_stop_button_pressed
 By: reduce succession
-P [705] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
-S [706] send log_event.itm via log_event
-Q [236] << true >>
+P [717] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+S [718] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_9b_stop_button_pressed.3`):  no theorem.  As a theorem
@@ -2330,14 +2330,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9b_timeout
 By: reduce succession
-P [711] << TimedOut({check_prescription},90.0,now)
+P [723] << TimedOut({check_prescription},90.0,now)
            and (forall u~Instant in birth(UC1_9_drug_not_in_library) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({check_prescription},90.0,u))) >>
-S [716] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [728] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out)
-Q [718] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+Q [730] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_9b_timeout.1`):  no theorem.  As a theorem
@@ -2354,9 +2354,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9b_timeout
 By: reduce succession
-P [718] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
-S [719] send log_event.itm via log_event
-Q [236] << true >>
+P [730] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+S [731] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_9b_timeout.2`):  no theorem.  As a theorem
@@ -2373,7 +2373,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC3
 By: reduce succession
-P [724] << (hard_limit_violated@now and (exists v~Item that
+P [736] << (hard_limit_violated@now and (exists v~Item that
                                            v in
                                             I[[hard_limit_violated::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_9_drug_check) ., now are
@@ -2390,8 +2390,8 @@ P [724] << (hard_limit_violated@now and (exists v~Item that
                                                           or
                                                           TimedOut({check_prescription},180.0,u)))
                                                           >>
-S [729] accept AadlEvent via hard_limit_violated
-Q [730] << hard_limit_violated@now >>
+S [741] accept AadlEvent via hard_limit_violated
+Q [742] << hard_limit_violated@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC3.1`):  no theorem.  As a theorem
@@ -2408,9 +2408,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC3
 By: reduce succession
-P [730] << hard_limit_violated@now >>
-S [731] assign display_message.itm.value := iPCA_Types::Message::hard_limit_violated
-Q [732] << I[[display_message::itm::value,now]] = Message::hard_limit_violated >>
+P [742] << hard_limit_violated@now >>
+S [743] assign display_message.itm.value := iPCA_Types::Message::hard_limit_violated
+Q [744] << I[[display_message::itm::value,now]] = Message::hard_limit_violated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC3.2`):  no theorem.  As a theorem
@@ -2427,9 +2427,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC3
 By: reduce succession
-P [732] << I[[display_message::itm::value,now]] = Message::hard_limit_violated >>
-S [733] send display_message.itm via display_message
-Q [734] << I[[display_message::itm::value,now]] = Message::hard_limit_violated >>
+P [744] << I[[display_message::itm::value,now]] = Message::hard_limit_violated >>
+S [745] send display_message.itm via display_message
+Q [746] << I[[display_message::itm::value,now]] = Message::hard_limit_violated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC3.3`):  no theorem.  As a theorem
@@ -2446,10 +2446,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC3
 By: reduce succession
-P [734] << I[[display_message::itm::value,now]] = Message::hard_limit_violated >>
-S [735] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [746] << I[[display_message::itm::value,now]] = Message::hard_limit_violated >>
+S [747] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Hard_Limit_Violated)
-Q [737] << I[[log_event::itm::value::what,now]] = LoggedEvent::Hard_Limit_Violated >>
+Q [749] << I[[log_event::itm::value::what,now]] = LoggedEvent::Hard_Limit_Violated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC3.4`):  no theorem.  As a theorem
@@ -2466,9 +2466,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC3
 By: reduce succession
-P [737] << I[[log_event::itm::value::what,now]] = LoggedEvent::Hard_Limit_Violated >>
-S [738] send log_event.itm via log_event
-Q [210] << true >>
+P [749] << I[[log_event::itm::value::what,now]] = LoggedEvent::Hard_Limit_Violated >>
+S [750] send log_event.itm via log_event
+Q [221] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC3.5`):  no theorem.  As a theorem
@@ -2485,15 +2485,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC3a_stop_button_pressed
 By: reduce succession
-P [743] << (stop_button_pressed@now and (exists v~Item that
+P [755] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC3_hard_limit_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({hard_limit_violated},90.0,u))) >>
-S [748] accept AadlEvent via stop_button_pressed
-Q [749] << stop_button_pressed@now >>
+S [760] accept AadlEvent via stop_button_pressed
+Q [761] << stop_button_pressed@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC3a_stop_button_pressed.1`):  no theorem.  As a theorem
@@ -2510,10 +2510,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC3a_stop_button_pressed
 By: reduce succession
-P [749] << stop_button_pressed@now >>
-S [750] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [761] << stop_button_pressed@now >>
+S [762] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged)
-Q [752] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+Q [764] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC3a_stop_button_pressed.2`):  no theorem.  As a theorem
@@ -2530,9 +2530,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC3a_stop_button_pressed
 By: reduce succession
-P [752] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
-S [753] send log_event.itm via log_event
-Q [236] << true >>
+P [764] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+S [765] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC3a_stop_button_pressed.3`):  no theorem.  As a theorem
@@ -2549,14 +2549,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC3a_timeout
 By: reduce succession
-P [758] << TimedOut({hard_limit_violated},90.0,now)
+P [770] << TimedOut({hard_limit_violated},90.0,now)
            and (forall u~Instant in birth(EC3_hard_limit_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({hard_limit_violated},90.0,u))) >>
-S [763] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [775] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out)
-Q [765] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+Q [777] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC3a_timeout.1`):  no theorem.  As a theorem
@@ -2573,9 +2573,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC3a_timeout
 By: reduce succession
-P [765] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
-S [766] send log_event.itm via log_event
-Q [236] << true >>
+P [777] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+S [778] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC3a_timeout.2`):  no theorem.  As a theorem
@@ -2592,7 +2592,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC2
 By: reduce succession
-P [771] << (reject_soft_limit_exception@now and (exists v~Item that
+P [783] << (reject_soft_limit_exception@now and (exists v~Item that
                  v in I[[reject_soft_limit_exception::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_9_drug_check) ., now are
                   not ((drug_not_in_library@u and (exists v~Item that
@@ -2608,8 +2608,8 @@ P [771] << (reject_soft_limit_exception@now and (exists v~Item that
                                                           or
                                                           TimedOut({check_prescription},180.0,u)))
                                                           >>
-S [776] accept AadlEvent via reject_soft_limit_exception
-Q [777] << reject_soft_limit_exception@now >>
+S [788] accept AadlEvent via reject_soft_limit_exception
+Q [789] << reject_soft_limit_exception@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC2.1`):  no theorem.  As a theorem
@@ -2626,9 +2626,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC2
 By: reduce succession
-P [777] << reject_soft_limit_exception@now >>
-S [778] assign display_message.itm.value := iPCA_Types::Message::Soft_Limit_Rejected
-Q [779] << I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected >>
+P [789] << reject_soft_limit_exception@now >>
+S [790] assign display_message.itm.value := iPCA_Types::Message::Soft_Limit_Rejected
+Q [791] << I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC2.2`):  no theorem.  As a theorem
@@ -2645,9 +2645,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC2
 By: reduce succession
-P [779] << I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected >>
-S [780] send display_message.itm via display_message
-Q [781] << I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected >>
+P [791] << I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected >>
+S [792] send display_message.itm via display_message
+Q [793] << I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC2.3`):  no theorem.  As a theorem
@@ -2664,10 +2664,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC2
 By: reduce succession
-P [781] << I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected >>
-S [782] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [793] << I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected >>
+S [794] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Soft_Limit_Rejected)
-Q [784] << I[[log_event::itm::value::what,now]] = LoggedEvent::Soft_Limit_Rejected >>
+Q [796] << I[[log_event::itm::value::what,now]] = LoggedEvent::Soft_Limit_Rejected >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC2.4`):  no theorem.  As a theorem
@@ -2684,9 +2684,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC2
 By: reduce succession
-P [784] << I[[log_event::itm::value::what,now]] = LoggedEvent::Soft_Limit_Rejected >>
-S [785] send log_event.itm via log_event
-Q [211] << true >>
+P [796] << I[[log_event::itm::value::what,now]] = LoggedEvent::Soft_Limit_Rejected >>
+S [797] send log_event.itm via log_event
+Q [222] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC2.5`):  no theorem.  As a theorem
@@ -2703,15 +2703,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC2a_stop_button_pressed
 By: reduce succession
-P [790] << (stop_button_pressed@now and (exists v~Item that
+P [802] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC2_soft_limit_rejected) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({reject_soft_limit_exception},90.0,u))) >>
-S [795] accept AadlEvent via stop_button_pressed
-Q [796] << stop_button_pressed@now >>
+S [807] accept AadlEvent via stop_button_pressed
+Q [808] << stop_button_pressed@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC2a_stop_button_pressed.1`):  no theorem.  As a theorem
@@ -2728,10 +2728,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC2a_stop_button_pressed
 By: reduce succession
-P [796] << stop_button_pressed@now >>
-S [797] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [808] << stop_button_pressed@now >>
+S [809] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged)
-Q [799] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+Q [811] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC2a_stop_button_pressed.2`):  no theorem.  As a theorem
@@ -2748,9 +2748,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC2a_stop_button_pressed
 By: reduce succession
-P [799] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
-S [800] send log_event.itm via log_event
-Q [236] << true >>
+P [811] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+S [812] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC2a_stop_button_pressed.3`):  no theorem.  As a theorem
@@ -2767,14 +2767,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC2a_timeout
 By: reduce succession
-P [805] << TimedOut({reject_soft_limit_exception},90.0,now)
+P [817] << TimedOut({reject_soft_limit_exception},90.0,now)
            and (forall u~Instant in birth(EC2_soft_limit_rejected) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({reject_soft_limit_exception},90.0,u))) >>
-S [810] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [822] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out)
-Q [812] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+Q [824] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC2a_timeout.1`):  no theorem.  As a theorem
@@ -2791,9 +2791,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC2a_timeout
 By: reduce succession
-P [812] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
-S [813] send log_event.itm via log_event
-Q [236] << true >>
+P [824] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+S [825] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC2a_timeout.2`):  no theorem.  As a theorem
@@ -2810,7 +2810,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9c
 By: reduce succession
-P [818] << (prescription_okay@now and (exists v~Item that
+P [830] << (prescription_okay@now and (exists v~Item that
                                          v in I[[prescription_okay::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_9_drug_check) ., now are
                   not ((drug_not_in_library@u and (exists v~Item that
@@ -2826,8 +2826,8 @@ P [818] << (prescription_okay@now and (exists v~Item that
                                                           or
                                                           TimedOut({check_prescription},180.0,u)))
                                                           >>
-S [823] accept AadlEvent via prescription_okay
-Q [824] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [835] accept AadlEvent via prescription_okay
+Q [836] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_9c.1`):  no theorem.  As a theorem
@@ -2844,9 +2844,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9c
 By: reduce succession
-P [824] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [826] assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set
-Q [827] << I[[display_message::itm::value,now]] =
+P [836] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [838] assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set
+Q [839] << I[[display_message::itm::value,now]] =
                Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
@@ -2865,11 +2865,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9c
 By: reduce succession
-P [827] << I[[display_message::itm::value,now]] =
+P [839] << I[[display_message::itm::value,now]] =
                Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [830] send display_message.itm via display_message
-Q [831] << I[[display_message::itm::value,now]] =
+S [842] send display_message.itm via display_message
+Q [843] << I[[display_message::itm::value,now]] =
                Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
@@ -2888,11 +2888,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9c
 By: reduce succession
-P [831] << I[[display_message::itm::value,now]] =
+P [843] << I[[display_message::itm::value,now]] =
                Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [834] send new AadlEvent() via begin_infusion
-Q [835] << I[[display_message::itm::value,now]] =
+S [846] send new AadlEvent() via begin_infusion
+Q [847] << I[[display_message::itm::value,now]] =
                Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
@@ -2911,12 +2911,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9c
 By: reduce succession
-P [835] << I[[display_message::itm::value,now]] =
+P [847] << I[[display_message::itm::value,now]] =
                Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [838] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [850] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Approved)
-Q [840] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Approved
+Q [852] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Approved
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -2934,10 +2934,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_9c
 By: reduce succession
-P [840] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Approved
+P [852] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Approved
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [842] send log_event.itm via log_event
-Q [213] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [854] send log_event.itm via log_event
+Q [224] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_9c.6`):  no theorem.  As a theorem
@@ -2954,15 +2954,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_10
 By: reduce succession
-P [213] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [224] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (door_closed@now and (exists v~Item that
                                        v in I[[door_closed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_10_display_insert_vial) ., now are
                   not ((door_closed@u and (exists v~Item that
                                              v in I[[door_closed::incomingBuffer::elements,u]]))
                                                  or TimedOut({display_message},180.0,u))) >>
-S [852] accept AadlEvent via door_closed
-Q [853] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [864] accept AadlEvent via door_closed
+Q [865] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_10.1`):  no theorem.  As a theorem
@@ -2979,9 +2979,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_10
 By: reduce succession
-P [853] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [855] assign display_message.itm.value := iPCA_Types::Message::Attach_Tube
-Q [856] << I[[display_message::itm::value,now]] = Message::Attach_Tube
+P [865] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [867] assign display_message.itm.value := iPCA_Types::Message::Attach_Tube
+Q [868] << I[[display_message::itm::value,now]] = Message::Attach_Tube
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -2999,10 +2999,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_10
 By: reduce succession
-P [856] << I[[display_message::itm::value,now]] = Message::Attach_Tube
+P [868] << I[[display_message::itm::value,now]] = Message::Attach_Tube
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [858] send display_message.itm via display_message
-Q [859] << I[[display_message::itm::value,now]] = Message::Attach_Tube
+S [870] send display_message.itm via display_message
+Q [871] << I[[display_message::itm::value,now]] = Message::Attach_Tube
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -3020,10 +3020,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_10
 By: reduce succession
-P [859] << I[[display_message::itm::value,now]] = Message::Attach_Tube
+P [871] << I[[display_message::itm::value,now]] = Message::Attach_Tube
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [861] assign vial_loaded.itm.value := true
-Q [862] << I[[vial_loaded::itm::value,now]] = true and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [873] assign vial_loaded.itm.value := true
+Q [874] << I[[vial_loaded::itm::value,now]] = true and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_10.4`):  no theorem.  As a theorem
@@ -3040,9 +3040,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_10
 By: reduce succession
-P [862] << I[[vial_loaded::itm::value,now]] = true and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [864] send vial_loaded.itm via vial_loaded
-Q [865] << I[[vial_loaded::itm::value,now]] = true and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+P [874] << I[[vial_loaded::itm::value,now]] = true and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [876] send vial_loaded.itm via vial_loaded
+Q [877] << I[[vial_loaded::itm::value,now]] = true and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_10.5`):  no theorem.  As a theorem
@@ -3059,10 +3059,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_10
 By: reduce succession
-P [865] << I[[vial_loaded::itm::value,now]] = true and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [867] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [877] << I[[vial_loaded::itm::value,now]] = true and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [879] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Door_Closed)
-Q [869] << I[[log_event::itm::value::what,now]] = LoggedEvent::Door_Closed
+Q [881] << I[[log_event::itm::value::what,now]] = LoggedEvent::Door_Closed
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -3080,10 +3080,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_10
 By: reduce succession
-P [869] << I[[log_event::itm::value::what,now]] = LoggedEvent::Door_Closed
+P [881] << I[[log_event::itm::value::what,now]] = LoggedEvent::Door_Closed
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [871] send log_event.itm via log_event
-Q [215] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [883] send log_event.itm via log_event
+Q [226] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_10.7`):  no theorem.  As a theorem
@@ -3100,12 +3100,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_11
 By: reduce succession
-P [215] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [226] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({door_closed},20.0,now)
            and (forall u~Instant in birth(UC1_11_display_attach_tube) ., now are
                   not TimedOut({door_closed},20.0,u)) >>
-S [881] assign display_message.itm.value := iPCA_Types::Message::Press_start_to_begin_priming
-Q [882] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
+S [893] assign display_message.itm.value := iPCA_Types::Message::Press_start_to_begin_priming
+Q [894] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -3123,10 +3123,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_11
 By: reduce succession
-P [882] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
+P [894] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [884] send display_message.itm via display_message
-Q [885] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
+S [896] send display_message.itm via display_message
+Q [897] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -3144,11 +3144,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_11
 By: reduce succession
-P [885] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
+P [897] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [887] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [899] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Ready_To_Prime)
-Q [889] << I[[log_event::itm::value::what,now]] = LoggedEvent::Ready_To_Prime
+Q [901] << I[[log_event::itm::value::what,now]] = LoggedEvent::Ready_To_Prime
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -3166,10 +3166,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_11
 By: reduce succession
-P [889] << I[[log_event::itm::value::what,now]] = LoggedEvent::Ready_To_Prime
+P [901] << I[[log_event::itm::value::what,now]] = LoggedEvent::Ready_To_Prime
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [891] send log_event.itm via log_event
-Q [217] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [903] send log_event.itm via log_event
+Q [228] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_11.4`):  no theorem.  As a theorem
@@ -3186,7 +3186,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_12
 By: reduce succession
-P [217] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [228] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -3194,8 +3194,8 @@ P [217] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [901] accept AadlEvent via start_button_pressed
-Q [902] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [913] accept AadlEvent via start_button_pressed
+Q [914] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_12.1`):  no theorem.  As a theorem
@@ -3212,9 +3212,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_12
 By: reduce succession
-P [902] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [904] assign display_message.itm.value := iPCA_Types::Message::Press_stop_to_end_priming
-Q [905] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
+P [914] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [916] assign display_message.itm.value := iPCA_Types::Message::Press_stop_to_end_priming
+Q [917] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -3232,10 +3232,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_12
 By: reduce succession
-P [905] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
+P [917] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [907] send display_message.itm via display_message
-Q [908] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
+S [919] send display_message.itm via display_message
+Q [920] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -3253,10 +3253,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_12
 By: reduce succession
-P [908] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
+P [920] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [910] send new AadlEvent() via begin_priming
-Q [911] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
+S [922] send new AadlEvent() via begin_priming
+Q [923] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -3274,11 +3274,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_12
 By: reduce succession
-P [911] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
+P [923] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [913] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [925] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Priming_Started)
-Q [915] << I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Started
+Q [927] << I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Started
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -3296,10 +3296,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_12
 By: reduce succession
-P [915] << I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Started
+P [927] << I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Started
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [917] send log_event.itm via log_event
-Q [219] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [929] send log_event.itm via log_event
+Q [230] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_12.6`):  no theorem.  As a theorem
@@ -3316,7 +3316,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_13
 By: reduce succession
-P [219] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [230] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (stop_button_pressed@now and (exists v~Item that
                                                v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
@@ -3324,8 +3324,8 @@ P [219] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},6.0,u))) >>
-S [927] accept AadlEvent via stop_button_pressed
-Q [928] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [939] accept AadlEvent via stop_button_pressed
+Q [940] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_13.1`):  no theorem.  As a theorem
@@ -3342,9 +3342,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_13
 By: reduce succession
-P [928] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [930] assign display_message.itm.value := iPCA_Types::Message::Insert_Needle_Then_Press_Start
-Q [931] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+P [940] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [942] assign display_message.itm.value := iPCA_Types::Message::Insert_Needle_Then_Press_Start
+Q [943] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -3362,10 +3362,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_13
 By: reduce succession
-P [931] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+P [943] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [933] send display_message.itm via display_message
-Q [934] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+S [945] send display_message.itm via display_message
+Q [946] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -3383,10 +3383,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_13
 By: reduce succession
-P [934] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+P [946] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [936] send new AadlEvent() via end_priming
-Q [937] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+S [948] send new AadlEvent() via end_priming
+Q [949] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -3404,11 +3404,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_13
 By: reduce succession
-P [937] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+P [949] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [939] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [951] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Priming_Stopped)
-Q [941] << I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Stopped
+Q [953] << I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Stopped
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -3426,10 +3426,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_13
 By: reduce succession
-P [941] << I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Stopped
+P [953] << I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Stopped
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [943] send log_event.itm via log_event
-Q [222] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [955] send log_event.itm via log_event
+Q [233] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_13.6`):  no theorem.  As a theorem
@@ -3446,14 +3446,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC6
 By: reduce succession
-P [219] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [230] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({begin_priming},6.0,now)
            and (forall u~Instant in birth(UC1_12_prime_start) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},6.0,u))) >>
-S [953] assign display_message.itm.value := iPCA_Types::Message::Priming_Failure
-Q [954] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
+S [965] assign display_message.itm.value := iPCA_Types::Message::Priming_Failure
+Q [966] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC6.1`):  no theorem.  As a theorem
@@ -3470,9 +3470,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC6
 By: reduce succession
-P [954] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
-S [955] send display_message.itm via display_message
-Q [956] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
+P [966] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
+S [967] send display_message.itm via display_message
+Q [968] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC6.2`):  no theorem.  As a theorem
@@ -3489,9 +3489,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC6
 By: reduce succession
-P [956] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
-S [957] send new AadlEvent() via end_priming
-Q [958] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
+P [968] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
+S [969] send new AadlEvent() via end_priming
+Q [970] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC6.3`):  no theorem.  As a theorem
@@ -3508,9 +3508,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC6
 By: reduce succession
-P [958] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
-S [959] send new AadlEvent() via priming_failure
-Q [960] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
+P [970] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
+S [971] send new AadlEvent() via priming_failure
+Q [972] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC6.4`):  no theorem.  As a theorem
@@ -3527,10 +3527,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC6
 By: reduce succession
-P [960] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
-S [961] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [972] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
+S [973] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Priming_Failed)
-Q [963] << I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Failed >>
+Q [975] << I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Failed >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC6.5`):  no theorem.  As a theorem
@@ -3547,9 +3547,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC6
 By: reduce succession
-P [963] << I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Failed >>
-S [964] send log_event.itm via log_event
-Q [220] << true >>
+P [975] << I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Failed >>
+S [976] send log_event.itm via log_event
+Q [231] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC6.6`):  no theorem.  As a theorem
@@ -3566,15 +3566,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC6a_stop_button_pressed
 By: reduce succession
-P [969] << (stop_button_pressed@now and (exists v~Item that
+P [981] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC6_display_priming_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},90.0,u))) >>
-S [974] accept AadlEvent via stop_button_pressed
-Q [975] << stop_button_pressed@now >>
+S [986] accept AadlEvent via stop_button_pressed
+Q [987] << stop_button_pressed@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC6a_stop_button_pressed.1`):  no theorem.  As a theorem
@@ -3591,10 +3591,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC6a_stop_button_pressed
 By: reduce succession
-P [975] << stop_button_pressed@now >>
-S [976] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [987] << stop_button_pressed@now >>
+S [988] assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Acknowledged)
-Q [978] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+Q [990] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC6a_stop_button_pressed.2`):  no theorem.  As a theorem
@@ -3611,9 +3611,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC6a_stop_button_pressed
 By: reduce succession
-P [978] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
-S [979] send log_event.itm via log_event
-Q [236] << true >>
+P [990] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>
+S [991] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC6a_stop_button_pressed.3`):  no theorem.  As a theorem
@@ -3630,14 +3630,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC6a_timeout
 By: reduce succession
-P [984] << TimedOut({begin_priming},90.0,now)
+P [996] << TimedOut({begin_priming},90.0,now)
            and (forall u~Instant in birth(EC6_display_priming_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},90.0,u))) >>
-S [989] assign log_event.itm.value := new iPCA_Types::EventRecord(
-          seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out)
-Q [991] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+S [1001] assign log_event.itm.value := new iPCA_Types::EventRecord(
+           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out)
+Q [1003] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC6a_timeout.1`):  no theorem.  As a theorem
@@ -3654,9 +3654,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC6a_timeout
 By: reduce succession
-P [991] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
-S [992] send log_event.itm via log_event
-Q [236] << true >>
+P [1003] << I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>
+S [1004] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC6a_timeout.2`):  no theorem.  As a theorem
@@ -3673,7 +3673,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_15
 By: reduce succession
-P [222] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -3681,8 +3681,8 @@ P [222] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [1002] accept AadlEvent via start_button_pressed
-Q [1003] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1014] accept AadlEvent via start_button_pressed
+Q [1015] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_15.1`):  no theorem.  As a theorem
@@ -3699,9 +3699,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_15
 By: reduce succession
-P [1003] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1005] send new AadlEvent() via begin_infusion
-Q [1006] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+P [1015] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1017] send new AadlEvent() via begin_infusion
+Q [1018] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_15.2`):  no theorem.  As a theorem
@@ -3718,10 +3718,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_15
 By: reduce succession
-P [1006] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1008] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [1018] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1020] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Started)
-Q [1010] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Started
+Q [1022] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Started
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -3739,10 +3739,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_15
 By: reduce succession
-P [1010] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Started
+P [1022] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Started
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1012] send log_event.itm via log_event
-Q [233] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1024] send log_event.itm via log_event
+Q [244] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_15.4`):  no theorem.  As a theorem
@@ -3759,14 +3759,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_wristband_pause
 By: reduce succession
-P [1017] << TimedOut({display_message},180.0,now)
+P [1029] << TimedOut({display_message},180.0,now)
             and (forall u~Instant in birth(UC1_5_display_scan_wristband) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({display_message},180.0,u))) >>
-S [1022] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [1034] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout)
-Q [1024] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+Q [1036] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
@@ -3784,10 +3784,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_wristband_pause
 By: reduce succession
-P [1024] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1036] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1026] send log_event.itm via log_event
-Q [1027] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+S [1038] send log_event.itm via log_event
+Q [1039] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
@@ -3805,10 +3805,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_wristband_pause
 By: reduce succession
-P [1027] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1039] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1029] send new AadlEvent() via long_pause
-Q [223] << true >>
+S [1041] send new AadlEvent() via long_pause
+Q [234] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_wristband_pause.3`):  no theorem.  As a theorem
@@ -3825,7 +3825,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_wristband_resume
 By: reduce succession
-P [1034] << (authentication_pass@now and (exists v~Item that
+P [1046] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_wristband) ., now are
@@ -3837,8 +3837,8 @@ P [1034] << (authentication_pass@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1039] accept AadlEvent via authentication_pass
-Q [1040] << authentication_pass@now >>
+S [1051] accept AadlEvent via authentication_pass
+Q [1052] << authentication_pass@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_wristband_resume.1`):  no theorem.  As a theorem
@@ -3855,9 +3855,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_wristband_resume
 By: reduce succession
-P [1040] << authentication_pass@now >>
-S [1041] assign display_message.itm.value := iPCA_Types::Message::Scan_Wristband
-Q [1042] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+P [1052] << authentication_pass@now >>
+S [1053] assign display_message.itm.value := iPCA_Types::Message::Scan_Wristband
+Q [1054] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_wristband_resume.2`):  no theorem.  As a theorem
@@ -3874,9 +3874,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_wristband_resume
 By: reduce succession
-P [1042] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
-S [1043] send display_message.itm via display_message
-Q [1044] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+P [1054] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+S [1055] send display_message.itm via display_message
+Q [1056] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_wristband_resume.3`):  no theorem.  As a theorem
@@ -3893,9 +3893,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_wristband_resume
 By: reduce succession
-P [1044] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
-S [1045] send new AadlEvent() via do_scan
-Q [1046] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+P [1056] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+S [1057] send new AadlEvent() via do_scan
+Q [1058] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_wristband_resume.4`):  no theorem.  As a theorem
@@ -3912,10 +3912,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_wristband_resume
 By: reduce succession
-P [1046] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
-S [1047] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [1058] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+S [1059] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Reauthenticated)
-Q [1049] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>
+Q [1061] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_wristband_resume.5`):  no theorem.  As a theorem
@@ -3932,9 +3932,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_wristband_resume
 By: reduce succession
-P [1049] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>
-S [1050] send log_event.itm via log_event
-Q [202] << true >>
+P [1061] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>
+S [1062] send log_event.itm via log_event
+Q [213] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_wristband_resume.6`):  no theorem.  As a theorem
@@ -3951,7 +3951,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_wristband_scan
 By: reduce succession
-P [1055] << (scan_done@now and (exists v~Item that
+P [1067] << (scan_done@now and (exists v~Item that
                                   v in I[[scan_done::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_wristband) ., now are
                    not ((authentication_pass@u and (exists v~Item that
@@ -3962,8 +3962,8 @@ P [1055] << (scan_done@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1060] accept AadlEvent via scan_done
-Q [223] << true >>
+S [1072] accept AadlEvent via scan_done
+Q [234] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_wristband_scan.1`):  no theorem.  As a theorem
@@ -3980,7 +3980,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_wristband_fail
 By: reduce succession
-P [1065] << (authentication_fail@now and (exists v~Item that
+P [1077] << (authentication_fail@now and (exists v~Item that
                                             v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_wristband) ., now are
@@ -3992,8 +3992,8 @@ P [1065] << (authentication_fail@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1070] accept AadlEvent via authentication_fail
-Q [223] << true >>
+S [1082] accept AadlEvent via authentication_fail
+Q [234] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_wristband_fail.1`):  no theorem.  As a theorem
@@ -4010,14 +4010,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_label_pause
 By: reduce succession
-P [1075] << TimedOut({display_message},180.0,now)
+P [1087] << TimedOut({display_message},180.0,now)
             and (forall u~Instant in birth(UC1_7_display_scan_Rx) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({display_message},180.0,u))) >>
-S [1080] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [1092] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout)
-Q [1082] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+Q [1094] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
@@ -4035,10 +4035,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_label_pause
 By: reduce succession
-P [1082] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1094] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1084] send log_event.itm via log_event
-Q [1085] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+S [1096] send log_event.itm via log_event
+Q [1097] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
@@ -4056,10 +4056,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_label_pause
 By: reduce succession
-P [1085] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1097] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1087] send new AadlEvent() via long_pause
-Q [224] << true >>
+S [1099] send new AadlEvent() via long_pause
+Q [235] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_label_pause.3`):  no theorem.  As a theorem
@@ -4076,7 +4076,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_label_resume
 By: reduce succession
-P [1092] << (authentication_pass@now and (exists v~Item that
+P [1104] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_label) ., now are
@@ -4088,8 +4088,8 @@ P [1092] << (authentication_pass@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1097] accept AadlEvent via authentication_pass
-Q [1098] << authentication_pass@now >>
+S [1109] accept AadlEvent via authentication_pass
+Q [1110] << authentication_pass@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_label_resume.1`):  no theorem.  As a theorem
@@ -4106,9 +4106,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_label_resume
 By: reduce succession
-P [1098] << authentication_pass@now >>
-S [1099] assign display_message.itm.value := iPCA_Types::Message::Scan_Rx
-Q [1100] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+P [1110] << authentication_pass@now >>
+S [1111] assign display_message.itm.value := iPCA_Types::Message::Scan_Rx
+Q [1112] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_label_resume.2`):  no theorem.  As a theorem
@@ -4125,9 +4125,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_label_resume
 By: reduce succession
-P [1100] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
-S [1101] send display_message.itm via display_message
-Q [1102] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+P [1112] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+S [1113] send display_message.itm via display_message
+Q [1114] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_label_resume.3`):  no theorem.  As a theorem
@@ -4144,9 +4144,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_label_resume
 By: reduce succession
-P [1102] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
-S [1103] send new AadlEvent() via do_scan
-Q [1104] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+P [1114] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+S [1115] send new AadlEvent() via do_scan
+Q [1116] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_label_resume.4`):  no theorem.  As a theorem
@@ -4163,10 +4163,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_label_resume
 By: reduce succession
-P [1104] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
-S [1105] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [1116] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+S [1117] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Reauthenticated)
-Q [1107] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>
+Q [1119] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_label_resume.5`):  no theorem.  As a theorem
@@ -4183,9 +4183,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_label_resume
 By: reduce succession
-P [1107] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>
-S [1108] send log_event.itm via log_event
-Q [205] << true >>
+P [1119] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>
+S [1120] send log_event.itm via log_event
+Q [216] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_label_resume.6`):  no theorem.  As a theorem
@@ -4202,7 +4202,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_label_scan
 By: reduce succession
-P [1113] << (scan_done@now and (exists v~Item that
+P [1125] << (scan_done@now and (exists v~Item that
                                   v in I[[scan_done::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_label) ., now are
                    not ((authentication_pass@u and (exists v~Item that
@@ -4213,8 +4213,8 @@ P [1113] << (scan_done@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1118] accept AadlEvent via scan_done
-Q [224] << true >>
+S [1130] accept AadlEvent via scan_done
+Q [235] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_label_scan.1`):  no theorem.  As a theorem
@@ -4231,7 +4231,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_label_fail
 By: reduce succession
-P [1123] << (authentication_fail@now and (exists v~Item that
+P [1135] << (authentication_fail@now and (exists v~Item that
                                             v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_label) ., now are
@@ -4243,8 +4243,8 @@ P [1123] << (authentication_fail@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1128] accept AadlEvent via authentication_fail
-Q [224] << true >>
+S [1140] accept AadlEvent via authentication_fail
+Q [235] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_label_fail.1`):  no theorem.  As a theorem
@@ -4261,7 +4261,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_check_pause
 By: reduce succession
-P [1133] << TimedOut({check_prescription},180.0,now)
+P [1145] << TimedOut({check_prescription},180.0,now)
             and (forall u~Instant in birth(UC1_9_drug_check) ., now are
                    not ((drug_not_in_library@u and (exists v~Item that
                          v in I[[drug_not_in_library::incomingBuffer::elements,u]]))
@@ -4276,9 +4276,9 @@ P [1133] << TimedOut({check_prescription},180.0,now)
                                                            or
                                                            TimedOut({check_prescription},180.0,u)))
                                                            >>
-S [1138] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [1150] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout)
-Q [1140] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+Q [1152] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
@@ -4296,10 +4296,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_check_pause
 By: reduce succession
-P [1140] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1152] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1142] send log_event.itm via log_event
-Q [1143] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+S [1154] send log_event.itm via log_event
+Q [1155] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
@@ -4317,10 +4317,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_check_pause
 By: reduce succession
-P [1143] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1155] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1145] send new AadlEvent() via long_pause
-Q [225] << true >>
+S [1157] send new AadlEvent() via long_pause
+Q [236] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_check_pause.3`):  no theorem.  As a theorem
@@ -4337,7 +4337,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_check_resume
 By: reduce succession
-P [1150] << (authentication_pass@now and (exists v~Item that
+P [1162] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_check) ., now are
@@ -4345,8 +4345,8 @@ P [1150] << (authentication_pass@now and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
                              or (prescription_okay@u and (exists v~Item that
                                    v in I[[prescription_okay::incomingBuffer::elements,u]])))) >>
-S [1155] accept AadlEvent via authentication_pass
-Q [1156] << authentication_pass@now >>
+S [1167] accept AadlEvent via authentication_pass
+Q [1168] << authentication_pass@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_check_resume.1`):  no theorem.  As a theorem
@@ -4363,9 +4363,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_check_resume
 By: reduce succession
-P [1156] << authentication_pass@now >>
-S [1157] send new AadlEvent() via check_prescription
-Q [1158] << authentication_pass@now >>
+P [1168] << authentication_pass@now >>
+S [1169] send new AadlEvent() via check_prescription
+Q [1170] << authentication_pass@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_check_resume.2`):  no theorem.  As a theorem
@@ -4382,10 +4382,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_check_resume
 By: reduce succession
-P [1158] << authentication_pass@now >>
-S [1159] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [1170] << authentication_pass@now >>
+S [1171] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Reauthenticated)
-Q [1161] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>
+Q [1173] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_check_resume.3`):  no theorem.  As a theorem
@@ -4402,9 +4402,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_check_resume
 By: reduce succession
-P [1161] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>
-S [1162] send log_event.itm via log_event
-Q [208] << true >>
+P [1173] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>
+S [1174] send log_event.itm via log_event
+Q [219] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_check_resume.4`):  no theorem.  As a theorem
@@ -4421,15 +4421,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_vial_pause
 By: reduce succession
-P [213] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [224] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({display_message},180.0,now)
            and (forall u~Instant in birth(UC1_10_display_insert_vial) ., now are
                   not ((door_closed@u and (exists v~Item that
                                              v in I[[door_closed::incomingBuffer::elements,u]]))
                                                  or TimedOut({display_message},180.0,u))) >>
-S [1172] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [1184] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout)
-Q [1174] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+Q [1186] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
@@ -4448,11 +4448,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_vial_pause
 By: reduce succession
-P [1174] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1186] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1177] send log_event.itm via log_event
-Q [1178] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
+S [1189] send log_event.itm via log_event
+Q [1190] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -4470,10 +4470,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_vial_pause
 By: reduce succession
-P [1178] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
+P [1190] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1180] send new AadlEvent() via long_pause
-Q [227] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1192] send new AadlEvent() via long_pause
+Q [238] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_vial_pause.3`):  no theorem.  As a theorem
@@ -4490,7 +4490,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_vial_resume
 By: reduce succession
-P [227] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [238] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (authentication_pass@now and (exists v~Item that
                                                v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
@@ -4499,8 +4499,8 @@ P [227] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (door_closed@u and (exists v~Item that
                                   v in I[[door_closed::incomingBuffer::elements,u]])))) >>
-S [1190] accept AadlEvent via authentication_pass
-Q [1191] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1202] accept AadlEvent via authentication_pass
+Q [1203] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_vial_resume.1`):  no theorem.  As a theorem
@@ -4517,9 +4517,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_vial_resume
 By: reduce succession
-P [1191] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1193] assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set
-Q [1194] << I[[display_message::itm::value,now]] =
+P [1203] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1205] assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set
+Q [1206] << I[[display_message::itm::value,now]] =
                 Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
@@ -4538,11 +4538,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_vial_resume
 By: reduce succession
-P [1194] << I[[display_message::itm::value,now]] =
+P [1206] << I[[display_message::itm::value,now]] =
                 Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1197] send display_message.itm via display_message
-Q [1198] << I[[display_message::itm::value,now]] =
+S [1209] send display_message.itm via display_message
+Q [1210] << I[[display_message::itm::value,now]] =
                 Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
@@ -4561,12 +4561,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_vial_resume
 By: reduce succession
-P [1198] << I[[display_message::itm::value,now]] =
+P [1210] << I[[display_message::itm::value,now]] =
                 Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1201] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [1213] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Reauthenticated)
-Q [1203] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
+Q [1215] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -4584,10 +4584,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_vial_resume
 By: reduce succession
-P [1203] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
+P [1215] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1205] send log_event.itm via log_event
-Q [213] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1217] send log_event.itm via log_event
+Q [224] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_vial_resume.5`):  no theorem.  As a theorem
@@ -4604,7 +4604,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_vial_door
 By: reduce succession
-P [227] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [238] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (door_closed@now and (exists v~Item that
                                        v in I[[door_closed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC24_vial) ., now are
@@ -4612,8 +4612,8 @@ P [227] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (door_closed@u and (exists v~Item that
                                   v in I[[door_closed::incomingBuffer::elements,u]])))) >>
-S [1215] accept AadlEvent via door_closed
-Q [1216] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1227] accept AadlEvent via door_closed
+Q [1228] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_vial_door.1`):  no theorem.  As a theorem
@@ -4628,9 +4628,9 @@ effect by its action's rules from `BT_2`'s obligations, as a proof of the part p
 ```
 From: Boss_Thread.i::EC24_vial_door
 By: reduce succession
-P [1216] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1218] ->
-Q [227] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+P [1228] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1230] ->
+Q [238] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_vial_door.2» :
     holds (cond% << EC24_vial_door_2 : display_message,check_prescription,prescription_okay,door_closed,low_reservoir,empty_reservoir~Occurrence :
@@ -4655,15 +4655,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_prime_pause
 By: reduce succession
-P [217] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [228] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({display_message},180.0,now)
            and (forall u~Instant in birth(UC1_12_display_prime_pump) ., now are
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [1227] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [1239] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout)
-Q [1229] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+Q [1241] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
@@ -4682,11 +4682,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_prime_pause
 By: reduce succession
-P [1229] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1241] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1232] send log_event.itm via log_event
-Q [1233] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
+S [1244] send log_event.itm via log_event
+Q [1245] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -4704,10 +4704,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_prime_pause
 By: reduce succession
-P [1233] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
+P [1245] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1235] send new AadlEvent() via long_pause
-Q [229] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1247] send new AadlEvent() via long_pause
+Q [240] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_prime_pause.3`):  no theorem.  As a theorem
@@ -4724,7 +4724,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_prime_resume
 By: reduce succession
-P [229] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [240] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (authentication_pass@now and (exists v~Item that
                                                v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
@@ -4733,8 +4733,8 @@ P [229] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1245] accept AadlEvent via authentication_pass
-Q [1246] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1257] accept AadlEvent via authentication_pass
+Q [1258] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_prime_resume.1`):  no theorem.  As a theorem
@@ -4751,9 +4751,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_prime_resume
 By: reduce succession
-P [1246] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1248] assign display_message.itm.value := iPCA_Types::Message::Press_start_to_begin_priming
-Q [1249] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
+P [1258] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1260] assign display_message.itm.value := iPCA_Types::Message::Press_start_to_begin_priming
+Q [1261] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -4771,10 +4771,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_prime_resume
 By: reduce succession
-P [1249] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
+P [1261] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1251] send display_message.itm via display_message
-Q [1252] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
+S [1263] send display_message.itm via display_message
+Q [1264] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -4792,11 +4792,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_prime_resume
 By: reduce succession
-P [1252] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
+P [1264] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1254] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [1266] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Reauthenticated)
-Q [1256] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
+Q [1268] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -4814,10 +4814,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_prime_resume
 By: reduce succession
-P [1256] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
+P [1268] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1258] send log_event.itm via log_event
-Q [217] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1270] send log_event.itm via log_event
+Q [228] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_prime_resume.5`):  no theorem.  As a theorem
@@ -4834,7 +4834,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_prime_start
 By: reduce succession
-P [229] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [240] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -4843,8 +4843,8 @@ P [229] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1268] accept AadlEvent via start_button_pressed
-Q [1269] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1280] accept AadlEvent via start_button_pressed
+Q [1281] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_prime_start.1`):  no theorem.  As a theorem
@@ -4859,9 +4859,9 @@ effect by its action's rules from `BT_2`'s obligations, as a proof of the part p
 ```
 From: Boss_Thread.i::EC24_prime_start
 By: reduce succession
-P [1269] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1271] ->
-Q [229] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+P [1281] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1283] ->
+Q [240] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_prime_start.2» :
     holds (cond% << EC24_prime_start_2 : display_message,start_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -4886,15 +4886,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_needle_pause
 By: reduce succession
-P [222] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({display_message},180.0,now)
            and (forall u~Instant in birth(UC1_13_display_insert_needle) ., now are
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [1280] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [1292] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout)
-Q [1282] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+Q [1294] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
@@ -4913,11 +4913,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_needle_pause
 By: reduce succession
-P [1282] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1294] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1285] send log_event.itm via log_event
-Q [1286] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
+S [1297] send log_event.itm via log_event
+Q [1298] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -4935,10 +4935,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_needle_pause
 By: reduce succession
-P [1286] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
+P [1298] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1288] send new AadlEvent() via long_pause
-Q [231] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1300] send new AadlEvent() via long_pause
+Q [242] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_needle_pause.3`):  no theorem.  As a theorem
@@ -4955,7 +4955,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_needle_resume
 By: reduce succession
-P [231] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [242] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (authentication_pass@now and (exists v~Item that
                                                v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
@@ -4964,8 +4964,8 @@ P [231] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1298] accept AadlEvent via authentication_pass
-Q [1299] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1310] accept AadlEvent via authentication_pass
+Q [1311] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_needle_resume.1`):  no theorem.  As a theorem
@@ -4982,9 +4982,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_needle_resume
 By: reduce succession
-P [1299] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1301] assign display_message.itm.value := iPCA_Types::Message::Insert_Needle_Then_Press_Start
-Q [1302] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+P [1311] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1313] assign display_message.itm.value := iPCA_Types::Message::Insert_Needle_Then_Press_Start
+Q [1314] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -5002,10 +5002,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_needle_resume
 By: reduce succession
-P [1302] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+P [1314] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1304] send display_message.itm via display_message
-Q [1305] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+S [1316] send display_message.itm via display_message
+Q [1317] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -5023,11 +5023,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_needle_resume
 By: reduce succession
-P [1305] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+P [1317] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1307] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [1319] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Reauthenticated)
-Q [1309] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
+Q [1321] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -5045,10 +5045,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_needle_resume
 By: reduce succession
-P [1309] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
+P [1321] << I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1311] send log_event.itm via log_event
-Q [222] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1323] send log_event.itm via log_event
+Q [233] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_needle_resume.5`):  no theorem.  As a theorem
@@ -5065,7 +5065,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_needle_start
 By: reduce succession
-P [231] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [242] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -5074,8 +5074,8 @@ P [231] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1321] accept AadlEvent via start_button_pressed
-Q [1322] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1333] accept AadlEvent via start_button_pressed
+Q [1334] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_needle_start.1`):  no theorem.  As a theorem
@@ -5090,9 +5090,9 @@ effect by its action's rules from `BT_2`'s obligations, as a proof of the part p
 ```
 From: Boss_Thread.i::EC24_needle_start
 By: reduce succession
-P [1322] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1324] ->
-Q [231] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+P [1334] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1336] ->
+Q [242] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_needle_start.2» :
     holds (cond% << EC24_needle_start_2 : display_message,start_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -5117,7 +5117,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_check_okay
 By: reduce succession
-P [1328] << (prescription_okay@now and (exists v~Item that
+P [1340] << (prescription_okay@now and (exists v~Item that
                                           v in
                                               I[[prescription_okay::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_check) ., now are
@@ -5125,8 +5125,8 @@ P [1328] << (prescription_okay@now and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
                              or (prescription_okay@u and (exists v~Item that
                                    v in I[[prescription_okay::incomingBuffer::elements,u]])))) >>
-S [1333] accept AadlEvent via prescription_okay
-Q [1334] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1345] accept AadlEvent via prescription_okay
+Q [1346] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_check_okay.1`):  no theorem.  As a theorem
@@ -5143,9 +5143,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_check_okay
 By: reduce succession
-P [1334] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1336] send new AadlEvent() via begin_infusion
-Q [1337] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+P [1346] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1348] send new AadlEvent() via begin_infusion
+Q [1349] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_check_okay.2`):  no theorem.  As a theorem
@@ -5162,10 +5162,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_check_okay
 By: reduce succession
-P [1337] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1339] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [1349] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1351] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Approved)
-Q [1341] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Approved
+Q [1353] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Approved
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -5183,10 +5183,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC24_check_okay
 By: reduce succession
-P [1341] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Approved
+P [1353] << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Approved
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1343] send log_event.itm via log_event
-Q [227] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1355] send log_event.itm via log_event
+Q [238] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC24_check_okay.4`):  no theorem.  As a theorem
@@ -5203,7 +5203,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_16
 By: reduce succession
-P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [244] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (stop_button_pressed@now and (exists v~Item that
                                                v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
@@ -5216,10 +5216,15 @@ P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                             v in I[[low_reservoir::incomingBuffer::elements,u]]))
                                                 or (empty_reservoir@u and (exists v~Item that
                                                       v in
-                                                I[[empty_reservoir::incomingBuffer::elements,u]]))))
-                                                          >>
-S [1353] accept AadlEvent via stop_button_pressed
-Q [1354] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+                                                  I[[empty_reservoir::incomingBuffer::elements,u]]))
+                                                          or
+                                                          (at_max_drug_per_hour@u
+                                                          and (exists v~Item that
+                                                                v in
+                                           I[[at_max_drug_per_hour::incomingBuffer::elements,u]]))))
+                                                                    >>
+S [1365] accept AadlEvent via stop_button_pressed
+Q [1366] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_16.1`):  no theorem.  As a theorem
@@ -5236,9 +5241,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_16
 By: reduce succession
-P [1354] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1356] send new AadlEvent() via halt_infusion
-Q [1357] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+P [1366] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1368] send new AadlEvent() via halt_infusion
+Q [1369] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_16.2`):  no theorem.  As a theorem
@@ -5255,10 +5260,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_16
 By: reduce succession
-P [1357] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1359] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [1369] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1371] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Stopped)
-Q [1361] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Stopped
+Q [1373] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Stopped
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -5276,10 +5281,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_16
 By: reduce succession
-P [1361] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Stopped
+P [1373] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Stopped
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1363] send log_event.itm via log_event
-Q [235] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1375] send log_event.itm via log_event
+Q [246] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_16.4`):  no theorem.  As a theorem
@@ -5296,17 +5301,21 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC7
 By: reduce succession
-P [235] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [246] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_16_stop_button_pressed) ., now are
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
-                            or (stop_button_pressed@u and (exists v~Item that
-                                  v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1373] accept AadlEvent via start_button_pressed
-Q [1374] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+                            or (at_max_drug_per_hour@u and (exists v~Item that
+                                  v in I[[at_max_drug_per_hour::incomingBuffer::elements,u]]))
+                                      or (stop_button_pressed@u and (exists v~Item that
+                                            v in
+                                            I[[stop_button_pressed::incomingBuffer::elements,u]]))))
+                                                >>
+S [1385] accept AadlEvent via start_button_pressed
+Q [1386] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC7.1`):  no theorem.  As a theorem
@@ -5323,9 +5332,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC7
 By: reduce succession
-P [1374] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1376] send new AadlEvent() via begin_infusion
-Q [1377] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+P [1386] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1388] send new AadlEvent() via begin_infusion
+Q [1389] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC7.2`):  no theorem.  As a theorem
@@ -5342,10 +5351,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC7
 By: reduce succession
-P [1377] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1379] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [1389] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1391] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Resumed)
-Q [1381] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Resumed
+Q [1393] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Resumed
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -5363,10 +5372,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC7
 By: reduce succession
-P [1381] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Resumed
+P [1393] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Resumed
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1383] send log_event.itm via log_event
-Q [233] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1395] send log_event.itm via log_event
+Q [244] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC7.4`):  no theorem.  As a theorem
@@ -5383,7 +5392,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC5
 By: reduce succession
-P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [244] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -5396,10 +5405,15 @@ P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                             v in I[[low_reservoir::incomingBuffer::elements,u]]))
                                                 or (empty_reservoir@u and (exists v~Item that
                                                       v in
-                                                I[[empty_reservoir::incomingBuffer::elements,u]]))))
-                                                          >>
-S [1393] accept AadlEvent via start_button_pressed
-Q [1394] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+                                                  I[[empty_reservoir::incomingBuffer::elements,u]]))
+                                                          or
+                                                          (at_max_drug_per_hour@u
+                                                          and (exists v~Item that
+                                                                v in
+                                           I[[at_max_drug_per_hour::incomingBuffer::elements,u]]))))
+                                                                    >>
+S [1405] accept AadlEvent via start_button_pressed
+Q [1406] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC5.1`):  no theorem.  As a theorem
@@ -5416,9 +5430,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC5
 By: reduce succession
-P [1394] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1396] send new AadlEvent() via begin_infusion
-Q [1397] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+P [1406] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1408] send new AadlEvent() via begin_infusion
+Q [1409] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC5.2`):  no theorem.  As a theorem
@@ -5435,10 +5449,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC5
 By: reduce succession
-P [1397] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1399] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [1409] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1411] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Start_Pressed)
-Q [1401] << I[[log_event::itm::value::what,now]] = LoggedEvent::Start_Pressed
+Q [1413] << I[[log_event::itm::value::what,now]] = LoggedEvent::Start_Pressed
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -5456,10 +5470,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC5
 By: reduce succession
-P [1401] << I[[log_event::itm::value::what,now]] = LoggedEvent::Start_Pressed
+P [1413] << I[[log_event::itm::value::what,now]] = LoggedEvent::Start_Pressed
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1403] send log_event.itm via log_event
-Q [233] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1415] send log_event.itm via log_event
+Q [244] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC5.4`):  no theorem.  As a theorem
@@ -5476,7 +5490,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC20
 By: reduce succession
-P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [244] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (low_reservoir@now and (exists v~Item that
                                          v in I[[low_reservoir::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_15_continue_basal) ., now are
@@ -5488,10 +5502,15 @@ P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                             v in I[[low_reservoir::incomingBuffer::elements,u]]))
                                                 or (empty_reservoir@u and (exists v~Item that
                                                       v in
-                                                I[[empty_reservoir::incomingBuffer::elements,u]]))))
-                                                          >>
-S [1413] accept AadlEvent via low_reservoir
-Q [1414] << low_reservoir@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+                                                  I[[empty_reservoir::incomingBuffer::elements,u]]))
+                                                          or
+                                                          (at_max_drug_per_hour@u
+                                                          and (exists v~Item that
+                                                                v in
+                                           I[[at_max_drug_per_hour::incomingBuffer::elements,u]]))))
+                                                                    >>
+S [1425] accept AadlEvent via low_reservoir
+Q [1426] << low_reservoir@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC20.1`):  no theorem.  As a theorem
@@ -5508,10 +5527,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC20
 By: reduce succession
-P [1414] << low_reservoir@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1416] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [1426] << low_reservoir@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1428] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Reservoir_Low)
-Q [1418] << I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Low
+Q [1430] << I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Low
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -5529,10 +5548,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC20
 By: reduce succession
-P [1418] << I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Low
+P [1430] << I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Low
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1420] send log_event.itm via log_event
-Q [233] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1432] send log_event.itm via log_event
+Q [244] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC20.3`):  no theorem.  As a theorem
@@ -5549,7 +5568,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC21
 By: reduce succession
-P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [244] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (empty_reservoir@now and (exists v~Item that
                                            v in I[[empty_reservoir::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_15_continue_basal) ., now are
@@ -5561,10 +5580,15 @@ P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                             v in I[[low_reservoir::incomingBuffer::elements,u]]))
                                                 or (empty_reservoir@u and (exists v~Item that
                                                       v in
-                                                I[[empty_reservoir::incomingBuffer::elements,u]]))))
-                                                          >>
-S [1430] accept AadlEvent via empty_reservoir
-Q [1431] << empty_reservoir@now >>
+                                                  I[[empty_reservoir::incomingBuffer::elements,u]]))
+                                                          or
+                                                          (at_max_drug_per_hour@u
+                                                          and (exists v~Item that
+                                                                v in
+                                           I[[at_max_drug_per_hour::incomingBuffer::elements,u]]))))
+                                                                    >>
+S [1442] accept AadlEvent via empty_reservoir
+Q [1443] << empty_reservoir@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC21.1`):  no theorem.  As a theorem
@@ -5581,10 +5605,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC21
 By: reduce succession
-P [1431] << empty_reservoir@now >>
-S [1432] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [1443] << empty_reservoir@now >>
+S [1444] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Reservoir_Empty)
-Q [1434] << I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Empty >>
+Q [1446] << I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Empty >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC21.2`):  no theorem.  As a theorem
@@ -5601,12 +5625,460 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::EC21
 By: reduce succession
-P [1434] << I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Empty >>
-S [1435] send log_event.itm via log_event
-Q [236] << true >>
+P [1446] << I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Empty >>
+S [1447] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC21.3`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13.1
+
+Boss_Thread.i: <<P>> S1 <<Q1>> in sequential composition for EC13
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13
+By: reduce succession
+P [244] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+           and (at_max_drug_per_hour@now and (exists v~Item that
+                                                v in
+                                           I[[at_max_drug_per_hour::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(UC1_15_continue_basal) ., now are
+                  not ((stop_button_pressed@u and (exists v~Item that
+                        v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                            or (start_button_pressed@u and (exists v~Item that
+                                  v in I[[start_button_pressed::incomingBuffer::elements,u]]))
+                                      or (low_reservoir@u and (exists v~Item that
+                                            v in I[[low_reservoir::incomingBuffer::elements,u]]))
+                                                or (empty_reservoir@u and (exists v~Item that
+                                                      v in
+                                                  I[[empty_reservoir::incomingBuffer::elements,u]]))
+                                                          or
+                                                          (at_max_drug_per_hour@u
+                                                          and (exists v~Item that
+                                                                v in
+                                           I[[at_max_drug_per_hour::incomingBuffer::elements,u]]))))
+                                                                    >>
+S [1457] accept AadlEvent via at_max_drug_per_hour
+Q [1458] << at_max_drug_per_hour@now >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13.1`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13.2
+
+Boss_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for EC13
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13
+By: reduce succession
+P [1458] << at_max_drug_per_hour@now >>
+S [1459] assign log_event.itm.value := new iPCA_Types::EventRecord(
+           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Maximum_Dose_Reached)
+Q [1461] << I[[log_event::itm::value::what,now]] = LoggedEvent::Maximum_Dose_Reached >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13.2`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13.3
+
+Boss_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for EC13
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13
+By: reduce succession
+P [1461] << I[[log_event::itm::value::what,now]] = LoggedEvent::Maximum_Dose_Reached >>
+S [1462] send log_event.itm via log_event
+Q [247] << true >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13.3`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_stop.1
+
+Boss_Thread.i: <<P>> S1 <<Q1>> in sequential composition for EC13_stop
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_stop
+By: reduce succession
+P [1467] << (stop_button_pressed@now and (exists v~Item that
+                                            v in
+                                            I[[stop_button_pressed::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(EC13_KVO_until_stop) ., now are
+                   not ((stop_button_pressed@u and (exists v~Item that
+                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                             or (start_button_pressed@u and (exists v~Item that
+                                   v in I[[start_button_pressed::incomingBuffer::elements,u]]))
+                                       or (low_reservoir@u and (exists v~Item that
+                                             v in I[[low_reservoir::incomingBuffer::elements,u]]))
+                                                 or (empty_reservoir@u and (exists v~Item that
+                                                       v in
+                                                I[[empty_reservoir::incomingBuffer::elements,u]]))))
+                                                           >>
+S [1472] accept AadlEvent via stop_button_pressed
+Q [1473] << stop_button_pressed@now >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_stop.1`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_stop.2
+
+Boss_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for EC13_stop
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_stop
+By: reduce succession
+P [1473] << stop_button_pressed@now >>
+S [1474] send new AadlEvent() via halt_infusion
+Q [1475] << stop_button_pressed@now >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_stop.2`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_stop.3
+
+Boss_Thread.i: <<Q2>> S3 <<Q3>> in sequential composition for EC13_stop
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_stop
+By: reduce succession
+P [1475] << stop_button_pressed@now >>
+S [1476] assign log_event.itm.value := new iPCA_Types::EventRecord(
+           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Stopped)
+Q [1478] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Stopped >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_stop.3`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_stop.4
+
+Boss_Thread.i: <<Q3>> S4 <<Q>> in sequential composition for EC13_stop
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_stop
+By: reduce succession
+P [1478] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Stopped >>
+S [1479] send log_event.itm via log_event
+Q [248] << true >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_stop.4`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_start.1
+
+Boss_Thread.i: <<P>> S1 <<Q1>> in sequential composition for EC13_start
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_start
+By: reduce succession
+P [1484] << (start_button_pressed@now and (exists v~Item that
+                                             v in
+                                           I[[start_button_pressed::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(EC13_KVO_until_stop) ., now are
+                   not ((stop_button_pressed@u and (exists v~Item that
+                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                             or (start_button_pressed@u and (exists v~Item that
+                                   v in I[[start_button_pressed::incomingBuffer::elements,u]]))
+                                       or (low_reservoir@u and (exists v~Item that
+                                             v in I[[low_reservoir::incomingBuffer::elements,u]]))
+                                                 or (empty_reservoir@u and (exists v~Item that
+                                                       v in
+                                                I[[empty_reservoir::incomingBuffer::elements,u]]))))
+                                                           >>
+S [1489] accept AadlEvent via start_button_pressed
+Q [1490] << start_button_pressed@now >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_start.1`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_start.2
+
+Boss_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for EC13_start
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_start
+By: reduce succession
+P [1490] << start_button_pressed@now >>
+S [1491] assign log_event.itm.value := new iPCA_Types::EventRecord(
+           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Start_Pressed)
+Q [1493] << I[[log_event::itm::value::what,now]] = LoggedEvent::Start_Pressed >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_start.2`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_start.3
+
+Boss_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for EC13_start
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_start
+By: reduce succession
+P [1493] << I[[log_event::itm::value::what,now]] = LoggedEvent::Start_Pressed >>
+S [1494] send log_event.itm via log_event
+Q [247] << true >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_start.3`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_low.1
+
+Boss_Thread.i: <<P>> S1 <<Q1>> in sequential composition for EC13_low
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_low
+By: reduce succession
+P [1499] << (low_reservoir@now and (exists v~Item that
+                                      v in I[[low_reservoir::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(EC13_KVO_until_stop) ., now are
+                   not ((stop_button_pressed@u and (exists v~Item that
+                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                             or (start_button_pressed@u and (exists v~Item that
+                                   v in I[[start_button_pressed::incomingBuffer::elements,u]]))
+                                       or (low_reservoir@u and (exists v~Item that
+                                             v in I[[low_reservoir::incomingBuffer::elements,u]]))
+                                                 or (empty_reservoir@u and (exists v~Item that
+                                                       v in
+                                                I[[empty_reservoir::incomingBuffer::elements,u]]))))
+                                                           >>
+S [1504] accept AadlEvent via low_reservoir
+Q [1505] << low_reservoir@now >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_low.1`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_low.2
+
+Boss_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for EC13_low
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_low
+By: reduce succession
+P [1505] << low_reservoir@now >>
+S [1506] assign log_event.itm.value := new iPCA_Types::EventRecord(
+           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Reservoir_Low)
+Q [1508] << I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Low >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_low.2`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_low.3
+
+Boss_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for EC13_low
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_low
+By: reduce succession
+P [1508] << I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Low >>
+S [1509] send log_event.itm via log_event
+Q [247] << true >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_low.3`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_empty.1
+
+Boss_Thread.i: <<P>> S1 <<Q1>> in sequential composition for EC13_empty
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_empty
+By: reduce succession
+P [1514] << (empty_reservoir@now and (exists v~Item that
+                                        v in I[[empty_reservoir::incomingBuffer::elements,now]]))
+            and (forall u~Instant in birth(EC13_KVO_until_stop) ., now are
+                   not ((stop_button_pressed@u and (exists v~Item that
+                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
+                             or (start_button_pressed@u and (exists v~Item that
+                                   v in I[[start_button_pressed::incomingBuffer::elements,u]]))
+                                       or (low_reservoir@u and (exists v~Item that
+                                             v in I[[low_reservoir::incomingBuffer::elements,u]]))
+                                                 or (empty_reservoir@u and (exists v~Item that
+                                                       v in
+                                                I[[empty_reservoir::incomingBuffer::elements,u]]))))
+                                                           >>
+S [1519] accept AadlEvent via empty_reservoir
+Q [1520] << empty_reservoir@now >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_empty.1`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_empty.2
+
+Boss_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for EC13_empty
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_empty
+By: reduce succession
+P [1520] << empty_reservoir@now >>
+S [1521] assign log_event.itm.value := new iPCA_Types::EventRecord(
+           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Reservoir_Empty)
+Q [1523] << I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Empty >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_empty.2`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_empty.3
+
+Boss_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for EC13_empty
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_empty
+By: reduce succession
+P [1523] << I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Empty >>
+S [1524] send log_event.itm via log_event
+Q [247] << true >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_empty.3`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_after_stop.1
+
+Boss_Thread.i: <<P>> S1 <<Q1>> in sequential composition for EC13_after_stop
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_after_stop
+By: reduce succession
+P [246] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+           and (at_max_drug_per_hour@now and (exists v~Item that
+                                                v in
+                                           I[[at_max_drug_per_hour::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(UC1_16_stop_button_pressed) ., now are
+                  not ((start_button_pressed@u and (exists v~Item that
+                        v in I[[start_button_pressed::incomingBuffer::elements,u]]))
+                            or (at_max_drug_per_hour@u and (exists v~Item that
+                                  v in I[[at_max_drug_per_hour::incomingBuffer::elements,u]]))
+                                      or (stop_button_pressed@u and (exists v~Item that
+                                            v in
+                                            I[[stop_button_pressed::incomingBuffer::elements,u]]))))
+                                                >>
+S [1534] accept AadlEvent via at_max_drug_per_hour
+Q [1535] << at_max_drug_per_hour@now >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_after_stop.1`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_after_stop.2
+
+Boss_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for EC13_after_stop
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_after_stop
+By: reduce succession
+P [1535] << at_max_drug_per_hour@now >>
+S [1536] assign log_event.itm.value := new iPCA_Types::EventRecord(
+           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Maximum_Dose_Reached)
+Q [1538] << I[[log_event::itm::value::what,now]] = LoggedEvent::Maximum_Dose_Reached >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_after_stop.2`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Boss_Thread.i::EC13_after_stop.3
+
+Boss_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for EC13_after_stop
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+From: Boss_Thread.i::EC13_after_stop
+By: reduce succession
+P [1538] << I[[log_event::itm::value::what,now]] = LoggedEvent::Maximum_Dose_Reached >>
+S [1539] send log_event.itm via log_event
+Q [248] << true >>
+```
+
+Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::EC13_after_stop.3`):  no theorem.  As a theorem
 it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
 effect by its action's rules from `BT_2`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
@@ -5620,17 +6092,21 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_17a
 By: reduce succession
-P [235] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [246] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (stop_button_pressed@now and (exists v~Item that
                                                v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_16_stop_button_pressed) ., now are
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
-                            or (stop_button_pressed@u and (exists v~Item that
-                                  v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1445] accept AadlEvent via stop_button_pressed
-Q [1446] << stop_button_pressed@now >>
+                            or (at_max_drug_per_hour@u and (exists v~Item that
+                                  v in I[[at_max_drug_per_hour::incomingBuffer::elements,u]]))
+                                      or (stop_button_pressed@u and (exists v~Item that
+                                            v in
+                                            I[[stop_button_pressed::incomingBuffer::elements,u]]))))
+                                                >>
+S [1549] accept AadlEvent via stop_button_pressed
+Q [1550] << stop_button_pressed@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_17a.1`):  no theorem.  As a theorem
@@ -5647,10 +6123,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_17a
 By: reduce succession
-P [1446] << stop_button_pressed@now >>
-S [1447] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [1550] << stop_button_pressed@now >>
+S [1551] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Ended)
-Q [1449] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Ended >>
+Q [1553] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Ended >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_17a.2`):  no theorem.  As a theorem
@@ -5667,9 +6143,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_17a
 By: reduce succession
-P [1449] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Ended >>
-S [1450] send log_event.itm via log_event
-Q [236] << true >>
+P [1553] << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Ended >>
+S [1554] send log_event.itm via log_event
+Q [248] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_17a.3`):  no theorem.  As a theorem
@@ -5686,9 +6162,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_17
 By: reduce succession
-P [1455] << true >>
-S [1459] assign display_message.itm.value := iPCA_Types::Message::Remove_Needle_Then_Press_Stop
-Q [1460] << I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>
+P [1559] << true >>
+S [1563] assign display_message.itm.value := iPCA_Types::Message::Remove_Needle_Then_Press_Stop
+Q [1564] << I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_17.1`):  no theorem.  As a theorem
@@ -5705,9 +6181,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_17
 By: reduce succession
-P [1460] << I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>
-S [1461] send display_message.itm via display_message
-Q [1462] << I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>
+P [1564] << I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>
+S [1565] send display_message.itm via display_message
+Q [1566] << I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_17.2`):  no theorem.  As a theorem
@@ -5724,9 +6200,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_17
 By: reduce succession
-P [1462] << I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>
-S [1463] assign sound_type.itm.value := iPCA_Types::PcaSound::Silence
-Q [1464] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+P [1566] << I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>
+S [1567] assign sound_type.itm.value := iPCA_Types::PcaSound::Silence
+Q [1568] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_17.3`):  no theorem.  As a theorem
@@ -5743,9 +6219,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_17
 By: reduce succession
-P [1464] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
-S [1465] send sound_type.itm via sound_type
-Q [237] << true >>
+P [1568] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+S [1569] send sound_type.itm via sound_type
+Q [249] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_17.4`):  no theorem.  As a theorem
@@ -5762,14 +6238,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_18
 By: reduce succession
-P [1470] << (stop_button_pressed@now and (exists v~Item that
+P [1574] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC1_17_remove_needle) ., now are
                    not (stop_button_pressed@u and (exists v~Item that
                          v in I[[stop_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1475] accept AadlEvent via stop_button_pressed
-Q [1476] << stop_button_pressed@now >>
+S [1579] accept AadlEvent via stop_button_pressed
+Q [1580] << stop_button_pressed@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_18.1`):  no theorem.  As a theorem
@@ -5786,10 +6262,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_18
 By: reduce succession
-P [1476] << stop_button_pressed@now >>
-S [1477] assign display_message.itm.value :=
+P [1580] << stop_button_pressed@now >>
+S [1581] assign display_message.itm.value :=
            iPCA_Types::Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush
-Q [1479] << I[[display_message::itm::value,now]] =
+Q [1583] << I[[display_message::itm::value,now]] =
                 Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush >>
 ```
 
@@ -5807,10 +6283,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_18
 By: reduce succession
-P [1479] << I[[display_message::itm::value,now]] =
+P [1583] << I[[display_message::itm::value,now]] =
                 Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush >>
-S [1480] send display_message.itm via display_message
-Q [1481] << I[[display_message::itm::value,now]] =
+S [1584] send display_message.itm via display_message
+Q [1585] << I[[display_message::itm::value,now]] =
                 Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush >>
 ```
 
@@ -5828,10 +6304,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_18
 By: reduce succession
-P [1481] << I[[display_message::itm::value,now]] =
+P [1585] << I[[display_message::itm::value,now]] =
                 Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush >>
-S [1482] assign vial_loaded.itm.value := false
-Q [1483] << I[[vial_loaded::itm::value,now]] = false >>
+S [1586] assign vial_loaded.itm.value := false
+Q [1587] << I[[vial_loaded::itm::value,now]] = false >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_18.4`):  no theorem.  As a theorem
@@ -5848,9 +6324,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_18
 By: reduce succession
-P [1483] << I[[vial_loaded::itm::value,now]] = false >>
-S [1484] send vial_loaded.itm via vial_loaded
-Q [1485] << I[[vial_loaded::itm::value,now]] = false >>
+P [1587] << I[[vial_loaded::itm::value,now]] = false >>
+S [1588] send vial_loaded.itm via vial_loaded
+Q [1589] << I[[vial_loaded::itm::value,now]] = false >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_18.5`):  no theorem.  As a theorem
@@ -5867,10 +6343,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_18
 By: reduce succession
-P [1485] << I[[vial_loaded::itm::value,now]] = false >>
-S [1486] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [1589] << I[[vial_loaded::itm::value,now]] = false >>
+S [1590] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Needle_Removed)
-Q [1488] << I[[log_event::itm::value::what,now]] = LoggedEvent::Needle_Removed >>
+Q [1592] << I[[log_event::itm::value::what,now]] = LoggedEvent::Needle_Removed >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_18.6`):  no theorem.  As a theorem
@@ -5887,9 +6363,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_18
 By: reduce succession
-P [1488] << I[[log_event::itm::value::what,now]] = LoggedEvent::Needle_Removed >>
-S [1489] send log_event.itm via log_event
-Q [238] << true >>
+P [1592] << I[[log_event::itm::value::what,now]] = LoggedEvent::Needle_Removed >>
+S [1593] send log_event.itm via log_event
+Q [250] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_18.7`):  no theorem.  As a theorem
@@ -5906,14 +6382,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC8_4
 By: reduce succession
-P [1494] << (flush_button_pressed@now and (exists v~Item that
+P [1598] << (flush_button_pressed@now and (exists v~Item that
                                              v in
                                            I[[flush_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC8_2_display_replace_vial) ., now are
                    not (flush_button_pressed@u and (exists v~Item that
                          v in I[[flush_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1499] accept AadlEvent via flush_button_pressed
-Q [1500] << flush_button_pressed@now >>
+S [1603] accept AadlEvent via flush_button_pressed
+Q [1604] << flush_button_pressed@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC8_4.1`):  no theorem.  As a theorem
@@ -5930,10 +6406,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC8_4
 By: reduce succession
-P [1500] << flush_button_pressed@now >>
-S [1501] assign display_message.itm.value :=
+P [1604] << flush_button_pressed@now >>
+S [1605] assign display_message.itm.value :=
            iPCA_Types::Message::Flushing_Press_Stop_To_End
-Q [1503] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
+Q [1607] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC8_4.2`):  no theorem.  As a theorem
@@ -5950,9 +6426,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC8_4
 By: reduce succession
-P [1503] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
-S [1504] send display_message.itm via display_message
-Q [1505] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
+P [1607] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
+S [1608] send display_message.itm via display_message
+Q [1609] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC8_4.3`):  no theorem.  As a theorem
@@ -5969,9 +6445,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC8_4
 By: reduce succession
-P [1505] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
-S [1506] send new AadlEvent() via begin_flushing
-Q [1507] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
+P [1609] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
+S [1610] send new AadlEvent() via begin_flushing
+Q [1611] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC8_4.4`):  no theorem.  As a theorem
@@ -5988,10 +6464,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC8_4
 By: reduce succession
-P [1507] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
-S [1508] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [1611] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
+S [1612] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Flushing_Started)
-Q [1510] << I[[log_event::itm::value::what,now]] = LoggedEvent::Flushing_Started >>
+Q [1614] << I[[log_event::itm::value::what,now]] = LoggedEvent::Flushing_Started >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC8_4.5`):  no theorem.  As a theorem
@@ -6008,9 +6484,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC8_4
 By: reduce succession
-P [1510] << I[[log_event::itm::value::what,now]] = LoggedEvent::Flushing_Started >>
-S [1511] send log_event.itm via log_event
-Q [239] << true >>
+P [1614] << I[[log_event::itm::value::what,now]] = LoggedEvent::Flushing_Started >>
+S [1615] send log_event.itm via log_event
+Q [251] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC8_4.6`):  no theorem.  As a theorem
@@ -6027,14 +6503,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC8_5
 By: reduce succession
-P [1516] << (stop_button_pressed@now and (exists v~Item that
+P [1620] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC8_5_flushing) ., now are
                    not (stop_button_pressed@u and (exists v~Item that
                          v in I[[stop_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1521] accept AadlEvent via stop_button_pressed
-Q [1522] << stop_button_pressed@now >>
+S [1625] accept AadlEvent via stop_button_pressed
+Q [1626] << stop_button_pressed@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC8_5.1`):  no theorem.  As a theorem
@@ -6051,10 +6527,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC8_5
 By: reduce succession
-P [1522] << stop_button_pressed@now >>
-S [1523] assign display_message.itm.value :=
+P [1626] << stop_button_pressed@now >>
+S [1627] assign display_message.itm.value :=
            iPCA_Types::Message::Remove_Flushing_Liquid_Then_Press_Stop
-Q [1525] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
+Q [1629] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
                 >>
 ```
 
@@ -6072,10 +6548,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC8_5
 By: reduce succession
-P [1525] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
+P [1629] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
                 >>
-S [1526] send display_message.itm via display_message
-Q [1527] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
+S [1630] send display_message.itm via display_message
+Q [1631] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
                 >>
 ```
 
@@ -6093,10 +6569,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC8_5
 By: reduce succession
-P [1527] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
+P [1631] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
                 >>
-S [1528] send new AadlEvent() via end_flushing
-Q [1529] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
+S [1632] send new AadlEvent() via end_flushing
+Q [1633] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
                 >>
 ```
 
@@ -6114,11 +6590,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC8_5
 By: reduce succession
-P [1529] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
+P [1633] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
                 >>
-S [1530] assign log_event.itm.value := new iPCA_Types::EventRecord(
+S [1634] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Flushing_Stopped)
-Q [1532] << I[[log_event::itm::value::what,now]] = LoggedEvent::Flushing_Stopped >>
+Q [1636] << I[[log_event::itm::value::what,now]] = LoggedEvent::Flushing_Stopped >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC8_5.5`):  no theorem.  As a theorem
@@ -6135,9 +6611,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC8_5
 By: reduce succession
-P [1532] << I[[log_event::itm::value::what,now]] = LoggedEvent::Flushing_Stopped >>
-S [1533] send log_event.itm via log_event
-Q [240] << true >>
+P [1636] << I[[log_event::itm::value::what,now]] = LoggedEvent::Flushing_Stopped >>
+S [1637] send log_event.itm via log_event
+Q [252] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC8_5.6`):  no theorem.  As a theorem
@@ -6154,14 +6630,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_19
 By: reduce succession
-P [1538] << (stop_button_pressed@now and (exists v~Item that
+P [1642] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC1_18_display_remove_vial) ., now are
                    not (stop_button_pressed@u and (exists v~Item that
                          v in I[[stop_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1543] accept AadlEvent via stop_button_pressed
-Q [1544] << stop_button_pressed@now >>
+S [1647] accept AadlEvent via stop_button_pressed
+Q [1648] << stop_button_pressed@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_19.1`):  no theorem.  As a theorem
@@ -6178,9 +6654,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_19
 By: reduce succession
-P [1544] << stop_button_pressed@now >>
-S [1545] assign display_message.itm.value := iPCA_Types::Message::turn_off
-Q [1546] << I[[display_message::itm::value,now]] = Message::turn_off >>
+P [1648] << stop_button_pressed@now >>
+S [1649] assign display_message.itm.value := iPCA_Types::Message::turn_off
+Q [1650] << I[[display_message::itm::value,now]] = Message::turn_off >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_19.2`):  no theorem.  As a theorem
@@ -6197,9 +6673,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_19
 By: reduce succession
-P [1546] << I[[display_message::itm::value,now]] = Message::turn_off >>
-S [1547] send display_message.itm via display_message
-Q [1548] << I[[display_message::itm::value,now]] = Message::turn_off >>
+P [1650] << I[[display_message::itm::value,now]] = Message::turn_off >>
+S [1651] send display_message.itm via display_message
+Q [1652] << I[[display_message::itm::value,now]] = Message::turn_off >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_19.3`):  no theorem.  As a theorem
@@ -6216,10 +6692,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_19
 By: reduce succession
-P [1548] << I[[display_message::itm::value,now]] = Message::turn_off >>
-S [1549] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [1652] << I[[display_message::itm::value,now]] = Message::turn_off >>
+S [1653] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Vial_Removed)
-Q [1551] << I[[log_event::itm::value::what,now]] = LoggedEvent::Vial_Removed >>
+Q [1655] << I[[log_event::itm::value::what,now]] = LoggedEvent::Vial_Removed >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_19.4`):  no theorem.  As a theorem
@@ -6236,9 +6712,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_19
 By: reduce succession
-P [1551] << I[[log_event::itm::value::what,now]] = LoggedEvent::Vial_Removed >>
-S [1552] send log_event.itm via log_event
-Q [241] << true >>
+P [1655] << I[[log_event::itm::value::what,now]] = LoggedEvent::Vial_Removed >>
+S [1656] send log_event.itm via log_event
+Q [253] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_19.5`):  no theorem.  As a theorem
@@ -6255,13 +6731,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_19a
 By: reduce succession
-P [1557] << (turn_off@now and (exists v~Item that
+P [1661] << (turn_off@now and (exists v~Item that
                                  v in I[[turn_off::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC1_19_display_turn_off_pump) ., now are
                    not (turn_off@u and (exists v~Item that
                                           v in I[[turn_off::incomingBuffer::elements,u]]))) >>
-S [1562] accept AadlEvent via turn_off
-Q [1563] << turn_off@now >>
+S [1666] accept AadlEvent via turn_off
+Q [1667] << turn_off@now >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_19a.1`):  no theorem.  As a theorem
@@ -6278,10 +6754,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_19a
 By: reduce succession
-P [1563] << turn_off@now >>
-S [1564] assign log_event.itm.value := new iPCA_Types::EventRecord(
+P [1667] << turn_off@now >>
+S [1668] assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Turned_Off)
-Q [1566] << I[[log_event::itm::value::what,now]] = LoggedEvent::Turned_Off >>
+Q [1670] << I[[log_event::itm::value::what,now]] = LoggedEvent::Turned_Off >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_19a.2`):  no theorem.  As a theorem
@@ -6298,9 +6774,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Boss_Thread.i::UC1_19a
 By: reduce succession
-P [1566] << I[[log_event::itm::value::what,now]] = LoggedEvent::Turned_Off >>
-S [1567] send log_event.itm via log_event
-Q [242] << true >>
+P [1670] << I[[log_event::itm::value::what,now]] = LoggedEvent::Turned_Off >>
+S [1671] send log_event.itm via log_event
+Q [254] << true >>
 ```
 
 Reduced in `BT_2` (its obligations derived from `Boss_Thread.i::UC1_19a.3`):  no theorem.  As a theorem

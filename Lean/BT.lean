@@ -16,8 +16,8 @@ set_option linter.unnecessarySeqFocus false
 Written by the SFS Proof Assistant's `Correct.py` from `BT_0.po` .. `BT_2.po`, its obligations
 proved in `BT_2.lean`:  regenerate it, rather than edit it, when they change.
 
-- `machine`:  Boss_Thread.i's state machine as `PO.Machine` sees it:  40 states, 36 of them complete,
-  and 75 transitions;
+- `machine`:  Boss_Thread.i's state machine as `PO.Machine` sees it:  41 states, 37 of them complete,
+  and 81 transitions;
 - `vc_transition`:  each transition's VC from its obligations, each rule of its reduction one of
   `PO`'s or `SFS`'s soundness lemmas, the semantics of each action of its effect what the
   transition's performance does (`performs`);  what its precondition gives is taken at the
@@ -69,6 +69,7 @@ structure Env where
   door_closed : Occurrence
   start_button_pressed : Occurrence
   begin_priming : Occurrence
+  at_max_drug_per_hour : Occurrence
   flush_button_pressed : Occurrence
   turn_off : Occurrence
   sound_type : Occurrence
@@ -691,8 +692,10 @@ def X_UC1_16 (e : Env) (o : Occurrence) : Condition := fun condNow =>
     u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.start_button_pressed e.incomingBuffer e.elements
     u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.low_reservoir) u)
     (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.low_reservoir e.incomingBuffer e.elements u)))
-    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.empty_reservoir) u) (∃ (v : Item),
-    Assert.DSLMem.mem v (GetIn e.empty_reservoir e.incomingBuffer e.elements u)))))))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.empty_reservoir) u) (∃
+    (v : Item), Assert.DSLMem.mem v (GetIn e.empty_reservoir e.incomingBuffer e.elements u)))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.at_max_drug_per_hour e.incomingBuffer e.elements u))))))))
 
 /-- `UC7`'s condition (its source's occurrence `o`). -/
 def X_UC7 (e : Env) (o : Occurrence) : Condition := fun condNow =>
@@ -701,8 +704,10 @@ def X_UC7 (e : Env) (o : Occurrence) : Condition := fun condNow =>
     e.elements condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
     (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.start_button_pressed) u) (∃ (v : Item),
     Assert.DSLMem.mem v (GetIn e.start_button_pressed e.incomingBuffer e.elements u)))
-    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.stop_button_pressed) u) (∃ (v : Item),
-    Assert.DSLMem.mem v (GetIn e.stop_button_pressed e.incomingBuffer e.elements u)))))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour)
+    u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.at_max_drug_per_hour e.incomingBuffer e.elements
+    u))) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.stop_button_pressed) u) (∃ (v :
+    Item), Assert.DSLMem.mem v (GetIn e.stop_button_pressed e.incomingBuffer e.elements u))))))
 
 /-- `UC5`'s condition (its source's occurrence `o`). -/
 def X_UC5 (e : Env) (o : Occurrence) : Condition := fun condNow =>
@@ -715,8 +720,10 @@ def X_UC5 (e : Env) (o : Occurrence) : Condition := fun condNow =>
     u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.start_button_pressed e.incomingBuffer e.elements
     u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.low_reservoir) u)
     (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.low_reservoir e.incomingBuffer e.elements u)))
-    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.empty_reservoir) u) (∃ (v : Item),
-    Assert.DSLMem.mem v (GetIn e.empty_reservoir e.incomingBuffer e.elements u)))))))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.empty_reservoir) u) (∃
+    (v : Item), Assert.DSLMem.mem v (GetIn e.empty_reservoir e.incomingBuffer e.elements u)))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.at_max_drug_per_hour e.incomingBuffer e.elements u))))))))
 
 /-- `EC20`'s condition (its source's occurrence `o`). -/
 def X_EC20 (e : Env) (o : Occurrence) : Condition := fun condNow =>
@@ -729,8 +736,10 @@ def X_EC20 (e : Env) (o : Occurrence) : Condition := fun condNow =>
     u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.start_button_pressed e.incomingBuffer e.elements
     u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.low_reservoir) u)
     (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.low_reservoir e.incomingBuffer e.elements u)))
-    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.empty_reservoir) u) (∃ (v : Item),
-    Assert.DSLMem.mem v (GetIn e.empty_reservoir e.incomingBuffer e.elements u)))))))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.empty_reservoir) u) (∃
+    (v : Item), Assert.DSLMem.mem v (GetIn e.empty_reservoir e.incomingBuffer e.elements u)))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.at_max_drug_per_hour e.incomingBuffer e.elements u))))))))
 
 /-- `EC21`'s condition (its source's occurrence `o`). -/
 def X_EC21 (e : Env) (o : Occurrence) : Condition := fun condNow =>
@@ -743,8 +752,94 @@ def X_EC21 (e : Env) (o : Occurrence) : Condition := fun condNow =>
     u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.start_button_pressed e.incomingBuffer e.elements
     u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.low_reservoir) u)
     (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.low_reservoir e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.empty_reservoir) u) (∃
+    (v : Item), Assert.DSLMem.mem v (GetIn e.empty_reservoir e.incomingBuffer e.elements u)))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.at_max_drug_per_hour e.incomingBuffer e.elements u))))))))
+
+/-- `EC13`'s condition (its source's occurrence `o`). -/
+def X_EC13 (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.at_max_drug_per_hour e.incomingBuffer
+    e.elements condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.stop_button_pressed) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.stop_button_pressed e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.start_button_pressed)
+    u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.start_button_pressed e.incomingBuffer e.elements
+    u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.low_reservoir) u)
+    (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.low_reservoir e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.empty_reservoir) u) (∃
+    (v : Item), Assert.DSLMem.mem v (GetIn e.empty_reservoir e.incomingBuffer e.elements u)))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.at_max_drug_per_hour e.incomingBuffer e.elements u))))))))
+
+/-- `EC13_stop`'s condition (its source's occurrence `o`). -/
+def X_EC13_stop (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.stop_button_pressed)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.stop_button_pressed e.incomingBuffer
+    e.elements condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.stop_button_pressed) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.stop_button_pressed e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.start_button_pressed)
+    u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.start_button_pressed e.incomingBuffer e.elements
+    u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.low_reservoir) u)
+    (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.low_reservoir e.incomingBuffer e.elements u)))
     (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.empty_reservoir) u) (∃ (v : Item),
     Assert.DSLMem.mem v (GetIn e.empty_reservoir e.incomingBuffer e.elements u)))))))
+
+/-- `EC13_start`'s condition (its source's occurrence `o`). -/
+def X_EC13_start (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.start_button_pressed)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.start_button_pressed e.incomingBuffer
+    e.elements condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.stop_button_pressed) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.stop_button_pressed e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.start_button_pressed)
+    u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.start_button_pressed e.incomingBuffer e.elements
+    u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.low_reservoir) u)
+    (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.low_reservoir e.incomingBuffer e.elements u)))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.empty_reservoir) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.empty_reservoir e.incomingBuffer e.elements u)))))))
+
+/-- `EC13_low`'s condition (its source's occurrence `o`). -/
+def X_EC13_low (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.low_reservoir)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.low_reservoir e.incomingBuffer e.elements
+    condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.stop_button_pressed) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.stop_button_pressed e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.start_button_pressed)
+    u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.start_button_pressed e.incomingBuffer e.elements
+    u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.low_reservoir) u)
+    (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.low_reservoir e.incomingBuffer e.elements u)))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.empty_reservoir) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.empty_reservoir e.incomingBuffer e.elements u)))))))
+
+/-- `EC13_empty`'s condition (its source's occurrence `o`). -/
+def X_EC13_empty (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.empty_reservoir)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.empty_reservoir e.incomingBuffer e.elements
+    condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.stop_button_pressed) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.stop_button_pressed e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.start_button_pressed)
+    u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.start_button_pressed e.incomingBuffer e.elements
+    u))) (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.low_reservoir) u)
+    (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.low_reservoir e.incomingBuffer e.elements u)))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.empty_reservoir) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.empty_reservoir e.incomingBuffer e.elements u)))))))
+
+/-- `EC13_after_stop`'s condition (its source's occurrence `o`). -/
+def X_EC13_after_stop (e : Env) (o : Occurrence) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour)
+    condNow) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.at_max_drug_per_hour e.incomingBuffer
+    e.elements condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.start_button_pressed) u) (∃ (v : Item),
+    Assert.DSLMem.mem v (GetIn e.start_button_pressed e.incomingBuffer e.elements u)))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour)
+    u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.at_max_drug_per_hour e.incomingBuffer e.elements
+    u))) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.stop_button_pressed) u) (∃ (v :
+    Item), Assert.DSLMem.mem v (GetIn e.stop_button_pressed e.incomingBuffer e.elements u))))))
 
 /-- `UC1_17a`'s condition (its source's occurrence `o`). -/
 def X_UC1_17a (e : Env) (o : Occurrence) : Condition := fun condNow =>
@@ -753,8 +848,10 @@ def X_UC1_17a (e : Env) (o : Occurrence) : Condition := fun condNow =>
     e.elements condNow))) (∀ u ∈ Set.Ico (birth o) condNow, Assert.DSLNot.neg (Assert.DSLOr.disj
     (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.start_button_pressed) u) (∃ (v : Item),
     Assert.DSLMem.mem v (GetIn e.start_button_pressed e.incomingBuffer e.elements u)))
-    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.stop_button_pressed) u) (∃ (v : Item),
-    Assert.DSLMem.mem v (GetIn e.stop_button_pressed e.incomingBuffer e.elements u)))))
+    (Assert.DSLOr.disj (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour)
+    u) (∃ (v : Item), Assert.DSLMem.mem v (GetIn e.at_max_drug_per_hour e.incomingBuffer e.elements
+    u))) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.stop_button_pressed) u) (∃ (v :
+    Item), Assert.DSLMem.mem v (GetIn e.stop_button_pressed e.incomingBuffer e.elements u))))))
 
 /-- `UC1_18`'s condition (its source's occurrence `o`). -/
 def X_UC1_18 (e : Env) (o : Occurrence) : Condition := fun condNow =>
@@ -1485,6 +1582,58 @@ def «EC21.2/Q» (e : Env) : Condition := fun condNow =>
 def «EC21.2/W» (e : Env) : Condition := fun condNow =>
     Assert.DSLEq.eq (enumItem "LoggedEvent" "Reservoir_Empty") (enumItem "LoggedEvent"
     "Reservoir_Empty")
+
+/-- `EC13.1/Q`:  << at_max_drug_per_hour@now >> -/
+def «EC13.1/Q» (e : Env) : Condition := fun condNow =>
+    interpAt (Assert.DSLCond.toCond e.at_max_drug_per_hour) condNow
+
+/-- `EC13.2/Q`:  << I[[log_event::itm::value::what,now]] = LoggedEvent::Maximum_Dose_Reached >> -/
+def «EC13.2/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLEq.eq (interpValAt (featureAccess (featureAccess (featureAccess e.log_event e.itm)
+    e.value) e.what).valueAt condNow) (enumItem "LoggedEvent" "Maximum_Dose_Reached")
+
+/-- `EC13.2/W`:  << (LoggedEvent::Maximum_Dose_Reached) = LoggedEvent::Maximum_Dose_Reached >> -/
+def «EC13.2/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLEq.eq (enumItem "LoggedEvent" "Maximum_Dose_Reached") (enumItem "LoggedEvent"
+    "Maximum_Dose_Reached")
+
+/-- `EC13_stop.3/Q`:  << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Stopped >> -/
+def «EC13_stop.3/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLEq.eq (interpValAt (featureAccess (featureAccess (featureAccess e.log_event e.itm)
+    e.value) e.what).valueAt condNow) (enumItem "LoggedEvent" "Infusion_Stopped")
+
+/-- `EC13_stop.3/W`:  << (LoggedEvent::Infusion_Stopped) = LoggedEvent::Infusion_Stopped >> -/
+def «EC13_stop.3/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLEq.eq (enumItem "LoggedEvent" "Infusion_Stopped") (enumItem "LoggedEvent"
+    "Infusion_Stopped")
+
+/-- `EC13_start.1/Q`:  << start_button_pressed@now >> -/
+def «EC13_start.1/Q» (e : Env) : Condition := fun condNow =>
+    interpAt (Assert.DSLCond.toCond e.start_button_pressed) condNow
+
+/-- `EC13_start.2/Q`:  << I[[log_event::itm::value::what,now]] = LoggedEvent::Start_Pressed >> -/
+def «EC13_start.2/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLEq.eq (interpValAt (featureAccess (featureAccess (featureAccess e.log_event e.itm)
+    e.value) e.what).valueAt condNow) (enumItem "LoggedEvent" "Start_Pressed")
+
+/-- `EC13_start.2/W`:  << (LoggedEvent::Start_Pressed) = LoggedEvent::Start_Pressed >> -/
+def «EC13_start.2/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLEq.eq (enumItem "LoggedEvent" "Start_Pressed") (enumItem "LoggedEvent"
+    "Start_Pressed")
+
+/-- `EC13_low.1/Q`:  << low_reservoir@now >> -/
+def «EC13_low.1/Q» (e : Env) : Condition := fun condNow =>
+    interpAt (Assert.DSLCond.toCond e.low_reservoir) condNow
+
+/-- `EC13_low.2/Q`:  << I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Low >> -/
+def «EC13_low.2/Q» (e : Env) : Condition := fun condNow =>
+    Assert.DSLEq.eq (interpValAt (featureAccess (featureAccess (featureAccess e.log_event e.itm)
+    e.value) e.what).valueAt condNow) (enumItem "LoggedEvent" "Reservoir_Low")
+
+/-- `EC13_low.2/W`:  << (LoggedEvent::Reservoir_Low) = LoggedEvent::Reservoir_Low >> -/
+def «EC13_low.2/W» (e : Env) : Condition := fun condNow =>
+    Assert.DSLEq.eq (enumItem "LoggedEvent" "Reservoir_Low") (enumItem "LoggedEvent"
+    "Reservoir_Low")
 
 /-- `UC1_17a.2/Q`:  << I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Ended >> -/
 def «UC1_17a.2/Q» (e : Env) : Condition := fun condNow =>
@@ -3009,6 +3158,118 @@ def «sem:EC21» (e : Env) (a : Occurrence) : Prop :=
   ∃ a1 a2 a3 : Occurrence,
     CarryStart («EC21.1/Q» e) a a1 ∧ Carry («EC21.1/Q» e) a1 a2 ∧ Carry («EC21.2/Q» e) a2 a3 ∧ CarryDone (fun _ => True) a3 a ∧
     «sem:EC21.1» e a1 ∧ «sem:EC21.2» e a2 ∧ «sem:EC21.3» e a3
+
+/-- What a performance `a` of `EC13.1`:  `accept AadlEvent via at_max_drug_per_hour` does. -/
+def «sem:EC13.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC13.1/Q» e) (birth a) → («EC13.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `EC13.2`:  `assign log_event.itm.value := new iPCA_Types::EventRecord( seconds(localClock.cu` does. -/
+def «sem:EC13.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC13.2/W» e) (birth a) → («EC13.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `EC13.3`:  `send log_event.itm via log_event` does. -/
+def «sem:EC13.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC13.2/Q» e) (birth a) → («EC13.2/Q» e) (effectiveEnd a)) ∧ Occurs e.log_event (effectiveEnd a)
+
+/-- What a performance `a` of `EC13`:  `first start; then accept AadlEvent via at_max_drug_per_hour { @Assert{k=AssertKi` does. -/
+def «sem:EC13» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 : Occurrence,
+    CarryStart («EC13.1/Q» e) a a1 ∧ Carry («EC13.1/Q» e) a1 a2 ∧ Carry («EC13.2/Q» e) a2 a3 ∧ CarryDone (fun _ => True) a3 a ∧
+    «sem:EC13.1» e a1 ∧ «sem:EC13.2» e a2 ∧ «sem:EC13.3» e a3
+
+/-- What a performance `a` of `EC13_stop.1`:  `accept AadlEvent via stop_button_pressed` does. -/
+def «sem:EC13_stop.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«UC1_2.1/Q» e) (birth a) → («UC1_2.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `EC13_stop.2`:  `send new AadlEvent() via halt_infusion` does. -/
+def «sem:EC13_stop.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«UC1_2.1/Q» e) (birth a) → («UC1_2.1/Q» e) (effectiveEnd a)) ∧ Occurs e.halt_infusion (effectiveEnd a)
+
+/-- What a performance `a` of `EC13_stop.3`:  `assign log_event.itm.value := new iPCA_Types::EventRecord( seconds(localClock.cu` does. -/
+def «sem:EC13_stop.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC13_stop.3/W» e) (birth a) → («EC13_stop.3/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `EC13_stop.4`:  `send log_event.itm via log_event` does. -/
+def «sem:EC13_stop.4» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC13_stop.3/Q» e) (birth a) → («EC13_stop.3/Q» e) (effectiveEnd a)) ∧ Occurs e.log_event (effectiveEnd a)
+
+/-- What a performance `a` of `EC13_stop`:  `first start; then accept AadlEvent via stop_button_pressed { @Assert{k=AssertKin` does. -/
+def «sem:EC13_stop» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 a4 : Occurrence,
+    CarryStart («UC1_2.1/Q» e) a a1 ∧ Carry («UC1_2.1/Q» e) a1 a2 ∧ Carry («UC1_2.1/Q» e) a2 a3 ∧ Carry («EC13_stop.3/Q» e) a3 a4 ∧ CarryDone (fun _ => True) a4 a ∧
+    «sem:EC13_stop.1» e a1 ∧ «sem:EC13_stop.2» e a2 ∧ «sem:EC13_stop.3» e a3 ∧ «sem:EC13_stop.4» e a4
+
+/-- What a performance `a` of `EC13_start.1`:  `accept AadlEvent via start_button_pressed` does. -/
+def «sem:EC13_start.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC13_start.1/Q» e) (birth a) → («EC13_start.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `EC13_start.2`:  `assign log_event.itm.value := new iPCA_Types::EventRecord( seconds(localClock.cu` does. -/
+def «sem:EC13_start.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC13_start.2/W» e) (birth a) → («EC13_start.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `EC13_start.3`:  `send log_event.itm via log_event` does. -/
+def «sem:EC13_start.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC13_start.2/Q» e) (birth a) → («EC13_start.2/Q» e) (effectiveEnd a)) ∧ Occurs e.log_event (effectiveEnd a)
+
+/-- What a performance `a` of `EC13_start`:  `first start; then accept AadlEvent via start_button_pressed { @Assert{k=AssertKi` does. -/
+def «sem:EC13_start» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 : Occurrence,
+    CarryStart («EC13_start.1/Q» e) a a1 ∧ Carry («EC13_start.1/Q» e) a1 a2 ∧ Carry («EC13_start.2/Q» e) a2 a3 ∧ CarryDone (fun _ => True) a3 a ∧
+    «sem:EC13_start.1» e a1 ∧ «sem:EC13_start.2» e a2 ∧ «sem:EC13_start.3» e a3
+
+/-- What a performance `a` of `EC13_low.1`:  `accept AadlEvent via low_reservoir` does. -/
+def «sem:EC13_low.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC13_low.1/Q» e) (birth a) → («EC13_low.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `EC13_low.2`:  `assign log_event.itm.value := new iPCA_Types::EventRecord( seconds(localClock.cu` does. -/
+def «sem:EC13_low.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC13_low.2/W» e) (birth a) → («EC13_low.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `EC13_low.3`:  `send log_event.itm via log_event` does. -/
+def «sem:EC13_low.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC13_low.2/Q» e) (birth a) → («EC13_low.2/Q» e) (effectiveEnd a)) ∧ Occurs e.log_event (effectiveEnd a)
+
+/-- What a performance `a` of `EC13_low`:  `first start; then accept AadlEvent via low_reservoir { @Assert{k=AssertKind::pos` does. -/
+def «sem:EC13_low» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 : Occurrence,
+    CarryStart («EC13_low.1/Q» e) a a1 ∧ Carry («EC13_low.1/Q» e) a1 a2 ∧ Carry («EC13_low.2/Q» e) a2 a3 ∧ CarryDone (fun _ => True) a3 a ∧
+    «sem:EC13_low.1» e a1 ∧ «sem:EC13_low.2» e a2 ∧ «sem:EC13_low.3» e a3
+
+/-- What a performance `a` of `EC13_empty.1`:  `accept AadlEvent via empty_reservoir` does. -/
+def «sem:EC13_empty.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC21.1/Q» e) (birth a) → («EC21.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `EC13_empty.2`:  `assign log_event.itm.value := new iPCA_Types::EventRecord( seconds(localClock.cu` does. -/
+def «sem:EC13_empty.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC21.2/W» e) (birth a) → («EC21.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `EC13_empty.3`:  `send log_event.itm via log_event` does. -/
+def «sem:EC13_empty.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC21.2/Q» e) (birth a) → («EC21.2/Q» e) (effectiveEnd a)) ∧ Occurs e.log_event (effectiveEnd a)
+
+/-- What a performance `a` of `EC13_empty`:  `first start; then accept AadlEvent via empty_reservoir { @Assert{k=AssertKind::p` does. -/
+def «sem:EC13_empty» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 : Occurrence,
+    CarryStart («EC21.1/Q» e) a a1 ∧ Carry («EC21.1/Q» e) a1 a2 ∧ Carry («EC21.2/Q» e) a2 a3 ∧ CarryDone (fun _ => True) a3 a ∧
+    «sem:EC13_empty.1» e a1 ∧ «sem:EC13_empty.2» e a2 ∧ «sem:EC13_empty.3» e a3
+
+/-- What a performance `a` of `EC13_after_stop.1`:  `accept AadlEvent via at_max_drug_per_hour` does. -/
+def «sem:EC13_after_stop.1» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC13.1/Q» e) (birth a) → («EC13.1/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `EC13_after_stop.2`:  `assign log_event.itm.value := new iPCA_Types::EventRecord( seconds(localClock.cu` does. -/
+def «sem:EC13_after_stop.2» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC13.2/W» e) (birth a) → («EC13.2/Q» e) (effectiveEnd a))
+
+/-- What a performance `a` of `EC13_after_stop.3`:  `send log_event.itm via log_event` does. -/
+def «sem:EC13_after_stop.3» (e : Env) (a : Occurrence) : Prop :=
+  ((«EC13.2/Q» e) (birth a) → («EC13.2/Q» e) (effectiveEnd a)) ∧ Occurs e.log_event (effectiveEnd a)
+
+/-- What a performance `a` of `EC13_after_stop`:  `first start; then accept AadlEvent via at_max_drug_per_hour { @Assert{k=AssertKi` does. -/
+def «sem:EC13_after_stop» (e : Env) (a : Occurrence) : Prop :=
+  ∃ a1 a2 a3 : Occurrence,
+    CarryStart («EC13.1/Q» e) a a1 ∧ Carry («EC13.1/Q» e) a1 a2 ∧ Carry («EC13.2/Q» e) a2 a3 ∧ CarryDone (fun _ => True) a3 a ∧
+    «sem:EC13_after_stop.1» e a1 ∧ «sem:EC13_after_stop.2» e a2 ∧ «sem:EC13_after_stop.3» e a3
 
 /-- What a performance `a` of `UC1_17a.1`:  `accept AadlEvent via stop_button_pressed` does. -/
 def «sem:UC1_17a.1» (e : Env) (a : Occurrence) : Prop :=
@@ -4600,6 +4861,107 @@ theorem «tri:EC21.3» (e : Env) (a : Occurrence) (h : «sem:EC21.3» e a) :
 
 theorem «tri:EC21» (e : Env) (a : Occurrence) (h : «sem:EC21» e a) :
     Triple («EC21.1/Q» e) a (fun _ => True) :=
+  fun _ => trivial
+
+theorem «tri:EC13.1» (e : Env) (a : Occurrence) (h : «sem:EC13.1» e a) :
+    Triple («EC13.1/Q» e) a («EC13.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:EC13.2» (e : Env) (a : Occurrence) (h : «sem:EC13.2» e a) :
+    Triple («EC13.1/Q» e) a («EC13.2/Q» e) :=
+  reduce_assignment h (fun t h => («EC13.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:EC13.3» (e : Env) (a : Occurrence) (h : «sem:EC13.3» e a) :
+    Triple («EC13.2/Q» e) a (fun _ => True) :=
+  fun _ => trivial
+
+theorem «tri:EC13» (e : Env) (a : Occurrence) (h : «sem:EC13» e a) :
+    Triple («EC13.1/Q» e) a (fun _ => True) :=
+  fun _ => trivial
+
+theorem «tri:EC13_stop.1» (e : Env) (a : Occurrence) (h : «sem:EC13_stop.1» e a) :
+    Triple («UC1_2.1/Q» e) a («UC1_2.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:EC13_stop.2» (e : Env) (a : Occurrence) (h : «sem:EC13_stop.2» e a) :
+    Triple («UC1_2.1/Q» e) a («UC1_2.1/Q» e) :=
+  (reduce_send_event_port (M := («UC1_2.1/Q» e)) h.1 h.2 (fun _ h => h)
+    (fun t h => («EC13_stop.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+
+theorem «tri:EC13_stop.3» (e : Env) (a : Occurrence) (h : «sem:EC13_stop.3» e a) :
+    Triple («UC1_2.1/Q» e) a («EC13_stop.3/Q» e) :=
+  reduce_assignment h (fun t h => («EC13_stop.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:EC13_stop.4» (e : Env) (a : Occurrence) (h : «sem:EC13_stop.4» e a) :
+    Triple («EC13_stop.3/Q» e) a (fun _ => True) :=
+  fun _ => trivial
+
+theorem «tri:EC13_stop» (e : Env) (a : Occurrence) (h : «sem:EC13_stop» e a) :
+    Triple («UC1_2.1/Q» e) a (fun _ => True) :=
+  fun _ => trivial
+
+theorem «tri:EC13_start.1» (e : Env) (a : Occurrence) (h : «sem:EC13_start.1» e a) :
+    Triple («EC13_start.1/Q» e) a («EC13_start.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:EC13_start.2» (e : Env) (a : Occurrence) (h : «sem:EC13_start.2» e a) :
+    Triple («EC13_start.1/Q» e) a («EC13_start.2/Q» e) :=
+  reduce_assignment h (fun t h => («EC13_start.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:EC13_start.3» (e : Env) (a : Occurrence) (h : «sem:EC13_start.3» e a) :
+    Triple («EC13_start.2/Q» e) a (fun _ => True) :=
+  fun _ => trivial
+
+theorem «tri:EC13_start» (e : Env) (a : Occurrence) (h : «sem:EC13_start» e a) :
+    Triple («EC13_start.1/Q» e) a (fun _ => True) :=
+  fun _ => trivial
+
+theorem «tri:EC13_low.1» (e : Env) (a : Occurrence) (h : «sem:EC13_low.1» e a) :
+    Triple («EC13_low.1/Q» e) a («EC13_low.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:EC13_low.2» (e : Env) (a : Occurrence) (h : «sem:EC13_low.2» e a) :
+    Triple («EC13_low.1/Q» e) a («EC13_low.2/Q» e) :=
+  reduce_assignment h (fun t h => («EC13_low.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:EC13_low.3» (e : Env) (a : Occurrence) (h : «sem:EC13_low.3» e a) :
+    Triple («EC13_low.2/Q» e) a (fun _ => True) :=
+  fun _ => trivial
+
+theorem «tri:EC13_low» (e : Env) (a : Occurrence) (h : «sem:EC13_low» e a) :
+    Triple («EC13_low.1/Q» e) a (fun _ => True) :=
+  fun _ => trivial
+
+theorem «tri:EC13_empty.1» (e : Env) (a : Occurrence) (h : «sem:EC13_empty.1» e a) :
+    Triple («EC21.1/Q» e) a («EC21.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:EC13_empty.2» (e : Env) (a : Occurrence) (h : «sem:EC13_empty.2» e a) :
+    Triple («EC21.1/Q» e) a («EC21.2/Q» e) :=
+  reduce_assignment h (fun t h => («EC13_empty.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:EC13_empty.3» (e : Env) (a : Occurrence) (h : «sem:EC13_empty.3» e a) :
+    Triple («EC21.2/Q» e) a (fun _ => True) :=
+  fun _ => trivial
+
+theorem «tri:EC13_empty» (e : Env) (a : Occurrence) (h : «sem:EC13_empty» e a) :
+    Triple («EC21.1/Q» e) a (fun _ => True) :=
+  fun _ => trivial
+
+theorem «tri:EC13_after_stop.1» (e : Env) (a : Occurrence) (h : «sem:EC13_after_stop.1» e a) :
+    Triple («EC13.1/Q» e) a («EC13.1/Q» e) :=
+  reduce_accept h (fun _ h => h)
+
+theorem «tri:EC13_after_stop.2» (e : Env) (a : Occurrence) (h : «sem:EC13_after_stop.2» e a) :
+    Triple («EC13.1/Q» e) a («EC13.2/Q» e) :=
+  reduce_assignment h (fun t h => («EC13_after_stop.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+
+theorem «tri:EC13_after_stop.3» (e : Env) (a : Occurrence) (h : «sem:EC13_after_stop.3» e a) :
+    Triple («EC13.2/Q» e) a (fun _ => True) :=
+  fun _ => trivial
+
+theorem «tri:EC13_after_stop» (e : Env) (a : Occurrence) (h : «sem:EC13_after_stop» e a) :
+    Triple («EC13.1/Q» e) a (fun _ => True) :=
   fun _ => trivial
 
 theorem «tri:UC1_17a.1» (e : Env) (a : Occurrence) (h : «sem:UC1_17a.1» e a) :
@@ -6225,6 +6587,90 @@ theorem «out:EC21.3@EC21» (e : Env) (a : Occurrence) (h : «sem:EC21» e a) (h
      have p3 := hc2 («tri:EC21.2» e a2 hs2 p2)
      exact «out:EC21.3@EC21.3» e a3 hs3 p3
 
+theorem «out:EC13.3@EC13.3» (e : Env) (a : Occurrence) (h : «sem:EC13.3» e a) (hP : («EC13.2/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) :=
+  ⟨a, h.2⟩
+
+theorem «out:EC13.3@EC13» (e : Env) (a : Occurrence) (h : «sem:EC13» e a) (hP : («EC13.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) :=
+  by obtain ⟨a1, a2, a3, hst, hc1, hc2, hd, hs1, hs2, hs3⟩ := h
+     have p1 := hst hP
+     have p2 := hc1 («tri:EC13.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:EC13.2» e a2 hs2 p2)
+     exact «out:EC13.3@EC13.3» e a3 hs3 p3
+
+theorem «out:EC13_stop.2@EC13_stop.2» (e : Env) (a : Occurrence) (h : «sem:EC13_stop.2» e a) (hP : («UC1_2.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.halt_infusion (effectiveEnd snd) :=
+  ⟨a, h.2⟩
+
+theorem «out:EC13_stop.2@EC13_stop» (e : Env) (a : Occurrence) (h : «sem:EC13_stop» e a) (hP : («UC1_2.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.halt_infusion (effectiveEnd snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst hP
+     have p2 := hc1 («tri:EC13_stop.1» e a1 hs1 p1)
+     exact «out:EC13_stop.2@EC13_stop.2» e a2 hs2 p2
+
+theorem «out:EC13_stop.4@EC13_stop.4» (e : Env) (a : Occurrence) (h : «sem:EC13_stop.4» e a) (hP : («EC13_stop.3/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) :=
+  ⟨a, h.2⟩
+
+theorem «out:EC13_stop.4@EC13_stop» (e : Env) (a : Occurrence) (h : «sem:EC13_stop» e a) (hP : («UC1_2.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) :=
+  by obtain ⟨a1, a2, a3, a4, hst, hc1, hc2, hc3, hd, hs1, hs2, hs3, hs4⟩ := h
+     have p1 := hst hP
+     have p2 := hc1 («tri:EC13_stop.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:EC13_stop.2» e a2 hs2 p2)
+     have p4 := hc3 («tri:EC13_stop.3» e a3 hs3 p3)
+     exact «out:EC13_stop.4@EC13_stop.4» e a4 hs4 p4
+
+theorem «out:EC13_start.3@EC13_start.3» (e : Env) (a : Occurrence) (h : «sem:EC13_start.3» e a) (hP : («EC13_start.2/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) :=
+  ⟨a, h.2⟩
+
+theorem «out:EC13_start.3@EC13_start» (e : Env) (a : Occurrence) (h : «sem:EC13_start» e a) (hP : («EC13_start.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) :=
+  by obtain ⟨a1, a2, a3, hst, hc1, hc2, hd, hs1, hs2, hs3⟩ := h
+     have p1 := hst hP
+     have p2 := hc1 («tri:EC13_start.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:EC13_start.2» e a2 hs2 p2)
+     exact «out:EC13_start.3@EC13_start.3» e a3 hs3 p3
+
+theorem «out:EC13_low.3@EC13_low.3» (e : Env) (a : Occurrence) (h : «sem:EC13_low.3» e a) (hP : («EC13_low.2/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) :=
+  ⟨a, h.2⟩
+
+theorem «out:EC13_low.3@EC13_low» (e : Env) (a : Occurrence) (h : «sem:EC13_low» e a) (hP : («EC13_low.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) :=
+  by obtain ⟨a1, a2, a3, hst, hc1, hc2, hd, hs1, hs2, hs3⟩ := h
+     have p1 := hst hP
+     have p2 := hc1 («tri:EC13_low.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:EC13_low.2» e a2 hs2 p2)
+     exact «out:EC13_low.3@EC13_low.3» e a3 hs3 p3
+
+theorem «out:EC13_empty.3@EC13_empty.3» (e : Env) (a : Occurrence) (h : «sem:EC13_empty.3» e a) (hP : («EC21.2/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) :=
+  ⟨a, h.2⟩
+
+theorem «out:EC13_empty.3@EC13_empty» (e : Env) (a : Occurrence) (h : «sem:EC13_empty» e a) (hP : («EC21.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) :=
+  by obtain ⟨a1, a2, a3, hst, hc1, hc2, hd, hs1, hs2, hs3⟩ := h
+     have p1 := hst hP
+     have p2 := hc1 («tri:EC13_empty.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:EC13_empty.2» e a2 hs2 p2)
+     exact «out:EC13_empty.3@EC13_empty.3» e a3 hs3 p3
+
+theorem «out:EC13_after_stop.3@EC13_after_stop.3» (e : Env) (a : Occurrence) (h : «sem:EC13_after_stop.3» e a) (hP : («EC13.2/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) :=
+  ⟨a, h.2⟩
+
+theorem «out:EC13_after_stop.3@EC13_after_stop» (e : Env) (a : Occurrence) (h : «sem:EC13_after_stop» e a) (hP : («EC13.1/Q» e) (birth a)) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) :=
+  by obtain ⟨a1, a2, a3, hst, hc1, hc2, hd, hs1, hs2, hs3⟩ := h
+     have p1 := hst hP
+     have p2 := hc1 («tri:EC13_after_stop.1» e a1 hs1 p1)
+     have p3 := hc2 («tri:EC13_after_stop.2» e a2 hs2 p2)
+     exact «out:EC13_after_stop.3@EC13_after_stop.3» e a3 hs3 p3
+
 theorem «out:UC1_17a.3@UC1_17a.3» (e : Env) (a : Occurrence) (h : «sem:UC1_17a.3» e a) (hP : («UC1_17a.2/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) :=
   ⟨a, h.2⟩
@@ -6411,7 +6857,7 @@ end
 
 /-! ## Its state machine -/
 
-inductive State | UC1_1_press_power_switch | EC4_POST | EC4_POST_fail | UC1_17_display_remove_needle | UC1_2_make_sound | UC1_3_display_scan_badge | EC17_audio_fail | UC1_3_do_scan | UC1_4_authenticate_clinician | UC1_5_display_scan_wristband | EC14_clinician_authentication_fail | UC1_6_authenticate_patient | UC1_7_display_scan_Rx | EC15_patient_authentication_fail | UC1_8_authenticate_Rx | UC1_9_drug_check | EC16_Rx_authentication_fail | UC1_9_drug_not_in_library | EC3_hard_limit_fail | EC2_soft_limit_rejected | UC1_10_display_insert_vial | UC1_11_display_attach_tube | UC1_12_display_prime_pump | UC1_12_prime_start | UC1_13_display_insert_needle | EC6_display_priming_fail | UC1_15_continue_basal | EC24_wristband | EC24_label | EC24_check | EC24_vial | EC24_prime | EC24_needle | UC1_16_stop_button_pressed | UC1_17_remove_needle | UC8_2_display_replace_vial | UC8_5_flushing | UC1_18_display_remove_vial | UC1_19_display_turn_off_pump | Power_Down
+inductive State | UC1_1_press_power_switch | EC4_POST | EC4_POST_fail | UC1_17_display_remove_needle | UC1_2_make_sound | UC1_3_display_scan_badge | EC17_audio_fail | UC1_3_do_scan | UC1_4_authenticate_clinician | UC1_5_display_scan_wristband | EC14_clinician_authentication_fail | UC1_6_authenticate_patient | UC1_7_display_scan_Rx | EC15_patient_authentication_fail | UC1_8_authenticate_Rx | UC1_9_drug_check | EC16_Rx_authentication_fail | UC1_9_drug_not_in_library | EC3_hard_limit_fail | EC2_soft_limit_rejected | UC1_10_display_insert_vial | UC1_11_display_attach_tube | UC1_12_display_prime_pump | UC1_12_prime_start | UC1_13_display_insert_needle | EC6_display_priming_fail | UC1_15_continue_basal | EC24_wristband | EC24_label | EC24_check | EC24_vial | EC24_prime | EC24_needle | UC1_16_stop_button_pressed | EC13_KVO_until_stop | UC1_17_remove_needle | UC8_2_display_replace_vial | UC8_5_flushing | UC1_18_display_remove_vial | UC1_19_display_turn_off_pump | Power_Down
 
 inductive Trans
   | UC1_1
@@ -6482,6 +6928,12 @@ inductive Trans
   | UC5
   | EC20
   | EC21
+  | EC13
+  | EC13_stop
+  | EC13_start
+  | EC13_low
+  | EC13_empty
+  | EC13_after_stop
   | UC1_17a
   | UC1_17
   | UC1_18
@@ -6525,6 +6977,7 @@ def assertion (e : Env) : State → Condition
   | .EC24_prime => (M_UC1_10_display_insert_vial e)
   | .EC24_needle => (M_UC1_10_display_insert_vial e)
   | .UC1_16_stop_button_pressed => (M_UC1_10_display_insert_vial e)
+  | .EC13_KVO_until_stop => (fun _ => True)
   | .UC1_17_remove_needle => (fun _ => True)
   | .UC8_2_display_replace_vial => (fun _ => True)
   | .UC8_5_flushing => (fun _ => True)
@@ -6601,6 +7054,12 @@ def source : Trans → State
   | .UC5 => .UC1_15_continue_basal
   | .EC20 => .UC1_15_continue_basal
   | .EC21 => .UC1_15_continue_basal
+  | .EC13 => .UC1_15_continue_basal
+  | .EC13_stop => .EC13_KVO_until_stop
+  | .EC13_start => .EC13_KVO_until_stop
+  | .EC13_low => .EC13_KVO_until_stop
+  | .EC13_empty => .EC13_KVO_until_stop
+  | .EC13_after_stop => .UC1_16_stop_button_pressed
   | .UC1_17a => .UC1_16_stop_button_pressed
   | .UC1_17 => .UC1_17_display_remove_needle
   | .UC1_18 => .UC1_17_remove_needle
@@ -6678,6 +7137,12 @@ def target : Trans → State
   | .UC5 => .UC1_15_continue_basal
   | .EC20 => .UC1_15_continue_basal
   | .EC21 => .UC1_17_display_remove_needle
+  | .EC13 => .EC13_KVO_until_stop
+  | .EC13_stop => .UC1_17_display_remove_needle
+  | .EC13_start => .EC13_KVO_until_stop
+  | .EC13_low => .EC13_KVO_until_stop
+  | .EC13_empty => .EC13_KVO_until_stop
+  | .EC13_after_stop => .UC1_17_display_remove_needle
   | .UC1_17a => .UC1_17_display_remove_needle
   | .UC1_17 => .UC1_17_remove_needle
   | .UC1_18 => .UC8_2_display_replace_vial
@@ -6755,6 +7220,12 @@ def condition (e : Env) : Trans → Occurrence → Condition
   | .UC5, o => (X_UC5 e o)
   | .EC20, o => (X_EC20 e o)
   | .EC21, o => (X_EC21 e o)
+  | .EC13, o => (X_EC13 e o)
+  | .EC13_stop, o => (X_EC13_stop e o)
+  | .EC13_start, o => (X_EC13_start e o)
+  | .EC13_low, o => (X_EC13_low e o)
+  | .EC13_empty, o => (X_EC13_empty e o)
+  | .EC13_after_stop, o => (X_EC13_after_stop e o)
   | .UC1_17a, o => (X_UC1_17a e o)
   | .UC1_17, _ => (fun _ => True)
   | .UC1_18, o => (X_UC1_18 e o)
@@ -6798,6 +7269,7 @@ def complete : State → Prop
   | .EC24_prime => True
   | .EC24_needle => True
   | .UC1_16_stop_button_pressed => True
+  | .EC13_KVO_until_stop => True
   | .UC1_17_remove_needle => True
   | .UC8_2_display_replace_vial => True
   | .UC8_5_flushing => True
@@ -6840,6 +7312,7 @@ def execution : State → Prop
   | .EC24_prime => False
   | .EC24_needle => False
   | .UC1_16_stop_button_pressed => False
+  | .EC13_KVO_until_stop => False
   | .UC1_17_remove_needle => False
   | .UC8_2_display_replace_vial => False
   | .UC8_5_flushing => False
@@ -6986,6 +7459,18 @@ def performs (e : Env) : Trans → Occurrence → Occurrence → Prop
       effectiveEnd eff = effectiveEnd a ∧ «sem:EC20» e eff
   | .EC21, _, a => ∃ eff : Occurrence, CarryTest («EC21.1/Q» e) a eff ∧
       effectiveEnd eff = effectiveEnd a ∧ «sem:EC21» e eff
+  | .EC13, _, a => ∃ eff : Occurrence, CarryTest («EC13.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:EC13» e eff
+  | .EC13_stop, _, a => ∃ eff : Occurrence, CarryTest («UC1_2.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:EC13_stop» e eff
+  | .EC13_start, _, a => ∃ eff : Occurrence, CarryTest («EC13_start.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:EC13_start» e eff
+  | .EC13_low, _, a => ∃ eff : Occurrence, CarryTest («EC13_low.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:EC13_low» e eff
+  | .EC13_empty, _, a => ∃ eff : Occurrence, CarryTest («EC21.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:EC13_empty» e eff
+  | .EC13_after_stop, _, a => ∃ eff : Occurrence, CarryTest («EC13.1/Q» e) a eff ∧
+      effectiveEnd eff = effectiveEnd a ∧ «sem:EC13_after_stop» e eff
   | .UC1_17a, _, a => ∃ eff : Occurrence, CarryTest («UC1_2.1/Q» e) a eff ∧
       effectiveEnd eff = effectiveEnd a ∧ «sem:UC1_17a» e eff
   | .UC1_17, _, a => ∃ eff : Occurrence, CarryTest (fun _ => True) a eff ∧
@@ -7275,27 +7760,51 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     exact fun hP => he ▸ «tri:EC24_check_okay» e eff hs (hc (hpre _ hP))
   · -- UC1_16:  UC1_15_continue_basal -> UC1_16_stop_button_pressed
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.UC1_16 o t → («UC1_13.1/Q» e) t := fun t h => («UC1_16.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    have hpre : ∀ t, (machine e).pre Trans.UC1_16 o t → («UC1_13.1/Q» e) t := fun t h => («UC1_16.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
     exact fun hP => he ▸ «tri:UC1_16» e eff hs (hc (hpre _ hP))
   · -- UC7:  UC1_16_stop_button_pressed -> UC1_15_continue_basal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.UC7 o t → («UC1_12.1/Q» e) t := fun t h => («UC7.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    have hpre : ∀ t, (machine e).pre Trans.UC7 o t → («UC1_12.1/Q» e) t := fun t h => («UC7.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
     exact fun hP => he ▸ «tri:UC7» e eff hs (hc (hpre _ hP))
   · -- UC5:  UC1_15_continue_basal -> UC1_15_continue_basal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.UC5 o t → («UC1_12.1/Q» e) t := fun t h => («UC5.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    have hpre : ∀ t, (machine e).pre Trans.UC5 o t → («UC1_12.1/Q» e) t := fun t h => («UC5.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
     exact fun hP => he ▸ «tri:UC5» e eff hs (hc (hpre _ hP))
   · -- EC20:  UC1_15_continue_basal -> UC1_15_continue_basal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.EC20 o t → («EC20.1/Q» e) t := fun t h => («EC20.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    have hpre : ∀ t, (machine e).pre Trans.EC20 o t → («EC20.1/Q» e) t := fun t h => («EC20.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
     exact fun hP => he ▸ «tri:EC20» e eff hs (hc (hpre _ hP))
   · -- EC21:  UC1_15_continue_basal -> UC1_17_display_remove_needle
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.EC21 o t → («EC21.1/Q» e) t := fun t h => («EC21.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    have hpre : ∀ t, (machine e).pre Trans.EC21 o t → («EC21.1/Q» e) t := fun t h => («EC21.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
     exact fun hP => he ▸ «tri:EC21» e eff hs (hc (hpre _ hP))
+  · -- EC13:  UC1_15_continue_basal -> EC13_KVO_until_stop
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.EC13 o t → («EC13.1/Q» e) t := fun t h => («EC13.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:EC13» e eff hs (hc (hpre _ hP))
+  · -- EC13_stop:  EC13_KVO_until_stop -> UC1_17_display_remove_needle
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.EC13_stop o t → («UC1_2.1/Q» e) t := fun t h => («EC13_stop.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    exact fun hP => he ▸ «tri:EC13_stop» e eff hs (hc (hpre _ hP))
+  · -- EC13_start:  EC13_KVO_until_stop -> EC13_KVO_until_stop
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.EC13_start o t → («EC13_start.1/Q» e) t := fun t h => («EC13_start.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    exact fun hP => he ▸ «tri:EC13_start» e eff hs (hc (hpre _ hP))
+  · -- EC13_low:  EC13_KVO_until_stop -> EC13_KVO_until_stop
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.EC13_low o t → («EC13_low.1/Q» e) t := fun t h => («EC13_low.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    exact fun hP => he ▸ «tri:EC13_low» e eff hs (hc (hpre _ hP))
+  · -- EC13_empty:  EC13_KVO_until_stop -> EC13_KVO_until_stop
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.EC13_empty o t → («EC21.1/Q» e) t := fun t h => («EC13_empty.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    exact fun hP => he ▸ «tri:EC13_empty» e eff hs (hc (hpre _ hP))
+  · -- EC13_after_stop:  UC1_16_stop_button_pressed -> UC1_17_display_remove_needle
+    obtain ⟨eff, hc, he, hs⟩ := hp
+    have hpre : ∀ t, (machine e).pre Trans.EC13_after_stop o t → («EC13.1/Q» e) t := fun t h => («EC13_after_stop.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    exact fun hP => he ▸ «tri:EC13_after_stop» e eff hs (hc (hpre _ hP))
   · -- UC1_17a:  UC1_16_stop_button_pressed -> UC1_17_display_remove_needle
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.UC1_17a o t → («UC1_2.1/Q» e) t := fun t h => («UC1_17a.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    have hpre : ∀ t, (machine e).pre Trans.UC1_17a o t → («UC1_2.1/Q» e) t := fun t h => («UC1_17a.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
     exact fun hP => he ▸ «tri:UC1_17a» e eff hs (hc (hpre _ hP))
   · -- UC1_17:  UC1_17_display_remove_needle -> UC1_17_remove_needle
     obtain ⟨eff, hc, he, hs⟩ := hp
@@ -7367,6 +7876,7 @@ theorem vcs (e : Env) : VCs (machine e) where
     · trivial
     · trivial
     · trivial
+    · trivial
     · exact hs.elim
   serban s hs t hM := by
     cases s
@@ -7376,6 +7886,7 @@ theorem vcs (e : Env) : VCs (machine e) where
     · exact ⟨.UC1_17, rfl, fun _ => trivial⟩
     · exact hs.elim
     · exact ⟨.UC1_3, rfl, fun _ => trivial⟩
+    · exact hs.elim
     · exact hs.elim
     · exact hs.elim
     · exact hs.elim
@@ -8953,7 +9464,7 @@ theorem «sends:UC1_16.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.UC1_16 (r.stateOcc i) t → («UC1_13.1/Q» e) t := fun t h => («UC1_16.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.UC1_16 (r.stateOcc i) t → («UC1_13.1/Q» e) t := fun t h => («UC1_16.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:UC1_16.2@UC1_16» e eff hs (hc (hpre _ hP))
 
 open BT_2.Boss_Thread.i in
@@ -8967,7 +9478,7 @@ theorem «sends:UC1_16.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.UC1_16 (r.stateOcc i) t → («UC1_13.1/Q» e) t := fun t h => («UC1_16.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.UC1_16 (r.stateOcc i) t → («UC1_13.1/Q» e) t := fun t h => («UC1_16.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:UC1_16.4@UC1_16» e eff hs (hc (hpre _ hP))
 
 open BT_2.Boss_Thread.i in
@@ -8981,7 +9492,7 @@ theorem «sends:UC7.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.UC7 (r.stateOcc i) t → («UC1_12.1/Q» e) t := fun t h => («UC7.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.UC7 (r.stateOcc i) t → («UC1_12.1/Q» e) t := fun t h => («UC7.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:UC7.2@UC7» e eff hs (hc (hpre _ hP))
 
 open BT_2.Boss_Thread.i in
@@ -8995,7 +9506,7 @@ theorem «sends:UC7.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.UC7 (r.stateOcc i) t → («UC1_12.1/Q» e) t := fun t h => («UC7.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.UC7 (r.stateOcc i) t → («UC1_12.1/Q» e) t := fun t h => («UC7.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:UC7.4@UC7» e eff hs (hc (hpre _ hP))
 
 open BT_2.Boss_Thread.i in
@@ -9009,7 +9520,7 @@ theorem «sends:UC5.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.UC5 (r.stateOcc i) t → («UC1_12.1/Q» e) t := fun t h => («UC5.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.UC5 (r.stateOcc i) t → («UC1_12.1/Q» e) t := fun t h => («UC5.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:UC5.2@UC5» e eff hs (hc (hpre _ hP))
 
 open BT_2.Boss_Thread.i in
@@ -9023,7 +9534,7 @@ theorem «sends:UC5.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.UC5 (r.stateOcc i) t → («UC1_12.1/Q» e) t := fun t h => («UC5.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.UC5 (r.stateOcc i) t → («UC1_12.1/Q» e) t := fun t h => («UC5.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:UC5.4@UC5» e eff hs (hc (hpre _ hP))
 
 open BT_2.Boss_Thread.i in
@@ -9037,7 +9548,7 @@ theorem «sends:EC20.3» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.EC20 (r.stateOcc i) t → («EC20.1/Q» e) t := fun t h => («EC20.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.EC20 (r.stateOcc i) t → («EC20.1/Q» e) t := fun t h => («EC20.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:EC20.3@EC20» e eff hs (hc (hpre _ hP))
 
 open BT_2.Boss_Thread.i in
@@ -9051,8 +9562,106 @@ theorem «sends:EC21.3» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.EC21 (r.stateOcc i) t → («EC21.1/Q» e) t := fun t h => («EC21.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.EC21 (r.stateOcc i) t → («EC21.1/Q» e) t := fun t h => («EC21.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:EC21.3@EC21» e eff hs (hc (hpre _ hP))
+
+open BT_2.Boss_Thread.i in
+/-- Whenever `EC13` is taken, its send `EC13.3` via `log_event` is performed, (`log_event` has no guaranty). -/
+theorem «sends:EC13.3» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.UC1_1_press_power_switch ∧ assertion e .UC1_1_press_power_switch (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.EC13) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.EC13 (r.stateOcc i) t → («EC13.1/Q» e) t := fun t h => («EC13.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:EC13.3@EC13» e eff hs (hc (hpre _ hP))
+
+open BT_2.Boss_Thread.i in
+/-- Whenever `EC13_stop` is taken, its send `EC13_stop.2` via `halt_infusion` is performed, (`halt_infusion` has no guaranty). -/
+theorem «sends:EC13_stop.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.UC1_1_press_power_switch ∧ assertion e .UC1_1_press_power_switch (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.EC13_stop) :
+    ∃ snd : Occurrence, Occurs e.halt_infusion (effectiveEnd snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.EC13_stop (r.stateOcc i) t → («UC1_2.1/Q» e) t := fun t h => («EC13_stop.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  exact «out:EC13_stop.2@EC13_stop» e eff hs (hc (hpre _ hP))
+
+open BT_2.Boss_Thread.i in
+/-- Whenever `EC13_stop` is taken, its send `EC13_stop.4` via `log_event` is performed, (`log_event` has no guaranty). -/
+theorem «sends:EC13_stop.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.UC1_1_press_power_switch ∧ assertion e .UC1_1_press_power_switch (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.EC13_stop) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.EC13_stop (r.stateOcc i) t → («UC1_2.1/Q» e) t := fun t h => («EC13_stop.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  exact «out:EC13_stop.4@EC13_stop» e eff hs (hc (hpre _ hP))
+
+open BT_2.Boss_Thread.i in
+/-- Whenever `EC13_start` is taken, its send `EC13_start.3` via `log_event` is performed, (`log_event` has no guaranty). -/
+theorem «sends:EC13_start.3» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.UC1_1_press_power_switch ∧ assertion e .UC1_1_press_power_switch (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.EC13_start) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.EC13_start (r.stateOcc i) t → («EC13_start.1/Q» e) t := fun t h => («EC13_start.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  exact «out:EC13_start.3@EC13_start» e eff hs (hc (hpre _ hP))
+
+open BT_2.Boss_Thread.i in
+/-- Whenever `EC13_low` is taken, its send `EC13_low.3` via `log_event` is performed, (`log_event` has no guaranty). -/
+theorem «sends:EC13_low.3» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.UC1_1_press_power_switch ∧ assertion e .UC1_1_press_power_switch (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.EC13_low) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.EC13_low (r.stateOcc i) t → («EC13_low.1/Q» e) t := fun t h => («EC13_low.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  exact «out:EC13_low.3@EC13_low» e eff hs (hc (hpre _ hP))
+
+open BT_2.Boss_Thread.i in
+/-- Whenever `EC13_empty` is taken, its send `EC13_empty.3` via `log_event` is performed, (`log_event` has no guaranty). -/
+theorem «sends:EC13_empty.3» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.UC1_1_press_power_switch ∧ assertion e .UC1_1_press_power_switch (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.EC13_empty) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.EC13_empty (r.stateOcc i) t → («EC21.1/Q» e) t := fun t h => («EC13_empty.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  exact «out:EC13_empty.3@EC13_empty» e eff hs (hc (hpre _ hP))
+
+open BT_2.Boss_Thread.i in
+/-- Whenever `EC13_after_stop` is taken, its send `EC13_after_stop.3` via `log_event` is performed, (`log_event` has no guaranty). -/
+theorem «sends:EC13_after_stop.3» (e : Env) {n : ℕ} (r : Run (machine e) n)
+    (hinit : 0 < n → r.state 0 = State.UC1_1_press_power_switch ∧ assertion e .UC1_1_press_power_switch (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i = Trans.EC13_after_stop) :
+    ∃ snd : Occurrence, Occurs e.log_event (effectiveEnd snd) := by
+  have hp := r.performs i hi
+  have hP : (machine e).pre (r.step i) (r.stateOcc i) (birth (r.perf i)) :=
+    ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
+  rw [hτ] at hp hP
+  obtain ⟨eff, hc, he, hs⟩ := hp
+  have hpre : ∀ t, (machine e).pre Trans.EC13_after_stop (r.stateOcc i) t → («EC13.1/Q» e) t := fun t h => («EC13_after_stop.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  exact «out:EC13_after_stop.3@EC13_after_stop» e eff hs (hc (hpre _ hP))
 
 open BT_2.Boss_Thread.i in
 /-- Whenever `UC1_17a` is taken, its send `UC1_17a.3` via `log_event` is performed, (`log_event` has no guaranty). -/
@@ -9065,7 +9674,7 @@ theorem «sends:UC1_17a.3» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (BT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.UC1_17a (r.stateOcc i) t → («UC1_2.1/Q» e) t := fun t h => («UC1_17a.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.UC1_17a (r.stateOcc i) t → («UC1_2.1/Q» e) t := fun t h => («UC1_17a.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:UC1_17a.3@UC1_17a» e eff hs (hc (hpre _ hP))
 
 open BT_2.Boss_Thread.i in

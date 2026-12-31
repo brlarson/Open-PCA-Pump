@@ -446,7 +446,7 @@ package PCARequirements {
       @Satisfies {
         steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage,
           EC7::ec7_3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
-          EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::s3 meta SysML::Usage,
+          EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::ec13_3 meta SysML::Usage,
           EC19::s2 meta SysML::Usage, EC20::ec20_3 meta SysML::Usage,
           EC21::ec21_3 meta SysML::Usage,
           EC23::s1 meta SysML::Usage);
@@ -462,7 +462,7 @@ package PCARequirements {
         * F_KVO_tol = 0.5 ml/hr. */
       // the Requirements cite EC7.4;  its last sentence, the tolerance, is added here (2026-12-29)
       @Satisfies {
-        steps = (EC7::ec7_3 meta SysML::Usage, EC13::s3 meta SysML::Usage,
+        steps = (EC7::ec7_3 meta SysML::Usage, EC13::ec13_3 meta SysML::Usage,
           UC4::uc4_4 meta SysML::Usage);
       }
       @Upholds { steps = UC1::uc1_15 meta SysML::Usage; }
@@ -510,14 +510,15 @@ package PCARequirements {
         * hard limits retrieved from the drug library for the volume of drug infused over a period
         * of time. A max dose warning shall be issued, and the pump shall go on at its current rate,
         * basal or clinician-requested bolus. If the volume infused reaches the limit, the pump rate
-        * shall be reduced to KVO and a max dose warning be issued; infusion at KVO goes on, so the
-        * volume can then pass the limit. */
+        * shall be reduced to KVO and a max dose warning be issued; infusion at KVO goes on until the
+        * clinician presses the stop button, so the volume can then pass the limit. */
       // the Requirements cite EC13.  Changed here (decided 2026-12-29):  the Requirements reduce the
       // rate to KVO, "Pump rate shall be reduced to KVO and a max dose warning be issued", when the
-      // bolus is withheld too
+      // bolus is withheld too.  Until the stop button is pressed:  decided 2026-12-31
       @Satisfies {
-        steps = (EC13::s1 meta SysML::Usage, EC13::s2 meta SysML::Usage,
-          EC13::s3 meta SysML::Usage);
+        steps = (EC13::ec13_1 meta SysML::Usage, EC13::ec13_2 meta SysML::Usage,
+          EC13::ec13_3 meta SysML::Usage, EC13::ec13_5 meta SysML::Usage,
+          UC2::uc2_withheld meta SysML::Usage);
       }
       @Upholds { steps = UC2::uc2_3 meta SysML::Usage; }
     }
@@ -529,7 +530,7 @@ package PCARequirements {
       @Satisfies {
         steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage,
           EC7::ec7_3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
-          EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::s3 meta SysML::Usage,
+          EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::ec13_3 meta SysML::Usage,
           EC19::s2 meta SysML::Usage, EC20::ec20_3 meta SysML::Usage,
           EC21::ec21_3 meta SysML::Usage,
           EC23::s1 meta SysML::Usage);
@@ -583,7 +584,7 @@ package PCARequirements {
       @Satisfies {
         steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage,
           EC7::ec7_3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
-          EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::s3 meta SysML::Usage,
+          EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::ec13_3 meta SysML::Usage,
           EC19::s2 meta SysML::Usage, EC20::ec20_3 meta SysML::Usage,
           EC21::ec21_3 meta SysML::Usage,
           EC23::s1 meta SysML::Usage);
@@ -610,8 +611,8 @@ package PCARequirements {
         * and a max dose warning be issued. */
       // the Requirements cite EC13
       @Satisfies {
-        steps = (EC13::s1 meta SysML::Usage, EC13::s2 meta SysML::Usage,
-          EC13::s3 meta SysML::Usage);
+        steps = (EC13::ec13_1 meta SysML::Usage, EC13::ec13_2 meta SysML::Usage,
+          EC13::ec13_3 meta SysML::Usage);
       }
       @Upholds { steps = UC3::uc3_3 meta SysML::Usage; }
     }
@@ -709,7 +710,7 @@ package PCARequirements {
           EC11::ec11_2_control_panel meta SysML::Usage,
           EC11::ec11_2_clinician_console meta SysML::Usage,
           EC12::ec12_2_control_panel meta SysML::Usage,
-          EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
+          EC12::ec12_2_clinician_console meta SysML::Usage, EC13::ec13_2 meta SysML::Usage,
           EC19::s1 meta SysML::Usage, EC20::ec20_2 meta SysML::Usage,
           EC21::ec21_2 meta SysML::Usage);
       }
@@ -849,7 +850,7 @@ package PCARequirements {
           EC11::ec11_2_control_panel meta SysML::Usage,
           EC11::ec11_2_clinician_console meta SysML::Usage,
           EC12::ec12_2_control_panel meta SysML::Usage,
-          EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
+          EC12::ec12_2_clinician_console meta SysML::Usage, EC13::ec13_2 meta SysML::Usage,
           EC19::s1 meta SysML::Usage, EC20::ec20_2 meta SysML::Usage,
           EC21::ec21_2 meta SysML::Usage);
       }
@@ -892,7 +893,7 @@ package PCARequirements {
       @Satisfies {
         steps = (EC4::s4 meta SysML::Usage, EC5::s4 meta SysML::Usage, EC6::ec6_4 meta SysML::Usage,
           EC7::ec7_3 meta SysML::Usage, EC9::s3 meta SysML::Usage, EC10::s3 meta SysML::Usage,
-          EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::s3 meta SysML::Usage,
+          EC11::s3 meta SysML::Usage, EC12::s3 meta SysML::Usage, EC13::ec13_3 meta SysML::Usage,
           EC19::s2 meta SysML::Usage, EC20::ec20_3 meta SysML::Usage,
           EC21::ec21_3 meta SysML::Usage,
           EC23::s1 meta SysML::Usage);
@@ -1003,7 +1004,7 @@ package PCARequirements {
           EC11::ec11_2_control_panel meta SysML::Usage,
           EC11::ec11_2_clinician_console meta SysML::Usage,
           EC12::ec12_2_control_panel meta SysML::Usage,
-          EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
+          EC12::ec12_2_clinician_console meta SysML::Usage, EC13::ec13_2 meta SysML::Usage,
           EC19::s1 meta SysML::Usage, EC20::ec20_2 meta SysML::Usage,
           EC21::ec21_2 meta SysML::Usage);
       }
@@ -1101,7 +1102,7 @@ package PCARequirements {
           EC11::ec11_2_control_panel meta SysML::Usage,
           EC11::ec11_2_clinician_console meta SysML::Usage,
           EC12::ec12_2_control_panel meta SysML::Usage,
-          EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
+          EC12::ec12_2_clinician_console meta SysML::Usage, EC13::ec13_2 meta SysML::Usage,
           EC19::s1 meta SysML::Usage, EC20::ec20_2 meta SysML::Usage,
           EC21::ec21_2 meta SysML::Usage);
       }
@@ -1125,7 +1126,7 @@ package PCARequirements {
           EC11::ec11_2_control_panel meta SysML::Usage,
           EC11::ec11_2_clinician_console meta SysML::Usage,
           EC12::ec12_2_control_panel meta SysML::Usage,
-          EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
+          EC12::ec12_2_clinician_console meta SysML::Usage, EC13::ec13_2 meta SysML::Usage,
           EC19::s1 meta SysML::Usage, EC20::ec20_2 meta SysML::Usage,
           EC21::ec21_2 meta SysML::Usage);
       }
@@ -1225,7 +1226,7 @@ package PCARequirements {
       // (no UC or EC specific to logging)
       @Satisfies {
         steps = (EC2::ec2_3 meta SysML::Usage, EC2::ec2_5_approved meta SysML::Usage,
-          EC2::ec2_5_rejected meta SysML::Usage, EC13::s4 meta SysML::Usage);
+          EC2::ec2_5_rejected meta SysML::Usage, EC13::ec13_4 meta SysML::Usage);
       }
       require time_stamp;
       require log_retention;
@@ -1239,7 +1240,7 @@ package PCARequirements {
         steps = (EC1::ec1_3 meta SysML::Usage, EC3::s4 meta SysML::Usage, EC4::s3 meta SysML::Usage,
           EC5::s3 meta SysML::Usage, EC6::ec6_3 meta SysML::Usage, EC7::ec7_4 meta SysML::Usage,
           EC8::ec8_3 meta SysML::Usage, EC9::s4 meta SysML::Usage, EC10::s4 meta SysML::Usage,
-          EC11::s4 meta SysML::Usage, EC12::s4 meta SysML::Usage, EC13::s4 meta SysML::Usage,
+          EC11::s4 meta SysML::Usage, EC12::s4 meta SysML::Usage, EC13::ec13_4 meta SysML::Usage,
           EC19::s3 meta SysML::Usage, EC20::ec20_4 meta SysML::Usage,
           EC21::ec21_4 meta SysML::Usage);
       }
@@ -1299,7 +1300,7 @@ package PCARequirements {
           EC11::ec11_2_control_panel meta SysML::Usage,
           EC11::ec11_2_clinician_console meta SysML::Usage,
           EC12::ec12_2_control_panel meta SysML::Usage,
-          EC12::ec12_2_clinician_console meta SysML::Usage, EC13::s2 meta SysML::Usage,
+          EC12::ec12_2_clinician_console meta SysML::Usage, EC13::ec13_2 meta SysML::Usage,
           EC19::s1 meta SysML::Usage, EC20::ec20_2 meta SysML::Usage,
           EC21::ec21_2 meta SysML::Usage);
       }

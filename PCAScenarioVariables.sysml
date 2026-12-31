@@ -106,7 +106,7 @@ package PCAScenarioVariables {
     enum Reservoir_Empty { doc /* EC21 */ }
     enum Over_Flow { doc /* EC7 */ }
     enum External { doc /* UC4 */ }
-    enum Maximum_Dose { doc /* EC13, already handled in UC2 or UC3 */ }
+    enum Maximum_Dose { doc /* EC13, from UC2, UC3 or the basal rate */ }
     enum Reservoir_Low { doc /* EC20 */ }
     enum Under_Flow { doc /* EC8 */ }
     enum Network_Failure { doc /* EC18 */ }
@@ -257,10 +257,14 @@ package PCAScenarioVariables {
     attribute clinician_bolus_request : Boolean {
       doc /* the event clinician_request_bolus at the control panel (UI_Thread) */
     }
-    attribute maximum_safe_dose : Boolean =
-        iPCA_Assertions::MAX_DOSE_INFUSED or iPCA_Assertions::BOLUS_WITHHELD {
-      doc /* the event at_max_drug_per_hour (Max_Drug_Per_Hour_Watcher), max_dose_warning at
-        * Alarm_Thread, or bolus_withheld (Patient_Bolus_Checker) */
+    attribute maximum_safe_dose : Boolean = iPCA_Assertions::MAX_DOSE_INFUSED {
+      doc /* the maximum drug per hour is reached:  the event at_max_drug_per_hour
+        * (Max_Drug_Per_Hour_Watcher), max_dose_warning at Alarm_Thread (EC13) */
+    }
+    attribute bolus_withheld : Boolean = iPCA_Assertions::BOLUS_WITHHELD {
+      doc /* a patient's bolus would pass the maximum, and is not begun:  the event bolus_withheld
+        * (Patient_Bolus_Checker), which only warns (R4.2.0(5);  apart from maximum_safe_dose since
+        * 2026-12-31) */
     }
     attribute stop_button : Boolean {
       doc /* the event stop_button_pressed at the control panel (UI_Thread, Boss_Thread) */

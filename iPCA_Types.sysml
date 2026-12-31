@@ -300,6 +300,7 @@ package iPCA_Types {
     enum Start_Pressed { doc /* while infusing:  resumes only from a KVO rate commanded over the network */ }
     enum Reservoir_Low { doc /* EC20, added, as the next, 2026-12-30 */ }
     enum Reservoir_Empty { doc /* EC21:  the infusion ends */ }
+    enum Maximum_Dose_Reached { doc /* EC13, added 2026-12-31 */ }
     enum Infusion_Ended { doc /* stop pressed again after a stop */ }
     enum Failure_Acknowledged { doc /* the stop button, pressed after a failure, ends the infusion */ }
     enum Failure_Timed_Out { doc /* nobody pressed stop after a failure:  the infusion ends */ }

@@ -533,7 +533,8 @@ package PCAVerification {
         * at each sample, until the pump goes to the KVO rate.
         * Proved:  Max_Drug_Per_Hour_Watcher warns when the drug infused in the last hour, sampled
         * each second, has reached the prescribed limit;  on the maximum dose warning Alarm_Thread
-        * asks for the KVO rate, which Rate_Controller then commands. Patient_Bolus_Checker
+        * asks for the KVO rate, which Rate_Controller then commands;  Boss_Thread, told of the limit
+        * too, never resumes the infusion after it. Patient_Bolus_Checker
         * withholds a bolus that would take the hour's total past the limit. What the KVO rate
         * adds once the limit is reached is allowed (R4.2.0(5), decided 2026-12-29), and does not
         * count against the criterion. */
@@ -549,7 +550,8 @@ package PCAVerification {
           "Values.pom_reaches",
           "AT.AT_correct",
           "PCA.PCA_correct",
-          "HazardsAnswered.slows_within");
+          "HazardsAnswered.slows_within",
+          "PowerOn.never_resumes_after_max_dose");
       attribute :>> po = ("PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::at_max",
           "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::near_max",
           "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::fill",

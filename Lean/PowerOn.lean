@@ -22,6 +22,8 @@ Boss_Thread (`BT.lean`) leads the clinician through use case UC1, and tells Rate
   the use case waits for had come (`needs`):  the power-on self-test done, the clinician's, patient's and
   prescription's authentication passed, the prescription found okay, the door closed and then 20 s to
   attach the tube, 'start' to prime, 'stop', and 'start' to infuse;
+- `never_resumes_after_max_dose`:  once told of the maximum drug per hour (EC13), Boss_Thread is never
+  again infusing, or where the start button would resume;
 - `infuses_only_after`:  Rate_Controller, in every run from `powerOn`, infuses only if a prescription came
   first, both bolus rates were above 0, and it has since primed and been told to infuse;
 - `begin_infusion_reaches` .. `end_flushing_reaches`:  what Boss_Thread sends on those steps, and on the
@@ -88,8 +90,8 @@ def needs (e : BT.Env) (t : Time) : BT.Trans → Prop
   | .UC1_9c | .EC24_check_okay => Hears e e.prescription_okay t
   | .UC1_10 => Hears e e.door_closed t
   | .UC1_11 => TimedOut {e.door_closed} (20.0 : ℝ) t
-  | .UC1_12 | .UC1_15 | .UC7 | .UC5 => Hears e e.start_button_pressed t
-  | .UC1_13 | .UC1_16 | .UC8_5 => Hears e e.stop_button_pressed t
+  | .UC1_12 | .UC1_15 | .UC7 | .UC5 | .EC13_start => Hears e e.start_button_pressed t
+  | .UC1_13 | .UC1_16 | .UC8_5 | .EC13_stop => Hears e e.stop_button_pressed t
   | .UC8_4 => Hears e e.flush_button_pressed t
   | .UC1_3_rescan => TimedOut {e.do_scan} (60.0 : ℝ) t
   | .EC24_wristband_pause | .EC24_label_pause | .EC24_vial_pause | .EC24_prime_pause
@@ -97,8 +99,9 @@ def needs (e : BT.Env) (t : Time) : BT.Trans → Prop
   | .EC24_check_pause => TimedOut {e.check_prescription} (180.0 : ℝ) t
   | .EC24_wristband_resume | .EC24_label_resume | .EC24_check_resume | .EC24_vial_resume
   | .EC24_prime_resume | .EC24_needle_resume => Hears e e.authentication_pass t
-  | .EC20 => Hears e e.low_reservoir t
-  | .EC21 => Hears e e.empty_reservoir t
+  | .EC20 | .EC13_low => Hears e e.low_reservoir t
+  | .EC21 | .EC13_empty => Hears e e.empty_reservoir t
+  | .EC13 | .EC13_after_stop => Hears e e.at_max_drug_per_hour t
   | _ => True
 
 variable {e : BT.Env} {ep : PCA.Env}
@@ -164,6 +167,36 @@ theorem only_way {n : ℕ} (r : Run (BT.machine e) n) (h0 : r.state 0 = .UC1_1_p
   obtain ⟨f, h1, h2⟩ := so_far r h0 i hi 16 (by rw [h]; rfl)
   exact ⟨f, fun k hk => ⟨(h1 k hk).1, (h1 k hk).2,
     needs_of (r.taken (f k) (lt_of_lt_of_le (h1 k hk).1 hi))⟩, h2⟩
+
+/-! ## The maximum drug per hour ends the infusion -/
+
+/-- Boss_Thread's states once the infusion is over, or, the maximum drug per hour reached, will be when the
+stop button is pressed (EC13). -/
+def ending : BT.State → Prop
+  | .EC13_KVO_until_stop | .UC1_17_display_remove_needle | .UC1_17_remove_needle
+  | .UC8_2_display_replace_vial | .UC8_5_flushing | .UC1_18_display_remove_vial
+  | .UC1_19_display_turn_off_pump | .Power_Down => True
+  | _ => False
+
+theorem ending_stays (τ : BT.Trans) (h : ending (BT.source τ)) : ending (BT.target τ) := by
+  cases τ <;> first | trivial | exact h.elim
+
+/-- **No infusion after the maximum dose.**  Once told of it (EC13), Boss_Thread is never again infusing, or
+stopped where the start button would resume, for the rest of the run:  the start button, at the KVO rate
+or after the stop, resumes nothing. -/
+theorem never_resumes_after_max_dose {n : ℕ} (r : Run (BT.machine e) n) {i j : ℕ} (hij : i ≤ j)
+    (hj : j ≤ n) (h : r.state i = .EC13_KVO_until_stop) :
+    r.state j ≠ .UC1_15_continue_basal ∧ r.state j ≠ .UC1_16_stop_button_pressed := by
+  have hk : ending (r.state j) := by
+    induction j, hij using Nat.le_induction with
+    | base => rw [h]; trivial
+    | succ k _ ih =>
+      have hk : k < n := hj
+      have hs : BT.source (r.step k) = r.state k := r.source_step k hk
+      have ht : BT.target (r.step k) = r.state (k + 1) := r.target_step k hk
+      rw [← ht]
+      exact ending_stays _ (by rw [hs]; exact ih hk.le)
+  constructor <;> intro hs <;> rw [hs] at hk <;> exact hk
 
 /-! ## What it tells Rate_Controller -/
 

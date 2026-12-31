@@ -56,13 +56,14 @@ package BossConformance {
   @At about Boss::EC24_needle { node = UC1::ec24_needle meta SysML::Usage; }
   @At about Boss::UC1_15_continue_basal {
     node = UC1::uc1_15 meta SysML::Usage;
-    // an error (but a low or an empty reservoir, EC20 and EC21), a patient's or a clinician's
+    // an error (but the maximum dose, EC13, a low or an empty reservoir, EC20 and EC21), a patient's or a clinician's
     // bolus:  Rate_Controller, Alarm_Thread, Patient_Bolus_Checker
     elsewhere = (UC1::exceptions meta SysML::Usage,
       UC1::uc2 meta SysML::Usage,
       UC1::uc3 meta SysML::Usage);
   }
   @At about Boss::UC1_16_stop_button_pressed { node = UC1::resume_after_stop meta SysML::Usage; }
+  @At about Boss::EC13_KVO_until_stop { node = UC1::ec13 meta SysML::Usage; }
   @At about Boss::UC1_17_display_remove_needle { node = UC1::uc1_17 meta SysML::Usage; }
   @At about Boss::UC1_17_remove_needle { node = UC1::uc1_17 meta SysML::Usage; }
   @At about Boss::UC8_2_display_replace_vial { node = UC1::uc8 meta SysML::Usage; }
@@ -276,6 +277,21 @@ package BossConformance {
       UC1::ec21 meta SysML::Usage);
     means = "vars.error_detected and vars.hazard == Hazard::Reservoir_Empty";
   }
+  @Takes about Boss::EC13 {
+    doc /* Max_Drug_Per_Hour_Watcher's at_max_drug_per_hour:  Boss_Thread logs it, and waits for the stop
+      * button;  Alarm_Thread, told of it too, carries out the rest of ec13 */
+    steps = UC1::uc1_15 meta SysML::Usage;
+    means = "vars.error_detected and vars.hazard == Hazard::Maximum_Dose";
+  }
+  @Takes about Boss::EC13_stop {
+    steps = (UC1::ec13 meta SysML::Usage,
+      UC1::uc1_16 meta SysML::Usage);
+    means = "not vars.resume_infusion";
+  }
+  @Takes about Boss::EC13_start;
+  @Takes about Boss::EC13_low;
+  @Takes about Boss::EC13_empty;
+  @Takes about Boss::EC13_after_stop { means = "not vars.resume_infusion"; }
   @Takes about Boss::UC7 {
     steps = (UC1::uc7 meta SysML::Usage,
       UC1::uc1_14 meta SysML::Usage);
@@ -466,13 +482,21 @@ package BossConformance {
     states = Boss::UC1_15_continue_basal meta SysML::Usage;
     transitions = (Boss::UC1_16 meta SysML::Usage,
       Boss::UC5 meta SysML::Usage,
+      Boss::EC13 meta SysML::Usage,
       Boss::EC20 meta SysML::Usage,
       Boss::EC21 meta SysML::Usage);
+  }
+  @CarriedOutBy about UC1::ec13 {
+    states = Boss::EC13_KVO_until_stop meta SysML::Usage;
+    transitions = Boss::EC13_stop meta SysML::Usage;
   }
   @CarriedOutBy about UC1::ec20 { transitions = Boss::EC20 meta SysML::Usage; }
   @CarriedOutBy about UC1::ec21 { transitions = Boss::EC21 meta SysML::Usage; }
   @CarriedOutBy about UC1::uc5 { transitions = Boss::UC5 meta SysML::Usage; }
-  @CarriedOutBy about UC1::uc1_16 { transitions = Boss::UC1_16 meta SysML::Usage; }
+  @CarriedOutBy about UC1::uc1_16 {
+    transitions = (Boss::UC1_16 meta SysML::Usage,
+      Boss::EC13_stop meta SysML::Usage);
+  }
   @CarriedOutBy about UC1::resume_after_stop {
     states = Boss::UC1_16_stop_button_pressed meta SysML::Usage;
   }

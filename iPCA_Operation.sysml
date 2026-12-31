@@ -961,6 +961,8 @@ package iPCA_Operation {
     interface blr : EventConnection connect reservoir_tracker.low_reservoir to boss.low_reservoir;
     interface ber : EventConnection
         connect reservoir_tracker.empty_reservoir to boss.empty_reservoir;
+    //the maximum drug per hour (EC13, 2026-12-31), to the boss too
+    connection bmx connect max_drug_watcher.at_max_drug_per_hour to boss.at_max_drug_per_hour;
     interface bdr : EventDataConnectionIn
         connect cp_bolus_duration to rate_controller.cp_bolus_duration;
     //a clinician's bolus refused:  to the control panel

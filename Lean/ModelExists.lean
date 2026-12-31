@@ -879,6 +879,7 @@ noncomputable def bossEnv : BT.Env :=
     hard_limit_violated := port h never no, reject_soft_limit_exception := port h never no,
     check_prescription := port h never no, door_closed := port h never no,
     start_button_pressed := port h never no, flush_button_pressed := port h never no,
+    at_max_drug_per_hour := port h never no,
     turn_off := port h never no, display_message := port h never no, sound_type := port h never no,
     do_scan := port h never no, end_priming := port h never no, priming_failure := port h never no,
     halt_infusion := port h never no, begin_flushing := port h never no,

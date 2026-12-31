@@ -12,8 +12,9 @@ package PCAAssurance {
    * description;  an element whose title begins with an identifier (Claim 2.2.A, Strategy 2.2.A,
    * Rationale 2.2.A, #D2.2.1) has that as its short name (C2.2.A, S2.2.A, R2.2.A, D2.2.1).  A
    * claim supported by evidence alone is a fact;  a claim with no support is one the argument has
-   * yet to support;  a counter-strategy has isCounter true.  The case's subject is the pump,
-   * 'PCA_Pump_System.i', in its context, 'Open_PCA_Context.i'.  PREMIS puts Claim 0 under the
+   * yet to support;  a counter-strategy has isCounter true.  The case is a case def, not a usage of
+   * the package (2026-12-30), so that it is about one pump, its subject, 'PCA_Pump_System.i', in its
+   * context, 'Open_PCA_Context.i'.  PREMIS puts Claim 0 under the
    * information "An argument that ...":  here it is the case's goal, beside that information.  A
    * PREMIS link (a reference used again) is a ref bound to the reference it links.  Unless a
    * reference says otherwise, its evidence is in the repository NOR-STA SVN PCAPAC.
@@ -55,7 +56,7 @@ package PCAAssurance {
 
   private import AssurancePremis::*;
 
-  case <OpenPCAPump> 'Open PCA Pump Assurance Case' : AssuranceCase {
+  case def <OpenPCAPump> 'Open PCA Pump Assurance Case' :> AssuranceCase {
     doc
     /*
      * This assurance case was created to be part of exemplary medical device design artifacts,

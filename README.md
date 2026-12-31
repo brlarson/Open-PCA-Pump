@@ -16,6 +16,7 @@ components carries what its receiver assumes.
 | `PCASpecifications.sysml` | Each formal specification (`@Assert`) with the requirement it expresses, the part or port that implements it, and the theorems that prove it. |
 | `PCAVerification.sysml` | How each numbered requirement is to be verified:  one or more cases of the SFS library's Verification Capture Point (`VCP`), with the criterion that decides each, and the theorems and proof obligations that bear on it. The tests, inspections and demonstrations have not been done. |
 | `iPCA_Error_Model.sysml`, `Hazards/` | What can fail in the pump and what comes of it, in place of the AADL model's EMV2 annexes, and the functional hazard assessment, failure modes and effects analysis and fault trees that `python3 Hazards/analyze.py` derives from it (`Hazards/README.md`). Not reviewed by a clinician or risk manager, and no probabilities:  the model's failure rates are arbitrary. |
+| `FINDINGS.md` | The errors that linking these artifacts to each other found, how each was found, and what was done. |
 | `PCAAssurance.sysml`, `PREMIS/` | The assurance case, using SFS-library's `AssurancePremis`, and the export from Argevide's PREMIS it began as (see `PREMIS/README.md`). |
 | `BossConformance.sysml` | How the Boss thread's state machine follows the Normal Operation use case. |
 | `UCM/pca.jucm` | The use case maps. |

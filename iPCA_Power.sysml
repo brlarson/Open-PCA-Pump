@@ -142,6 +142,7 @@ package iPCA_Power {
   //R6.3.0(5) battery failure alarm
   //R6.3.0(6): voltage out-of-range warning
   #blackbox part def Power_Control :> Device {
+    attribute props : iPCA_Properties::iPCA_Properties { doc /* the pump's properties */ }
     //the battery control is expected to measure battery voltage and current
     //these are modeled as if the values come from the physical battery
     port Battery_Voltage : Physical_Types::'~VoltagePort' {
@@ -205,8 +206,8 @@ package iPCA_Power {
     }
     //power bus
     port p_bus : RequiresBusAccess { in ref :>> type : iPCA_Buses::Power_Bus; }
-    attribute :>> Period = iPCA_Properties::Battery_Measurement_Period;
-    attribute period_s : Domain::DurationInSeconds = iPCA_Properties::Battery_Measurement_Period_s { doc /* Period, in
+    attribute :>> Period = props.Battery_Measurement_Period;
+    attribute period_s : Domain::DurationInSeconds = props.Battery_Measurement_Period_s { doc /* Period, in
         * seconds */ }
 
     @Assert{n="AXIOM_RBT"; f="<< AXIOM_RBT : : I[[Power_Control::remaining_btty_time,now]] = "+
@@ -262,39 +263,39 @@ package iPCA_Power {
             then remaining;
           action defective {
             first start;
-            then if Battery_Voltage.itm.value < iPCA_Properties::Defective_Battery_Voltage {
+            then if Battery_Voltage.itm.value < props.Defective_Battery_Voltage {
               send new AadlEvent() via Defective_Battery;
             }
             then done;
           }
           action low {
             first start;
-            then if Battery_Voltage.itm.value < iPCA_Properties::Low_Battery_Voltage and
-                Battery_Voltage.itm.value >= iPCA_Properties::Defective_Battery_Voltage {
+            then if Battery_Voltage.itm.value < props.Low_Battery_Voltage and
+                Battery_Voltage.itm.value >= props.Defective_Battery_Voltage {
               send new AadlEvent() via low_battery_warning;
             }
             then done;
           }
           action out_of_range {
             first start;
-            then if Power_Voltage.itm.value < iPCA_Properties::Minimum_Power_Voltage or
-                Power_Voltage.itm.value > iPCA_Properties::Maximum_Power_Voltage {
+            then if Power_Voltage.itm.value < props.Minimum_Power_Voltage or
+                Power_Voltage.itm.value > props.Maximum_Power_Voltage {
               send new AadlEvent() via voltage_oor;
             }
             then done;
           }
           action failed {
             first start;
-            then if Power_Voltage.itm.value < iPCA_Properties::Power_Failure_Voltage {
+            then if Power_Voltage.itm.value < props.Power_Failure_Voltage {
               send new AadlEvent() via supply_failure;
             }
             then done;
           }
           action neither {
             first start;
-            then if Battery_Voltage.itm.value < iPCA_Properties::Defective_Battery_Voltage and
-                (Power_Voltage.itm.value < iPCA_Properties::Minimum_Power_Voltage or
-                Power_Voltage.itm.value > iPCA_Properties::Maximum_Power_Voltage) {
+            then if Battery_Voltage.itm.value < props.Defective_Battery_Voltage and
+                (Power_Voltage.itm.value < props.Minimum_Power_Voltage or
+                Power_Voltage.itm.value > props.Maximum_Power_Voltage) {
               send new AadlEvent() via no_power;
             }
             then done;

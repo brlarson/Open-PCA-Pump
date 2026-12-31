@@ -1646,6 +1646,7 @@ package iPCA_Safety_Subsystem {
   }
 
   #whitebox part def 'Alarm_Signal_Thread.i' :> Alarm_Signal_Thread {
+    attribute props : iPCA_Properties::iPCA_Properties { doc /* the pump's properties */ }
     state Alarm_Signal_Thread_States : StateMachine {
       state powerOn : InitialState;
       state sounding : CompleteState {  /* alarm signals sound */
@@ -1827,7 +1828,7 @@ package iPCA_Safety_Subsystem {
 
       transition pause_ends : DispatchTransition  // the pause ends (R5.4.3(5))
         first paused
-        if Timeout(alarm_signals, iPCA_Properties::Alarm_Pause_Duration_s)
+        if Timeout(alarm_signals, props.Alarm_Pause_Duration_s)
         do action {
           first start;
           then assign choice := iPCA_Types::AlarmInactivation::On {
@@ -1986,6 +1987,7 @@ package iPCA_Safety_Subsystem {
   }
 
   #whitebox part def 'Alert_Sequence_Watcher.i' :> Alert_Sequence_Watcher {
+    attribute props : iPCA_Properties::iPCA_Properties { doc /* the pump's properties */ }
     state Alert_Sequence_Watcher_States : StateMachine {
       state powerOn : InitialState;
       state watching : CompleteState;  /* for an alarm or a warning */
@@ -2107,7 +2109,7 @@ package iPCA_Safety_Subsystem {
 
       transition third : Transition  // the third in the period:  stop the pump
         first ended
-        if seconds(localClock.currentTime) - one_before <= iPCA_Properties::Alert_Sequence_Period_s
+        if seconds(localClock.currentTime) - one_before <= props.Alert_Sequence_Period_s
         do action {
           first start;
           then send new AadlEvent() via alert_stop_start {
@@ -2122,7 +2124,7 @@ package iPCA_Safety_Subsystem {
 
       transition fewer : Transition
         first ended
-        if seconds(localClock.currentTime) - one_before > iPCA_Properties::Alert_Sequence_Period_s
+        if seconds(localClock.currentTime) - one_before > props.Alert_Sequence_Period_s
         do action {
           first start;
           then assign one_before := latest {
@@ -2145,7 +2147,7 @@ package iPCA_Safety_Subsystem {
 
       transition third_alerted : Transition  // the third in the period:  stop the pump
         first ended_alerted
-        if seconds(localClock.currentTime) - one_before <= iPCA_Properties::Alert_Sequence_Period_s
+        if seconds(localClock.currentTime) - one_before <= props.Alert_Sequence_Period_s
         do action {
           first start;
           then send new AadlEvent() via alert_stop_start {
@@ -2160,7 +2162,7 @@ package iPCA_Safety_Subsystem {
 
       transition fewer_alerted : Transition
         first ended_alerted
-        if seconds(localClock.currentTime) - one_before > iPCA_Properties::Alert_Sequence_Period_s
+        if seconds(localClock.currentTime) - one_before > props.Alert_Sequence_Period_s
         do action {
           first start;
           then assign one_before := latest {
@@ -2181,6 +2183,7 @@ package iPCA_Safety_Subsystem {
   //R5.4.0(7) square bolus under-infusion warning
   //check for flow rate errors
   #blackbox part def Flow_Rate_Checker :> Thread {
+    attribute props : iPCA_Properties::iPCA_Properties { doc /* the pump's properties */ }
     //flow information
     port infusion_flow_rate : iPCA_Types::'~FlowRatePort' {
       doc /* intended */
@@ -2222,8 +2225,8 @@ package iPCA_Safety_Subsystem {
         "true >>";}
     }
     attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Periodic);
-    attribute :>> Period = iPCA_Properties::PCA_Period;
-    attribute period_s : Domain::DurationInSeconds = iPCA_Properties::PCA_Period_s { doc /* Period, in seconds */ }
+    attribute :>> Period = props.PCA_Period;
+    attribute period_s : Domain::DurationInSeconds = props.PCA_Period_s { doc /* Period, in seconds */ }
   }
 
   #whitebox part def 'Flow_Rate_Checker.i' :> Flow_Rate_Checker {
@@ -2455,8 +2458,8 @@ package iPCA_Safety_Subsystem {
       transition too_much : Transition  // the flow is over tolerance
         first count
         if downstream_flow_rate.itm.value >
-          last_setting + (iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance +
-            last_setting * iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance)
+          last_setting + (props.Commanded_Drug_Flow_Rate_Tolerance +
+            last_setting * props.Measured_Drug_Flow_Rate_Tolerance)
         do action {
           first start;
           then assign num_settled := num_settled + 1 {
@@ -2483,8 +2486,8 @@ package iPCA_Safety_Subsystem {
       transition too_little : Transition  // the flow is under tolerance
         first count
         if downstream_flow_rate.itm.value <
-          last_setting - (iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance +
-            last_setting * iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance)
+          last_setting - (props.Commanded_Drug_Flow_Rate_Tolerance +
+            last_setting * props.Measured_Drug_Flow_Rate_Tolerance)
         do action {
           first start;
           then assign num_settled := num_settled + 1 {
@@ -2511,11 +2514,11 @@ package iPCA_Safety_Subsystem {
       transition in_tolerance : Transition  // the flow is in tolerance
         first count
         if downstream_flow_rate.itm.value <=
-          last_setting + (iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance +
-            last_setting * iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance) and
+          last_setting + (props.Commanded_Drug_Flow_Rate_Tolerance +
+            last_setting * props.Measured_Drug_Flow_Rate_Tolerance) and
           downstream_flow_rate.itm.value >=
-          last_setting - (iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance +
-            last_setting * iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance)
+          last_setting - (props.Commanded_Drug_Flow_Rate_Tolerance +
+            last_setting * props.Measured_Drug_Flow_Rate_Tolerance)
         do action {
           first start;
           then assign num_settled := num_settled + 1 {
@@ -2573,9 +2576,9 @@ package iPCA_Safety_Subsystem {
 
       transition basal_over : Transition
         first judge_basal
-        if num_over > iPCA_Properties::Basal_Flow_Periods + 1 or
-          (num_settled > iPCA_Properties::Flow_Settling_Periods and num_over > 0 and
-          downstream_flow_rate.itm.value > last_setting * iPCA_Properties::Free_Flow_Factor)
+        if num_over > props.Basal_Flow_Periods + 1 or
+          (num_settled > props.Flow_Settling_Periods and num_over > 0 and
+          downstream_flow_rate.itm.value > last_setting * props.Free_Flow_Factor)
         do action {
           first start;
           then send new AadlEvent() via basal_overinfusion;
@@ -2585,10 +2588,10 @@ package iPCA_Safety_Subsystem {
 
       transition basal_under : Transition
         first judge_basal
-        if num_under > iPCA_Properties::Basal_Flow_Periods + 1 or
-          (num_settled > iPCA_Properties::Flow_Settling_Periods and downstream_flow_rate.itm.value -
-            iPCA_Properties::Least_Measured_Flow_Rate <= 0.0 [SI::mL/SI::h] and
-          last_setting - iPCA_Properties::Least_Measured_Flow_Rate * 2 >
+        if num_under > props.Basal_Flow_Periods + 1 or
+          (num_settled > props.Flow_Settling_Periods and downstream_flow_rate.itm.value -
+            props.Least_Measured_Flow_Rate <= 0.0 [SI::mL/SI::h] and
+          last_setting - props.Least_Measured_Flow_Rate * 2 >
             0.0 [SI::mL/SI::h])
         do action {
           first start;
@@ -2599,21 +2602,21 @@ package iPCA_Safety_Subsystem {
 
       transition basal_well : Transition
         first judge_basal
-        if num_over <= iPCA_Properties::Basal_Flow_Periods + 1 and
-          num_under <= iPCA_Properties::Basal_Flow_Periods + 1 and
-          (num_settled <= iPCA_Properties::Flow_Settling_Periods or
-            ((num_over == 0 or downstream_flow_rate.itm.value <= last_setting * iPCA_Properties::Free_Flow_Factor) and
+        if num_over <= props.Basal_Flow_Periods + 1 and
+          num_under <= props.Basal_Flow_Periods + 1 and
+          (num_settled <= props.Flow_Settling_Periods or
+            ((num_over == 0 or downstream_flow_rate.itm.value <= last_setting * props.Free_Flow_Factor) and
               (downstream_flow_rate.itm.value -
-                  iPCA_Properties::Least_Measured_Flow_Rate > 0.0 [SI::mL/SI::h] or
-                last_setting - iPCA_Properties::Least_Measured_Flow_Rate * 2 <=
+                  props.Least_Measured_Flow_Rate > 0.0 [SI::mL/SI::h] or
+                last_setting - props.Least_Measured_Flow_Rate * 2 <=
                   0.0 [SI::mL/SI::h])))
         then no_fault;
 
       transition bolus_over : Transition
         first judge_bolus
-        if num_over > iPCA_Properties::Patient_Bolus_Flow_Periods + 1 or
-          (num_settled > iPCA_Properties::Flow_Settling_Periods and num_over > 0 and
-          downstream_flow_rate.itm.value > last_setting * iPCA_Properties::Free_Flow_Factor)
+        if num_over > props.Patient_Bolus_Flow_Periods + 1 or
+          (num_settled > props.Flow_Settling_Periods and num_over > 0 and
+          downstream_flow_rate.itm.value > last_setting * props.Free_Flow_Factor)
         do action {
           first start;
           then send new AadlEvent() via bolus_overinfusion;
@@ -2623,10 +2626,10 @@ package iPCA_Safety_Subsystem {
 
       transition bolus_under : Transition
         first judge_bolus
-        if num_under > iPCA_Properties::Patient_Bolus_Flow_Periods + 1 or
-          (num_settled > iPCA_Properties::Flow_Settling_Periods and downstream_flow_rate.itm.value -
-            iPCA_Properties::Least_Measured_Flow_Rate <= 0.0 [SI::mL/SI::h] and
-          last_setting - iPCA_Properties::Least_Measured_Flow_Rate * 2 >
+        if num_under > props.Patient_Bolus_Flow_Periods + 1 or
+          (num_settled > props.Flow_Settling_Periods and downstream_flow_rate.itm.value -
+            props.Least_Measured_Flow_Rate <= 0.0 [SI::mL/SI::h] and
+          last_setting - props.Least_Measured_Flow_Rate * 2 >
             0.0 [SI::mL/SI::h])
         do action {
           first start;
@@ -2637,21 +2640,21 @@ package iPCA_Safety_Subsystem {
 
       transition bolus_well : Transition
         first judge_bolus
-        if num_over <= iPCA_Properties::Patient_Bolus_Flow_Periods + 1 and
-          num_under <= iPCA_Properties::Patient_Bolus_Flow_Periods + 1 and
-          (num_settled <= iPCA_Properties::Flow_Settling_Periods or
-            ((num_over == 0 or downstream_flow_rate.itm.value <= last_setting * iPCA_Properties::Free_Flow_Factor) and
+        if num_over <= props.Patient_Bolus_Flow_Periods + 1 and
+          num_under <= props.Patient_Bolus_Flow_Periods + 1 and
+          (num_settled <= props.Flow_Settling_Periods or
+            ((num_over == 0 or downstream_flow_rate.itm.value <= last_setting * props.Free_Flow_Factor) and
               (downstream_flow_rate.itm.value -
-                  iPCA_Properties::Least_Measured_Flow_Rate > 0.0 [SI::mL/SI::h] or
-                last_setting - iPCA_Properties::Least_Measured_Flow_Rate * 2 <=
+                  props.Least_Measured_Flow_Rate > 0.0 [SI::mL/SI::h] or
+                last_setting - props.Least_Measured_Flow_Rate * 2 <=
                   0.0 [SI::mL/SI::h])))
         then no_fault;
 
       transition square_bolus_over : Transition
         first judge_square_bolus
-        if num_over > iPCA_Properties::Clinician_Bolus_Flow_Periods + 1 or
-          (num_settled > iPCA_Properties::Flow_Settling_Periods and num_over > 0 and
-          downstream_flow_rate.itm.value > last_setting * iPCA_Properties::Free_Flow_Factor)
+        if num_over > props.Clinician_Bolus_Flow_Periods + 1 or
+          (num_settled > props.Flow_Settling_Periods and num_over > 0 and
+          downstream_flow_rate.itm.value > last_setting * props.Free_Flow_Factor)
         do action {
           first start;
           then send new AadlEvent() via square_bolus_overinfusion;
@@ -2661,10 +2664,10 @@ package iPCA_Safety_Subsystem {
 
       transition square_bolus_under : Transition
         first judge_square_bolus
-        if num_under > iPCA_Properties::Clinician_Bolus_Flow_Periods + 1 or
-          (num_settled > iPCA_Properties::Flow_Settling_Periods and downstream_flow_rate.itm.value -
-            iPCA_Properties::Least_Measured_Flow_Rate <= 0.0 [SI::mL/SI::h] and
-          last_setting - iPCA_Properties::Least_Measured_Flow_Rate * 2 >
+        if num_under > props.Clinician_Bolus_Flow_Periods + 1 or
+          (num_settled > props.Flow_Settling_Periods and downstream_flow_rate.itm.value -
+            props.Least_Measured_Flow_Rate <= 0.0 [SI::mL/SI::h] and
+          last_setting - props.Least_Measured_Flow_Rate * 2 >
             0.0 [SI::mL/SI::h])
         do action {
           first start;
@@ -2675,13 +2678,13 @@ package iPCA_Safety_Subsystem {
 
       transition square_bolus_well : Transition
         first judge_square_bolus
-        if num_over <= iPCA_Properties::Clinician_Bolus_Flow_Periods + 1 and
-          num_under <= iPCA_Properties::Clinician_Bolus_Flow_Periods + 1 and
-          (num_settled <= iPCA_Properties::Flow_Settling_Periods or
-            ((num_over == 0 or downstream_flow_rate.itm.value <= last_setting * iPCA_Properties::Free_Flow_Factor) and
+        if num_over <= props.Clinician_Bolus_Flow_Periods + 1 and
+          num_under <= props.Clinician_Bolus_Flow_Periods + 1 and
+          (num_settled <= props.Flow_Settling_Periods or
+            ((num_over == 0 or downstream_flow_rate.itm.value <= last_setting * props.Free_Flow_Factor) and
               (downstream_flow_rate.itm.value -
-                  iPCA_Properties::Least_Measured_Flow_Rate > 0.0 [SI::mL/SI::h] or
-                last_setting - iPCA_Properties::Least_Measured_Flow_Rate * 2 <=
+                  props.Least_Measured_Flow_Rate > 0.0 [SI::mL/SI::h] or
+                last_setting - props.Least_Measured_Flow_Rate * 2 <=
                   0.0 [SI::mL/SI::h])))
         then no_fault;
 

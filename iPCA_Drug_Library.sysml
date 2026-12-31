@@ -161,6 +161,7 @@ package iPCA_Drug_Library {
 
   //this represents the thread implementation that stores & retreives drug Library
   #whitebox part def 'Drug_Library_Thread.i' :> Drug_Library_Thread {
+    attribute props : iPCA_Properties::iPCA_Properties { doc /* the pump's properties */ }
     state Drug_Library_Thread_States : StateMachine {
       doc
       /*
@@ -234,7 +235,7 @@ package iPCA_Drug_Library {
               "= 0 >>";} }
           // look through all records in the drug library
           then while dc != (dl.records#(k + 1)).code and
-              iPCA_Properties::Drug_Library_Size - k > 0 {
+              props.Drug_Library_Size - k > 0 {
             @Assert{k=AssertKind::invariant; f="<< INVW() and "+
               "valNat(I[[Drug_Library_Thread::k,now]]) <= "+
               "valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) >>";
@@ -255,7 +256,7 @@ package iPCA_Drug_Library {
                 "I[[the_drug_record::itm::value::code,now]] = "+
                 "I[[iPCA_Assertions::DRUG_CODE,now]] >>";} }
             then send the_drug_record.itm via the_drug_record;
-          } else if iPCA_Properties::Drug_Library_Size - k <= 0 {
+          } else if props.Drug_Library_Size - k <= 0 {
             // drug with code not found
             send new AadlEvent() via no_drug_found {
               @Assert{k=AssertKind::pre; f="<< INVW() and "+

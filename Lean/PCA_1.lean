@@ -22,9 +22,9 @@ namespace PCA_1.Rate_Controller.i
 `P implies Q` at every instant `now`.
 
 ```
-P [521] << RxOKAY() >>
-S [520] ->
-Q [569] << ((realOf(I[[patient_bolus_rate::itm::value,now]]) <= 0)
+P [523] << RxOKAY() >>
+S [522] ->
+Q [571] << ((realOf(I[[patient_bolus_rate::itm::value,now]]) <= 0)
                or (realOf(I[[square_bolus_rate::itm::value,now]]) <= 0))
            or ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0)
                and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0)) >>
@@ -87,9 +87,9 @@ theorem CheckPBR_serban (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 `P implies Q` at every instant `now`.
 
 ```
-P [533] << BASAL_RATE_A() and PB_DURATION_A() >>
-S [532] ->
-Q [762] << (((realOf(I[[Rate_Controller::square_duration,now]]) <= 0.0)
+P [535] << BASAL_RATE_A() and PB_DURATION_A() >>
+S [534] ->
+Q [764] << (((realOf(I[[Rate_Controller::square_duration,now]]) <= 0.0)
                or (realOf(I[[Rate_Controller::square_duration,now]]) <
                realOf(I[[minimum_time_between_bolus::itm::value,now]])))
                or (realOf(I[[Rate_Controller::square_duration,now]]) > 21600))
@@ -169,15 +169,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::rxo
 By: reduce succession
-P [558] << (begin_infusion@now and (exists v~Item that
+P [560] << (begin_infusion@now and (exists v~Item that
                                       v in I[[begin_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForRx) ., now are
                   not (begin_infusion@u and (exists v~Item that
                                                v in
                                                   I[[begin_infusion::incomingBuffer::elements,u]])))
                                                    >>
-S [563] accept AadlEvent via begin_infusion
-Q [564] << begin_infusion@now >>
+S [565] accept AadlEvent via begin_infusion
+Q [566] << begin_infusion@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::rxo.1`):  no theorem.  As a theorem
@@ -192,9 +192,9 @@ effect by its action's rules from `PCA_2`'s obligations, as a proof of the part 
 ```
 From: Rate_Controller.i::rxo
 By: reduce succession
-P [564] << begin_infusion@now >>
-S [565] ->
-Q [521] << RxOKAY() >>
+P [566] << begin_infusion@now >>
+S [567] ->
+Q [523] << RxOKAY() >>
 ``` -/
 theorem «rxo.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << rxo_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -250,11 +250,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pbrok
 By: reduce succession
-P [521] << RxOKAY()
+P [523] << RxOKAY()
            and ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0)
                and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0)) >>
-S [581] assign pb_duration := vtbi.itm.value / patient_bolus_rate.itm.value
-Q [582] << RxOKAY() and PB_DURATION_A() >>
+S [583] assign pb_duration := vtbi.itm.value / patient_bolus_rate.itm.value
+Q [584] << RxOKAY() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pbrok.1`):  no theorem.  As a theorem
@@ -271,9 +271,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pbrok
 By: reduce succession
-P [582] << RxOKAY() and PB_DURATION_A() >>
-S [583] assign square_duration := vtbi.itm.value / square_bolus_rate.itm.value
-Q [584] << RxOKAY() and PB_DURATION_A() >>
+P [584] << RxOKAY() and PB_DURATION_A() >>
+S [585] assign square_duration := vtbi.itm.value / square_bolus_rate.itm.value
+Q [586] << RxOKAY() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pbrok.2`):  no theorem.  As a theorem
@@ -290,15 +290,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::rxpri
 By: reduce succession
-P [523] << (RxOKAY() and PB_DURATION_A())
+P [525] << (RxOKAY() and PB_DURATION_A())
            and (begin_priming@now and (exists v~Item that
                                          v in I[[begin_priming::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(RxApproved) ., now are
                   not (begin_priming@u and (exists v~Item that
                                               v in I[[begin_priming::incomingBuffer::elements,u]])))
                                                   >>
-S [594] accept AadlEvent via begin_priming
-Q [595] << RxOKAY() and PB_DURATION_A() and begin_priming@now >>
+S [596] accept AadlEvent via begin_priming
+Q [597] << RxOKAY() and PB_DURATION_A() and begin_priming@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::rxpri.1`):  no theorem.  As a theorem
@@ -315,9 +315,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::rxpri
 By: reduce succession
-P [595] << RxOKAY() and PB_DURATION_A() and begin_priming@now >>
-S [596] assign la := iPCA_Types::LastAction::StartPriming
-Q [597] << begin_priming@now and RxOKAY() and I[[Rate_Controller::la,now]] =
+P [597] << RxOKAY() and PB_DURATION_A() and begin_priming@now >>
+S [598] assign la := iPCA_Types::LastAction::StartPriming
+Q [599] << begin_priming@now and RxOKAY() and I[[Rate_Controller::la,now]] =
                LastAction::StartPriming and PB_DURATION_A() >>
 ```
 
@@ -335,10 +335,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::rxpri
 By: reduce succession
-P [597] << begin_priming@now and RxOKAY() and I[[Rate_Controller::la,now]] =
+P [599] << begin_priming@now and RxOKAY() and I[[Rate_Controller::la,now]] =
                LastAction::StartPriming and PB_DURATION_A() >>
-S [599] assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate
-Q [600] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and RATE_OUT() >>
+S [601] assign infusion_flow_rate.itm.value := props.Prime_Rate
+Q [602] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::rxpri.3`):  no theorem.  As a theorem
@@ -355,9 +355,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::rxpri
 By: reduce succession
-P [600] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and RATE_OUT() >>
-S [601] send infusion_flow_rate.itm via infusion_flow_rate
-Q [602] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() >>
+P [602] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and RATE_OUT() >>
+S [603] send infusion_flow_rate.itm via infusion_flow_rate
+Q [604] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::rxpri.4`):  no theorem.  As a theorem
@@ -374,9 +374,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::rxpri
 By: reduce succession
-P [602] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() >>
-S [603] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Priming
-Q [604] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and MODE_OUT() >>
+P [604] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() >>
+S [605] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Priming
+Q [606] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::rxpri.5`):  no theorem.  As a theorem
@@ -393,9 +393,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::rxpri
 By: reduce succession
-P [604] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and MODE_OUT() >>
-S [605] send Pumping_Mode.itm via Pumping_Mode
-Q [525] << PRIME_RATE() and PB_DURATION_A() >>
+P [606] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and MODE_OUT() >>
+S [607] send Pumping_Mode.itm via Pumping_Mode
+Q [527] << PRIME_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::rxpri.6`):  no theorem.  As a theorem
@@ -412,7 +412,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::prd_end_priming
 By: reduce succession
-P [525] << (PRIME_RATE() and PB_DURATION_A())
+P [527] << (PRIME_RATE() and PB_DURATION_A())
            and (end_priming@now and (exists v~Item that
                                        v in I[[end_priming::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(Priming) ., now are
@@ -433,8 +433,8 @@ P [525] << (PRIME_RATE() and PB_DURATION_A())
                                                                            v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                >>
-S [615] accept AadlEvent via end_priming
-Q [616] << PRIME_RATE() and PB_DURATION_A() and end_priming@now >>
+S [617] accept AadlEvent via end_priming
+Q [618] << PRIME_RATE() and PB_DURATION_A() and end_priming@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::prd_end_priming.1`):  no theorem.  As a theorem
@@ -451,9 +451,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::prd_end_priming
 By: reduce succession
-P [616] << PRIME_RATE() and PB_DURATION_A() and end_priming@now >>
-S [618] assign la := iPCA_Types::LastAction::EndPriming
-Q [619] << PB_DURATION_A() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
+P [618] << PRIME_RATE() and PB_DURATION_A() and end_priming@now >>
+S [620] assign la := iPCA_Types::LastAction::EndPriming
+Q [621] << PB_DURATION_A() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::prd_end_priming.2`):  no theorem.  As a theorem
@@ -470,9 +470,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::prd_end_priming
 By: reduce succession
-P [619] << PB_DURATION_A() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
-S [621] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [622] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [621] << PB_DURATION_A() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
+S [623] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [624] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::prd_end_priming.3`):  no theorem.  As a theorem
@@ -489,9 +489,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::prd_end_priming
 By: reduce succession
-P [622] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [623] send infusion_flow_rate.itm via infusion_flow_rate
-Q [624] << HALT() and PB_DURATION_A() >>
+P [624] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [625] send infusion_flow_rate.itm via infusion_flow_rate
+Q [626] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::prd_end_priming.4`):  no theorem.  As a theorem
@@ -508,9 +508,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::prd_end_priming
 By: reduce succession
-P [624] << HALT() and PB_DURATION_A() >>
-S [625] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [626] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [626] << HALT() and PB_DURATION_A() >>
+S [627] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [628] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::prd_end_priming.5`):  no theorem.  As a theorem
@@ -527,9 +527,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::prd_end_priming
 By: reduce succession
-P [626] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [627] send Pumping_Mode.itm via Pumping_Mode
-Q [527] << HALT() and PB_DURATION_A() >>
+P [628] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [629] send Pumping_Mode.itm via Pumping_Mode
+Q [529] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::prd_end_priming.6`):  no theorem.  As a theorem
@@ -546,7 +546,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::prd_timeout
 By: reduce succession
-P [525] << (PRIME_RATE() and PB_DURATION_A())
+P [527] << (PRIME_RATE() and PB_DURATION_A())
            and TimedOut({begin_priming},6.0,now)
            and (forall u~Instant in birth(Priming) ., now are
                   not ((end_priming@u and (exists v~Item that
@@ -566,8 +566,8 @@ P [525] << (PRIME_RATE() and PB_DURATION_A())
                                                                            v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                >>
-S [637] assign la := iPCA_Types::LastAction::EndPriming
-Q [638] << PB_DURATION_A() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
+S [639] assign la := iPCA_Types::LastAction::EndPriming
+Q [640] << PB_DURATION_A() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::prd_timeout.1`):  no theorem.  As a theorem
@@ -584,9 +584,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::prd_timeout
 By: reduce succession
-P [638] << PB_DURATION_A() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
-S [640] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [641] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [640] << PB_DURATION_A() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
+S [642] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [643] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::prd_timeout.2`):  no theorem.  As a theorem
@@ -603,9 +603,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::prd_timeout
 By: reduce succession
-P [641] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [642] send infusion_flow_rate.itm via infusion_flow_rate
-Q [643] << HALT() and PB_DURATION_A() >>
+P [643] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [644] send infusion_flow_rate.itm via infusion_flow_rate
+Q [645] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::prd_timeout.3`):  no theorem.  As a theorem
@@ -622,9 +622,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::prd_timeout
 By: reduce succession
-P [643] << HALT() and PB_DURATION_A() >>
-S [644] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [645] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [645] << HALT() and PB_DURATION_A() >>
+S [646] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [647] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::prd_timeout.4`):  no theorem.  As a theorem
@@ -641,9 +641,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::prd_timeout
 By: reduce succession
-P [645] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [646] send Pumping_Mode.itm via Pumping_Mode
-Q [527] << HALT() and PB_DURATION_A() >>
+P [647] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [648] send Pumping_Mode.itm via Pumping_Mode
+Q [529] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::prd_timeout.5`):  no theorem.  As a theorem
@@ -660,7 +660,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pri
 By: reduce succession
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (begin_priming@now and (exists v~Item that
                                          v in I[[begin_priming::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForStart) ., now are
@@ -694,8 +694,8 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [656] accept AadlEvent via begin_priming
-Q [657] << HALT() and PB_DURATION_A() and begin_priming@now >>
+S [658] accept AadlEvent via begin_priming
+Q [659] << HALT() and PB_DURATION_A() and begin_priming@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pri.1`):  no theorem.  As a theorem
@@ -712,9 +712,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pri
 By: reduce succession
-P [657] << HALT() and PB_DURATION_A() and begin_priming@now >>
-S [658] assign la := iPCA_Types::LastAction::StartPriming
-Q [659] << begin_priming@now and PB_DURATION_A() and I[[Rate_Controller::la,now]] =
+P [659] << HALT() and PB_DURATION_A() and begin_priming@now >>
+S [660] assign la := iPCA_Types::LastAction::StartPriming
+Q [661] << begin_priming@now and PB_DURATION_A() and I[[Rate_Controller::la,now]] =
                LastAction::StartPriming >>
 ```
 
@@ -732,10 +732,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pri
 By: reduce succession
-P [659] << begin_priming@now and PB_DURATION_A() and I[[Rate_Controller::la,now]] =
+P [661] << begin_priming@now and PB_DURATION_A() and I[[Rate_Controller::la,now]] =
                LastAction::StartPriming >>
-S [661] assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate
-Q [662] << PRIME_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [663] assign infusion_flow_rate.itm.value := props.Prime_Rate
+Q [664] << PRIME_RATE() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pri.3`):  no theorem.  As a theorem
@@ -752,9 +752,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pri
 By: reduce succession
-P [662] << PRIME_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [663] send infusion_flow_rate.itm via infusion_flow_rate
-Q [664] << PRIME_RATE() and PB_DURATION_A() >>
+P [664] << PRIME_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [665] send infusion_flow_rate.itm via infusion_flow_rate
+Q [666] << PRIME_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pri.4`):  no theorem.  As a theorem
@@ -771,9 +771,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pri
 By: reduce succession
-P [664] << PRIME_RATE() and PB_DURATION_A() >>
-S [665] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Priming
-Q [666] << PRIME_RATE() and PB_DURATION_A() and MODE_OUT() >>
+P [666] << PRIME_RATE() and PB_DURATION_A() >>
+S [667] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Priming
+Q [668] << PRIME_RATE() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pri.5`):  no theorem.  As a theorem
@@ -790,9 +790,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pri
 By: reduce succession
-P [666] << PRIME_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [667] send Pumping_Mode.itm via Pumping_Mode
-Q [525] << PRIME_RATE() and PB_DURATION_A() >>
+P [668] << PRIME_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [669] send Pumping_Mode.itm via Pumping_Mode
+Q [527] << PRIME_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pri.6`):  no theorem.  As a theorem
@@ -809,7 +809,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::sap
 By: reduce succession
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (begin_infusion@now and (exists v~Item that
                                           v in I[[begin_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForStart) ., now are
@@ -843,8 +843,8 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [677] accept AadlEvent via begin_infusion
-Q [678] << HALT() and PB_DURATION_A() and begin_infusion@now >>
+S [679] accept AadlEvent via begin_infusion
+Q [680] << HALT() and PB_DURATION_A() and begin_infusion@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::sap.1`):  no theorem.  As a theorem
@@ -861,9 +861,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::sap
 By: reduce succession
-P [678] << HALT() and PB_DURATION_A() and begin_infusion@now >>
-S [679] assign la := iPCA_Types::LastAction::StartButton
-Q [680] << I[[Rate_Controller::la,now]] = LastAction::StartButton and RxOKAY()
+P [680] << HALT() and PB_DURATION_A() and begin_infusion@now >>
+S [681] assign la := iPCA_Types::LastAction::StartButton
+Q [682] << I[[Rate_Controller::la,now]] = LastAction::StartButton and RxOKAY()
                and PB_DURATION_A() >>
 ```
 
@@ -881,10 +881,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::sap
 By: reduce succession
-P [680] << I[[Rate_Controller::la,now]] = LastAction::StartButton and RxOKAY()
+P [682] << I[[Rate_Controller::la,now]] = LastAction::StartButton and RxOKAY()
                and PB_DURATION_A() >>
-S [682] assign infusion_flow_rate.itm.value := basal_rate.itm.value
-Q [683] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+S [684] assign infusion_flow_rate.itm.value := basal_rate.itm.value
+Q [685] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::sap.3`):  no theorem.  As a theorem
@@ -901,9 +901,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::sap
 By: reduce succession
-P [683] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
-S [684] send infusion_flow_rate.itm via infusion_flow_rate
-Q [685] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [685] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+S [686] send infusion_flow_rate.itm via infusion_flow_rate
+Q [687] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::sap.4`):  no theorem.  As a theorem
@@ -920,9 +920,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::sap
 By: reduce succession
-P [685] << BASAL_RATE_A() and PB_DURATION_A() >>
-S [686] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Basal
-Q [687] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+P [687] << BASAL_RATE_A() and PB_DURATION_A() >>
+S [688] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Basal
+Q [689] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::sap.5`):  no theorem.  As a theorem
@@ -939,9 +939,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::sap
 By: reduce succession
-P [687] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
-S [688] send Pumping_Mode.itm via Pumping_Mode
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [689] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+S [690] send Pumping_Mode.itm via Pumping_Mode
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::sap.6`):  no theorem.  As a theorem
@@ -958,7 +958,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::patient_button
 By: reduce succession
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (patient_request_not_too_soon@now and (exists v~Item that
                  v in I[[patient_request_not_too_soon::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -996,8 +996,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [698] accept AadlEvent via patient_request_not_too_soon
-Q [699] << BASAL_RATE_A() and PB_DURATION_A() and patient_request_not_too_soon@now >>
+S [700] accept AadlEvent via patient_request_not_too_soon
+Q [701] << BASAL_RATE_A() and PB_DURATION_A() and patient_request_not_too_soon@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::patient_button.1`):  no theorem.  As a theorem
@@ -1014,9 +1014,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::patient_button
 By: reduce succession
-P [699] << BASAL_RATE_A() and PB_DURATION_A() and patient_request_not_too_soon@now >>
-S [701] assign la := iPCA_Types::LastAction::PatientButton
-Q [702] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and PB_DURATION_A() >>
+P [701] << BASAL_RATE_A() and PB_DURATION_A() and patient_request_not_too_soon@now >>
+S [703] assign la := iPCA_Types::LastAction::PatientButton
+Q [704] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::patient_button.2`):  no theorem.  As a theorem
@@ -1033,11 +1033,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::patient_button
 By: reduce succession
-P [702] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and PB_DURATION_A() >>
-S [704] assign infusion_flow_rate.itm.value :=
-            if patient_bolus_rate.itm.value + basal_rate.itm.value - iPCA_Properties::Max_Rate <= 0.0 [SI::mL/SI::h]
-            ? patient_bolus_rate.itm.value + basal_rate.itm.value else iPCA_Properties::Max_Rate
-Q [707] << PB_RATE() and PB_DURATION_A() and RATE_OUT() >>
+P [704] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and PB_DURATION_A() >>
+S [706] assign infusion_flow_rate.itm.value :=
+            if patient_bolus_rate.itm.value + basal_rate.itm.value - props.Max_Rate <= 0.0 [SI::mL/SI::h]
+            ? patient_bolus_rate.itm.value + basal_rate.itm.value else props.Max_Rate
+Q [709] << PB_RATE() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::patient_button.3`):  no theorem.  As a theorem
@@ -1054,9 +1054,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::patient_button
 By: reduce succession
-P [707] << PB_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [708] send infusion_flow_rate.itm via infusion_flow_rate
-Q [709] << PB_RATE() and PB_DURATION_A() >>
+P [709] << PB_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [710] send infusion_flow_rate.itm via infusion_flow_rate
+Q [711] << PB_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::patient_button.4`):  no theorem.  As a theorem
@@ -1073,9 +1073,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::patient_button
 By: reduce succession
-P [709] << PB_RATE() and PB_DURATION_A() >>
-S [710] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Patient_Bolus
-Q [711] << PB_RATE() and PB_DURATION_A() and MODE_OUT() >>
+P [711] << PB_RATE() and PB_DURATION_A() >>
+S [712] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Patient_Bolus
+Q [713] << PB_RATE() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::patient_button.5`):  no theorem.  As a theorem
@@ -1092,9 +1092,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::patient_button
 By: reduce succession
-P [711] << PB_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [712] send Pumping_Mode.itm via Pumping_Mode
-Q [531] << PB_RATE() and PB_DURATION_A() >>
+P [713] << PB_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [714] send Pumping_Mode.itm via Pumping_Mode
+Q [533] << PB_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::patient_button.6`):  no theorem.  As a theorem
@@ -1111,7 +1111,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::vtbi_delivered
 By: reduce succession
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and
           TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,now]]),now)
            and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
@@ -1134,8 +1134,8 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [722] assign la := iPCA_Types::LastAction::ResumeBasal
-Q [723] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and PB_DURATION_A() >>
+S [724] assign la := iPCA_Types::LastAction::ResumeBasal
+Q [725] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::vtbi_delivered.1`):  no theorem.  As a theorem
@@ -1152,9 +1152,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::vtbi_delivered
 By: reduce succession
-P [723] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and PB_DURATION_A() >>
-S [725] assign infusion_flow_rate.itm.value := basal_rate.itm.value
-Q [726] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+P [725] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and PB_DURATION_A() >>
+S [727] assign infusion_flow_rate.itm.value := basal_rate.itm.value
+Q [728] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::vtbi_delivered.2`):  no theorem.  As a theorem
@@ -1171,9 +1171,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::vtbi_delivered
 By: reduce succession
-P [726] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
-S [727] send infusion_flow_rate.itm via infusion_flow_rate
-Q [728] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [728] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+S [729] send infusion_flow_rate.itm via infusion_flow_rate
+Q [730] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::vtbi_delivered.3`):  no theorem.  As a theorem
@@ -1190,9 +1190,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::vtbi_delivered
 By: reduce succession
-P [728] << BASAL_RATE_A() and PB_DURATION_A() >>
-S [729] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Basal
-Q [730] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+P [730] << BASAL_RATE_A() and PB_DURATION_A() >>
+S [731] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Basal
+Q [732] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::vtbi_delivered.4`):  no theorem.  As a theorem
@@ -1209,9 +1209,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::vtbi_delivered
 By: reduce succession
-P [730] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
-S [731] send Pumping_Mode.itm via Pumping_Mode
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [732] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+S [733] send Pumping_Mode.itm via Pumping_Mode
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::vtbi_delivered.5`):  no theorem.  As a theorem
@@ -1228,7 +1228,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::choose_duration
 By: reduce succession
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (cp_bolus_duration@now and (exists v~Item that
                                              v in
                                               I[[cp_bolus_duration::incomingBuffer::elements,now]]))
@@ -1267,8 +1267,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [741] accept AadlEvent via cp_bolus_duration
-Q [742] << BASAL_RATE_A() and PB_DURATION_A() and cp_bolus_duration@now >>
+S [743] accept AadlEvent via cp_bolus_duration
+Q [744] << BASAL_RATE_A() and PB_DURATION_A() and cp_bolus_duration@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::choose_duration.1`):  no theorem.  As a theorem
@@ -1285,9 +1285,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::choose_duration
 By: reduce succession
-P [742] << BASAL_RATE_A() and PB_DURATION_A() and cp_bolus_duration@now >>
-S [744] assign square_duration := cp_bolus_duration.itm.value
-Q [745] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [744] << BASAL_RATE_A() and PB_DURATION_A() and cp_bolus_duration@now >>
+S [746] assign square_duration := cp_bolus_duration.itm.value
+Q [747] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::choose_duration.2`):  no theorem.  As a theorem
@@ -1304,7 +1304,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::square_request
 By: reduce succession
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (cp_clinician_request_bolus@now and (exists v~Item that
                  v in I[[cp_clinician_request_bolus::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -1342,8 +1342,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [755] accept AadlEvent via cp_clinician_request_bolus
-Q [756] << BASAL_RATE_A() and PB_DURATION_A() and cp_clinician_request_bolus@now >>
+S [757] accept AadlEvent via cp_clinician_request_bolus
+Q [758] << BASAL_RATE_A() and PB_DURATION_A() and cp_clinician_request_bolus@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::square_request.1`):  no theorem.  As a theorem
@@ -1358,9 +1358,9 @@ effect by its action's rules from `PCA_2`'s obligations, as a proof of the part 
 ```
 From: Rate_Controller.i::square_request
 By: reduce succession
-P [756] << BASAL_RATE_A() and PB_DURATION_A() and cp_clinician_request_bolus@now >>
-S [758] ->
-Q [533] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [758] << BASAL_RATE_A() and PB_DURATION_A() and cp_clinician_request_bolus@now >>
+S [760] ->
+Q [535] << BASAL_RATE_A() and PB_DURATION_A() >>
 ``` -/
 theorem «square_request.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_request_2 : begin_infusion,patient_request_not_too_soon,cp_clinician_request_bolus,at_max_drug_per_hour~Occurrence :
@@ -1422,13 +1422,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::square_refused
 By: reduce succession
-P [533] << (BASAL_RATE_A() and PB_DURATION_A())
+P [535] << (BASAL_RATE_A() and PB_DURATION_A())
            and (((realOf(I[[Rate_Controller::square_duration,now]]) <= 0.0)
                or (realOf(I[[Rate_Controller::square_duration,now]]) <
                realOf(I[[minimum_time_between_bolus::itm::value,now]])))
                or (realOf(I[[Rate_Controller::square_duration,now]]) > 21600)) >>
-S [769] send new AadlEvent() via bolus_refused
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+S [771] send new AadlEvent() via bolus_refused
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::square_refused.1`):  no theorem.  As a theorem
@@ -1445,13 +1445,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::square_bolus
 By: reduce succession
-P [533] << (BASAL_RATE_A() and PB_DURATION_A())
+P [535] << (BASAL_RATE_A() and PB_DURATION_A())
            and (((realOf(I[[Rate_Controller::square_duration,now]]) > 0.0)
                and (realOf(I[[Rate_Controller::square_duration,now]]) >=
                realOf(I[[minimum_time_between_bolus::itm::value,now]])))
                and (realOf(I[[Rate_Controller::square_duration,now]]) <= 21600)) >>
-S [781] assign square_remaining := square_duration / 1 [SI::s]
-Q [782] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [783] assign square_remaining := square_duration / 1 [SI::s]
+Q [784] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::square_bolus.1`):  no theorem.  As a theorem
@@ -1468,9 +1468,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::square_bolus
 By: reduce succession
-P [782] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
-S [783] assign tla := seconds(localClock.currentTime)
-Q [784] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+P [784] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [785] assign tla := seconds(localClock.currentTime)
+Q [786] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::square_bolus.2`):  no theorem.  As a theorem
@@ -1487,9 +1487,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::square_bolus
 By: reduce succession
-P [784] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
-S [785] assign la := iPCA_Types::LastAction::StartSquareBolus
-Q [786] << I[[Rate_Controller::la,now]] = LastAction::StartSquareBolus and PB_DURATION_A()
+P [786] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [787] assign la := iPCA_Types::LastAction::StartSquareBolus
+Q [788] << I[[Rate_Controller::la,now]] = LastAction::StartSquareBolus and PB_DURATION_A()
                and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
@@ -1507,12 +1507,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::square_bolus
 By: reduce succession
-P [786] << I[[Rate_Controller::la,now]] = LastAction::StartSquareBolus and PB_DURATION_A()
+P [788] << I[[Rate_Controller::la,now]] = LastAction::StartSquareBolus and PB_DURATION_A()
                and BOLUS_DURATION_IN_LIMITS() >>
-S [789] assign infusion_flow_rate.itm.value :=
-            if vtbi.itm.value / square_duration + basal_rate.itm.value - iPCA_Properties::Max_Rate <= 0.0 [SI::mL/SI::h]
-            ? vtbi.itm.value / square_duration + basal_rate.itm.value else iPCA_Properties::Max_Rate
-Q [792] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
+S [791] assign infusion_flow_rate.itm.value :=
+            if vtbi.itm.value / square_duration + basal_rate.itm.value - props.Max_Rate <= 0.0 [SI::mL/SI::h]
+            ? vtbi.itm.value / square_duration + basal_rate.itm.value else props.Max_Rate
+Q [794] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::square_bolus.4`):  no theorem.  As a theorem
@@ -1529,9 +1529,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::square_bolus
 By: reduce succession
-P [792] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
-S [794] send infusion_flow_rate.itm via infusion_flow_rate
-Q [795] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+P [794] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
+S [796] send infusion_flow_rate.itm via infusion_flow_rate
+Q [797] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::square_bolus.5`):  no theorem.  As a theorem
@@ -1548,9 +1548,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::square_bolus
 By: reduce succession
-P [795] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
-S [797] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Clinician_Bolus
-Q [798] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
+P [797] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [799] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Clinician_Bolus
+Q [800] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::square_bolus.6`):  no theorem.  As a theorem
@@ -1567,9 +1567,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::square_bolus
 By: reduce succession
-P [798] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
-S [800] send Pumping_Mode.itm via Pumping_Mode
-Q [535] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+P [800] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
+S [802] send Pumping_Mode.itm via Pumping_Mode
+Q [537] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::square_bolus.7`):  no theorem.  As a theorem
@@ -1586,7 +1586,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::square_delivered
 By: reduce succession
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and ElapsedSince(PumpCCBRate,realOf(I[[Rate_Controller::square_remaining,now]]),now)
            and (forall u~Instant in birth(PumpCCBRate) ., now are
                   not (ElapsedSince(PumpCCBRate,realOf(I[[Rate_Controller::square_remaining,u]]),u)
@@ -1611,8 +1611,8 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [810] assign la := iPCA_Types::LastAction::ResumeBasal
-Q [811] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and PB_DURATION_A() >>
+S [812] assign la := iPCA_Types::LastAction::ResumeBasal
+Q [813] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::square_delivered.1`):  no theorem.  As a theorem
@@ -1629,9 +1629,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::square_delivered
 By: reduce succession
-P [811] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and PB_DURATION_A() >>
-S [813] assign infusion_flow_rate.itm.value := basal_rate.itm.value
-Q [814] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+P [813] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and PB_DURATION_A() >>
+S [815] assign infusion_flow_rate.itm.value := basal_rate.itm.value
+Q [816] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::square_delivered.2`):  no theorem.  As a theorem
@@ -1648,9 +1648,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::square_delivered
 By: reduce succession
-P [814] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
-S [815] send infusion_flow_rate.itm via infusion_flow_rate
-Q [816] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [816] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+S [817] send infusion_flow_rate.itm via infusion_flow_rate
+Q [818] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::square_delivered.3`):  no theorem.  As a theorem
@@ -1667,9 +1667,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::square_delivered
 By: reduce succession
-P [816] << BASAL_RATE_A() and PB_DURATION_A() >>
-S [817] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Basal
-Q [818] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+P [818] << BASAL_RATE_A() and PB_DURATION_A() >>
+S [819] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Basal
+Q [820] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::square_delivered.4`):  no theorem.  As a theorem
@@ -1686,9 +1686,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::square_delivered
 By: reduce succession
-P [818] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
-S [819] send Pumping_Mode.itm via Pumping_Mode
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [820] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+S [821] send Pumping_Mode.itm via Pumping_Mode
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::square_delivered.5`):  no theorem.  As a theorem
@@ -1705,7 +1705,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pb_square
 By: reduce succession
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (patient_request_not_too_soon@now and (exists v~Item that
                  v in I[[patient_request_not_too_soon::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpCCBRate) ., now are
@@ -1731,8 +1731,8 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [829] accept AadlEvent via patient_request_not_too_soon
-Q [830] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
+S [831] accept AadlEvent via patient_request_not_too_soon
+Q [832] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
                and patient_request_not_too_soon@now >>
 ```
 
@@ -1750,11 +1750,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pb_square
 By: reduce succession
-P [830] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
+P [832] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
                and patient_request_not_too_soon@now >>
-S [833] assign square_remaining :=
+S [835] assign square_remaining :=
             (square_remaining - (seconds(localClock.currentTime) - tla)) as Domain::DurationInSeconds
-Q [835] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+Q [837] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pb_square.2`):  no theorem.  As a theorem
@@ -1771,9 +1771,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pb_square
 By: reduce succession
-P [835] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
-S [836] assign la := iPCA_Types::LastAction::PatientButton
-Q [837] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and PB_DURATION_A()
+P [837] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [838] assign la := iPCA_Types::LastAction::PatientButton
+Q [839] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and PB_DURATION_A()
                and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
@@ -1791,12 +1791,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pb_square
 By: reduce succession
-P [837] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and PB_DURATION_A()
+P [839] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and PB_DURATION_A()
                and BOLUS_DURATION_IN_LIMITS() >>
-S [840] assign infusion_flow_rate.itm.value :=
-            if patient_bolus_rate.itm.value + basal_rate.itm.value - iPCA_Properties::Max_Rate <= 0.0 [SI::mL/SI::h]
-            ? patient_bolus_rate.itm.value + basal_rate.itm.value else iPCA_Properties::Max_Rate
-Q [843] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
+S [842] assign infusion_flow_rate.itm.value :=
+            if patient_bolus_rate.itm.value + basal_rate.itm.value - props.Max_Rate <= 0.0 [SI::mL/SI::h]
+            ? patient_bolus_rate.itm.value + basal_rate.itm.value else props.Max_Rate
+Q [845] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pb_square.4`):  no theorem.  As a theorem
@@ -1813,9 +1813,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pb_square
 By: reduce succession
-P [843] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
-S [845] send infusion_flow_rate.itm via infusion_flow_rate
-Q [846] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+P [845] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
+S [847] send infusion_flow_rate.itm via infusion_flow_rate
+Q [848] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pb_square.5`):  no theorem.  As a theorem
@@ -1832,9 +1832,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pb_square
 By: reduce succession
-P [846] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
-S [848] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Patient_Bolus
-Q [849] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
+P [848] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [850] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Patient_Bolus
+Q [851] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pb_square.6`):  no theorem.  As a theorem
@@ -1851,9 +1851,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pb_square
 By: reduce succession
-P [849] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
-S [851] send Pumping_Mode.itm via Pumping_Mode
-Q [538] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+P [851] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
+S [853] send Pumping_Mode.itm via Pumping_Mode
+Q [540] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pb_square.7`):  no theorem.  As a theorem
@@ -1870,7 +1870,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pb_square_delivered
 By: reduce succession
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and
           TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,now]]),now)
            and (forall u~Instant in birth(ButtonDuringSquare) ., now are
@@ -1893,8 +1893,8 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [861] assign tla := seconds(localClock.currentTime)
-Q [862] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [863] assign tla := seconds(localClock.currentTime)
+Q [864] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pb_square_delivered.1`):  no theorem.  As a theorem
@@ -1911,9 +1911,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pb_square_delivered
 By: reduce succession
-P [862] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
-S [863] assign la := iPCA_Types::LastAction::ResumeSquareBolus
-Q [864] << I[[Rate_Controller::la,now]] = LastAction::ResumeSquareBolus and PB_DURATION_A()
+P [864] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [865] assign la := iPCA_Types::LastAction::ResumeSquareBolus
+Q [866] << I[[Rate_Controller::la,now]] = LastAction::ResumeSquareBolus and PB_DURATION_A()
                and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
@@ -1931,12 +1931,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pb_square_delivered
 By: reduce succession
-P [864] << I[[Rate_Controller::la,now]] = LastAction::ResumeSquareBolus and PB_DURATION_A()
+P [866] << I[[Rate_Controller::la,now]] = LastAction::ResumeSquareBolus and PB_DURATION_A()
                and BOLUS_DURATION_IN_LIMITS() >>
-S [867] assign infusion_flow_rate.itm.value :=
-            if vtbi.itm.value / square_duration + basal_rate.itm.value - iPCA_Properties::Max_Rate <= 0.0 [SI::mL/SI::h]
-            ? vtbi.itm.value / square_duration + basal_rate.itm.value else iPCA_Properties::Max_Rate
-Q [870] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
+S [869] assign infusion_flow_rate.itm.value :=
+            if vtbi.itm.value / square_duration + basal_rate.itm.value - props.Max_Rate <= 0.0 [SI::mL/SI::h]
+            ? vtbi.itm.value / square_duration + basal_rate.itm.value else props.Max_Rate
+Q [872] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pb_square_delivered.3`):  no theorem.  As a theorem
@@ -1953,9 +1953,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pb_square_delivered
 By: reduce succession
-P [870] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
-S [872] send infusion_flow_rate.itm via infusion_flow_rate
-Q [873] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+P [872] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
+S [874] send infusion_flow_rate.itm via infusion_flow_rate
+Q [875] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pb_square_delivered.4`):  no theorem.  As a theorem
@@ -1972,9 +1972,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pb_square_delivered
 By: reduce succession
-P [873] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
-S [875] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Clinician_Bolus
-Q [876] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
+P [875] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [877] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Clinician_Bolus
+Q [878] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pb_square_delivered.5`):  no theorem.  As a theorem
@@ -1991,9 +1991,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::pb_square_delivered
 By: reduce succession
-P [876] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
-S [878] send Pumping_Mode.itm via Pumping_Mode
-Q [535] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+P [878] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
+S [880] send Pumping_Mode.itm via Pumping_Mode
+Q [537] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::pb_square_delivered.6`):  no theorem.  As a theorem
@@ -2010,7 +2010,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure
 By: reduce succession
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -2034,8 +2034,8 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [888] accept AadlEvent via hw_detected_failure
-Q [889] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [890] accept AadlEvent via hw_detected_failure
+Q [891] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.1`):  no theorem.  As a theorem
@@ -2052,9 +2052,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure
 By: reduce succession
-P [889] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
-S [891] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [892] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [891] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [893] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [894] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.2`):  no theorem.  As a theorem
@@ -2071,9 +2071,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure
 By: reduce succession
-P [892] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [894] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [895] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [894] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [896] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [897] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.3`):  no theorem.  As a theorem
@@ -2090,9 +2090,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure
 By: reduce succession
-P [895] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [896] send infusion_flow_rate.itm via infusion_flow_rate
-Q [897] << HALT() and PB_DURATION_A() >>
+P [897] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [898] send infusion_flow_rate.itm via infusion_flow_rate
+Q [899] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.4`):  no theorem.  As a theorem
@@ -2109,9 +2109,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure
 By: reduce succession
-P [897] << HALT() and PB_DURATION_A() >>
-S [898] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [899] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [899] << HALT() and PB_DURATION_A() >>
+S [900] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [901] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.5`):  no theorem.  As a theorem
@@ -2128,9 +2128,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure
 By: reduce succession
-P [899] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [900] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [901] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [902] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.6`):  no theorem.  As a theorem
@@ -2147,7 +2147,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely
 By: reduce succession
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(ButtonDuringSquare) ., now are
@@ -2170,8 +2170,8 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [910] accept AadlEvent via stop_pumping_completely
-Q [911] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [912] accept AadlEvent via stop_pumping_completely
+Q [913] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.1`):  no theorem.  As a theorem
@@ -2188,9 +2188,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely
 By: reduce succession
-P [911] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [913] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [914] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [913] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [915] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [916] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.2`):  no theorem.  As a theorem
@@ -2207,9 +2207,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely
 By: reduce succession
-P [914] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [916] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [917] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [916] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [918] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [919] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.3`):  no theorem.  As a theorem
@@ -2226,9 +2226,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely
 By: reduce succession
-P [917] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [918] send infusion_flow_rate.itm via infusion_flow_rate
-Q [919] << HALT() and PB_DURATION_A() >>
+P [919] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [920] send infusion_flow_rate.itm via infusion_flow_rate
+Q [921] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.4`):  no theorem.  As a theorem
@@ -2245,9 +2245,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely
 By: reduce succession
-P [919] << HALT() and PB_DURATION_A() >>
-S [920] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [921] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [921] << HALT() and PB_DURATION_A() >>
+S [922] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [923] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.5`):  no theorem.  As a theorem
@@ -2264,9 +2264,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely
 By: reduce succession
-P [921] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [922] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [923] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [924] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.6`):  no theorem.  As a theorem
@@ -2283,7 +2283,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure
 By: reduce succession
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -2310,8 +2310,8 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [932] accept AadlEvent via hw_detected_failure
-Q [933] << CCB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [934] accept AadlEvent via hw_detected_failure
+Q [935] << CCB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.1`):  no theorem.  As a theorem
@@ -2328,9 +2328,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure
 By: reduce succession
-P [933] << CCB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
-S [935] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [936] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [935] << CCB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [937] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [938] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.2`):  no theorem.  As a theorem
@@ -2347,9 +2347,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure
 By: reduce succession
-P [936] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [938] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [939] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [938] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [940] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [941] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.3`):  no theorem.  As a theorem
@@ -2366,9 +2366,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure
 By: reduce succession
-P [939] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [940] send infusion_flow_rate.itm via infusion_flow_rate
-Q [941] << HALT() and PB_DURATION_A() >>
+P [941] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [942] send infusion_flow_rate.itm via infusion_flow_rate
+Q [943] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.4`):  no theorem.  As a theorem
@@ -2385,9 +2385,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure
 By: reduce succession
-P [941] << HALT() and PB_DURATION_A() >>
-S [942] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [943] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [943] << HALT() and PB_DURATION_A() >>
+S [944] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [945] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.5`):  no theorem.  As a theorem
@@ -2404,9 +2404,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure
 By: reduce succession
-P [943] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [944] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [945] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [946] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.6`):  no theorem.  As a theorem
@@ -2423,7 +2423,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely
 By: reduce succession
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpCCBRate) ., now are
@@ -2449,8 +2449,8 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [954] accept AadlEvent via stop_pumping_completely
-Q [955] << CCB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [956] accept AadlEvent via stop_pumping_completely
+Q [957] << CCB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.1`):  no theorem.  As a theorem
@@ -2467,9 +2467,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely
 By: reduce succession
-P [955] << CCB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [957] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [958] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [957] << CCB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [959] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [960] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.2`):  no theorem.  As a theorem
@@ -2486,9 +2486,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely
 By: reduce succession
-P [958] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [960] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [961] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [960] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [962] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [963] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.3`):  no theorem.  As a theorem
@@ -2505,9 +2505,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely
 By: reduce succession
-P [961] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [962] send infusion_flow_rate.itm via infusion_flow_rate
-Q [963] << HALT() and PB_DURATION_A() >>
+P [963] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [964] send infusion_flow_rate.itm via infusion_flow_rate
+Q [965] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.4`):  no theorem.  As a theorem
@@ -2524,9 +2524,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely
 By: reduce succession
-P [963] << HALT() and PB_DURATION_A() >>
-S [964] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [965] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [965] << HALT() and PB_DURATION_A() >>
+S [966] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [967] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.5`):  no theorem.  As a theorem
@@ -2543,9 +2543,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely
 By: reduce succession
-P [965] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [966] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [967] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [968] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.6`):  no theorem.  As a theorem
@@ -2562,7 +2562,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure
 By: reduce succession
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -2601,8 +2601,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [976] accept AadlEvent via hw_detected_failure
-Q [977] << BASAL_RATE_A() and PB_DURATION_A() and hw_detected_failure@now >>
+S [978] accept AadlEvent via hw_detected_failure
+Q [979] << BASAL_RATE_A() and PB_DURATION_A() and hw_detected_failure@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.1`):  no theorem.  As a theorem
@@ -2619,9 +2619,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure
 By: reduce succession
-P [977] << BASAL_RATE_A() and PB_DURATION_A() and hw_detected_failure@now >>
-S [979] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [980] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [979] << BASAL_RATE_A() and PB_DURATION_A() and hw_detected_failure@now >>
+S [981] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [982] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.2`):  no theorem.  As a theorem
@@ -2638,9 +2638,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure
 By: reduce succession
-P [980] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [982] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [983] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [982] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [984] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [985] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.3`):  no theorem.  As a theorem
@@ -2657,9 +2657,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure
 By: reduce succession
-P [983] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [984] send infusion_flow_rate.itm via infusion_flow_rate
-Q [985] << HALT() and PB_DURATION_A() >>
+P [985] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [986] send infusion_flow_rate.itm via infusion_flow_rate
+Q [987] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.4`):  no theorem.  As a theorem
@@ -2676,9 +2676,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure
 By: reduce succession
-P [985] << HALT() and PB_DURATION_A() >>
-S [986] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [987] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [987] << HALT() and PB_DURATION_A() >>
+S [988] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [989] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.5`):  no theorem.  As a theorem
@@ -2695,9 +2695,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure
 By: reduce succession
-P [987] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [988] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [989] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [990] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.6`):  no theorem.  As a theorem
@@ -2714,7 +2714,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely
 By: reduce succession
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -2752,8 +2752,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [998] accept AadlEvent via stop_pumping_completely
-Q [999] << BASAL_RATE_A() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1000] accept AadlEvent via stop_pumping_completely
+Q [1001] << BASAL_RATE_A() and PB_DURATION_A() and stop_pumping_completely@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.1`):  no theorem.  As a theorem
@@ -2770,9 +2770,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely
 By: reduce succession
-P [999] << BASAL_RATE_A() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [1001] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [1002] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1001] << BASAL_RATE_A() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1003] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [1004] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.2`):  no theorem.  As a theorem
@@ -2789,9 +2789,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely
 By: reduce succession
-P [1002] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1004] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1005] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1004] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1006] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1007] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.3`):  no theorem.  As a theorem
@@ -2808,9 +2808,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely
 By: reduce succession
-P [1005] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1006] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1007] << HALT() and PB_DURATION_A() >>
+P [1007] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1008] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1009] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.4`):  no theorem.  As a theorem
@@ -2827,9 +2827,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely
 By: reduce succession
-P [1007] << HALT() and PB_DURATION_A() >>
-S [1008] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1009] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1009] << HALT() and PB_DURATION_A() >>
+S [1010] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1011] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.5`):  no theorem.  As a theorem
@@ -2846,9 +2846,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely
 By: reduce succession
-P [1009] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1010] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1011] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1012] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.6`):  no theorem.  As a theorem
@@ -2865,7 +2865,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
 By: reduce succession
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -2889,8 +2889,8 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1020] accept AadlEvent via hw_detected_failure
-Q [1021] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1022] accept AadlEvent via hw_detected_failure
+Q [1023] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1`):  no theorem.  As a theorem
@@ -2907,9 +2907,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
 By: reduce succession
-P [1021] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
-S [1023] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [1024] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1023] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1025] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [1026] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.2`):  no theorem.  As a theorem
@@ -2926,9 +2926,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
 By: reduce succession
-P [1024] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1026] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1027] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1026] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1028] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1029] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.3`):  no theorem.  As a theorem
@@ -2945,9 +2945,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
 By: reduce succession
-P [1027] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1028] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1029] << HALT() and PB_DURATION_A() >>
+P [1029] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1030] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1031] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4`):  no theorem.  As a theorem
@@ -2964,9 +2964,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
 By: reduce succession
-P [1029] << HALT() and PB_DURATION_A() >>
-S [1030] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1031] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1031] << HALT() and PB_DURATION_A() >>
+S [1032] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1033] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.5`):  no theorem.  As a theorem
@@ -2983,9 +2983,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure
 By: reduce succession
-P [1031] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1032] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1033] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1034] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.6`):  no theorem.  As a theorem
@@ -3002,7 +3002,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
 By: reduce succession
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
@@ -3025,8 +3025,8 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1042] accept AadlEvent via stop_pumping_completely
-Q [1043] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1044] accept AadlEvent via stop_pumping_completely
+Q [1045] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1`):  no theorem.  As a theorem
@@ -3043,9 +3043,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
 By: reduce succession
-P [1043] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [1045] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [1046] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1045] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1047] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [1048] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.2`):  no theorem.  As a theorem
@@ -3062,9 +3062,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
 By: reduce succession
-P [1046] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1048] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1049] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1048] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1050] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1051] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.3`):  no theorem.  As a theorem
@@ -3081,9 +3081,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
 By: reduce succession
-P [1049] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1050] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1051] << HALT() and PB_DURATION_A() >>
+P [1051] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1052] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1053] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4`):  no theorem.  As a theorem
@@ -3100,9 +3100,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
 By: reduce succession
-P [1051] << HALT() and PB_DURATION_A() >>
-S [1052] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1053] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1053] << HALT() and PB_DURATION_A() >>
+S [1054] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1055] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.5`):  no theorem.  As a theorem
@@ -3119,9 +3119,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely
 By: reduce succession
-P [1053] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1054] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1055] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1056] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.6`):  no theorem.  As a theorem
@@ -3138,7 +3138,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare
 By: reduce succession
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -3162,8 +3162,8 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1064] accept AadlEvent via pump_at_KVO_rate
-Q [1065] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1066] accept AadlEvent via pump_at_KVO_rate
+Q [1067] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_ButtonDuringSquare.1`):  no theorem.  As a theorem
@@ -3180,9 +3180,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare
 By: reduce succession
-P [1065] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
-S [1067] assign la := iPCA_Types::LastAction::KVOalarm
-Q [1068] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
+P [1067] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1069] assign la := iPCA_Types::LastAction::KVOalarm
+Q [1070] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_ButtonDuringSquare.2`):  no theorem.  As a theorem
@@ -3199,9 +3199,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare
 By: reduce succession
-P [1068] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
-S [1070] assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate
-Q [1071] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+P [1070] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
+S [1072] assign infusion_flow_rate.itm.value := props.KVO_Rate
+Q [1073] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_ButtonDuringSquare.3`):  no theorem.  As a theorem
@@ -3218,9 +3218,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare
 By: reduce succession
-P [1071] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1072] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1073] << KVO_RATE() and PB_DURATION_A() >>
+P [1073] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1074] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1075] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_ButtonDuringSquare.4`):  no theorem.  As a theorem
@@ -3237,9 +3237,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare
 By: reduce succession
-P [1073] << KVO_RATE() and PB_DURATION_A() >>
-S [1074] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
-Q [1075] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+P [1075] << KVO_RATE() and PB_DURATION_A() >>
+S [1076] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
+Q [1077] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_ButtonDuringSquare.5`):  no theorem.  As a theorem
@@ -3256,9 +3256,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare
 By: reduce succession
-P [1075] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1076] send Pumping_Mode.itm via Pumping_Mode
-Q [541] << KVO_RATE() and PB_DURATION_A() >>
+P [1077] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1078] send Pumping_Mode.itm via Pumping_Mode
+Q [543] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_ButtonDuringSquare.6`):  no theorem.  As a theorem
@@ -3275,7 +3275,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpCCBRate
 By: reduce succession
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -3302,8 +3302,8 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [1086] accept AadlEvent via pump_at_KVO_rate
-Q [1087] << CCB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1088] accept AadlEvent via pump_at_KVO_rate
+Q [1089] << CCB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpCCBRate.1`):  no theorem.  As a theorem
@@ -3320,9 +3320,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpCCBRate
 By: reduce succession
-P [1087] << CCB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
-S [1089] assign la := iPCA_Types::LastAction::KVOalarm
-Q [1090] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
+P [1089] << CCB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1091] assign la := iPCA_Types::LastAction::KVOalarm
+Q [1092] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpCCBRate.2`):  no theorem.  As a theorem
@@ -3339,9 +3339,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpCCBRate
 By: reduce succession
-P [1090] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
-S [1092] assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate
-Q [1093] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+P [1092] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
+S [1094] assign infusion_flow_rate.itm.value := props.KVO_Rate
+Q [1095] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpCCBRate.3`):  no theorem.  As a theorem
@@ -3358,9 +3358,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpCCBRate
 By: reduce succession
-P [1093] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1094] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1095] << KVO_RATE() and PB_DURATION_A() >>
+P [1095] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1096] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1097] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpCCBRate.4`):  no theorem.  As a theorem
@@ -3377,9 +3377,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpCCBRate
 By: reduce succession
-P [1095] << KVO_RATE() and PB_DURATION_A() >>
-S [1096] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
-Q [1097] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+P [1097] << KVO_RATE() and PB_DURATION_A() >>
+S [1098] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
+Q [1099] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpCCBRate.5`):  no theorem.  As a theorem
@@ -3396,9 +3396,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpCCBRate
 By: reduce succession
-P [1097] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1098] send Pumping_Mode.itm via Pumping_Mode
-Q [541] << KVO_RATE() and PB_DURATION_A() >>
+P [1099] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1100] send Pumping_Mode.itm via Pumping_Mode
+Q [543] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpCCBRate.6`):  no theorem.  As a theorem
@@ -3415,7 +3415,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpBasalRate
 By: reduce succession
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -3454,8 +3454,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1108] accept AadlEvent via pump_at_KVO_rate
-Q [1109] << BASAL_RATE_A() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1110] accept AadlEvent via pump_at_KVO_rate
+Q [1111] << BASAL_RATE_A() and PB_DURATION_A() and pump_at_KVO_rate@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpBasalRate.1`):  no theorem.  As a theorem
@@ -3472,9 +3472,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpBasalRate
 By: reduce succession
-P [1109] << BASAL_RATE_A() and PB_DURATION_A() and pump_at_KVO_rate@now >>
-S [1111] assign la := iPCA_Types::LastAction::KVOalarm
-Q [1112] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
+P [1111] << BASAL_RATE_A() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1113] assign la := iPCA_Types::LastAction::KVOalarm
+Q [1114] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpBasalRate.2`):  no theorem.  As a theorem
@@ -3491,9 +3491,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpBasalRate
 By: reduce succession
-P [1112] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
-S [1114] assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate
-Q [1115] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+P [1114] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
+S [1116] assign infusion_flow_rate.itm.value := props.KVO_Rate
+Q [1117] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpBasalRate.3`):  no theorem.  As a theorem
@@ -3510,9 +3510,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpBasalRate
 By: reduce succession
-P [1115] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1116] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1117] << KVO_RATE() and PB_DURATION_A() >>
+P [1117] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1118] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1119] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpBasalRate.4`):  no theorem.  As a theorem
@@ -3529,9 +3529,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpBasalRate
 By: reduce succession
-P [1117] << KVO_RATE() and PB_DURATION_A() >>
-S [1118] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
-Q [1119] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+P [1119] << KVO_RATE() and PB_DURATION_A() >>
+S [1120] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
+Q [1121] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpBasalRate.5`):  no theorem.  As a theorem
@@ -3548,9 +3548,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpBasalRate
 By: reduce succession
-P [1119] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1120] send Pumping_Mode.itm via Pumping_Mode
-Q [541] << KVO_RATE() and PB_DURATION_A() >>
+P [1121] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1122] send Pumping_Mode.itm via Pumping_Mode
+Q [543] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpBasalRate.6`):  no theorem.  As a theorem
@@ -3567,7 +3567,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI
 By: reduce succession
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -3591,8 +3591,8 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1130] accept AadlEvent via pump_at_KVO_rate
-Q [1131] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1132] accept AadlEvent via pump_at_KVO_rate
+Q [1133] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.1`):  no theorem.  As a theorem
@@ -3609,9 +3609,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI
 By: reduce succession
-P [1131] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
-S [1133] assign la := iPCA_Types::LastAction::KVOalarm
-Q [1134] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
+P [1133] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1135] assign la := iPCA_Types::LastAction::KVOalarm
+Q [1136] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.2`):  no theorem.  As a theorem
@@ -3628,9 +3628,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI
 By: reduce succession
-P [1134] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
-S [1136] assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate
-Q [1137] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+P [1136] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
+S [1138] assign infusion_flow_rate.itm.value := props.KVO_Rate
+Q [1139] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.3`):  no theorem.  As a theorem
@@ -3647,9 +3647,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI
 By: reduce succession
-P [1137] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1138] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1139] << KVO_RATE() and PB_DURATION_A() >>
+P [1139] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1140] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1141] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.4`):  no theorem.  As a theorem
@@ -3666,9 +3666,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI
 By: reduce succession
-P [1139] << KVO_RATE() and PB_DURATION_A() >>
-S [1140] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
-Q [1141] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+P [1141] << KVO_RATE() and PB_DURATION_A() >>
+S [1142] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
+Q [1143] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.5`):  no theorem.  As a theorem
@@ -3685,9 +3685,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI
 By: reduce succession
-P [1141] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1142] send Pumping_Mode.itm via Pumping_Mode
-Q [541] << KVO_RATE() and PB_DURATION_A() >>
+P [1143] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1144] send Pumping_Mode.itm via Pumping_Mode
+Q [543] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.6`):  no theorem.  As a theorem
@@ -3704,7 +3704,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpBasalRate
 By: reduce succession
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -3742,8 +3742,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1152] accept AadlEvent via halt_infusion
-Q [1153] << BASAL_RATE_A() and PB_DURATION_A() and halt_infusion@now >>
+S [1154] accept AadlEvent via halt_infusion
+Q [1155] << BASAL_RATE_A() and PB_DURATION_A() and halt_infusion@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpBasalRate.1`):  no theorem.  As a theorem
@@ -3760,9 +3760,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpBasalRate
 By: reduce succession
-P [1153] << BASAL_RATE_A() and PB_DURATION_A() and halt_infusion@now >>
-S [1155] assign la := iPCA_Types::LastAction::StopButton
-Q [1156] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+P [1155] << BASAL_RATE_A() and PB_DURATION_A() and halt_infusion@now >>
+S [1157] assign la := iPCA_Types::LastAction::StopButton
+Q [1158] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpBasalRate.2`):  no theorem.  As a theorem
@@ -3779,9 +3779,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpBasalRate
 By: reduce succession
-P [1156] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
-S [1158] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1159] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1158] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+S [1160] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1161] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpBasalRate.3`):  no theorem.  As a theorem
@@ -3798,9 +3798,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpBasalRate
 By: reduce succession
-P [1159] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1160] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1161] << HALT() and PB_DURATION_A() >>
+P [1161] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1162] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1163] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpBasalRate.4`):  no theorem.  As a theorem
@@ -3817,9 +3817,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpBasalRate
 By: reduce succession
-P [1161] << HALT() and PB_DURATION_A() >>
-S [1162] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1163] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1163] << HALT() and PB_DURATION_A() >>
+S [1164] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1165] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpBasalRate.5`):  no theorem.  As a theorem
@@ -3836,9 +3836,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpBasalRate
 By: reduce succession
-P [1163] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1164] send Pumping_Mode.itm via Pumping_Mode
-Q [527] << HALT() and PB_DURATION_A() >>
+P [1165] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1166] send Pumping_Mode.itm via Pumping_Mode
+Q [529] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpBasalRate.6`):  no theorem.  As a theorem
@@ -3855,7 +3855,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpPatientButtonVTBI
 By: reduce succession
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
@@ -3878,8 +3878,8 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1174] accept AadlEvent via halt_infusion
-Q [1175] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1176] accept AadlEvent via halt_infusion
+Q [1177] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpPatientButtonVTBI.1`):  no theorem.  As a theorem
@@ -3896,9 +3896,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpPatientButtonVTBI
 By: reduce succession
-P [1175] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
-S [1177] assign la := iPCA_Types::LastAction::StopButton
-Q [1178] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+P [1177] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1179] assign la := iPCA_Types::LastAction::StopButton
+Q [1180] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpPatientButtonVTBI.2`):  no theorem.  As a theorem
@@ -3915,9 +3915,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpPatientButtonVTBI
 By: reduce succession
-P [1178] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
-S [1180] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1181] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1180] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+S [1182] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1183] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpPatientButtonVTBI.3`):  no theorem.  As a theorem
@@ -3934,9 +3934,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpPatientButtonVTBI
 By: reduce succession
-P [1181] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1182] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1183] << HALT() and PB_DURATION_A() >>
+P [1183] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1184] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1185] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpPatientButtonVTBI.4`):  no theorem.  As a theorem
@@ -3953,9 +3953,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpPatientButtonVTBI
 By: reduce succession
-P [1183] << HALT() and PB_DURATION_A() >>
-S [1184] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1185] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1185] << HALT() and PB_DURATION_A() >>
+S [1186] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1187] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpPatientButtonVTBI.5`):  no theorem.  As a theorem
@@ -3972,9 +3972,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpPatientButtonVTBI
 By: reduce succession
-P [1185] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1186] send Pumping_Mode.itm via Pumping_Mode
-Q [527] << HALT() and PB_DURATION_A() >>
+P [1187] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1188] send Pumping_Mode.itm via Pumping_Mode
+Q [529] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpPatientButtonVTBI.6`):  no theorem.  As a theorem
@@ -3991,7 +3991,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpCCBRate
 By: reduce succession
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpCCBRate) ., now are
@@ -4017,8 +4017,8 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [1196] accept AadlEvent via halt_infusion
-Q [1197] << CCB_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1198] accept AadlEvent via halt_infusion
+Q [1199] << CCB_RATE() and PB_DURATION_A() and halt_infusion@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpCCBRate.1`):  no theorem.  As a theorem
@@ -4035,9 +4035,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpCCBRate
 By: reduce succession
-P [1197] << CCB_RATE() and PB_DURATION_A() and halt_infusion@now >>
-S [1199] assign la := iPCA_Types::LastAction::StopButton
-Q [1200] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+P [1199] << CCB_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1201] assign la := iPCA_Types::LastAction::StopButton
+Q [1202] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpCCBRate.2`):  no theorem.  As a theorem
@@ -4054,9 +4054,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpCCBRate
 By: reduce succession
-P [1200] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
-S [1202] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1203] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1202] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+S [1204] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1205] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpCCBRate.3`):  no theorem.  As a theorem
@@ -4073,9 +4073,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpCCBRate
 By: reduce succession
-P [1203] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1204] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1205] << HALT() and PB_DURATION_A() >>
+P [1205] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1206] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1207] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpCCBRate.4`):  no theorem.  As a theorem
@@ -4092,9 +4092,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpCCBRate
 By: reduce succession
-P [1205] << HALT() and PB_DURATION_A() >>
-S [1206] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1207] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1207] << HALT() and PB_DURATION_A() >>
+S [1208] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1209] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpCCBRate.5`):  no theorem.  As a theorem
@@ -4111,9 +4111,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpCCBRate
 By: reduce succession
-P [1207] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1208] send Pumping_Mode.itm via Pumping_Mode
-Q [527] << HALT() and PB_DURATION_A() >>
+P [1209] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1210] send Pumping_Mode.itm via Pumping_Mode
+Q [529] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpCCBRate.6`):  no theorem.  As a theorem
@@ -4130,7 +4130,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_ButtonDuringSquare
 By: reduce succession
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(ButtonDuringSquare) ., now are
@@ -4153,8 +4153,8 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1218] accept AadlEvent via halt_infusion
-Q [1219] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1220] accept AadlEvent via halt_infusion
+Q [1221] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_ButtonDuringSquare.1`):  no theorem.  As a theorem
@@ -4171,9 +4171,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_ButtonDuringSquare
 By: reduce succession
-P [1219] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
-S [1221] assign la := iPCA_Types::LastAction::StopButton
-Q [1222] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+P [1221] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1223] assign la := iPCA_Types::LastAction::StopButton
+Q [1224] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_ButtonDuringSquare.2`):  no theorem.  As a theorem
@@ -4190,9 +4190,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_ButtonDuringSquare
 By: reduce succession
-P [1222] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
-S [1224] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1225] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1224] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+S [1226] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1227] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_ButtonDuringSquare.3`):  no theorem.  As a theorem
@@ -4209,9 +4209,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_ButtonDuringSquare
 By: reduce succession
-P [1225] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1226] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1227] << HALT() and PB_DURATION_A() >>
+P [1227] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1228] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1229] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_ButtonDuringSquare.4`):  no theorem.  As a theorem
@@ -4228,9 +4228,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_ButtonDuringSquare
 By: reduce succession
-P [1227] << HALT() and PB_DURATION_A() >>
-S [1228] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1229] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1229] << HALT() and PB_DURATION_A() >>
+S [1230] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1231] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_ButtonDuringSquare.5`):  no theorem.  As a theorem
@@ -4247,9 +4247,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_ButtonDuringSquare
 By: reduce succession
-P [1229] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1230] send Pumping_Mode.itm via Pumping_Mode
-Q [527] << HALT() and PB_DURATION_A() >>
+P [1231] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1232] send Pumping_Mode.itm via Pumping_Mode
+Q [529] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_ButtonDuringSquare.6`):  no theorem.  As a theorem
@@ -4266,7 +4266,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpKVORate
 By: reduce succession
-P [541] << (KVO_RATE() and PB_DURATION_A())
+P [543] << (KVO_RATE() and PB_DURATION_A())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpKVORate) ., now are
@@ -4281,8 +4281,8 @@ P [541] << (KVO_RATE() and PB_DURATION_A())
                                                                    v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                        >>
-S [1240] accept AadlEvent via halt_infusion
-Q [1241] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1242] accept AadlEvent via halt_infusion
+Q [1243] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpKVORate.1`):  no theorem.  As a theorem
@@ -4299,9 +4299,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpKVORate
 By: reduce succession
-P [1241] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
-S [1243] assign la := iPCA_Types::LastAction::StopButton
-Q [1244] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+P [1243] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1245] assign la := iPCA_Types::LastAction::StopButton
+Q [1246] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpKVORate.2`):  no theorem.  As a theorem
@@ -4318,9 +4318,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpKVORate
 By: reduce succession
-P [1244] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
-S [1246] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1247] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1246] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+S [1248] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1249] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpKVORate.3`):  no theorem.  As a theorem
@@ -4337,9 +4337,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpKVORate
 By: reduce succession
-P [1247] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1248] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1249] << HALT() and PB_DURATION_A() >>
+P [1249] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1250] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1251] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpKVORate.4`):  no theorem.  As a theorem
@@ -4356,9 +4356,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpKVORate
 By: reduce succession
-P [1249] << HALT() and PB_DURATION_A() >>
-S [1250] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1251] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1251] << HALT() and PB_DURATION_A() >>
+S [1252] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1253] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpKVORate.5`):  no theorem.  As a theorem
@@ -4375,9 +4375,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpKVORate
 By: reduce succession
-P [1251] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1252] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1253] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1254] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpKVORate.6`):  no theorem.  As a theorem
@@ -4394,7 +4394,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure
 By: reduce succession
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -4429,8 +4429,8 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1262] accept AadlEvent via hw_detected_failure
-Q [1263] << HALT() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1264] accept AadlEvent via hw_detected_failure
+Q [1265] << HALT() and PB_DURATION_A() and hw_detected_failure@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure.1`):  no theorem.  As a theorem
@@ -4447,9 +4447,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure
 By: reduce succession
-P [1263] << HALT() and PB_DURATION_A() and hw_detected_failure@now >>
-S [1265] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [1266] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1265] << HALT() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1267] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [1268] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure.2`):  no theorem.  As a theorem
@@ -4466,9 +4466,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure
 By: reduce succession
-P [1266] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1268] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1269] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1268] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1270] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1271] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure.3`):  no theorem.  As a theorem
@@ -4485,9 +4485,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure
 By: reduce succession
-P [1269] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1270] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1271] << HALT() and PB_DURATION_A() >>
+P [1271] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1272] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1273] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure.4`):  no theorem.  As a theorem
@@ -4504,9 +4504,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure
 By: reduce succession
-P [1271] << HALT() and PB_DURATION_A() >>
-S [1272] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1273] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1273] << HALT() and PB_DURATION_A() >>
+S [1274] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1275] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure.5`):  no theorem.  As a theorem
@@ -4523,9 +4523,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure
 By: reduce succession
-P [1273] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1274] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1275] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1276] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure.6`):  no theorem.  As a theorem
@@ -4542,7 +4542,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely
 By: reduce succession
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForStart) ., now are
@@ -4576,8 +4576,8 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1284] accept AadlEvent via stop_pumping_completely
-Q [1285] << HALT() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1286] accept AadlEvent via stop_pumping_completely
+Q [1287] << HALT() and PB_DURATION_A() and stop_pumping_completely@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely.1`):  no theorem.  As a theorem
@@ -4594,9 +4594,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely
 By: reduce succession
-P [1285] << HALT() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [1287] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [1288] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1287] << HALT() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1289] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [1290] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely.2`):  no theorem.  As a theorem
@@ -4613,9 +4613,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely
 By: reduce succession
-P [1288] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1290] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1291] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1290] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1292] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1293] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely.3`):  no theorem.  As a theorem
@@ -4632,9 +4632,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely
 By: reduce succession
-P [1291] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1292] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1293] << HALT() and PB_DURATION_A() >>
+P [1293] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1294] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1295] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely.4`):  no theorem.  As a theorem
@@ -4651,9 +4651,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely
 By: reduce succession
-P [1293] << HALT() and PB_DURATION_A() >>
-S [1294] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1295] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1295] << HALT() and PB_DURATION_A() >>
+S [1296] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1297] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely.5`):  no theorem.  As a theorem
@@ -4670,9 +4670,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely
 By: reduce succession
-P [1295] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1296] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1297] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1298] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely.6`):  no theorem.  As a theorem
@@ -4689,7 +4689,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Priming_hw_detected_failure
 By: reduce succession
-P [525] << (PRIME_RATE() and PB_DURATION_A())
+P [527] << (PRIME_RATE() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -4711,8 +4711,8 @@ P [525] << (PRIME_RATE() and PB_DURATION_A())
                                                                            v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                >>
-S [1306] accept AadlEvent via hw_detected_failure
-Q [1307] << PRIME_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1308] accept AadlEvent via hw_detected_failure
+Q [1309] << PRIME_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Priming_hw_detected_failure.1`):  no theorem.  As a theorem
@@ -4729,9 +4729,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Priming_hw_detected_failure
 By: reduce succession
-P [1307] << PRIME_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
-S [1309] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [1310] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1309] << PRIME_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1311] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [1312] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Priming_hw_detected_failure.2`):  no theorem.  As a theorem
@@ -4748,9 +4748,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Priming_hw_detected_failure
 By: reduce succession
-P [1310] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1312] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1313] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1312] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1314] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1315] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Priming_hw_detected_failure.3`):  no theorem.  As a theorem
@@ -4767,9 +4767,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Priming_hw_detected_failure
 By: reduce succession
-P [1313] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1314] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1315] << HALT() and PB_DURATION_A() >>
+P [1315] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1316] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1317] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Priming_hw_detected_failure.4`):  no theorem.  As a theorem
@@ -4786,9 +4786,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Priming_hw_detected_failure
 By: reduce succession
-P [1315] << HALT() and PB_DURATION_A() >>
-S [1316] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1317] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1317] << HALT() and PB_DURATION_A() >>
+S [1318] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1319] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Priming_hw_detected_failure.5`):  no theorem.  As a theorem
@@ -4805,9 +4805,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Priming_hw_detected_failure
 By: reduce succession
-P [1317] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1318] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1319] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1320] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Priming_hw_detected_failure.6`):  no theorem.  As a theorem
@@ -4824,7 +4824,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely
 By: reduce succession
-P [525] << (PRIME_RATE() and PB_DURATION_A())
+P [527] << (PRIME_RATE() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(Priming) ., now are
@@ -4845,8 +4845,8 @@ P [525] << (PRIME_RATE() and PB_DURATION_A())
                                                                            v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                >>
-S [1328] accept AadlEvent via stop_pumping_completely
-Q [1329] << PRIME_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1330] accept AadlEvent via stop_pumping_completely
+Q [1331] << PRIME_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely.1`):  no theorem.  As a theorem
@@ -4863,9 +4863,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely
 By: reduce succession
-P [1329] << PRIME_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [1331] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [1332] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1331] << PRIME_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1333] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [1334] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely.2`):  no theorem.  As a theorem
@@ -4882,9 +4882,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely
 By: reduce succession
-P [1332] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1334] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1335] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1334] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1336] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1337] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely.3`):  no theorem.  As a theorem
@@ -4901,9 +4901,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely
 By: reduce succession
-P [1335] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1336] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1337] << HALT() and PB_DURATION_A() >>
+P [1337] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1338] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1339] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely.4`):  no theorem.  As a theorem
@@ -4920,9 +4920,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely
 By: reduce succession
-P [1337] << HALT() and PB_DURATION_A() >>
-S [1338] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1339] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1339] << HALT() and PB_DURATION_A() >>
+S [1340] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1341] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely.5`):  no theorem.  As a theorem
@@ -4939,9 +4939,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely
 By: reduce succession
-P [1339] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1340] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1341] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1342] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely.6`):  no theorem.  As a theorem
@@ -4958,7 +4958,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure
 By: reduce succession
-P [541] << (KVO_RATE() and PB_DURATION_A())
+P [543] << (KVO_RATE() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -4974,8 +4974,8 @@ P [541] << (KVO_RATE() and PB_DURATION_A())
                                                                    v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                        >>
-S [1350] accept AadlEvent via hw_detected_failure
-Q [1351] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1352] accept AadlEvent via hw_detected_failure
+Q [1353] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure.1`):  no theorem.  As a theorem
@@ -4992,9 +4992,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure
 By: reduce succession
-P [1351] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
-S [1353] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [1354] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1353] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1355] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [1356] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure.2`):  no theorem.  As a theorem
@@ -5011,9 +5011,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure
 By: reduce succession
-P [1354] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1356] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1357] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1356] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1358] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1359] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure.3`):  no theorem.  As a theorem
@@ -5030,9 +5030,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure
 By: reduce succession
-P [1357] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1358] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1359] << HALT() and PB_DURATION_A() >>
+P [1359] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1360] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1361] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure.4`):  no theorem.  As a theorem
@@ -5049,9 +5049,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure
 By: reduce succession
-P [1359] << HALT() and PB_DURATION_A() >>
-S [1360] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1361] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1361] << HALT() and PB_DURATION_A() >>
+S [1362] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1363] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure.5`):  no theorem.  As a theorem
@@ -5068,9 +5068,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure
 By: reduce succession
-P [1361] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1362] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1363] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1364] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure.6`):  no theorem.  As a theorem
@@ -5087,7 +5087,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely
 By: reduce succession
-P [541] << (KVO_RATE() and PB_DURATION_A())
+P [543] << (KVO_RATE() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpKVORate) ., now are
@@ -5102,8 +5102,8 @@ P [541] << (KVO_RATE() and PB_DURATION_A())
                                                                    v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                        >>
-S [1372] accept AadlEvent via stop_pumping_completely
-Q [1373] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1374] accept AadlEvent via stop_pumping_completely
+Q [1375] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely.1`):  no theorem.  As a theorem
@@ -5120,9 +5120,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely
 By: reduce succession
-P [1373] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [1375] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [1376] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1375] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1377] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [1378] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely.2`):  no theorem.  As a theorem
@@ -5139,9 +5139,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely
 By: reduce succession
-P [1376] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1378] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1379] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1378] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1380] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1381] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely.3`):  no theorem.  As a theorem
@@ -5158,9 +5158,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely
 By: reduce succession
-P [1379] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1380] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1381] << HALT() and PB_DURATION_A() >>
+P [1381] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1382] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1383] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely.4`):  no theorem.  As a theorem
@@ -5177,9 +5177,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely
 By: reduce succession
-P [1381] << HALT() and PB_DURATION_A() >>
-S [1382] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1383] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1383] << HALT() and PB_DURATION_A() >>
+S [1384] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1385] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely.5`):  no theorem.  As a theorem
@@ -5196,9 +5196,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely
 By: reduce succession
-P [1383] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1384] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1385] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1386] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely.6`):  no theorem.  As a theorem
@@ -5215,7 +5215,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_WaitForStart
 By: reduce succession
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -5250,8 +5250,8 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1394] accept AadlEvent via pump_at_KVO_rate
-Q [1395] << HALT() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1396] accept AadlEvent via pump_at_KVO_rate
+Q [1397] << HALT() and PB_DURATION_A() and pump_at_KVO_rate@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_WaitForStart.1`):  no theorem.  As a theorem
@@ -5268,9 +5268,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_WaitForStart
 By: reduce succession
-P [1395] << HALT() and PB_DURATION_A() and pump_at_KVO_rate@now >>
-S [1397] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [1398] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1397] << HALT() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1399] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [1400] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_WaitForStart.2`):  no theorem.  As a theorem
@@ -5287,9 +5287,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_WaitForStart
 By: reduce succession
-P [1398] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1400] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1401] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1400] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1402] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1403] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_WaitForStart.3`):  no theorem.  As a theorem
@@ -5306,9 +5306,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_WaitForStart
 By: reduce succession
-P [1401] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1402] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1403] << HALT() and PB_DURATION_A() >>
+P [1403] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1404] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1405] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_WaitForStart.4`):  no theorem.  As a theorem
@@ -5325,9 +5325,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_WaitForStart
 By: reduce succession
-P [1403] << HALT() and PB_DURATION_A() >>
-S [1404] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1405] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1405] << HALT() and PB_DURATION_A() >>
+S [1406] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1407] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_WaitForStart.5`):  no theorem.  As a theorem
@@ -5344,9 +5344,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_WaitForStart
 By: reduce succession
-P [1405] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1406] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1407] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1408] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_WaitForStart.6`):  no theorem.  As a theorem
@@ -5363,7 +5363,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_Priming
 By: reduce succession
-P [525] << (PRIME_RATE() and PB_DURATION_A())
+P [527] << (PRIME_RATE() and PB_DURATION_A())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -5385,8 +5385,8 @@ P [525] << (PRIME_RATE() and PB_DURATION_A())
                                                                            v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                >>
-S [1416] accept AadlEvent via pump_at_KVO_rate
-Q [1417] << PRIME_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1418] accept AadlEvent via pump_at_KVO_rate
+Q [1419] << PRIME_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_Priming.1`):  no theorem.  As a theorem
@@ -5403,9 +5403,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_Priming
 By: reduce succession
-P [1417] << PRIME_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
-S [1419] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [1420] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1419] << PRIME_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1421] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [1422] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_Priming.2`):  no theorem.  As a theorem
@@ -5422,9 +5422,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_Priming
 By: reduce succession
-P [1420] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1422] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1423] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1422] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1424] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1425] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_Priming.3`):  no theorem.  As a theorem
@@ -5441,9 +5441,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_Priming
 By: reduce succession
-P [1423] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1424] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1425] << HALT() and PB_DURATION_A() >>
+P [1425] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1426] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1427] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_Priming.4`):  no theorem.  As a theorem
@@ -5460,9 +5460,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_Priming
 By: reduce succession
-P [1425] << HALT() and PB_DURATION_A() >>
-S [1426] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1427] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1427] << HALT() and PB_DURATION_A() >>
+S [1428] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1429] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_Priming.5`):  no theorem.  As a theorem
@@ -5479,9 +5479,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_Priming
 By: reduce succession
-P [1427] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1428] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1429] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1430] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_Priming.6`):  no theorem.  As a theorem
@@ -5498,7 +5498,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpBasalRate
 By: reduce succession
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -5537,8 +5537,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1438] accept AadlEvent via network_KVO_rate
-Q [1439] << BASAL_RATE_A() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1440] accept AadlEvent via network_KVO_rate
+Q [1441] << BASAL_RATE_A() and PB_DURATION_A() and network_KVO_rate@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpBasalRate.1`):  no theorem.  As a theorem
@@ -5555,9 +5555,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpBasalRate
 By: reduce succession
-P [1439] << BASAL_RATE_A() and PB_DURATION_A() and network_KVO_rate@now >>
-S [1441] assign la := iPCA_Types::LastAction::KVOcommand
-Q [1442] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
+P [1441] << BASAL_RATE_A() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1443] assign la := iPCA_Types::LastAction::KVOcommand
+Q [1444] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpBasalRate.2`):  no theorem.  As a theorem
@@ -5574,9 +5574,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpBasalRate
 By: reduce succession
-P [1442] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
-S [1444] assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate
-Q [1445] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+P [1444] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
+S [1446] assign infusion_flow_rate.itm.value := props.KVO_Rate
+Q [1447] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpBasalRate.3`):  no theorem.  As a theorem
@@ -5593,9 +5593,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpBasalRate
 By: reduce succession
-P [1445] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1446] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1447] << KVO_RATE() and PB_DURATION_A() >>
+P [1447] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1448] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1449] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpBasalRate.4`):  no theorem.  As a theorem
@@ -5612,9 +5612,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpBasalRate
 By: reduce succession
-P [1447] << KVO_RATE() and PB_DURATION_A() >>
-S [1448] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
-Q [1449] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+P [1449] << KVO_RATE() and PB_DURATION_A() >>
+S [1450] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
+Q [1451] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpBasalRate.5`):  no theorem.  As a theorem
@@ -5631,9 +5631,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpBasalRate
 By: reduce succession
-P [1449] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1450] send Pumping_Mode.itm via Pumping_Mode
-Q [543] << KVO_RATE() and PB_DURATION_A() >>
+P [1451] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1452] send Pumping_Mode.itm via Pumping_Mode
+Q [545] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpBasalRate.6`):  no theorem.  As a theorem
@@ -5650,7 +5650,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpPatientButtonVTBI
 By: reduce succession
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -5674,8 +5674,8 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1460] accept AadlEvent via network_KVO_rate
-Q [1461] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1462] accept AadlEvent via network_KVO_rate
+Q [1463] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpPatientButtonVTBI.1`):  no theorem.  As a theorem
@@ -5692,9 +5692,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpPatientButtonVTBI
 By: reduce succession
-P [1461] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
-S [1463] assign la := iPCA_Types::LastAction::KVOcommand
-Q [1464] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
+P [1463] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1465] assign la := iPCA_Types::LastAction::KVOcommand
+Q [1466] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpPatientButtonVTBI.2`):  no theorem.  As a theorem
@@ -5711,9 +5711,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpPatientButtonVTBI
 By: reduce succession
-P [1464] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
-S [1466] assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate
-Q [1467] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+P [1466] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
+S [1468] assign infusion_flow_rate.itm.value := props.KVO_Rate
+Q [1469] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpPatientButtonVTBI.3`):  no theorem.  As a theorem
@@ -5730,9 +5730,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpPatientButtonVTBI
 By: reduce succession
-P [1467] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1468] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1469] << KVO_RATE() and PB_DURATION_A() >>
+P [1469] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1470] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1471] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpPatientButtonVTBI.4`):  no theorem.  As a theorem
@@ -5749,9 +5749,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpPatientButtonVTBI
 By: reduce succession
-P [1469] << KVO_RATE() and PB_DURATION_A() >>
-S [1470] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
-Q [1471] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+P [1471] << KVO_RATE() and PB_DURATION_A() >>
+S [1472] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
+Q [1473] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpPatientButtonVTBI.5`):  no theorem.  As a theorem
@@ -5768,9 +5768,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpPatientButtonVTBI
 By: reduce succession
-P [1471] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1472] send Pumping_Mode.itm via Pumping_Mode
-Q [543] << KVO_RATE() and PB_DURATION_A() >>
+P [1473] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1474] send Pumping_Mode.itm via Pumping_Mode
+Q [545] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpPatientButtonVTBI.6`):  no theorem.  As a theorem
@@ -5787,7 +5787,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpCCBRate
 By: reduce succession
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -5814,8 +5814,8 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [1482] accept AadlEvent via network_KVO_rate
-Q [1483] << CCB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1484] accept AadlEvent via network_KVO_rate
+Q [1485] << CCB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpCCBRate.1`):  no theorem.  As a theorem
@@ -5832,9 +5832,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpCCBRate
 By: reduce succession
-P [1483] << CCB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
-S [1485] assign la := iPCA_Types::LastAction::KVOcommand
-Q [1486] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
+P [1485] << CCB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1487] assign la := iPCA_Types::LastAction::KVOcommand
+Q [1488] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpCCBRate.2`):  no theorem.  As a theorem
@@ -5851,9 +5851,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpCCBRate
 By: reduce succession
-P [1486] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
-S [1488] assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate
-Q [1489] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+P [1488] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
+S [1490] assign infusion_flow_rate.itm.value := props.KVO_Rate
+Q [1491] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpCCBRate.3`):  no theorem.  As a theorem
@@ -5870,9 +5870,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpCCBRate
 By: reduce succession
-P [1489] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1490] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1491] << KVO_RATE() and PB_DURATION_A() >>
+P [1491] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1492] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1493] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpCCBRate.4`):  no theorem.  As a theorem
@@ -5889,9 +5889,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpCCBRate
 By: reduce succession
-P [1491] << KVO_RATE() and PB_DURATION_A() >>
-S [1492] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
-Q [1493] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+P [1493] << KVO_RATE() and PB_DURATION_A() >>
+S [1494] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
+Q [1495] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpCCBRate.5`):  no theorem.  As a theorem
@@ -5908,9 +5908,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_PumpCCBRate
 By: reduce succession
-P [1493] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1494] send Pumping_Mode.itm via Pumping_Mode
-Q [543] << KVO_RATE() and PB_DURATION_A() >>
+P [1495] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1496] send Pumping_Mode.itm via Pumping_Mode
+Q [545] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_PumpCCBRate.6`):  no theorem.  As a theorem
@@ -5927,7 +5927,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_ButtonDuringSquare
 By: reduce succession
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -5951,8 +5951,8 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1504] accept AadlEvent via network_KVO_rate
-Q [1505] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1506] accept AadlEvent via network_KVO_rate
+Q [1507] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_ButtonDuringSquare.1`):  no theorem.  As a theorem
@@ -5969,9 +5969,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_ButtonDuringSquare
 By: reduce succession
-P [1505] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
-S [1507] assign la := iPCA_Types::LastAction::KVOcommand
-Q [1508] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
+P [1507] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1509] assign la := iPCA_Types::LastAction::KVOcommand
+Q [1510] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_ButtonDuringSquare.2`):  no theorem.  As a theorem
@@ -5988,9 +5988,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_ButtonDuringSquare
 By: reduce succession
-P [1508] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
-S [1510] assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate
-Q [1511] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+P [1510] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
+S [1512] assign infusion_flow_rate.itm.value := props.KVO_Rate
+Q [1513] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_ButtonDuringSquare.3`):  no theorem.  As a theorem
@@ -6007,9 +6007,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_ButtonDuringSquare
 By: reduce succession
-P [1511] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1512] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1513] << KVO_RATE() and PB_DURATION_A() >>
+P [1513] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1514] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1515] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_ButtonDuringSquare.4`):  no theorem.  As a theorem
@@ -6026,9 +6026,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_ButtonDuringSquare
 By: reduce succession
-P [1513] << KVO_RATE() and PB_DURATION_A() >>
-S [1514] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
-Q [1515] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+P [1515] << KVO_RATE() and PB_DURATION_A() >>
+S [1516] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
+Q [1517] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_ButtonDuringSquare.5`):  no theorem.  As a theorem
@@ -6045,9 +6045,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::network_kvo_ButtonDuringSquare
 By: reduce succession
-P [1515] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1516] send Pumping_Mode.itm via Pumping_Mode
-Q [543] << KVO_RATE() and PB_DURATION_A() >>
+P [1517] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1518] send Pumping_Mode.itm via Pumping_Mode
+Q [545] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::network_kvo_ButtonDuringSquare.6`):  no theorem.  As a theorem
@@ -6064,7 +6064,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::resume_network_kvo
 By: reduce succession
-P [543] << (KVO_RATE() and PB_DURATION_A())
+P [545] << (KVO_RATE() and PB_DURATION_A())
            and (begin_infusion@now and (exists v~Item that
                                           v in I[[begin_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpNetworkKVORate) ., now are
@@ -6092,8 +6092,8 @@ P [543] << (KVO_RATE() and PB_DURATION_A())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1526] accept AadlEvent via begin_infusion
-Q [1527] << KVO_RATE() and PB_DURATION_A() and begin_infusion@now >>
+S [1528] accept AadlEvent via begin_infusion
+Q [1529] << KVO_RATE() and PB_DURATION_A() and begin_infusion@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::resume_network_kvo.1`):  no theorem.  As a theorem
@@ -6110,9 +6110,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::resume_network_kvo
 By: reduce succession
-P [1527] << KVO_RATE() and PB_DURATION_A() and begin_infusion@now >>
-S [1528] assign la := iPCA_Types::LastAction::StartButton
-Q [1529] << I[[Rate_Controller::la,now]] = LastAction::StartButton and RxOKAY()
+P [1529] << KVO_RATE() and PB_DURATION_A() and begin_infusion@now >>
+S [1530] assign la := iPCA_Types::LastAction::StartButton
+Q [1531] << I[[Rate_Controller::la,now]] = LastAction::StartButton and RxOKAY()
                 and PB_DURATION_A() >>
 ```
 
@@ -6130,10 +6130,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::resume_network_kvo
 By: reduce succession
-P [1529] << I[[Rate_Controller::la,now]] = LastAction::StartButton and RxOKAY()
+P [1531] << I[[Rate_Controller::la,now]] = LastAction::StartButton and RxOKAY()
                 and PB_DURATION_A() >>
-S [1531] assign infusion_flow_rate.itm.value := basal_rate.itm.value
-Q [1532] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+S [1533] assign infusion_flow_rate.itm.value := basal_rate.itm.value
+Q [1534] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::resume_network_kvo.3`):  no theorem.  As a theorem
@@ -6150,9 +6150,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::resume_network_kvo
 By: reduce succession
-P [1532] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
-S [1533] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1534] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [1534] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+S [1535] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1536] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::resume_network_kvo.4`):  no theorem.  As a theorem
@@ -6169,9 +6169,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::resume_network_kvo
 By: reduce succession
-P [1534] << BASAL_RATE_A() and PB_DURATION_A() >>
-S [1535] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Basal
-Q [1536] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+P [1536] << BASAL_RATE_A() and PB_DURATION_A() >>
+S [1537] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Basal
+Q [1538] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::resume_network_kvo.5`):  no theorem.  As a theorem
@@ -6188,9 +6188,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::resume_network_kvo
 By: reduce succession
-P [1536] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
-S [1537] send Pumping_Mode.itm via Pumping_Mode
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [1538] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+S [1539] send Pumping_Mode.itm via Pumping_Mode
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::resume_network_kvo.6`):  no theorem.  As a theorem
@@ -6207,7 +6207,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpNetworkKVORate
 By: reduce succession
-P [543] << (KVO_RATE() and PB_DURATION_A())
+P [545] << (KVO_RATE() and PB_DURATION_A())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -6236,8 +6236,8 @@ P [543] << (KVO_RATE() and PB_DURATION_A())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1547] accept AadlEvent via pump_at_KVO_rate
-Q [1548] << KVO_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1549] accept AadlEvent via pump_at_KVO_rate
+Q [1550] << KVO_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpNetworkKVORate.1`):  no theorem.  As a theorem
@@ -6254,9 +6254,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpNetworkKVORate
 By: reduce succession
-P [1548] << KVO_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
-S [1550] assign la := iPCA_Types::LastAction::KVOalarm
-Q [1551] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
+P [1550] << KVO_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1552] assign la := iPCA_Types::LastAction::KVOalarm
+Q [1553] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpNetworkKVORate.2`):  no theorem.  As a theorem
@@ -6273,9 +6273,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpNetworkKVORate
 By: reduce succession
-P [1551] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
-S [1553] assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate
-Q [1554] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+P [1553] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
+S [1555] assign infusion_flow_rate.itm.value := props.KVO_Rate
+Q [1556] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpNetworkKVORate.3`):  no theorem.  As a theorem
@@ -6292,9 +6292,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpNetworkKVORate
 By: reduce succession
-P [1554] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1555] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1556] << KVO_RATE() and PB_DURATION_A() >>
+P [1556] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1557] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1558] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpNetworkKVORate.4`):  no theorem.  As a theorem
@@ -6311,9 +6311,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpNetworkKVORate
 By: reduce succession
-P [1556] << KVO_RATE() and PB_DURATION_A() >>
-S [1557] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
-Q [1558] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+P [1558] << KVO_RATE() and PB_DURATION_A() >>
+S [1559] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::KVO
+Q [1560] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpNetworkKVORate.5`):  no theorem.  As a theorem
@@ -6330,9 +6330,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_kvo_PumpNetworkKVORate
 By: reduce succession
-P [1558] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1559] send Pumping_Mode.itm via Pumping_Mode
-Q [541] << KVO_RATE() and PB_DURATION_A() >>
+P [1560] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1561] send Pumping_Mode.itm via Pumping_Mode
+Q [543] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpNetworkKVORate.6`):  no theorem.  As a theorem
@@ -6349,7 +6349,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure
 By: reduce succession
-P [543] << (KVO_RATE() and PB_DURATION_A())
+P [545] << (KVO_RATE() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -6378,8 +6378,8 @@ P [543] << (KVO_RATE() and PB_DURATION_A())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1569] accept AadlEvent via hw_detected_failure
-Q [1570] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1571] accept AadlEvent via hw_detected_failure
+Q [1572] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure.1`):  no theorem.  As a theorem
@@ -6396,9 +6396,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure
 By: reduce succession
-P [1570] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
-S [1572] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [1573] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1572] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1574] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [1575] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure.2`):  no theorem.  As a theorem
@@ -6415,9 +6415,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure
 By: reduce succession
-P [1573] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1575] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1576] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1575] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1577] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1578] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure.3`):  no theorem.  As a theorem
@@ -6434,9 +6434,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure
 By: reduce succession
-P [1576] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1577] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1578] << HALT() and PB_DURATION_A() >>
+P [1578] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1579] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1580] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure.4`):  no theorem.  As a theorem
@@ -6453,9 +6453,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure
 By: reduce succession
-P [1578] << HALT() and PB_DURATION_A() >>
-S [1579] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1580] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1580] << HALT() and PB_DURATION_A() >>
+S [1581] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1582] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure.5`):  no theorem.  As a theorem
@@ -6472,9 +6472,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure
 By: reduce succession
-P [1580] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1581] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1582] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1583] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure.6`):  no theorem.  As a theorem
@@ -6491,7 +6491,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely
 By: reduce succession
-P [543] << (KVO_RATE() and PB_DURATION_A())
+P [545] << (KVO_RATE() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpNetworkKVORate) ., now are
@@ -6519,8 +6519,8 @@ P [543] << (KVO_RATE() and PB_DURATION_A())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1591] accept AadlEvent via stop_pumping_completely
-Q [1592] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1593] accept AadlEvent via stop_pumping_completely
+Q [1594] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely.1`):  no theorem.  As a theorem
@@ -6537,9 +6537,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely
 By: reduce succession
-P [1592] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [1594] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [1595] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1594] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1596] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [1597] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely.2`):  no theorem.  As a theorem
@@ -6556,9 +6556,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely
 By: reduce succession
-P [1595] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1597] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1598] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1597] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1599] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1600] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely.3`):  no theorem.  As a theorem
@@ -6575,9 +6575,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely
 By: reduce succession
-P [1598] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1599] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1600] << HALT() and PB_DURATION_A() >>
+P [1600] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1601] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1602] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely.4`):  no theorem.  As a theorem
@@ -6594,9 +6594,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely
 By: reduce succession
-P [1600] << HALT() and PB_DURATION_A() >>
-S [1601] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1602] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1602] << HALT() and PB_DURATION_A() >>
+S [1603] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1604] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely.5`):  no theorem.  As a theorem
@@ -6613,9 +6613,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely
 By: reduce succession
-P [1602] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1603] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1604] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1605] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely.6`):  no theorem.  As a theorem
@@ -6632,7 +6632,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpNetworkKVORate
 By: reduce succession
-P [543] << (KVO_RATE() and PB_DURATION_A())
+P [545] << (KVO_RATE() and PB_DURATION_A())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpNetworkKVORate) ., now are
@@ -6660,8 +6660,8 @@ P [543] << (KVO_RATE() and PB_DURATION_A())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1613] accept AadlEvent via halt_infusion
-Q [1614] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1615] accept AadlEvent via halt_infusion
+Q [1616] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpNetworkKVORate.1`):  no theorem.  As a theorem
@@ -6678,9 +6678,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpNetworkKVORate
 By: reduce succession
-P [1614] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
-S [1616] assign la := iPCA_Types::LastAction::StopButton
-Q [1617] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+P [1616] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1618] assign la := iPCA_Types::LastAction::StopButton
+Q [1619] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpNetworkKVORate.2`):  no theorem.  As a theorem
@@ -6697,9 +6697,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpNetworkKVORate
 By: reduce succession
-P [1617] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
-S [1619] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1620] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+P [1619] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+S [1621] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1622] << HALT() and PB_DURATION_A() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpNetworkKVORate.3`):  no theorem.  As a theorem
@@ -6716,9 +6716,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpNetworkKVORate
 By: reduce succession
-P [1620] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1621] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1622] << HALT() and PB_DURATION_A() >>
+P [1622] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1623] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1624] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpNetworkKVORate.4`):  no theorem.  As a theorem
@@ -6735,9 +6735,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpNetworkKVORate
 By: reduce succession
-P [1622] << HALT() and PB_DURATION_A() >>
-S [1623] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1624] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+P [1624] << HALT() and PB_DURATION_A() >>
+S [1625] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1626] << HALT() and PB_DURATION_A() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpNetworkKVORate.5`):  no theorem.  As a theorem
@@ -6754,9 +6754,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::stop_PumpNetworkKVORate
 By: reduce succession
-P [1624] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1625] send Pumping_Mode.itm via Pumping_Mode
-Q [527] << HALT() and PB_DURATION_A() >>
+P [1626] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1627] send Pumping_Mode.itm via Pumping_Mode
+Q [529] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::stop_PumpNetworkKVORate.6`):  no theorem.  As a theorem
@@ -6773,7 +6773,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::flush_WaitForStart
 By: reduce succession
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (begin_flushing@now and (exists v~Item that
                                           v in I[[begin_flushing::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForStart) ., now are
@@ -6807,8 +6807,8 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1635] accept AadlEvent via begin_flushing
-Q [1636] << HALT() and begin_flushing@now >>
+S [1637] accept AadlEvent via begin_flushing
+Q [1638] << HALT() and begin_flushing@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::flush_WaitForStart.1`):  no theorem.  As a theorem
@@ -6825,9 +6825,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::flush_WaitForStart
 By: reduce succession
-P [1636] << HALT() and begin_flushing@now >>
-S [1637] assign la := iPCA_Types::LastAction::StartPriming
-Q [1638] << begin_flushing@now and I[[Rate_Controller::la,now]] = LastAction::StartPriming >>
+P [1638] << HALT() and begin_flushing@now >>
+S [1639] assign la := iPCA_Types::LastAction::StartPriming
+Q [1640] << begin_flushing@now and I[[Rate_Controller::la,now]] = LastAction::StartPriming >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::flush_WaitForStart.2`):  no theorem.  As a theorem
@@ -6844,9 +6844,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::flush_WaitForStart
 By: reduce succession
-P [1638] << begin_flushing@now and I[[Rate_Controller::la,now]] = LastAction::StartPriming >>
-S [1640] assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate
-Q [1641] << PRIME_RATE() and RATE_OUT() >>
+P [1640] << begin_flushing@now and I[[Rate_Controller::la,now]] = LastAction::StartPriming >>
+S [1642] assign infusion_flow_rate.itm.value := props.Prime_Rate
+Q [1643] << PRIME_RATE() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::flush_WaitForStart.3`):  no theorem.  As a theorem
@@ -6863,9 +6863,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::flush_WaitForStart
 By: reduce succession
-P [1641] << PRIME_RATE() and RATE_OUT() >>
-S [1642] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1643] << PRIME_RATE() >>
+P [1643] << PRIME_RATE() and RATE_OUT() >>
+S [1644] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1645] << PRIME_RATE() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::flush_WaitForStart.4`):  no theorem.  As a theorem
@@ -6882,9 +6882,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::flush_WaitForStart
 By: reduce succession
-P [1643] << PRIME_RATE() >>
-S [1644] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Priming
-Q [1645] << PRIME_RATE() and MODE_OUT() >>
+P [1645] << PRIME_RATE() >>
+S [1646] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Priming
+Q [1647] << PRIME_RATE() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::flush_WaitForStart.5`):  no theorem.  As a theorem
@@ -6901,9 +6901,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::flush_WaitForStart
 By: reduce succession
-P [1645] << PRIME_RATE() and MODE_OUT() >>
-S [1646] send Pumping_Mode.itm via Pumping_Mode
-Q [547] << PRIME_RATE() >>
+P [1647] << PRIME_RATE() and MODE_OUT() >>
+S [1648] send Pumping_Mode.itm via Pumping_Mode
+Q [549] << PRIME_RATE() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::flush_WaitForStart.6`):  no theorem.  As a theorem
@@ -6920,7 +6920,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::flush_PumpingSuspended
 By: reduce succession
-P [545] << HALT()
+P [547] << HALT()
            and (begin_flushing@now and (exists v~Item that
                                           v in I[[begin_flushing::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpingSuspended) ., now are
@@ -6928,8 +6928,8 @@ P [545] << HALT()
                                                v in
                                                   I[[begin_flushing::incomingBuffer::elements,u]])))
                                                    >>
-S [1656] accept AadlEvent via begin_flushing
-Q [1657] << HALT() and begin_flushing@now >>
+S [1658] accept AadlEvent via begin_flushing
+Q [1659] << HALT() and begin_flushing@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::flush_PumpingSuspended.1`):  no theorem.  As a theorem
@@ -6946,9 +6946,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::flush_PumpingSuspended
 By: reduce succession
-P [1657] << HALT() and begin_flushing@now >>
-S [1658] assign la := iPCA_Types::LastAction::StartPriming
-Q [1659] << begin_flushing@now and I[[Rate_Controller::la,now]] = LastAction::StartPriming >>
+P [1659] << HALT() and begin_flushing@now >>
+S [1660] assign la := iPCA_Types::LastAction::StartPriming
+Q [1661] << begin_flushing@now and I[[Rate_Controller::la,now]] = LastAction::StartPriming >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::flush_PumpingSuspended.2`):  no theorem.  As a theorem
@@ -6965,9 +6965,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::flush_PumpingSuspended
 By: reduce succession
-P [1659] << begin_flushing@now and I[[Rate_Controller::la,now]] = LastAction::StartPriming >>
-S [1661] assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate
-Q [1662] << PRIME_RATE() and RATE_OUT() >>
+P [1661] << begin_flushing@now and I[[Rate_Controller::la,now]] = LastAction::StartPriming >>
+S [1663] assign infusion_flow_rate.itm.value := props.Prime_Rate
+Q [1664] << PRIME_RATE() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::flush_PumpingSuspended.3`):  no theorem.  As a theorem
@@ -6984,9 +6984,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::flush_PumpingSuspended
 By: reduce succession
-P [1662] << PRIME_RATE() and RATE_OUT() >>
-S [1663] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1664] << PRIME_RATE() >>
+P [1664] << PRIME_RATE() and RATE_OUT() >>
+S [1665] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1666] << PRIME_RATE() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::flush_PumpingSuspended.4`):  no theorem.  As a theorem
@@ -7003,9 +7003,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::flush_PumpingSuspended
 By: reduce succession
-P [1664] << PRIME_RATE() >>
-S [1665] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Priming
-Q [1666] << PRIME_RATE() and MODE_OUT() >>
+P [1666] << PRIME_RATE() >>
+S [1667] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Priming
+Q [1668] << PRIME_RATE() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::flush_PumpingSuspended.5`):  no theorem.  As a theorem
@@ -7022,9 +7022,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::flush_PumpingSuspended
 By: reduce succession
-P [1666] << PRIME_RATE() and MODE_OUT() >>
-S [1667] send Pumping_Mode.itm via Pumping_Mode
-Q [547] << PRIME_RATE() >>
+P [1668] << PRIME_RATE() and MODE_OUT() >>
+S [1669] send Pumping_Mode.itm via Pumping_Mode
+Q [549] << PRIME_RATE() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::flush_PumpingSuspended.6`):  no theorem.  As a theorem
@@ -7041,7 +7041,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::end_flush
 By: reduce succession
-P [547] << PRIME_RATE()
+P [549] << PRIME_RATE()
            and (end_flushing@now and (exists v~Item that
                                         v in I[[end_flushing::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(Flushing) ., now are
@@ -7056,8 +7056,8 @@ P [547] << PRIME_RATE()
                                                                   v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                       >>
-S [1677] accept AadlEvent via end_flushing
-Q [1678] << PRIME_RATE() and end_flushing@now >>
+S [1679] accept AadlEvent via end_flushing
+Q [1680] << PRIME_RATE() and end_flushing@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::end_flush.1`):  no theorem.  As a theorem
@@ -7074,9 +7074,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::end_flush
 By: reduce succession
-P [1678] << PRIME_RATE() and end_flushing@now >>
-S [1679] assign la := iPCA_Types::LastAction::EndPriming
-Q [1680] << I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
+P [1680] << PRIME_RATE() and end_flushing@now >>
+S [1681] assign la := iPCA_Types::LastAction::EndPriming
+Q [1682] << I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::end_flush.2`):  no theorem.  As a theorem
@@ -7093,9 +7093,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::end_flush
 By: reduce succession
-P [1680] << I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
-S [1681] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1682] << HALT() and RATE_OUT() >>
+P [1682] << I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
+S [1683] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1684] << HALT() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::end_flush.3`):  no theorem.  As a theorem
@@ -7112,9 +7112,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::end_flush
 By: reduce succession
-P [1682] << HALT() and RATE_OUT() >>
-S [1683] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1684] << HALT() >>
+P [1684] << HALT() and RATE_OUT() >>
+S [1685] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1686] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::end_flush.4`):  no theorem.  As a theorem
@@ -7131,9 +7131,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::end_flush
 By: reduce succession
-P [1684] << HALT() >>
-S [1685] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1686] << HALT() and MODE_OUT() >>
+P [1686] << HALT() >>
+S [1687] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1688] << HALT() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::end_flush.5`):  no theorem.  As a theorem
@@ -7150,9 +7150,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::end_flush
 By: reduce succession
-P [1686] << HALT() and MODE_OUT() >>
-S [1687] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1688] << HALT() and MODE_OUT() >>
+S [1689] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::end_flush.6`):  no theorem.  As a theorem
@@ -7169,7 +7169,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure
 By: reduce succession
-P [547] << PRIME_RATE()
+P [549] << PRIME_RATE()
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -7185,8 +7185,8 @@ P [547] << PRIME_RATE()
                                                                   v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                       >>
-S [1697] accept AadlEvent via hw_detected_failure
-Q [1698] << PRIME_RATE() and hw_detected_failure@now >>
+S [1699] accept AadlEvent via hw_detected_failure
+Q [1700] << PRIME_RATE() and hw_detected_failure@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure.1`):  no theorem.  As a theorem
@@ -7203,9 +7203,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure
 By: reduce succession
-P [1698] << PRIME_RATE() and hw_detected_failure@now >>
-S [1699] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [1700] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump >>
+P [1700] << PRIME_RATE() and hw_detected_failure@now >>
+S [1701] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [1702] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure.2`):  no theorem.  As a theorem
@@ -7222,9 +7222,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure
 By: reduce succession
-P [1700] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump >>
-S [1701] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1702] << HALT() and RATE_OUT() >>
+P [1702] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump >>
+S [1703] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1704] << HALT() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure.3`):  no theorem.  As a theorem
@@ -7241,9 +7241,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure
 By: reduce succession
-P [1702] << HALT() and RATE_OUT() >>
-S [1703] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1704] << HALT() >>
+P [1704] << HALT() and RATE_OUT() >>
+S [1705] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1706] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure.4`):  no theorem.  As a theorem
@@ -7260,9 +7260,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure
 By: reduce succession
-P [1704] << HALT() >>
-S [1705] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1706] << HALT() and MODE_OUT() >>
+P [1706] << HALT() >>
+S [1707] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1708] << HALT() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure.5`):  no theorem.  As a theorem
@@ -7279,9 +7279,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure
 By: reduce succession
-P [1706] << HALT() and MODE_OUT() >>
-S [1707] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1708] << HALT() and MODE_OUT() >>
+S [1709] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure.6`):  no theorem.  As a theorem
@@ -7298,7 +7298,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely
 By: reduce succession
-P [547] << PRIME_RATE()
+P [549] << PRIME_RATE()
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(Flushing) ., now are
@@ -7313,8 +7313,8 @@ P [547] << PRIME_RATE()
                                                                   v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                       >>
-S [1717] accept AadlEvent via stop_pumping_completely
-Q [1718] << PRIME_RATE() and stop_pumping_completely@now >>
+S [1719] accept AadlEvent via stop_pumping_completely
+Q [1720] << PRIME_RATE() and stop_pumping_completely@now >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely.1`):  no theorem.  As a theorem
@@ -7331,9 +7331,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely
 By: reduce succession
-P [1718] << PRIME_RATE() and stop_pumping_completely@now >>
-S [1719] assign la := iPCA_Types::LastAction::SafetyStopPump
-Q [1720] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump >>
+P [1720] << PRIME_RATE() and stop_pumping_completely@now >>
+S [1721] assign la := iPCA_Types::LastAction::SafetyStopPump
+Q [1722] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely.2`):  no theorem.  As a theorem
@@ -7350,9 +7350,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely
 By: reduce succession
-P [1720] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump >>
-S [1721] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
-Q [1722] << HALT() and RATE_OUT() >>
+P [1722] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump >>
+S [1723] assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h]
+Q [1724] << HALT() and RATE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely.3`):  no theorem.  As a theorem
@@ -7369,9 +7369,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely
 By: reduce succession
-P [1722] << HALT() and RATE_OUT() >>
-S [1723] send infusion_flow_rate.itm via infusion_flow_rate
-Q [1724] << HALT() >>
+P [1724] << HALT() and RATE_OUT() >>
+S [1725] send infusion_flow_rate.itm via infusion_flow_rate
+Q [1726] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely.4`):  no theorem.  As a theorem
@@ -7388,9 +7388,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely
 By: reduce succession
-P [1724] << HALT() >>
-S [1725] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
-Q [1726] << HALT() and MODE_OUT() >>
+P [1726] << HALT() >>
+S [1727] assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off
+Q [1728] << HALT() and MODE_OUT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely.5`):  no theorem.  As a theorem
@@ -7407,9 +7407,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely
 By: reduce succession
-P [1726] << HALT() and MODE_OUT() >>
-S [1727] send Pumping_Mode.itm via Pumping_Mode
-Q [545] << HALT() >>
+P [1728] << HALT() and MODE_OUT() >>
+S [1729] send Pumping_Mode.itm via Pumping_Mode
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_2` (its obligations derived from `Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely.6`):  no theorem.  As a theorem

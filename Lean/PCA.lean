@@ -3080,7 +3080,7 @@ def «sem:rxpri.1» (e : Env) (a : Occurrence) : Prop :=
 def «sem:rxpri.2» (e : Env) (a : Occurrence) : Prop :=
   ((«rxpri.2/W» e) (birth a) → («rxpri.2/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `rxpri.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate` does. -/
+/-- What a performance `a` of `rxpri.3`:  `assign infusion_flow_rate.itm.value := props.Prime_Rate` does. -/
 def «sem:rxpri.3» (e : Env) (a : Occurrence) : Prop :=
   ((«rxpri.3/W» e) (birth a) → («rxpri.3/Q» e) (effectiveEnd a))
 
@@ -3166,7 +3166,7 @@ def «sem:pri.1» (e : Env) (a : Occurrence) : Prop :=
 def «sem:pri.2» (e : Env) (a : Occurrence) : Prop :=
   ((«pri.2/W» e) (birth a) → («pri.2/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `pri.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate` does. -/
+/-- What a performance `a` of `pri.3`:  `assign infusion_flow_rate.itm.value := props.Prime_Rate` does. -/
 def «sem:pri.3» (e : Env) (a : Occurrence) : Prop :=
   ((«pri.3/W» e) (birth a) → («pri.3/Q» e) (effectiveEnd a))
 
@@ -3680,7 +3680,7 @@ def «sem:alarm_kvo_ButtonDuringSquare.1» (e : Env) (a : Occurrence) : Prop :=
 def «sem:alarm_kvo_ButtonDuringSquare.2» (e : Env) (a : Occurrence) : Prop :=
   ((«alarm_kvo_ButtonDuringSquare.2/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.2/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `alarm_kvo_ButtonDuringSquare.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate` does. -/
+/-- What a performance `a` of `alarm_kvo_ButtonDuringSquare.3`:  `assign infusion_flow_rate.itm.value := props.KVO_Rate` does. -/
 def «sem:alarm_kvo_ButtonDuringSquare.3» (e : Env) (a : Occurrence) : Prop :=
   ((«alarm_kvo_ButtonDuringSquare.3/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
 
@@ -3710,7 +3710,7 @@ def «sem:alarm_kvo_PumpCCBRate.1» (e : Env) (a : Occurrence) : Prop :=
 def «sem:alarm_kvo_PumpCCBRate.2» (e : Env) (a : Occurrence) : Prop :=
   ((«alarm_kvo_ButtonDuringSquare.2/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.2/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `alarm_kvo_PumpCCBRate.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate` does. -/
+/-- What a performance `a` of `alarm_kvo_PumpCCBRate.3`:  `assign infusion_flow_rate.itm.value := props.KVO_Rate` does. -/
 def «sem:alarm_kvo_PumpCCBRate.3» (e : Env) (a : Occurrence) : Prop :=
   ((«alarm_kvo_ButtonDuringSquare.3/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
 
@@ -3740,7 +3740,7 @@ def «sem:alarm_kvo_PumpBasalRate.1» (e : Env) (a : Occurrence) : Prop :=
 def «sem:alarm_kvo_PumpBasalRate.2» (e : Env) (a : Occurrence) : Prop :=
   ((«alarm_kvo_ButtonDuringSquare.2/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.2/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `alarm_kvo_PumpBasalRate.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate` does. -/
+/-- What a performance `a` of `alarm_kvo_PumpBasalRate.3`:  `assign infusion_flow_rate.itm.value := props.KVO_Rate` does. -/
 def «sem:alarm_kvo_PumpBasalRate.3» (e : Env) (a : Occurrence) : Prop :=
   ((«alarm_kvo_ButtonDuringSquare.3/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
 
@@ -3770,7 +3770,7 @@ def «sem:alarm_kvo_PumpPatientButtonVTBI.1» (e : Env) (a : Occurrence) : Prop 
 def «sem:alarm_kvo_PumpPatientButtonVTBI.2» (e : Env) (a : Occurrence) : Prop :=
   ((«alarm_kvo_ButtonDuringSquare.2/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.2/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `alarm_kvo_PumpPatientButtonVTBI.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate` does. -/
+/-- What a performance `a` of `alarm_kvo_PumpPatientButtonVTBI.3`:  `assign infusion_flow_rate.itm.value := props.KVO_Rate` does. -/
 def «sem:alarm_kvo_PumpPatientButtonVTBI.3» (e : Env) (a : Occurrence) : Prop :=
   ((«alarm_kvo_ButtonDuringSquare.3/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
 
@@ -4190,7 +4190,7 @@ def «sem:network_kvo_PumpBasalRate.1» (e : Env) (a : Occurrence) : Prop :=
 def «sem:network_kvo_PumpBasalRate.2» (e : Env) (a : Occurrence) : Prop :=
   ((«network_kvo_PumpBasalRate.2/W» e) (birth a) → («network_kvo_PumpBasalRate.2/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `network_kvo_PumpBasalRate.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate` does. -/
+/-- What a performance `a` of `network_kvo_PumpBasalRate.3`:  `assign infusion_flow_rate.itm.value := props.KVO_Rate` does. -/
 def «sem:network_kvo_PumpBasalRate.3» (e : Env) (a : Occurrence) : Prop :=
   ((«alarm_kvo_ButtonDuringSquare.3/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
 
@@ -4220,7 +4220,7 @@ def «sem:network_kvo_PumpPatientButtonVTBI.1» (e : Env) (a : Occurrence) : Pro
 def «sem:network_kvo_PumpPatientButtonVTBI.2» (e : Env) (a : Occurrence) : Prop :=
   ((«network_kvo_PumpBasalRate.2/W» e) (birth a) → («network_kvo_PumpBasalRate.2/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `network_kvo_PumpPatientButtonVTBI.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate` does. -/
+/-- What a performance `a` of `network_kvo_PumpPatientButtonVTBI.3`:  `assign infusion_flow_rate.itm.value := props.KVO_Rate` does. -/
 def «sem:network_kvo_PumpPatientButtonVTBI.3» (e : Env) (a : Occurrence) : Prop :=
   ((«alarm_kvo_ButtonDuringSquare.3/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
 
@@ -4250,7 +4250,7 @@ def «sem:network_kvo_PumpCCBRate.1» (e : Env) (a : Occurrence) : Prop :=
 def «sem:network_kvo_PumpCCBRate.2» (e : Env) (a : Occurrence) : Prop :=
   ((«network_kvo_PumpBasalRate.2/W» e) (birth a) → («network_kvo_PumpBasalRate.2/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `network_kvo_PumpCCBRate.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate` does. -/
+/-- What a performance `a` of `network_kvo_PumpCCBRate.3`:  `assign infusion_flow_rate.itm.value := props.KVO_Rate` does. -/
 def «sem:network_kvo_PumpCCBRate.3» (e : Env) (a : Occurrence) : Prop :=
   ((«alarm_kvo_ButtonDuringSquare.3/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
 
@@ -4280,7 +4280,7 @@ def «sem:network_kvo_ButtonDuringSquare.1» (e : Env) (a : Occurrence) : Prop :
 def «sem:network_kvo_ButtonDuringSquare.2» (e : Env) (a : Occurrence) : Prop :=
   ((«network_kvo_PumpBasalRate.2/W» e) (birth a) → («network_kvo_PumpBasalRate.2/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `network_kvo_ButtonDuringSquare.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate` does. -/
+/-- What a performance `a` of `network_kvo_ButtonDuringSquare.3`:  `assign infusion_flow_rate.itm.value := props.KVO_Rate` does. -/
 def «sem:network_kvo_ButtonDuringSquare.3» (e : Env) (a : Occurrence) : Prop :=
   ((«alarm_kvo_ButtonDuringSquare.3/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
 
@@ -4340,7 +4340,7 @@ def «sem:alarm_kvo_PumpNetworkKVORate.1» (e : Env) (a : Occurrence) : Prop :=
 def «sem:alarm_kvo_PumpNetworkKVORate.2» (e : Env) (a : Occurrence) : Prop :=
   ((«alarm_kvo_ButtonDuringSquare.2/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.2/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `alarm_kvo_PumpNetworkKVORate.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate` does. -/
+/-- What a performance `a` of `alarm_kvo_PumpNetworkKVORate.3`:  `assign infusion_flow_rate.itm.value := props.KVO_Rate` does. -/
 def «sem:alarm_kvo_PumpNetworkKVORate.3» (e : Env) (a : Occurrence) : Prop :=
   ((«alarm_kvo_ButtonDuringSquare.3/W» e) (birth a) → («alarm_kvo_ButtonDuringSquare.3/Q» e) (effectiveEnd a))
 
@@ -4460,7 +4460,7 @@ def «sem:flush_WaitForStart.1» (e : Env) (a : Occurrence) : Prop :=
 def «sem:flush_WaitForStart.2» (e : Env) (a : Occurrence) : Prop :=
   ((«flush_WaitForStart.2/W» e) (birth a) → («flush_WaitForStart.2/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `flush_WaitForStart.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate` does. -/
+/-- What a performance `a` of `flush_WaitForStart.3`:  `assign infusion_flow_rate.itm.value := props.Prime_Rate` does. -/
 def «sem:flush_WaitForStart.3» (e : Env) (a : Occurrence) : Prop :=
   ((«flush_WaitForStart.3/W» e) (birth a) → («flush_WaitForStart.3/Q» e) (effectiveEnd a))
 
@@ -4490,7 +4490,7 @@ def «sem:flush_PumpingSuspended.1» (e : Env) (a : Occurrence) : Prop :=
 def «sem:flush_PumpingSuspended.2» (e : Env) (a : Occurrence) : Prop :=
   ((«flush_WaitForStart.2/W» e) (birth a) → («flush_WaitForStart.2/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `flush_PumpingSuspended.3`:  `assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate` does. -/
+/-- What a performance `a` of `flush_PumpingSuspended.3`:  `assign infusion_flow_rate.itm.value := props.Prime_Rate` does. -/
 def «sem:flush_PumpingSuspended.3» (e : Env) (a : Occurrence) : Prop :=
   ((«flush_WaitForStart.3/W» e) (birth a) → («flush_WaitForStart.3/Q» e) (effectiveEnd a))
 

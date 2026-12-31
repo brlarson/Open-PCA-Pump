@@ -24,9 +24,9 @@ namespace BT_2.Boss_Thread.i
 ```
 From: Boss_Thread.i::UC1_1.1
 By: Assignment
-P [245] << true >>
-S [249] ->
-Q [250] << (Message::No_Message) = Message::No_Message >>
+P [246] << true >>
+S [250] ->
+Q [251] << (Message::No_Message) = Message::No_Message >>
 ``` -/
 theorem «UC1_1.1.1» :
     holds (cond% << UC1_1_1_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -47,11 +47,11 @@ theorem «UC1_1.1.1» :
 ```
 From: Boss_Thread.i::UC1_1.2
 By: SendEventPort
-P [250] << (I[[display_message::itm::value,now]] = Message::No_Message)
+P [251] << (I[[display_message::itm::value,now]] = Message::No_Message)
            and display_message@now
            and Occurs(display_message,now) >>
-S [251] ->
-Q [252] << I[[display_message::itm::value,now]] = Message::No_Message >>
+S [252] ->
+Q [253] << I[[display_message::itm::value,now]] = Message::No_Message >>
 ``` -/
 theorem «UC1_1.2.1» :
     holds (cond% << UC1_1_2_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -75,9 +75,9 @@ theorem «UC1_1.2.1» :
 ```
 From: Boss_Thread.i::UC1_1.3
 By: Assignment
-P [252] << I[[display_message::itm::value,now]] = Message::No_Message >>
-S [253] ->
-Q [254] << (PcaSound::Silence) = PcaSound::Silence >>
+P [253] << I[[display_message::itm::value,now]] = Message::No_Message >>
+S [254] ->
+Q [255] << (PcaSound::Silence) = PcaSound::Silence >>
 ``` -/
 theorem «UC1_1.3.1» :
     holds (cond% << UC1_1_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -100,11 +100,11 @@ theorem «UC1_1.3.1» :
 ```
 From: Boss_Thread.i::UC1_1.4
 By: SendEventPort
-P [254] << (I[[sound_type::itm::value,now]] = PcaSound::Silence)
+P [255] << (I[[sound_type::itm::value,now]] = PcaSound::Silence)
            and sound_type@now
            and Occurs(sound_type,now) >>
-S [255] ->
-Q [256] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+S [256] ->
+Q [257] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
 ``` -/
 theorem «UC1_1.4.1» :
     holds (cond% << UC1_1_4_1 : display_message,sound_type,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -127,9 +127,9 @@ theorem «UC1_1.4.1» :
 ```
 From: Boss_Thread.i::UC1_1.5
 By: Assignment
-P [256] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
-S [257] ->
-Q [258] << false = false >>
+P [257] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+S [258] ->
+Q [259] << false = false >>
 ``` -/
 theorem «UC1_1.5.1» :
     holds (cond% << UC1_1_5_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -152,9 +152,9 @@ theorem «UC1_1.5.1» :
 ```
 From: Boss_Thread.i::UC1_1.7
 By: Assignment
-P [260] << I[[vial_loaded::itm::value,now]] = false >>
-S [261] ->
-Q [263] << (LoggedEvent::Power_On) = LoggedEvent::Power_On >>
+P [261] << I[[vial_loaded::itm::value,now]] = false >>
+S [262] ->
+Q [264] << (LoggedEvent::Power_On) = LoggedEvent::Power_On >>
 ``` -/
 theorem «UC1_1.7.1» :
     holds (cond% << UC1_1_7_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -177,7 +177,7 @@ theorem «UC1_1.7.1» :
 ```
 From: Boss_Thread.i::EC4.1
 By: Accept
-P [269] << (post_fail@now and (exists v~Item that
+P [270] << (post_fail@now and (exists v~Item that
                                  v in I[[post_fail::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC4_POST) ., now are
                   not ((post_fail@u and (exists v~Item that
@@ -186,8 +186,8 @@ P [269] << (post_fail@now and (exists v~Item that
                                                      v in
                                                       I[[post_done::incomingBuffer::elements,u]]))))
                                                          >>
-S [274] ->
-Q [275] << post_fail@now >>
+S [275] ->
+Q [276] << post_fail@now >>
 ``` -/
 theorem «EC4.1.1» :
     holds (cond% << EC4_1_1 : post_done,post_fail,display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC4_POST~Occurrence :
@@ -213,9 +213,9 @@ theorem «EC4.1.1» :
 ```
 From: Boss_Thread.i::EC4.2
 By: Assignment
-P [275] << post_fail@now >>
-S [276] ->
-Q [277] << (Message::POST_failure) = Message::POST_failure >>
+P [276] << post_fail@now >>
+S [277] ->
+Q [278] << (Message::POST_failure) = Message::POST_failure >>
 ``` -/
 theorem «EC4.2.1» :
     holds (cond% << EC4_2_1 : post_fail,display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -238,11 +238,11 @@ theorem «EC4.2.1» :
 ```
 From: Boss_Thread.i::EC4.3
 By: SendEventPort
-P [277] << (I[[display_message::itm::value,now]] = Message::POST_failure)
+P [278] << (I[[display_message::itm::value,now]] = Message::POST_failure)
            and display_message@now
            and Occurs(display_message,now) >>
-S [278] ->
-Q [279] << I[[display_message::itm::value,now]] = Message::POST_failure >>
+S [279] ->
+Q [280] << I[[display_message::itm::value,now]] = Message::POST_failure >>
 ``` -/
 theorem «EC4.3.1» :
     holds (cond% << EC4_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -266,9 +266,9 @@ theorem «EC4.3.1» :
 ```
 From: Boss_Thread.i::EC4.4
 By: Assignment
-P [279] << I[[display_message::itm::value,now]] = Message::POST_failure >>
-S [280] ->
-Q [281] << (PcaSound::Beep) = PcaSound::Beep >>
+P [280] << I[[display_message::itm::value,now]] = Message::POST_failure >>
+S [281] ->
+Q [282] << (PcaSound::Beep) = PcaSound::Beep >>
 ``` -/
 theorem «EC4.4.1» :
     holds (cond% << EC4_4_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -291,11 +291,11 @@ theorem «EC4.4.1» :
 ```
 From: Boss_Thread.i::EC4.5
 By: SendEventPort
-P [281] << (I[[sound_type::itm::value,now]] = PcaSound::Beep)
+P [282] << (I[[sound_type::itm::value,now]] = PcaSound::Beep)
            and sound_type@now
            and Occurs(sound_type,now) >>
-S [282] ->
-Q [283] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
+S [283] ->
+Q [284] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
 ``` -/
 theorem «EC4.5.1» :
     holds (cond% << EC4_5_1 : display_message,sound_type,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -318,9 +318,9 @@ theorem «EC4.5.1» :
 ```
 From: Boss_Thread.i::EC4.6
 By: Assignment
-P [283] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
-S [284] ->
-Q [286] << (LoggedEvent::POST_Failed) = LoggedEvent::POST_Failed >>
+P [284] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
+S [285] ->
+Q [287] << (LoggedEvent::POST_Failed) = LoggedEvent::POST_Failed >>
 ``` -/
 theorem «EC4.6.1» :
     holds (cond% << EC4_6_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -343,11 +343,11 @@ theorem «EC4.6.1» :
 ```
 From: Boss_Thread.i::EC4a.1
 By: Assignment
-P [292] << TimedOut({post_fail},2.0,now)
+P [293] << TimedOut({post_fail},2.0,now)
            and (forall u~Instant in birth(EC4_POST_fail) ., now are
                   not TimedOut({post_fail},2.0,u)) >>
-S [297] ->
-Q [298] << (PcaSound::Silence) = PcaSound::Silence >>
+S [298] ->
+Q [299] << (PcaSound::Silence) = PcaSound::Silence >>
 ``` -/
 theorem «EC4a.1.1» :
     holds (cond% << EC4a_1_1 : post_fail,display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC4_POST_fail~Occurrence :
@@ -371,11 +371,11 @@ theorem «EC4a.1.1» :
 ```
 From: Boss_Thread.i::EC4a.2
 By: SendEventPort
-P [298] << (I[[sound_type::itm::value,now]] = PcaSound::Silence)
+P [299] << (I[[sound_type::itm::value,now]] = PcaSound::Silence)
            and sound_type@now
            and Occurs(sound_type,now) >>
-S [299] ->
-Q [300] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+S [300] ->
+Q [301] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
 ``` -/
 theorem «EC4a.2.1» :
     holds (cond% << EC4a_2_1 : display_message,sound_type,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -398,9 +398,9 @@ theorem «EC4a.2.1» :
 ```
 From: Boss_Thread.i::EC4a.3
 By: Assignment
-P [300] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
-S [301] ->
-Q [303] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
+P [301] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+S [302] ->
+Q [304] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
 ``` -/
 theorem «EC4a.3.1» :
     holds (cond% << EC4a_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -423,7 +423,7 @@ theorem «EC4a.3.1» :
 ```
 From: Boss_Thread.i::EC4b.1
 By: Accept
-P [309] << (post_done@now and (exists v~Item that
+P [310] << (post_done@now and (exists v~Item that
                                  v in I[[post_done::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC4_POST) ., now are
                   not ((post_fail@u and (exists v~Item that
@@ -432,8 +432,8 @@ P [309] << (post_done@now and (exists v~Item that
                                                      v in
                                                       I[[post_done::incomingBuffer::elements,u]]))))
                                                          >>
-S [314] ->
-Q [315] << post_done@now >>
+S [315] ->
+Q [316] << post_done@now >>
 ``` -/
 theorem «EC4b.1.1» :
     holds (cond% << EC4b_1_1 : post_done,post_fail,display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC4_POST~Occurrence :
@@ -459,9 +459,9 @@ theorem «EC4b.1.1» :
 ```
 From: Boss_Thread.i::EC4b.2
 By: Assignment
-P [315] << post_done@now >>
-S [316] ->
-Q [317] << (Message::If_Beep_Press_Stop_Button) = Message::If_Beep_Press_Stop_Button >>
+P [316] << post_done@now >>
+S [317] ->
+Q [318] << (Message::If_Beep_Press_Stop_Button) = Message::If_Beep_Press_Stop_Button >>
 ``` -/
 theorem «EC4b.2.1» :
     holds (cond% << EC4b_2_1 : post_done,display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -484,11 +484,11 @@ theorem «EC4b.2.1» :
 ```
 From: Boss_Thread.i::EC4b.3
 By: SendEventPort
-P [317] << (I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button)
+P [318] << (I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button)
            and display_message@now
            and Occurs(display_message,now) >>
-S [318] ->
-Q [319] << I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button >>
+S [319] ->
+Q [320] << I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button >>
 ``` -/
 theorem «EC4b.3.1» :
     holds (cond% << EC4b_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -512,9 +512,9 @@ theorem «EC4b.3.1» :
 ```
 From: Boss_Thread.i::EC4b.4
 By: Assignment
-P [319] << I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button >>
-S [320] ->
-Q [321] << (PcaSound::Beep) = PcaSound::Beep >>
+P [320] << I[[display_message::itm::value,now]] = Message::If_Beep_Press_Stop_Button >>
+S [321] ->
+Q [322] << (PcaSound::Beep) = PcaSound::Beep >>
 ``` -/
 theorem «EC4b.4.1» :
     holds (cond% << EC4b_4_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -537,11 +537,11 @@ theorem «EC4b.4.1» :
 ```
 From: Boss_Thread.i::EC4b.5
 By: SendEventPort
-P [321] << (I[[sound_type::itm::value,now]] = PcaSound::Beep)
+P [322] << (I[[sound_type::itm::value,now]] = PcaSound::Beep)
            and sound_type@now
            and Occurs(sound_type,now) >>
-S [322] ->
-Q [323] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
+S [323] ->
+Q [324] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
 ``` -/
 theorem «EC4b.5.1» :
     holds (cond% << EC4b_5_1 : display_message,sound_type,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -564,9 +564,9 @@ theorem «EC4b.5.1» :
 ```
 From: Boss_Thread.i::EC4b.6
 By: Assignment
-P [323] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
-S [324] ->
-Q [326] << (LoggedEvent::POST_Passed) = LoggedEvent::POST_Passed >>
+P [324] << I[[sound_type::itm::value,now]] = PcaSound::Beep >>
+S [325] ->
+Q [327] << (LoggedEvent::POST_Passed) = LoggedEvent::POST_Passed >>
 ``` -/
 theorem «EC4b.6.1» :
     holds (cond% << EC4b_6_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -589,15 +589,15 @@ theorem «EC4b.6.1» :
 ```
 From: Boss_Thread.i::UC1_2.1
 By: Accept
-P [332] << (stop_button_pressed@now and (exists v~Item that
+P [333] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_2_make_sound) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({post_done},10.0,u))) >>
-S [337] ->
-Q [338] << stop_button_pressed@now >>
+S [338] ->
+Q [339] << stop_button_pressed@now >>
 ``` -/
 theorem «UC1_2.1.1» :
     holds (cond% << UC1_2_1_1 : post_done,display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_2_make_sound~Occurrence :
@@ -623,9 +623,9 @@ theorem «UC1_2.1.1» :
 ```
 From: Boss_Thread.i::UC1_2.2
 By: Assignment
-P [338] << stop_button_pressed@now >>
-S [339] ->
-Q [341] << (LoggedEvent::Audio_Confirmed) = LoggedEvent::Audio_Confirmed >>
+P [339] << stop_button_pressed@now >>
+S [340] ->
+Q [342] << (LoggedEvent::Audio_Confirmed) = LoggedEvent::Audio_Confirmed >>
 ``` -/
 theorem «UC1_2.2.1» :
     holds (cond% << UC1_2_2_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -648,13 +648,13 @@ theorem «UC1_2.2.1» :
 ```
 From: Boss_Thread.i::EC17.1
 By: Assignment
-P [347] << TimedOut({post_done},10.0,now)
+P [348] << TimedOut({post_done},10.0,now)
            and (forall u~Instant in birth(UC1_2_make_sound) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({post_done},10.0,u))) >>
-S [352] ->
-Q [353] << (Message::Sound_Failure) = Message::Sound_Failure >>
+S [353] ->
+Q [354] << (Message::Sound_Failure) = Message::Sound_Failure >>
 ``` -/
 theorem «EC17.1.1» :
     holds (cond% << EC17_1_1 : post_done,display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_2_make_sound~Occurrence :
@@ -679,11 +679,11 @@ theorem «EC17.1.1» :
 ```
 From: Boss_Thread.i::EC17.2
 By: SendEventPort
-P [353] << (I[[display_message::itm::value,now]] = Message::Sound_Failure)
+P [354] << (I[[display_message::itm::value,now]] = Message::Sound_Failure)
            and display_message@now
            and Occurs(display_message,now) >>
-S [354] ->
-Q [355] << I[[display_message::itm::value,now]] = Message::Sound_Failure >>
+S [355] ->
+Q [356] << I[[display_message::itm::value,now]] = Message::Sound_Failure >>
 ``` -/
 theorem «EC17.2.1» :
     holds (cond% << EC17_2_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -707,9 +707,9 @@ theorem «EC17.2.1» :
 ```
 From: Boss_Thread.i::EC17.3
 By: Assignment
-P [355] << I[[display_message::itm::value,now]] = Message::Sound_Failure >>
-S [356] ->
-Q [357] << (PcaSound::Silence) = PcaSound::Silence >>
+P [356] << I[[display_message::itm::value,now]] = Message::Sound_Failure >>
+S [357] ->
+Q [358] << (PcaSound::Silence) = PcaSound::Silence >>
 ``` -/
 theorem «EC17.3.1» :
     holds (cond% << EC17_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -732,11 +732,11 @@ theorem «EC17.3.1» :
 ```
 From: Boss_Thread.i::EC17.4
 By: SendEventPort
-P [357] << (I[[sound_type::itm::value,now]] = PcaSound::Silence)
+P [358] << (I[[sound_type::itm::value,now]] = PcaSound::Silence)
            and sound_type@now
            and Occurs(sound_type,now) >>
-S [358] ->
-Q [359] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+S [359] ->
+Q [360] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
 ``` -/
 theorem «EC17.4.1» :
     holds (cond% << EC17_4_1 : display_message,sound_type,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -759,9 +759,9 @@ theorem «EC17.4.1» :
 ```
 From: Boss_Thread.i::EC17.5
 By: Assignment
-P [359] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
-S [360] ->
-Q [362] << (LoggedEvent::Audio_Not_Confirmed) = LoggedEvent::Audio_Not_Confirmed >>
+P [360] << I[[sound_type::itm::value,now]] = PcaSound::Silence >>
+S [361] ->
+Q [363] << (LoggedEvent::Audio_Not_Confirmed) = LoggedEvent::Audio_Not_Confirmed >>
 ``` -/
 theorem «EC17.5.1» :
     holds (cond% << EC17_5_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -784,15 +784,15 @@ theorem «EC17.5.1» :
 ```
 From: Boss_Thread.i::EC17a_stop_button_pressed.1
 By: Accept
-P [368] << (stop_button_pressed@now and (exists v~Item that
+P [369] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC17_audio_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({post_done},15.0,u))) >>
-S [373] ->
-Q [374] << stop_button_pressed@now >>
+S [374] ->
+Q [375] << stop_button_pressed@now >>
 ``` -/
 theorem «EC17a_stop_button_pressed.1.1» :
     holds (cond% << EC17a_stop_button_pressed_1_1 : post_done,display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC17_audio_fail~Occurrence :
@@ -818,9 +818,9 @@ theorem «EC17a_stop_button_pressed.1.1» :
 ```
 From: Boss_Thread.i::EC17a_stop_button_pressed.2
 By: Assignment
-P [374] << stop_button_pressed@now >>
-S [375] ->
-Q [377] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
+P [375] << stop_button_pressed@now >>
+S [376] ->
+Q [378] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
 ``` -/
 theorem «EC17a_stop_button_pressed.2.1» :
     holds (cond% << EC17a_stop_button_pressed_2_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -843,13 +843,13 @@ theorem «EC17a_stop_button_pressed.2.1» :
 ```
 From: Boss_Thread.i::EC17a_timeout.1
 By: Assignment
-P [383] << TimedOut({post_done},15.0,now)
+P [384] << TimedOut({post_done},15.0,now)
            and (forall u~Instant in birth(EC17_audio_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({post_done},15.0,u))) >>
-S [388] ->
-Q [390] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
+S [389] ->
+Q [391] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
 ``` -/
 theorem «EC17a_timeout.1.1» :
     holds (cond% << EC17a_timeout_1_1 : post_done,display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC17_audio_fail~Occurrence :
@@ -874,9 +874,9 @@ theorem «EC17a_timeout.1.1» :
 ```
 From: Boss_Thread.i::UC1_3.1
 By: Assignment
-P [396] << true >>
-S [400] ->
-Q [401] << (Message::Scan_Badge) = Message::Scan_Badge >>
+P [397] << true >>
+S [401] ->
+Q [402] << (Message::Scan_Badge) = Message::Scan_Badge >>
 ``` -/
 theorem «UC1_3.1.1» :
     holds (cond% << UC1_3_1_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -897,11 +897,11 @@ theorem «UC1_3.1.1» :
 ```
 From: Boss_Thread.i::UC1_3.2
 By: SendEventPort
-P [401] << (I[[display_message::itm::value,now]] = Message::Scan_Badge)
+P [402] << (I[[display_message::itm::value,now]] = Message::Scan_Badge)
            and display_message@now
            and Occurs(display_message,now) >>
-S [402] ->
-Q [403] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [403] ->
+Q [404] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
 ``` -/
 theorem «UC1_3.2.1» :
     holds (cond% << UC1_3_2_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -925,14 +925,14 @@ theorem «UC1_3.2.1» :
 ```
 From: Boss_Thread.i::UC1_3a.1
 By: Accept
-P [409] << (scan_done@now and (exists v~Item that
+P [410] << (scan_done@now and (exists v~Item that
                                  v in I[[scan_done::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_3_do_scan) ., now are
                   not ((scan_done@u and (exists v~Item that
                                            v in I[[scan_done::incomingBuffer::elements,u]]))
                                                or TimedOut({do_scan},60.0,u))) >>
-S [414] ->
-Q [415] << scan_done@now >>
+S [415] ->
+Q [416] << scan_done@now >>
 ``` -/
 theorem «UC1_3a.1.1» :
     holds (cond% << UC1_3a_1_1 : display_message,do_scan,scan_done,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_3_do_scan~Occurrence :
@@ -958,11 +958,11 @@ theorem «UC1_3a.1.1» :
 ```
 From: Boss_Thread.i::UC1_3a.2
 By: SendEventPort
-P [415] << scan_done@now
+P [416] << scan_done@now
            and authenticate_clinician@now
            and Occurs(authenticate_clinician,now) >>
-S [416] ->
-Q [417] << scan_done@now >>
+S [417] ->
+Q [418] << scan_done@now >>
 ``` -/
 theorem «UC1_3a.2.1» :
     holds (cond% << UC1_3a_2_1 : display_message,scan_done,authenticate_clinician,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -985,9 +985,9 @@ theorem «UC1_3a.2.1» :
 ```
 From: Boss_Thread.i::UC1_3a.3
 By: Assignment
-P [417] << scan_done@now >>
-S [418] ->
-Q [420] << (LoggedEvent::Badge_Scanned) = LoggedEvent::Badge_Scanned >>
+P [418] << scan_done@now >>
+S [419] ->
+Q [421] << (LoggedEvent::Badge_Scanned) = LoggedEvent::Badge_Scanned >>
 ``` -/
 theorem «UC1_3a.3.1» :
     holds (cond% << UC1_3a_3_1 : display_message,scan_done,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1010,13 +1010,13 @@ theorem «UC1_3a.3.1» :
 ```
 From: Boss_Thread.i::UC1_3_rescan.1
 By: Assignment
-P [426] << TimedOut({do_scan},60.0,now)
+P [427] << TimedOut({do_scan},60.0,now)
            and (forall u~Instant in birth(UC1_3_do_scan) ., now are
                   not ((scan_done@u and (exists v~Item that
                                            v in I[[scan_done::incomingBuffer::elements,u]]))
                                                or TimedOut({do_scan},60.0,u))) >>
-S [431] ->
-Q [432] << (Message::Scan_Badge_Or_Check_Scanner) = Message::Scan_Badge_Or_Check_Scanner >>
+S [432] ->
+Q [433] << (Message::Scan_Badge_Or_Check_Scanner) = Message::Scan_Badge_Or_Check_Scanner >>
 ``` -/
 theorem «UC1_3_rescan.1.1» :
     holds (cond% << UC1_3_rescan_1_1 : display_message,do_scan,scan_done,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_3_do_scan~Occurrence :
@@ -1041,11 +1041,11 @@ theorem «UC1_3_rescan.1.1» :
 ```
 From: Boss_Thread.i::UC1_3_rescan.2
 By: SendEventPort
-P [432] << (I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner)
+P [433] << (I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner)
            and display_message@now
            and Occurs(display_message,now) >>
-S [434] ->
-Q [435] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
+S [435] ->
+Q [436] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
 ``` -/
 theorem «UC1_3_rescan.2.1» :
     holds (cond% << UC1_3_rescan_2_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1069,7 +1069,7 @@ theorem «UC1_3_rescan.2.1» :
 ```
 From: Boss_Thread.i::UC1_4.1
 By: Accept
-P [442] << (authentication_pass@now and (exists v~Item that
+P [443] << (authentication_pass@now and (exists v~Item that
                                            v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_4_authenticate_clinician) ., now are
@@ -1077,8 +1077,8 @@ P [442] << (authentication_pass@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [447] ->
-Q [448] << authentication_pass@now >>
+S [448] ->
+Q [449] << authentication_pass@now >>
 ``` -/
 theorem «UC1_4.1.1» :
     holds (cond% << UC1_4_1_1 : display_message,authentication_fail,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_4_authenticate_clinician~Occurrence :
@@ -1104,9 +1104,9 @@ theorem «UC1_4.1.1» :
 ```
 From: Boss_Thread.i::UC1_4.2
 By: Assignment
-P [448] << authentication_pass@now >>
-S [449] ->
-Q [450] << (Message::Scan_Wristband) = Message::Scan_Wristband >>
+P [449] << authentication_pass@now >>
+S [450] ->
+Q [451] << (Message::Scan_Wristband) = Message::Scan_Wristband >>
 ``` -/
 theorem «UC1_4.2.1» :
     holds (cond% << UC1_4_2_1 : display_message,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1129,11 +1129,11 @@ theorem «UC1_4.2.1» :
 ```
 From: Boss_Thread.i::UC1_4.3
 By: SendEventPort
-P [450] << (I[[display_message::itm::value,now]] = Message::Scan_Wristband)
+P [451] << (I[[display_message::itm::value,now]] = Message::Scan_Wristband)
            and display_message@now
            and Occurs(display_message,now) >>
-S [451] ->
-Q [452] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+S [452] ->
+Q [453] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
 ``` -/
 theorem «UC1_4.3.1» :
     holds (cond% << UC1_4_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1157,11 +1157,11 @@ theorem «UC1_4.3.1» :
 ```
 From: Boss_Thread.i::UC1_4.4
 By: SendEventPort
-P [452] << (I[[display_message::itm::value,now]] = Message::Scan_Wristband)
+P [453] << (I[[display_message::itm::value,now]] = Message::Scan_Wristband)
            and do_scan@now
            and Occurs(do_scan,now) >>
-S [453] ->
-Q [454] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+S [454] ->
+Q [455] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
 ``` -/
 theorem «UC1_4.4.1» :
     holds (cond% << UC1_4_4_1 : display_message,do_scan,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1184,9 +1184,9 @@ theorem «UC1_4.4.1» :
 ```
 From: Boss_Thread.i::UC1_4.5
 By: Assignment
-P [454] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
-S [455] ->
-Q [457] << (LoggedEvent::Clinician_Authenticated) = LoggedEvent::Clinician_Authenticated >>
+P [455] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+S [456] ->
+Q [458] << (LoggedEvent::Clinician_Authenticated) = LoggedEvent::Clinician_Authenticated >>
 ``` -/
 theorem «UC1_4.5.1» :
     holds (cond% << UC1_4_5_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1209,7 +1209,7 @@ theorem «UC1_4.5.1» :
 ```
 From: Boss_Thread.i::EC14.1
 By: Accept
-P [463] << (authentication_fail@now and (exists v~Item that
+P [464] << (authentication_fail@now and (exists v~Item that
                                            v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_4_authenticate_clinician) ., now are
@@ -1217,8 +1217,8 @@ P [463] << (authentication_fail@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [468] ->
-Q [469] << authentication_fail@now >>
+S [469] ->
+Q [470] << authentication_fail@now >>
 ``` -/
 theorem «EC14.1.1» :
     holds (cond% << EC14_1_1 : display_message,authentication_fail,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_4_authenticate_clinician~Occurrence :
@@ -1244,9 +1244,9 @@ theorem «EC14.1.1» :
 ```
 From: Boss_Thread.i::EC14.2
 By: Assignment
-P [469] << authentication_fail@now >>
-S [470] ->
-Q [471] << (Message::Clinician_Not_Authenticated) = Message::Clinician_Not_Authenticated >>
+P [470] << authentication_fail@now >>
+S [471] ->
+Q [472] << (Message::Clinician_Not_Authenticated) = Message::Clinician_Not_Authenticated >>
 ``` -/
 theorem «EC14.2.1» :
     holds (cond% << EC14_2_1 : display_message,authentication_fail,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1269,11 +1269,11 @@ theorem «EC14.2.1» :
 ```
 From: Boss_Thread.i::EC14.3
 By: SendEventPort
-P [471] << (I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated)
+P [472] << (I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated)
            and display_message@now
            and Occurs(display_message,now) >>
-S [472] ->
-Q [473] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
+S [473] ->
+Q [474] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
 ``` -/
 theorem «EC14.3.1» :
     holds (cond% << EC14_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1297,9 +1297,9 @@ theorem «EC14.3.1» :
 ```
 From: Boss_Thread.i::EC14.4
 By: Assignment
-P [473] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
-S [474] ->
-Q [476] << (LoggedEvent::Clinician_Not_Authenticated) = LoggedEvent::Clinician_Not_Authenticated >>
+P [474] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
+S [475] ->
+Q [477] << (LoggedEvent::Clinician_Not_Authenticated) = LoggedEvent::Clinician_Not_Authenticated >>
 ``` -/
 theorem «EC14.4.1» :
     holds (cond% << EC14_4_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1322,15 +1322,15 @@ theorem «EC14.4.1» :
 ```
 From: Boss_Thread.i::EC14a_stop_button_pressed.1
 By: Accept
-P [482] << (stop_button_pressed@now and (exists v~Item that
+P [483] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC14_clinician_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_clinician},90.0,u))) >>
-S [487] ->
-Q [488] << stop_button_pressed@now >>
+S [488] ->
+Q [489] << stop_button_pressed@now >>
 ``` -/
 theorem «EC14a_stop_button_pressed.1.1» :
     holds (cond% << EC14a_stop_button_pressed_1_1 : display_message,stop_button_pressed,authenticate_clinician,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC14_clinician_authentication_fail~Occurrence :
@@ -1356,9 +1356,9 @@ theorem «EC14a_stop_button_pressed.1.1» :
 ```
 From: Boss_Thread.i::EC14a_stop_button_pressed.2
 By: Assignment
-P [488] << stop_button_pressed@now >>
-S [489] ->
-Q [491] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
+P [489] << stop_button_pressed@now >>
+S [490] ->
+Q [492] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
 ``` -/
 theorem «EC14a_stop_button_pressed.2.1» :
     holds (cond% << EC14a_stop_button_pressed_2_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1381,13 +1381,13 @@ theorem «EC14a_stop_button_pressed.2.1» :
 ```
 From: Boss_Thread.i::EC14a_timeout.1
 By: Assignment
-P [497] << TimedOut({authenticate_clinician},90.0,now)
+P [498] << TimedOut({authenticate_clinician},90.0,now)
            and (forall u~Instant in birth(EC14_clinician_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_clinician},90.0,u))) >>
-S [502] ->
-Q [504] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
+S [503] ->
+Q [505] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
 ``` -/
 theorem «EC14a_timeout.1.1» :
     holds (cond% << EC14a_timeout_1_1 : display_message,stop_button_pressed,authenticate_clinician,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC14_clinician_authentication_fail~Occurrence :
@@ -1412,14 +1412,14 @@ theorem «EC14a_timeout.1.1» :
 ```
 From: Boss_Thread.i::UC1_5.1
 By: Accept
-P [510] << (scan_done@now and (exists v~Item that
+P [511] << (scan_done@now and (exists v~Item that
                                  v in I[[scan_done::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_5_display_scan_wristband) ., now are
                   not ((scan_done@u and (exists v~Item that
                                            v in I[[scan_done::incomingBuffer::elements,u]]))
                                                or TimedOut({display_message},180.0,u))) >>
-S [515] ->
-Q [516] << scan_done@now >>
+S [516] ->
+Q [517] << scan_done@now >>
 ``` -/
 theorem «UC1_5.1.1» :
     holds (cond% << UC1_5_1_1 : display_message,scan_done,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_5_display_scan_wristband~Occurrence :
@@ -1445,11 +1445,11 @@ theorem «UC1_5.1.1» :
 ```
 From: Boss_Thread.i::UC1_5.2
 By: SendEventPort
-P [516] << scan_done@now
+P [517] << scan_done@now
            and authenticate_patient@now
            and Occurs(authenticate_patient,now) >>
-S [517] ->
-Q [518] << scan_done@now >>
+S [518] ->
+Q [519] << scan_done@now >>
 ``` -/
 theorem «UC1_5.2.1» :
     holds (cond% << UC1_5_2_1 : display_message,scan_done,authenticate_patient,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1472,9 +1472,9 @@ theorem «UC1_5.2.1» :
 ```
 From: Boss_Thread.i::UC1_5.3
 By: Assignment
-P [518] << scan_done@now >>
-S [519] ->
-Q [521] << (LoggedEvent::Wristband_Scanned) = LoggedEvent::Wristband_Scanned >>
+P [519] << scan_done@now >>
+S [520] ->
+Q [522] << (LoggedEvent::Wristband_Scanned) = LoggedEvent::Wristband_Scanned >>
 ``` -/
 theorem «UC1_5.3.1» :
     holds (cond% << UC1_5_3_1 : display_message,scan_done,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1497,7 +1497,7 @@ theorem «UC1_5.3.1» :
 ```
 From: Boss_Thread.i::UC1_6.1
 By: Accept
-P [527] << (authentication_pass@now and (exists v~Item that
+P [528] << (authentication_pass@now and (exists v~Item that
                                            v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_6_authenticate_patient) ., now are
@@ -1505,8 +1505,8 @@ P [527] << (authentication_pass@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [532] ->
-Q [533] << authentication_pass@now >>
+S [533] ->
+Q [534] << authentication_pass@now >>
 ``` -/
 theorem «UC1_6.1.1» :
     holds (cond% << UC1_6_1_1 : display_message,authentication_fail,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_6_authenticate_patient~Occurrence :
@@ -1532,9 +1532,9 @@ theorem «UC1_6.1.1» :
 ```
 From: Boss_Thread.i::UC1_6.2
 By: Assignment
-P [533] << authentication_pass@now >>
-S [534] ->
-Q [535] << (Message::Scan_Rx) = Message::Scan_Rx >>
+P [534] << authentication_pass@now >>
+S [535] ->
+Q [536] << (Message::Scan_Rx) = Message::Scan_Rx >>
 ``` -/
 theorem «UC1_6.2.1» :
     holds (cond% << UC1_6_2_1 : display_message,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1557,11 +1557,11 @@ theorem «UC1_6.2.1» :
 ```
 From: Boss_Thread.i::UC1_6.3
 By: SendEventPort
-P [535] << (I[[display_message::itm::value,now]] = Message::Scan_Rx)
+P [536] << (I[[display_message::itm::value,now]] = Message::Scan_Rx)
            and display_message@now
            and Occurs(display_message,now) >>
-S [536] ->
-Q [537] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+S [537] ->
+Q [538] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
 ``` -/
 theorem «UC1_6.3.1» :
     holds (cond% << UC1_6_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1584,11 +1584,11 @@ theorem «UC1_6.3.1» :
 ```
 From: Boss_Thread.i::UC1_6.4
 By: SendEventPort
-P [537] << (I[[display_message::itm::value,now]] = Message::Scan_Rx)
+P [538] << (I[[display_message::itm::value,now]] = Message::Scan_Rx)
            and do_scan@now
            and Occurs(do_scan,now) >>
-S [538] ->
-Q [539] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+S [539] ->
+Q [540] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
 ``` -/
 theorem «UC1_6.4.1» :
     holds (cond% << UC1_6_4_1 : display_message,do_scan,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1611,9 +1611,9 @@ theorem «UC1_6.4.1» :
 ```
 From: Boss_Thread.i::UC1_6.5
 By: Assignment
-P [539] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
-S [540] ->
-Q [542] << (LoggedEvent::Patient_Authenticated) = LoggedEvent::Patient_Authenticated >>
+P [540] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+S [541] ->
+Q [543] << (LoggedEvent::Patient_Authenticated) = LoggedEvent::Patient_Authenticated >>
 ``` -/
 theorem «UC1_6.5.1» :
     holds (cond% << UC1_6_5_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1636,7 +1636,7 @@ theorem «UC1_6.5.1» :
 ```
 From: Boss_Thread.i::EC15.1
 By: Accept
-P [548] << (authentication_fail@now and (exists v~Item that
+P [549] << (authentication_fail@now and (exists v~Item that
                                            v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_6_authenticate_patient) ., now are
@@ -1644,8 +1644,8 @@ P [548] << (authentication_fail@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [553] ->
-Q [554] << authentication_fail@now >>
+S [554] ->
+Q [555] << authentication_fail@now >>
 ``` -/
 theorem «EC15.1.1» :
     holds (cond% << EC15_1_1 : display_message,authentication_fail,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_6_authenticate_patient~Occurrence :
@@ -1671,9 +1671,9 @@ theorem «EC15.1.1» :
 ```
 From: Boss_Thread.i::EC15.2
 By: Assignment
-P [554] << authentication_fail@now >>
-S [555] ->
-Q [556] << (Message::Patient_Not_Authenticated) = Message::Patient_Not_Authenticated >>
+P [555] << authentication_fail@now >>
+S [556] ->
+Q [557] << (Message::Patient_Not_Authenticated) = Message::Patient_Not_Authenticated >>
 ``` -/
 theorem «EC15.2.1» :
     holds (cond% << EC15_2_1 : display_message,authentication_fail,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1696,11 +1696,11 @@ theorem «EC15.2.1» :
 ```
 From: Boss_Thread.i::EC15.3
 By: SendEventPort
-P [556] << (I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated)
+P [557] << (I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated)
            and display_message@now
            and Occurs(display_message,now) >>
-S [557] ->
-Q [558] << I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated >>
+S [558] ->
+Q [559] << I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated >>
 ``` -/
 theorem «EC15.3.1» :
     holds (cond% << EC15_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1724,9 +1724,9 @@ theorem «EC15.3.1» :
 ```
 From: Boss_Thread.i::EC15.4
 By: Assignment
-P [558] << I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated >>
-S [559] ->
-Q [561] << (LoggedEvent::Patient_Not_Authenticated) = LoggedEvent::Patient_Not_Authenticated >>
+P [559] << I[[display_message::itm::value,now]] = Message::Patient_Not_Authenticated >>
+S [560] ->
+Q [562] << (LoggedEvent::Patient_Not_Authenticated) = LoggedEvent::Patient_Not_Authenticated >>
 ``` -/
 theorem «EC15.4.1» :
     holds (cond% << EC15_4_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1749,15 +1749,15 @@ theorem «EC15.4.1» :
 ```
 From: Boss_Thread.i::EC15a_stop_button_pressed.1
 By: Accept
-P [567] << (stop_button_pressed@now and (exists v~Item that
+P [568] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC15_patient_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_patient},90.0,u))) >>
-S [572] ->
-Q [573] << stop_button_pressed@now >>
+S [573] ->
+Q [574] << stop_button_pressed@now >>
 ``` -/
 theorem «EC15a_stop_button_pressed.1.1» :
     holds (cond% << EC15a_stop_button_pressed_1_1 : display_message,stop_button_pressed,authenticate_patient,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC15_patient_authentication_fail~Occurrence :
@@ -1783,9 +1783,9 @@ theorem «EC15a_stop_button_pressed.1.1» :
 ```
 From: Boss_Thread.i::EC15a_stop_button_pressed.2
 By: Assignment
-P [573] << stop_button_pressed@now >>
-S [574] ->
-Q [576] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
+P [574] << stop_button_pressed@now >>
+S [575] ->
+Q [577] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
 ``` -/
 theorem «EC15a_stop_button_pressed.2.1» :
     holds (cond% << EC15a_stop_button_pressed_2_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1808,13 +1808,13 @@ theorem «EC15a_stop_button_pressed.2.1» :
 ```
 From: Boss_Thread.i::EC15a_timeout.1
 By: Assignment
-P [582] << TimedOut({authenticate_patient},90.0,now)
+P [583] << TimedOut({authenticate_patient},90.0,now)
            and (forall u~Instant in birth(EC15_patient_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_patient},90.0,u))) >>
-S [587] ->
-Q [589] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
+S [588] ->
+Q [590] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
 ``` -/
 theorem «EC15a_timeout.1.1» :
     holds (cond% << EC15a_timeout_1_1 : display_message,stop_button_pressed,authenticate_patient,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC15_patient_authentication_fail~Occurrence :
@@ -1839,14 +1839,14 @@ theorem «EC15a_timeout.1.1» :
 ```
 From: Boss_Thread.i::UC1_7.1
 By: Accept
-P [595] << (scan_done@now and (exists v~Item that
+P [596] << (scan_done@now and (exists v~Item that
                                  v in I[[scan_done::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_7_display_scan_Rx) ., now are
                   not ((scan_done@u and (exists v~Item that
                                            v in I[[scan_done::incomingBuffer::elements,u]]))
                                                or TimedOut({display_message},180.0,u))) >>
-S [600] ->
-Q [601] << scan_done@now >>
+S [601] ->
+Q [602] << scan_done@now >>
 ``` -/
 theorem «UC1_7.1.1» :
     holds (cond% << UC1_7_1_1 : display_message,scan_done,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_7_display_scan_Rx~Occurrence :
@@ -1872,11 +1872,11 @@ theorem «UC1_7.1.1» :
 ```
 From: Boss_Thread.i::UC1_7.2
 By: SendEventPort
-P [601] << scan_done@now
+P [602] << scan_done@now
            and authenticate_prescription@now
            and Occurs(authenticate_prescription,now) >>
-S [602] ->
-Q [603] << scan_done@now >>
+S [603] ->
+Q [604] << scan_done@now >>
 ``` -/
 theorem «UC1_7.2.1» :
     holds (cond% << UC1_7_2_1 : display_message,scan_done,authenticate_prescription,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1899,9 +1899,9 @@ theorem «UC1_7.2.1» :
 ```
 From: Boss_Thread.i::UC1_7.3
 By: Assignment
-P [603] << scan_done@now >>
-S [604] ->
-Q [606] << (LoggedEvent::Prescription_Scanned) = LoggedEvent::Prescription_Scanned >>
+P [604] << scan_done@now >>
+S [605] ->
+Q [607] << (LoggedEvent::Prescription_Scanned) = LoggedEvent::Prescription_Scanned >>
 ``` -/
 theorem «UC1_7.3.1» :
     holds (cond% << UC1_7_3_1 : display_message,scan_done,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1924,7 +1924,7 @@ theorem «UC1_7.3.1» :
 ```
 From: Boss_Thread.i::UC1_8.1
 By: Accept
-P [612] << (authentication_pass@now and (exists v~Item that
+P [613] << (authentication_pass@now and (exists v~Item that
                                            v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_8_authenticate_Rx) ., now are
@@ -1932,8 +1932,8 @@ P [612] << (authentication_pass@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [617] ->
-Q [618] << authentication_pass@now >>
+S [618] ->
+Q [619] << authentication_pass@now >>
 ``` -/
 theorem «UC1_8.1.1» :
     holds (cond% << UC1_8_1_1 : display_message,authentication_fail,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_8_authenticate_Rx~Occurrence :
@@ -1959,11 +1959,11 @@ theorem «UC1_8.1.1» :
 ```
 From: Boss_Thread.i::UC1_8.2
 By: SendEventPort
-P [618] << authentication_pass@now
+P [619] << authentication_pass@now
            and check_prescription@now
            and Occurs(check_prescription,now) >>
-S [619] ->
-Q [620] << authentication_pass@now >>
+S [620] ->
+Q [621] << authentication_pass@now >>
 ``` -/
 theorem «UC1_8.2.1» :
     holds (cond% << UC1_8_2_1 : display_message,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -1986,9 +1986,9 @@ theorem «UC1_8.2.1» :
 ```
 From: Boss_Thread.i::UC1_8.3
 By: Assignment
-P [620] << authentication_pass@now >>
-S [621] ->
-Q [623] << (LoggedEvent::Prescription_Authenticated) = LoggedEvent::Prescription_Authenticated >>
+P [621] << authentication_pass@now >>
+S [622] ->
+Q [624] << (LoggedEvent::Prescription_Authenticated) = LoggedEvent::Prescription_Authenticated >>
 ``` -/
 theorem «UC1_8.3.1» :
     holds (cond% << UC1_8_3_1 : display_message,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2011,7 +2011,7 @@ theorem «UC1_8.3.1» :
 ```
 From: Boss_Thread.i::EC16.1
 By: Accept
-P [629] << (authentication_fail@now and (exists v~Item that
+P [630] << (authentication_fail@now and (exists v~Item that
                                            v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_8_authenticate_Rx) ., now are
@@ -2019,8 +2019,8 @@ P [629] << (authentication_fail@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [634] ->
-Q [635] << authentication_fail@now >>
+S [635] ->
+Q [636] << authentication_fail@now >>
 ``` -/
 theorem «EC16.1.1» :
     holds (cond% << EC16_1_1 : display_message,authentication_fail,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_8_authenticate_Rx~Occurrence :
@@ -2046,9 +2046,9 @@ theorem «EC16.1.1» :
 ```
 From: Boss_Thread.i::EC16.2
 By: Assignment
-P [635] << authentication_fail@now >>
-S [636] ->
-Q [637] << (Message::Prescription_Not_Authenticated) = Message::Prescription_Not_Authenticated >>
+P [636] << authentication_fail@now >>
+S [637] ->
+Q [638] << (Message::Prescription_Not_Authenticated) = Message::Prescription_Not_Authenticated >>
 ``` -/
 theorem «EC16.2.1» :
     holds (cond% << EC16_2_1 : display_message,authentication_fail,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2071,11 +2071,11 @@ theorem «EC16.2.1» :
 ```
 From: Boss_Thread.i::EC16.3
 By: SendEventPort
-P [637] << (I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated)
+P [638] << (I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated)
            and display_message@now
            and Occurs(display_message,now) >>
-S [638] ->
-Q [639] << I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated >>
+S [639] ->
+Q [640] << I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated >>
 ``` -/
 theorem «EC16.3.1» :
     holds (cond% << EC16_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2099,9 +2099,9 @@ theorem «EC16.3.1» :
 ```
 From: Boss_Thread.i::EC16.4
 By: Assignment
-P [639] << I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated >>
-S [640] ->
-Q [642] << (LoggedEvent::Prescription_Not_Authenticated) =
+P [640] << I[[display_message::itm::value,now]] = Message::Prescription_Not_Authenticated >>
+S [641] ->
+Q [643] << (LoggedEvent::Prescription_Not_Authenticated) =
                LoggedEvent::Prescription_Not_Authenticated >>
 ``` -/
 theorem «EC16.4.1» :
@@ -2125,15 +2125,15 @@ theorem «EC16.4.1» :
 ```
 From: Boss_Thread.i::EC16a_stop_button_pressed.1
 By: Accept
-P [648] << (stop_button_pressed@now and (exists v~Item that
+P [649] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC16_Rx_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_prescription},90.0,u))) >>
-S [653] ->
-Q [654] << stop_button_pressed@now >>
+S [654] ->
+Q [655] << stop_button_pressed@now >>
 ``` -/
 theorem «EC16a_stop_button_pressed.1.1» :
     holds (cond% << EC16a_stop_button_pressed_1_1 : display_message,stop_button_pressed,authenticate_prescription,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC16_Rx_authentication_fail~Occurrence :
@@ -2159,9 +2159,9 @@ theorem «EC16a_stop_button_pressed.1.1» :
 ```
 From: Boss_Thread.i::EC16a_stop_button_pressed.2
 By: Assignment
-P [654] << stop_button_pressed@now >>
-S [655] ->
-Q [657] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
+P [655] << stop_button_pressed@now >>
+S [656] ->
+Q [658] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
 ``` -/
 theorem «EC16a_stop_button_pressed.2.1» :
     holds (cond% << EC16a_stop_button_pressed_2_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2184,13 +2184,13 @@ theorem «EC16a_stop_button_pressed.2.1» :
 ```
 From: Boss_Thread.i::EC16a_timeout.1
 By: Assignment
-P [663] << TimedOut({authenticate_prescription},90.0,now)
+P [664] << TimedOut({authenticate_prescription},90.0,now)
            and (forall u~Instant in birth(EC16_Rx_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_prescription},90.0,u))) >>
-S [668] ->
-Q [670] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
+S [669] ->
+Q [671] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
 ``` -/
 theorem «EC16a_timeout.1.1» :
     holds (cond% << EC16a_timeout_1_1 : display_message,stop_button_pressed,authenticate_prescription,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC16_Rx_authentication_fail~Occurrence :
@@ -2215,7 +2215,7 @@ theorem «EC16a_timeout.1.1» :
 ```
 From: Boss_Thread.i::UC1_9a.1
 By: Accept
-P [676] << (drug_not_in_library@now and (exists v~Item that
+P [677] << (drug_not_in_library@now and (exists v~Item that
                                            v in
                                             I[[drug_not_in_library::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_9_drug_check) ., now are
@@ -2232,8 +2232,8 @@ P [676] << (drug_not_in_library@now and (exists v~Item that
                                                           or
                                                           TimedOut({check_prescription},180.0,u)))
                                                           >>
-S [681] ->
-Q [682] << drug_not_in_library@now >>
+S [682] ->
+Q [683] << drug_not_in_library@now >>
 ``` -/
 theorem «UC1_9a.1.1» :
     holds (cond% << UC1_9a_1_1 : display_message,check_prescription,drug_not_in_library,hard_limit_violated,reject_soft_limit_exception,prescription_okay,low_reservoir,empty_reservoir,UC1_9_drug_check~Occurrence :
@@ -2263,9 +2263,9 @@ theorem «UC1_9a.1.1» :
 ```
 From: Boss_Thread.i::UC1_9a.2
 By: Assignment
-P [682] << drug_not_in_library@now >>
-S [683] ->
-Q [684] << (Message::drug_not_in_library) = Message::drug_not_in_library >>
+P [683] << drug_not_in_library@now >>
+S [684] ->
+Q [685] << (Message::drug_not_in_library) = Message::drug_not_in_library >>
 ``` -/
 theorem «UC1_9a.2.1» :
     holds (cond% << UC1_9a_2_1 : display_message,check_prescription,drug_not_in_library,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2288,11 +2288,11 @@ theorem «UC1_9a.2.1» :
 ```
 From: Boss_Thread.i::UC1_9a.3
 By: SendEventPort
-P [684] << (I[[display_message::itm::value,now]] = Message::drug_not_in_library)
+P [685] << (I[[display_message::itm::value,now]] = Message::drug_not_in_library)
            and display_message@now
            and Occurs(display_message,now) >>
-S [685] ->
-Q [686] << I[[display_message::itm::value,now]] = Message::drug_not_in_library >>
+S [686] ->
+Q [687] << I[[display_message::itm::value,now]] = Message::drug_not_in_library >>
 ``` -/
 theorem «UC1_9a.3.1» :
     holds (cond% << UC1_9a_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2316,9 +2316,9 @@ theorem «UC1_9a.3.1» :
 ```
 From: Boss_Thread.i::UC1_9a.4
 By: Assignment
-P [686] << I[[display_message::itm::value,now]] = Message::drug_not_in_library >>
-S [687] ->
-Q [689] << (LoggedEvent::Drug_Not_In_Library) = LoggedEvent::Drug_Not_In_Library >>
+P [687] << I[[display_message::itm::value,now]] = Message::drug_not_in_library >>
+S [688] ->
+Q [690] << (LoggedEvent::Drug_Not_In_Library) = LoggedEvent::Drug_Not_In_Library >>
 ``` -/
 theorem «UC1_9a.4.1» :
     holds (cond% << UC1_9a_4_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2341,15 +2341,15 @@ theorem «UC1_9a.4.1» :
 ```
 From: Boss_Thread.i::UC1_9b_stop_button_pressed.1
 By: Accept
-P [695] << (stop_button_pressed@now and (exists v~Item that
+P [696] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_9_drug_not_in_library) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({check_prescription},90.0,u))) >>
-S [700] ->
-Q [701] << stop_button_pressed@now >>
+S [701] ->
+Q [702] << stop_button_pressed@now >>
 ``` -/
 theorem «UC1_9b_stop_button_pressed.1.1» :
     holds (cond% << UC1_9b_stop_button_pressed_1_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_9_drug_not_in_library~Occurrence :
@@ -2375,9 +2375,9 @@ theorem «UC1_9b_stop_button_pressed.1.1» :
 ```
 From: Boss_Thread.i::UC1_9b_stop_button_pressed.2
 By: Assignment
-P [701] << stop_button_pressed@now >>
-S [702] ->
-Q [704] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
+P [702] << stop_button_pressed@now >>
+S [703] ->
+Q [705] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
 ``` -/
 theorem «UC1_9b_stop_button_pressed.2.1» :
     holds (cond% << UC1_9b_stop_button_pressed_2_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2400,13 +2400,13 @@ theorem «UC1_9b_stop_button_pressed.2.1» :
 ```
 From: Boss_Thread.i::UC1_9b_timeout.1
 By: Assignment
-P [710] << TimedOut({check_prescription},90.0,now)
+P [711] << TimedOut({check_prescription},90.0,now)
            and (forall u~Instant in birth(UC1_9_drug_not_in_library) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({check_prescription},90.0,u))) >>
-S [715] ->
-Q [717] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
+S [716] ->
+Q [718] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
 ``` -/
 theorem «UC1_9b_timeout.1.1» :
     holds (cond% << UC1_9b_timeout_1_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_9_drug_not_in_library~Occurrence :
@@ -2431,7 +2431,7 @@ theorem «UC1_9b_timeout.1.1» :
 ```
 From: Boss_Thread.i::EC3.1
 By: Accept
-P [723] << (hard_limit_violated@now and (exists v~Item that
+P [724] << (hard_limit_violated@now and (exists v~Item that
                                            v in
                                             I[[hard_limit_violated::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_9_drug_check) ., now are
@@ -2448,8 +2448,8 @@ P [723] << (hard_limit_violated@now and (exists v~Item that
                                                           or
                                                           TimedOut({check_prescription},180.0,u)))
                                                           >>
-S [728] ->
-Q [729] << hard_limit_violated@now >>
+S [729] ->
+Q [730] << hard_limit_violated@now >>
 ``` -/
 theorem «EC3.1.1» :
     holds (cond% << EC3_1_1 : display_message,check_prescription,drug_not_in_library,hard_limit_violated,reject_soft_limit_exception,prescription_okay,low_reservoir,empty_reservoir,UC1_9_drug_check~Occurrence :
@@ -2479,9 +2479,9 @@ theorem «EC3.1.1» :
 ```
 From: Boss_Thread.i::EC3.2
 By: Assignment
-P [729] << hard_limit_violated@now >>
-S [730] ->
-Q [731] << (Message::hard_limit_violated) = Message::hard_limit_violated >>
+P [730] << hard_limit_violated@now >>
+S [731] ->
+Q [732] << (Message::hard_limit_violated) = Message::hard_limit_violated >>
 ``` -/
 theorem «EC3.2.1» :
     holds (cond% << EC3_2_1 : display_message,check_prescription,hard_limit_violated,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2504,11 +2504,11 @@ theorem «EC3.2.1» :
 ```
 From: Boss_Thread.i::EC3.3
 By: SendEventPort
-P [731] << (I[[display_message::itm::value,now]] = Message::hard_limit_violated)
+P [732] << (I[[display_message::itm::value,now]] = Message::hard_limit_violated)
            and display_message@now
            and Occurs(display_message,now) >>
-S [732] ->
-Q [733] << I[[display_message::itm::value,now]] = Message::hard_limit_violated >>
+S [733] ->
+Q [734] << I[[display_message::itm::value,now]] = Message::hard_limit_violated >>
 ``` -/
 theorem «EC3.3.1» :
     holds (cond% << EC3_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2532,9 +2532,9 @@ theorem «EC3.3.1» :
 ```
 From: Boss_Thread.i::EC3.4
 By: Assignment
-P [733] << I[[display_message::itm::value,now]] = Message::hard_limit_violated >>
-S [734] ->
-Q [736] << (LoggedEvent::Hard_Limit_Violated) = LoggedEvent::Hard_Limit_Violated >>
+P [734] << I[[display_message::itm::value,now]] = Message::hard_limit_violated >>
+S [735] ->
+Q [737] << (LoggedEvent::Hard_Limit_Violated) = LoggedEvent::Hard_Limit_Violated >>
 ``` -/
 theorem «EC3.4.1» :
     holds (cond% << EC3_4_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2557,15 +2557,15 @@ theorem «EC3.4.1» :
 ```
 From: Boss_Thread.i::EC3a_stop_button_pressed.1
 By: Accept
-P [742] << (stop_button_pressed@now and (exists v~Item that
+P [743] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC3_hard_limit_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({hard_limit_violated},90.0,u))) >>
-S [747] ->
-Q [748] << stop_button_pressed@now >>
+S [748] ->
+Q [749] << stop_button_pressed@now >>
 ``` -/
 theorem «EC3a_stop_button_pressed.1.1» :
     holds (cond% << EC3a_stop_button_pressed_1_1 : display_message,stop_button_pressed,check_prescription,hard_limit_violated,prescription_okay,low_reservoir,empty_reservoir,EC3_hard_limit_fail~Occurrence :
@@ -2591,9 +2591,9 @@ theorem «EC3a_stop_button_pressed.1.1» :
 ```
 From: Boss_Thread.i::EC3a_stop_button_pressed.2
 By: Assignment
-P [748] << stop_button_pressed@now >>
-S [749] ->
-Q [751] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
+P [749] << stop_button_pressed@now >>
+S [750] ->
+Q [752] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
 ``` -/
 theorem «EC3a_stop_button_pressed.2.1» :
     holds (cond% << EC3a_stop_button_pressed_2_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2616,13 +2616,13 @@ theorem «EC3a_stop_button_pressed.2.1» :
 ```
 From: Boss_Thread.i::EC3a_timeout.1
 By: Assignment
-P [757] << TimedOut({hard_limit_violated},90.0,now)
+P [758] << TimedOut({hard_limit_violated},90.0,now)
            and (forall u~Instant in birth(EC3_hard_limit_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({hard_limit_violated},90.0,u))) >>
-S [762] ->
-Q [764] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
+S [763] ->
+Q [765] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
 ``` -/
 theorem «EC3a_timeout.1.1» :
     holds (cond% << EC3a_timeout_1_1 : display_message,stop_button_pressed,check_prescription,hard_limit_violated,prescription_okay,low_reservoir,empty_reservoir,EC3_hard_limit_fail~Occurrence :
@@ -2647,7 +2647,7 @@ theorem «EC3a_timeout.1.1» :
 ```
 From: Boss_Thread.i::EC2.1
 By: Accept
-P [770] << (reject_soft_limit_exception@now and (exists v~Item that
+P [771] << (reject_soft_limit_exception@now and (exists v~Item that
                  v in I[[reject_soft_limit_exception::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_9_drug_check) ., now are
                   not ((drug_not_in_library@u and (exists v~Item that
@@ -2663,8 +2663,8 @@ P [770] << (reject_soft_limit_exception@now and (exists v~Item that
                                                           or
                                                           TimedOut({check_prescription},180.0,u)))
                                                           >>
-S [775] ->
-Q [776] << reject_soft_limit_exception@now >>
+S [776] ->
+Q [777] << reject_soft_limit_exception@now >>
 ``` -/
 theorem «EC2.1.1» :
     holds (cond% << EC2_1_1 : display_message,check_prescription,drug_not_in_library,hard_limit_violated,reject_soft_limit_exception,prescription_okay,low_reservoir,empty_reservoir,UC1_9_drug_check~Occurrence :
@@ -2695,9 +2695,9 @@ theorem «EC2.1.1» :
 ```
 From: Boss_Thread.i::EC2.2
 By: Assignment
-P [776] << reject_soft_limit_exception@now >>
-S [777] ->
-Q [778] << (Message::Soft_Limit_Rejected) = Message::Soft_Limit_Rejected >>
+P [777] << reject_soft_limit_exception@now >>
+S [778] ->
+Q [779] << (Message::Soft_Limit_Rejected) = Message::Soft_Limit_Rejected >>
 ``` -/
 theorem «EC2.2.1» :
     holds (cond% << EC2_2_1 : display_message,check_prescription,reject_soft_limit_exception,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2720,11 +2720,11 @@ theorem «EC2.2.1» :
 ```
 From: Boss_Thread.i::EC2.3
 By: SendEventPort
-P [778] << (I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected)
+P [779] << (I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected)
            and display_message@now
            and Occurs(display_message,now) >>
-S [779] ->
-Q [780] << I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected >>
+S [780] ->
+Q [781] << I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected >>
 ``` -/
 theorem «EC2.3.1» :
     holds (cond% << EC2_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2748,9 +2748,9 @@ theorem «EC2.3.1» :
 ```
 From: Boss_Thread.i::EC2.4
 By: Assignment
-P [780] << I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected >>
-S [781] ->
-Q [783] << (LoggedEvent::Soft_Limit_Rejected) = LoggedEvent::Soft_Limit_Rejected >>
+P [781] << I[[display_message::itm::value,now]] = Message::Soft_Limit_Rejected >>
+S [782] ->
+Q [784] << (LoggedEvent::Soft_Limit_Rejected) = LoggedEvent::Soft_Limit_Rejected >>
 ``` -/
 theorem «EC2.4.1» :
     holds (cond% << EC2_4_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2773,15 +2773,15 @@ theorem «EC2.4.1» :
 ```
 From: Boss_Thread.i::EC2a_stop_button_pressed.1
 By: Accept
-P [789] << (stop_button_pressed@now and (exists v~Item that
+P [790] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC2_soft_limit_rejected) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({reject_soft_limit_exception},90.0,u))) >>
-S [794] ->
-Q [795] << stop_button_pressed@now >>
+S [795] ->
+Q [796] << stop_button_pressed@now >>
 ``` -/
 theorem «EC2a_stop_button_pressed.1.1» :
     holds (cond% << EC2a_stop_button_pressed_1_1 : display_message,stop_button_pressed,check_prescription,reject_soft_limit_exception,prescription_okay,low_reservoir,empty_reservoir,EC2_soft_limit_rejected~Occurrence :
@@ -2807,9 +2807,9 @@ theorem «EC2a_stop_button_pressed.1.1» :
 ```
 From: Boss_Thread.i::EC2a_stop_button_pressed.2
 By: Assignment
-P [795] << stop_button_pressed@now >>
-S [796] ->
-Q [798] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
+P [796] << stop_button_pressed@now >>
+S [797] ->
+Q [799] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
 ``` -/
 theorem «EC2a_stop_button_pressed.2.1» :
     holds (cond% << EC2a_stop_button_pressed_2_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -2832,13 +2832,13 @@ theorem «EC2a_stop_button_pressed.2.1» :
 ```
 From: Boss_Thread.i::EC2a_timeout.1
 By: Assignment
-P [804] << TimedOut({reject_soft_limit_exception},90.0,now)
+P [805] << TimedOut({reject_soft_limit_exception},90.0,now)
            and (forall u~Instant in birth(EC2_soft_limit_rejected) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({reject_soft_limit_exception},90.0,u))) >>
-S [809] ->
-Q [811] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
+S [810] ->
+Q [812] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
 ``` -/
 theorem «EC2a_timeout.1.1» :
     holds (cond% << EC2a_timeout_1_1 : display_message,stop_button_pressed,check_prescription,reject_soft_limit_exception,prescription_okay,low_reservoir,empty_reservoir,EC2_soft_limit_rejected~Occurrence :
@@ -2863,7 +2863,7 @@ theorem «EC2a_timeout.1.1» :
 ```
 From: Boss_Thread.i::UC1_9c.1
 By: Accept
-P [817] << (prescription_okay@now and (exists v~Item that
+P [818] << (prescription_okay@now and (exists v~Item that
                                          v in I[[prescription_okay::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_9_drug_check) ., now are
                   not ((drug_not_in_library@u and (exists v~Item that
@@ -2879,8 +2879,8 @@ P [817] << (prescription_okay@now and (exists v~Item that
                                                           or
                                                           TimedOut({check_prescription},180.0,u)))
                                                           >>
-S [822] ->
-Q [823] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [823] ->
+Q [824] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_9c.1.1» :
     holds (cond% << UC1_9c_1_1 : display_message,check_prescription,drug_not_in_library,hard_limit_violated,reject_soft_limit_exception,prescription_okay,low_reservoir,empty_reservoir,UC1_9_drug_check~Occurrence :
@@ -2910,9 +2910,9 @@ theorem «UC1_9c.1.1» :
 ```
 From: Boss_Thread.i::UC1_9c.2
 By: Assignment
-P [823] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [825] ->
-Q [826] << (Message::Insert_Vial_and_Close_Door) = Message::Insert_Vial_and_Close_Door
+P [824] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [826] ->
+Q [827] << (Message::Insert_Vial_and_Close_Door) = Message::Insert_Vial_and_Close_Door
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_9c.2.1» :
@@ -2937,12 +2937,12 @@ theorem «UC1_9c.2.1» :
 ```
 From: Boss_Thread.i::UC1_9c.3
 By: SendEventPort
-P [826] << (I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
+P [827] << (I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
                and I[[iPCA_Assertions::RxOKAY,now]] = true)
            and display_message@now
            and Occurs(display_message,now) >>
-S [828] ->
-Q [829] << I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
+S [829] ->
+Q [830] << I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_9c.3.1» :
@@ -2968,9 +2968,9 @@ theorem «UC1_9c.3.1» :
 ```
 From: Boss_Thread.i::UC1_9c.4
 By: SendEventPort
-P [829] << I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
+P [830] << I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [831] ->
+S [832] ->
 Q [65] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_9c.4.1» :
@@ -2995,12 +2995,12 @@ theorem «UC1_9c.4.1» :
 ```
 From: Boss_Thread.i::UC1_9c.4
 By: SendEventPort
-P [829] << (I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
+P [830] << (I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
                and I[[iPCA_Assertions::RxOKAY,now]] = true)
            and begin_infusion@now
            and Occurs(begin_infusion,now) >>
-S [831] ->
-Q [832] << I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
+S [832] ->
+Q [833] << I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_9c.4.2» :
@@ -3026,10 +3026,10 @@ theorem «UC1_9c.4.2» :
 ```
 From: Boss_Thread.i::UC1_9c.5
 By: Assignment
-P [832] << I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
+P [833] << I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [834] ->
-Q [836] << (LoggedEvent::Prescription_Approved) = LoggedEvent::Prescription_Approved
+S [835] ->
+Q [837] << (LoggedEvent::Prescription_Approved) = LoggedEvent::Prescription_Approved
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_9c.5.1» :
@@ -3055,12 +3055,12 @@ theorem «UC1_9c.5.1» :
 ```
 From: Boss_Thread.i::UC1_9c.6
 By: SendEventPort
-P [836] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Approved
+P [837] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Approved
                and I[[iPCA_Assertions::RxOKAY,now]] = true)
            and log_event@now
            and Occurs(log_event,now) >>
-S [838] ->
-Q [212] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [839] ->
+Q [213] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_9c.6.1» :
     holds (cond% << UC1_9c_6_1 : display_message,check_prescription,prescription_okay,log_event,low_reservoir,empty_reservoir~Occurrence :
@@ -3084,15 +3084,15 @@ theorem «UC1_9c.6.1» :
 ```
 From: Boss_Thread.i::UC1_10.1
 By: Accept
-P [212] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [213] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (door_closed@now and (exists v~Item that
                                        v in I[[door_closed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_10_display_insert_vial) ., now are
                   not ((door_closed@u and (exists v~Item that
                                              v in I[[door_closed::incomingBuffer::elements,u]]))
                                                  or TimedOut({display_message},180.0,u))) >>
-S [848] ->
-Q [849] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [849] ->
+Q [850] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_10.1.1» :
     holds (cond% << UC1_10_1_1 : display_message,check_prescription,prescription_okay,door_closed,low_reservoir,empty_reservoir,UC1_10_display_insert_vial~Occurrence :
@@ -3119,9 +3119,9 @@ theorem «UC1_10.1.1» :
 ```
 From: Boss_Thread.i::UC1_10.2
 By: Assignment
-P [849] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [851] ->
-Q [852] << (Message::Attach_Tube) = Message::Attach_Tube
+P [850] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [852] ->
+Q [853] << (Message::Attach_Tube) = Message::Attach_Tube
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_10.2.1» :
@@ -3145,12 +3145,12 @@ theorem «UC1_10.2.1» :
 ```
 From: Boss_Thread.i::UC1_10.3
 By: SendEventPort
-P [852] << (I[[display_message::itm::value,now]] = Message::Attach_Tube
+P [853] << (I[[display_message::itm::value,now]] = Message::Attach_Tube
                and I[[iPCA_Assertions::RxOKAY,now]] = true)
            and display_message@now
            and Occurs(display_message,now) >>
-S [854] ->
-Q [855] << I[[display_message::itm::value,now]] = Message::Attach_Tube
+S [855] ->
+Q [856] << I[[display_message::itm::value,now]] = Message::Attach_Tube
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_10.3.1» :
@@ -3175,10 +3175,10 @@ theorem «UC1_10.3.1» :
 ```
 From: Boss_Thread.i::UC1_10.4
 By: Assignment
-P [855] << I[[display_message::itm::value,now]] = Message::Attach_Tube
+P [856] << I[[display_message::itm::value,now]] = Message::Attach_Tube
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [857] ->
-Q [858] << true = true and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [858] ->
+Q [859] << true = true and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_10.4.1» :
     holds (cond% << UC1_10_4_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -3201,9 +3201,9 @@ theorem «UC1_10.4.1» :
 ```
 From: Boss_Thread.i::UC1_10.6
 By: Assignment
-P [861] << I[[vial_loaded::itm::value,now]] = true and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [863] ->
-Q [865] << (LoggedEvent::Door_Closed) = LoggedEvent::Door_Closed
+P [862] << I[[vial_loaded::itm::value,now]] = true and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [864] ->
+Q [866] << (LoggedEvent::Door_Closed) = LoggedEvent::Door_Closed
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_10.6.1» :
@@ -3227,12 +3227,12 @@ theorem «UC1_10.6.1» :
 ```
 From: Boss_Thread.i::UC1_10.7
 By: SendEventPort
-P [865] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Door_Closed
+P [866] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Door_Closed
                and I[[iPCA_Assertions::RxOKAY,now]] = true)
            and log_event@now
            and Occurs(log_event,now) >>
-S [867] ->
-Q [214] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [868] ->
+Q [215] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_10.7.1» :
     holds (cond% << UC1_10_7_1 : display_message,check_prescription,prescription_okay,log_event,low_reservoir,empty_reservoir~Occurrence :
@@ -3256,12 +3256,12 @@ theorem «UC1_10.7.1» :
 ```
 From: Boss_Thread.i::UC1_11.1
 By: Assignment
-P [214] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [215] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({door_closed},20.0,now)
            and (forall u~Instant in birth(UC1_11_display_attach_tube) ., now are
                   not TimedOut({door_closed},20.0,u)) >>
-S [877] ->
-Q [878] << (Message::Press_start_to_begin_priming) = Message::Press_start_to_begin_priming
+S [878] ->
+Q [879] << (Message::Press_start_to_begin_priming) = Message::Press_start_to_begin_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_11.1.1» :
@@ -3287,12 +3287,12 @@ theorem «UC1_11.1.1» :
 ```
 From: Boss_Thread.i::UC1_11.2
 By: SendEventPort
-P [878] << (I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
+P [879] << (I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true)
            and display_message@now
            and Occurs(display_message,now) >>
-S [880] ->
-Q [881] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
+S [881] ->
+Q [882] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_11.2.1» :
@@ -3318,10 +3318,10 @@ theorem «UC1_11.2.1» :
 ```
 From: Boss_Thread.i::UC1_11.3
 By: Assignment
-P [881] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
+P [882] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [883] ->
-Q [885] << (LoggedEvent::Ready_To_Prime) = LoggedEvent::Ready_To_Prime
+S [884] ->
+Q [886] << (LoggedEvent::Ready_To_Prime) = LoggedEvent::Ready_To_Prime
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_11.3.1» :
@@ -3346,12 +3346,12 @@ theorem «UC1_11.3.1» :
 ```
 From: Boss_Thread.i::UC1_11.4
 By: SendEventPort
-P [885] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Ready_To_Prime
+P [886] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Ready_To_Prime
                and I[[iPCA_Assertions::RxOKAY,now]] = true)
            and log_event@now
            and Occurs(log_event,now) >>
-S [887] ->
-Q [216] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [888] ->
+Q [217] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_11.4.1» :
     holds (cond% << UC1_11_4_1 : display_message,check_prescription,prescription_okay,log_event,low_reservoir,empty_reservoir~Occurrence :
@@ -3375,7 +3375,7 @@ theorem «UC1_11.4.1» :
 ```
 From: Boss_Thread.i::UC1_12.1
 By: Accept
-P [216] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [217] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -3383,8 +3383,8 @@ P [216] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [897] ->
-Q [898] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [898] ->
+Q [899] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_12.1.1» :
     holds (cond% << UC1_12_1_1 : display_message,start_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_12_display_prime_pump~Occurrence :
@@ -3411,9 +3411,9 @@ theorem «UC1_12.1.1» :
 ```
 From: Boss_Thread.i::UC1_12.2
 By: Assignment
-P [898] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [900] ->
-Q [901] << (Message::Press_stop_to_end_priming) = Message::Press_stop_to_end_priming
+P [899] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [901] ->
+Q [902] << (Message::Press_stop_to_end_priming) = Message::Press_stop_to_end_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_12.2.1» :
@@ -3438,12 +3438,12 @@ theorem «UC1_12.2.1» :
 ```
 From: Boss_Thread.i::UC1_12.3
 By: SendEventPort
-P [901] << (I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
+P [902] << (I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true)
            and display_message@now
            and Occurs(display_message,now) >>
-S [903] ->
-Q [904] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
+S [904] ->
+Q [905] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_12.3.1» :
@@ -3469,12 +3469,12 @@ theorem «UC1_12.3.1» :
 ```
 From: Boss_Thread.i::UC1_12.4
 By: SendEventPort
-P [904] << (I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
+P [905] << (I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true)
            and begin_priming@now
            and Occurs(begin_priming,now) >>
-S [906] ->
-Q [907] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
+S [907] ->
+Q [908] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_12.4.1» :
@@ -3500,10 +3500,10 @@ theorem «UC1_12.4.1» :
 ```
 From: Boss_Thread.i::UC1_12.5
 By: Assignment
-P [907] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
+P [908] << I[[display_message::itm::value,now]] = Message::Press_stop_to_end_priming
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [909] ->
-Q [911] << (LoggedEvent::Priming_Started) = LoggedEvent::Priming_Started
+S [910] ->
+Q [912] << (LoggedEvent::Priming_Started) = LoggedEvent::Priming_Started
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_12.5.1» :
@@ -3528,12 +3528,12 @@ theorem «UC1_12.5.1» :
 ```
 From: Boss_Thread.i::UC1_12.6
 By: SendEventPort
-P [911] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Started
+P [912] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Started
                and I[[iPCA_Assertions::RxOKAY,now]] = true)
            and log_event@now
            and Occurs(log_event,now) >>
-S [913] ->
-Q [218] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [914] ->
+Q [219] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_12.6.1» :
     holds (cond% << UC1_12_6_1 : display_message,check_prescription,prescription_okay,log_event,low_reservoir,empty_reservoir~Occurrence :
@@ -3557,7 +3557,7 @@ theorem «UC1_12.6.1» :
 ```
 From: Boss_Thread.i::UC1_13.1
 By: Accept
-P [218] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [219] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (stop_button_pressed@now and (exists v~Item that
                                                v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
@@ -3565,8 +3565,8 @@ P [218] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},6.0,u))) >>
-S [923] ->
-Q [924] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [924] ->
+Q [925] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_13.1.1» :
     holds (cond% << UC1_13_1_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,begin_priming,low_reservoir,empty_reservoir,UC1_12_prime_start~Occurrence :
@@ -3593,9 +3593,9 @@ theorem «UC1_13.1.1» :
 ```
 From: Boss_Thread.i::UC1_13.2
 By: Assignment
-P [924] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [926] ->
-Q [927] << (Message::Insert_Needle_Then_Press_Start) = Message::Insert_Needle_Then_Press_Start
+P [925] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [927] ->
+Q [928] << (Message::Insert_Needle_Then_Press_Start) = Message::Insert_Needle_Then_Press_Start
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_13.2.1» :
@@ -3620,12 +3620,12 @@ theorem «UC1_13.2.1» :
 ```
 From: Boss_Thread.i::UC1_13.3
 By: SendEventPort
-P [927] << (I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+P [928] << (I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                and I[[iPCA_Assertions::RxOKAY,now]] = true)
            and display_message@now
            and Occurs(display_message,now) >>
-S [929] ->
-Q [930] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+S [930] ->
+Q [931] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_13.3.1» :
@@ -3651,12 +3651,12 @@ theorem «UC1_13.3.1» :
 ```
 From: Boss_Thread.i::UC1_13.4
 By: SendEventPort
-P [930] << (I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+P [931] << (I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                and I[[iPCA_Assertions::RxOKAY,now]] = true)
            and end_priming@now
            and Occurs(end_priming,now) >>
-S [932] ->
-Q [933] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+S [933] ->
+Q [934] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_13.4.1» :
@@ -3682,10 +3682,10 @@ theorem «UC1_13.4.1» :
 ```
 From: Boss_Thread.i::UC1_13.5
 By: Assignment
-P [933] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+P [934] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [935] ->
-Q [937] << (LoggedEvent::Priming_Stopped) = LoggedEvent::Priming_Stopped
+S [936] ->
+Q [938] << (LoggedEvent::Priming_Stopped) = LoggedEvent::Priming_Stopped
                and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_13.5.1» :
@@ -3710,12 +3710,12 @@ theorem «UC1_13.5.1» :
 ```
 From: Boss_Thread.i::UC1_13.6
 By: SendEventPort
-P [937] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Stopped
+P [938] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Stopped
                and I[[iPCA_Assertions::RxOKAY,now]] = true)
            and log_event@now
            and Occurs(log_event,now) >>
-S [939] ->
-Q [221] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [940] ->
+Q [222] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_13.6.1» :
     holds (cond% << UC1_13_6_1 : display_message,check_prescription,prescription_okay,log_event,low_reservoir,empty_reservoir~Occurrence :
@@ -3739,14 +3739,14 @@ theorem «UC1_13.6.1» :
 ```
 From: Boss_Thread.i::EC6.1
 By: Assignment
-P [218] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [219] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({begin_priming},6.0,now)
            and (forall u~Instant in birth(UC1_12_prime_start) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},6.0,u))) >>
-S [949] ->
-Q [950] << (Message::Priming_Failure) = Message::Priming_Failure >>
+S [950] ->
+Q [951] << (Message::Priming_Failure) = Message::Priming_Failure >>
 ``` -/
 theorem «EC6.1.1» :
     holds (cond% << EC6_1_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,begin_priming,low_reservoir,empty_reservoir,UC1_12_prime_start~Occurrence :
@@ -3772,11 +3772,11 @@ theorem «EC6.1.1» :
 ```
 From: Boss_Thread.i::EC6.2
 By: SendEventPort
-P [950] << (I[[display_message::itm::value,now]] = Message::Priming_Failure)
+P [951] << (I[[display_message::itm::value,now]] = Message::Priming_Failure)
            and display_message@now
            and Occurs(display_message,now) >>
-S [951] ->
-Q [952] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
+S [952] ->
+Q [953] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
 ``` -/
 theorem «EC6.2.1» :
     holds (cond% << EC6_2_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -3800,11 +3800,11 @@ theorem «EC6.2.1» :
 ```
 From: Boss_Thread.i::EC6.3
 By: SendEventPort
-P [952] << (I[[display_message::itm::value,now]] = Message::Priming_Failure)
+P [953] << (I[[display_message::itm::value,now]] = Message::Priming_Failure)
            and end_priming@now
            and Occurs(end_priming,now) >>
-S [953] ->
-Q [954] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
+S [954] ->
+Q [955] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
 ``` -/
 theorem «EC6.3.1» :
     holds (cond% << EC6_3_1 : display_message,check_prescription,prescription_okay,end_priming,low_reservoir,empty_reservoir~Occurrence :
@@ -3827,11 +3827,11 @@ theorem «EC6.3.1» :
 ```
 From: Boss_Thread.i::EC6.4
 By: SendEventPort
-P [954] << (I[[display_message::itm::value,now]] = Message::Priming_Failure)
+P [955] << (I[[display_message::itm::value,now]] = Message::Priming_Failure)
            and priming_failure@now
            and Occurs(priming_failure,now) >>
-S [955] ->
-Q [956] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
+S [956] ->
+Q [957] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
 ``` -/
 theorem «EC6.4.1» :
     holds (cond% << EC6_4_1 : display_message,check_prescription,prescription_okay,priming_failure,low_reservoir,empty_reservoir~Occurrence :
@@ -3855,9 +3855,9 @@ theorem «EC6.4.1» :
 ```
 From: Boss_Thread.i::EC6.5
 By: Assignment
-P [956] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
-S [957] ->
-Q [959] << (LoggedEvent::Priming_Failed) = LoggedEvent::Priming_Failed >>
+P [957] << I[[display_message::itm::value,now]] = Message::Priming_Failure >>
+S [958] ->
+Q [960] << (LoggedEvent::Priming_Failed) = LoggedEvent::Priming_Failed >>
 ``` -/
 theorem «EC6.5.1» :
     holds (cond% << EC6_5_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -3880,15 +3880,15 @@ theorem «EC6.5.1» :
 ```
 From: Boss_Thread.i::EC6a_stop_button_pressed.1
 By: Accept
-P [965] << (stop_button_pressed@now and (exists v~Item that
+P [966] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC6_display_priming_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},90.0,u))) >>
-S [970] ->
-Q [971] << stop_button_pressed@now >>
+S [971] ->
+Q [972] << stop_button_pressed@now >>
 ``` -/
 theorem «EC6a_stop_button_pressed.1.1» :
     holds (cond% << EC6a_stop_button_pressed_1_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,begin_priming,low_reservoir,empty_reservoir,EC6_display_priming_fail~Occurrence :
@@ -3914,9 +3914,9 @@ theorem «EC6a_stop_button_pressed.1.1» :
 ```
 From: Boss_Thread.i::EC6a_stop_button_pressed.2
 By: Assignment
-P [971] << stop_button_pressed@now >>
-S [972] ->
-Q [974] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
+P [972] << stop_button_pressed@now >>
+S [973] ->
+Q [975] << (LoggedEvent::Failure_Acknowledged) = LoggedEvent::Failure_Acknowledged >>
 ``` -/
 theorem «EC6a_stop_button_pressed.2.1» :
     holds (cond% << EC6a_stop_button_pressed_2_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -3939,13 +3939,13 @@ theorem «EC6a_stop_button_pressed.2.1» :
 ```
 From: Boss_Thread.i::EC6a_timeout.1
 By: Assignment
-P [980] << TimedOut({begin_priming},90.0,now)
+P [981] << TimedOut({begin_priming},90.0,now)
            and (forall u~Instant in birth(EC6_display_priming_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},90.0,u))) >>
-S [985] ->
-Q [987] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
+S [986] ->
+Q [988] << (LoggedEvent::Failure_Timed_Out) = LoggedEvent::Failure_Timed_Out >>
 ``` -/
 theorem «EC6a_timeout.1.1» :
     holds (cond% << EC6a_timeout_1_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,begin_priming,low_reservoir,empty_reservoir,EC6_display_priming_fail~Occurrence :
@@ -3970,7 +3970,7 @@ theorem «EC6a_timeout.1.1» :
 ```
 From: Boss_Thread.i::UC1_15.1
 By: Accept
-P [221] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [222] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -3978,8 +3978,8 @@ P [221] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [998] ->
-Q [999] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [999] ->
+Q [1000] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_15.1.1» :
     holds (cond% << UC1_15_1_1 : display_message,start_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_13_display_insert_needle~Occurrence :
@@ -4006,8 +4006,8 @@ theorem «UC1_15.1.1» :
 ```
 From: Boss_Thread.i::UC1_15.2
 By: SendEventPort
-P [999] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1001] ->
+P [1000] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1002] ->
 Q [65] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_15.2.1» :
@@ -4031,11 +4031,11 @@ theorem «UC1_15.2.1» :
 ```
 From: Boss_Thread.i::UC1_15.2
 By: SendEventPort
-P [999] << (start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true)
-           and begin_infusion@now
-           and Occurs(begin_infusion,now) >>
-S [1001] ->
-Q [1002] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+P [1000] << (start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true)
+            and begin_infusion@now
+            and Occurs(begin_infusion,now) >>
+S [1002] ->
+Q [1003] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_15.2.2» :
     holds (cond% << UC1_15_2_2 : display_message,start_button_pressed,check_prescription,prescription_okay,begin_infusion,low_reservoir,empty_reservoir~Occurrence :
@@ -4059,9 +4059,9 @@ theorem «UC1_15.2.2» :
 ```
 From: Boss_Thread.i::UC1_15.3
 By: Assignment
-P [1002] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1004] ->
-Q [1006] << (LoggedEvent::Infusion_Started) = LoggedEvent::Infusion_Started
+P [1003] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1005] ->
+Q [1007] << (LoggedEvent::Infusion_Started) = LoggedEvent::Infusion_Started
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_15.3.1» :
@@ -4085,12 +4085,12 @@ theorem «UC1_15.3.1» :
 ```
 From: Boss_Thread.i::UC1_15.4
 By: SendEventPort
-P [1006] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Started
+P [1007] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Started
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and log_event@now
             and Occurs(log_event,now) >>
-S [1008] ->
-Q [232] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1009] ->
+Q [233] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_15.4.1» :
     holds (cond% << UC1_15_4_1 : display_message,check_prescription,prescription_okay,log_event,low_reservoir,empty_reservoir~Occurrence :
@@ -4114,13 +4114,13 @@ theorem «UC1_15.4.1» :
 ```
 From: Boss_Thread.i::EC24_wristband_pause.1
 By: Assignment
-P [1013] << TimedOut({display_message},180.0,now)
+P [1014] << TimedOut({display_message},180.0,now)
             and (forall u~Instant in birth(UC1_5_display_scan_wristband) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({display_message},180.0,u))) >>
-S [1018] ->
-Q [1020] << (LoggedEvent::Inactivity_Timeout) = LoggedEvent::Inactivity_Timeout
+S [1019] ->
+Q [1021] << (LoggedEvent::Inactivity_Timeout) = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «EC24_wristband_pause.1.1» :
@@ -4147,12 +4147,12 @@ theorem «EC24_wristband_pause.1.1» :
 ```
 From: Boss_Thread.i::EC24_wristband_pause.2
 By: SendEventPort
-P [1020] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1021] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and log_event@now
             and Occurs(log_event,now) >>
-S [1022] ->
-Q [1023] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+S [1023] ->
+Q [1024] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «EC24_wristband_pause.2.1» :
@@ -4178,9 +4178,9 @@ theorem «EC24_wristband_pause.2.1» :
 ```
 From: Boss_Thread.i::EC24_wristband_pause.3
 By: SendEventPort
-P [1023] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1024] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1025] ->
+S [1026] ->
 Q [88] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «EC24_wristband_pause.3.1» :
@@ -4205,7 +4205,7 @@ theorem «EC24_wristband_pause.3.1» :
 ```
 From: Boss_Thread.i::EC24_wristband_resume.1
 By: Accept
-P [1030] << (authentication_pass@now and (exists v~Item that
+P [1031] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_wristband) ., now are
@@ -4217,8 +4217,8 @@ P [1030] << (authentication_pass@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1035] ->
-Q [1036] << authentication_pass@now >>
+S [1036] ->
+Q [1037] << authentication_pass@now >>
 ``` -/
 theorem «EC24_wristband_resume.1.1» :
     holds (cond% << EC24_wristband_resume_1_1 : display_message,scan_done,authentication_fail,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC24_wristband~Occurrence :
@@ -4245,9 +4245,9 @@ theorem «EC24_wristband_resume.1.1» :
 ```
 From: Boss_Thread.i::EC24_wristband_resume.2
 By: Assignment
-P [1036] << authentication_pass@now >>
-S [1037] ->
-Q [1038] << (Message::Scan_Wristband) = Message::Scan_Wristband >>
+P [1037] << authentication_pass@now >>
+S [1038] ->
+Q [1039] << (Message::Scan_Wristband) = Message::Scan_Wristband >>
 ``` -/
 theorem «EC24_wristband_resume.2.1» :
     holds (cond% << EC24_wristband_resume_2_1 : display_message,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -4270,11 +4270,11 @@ theorem «EC24_wristband_resume.2.1» :
 ```
 From: Boss_Thread.i::EC24_wristband_resume.3
 By: SendEventPort
-P [1038] << (I[[display_message::itm::value,now]] = Message::Scan_Wristband)
+P [1039] << (I[[display_message::itm::value,now]] = Message::Scan_Wristband)
             and display_message@now
             and Occurs(display_message,now) >>
-S [1039] ->
-Q [1040] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+S [1040] ->
+Q [1041] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
 ``` -/
 theorem «EC24_wristband_resume.3.1» :
     holds (cond% << EC24_wristband_resume_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -4298,11 +4298,11 @@ theorem «EC24_wristband_resume.3.1» :
 ```
 From: Boss_Thread.i::EC24_wristband_resume.4
 By: SendEventPort
-P [1040] << (I[[display_message::itm::value,now]] = Message::Scan_Wristband)
+P [1041] << (I[[display_message::itm::value,now]] = Message::Scan_Wristband)
             and do_scan@now
             and Occurs(do_scan,now) >>
-S [1041] ->
-Q [1042] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+S [1042] ->
+Q [1043] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
 ``` -/
 theorem «EC24_wristband_resume.4.1» :
     holds (cond% << EC24_wristband_resume_4_1 : display_message,do_scan,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -4325,9 +4325,9 @@ theorem «EC24_wristband_resume.4.1» :
 ```
 From: Boss_Thread.i::EC24_wristband_resume.5
 By: Assignment
-P [1042] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
-S [1043] ->
-Q [1045] << (LoggedEvent::Clinician_Reauthenticated) = LoggedEvent::Clinician_Reauthenticated >>
+P [1043] << I[[display_message::itm::value,now]] = Message::Scan_Wristband >>
+S [1044] ->
+Q [1046] << (LoggedEvent::Clinician_Reauthenticated) = LoggedEvent::Clinician_Reauthenticated >>
 ``` -/
 theorem «EC24_wristband_resume.5.1» :
     holds (cond% << EC24_wristband_resume_5_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -4350,13 +4350,13 @@ theorem «EC24_wristband_resume.5.1» :
 ```
 From: Boss_Thread.i::EC24_label_pause.1
 By: Assignment
-P [1071] << TimedOut({display_message},180.0,now)
+P [1072] << TimedOut({display_message},180.0,now)
             and (forall u~Instant in birth(UC1_7_display_scan_Rx) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({display_message},180.0,u))) >>
-S [1076] ->
-Q [1078] << (LoggedEvent::Inactivity_Timeout) = LoggedEvent::Inactivity_Timeout
+S [1077] ->
+Q [1079] << (LoggedEvent::Inactivity_Timeout) = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «EC24_label_pause.1.1» :
@@ -4383,12 +4383,12 @@ theorem «EC24_label_pause.1.1» :
 ```
 From: Boss_Thread.i::EC24_label_pause.2
 By: SendEventPort
-P [1078] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1079] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and log_event@now
             and Occurs(log_event,now) >>
-S [1080] ->
-Q [1081] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+S [1081] ->
+Q [1082] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «EC24_label_pause.2.1» :
@@ -4414,9 +4414,9 @@ theorem «EC24_label_pause.2.1» :
 ```
 From: Boss_Thread.i::EC24_label_pause.3
 By: SendEventPort
-P [1081] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1082] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1083] ->
+S [1084] ->
 Q [88] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «EC24_label_pause.3.1» :
@@ -4441,7 +4441,7 @@ theorem «EC24_label_pause.3.1» :
 ```
 From: Boss_Thread.i::EC24_label_resume.1
 By: Accept
-P [1088] << (authentication_pass@now and (exists v~Item that
+P [1089] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_label) ., now are
@@ -4453,8 +4453,8 @@ P [1088] << (authentication_pass@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1093] ->
-Q [1094] << authentication_pass@now >>
+S [1094] ->
+Q [1095] << authentication_pass@now >>
 ``` -/
 theorem «EC24_label_resume.1.1» :
     holds (cond% << EC24_label_resume_1_1 : display_message,scan_done,authentication_fail,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC24_label~Occurrence :
@@ -4481,9 +4481,9 @@ theorem «EC24_label_resume.1.1» :
 ```
 From: Boss_Thread.i::EC24_label_resume.2
 By: Assignment
-P [1094] << authentication_pass@now >>
-S [1095] ->
-Q [1096] << (Message::Scan_Rx) = Message::Scan_Rx >>
+P [1095] << authentication_pass@now >>
+S [1096] ->
+Q [1097] << (Message::Scan_Rx) = Message::Scan_Rx >>
 ``` -/
 theorem «EC24_label_resume.2.1» :
     holds (cond% << EC24_label_resume_2_1 : display_message,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -4506,11 +4506,11 @@ theorem «EC24_label_resume.2.1» :
 ```
 From: Boss_Thread.i::EC24_label_resume.3
 By: SendEventPort
-P [1096] << (I[[display_message::itm::value,now]] = Message::Scan_Rx)
+P [1097] << (I[[display_message::itm::value,now]] = Message::Scan_Rx)
             and display_message@now
             and Occurs(display_message,now) >>
-S [1097] ->
-Q [1098] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+S [1098] ->
+Q [1099] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
 ``` -/
 theorem «EC24_label_resume.3.1» :
     holds (cond% << EC24_label_resume_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -4533,11 +4533,11 @@ theorem «EC24_label_resume.3.1» :
 ```
 From: Boss_Thread.i::EC24_label_resume.4
 By: SendEventPort
-P [1098] << (I[[display_message::itm::value,now]] = Message::Scan_Rx)
+P [1099] << (I[[display_message::itm::value,now]] = Message::Scan_Rx)
             and do_scan@now
             and Occurs(do_scan,now) >>
-S [1099] ->
-Q [1100] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+S [1100] ->
+Q [1101] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
 ``` -/
 theorem «EC24_label_resume.4.1» :
     holds (cond% << EC24_label_resume_4_1 : display_message,do_scan,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -4560,9 +4560,9 @@ theorem «EC24_label_resume.4.1» :
 ```
 From: Boss_Thread.i::EC24_label_resume.5
 By: Assignment
-P [1100] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
-S [1101] ->
-Q [1103] << (LoggedEvent::Clinician_Reauthenticated) = LoggedEvent::Clinician_Reauthenticated >>
+P [1101] << I[[display_message::itm::value,now]] = Message::Scan_Rx >>
+S [1102] ->
+Q [1104] << (LoggedEvent::Clinician_Reauthenticated) = LoggedEvent::Clinician_Reauthenticated >>
 ``` -/
 theorem «EC24_label_resume.5.1» :
     holds (cond% << EC24_label_resume_5_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -4585,7 +4585,7 @@ theorem «EC24_label_resume.5.1» :
 ```
 From: Boss_Thread.i::EC24_check_pause.1
 By: Assignment
-P [1129] << TimedOut({check_prescription},180.0,now)
+P [1130] << TimedOut({check_prescription},180.0,now)
             and (forall u~Instant in birth(UC1_9_drug_check) ., now are
                    not ((drug_not_in_library@u and (exists v~Item that
                          v in I[[drug_not_in_library::incomingBuffer::elements,u]]))
@@ -4600,8 +4600,8 @@ P [1129] << TimedOut({check_prescription},180.0,now)
                                                            or
                                                            TimedOut({check_prescription},180.0,u)))
                                                            >>
-S [1134] ->
-Q [1136] << (LoggedEvent::Inactivity_Timeout) = LoggedEvent::Inactivity_Timeout
+S [1135] ->
+Q [1137] << (LoggedEvent::Inactivity_Timeout) = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «EC24_check_pause.1.1» :
@@ -4632,12 +4632,12 @@ theorem «EC24_check_pause.1.1» :
 ```
 From: Boss_Thread.i::EC24_check_pause.2
 By: SendEventPort
-P [1136] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1137] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and log_event@now
             and Occurs(log_event,now) >>
-S [1138] ->
-Q [1139] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+S [1139] ->
+Q [1140] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «EC24_check_pause.2.1» :
@@ -4663,9 +4663,9 @@ theorem «EC24_check_pause.2.1» :
 ```
 From: Boss_Thread.i::EC24_check_pause.3
 By: SendEventPort
-P [1139] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1140] << I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1141] ->
+S [1142] ->
 Q [88] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «EC24_check_pause.3.1» :
@@ -4690,7 +4690,7 @@ theorem «EC24_check_pause.3.1» :
 ```
 From: Boss_Thread.i::EC24_check_resume.1
 By: Accept
-P [1146] << (authentication_pass@now and (exists v~Item that
+P [1147] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_check) ., now are
@@ -4698,8 +4698,8 @@ P [1146] << (authentication_pass@now and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
                              or (prescription_okay@u and (exists v~Item that
                                    v in I[[prescription_okay::incomingBuffer::elements,u]])))) >>
-S [1151] ->
-Q [1152] << authentication_pass@now >>
+S [1152] ->
+Q [1153] << authentication_pass@now >>
 ``` -/
 theorem «EC24_check_resume.1.1» :
     holds (cond% << EC24_check_resume_1_1 : display_message,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC24_check~Occurrence :
@@ -4725,11 +4725,11 @@ theorem «EC24_check_resume.1.1» :
 ```
 From: Boss_Thread.i::EC24_check_resume.2
 By: SendEventPort
-P [1152] << authentication_pass@now
+P [1153] << authentication_pass@now
             and check_prescription@now
             and Occurs(check_prescription,now) >>
-S [1153] ->
-Q [1154] << authentication_pass@now >>
+S [1154] ->
+Q [1155] << authentication_pass@now >>
 ``` -/
 theorem «EC24_check_resume.2.1» :
     holds (cond% << EC24_check_resume_2_1 : display_message,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -4752,9 +4752,9 @@ theorem «EC24_check_resume.2.1» :
 ```
 From: Boss_Thread.i::EC24_check_resume.3
 By: Assignment
-P [1154] << authentication_pass@now >>
-S [1155] ->
-Q [1157] << (LoggedEvent::Clinician_Reauthenticated) = LoggedEvent::Clinician_Reauthenticated >>
+P [1155] << authentication_pass@now >>
+S [1156] ->
+Q [1158] << (LoggedEvent::Clinician_Reauthenticated) = LoggedEvent::Clinician_Reauthenticated >>
 ``` -/
 theorem «EC24_check_resume.3.1» :
     holds (cond% << EC24_check_resume_3_1 : display_message,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -4777,14 +4777,14 @@ theorem «EC24_check_resume.3.1» :
 ```
 From: Boss_Thread.i::EC24_vial_pause.1
 By: Assignment
-P [212] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [213] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({display_message},180.0,now)
            and (forall u~Instant in birth(UC1_10_display_insert_vial) ., now are
                   not ((door_closed@u and (exists v~Item that
                                              v in I[[door_closed::incomingBuffer::elements,u]]))
                                                  or TimedOut({display_message},180.0,u))) >>
-S [1168] ->
-Q [1170] << (LoggedEvent::Inactivity_Timeout) = LoggedEvent::Inactivity_Timeout
+S [1169] ->
+Q [1171] << (LoggedEvent::Inactivity_Timeout) = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
@@ -4813,13 +4813,13 @@ theorem «EC24_vial_pause.1.1» :
 ```
 From: Boss_Thread.i::EC24_vial_pause.2
 By: SendEventPort
-P [1170] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1171] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and log_event@now
             and Occurs(log_event,now) >>
-S [1173] ->
-Q [1174] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
+S [1174] ->
+Q [1175] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_vial_pause.2.1» :
@@ -4845,9 +4845,9 @@ theorem «EC24_vial_pause.2.1» :
 ```
 From: Boss_Thread.i::EC24_vial_pause.3
 By: SendEventPort
-P [1174] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
+P [1175] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1176] ->
+S [1177] ->
 Q [88] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «EC24_vial_pause.3.1» :
@@ -4871,12 +4871,12 @@ theorem «EC24_vial_pause.3.1» :
 ```
 From: Boss_Thread.i::EC24_vial_pause.3
 By: SendEventPort
-P [1174] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true
+P [1175] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and long_pause@now
             and Occurs(long_pause,now) >>
-S [1176] ->
-Q [226] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1177] ->
+Q [227] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_vial_pause.3.2» :
     holds (cond% << EC24_vial_pause_3_2 : display_message,check_prescription,prescription_okay,long_pause,low_reservoir,empty_reservoir~Occurrence :
@@ -4900,7 +4900,7 @@ theorem «EC24_vial_pause.3.2» :
 ```
 From: Boss_Thread.i::EC24_vial_resume.1
 By: Accept
-P [226] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [227] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (authentication_pass@now and (exists v~Item that
                                                v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
@@ -4909,8 +4909,8 @@ P [226] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (door_closed@u and (exists v~Item that
                                   v in I[[door_closed::incomingBuffer::elements,u]])))) >>
-S [1186] ->
-Q [1187] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1187] ->
+Q [1188] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_vial_resume.1.1» :
     holds (cond% << EC24_vial_resume_1_1 : display_message,authentication_pass,check_prescription,prescription_okay,door_closed,low_reservoir,empty_reservoir,EC24_vial~Occurrence :
@@ -4937,9 +4937,9 @@ theorem «EC24_vial_resume.1.1» :
 ```
 From: Boss_Thread.i::EC24_vial_resume.2
 By: Assignment
-P [1187] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1189] ->
-Q [1190] << (Message::Insert_Vial_and_Close_Door) = Message::Insert_Vial_and_Close_Door
+P [1188] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1190] ->
+Q [1191] << (Message::Insert_Vial_and_Close_Door) = Message::Insert_Vial_and_Close_Door
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_vial_resume.2.1» :
@@ -4964,12 +4964,12 @@ theorem «EC24_vial_resume.2.1» :
 ```
 From: Boss_Thread.i::EC24_vial_resume.3
 By: SendEventPort
-P [1190] << (I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
+P [1191] << (I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and display_message@now
             and Occurs(display_message,now) >>
-S [1192] ->
-Q [1193] << I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
+S [1193] ->
+Q [1194] << I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_vial_resume.3.1» :
@@ -4995,10 +4995,10 @@ theorem «EC24_vial_resume.3.1» :
 ```
 From: Boss_Thread.i::EC24_vial_resume.4
 By: Assignment
-P [1193] << I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
+P [1194] << I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1195] ->
-Q [1197] << (LoggedEvent::Clinician_Reauthenticated) = LoggedEvent::Clinician_Reauthenticated
+S [1196] ->
+Q [1198] << (LoggedEvent::Clinician_Reauthenticated) = LoggedEvent::Clinician_Reauthenticated
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_vial_resume.4.1» :
@@ -5024,12 +5024,12 @@ theorem «EC24_vial_resume.4.1» :
 ```
 From: Boss_Thread.i::EC24_vial_resume.5
 By: SendEventPort
-P [1197] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
+P [1198] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and log_event@now
             and Occurs(log_event,now) >>
-S [1199] ->
-Q [212] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1200] ->
+Q [213] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_vial_resume.5.1» :
     holds (cond% << EC24_vial_resume_5_1 : display_message,check_prescription,prescription_okay,log_event,low_reservoir,empty_reservoir~Occurrence :
@@ -5053,7 +5053,7 @@ theorem «EC24_vial_resume.5.1» :
 ```
 From: Boss_Thread.i::EC24_vial_door.1
 By: Accept
-P [226] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [227] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (door_closed@now and (exists v~Item that
                                        v in I[[door_closed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC24_vial) ., now are
@@ -5061,8 +5061,8 @@ P [226] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (door_closed@u and (exists v~Item that
                                   v in I[[door_closed::incomingBuffer::elements,u]])))) >>
-S [1209] ->
-Q [1210] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1210] ->
+Q [1211] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_vial_door.1.1» :
     holds (cond% << EC24_vial_door_1_1 : display_message,authentication_pass,check_prescription,prescription_okay,door_closed,low_reservoir,empty_reservoir,EC24_vial~Occurrence :
@@ -5089,9 +5089,9 @@ theorem «EC24_vial_door.1.1» :
 ```
 From: Boss_Thread.i::EC24_vial_door
 By: reduce succession
-P [1210] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1212] ->
-Q [226] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+P [1211] << door_closed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1213] ->
+Q [227] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_vial_door.2» :
     holds (cond% << EC24_vial_door_2 : display_message,check_prescription,prescription_okay,door_closed,low_reservoir,empty_reservoir~Occurrence :
@@ -5114,14 +5114,14 @@ theorem «EC24_vial_door.2» :
 ```
 From: Boss_Thread.i::EC24_prime_pause.1
 By: Assignment
-P [216] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [217] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({display_message},180.0,now)
            and (forall u~Instant in birth(UC1_12_display_prime_pump) ., now are
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [1221] ->
-Q [1223] << (LoggedEvent::Inactivity_Timeout) = LoggedEvent::Inactivity_Timeout
+S [1222] ->
+Q [1224] << (LoggedEvent::Inactivity_Timeout) = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
@@ -5150,13 +5150,13 @@ theorem «EC24_prime_pause.1.1» :
 ```
 From: Boss_Thread.i::EC24_prime_pause.2
 By: SendEventPort
-P [1223] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1224] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and log_event@now
             and Occurs(log_event,now) >>
-S [1226] ->
-Q [1227] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
+S [1227] ->
+Q [1228] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_prime_pause.2.1» :
@@ -5182,9 +5182,9 @@ theorem «EC24_prime_pause.2.1» :
 ```
 From: Boss_Thread.i::EC24_prime_pause.3
 By: SendEventPort
-P [1227] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
+P [1228] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1229] ->
+S [1230] ->
 Q [88] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «EC24_prime_pause.3.1» :
@@ -5208,12 +5208,12 @@ theorem «EC24_prime_pause.3.1» :
 ```
 From: Boss_Thread.i::EC24_prime_pause.3
 By: SendEventPort
-P [1227] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true
+P [1228] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and long_pause@now
             and Occurs(long_pause,now) >>
-S [1229] ->
-Q [228] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1230] ->
+Q [229] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_prime_pause.3.2» :
     holds (cond% << EC24_prime_pause_3_2 : display_message,check_prescription,prescription_okay,long_pause,low_reservoir,empty_reservoir~Occurrence :
@@ -5237,7 +5237,7 @@ theorem «EC24_prime_pause.3.2» :
 ```
 From: Boss_Thread.i::EC24_prime_resume.1
 By: Accept
-P [228] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [229] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (authentication_pass@now and (exists v~Item that
                                                v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
@@ -5246,8 +5246,8 @@ P [228] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1239] ->
-Q [1240] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1240] ->
+Q [1241] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_prime_resume.1.1» :
     holds (cond% << EC24_prime_resume_1_1 : display_message,start_button_pressed,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC24_prime~Occurrence :
@@ -5274,9 +5274,9 @@ theorem «EC24_prime_resume.1.1» :
 ```
 From: Boss_Thread.i::EC24_prime_resume.2
 By: Assignment
-P [1240] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1242] ->
-Q [1243] << (Message::Press_start_to_begin_priming) = Message::Press_start_to_begin_priming
+P [1241] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1243] ->
+Q [1244] << (Message::Press_start_to_begin_priming) = Message::Press_start_to_begin_priming
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_prime_resume.2.1» :
@@ -5301,12 +5301,12 @@ theorem «EC24_prime_resume.2.1» :
 ```
 From: Boss_Thread.i::EC24_prime_resume.3
 By: SendEventPort
-P [1243] << (I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
+P [1244] << (I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and display_message@now
             and Occurs(display_message,now) >>
-S [1245] ->
-Q [1246] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
+S [1246] ->
+Q [1247] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_prime_resume.3.1» :
@@ -5332,10 +5332,10 @@ theorem «EC24_prime_resume.3.1» :
 ```
 From: Boss_Thread.i::EC24_prime_resume.4
 By: Assignment
-P [1246] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
+P [1247] << I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1248] ->
-Q [1250] << (LoggedEvent::Clinician_Reauthenticated) = LoggedEvent::Clinician_Reauthenticated
+S [1249] ->
+Q [1251] << (LoggedEvent::Clinician_Reauthenticated) = LoggedEvent::Clinician_Reauthenticated
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_prime_resume.4.1» :
@@ -5361,12 +5361,12 @@ theorem «EC24_prime_resume.4.1» :
 ```
 From: Boss_Thread.i::EC24_prime_resume.5
 By: SendEventPort
-P [1250] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
+P [1251] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and log_event@now
             and Occurs(log_event,now) >>
-S [1252] ->
-Q [216] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1253] ->
+Q [217] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_prime_resume.5.1» :
     holds (cond% << EC24_prime_resume_5_1 : display_message,check_prescription,prescription_okay,log_event,low_reservoir,empty_reservoir~Occurrence :
@@ -5390,7 +5390,7 @@ theorem «EC24_prime_resume.5.1» :
 ```
 From: Boss_Thread.i::EC24_prime_start.1
 By: Accept
-P [228] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [229] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -5399,8 +5399,8 @@ P [228] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1262] ->
-Q [1263] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1263] ->
+Q [1264] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_prime_start.1.1» :
     holds (cond% << EC24_prime_start_1_1 : display_message,start_button_pressed,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC24_prime~Occurrence :
@@ -5427,9 +5427,9 @@ theorem «EC24_prime_start.1.1» :
 ```
 From: Boss_Thread.i::EC24_prime_start
 By: reduce succession
-P [1263] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1265] ->
-Q [228] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+P [1264] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1266] ->
+Q [229] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_prime_start.2» :
     holds (cond% << EC24_prime_start_2 : display_message,start_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -5452,14 +5452,14 @@ theorem «EC24_prime_start.2» :
 ```
 From: Boss_Thread.i::EC24_needle_pause.1
 By: Assignment
-P [221] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [222] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({display_message},180.0,now)
            and (forall u~Instant in birth(UC1_13_display_insert_needle) ., now are
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [1274] ->
-Q [1276] << (LoggedEvent::Inactivity_Timeout) = LoggedEvent::Inactivity_Timeout
+S [1275] ->
+Q [1277] << (LoggedEvent::Inactivity_Timeout) = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
@@ -5488,13 +5488,13 @@ theorem «EC24_needle_pause.1.1» :
 ```
 From: Boss_Thread.i::EC24_needle_pause.2
 By: SendEventPort
-P [1276] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
+P [1277] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and log_event@now
             and Occurs(log_event,now) >>
-S [1279] ->
-Q [1280] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
+S [1280] ->
+Q [1281] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_needle_pause.2.1» :
@@ -5520,9 +5520,9 @@ theorem «EC24_needle_pause.2.1» :
 ```
 From: Boss_Thread.i::EC24_needle_pause.3
 By: SendEventPort
-P [1280] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
+P [1281] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1282] ->
+S [1283] ->
 Q [88] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «EC24_needle_pause.3.1» :
@@ -5546,12 +5546,12 @@ theorem «EC24_needle_pause.3.1» :
 ```
 From: Boss_Thread.i::EC24_needle_pause.3
 By: SendEventPort
-P [1280] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true
+P [1281] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and long_pause@now
             and Occurs(long_pause,now) >>
-S [1282] ->
-Q [230] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1283] ->
+Q [231] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_needle_pause.3.2» :
     holds (cond% << EC24_needle_pause_3_2 : display_message,check_prescription,prescription_okay,long_pause,low_reservoir,empty_reservoir~Occurrence :
@@ -5575,7 +5575,7 @@ theorem «EC24_needle_pause.3.2» :
 ```
 From: Boss_Thread.i::EC24_needle_resume.1
 By: Accept
-P [230] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [231] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (authentication_pass@now and (exists v~Item that
                                                v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
@@ -5584,8 +5584,8 @@ P [230] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1292] ->
-Q [1293] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1293] ->
+Q [1294] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_needle_resume.1.1» :
     holds (cond% << EC24_needle_resume_1_1 : display_message,start_button_pressed,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC24_needle~Occurrence :
@@ -5612,9 +5612,9 @@ theorem «EC24_needle_resume.1.1» :
 ```
 From: Boss_Thread.i::EC24_needle_resume.2
 By: Assignment
-P [1293] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1295] ->
-Q [1296] << (Message::Insert_Needle_Then_Press_Start) = Message::Insert_Needle_Then_Press_Start
+P [1294] << authentication_pass@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1296] ->
+Q [1297] << (Message::Insert_Needle_Then_Press_Start) = Message::Insert_Needle_Then_Press_Start
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_needle_resume.2.1» :
@@ -5639,12 +5639,12 @@ theorem «EC24_needle_resume.2.1» :
 ```
 From: Boss_Thread.i::EC24_needle_resume.3
 By: SendEventPort
-P [1296] << (I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+P [1297] << (I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and display_message@now
             and Occurs(display_message,now) >>
-S [1298] ->
-Q [1299] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+S [1299] ->
+Q [1300] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_needle_resume.3.1» :
@@ -5670,10 +5670,10 @@ theorem «EC24_needle_resume.3.1» :
 ```
 From: Boss_Thread.i::EC24_needle_resume.4
 By: Assignment
-P [1299] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
+P [1300] << I[[display_message::itm::value,now]] = Message::Insert_Needle_Then_Press_Start
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1301] ->
-Q [1303] << (LoggedEvent::Clinician_Reauthenticated) = LoggedEvent::Clinician_Reauthenticated
+S [1302] ->
+Q [1304] << (LoggedEvent::Clinician_Reauthenticated) = LoggedEvent::Clinician_Reauthenticated
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_needle_resume.4.1» :
@@ -5699,12 +5699,12 @@ theorem «EC24_needle_resume.4.1» :
 ```
 From: Boss_Thread.i::EC24_needle_resume.5
 By: SendEventPort
-P [1303] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
+P [1304] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and log_event@now
             and Occurs(log_event,now) >>
-S [1305] ->
-Q [221] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1306] ->
+Q [222] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_needle_resume.5.1» :
     holds (cond% << EC24_needle_resume_5_1 : display_message,check_prescription,prescription_okay,log_event,low_reservoir,empty_reservoir~Occurrence :
@@ -5728,7 +5728,7 @@ theorem «EC24_needle_resume.5.1» :
 ```
 From: Boss_Thread.i::EC24_needle_start.1
 By: Accept
-P [230] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [231] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -5737,8 +5737,8 @@ P [230] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1315] ->
-Q [1316] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1316] ->
+Q [1317] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_needle_start.1.1» :
     holds (cond% << EC24_needle_start_1_1 : display_message,start_button_pressed,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC24_needle~Occurrence :
@@ -5765,9 +5765,9 @@ theorem «EC24_needle_start.1.1» :
 ```
 From: Boss_Thread.i::EC24_needle_start
 By: reduce succession
-P [1316] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1318] ->
-Q [230] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+P [1317] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1319] ->
+Q [231] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_needle_start.2» :
     holds (cond% << EC24_needle_start_2 : display_message,start_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -5790,7 +5790,7 @@ theorem «EC24_needle_start.2» :
 ```
 From: Boss_Thread.i::EC24_check_okay.1
 By: Accept
-P [1322] << (prescription_okay@now and (exists v~Item that
+P [1323] << (prescription_okay@now and (exists v~Item that
                                           v in
                                               I[[prescription_okay::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_check) ., now are
@@ -5798,8 +5798,8 @@ P [1322] << (prescription_okay@now and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
                              or (prescription_okay@u and (exists v~Item that
                                    v in I[[prescription_okay::incomingBuffer::elements,u]])))) >>
-S [1327] ->
-Q [1328] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1328] ->
+Q [1329] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_check_okay.1.1» :
     holds (cond% << EC24_check_okay_1_1 : display_message,authentication_pass,check_prescription,prescription_okay,low_reservoir,empty_reservoir,EC24_check~Occurrence :
@@ -5825,8 +5825,8 @@ theorem «EC24_check_okay.1.1» :
 ```
 From: Boss_Thread.i::EC24_check_okay.2
 By: SendEventPort
-P [1328] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1330] ->
+P [1329] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1331] ->
 Q [65] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_check_okay.2.1» :
@@ -5850,11 +5850,11 @@ theorem «EC24_check_okay.2.1» :
 ```
 From: Boss_Thread.i::EC24_check_okay.2
 By: SendEventPort
-P [1328] << (prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [1329] << (prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and begin_infusion@now
             and Occurs(begin_infusion,now) >>
-S [1330] ->
-Q [1331] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1331] ->
+Q [1332] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_check_okay.2.2» :
     holds (cond% << EC24_check_okay_2_2 : display_message,check_prescription,prescription_okay,begin_infusion,low_reservoir,empty_reservoir~Occurrence :
@@ -5878,9 +5878,9 @@ theorem «EC24_check_okay.2.2» :
 ```
 From: Boss_Thread.i::EC24_check_okay.3
 By: Assignment
-P [1331] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1333] ->
-Q [1335] << (LoggedEvent::Prescription_Approved) = LoggedEvent::Prescription_Approved
+P [1332] << prescription_okay@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1334] ->
+Q [1336] << (LoggedEvent::Prescription_Approved) = LoggedEvent::Prescription_Approved
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_check_okay.3.1» :
@@ -5905,12 +5905,12 @@ theorem «EC24_check_okay.3.1» :
 ```
 From: Boss_Thread.i::EC24_check_okay.4
 By: SendEventPort
-P [1335] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Approved
+P [1336] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Approved
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and log_event@now
             and Occurs(log_event,now) >>
-S [1337] ->
-Q [226] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1338] ->
+Q [227] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC24_check_okay.4.1» :
     holds (cond% << EC24_check_okay_4_1 : display_message,check_prescription,prescription_okay,log_event,low_reservoir,empty_reservoir~Occurrence :
@@ -5934,7 +5934,7 @@ theorem «EC24_check_okay.4.1» :
 ```
 From: Boss_Thread.i::UC1_16.1
 By: Accept
-P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (stop_button_pressed@now and (exists v~Item that
                                                v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
@@ -5949,8 +5949,8 @@ P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                                       v in
                                                 I[[empty_reservoir::incomingBuffer::elements,u]]))))
                                                           >>
-S [1347] ->
-Q [1348] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1348] ->
+Q [1349] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_16.1.1» :
     holds (cond% << UC1_16_1_1 : display_message,stop_button_pressed,start_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_15_continue_basal~Occurrence :
@@ -5979,11 +5979,11 @@ theorem «UC1_16.1.1» :
 ```
 From: Boss_Thread.i::UC1_16.2
 By: SendEventPort
-P [1348] << (stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [1349] << (stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and halt_infusion@now
             and Occurs(halt_infusion,now) >>
-S [1350] ->
-Q [1351] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1351] ->
+Q [1352] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_16.2.1» :
     holds (cond% << UC1_16_2_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,halt_infusion,low_reservoir,empty_reservoir~Occurrence :
@@ -6007,9 +6007,9 @@ theorem «UC1_16.2.1» :
 ```
 From: Boss_Thread.i::UC1_16.3
 By: Assignment
-P [1351] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1353] ->
-Q [1355] << (LoggedEvent::Infusion_Stopped) = LoggedEvent::Infusion_Stopped
+P [1352] << stop_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1354] ->
+Q [1356] << (LoggedEvent::Infusion_Stopped) = LoggedEvent::Infusion_Stopped
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_16.3.1» :
@@ -6033,12 +6033,12 @@ theorem «UC1_16.3.1» :
 ```
 From: Boss_Thread.i::UC1_16.4
 By: SendEventPort
-P [1355] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Stopped
+P [1356] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Stopped
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and log_event@now
             and Occurs(log_event,now) >>
-S [1357] ->
-Q [234] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1358] ->
+Q [235] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC1_16.4.1» :
     holds (cond% << UC1_16_4_1 : display_message,check_prescription,prescription_okay,log_event,low_reservoir,empty_reservoir~Occurrence :
@@ -6062,7 +6062,7 @@ theorem «UC1_16.4.1» :
 ```
 From: Boss_Thread.i::UC7.1
 By: Accept
-P [234] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [235] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -6071,8 +6071,8 @@ P [234] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or (stop_button_pressed@u and (exists v~Item that
                                   v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1367] ->
-Q [1368] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1368] ->
+Q [1369] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC7.1.1» :
     holds (cond% << UC7_1_1 : display_message,stop_button_pressed,start_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_16_stop_button_pressed~Occurrence :
@@ -6099,8 +6099,8 @@ theorem «UC7.1.1» :
 ```
 From: Boss_Thread.i::UC7.2
 By: SendEventPort
-P [1368] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1370] ->
+P [1369] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1371] ->
 Q [65] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC7.2.1» :
@@ -6124,11 +6124,11 @@ theorem «UC7.2.1» :
 ```
 From: Boss_Thread.i::UC7.2
 By: SendEventPort
-P [1368] << (start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [1369] << (start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and begin_infusion@now
             and Occurs(begin_infusion,now) >>
-S [1370] ->
-Q [1371] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1371] ->
+Q [1372] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC7.2.2» :
     holds (cond% << UC7_2_2 : display_message,start_button_pressed,check_prescription,prescription_okay,begin_infusion,low_reservoir,empty_reservoir~Occurrence :
@@ -6152,9 +6152,9 @@ theorem «UC7.2.2» :
 ```
 From: Boss_Thread.i::UC7.3
 By: Assignment
-P [1371] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1373] ->
-Q [1375] << (LoggedEvent::Infusion_Resumed) = LoggedEvent::Infusion_Resumed
+P [1372] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1374] ->
+Q [1376] << (LoggedEvent::Infusion_Resumed) = LoggedEvent::Infusion_Resumed
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC7.3.1» :
@@ -6178,12 +6178,12 @@ theorem «UC7.3.1» :
 ```
 From: Boss_Thread.i::UC7.4
 By: SendEventPort
-P [1375] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Resumed
+P [1376] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Resumed
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and log_event@now
             and Occurs(log_event,now) >>
-S [1377] ->
-Q [232] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1378] ->
+Q [233] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC7.4.1» :
     holds (cond% << UC7_4_1 : display_message,check_prescription,prescription_okay,log_event,low_reservoir,empty_reservoir~Occurrence :
@@ -6207,7 +6207,7 @@ theorem «UC7.4.1» :
 ```
 From: Boss_Thread.i::UC5.1
 By: Accept
-P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -6222,8 +6222,8 @@ P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                                       v in
                                                 I[[empty_reservoir::incomingBuffer::elements,u]]))))
                                                           >>
-S [1387] ->
-Q [1388] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1388] ->
+Q [1389] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC5.1.1» :
     holds (cond% << UC5_1_1 : display_message,stop_button_pressed,start_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_15_continue_basal~Occurrence :
@@ -6252,8 +6252,8 @@ theorem «UC5.1.1» :
 ```
 From: Boss_Thread.i::UC5.2
 By: SendEventPort
-P [1388] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1390] ->
+P [1389] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1391] ->
 Q [65] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC5.2.1» :
@@ -6277,11 +6277,11 @@ theorem «UC5.2.1» :
 ```
 From: Boss_Thread.i::UC5.2
 By: SendEventPort
-P [1388] << (start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [1389] << (start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and begin_infusion@now
             and Occurs(begin_infusion,now) >>
-S [1390] ->
-Q [1391] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1391] ->
+Q [1392] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC5.2.2» :
     holds (cond% << UC5_2_2 : display_message,start_button_pressed,check_prescription,prescription_okay,begin_infusion,low_reservoir,empty_reservoir~Occurrence :
@@ -6305,9 +6305,9 @@ theorem «UC5.2.2» :
 ```
 From: Boss_Thread.i::UC5.3
 By: Assignment
-P [1391] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1393] ->
-Q [1395] << (LoggedEvent::Start_Pressed) = LoggedEvent::Start_Pressed
+P [1392] << start_button_pressed@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1394] ->
+Q [1396] << (LoggedEvent::Start_Pressed) = LoggedEvent::Start_Pressed
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC5.3.1» :
@@ -6331,12 +6331,12 @@ theorem «UC5.3.1» :
 ```
 From: Boss_Thread.i::UC5.4
 By: SendEventPort
-P [1395] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Start_Pressed
+P [1396] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Start_Pressed
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and log_event@now
             and Occurs(log_event,now) >>
-S [1397] ->
-Q [232] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1398] ->
+Q [233] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «UC5.4.1» :
     holds (cond% << UC5_4_1 : display_message,check_prescription,prescription_okay,log_event,low_reservoir,empty_reservoir~Occurrence :
@@ -6360,7 +6360,7 @@ theorem «UC5.4.1» :
 ```
 From: Boss_Thread.i::EC20.1
 By: Accept
-P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (low_reservoir@now and (exists v~Item that
                                          v in I[[low_reservoir::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_15_continue_basal) ., now are
@@ -6374,8 +6374,8 @@ P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                                       v in
                                                 I[[empty_reservoir::incomingBuffer::elements,u]]))))
                                                           >>
-S [1407] ->
-Q [1408] << low_reservoir@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1408] ->
+Q [1409] << low_reservoir@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC20.1.1» :
     holds (cond% << EC20_1_1 : display_message,stop_button_pressed,start_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_15_continue_basal~Occurrence :
@@ -6404,9 +6404,9 @@ theorem «EC20.1.1» :
 ```
 From: Boss_Thread.i::EC20.2
 By: Assignment
-P [1408] << low_reservoir@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
-S [1410] ->
-Q [1412] << (LoggedEvent::Reservoir_Low) = LoggedEvent::Reservoir_Low
+P [1409] << low_reservoir@now and I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1411] ->
+Q [1413] << (LoggedEvent::Reservoir_Low) = LoggedEvent::Reservoir_Low
                 and I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC20.2.1» :
@@ -6430,12 +6430,12 @@ theorem «EC20.2.1» :
 ```
 From: Boss_Thread.i::EC20.3
 By: SendEventPort
-P [1412] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Low
+P [1413] << (I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Low
                 and I[[iPCA_Assertions::RxOKAY,now]] = true)
             and log_event@now
             and Occurs(log_event,now) >>
-S [1414] ->
-Q [232] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+S [1415] ->
+Q [233] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ``` -/
 theorem «EC20.3.1» :
     holds (cond% << EC20_3_1 : display_message,check_prescription,prescription_okay,log_event,low_reservoir,empty_reservoir~Occurrence :
@@ -6459,7 +6459,7 @@ theorem «EC20.3.1» :
 ```
 From: Boss_Thread.i::EC21.1
 By: Accept
-P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (empty_reservoir@now and (exists v~Item that
                                            v in I[[empty_reservoir::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_15_continue_basal) ., now are
@@ -6473,8 +6473,8 @@ P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                                       v in
                                                 I[[empty_reservoir::incomingBuffer::elements,u]]))))
                                                           >>
-S [1424] ->
-Q [1425] << empty_reservoir@now >>
+S [1425] ->
+Q [1426] << empty_reservoir@now >>
 ``` -/
 theorem «EC21.1.1» :
     holds (cond% << EC21_1_1 : display_message,stop_button_pressed,start_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_15_continue_basal~Occurrence :
@@ -6503,9 +6503,9 @@ theorem «EC21.1.1» :
 ```
 From: Boss_Thread.i::EC21.2
 By: Assignment
-P [1425] << empty_reservoir@now >>
-S [1426] ->
-Q [1428] << (LoggedEvent::Reservoir_Empty) = LoggedEvent::Reservoir_Empty >>
+P [1426] << empty_reservoir@now >>
+S [1427] ->
+Q [1429] << (LoggedEvent::Reservoir_Empty) = LoggedEvent::Reservoir_Empty >>
 ``` -/
 theorem «EC21.2.1» :
     holds (cond% << EC21_2_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -6528,7 +6528,7 @@ theorem «EC21.2.1» :
 ```
 From: Boss_Thread.i::UC1_17a.1
 By: Accept
-P [234] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [235] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (stop_button_pressed@now and (exists v~Item that
                                                v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
@@ -6537,8 +6537,8 @@ P [234] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or (stop_button_pressed@u and (exists v~Item that
                                   v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1439] ->
-Q [1440] << stop_button_pressed@now >>
+S [1440] ->
+Q [1441] << stop_button_pressed@now >>
 ``` -/
 theorem «UC1_17a.1.1» :
     holds (cond% << UC1_17a_1_1 : display_message,stop_button_pressed,start_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_16_stop_button_pressed~Occurrence :
@@ -6565,9 +6565,9 @@ theorem «UC1_17a.1.1» :
 ```
 From: Boss_Thread.i::UC1_17a.2
 By: Assignment
-P [1440] << stop_button_pressed@now >>
-S [1441] ->
-Q [1443] << (LoggedEvent::Infusion_Ended) = LoggedEvent::Infusion_Ended >>
+P [1441] << stop_button_pressed@now >>
+S [1442] ->
+Q [1444] << (LoggedEvent::Infusion_Ended) = LoggedEvent::Infusion_Ended >>
 ``` -/
 theorem «UC1_17a.2.1» :
     holds (cond% << UC1_17a_2_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -6590,9 +6590,9 @@ theorem «UC1_17a.2.1» :
 ```
 From: Boss_Thread.i::UC1_17.1
 By: Assignment
-P [1449] << true >>
-S [1453] ->
-Q [1454] << (Message::Remove_Needle_Then_Press_Stop) = Message::Remove_Needle_Then_Press_Stop >>
+P [1450] << true >>
+S [1454] ->
+Q [1455] << (Message::Remove_Needle_Then_Press_Stop) = Message::Remove_Needle_Then_Press_Stop >>
 ``` -/
 theorem «UC1_17.1.1» :
     holds (cond% << UC1_17_1_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -6613,11 +6613,11 @@ theorem «UC1_17.1.1» :
 ```
 From: Boss_Thread.i::UC1_17.2
 By: SendEventPort
-P [1454] << (I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop)
+P [1455] << (I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop)
             and display_message@now
             and Occurs(display_message,now) >>
-S [1455] ->
-Q [1456] << I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>
+S [1456] ->
+Q [1457] << I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>
 ``` -/
 theorem «UC1_17.2.1» :
     holds (cond% << UC1_17_2_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -6641,9 +6641,9 @@ theorem «UC1_17.2.1» :
 ```
 From: Boss_Thread.i::UC1_17.3
 By: Assignment
-P [1456] << I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>
-S [1457] ->
-Q [1458] << (PcaSound::Silence) = PcaSound::Silence >>
+P [1457] << I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>
+S [1458] ->
+Q [1459] << (PcaSound::Silence) = PcaSound::Silence >>
 ``` -/
 theorem «UC1_17.3.1» :
     holds (cond% << UC1_17_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -6666,14 +6666,14 @@ theorem «UC1_17.3.1» :
 ```
 From: Boss_Thread.i::UC1_18.1
 By: Accept
-P [1464] << (stop_button_pressed@now and (exists v~Item that
+P [1465] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC1_17_remove_needle) ., now are
                    not (stop_button_pressed@u and (exists v~Item that
                          v in I[[stop_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1469] ->
-Q [1470] << stop_button_pressed@now >>
+S [1470] ->
+Q [1471] << stop_button_pressed@now >>
 ``` -/
 theorem «UC1_18.1.1» :
     holds (cond% << UC1_18_1_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_17_remove_needle~Occurrence :
@@ -6698,9 +6698,9 @@ theorem «UC1_18.1.1» :
 ```
 From: Boss_Thread.i::UC1_18.2
 By: Assignment
-P [1470] << stop_button_pressed@now >>
-S [1471] ->
-Q [1473] << (Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush) =
+P [1471] << stop_button_pressed@now >>
+S [1472] ->
+Q [1474] << (Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush) =
                 Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush >>
 ``` -/
 theorem «UC1_18.2.1» :
@@ -6725,12 +6725,12 @@ theorem «UC1_18.2.1» :
 ```
 From: Boss_Thread.i::UC1_18.3
 By: SendEventPort
-P [1473] << (I[[display_message::itm::value,now]] =
+P [1474] << (I[[display_message::itm::value,now]] =
                 Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush)
             and display_message@now
             and Occurs(display_message,now) >>
-S [1474] ->
-Q [1475] << I[[display_message::itm::value,now]] =
+S [1475] ->
+Q [1476] << I[[display_message::itm::value,now]] =
                 Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush >>
 ``` -/
 theorem «UC1_18.3.1» :
@@ -6755,10 +6755,10 @@ theorem «UC1_18.3.1» :
 ```
 From: Boss_Thread.i::UC1_18.4
 By: Assignment
-P [1475] << I[[display_message::itm::value,now]] =
+P [1476] << I[[display_message::itm::value,now]] =
                 Message::Replace_Vial_With_Flushing_Liquid_Then_Press_Flush >>
-S [1476] ->
-Q [1477] << false = false >>
+S [1477] ->
+Q [1478] << false = false >>
 ``` -/
 theorem «UC1_18.4.1» :
     holds (cond% << UC1_18_4_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -6781,9 +6781,9 @@ theorem «UC1_18.4.1» :
 ```
 From: Boss_Thread.i::UC1_18.6
 By: Assignment
-P [1479] << I[[vial_loaded::itm::value,now]] = false >>
-S [1480] ->
-Q [1482] << (LoggedEvent::Needle_Removed) = LoggedEvent::Needle_Removed >>
+P [1480] << I[[vial_loaded::itm::value,now]] = false >>
+S [1481] ->
+Q [1483] << (LoggedEvent::Needle_Removed) = LoggedEvent::Needle_Removed >>
 ``` -/
 theorem «UC1_18.6.1» :
     holds (cond% << UC1_18_6_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -6806,14 +6806,14 @@ theorem «UC1_18.6.1» :
 ```
 From: Boss_Thread.i::UC8_4.1
 By: Accept
-P [1488] << (flush_button_pressed@now and (exists v~Item that
+P [1489] << (flush_button_pressed@now and (exists v~Item that
                                              v in
                                            I[[flush_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC8_2_display_replace_vial) ., now are
                    not (flush_button_pressed@u and (exists v~Item that
                          v in I[[flush_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1493] ->
-Q [1494] << flush_button_pressed@now >>
+S [1494] ->
+Q [1495] << flush_button_pressed@now >>
 ``` -/
 theorem «UC8_4.1.1» :
     holds (cond% << UC8_4_1_1 : display_message,flush_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC8_2_display_replace_vial~Occurrence :
@@ -6838,9 +6838,9 @@ theorem «UC8_4.1.1» :
 ```
 From: Boss_Thread.i::UC8_4.2
 By: Assignment
-P [1494] << flush_button_pressed@now >>
-S [1495] ->
-Q [1497] << (Message::Flushing_Press_Stop_To_End) = Message::Flushing_Press_Stop_To_End >>
+P [1495] << flush_button_pressed@now >>
+S [1496] ->
+Q [1498] << (Message::Flushing_Press_Stop_To_End) = Message::Flushing_Press_Stop_To_End >>
 ``` -/
 theorem «UC8_4.2.1» :
     holds (cond% << UC8_4_2_1 : display_message,flush_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -6863,11 +6863,11 @@ theorem «UC8_4.2.1» :
 ```
 From: Boss_Thread.i::UC8_4.3
 By: SendEventPort
-P [1497] << (I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End)
+P [1498] << (I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End)
             and display_message@now
             and Occurs(display_message,now) >>
-S [1498] ->
-Q [1499] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
+S [1499] ->
+Q [1500] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
 ``` -/
 theorem «UC8_4.3.1» :
     holds (cond% << UC8_4_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -6891,11 +6891,11 @@ theorem «UC8_4.3.1» :
 ```
 From: Boss_Thread.i::UC8_4.4
 By: SendEventPort
-P [1499] << (I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End)
+P [1500] << (I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End)
             and begin_flushing@now
             and Occurs(begin_flushing,now) >>
-S [1500] ->
-Q [1501] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
+S [1501] ->
+Q [1502] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
 ``` -/
 theorem «UC8_4.4.1» :
     holds (cond% << UC8_4_4_1 : display_message,check_prescription,prescription_okay,begin_flushing,low_reservoir,empty_reservoir~Occurrence :
@@ -6919,9 +6919,9 @@ theorem «UC8_4.4.1» :
 ```
 From: Boss_Thread.i::UC8_4.5
 By: Assignment
-P [1501] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
-S [1502] ->
-Q [1504] << (LoggedEvent::Flushing_Started) = LoggedEvent::Flushing_Started >>
+P [1502] << I[[display_message::itm::value,now]] = Message::Flushing_Press_Stop_To_End >>
+S [1503] ->
+Q [1505] << (LoggedEvent::Flushing_Started) = LoggedEvent::Flushing_Started >>
 ``` -/
 theorem «UC8_4.5.1» :
     holds (cond% << UC8_4_5_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -6944,14 +6944,14 @@ theorem «UC8_4.5.1» :
 ```
 From: Boss_Thread.i::UC8_5.1
 By: Accept
-P [1510] << (stop_button_pressed@now and (exists v~Item that
+P [1511] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC8_5_flushing) ., now are
                    not (stop_button_pressed@u and (exists v~Item that
                          v in I[[stop_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1515] ->
-Q [1516] << stop_button_pressed@now >>
+S [1516] ->
+Q [1517] << stop_button_pressed@now >>
 ``` -/
 theorem «UC8_5.1.1» :
     holds (cond% << UC8_5_1_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC8_5_flushing~Occurrence :
@@ -6976,9 +6976,9 @@ theorem «UC8_5.1.1» :
 ```
 From: Boss_Thread.i::UC8_5.2
 By: Assignment
-P [1516] << stop_button_pressed@now >>
-S [1517] ->
-Q [1519] << (Message::Remove_Flushing_Liquid_Then_Press_Stop) =
+P [1517] << stop_button_pressed@now >>
+S [1518] ->
+Q [1520] << (Message::Remove_Flushing_Liquid_Then_Press_Stop) =
                 Message::Remove_Flushing_Liquid_Then_Press_Stop >>
 ``` -/
 theorem «UC8_5.2.1» :
@@ -7002,11 +7002,11 @@ theorem «UC8_5.2.1» :
 ```
 From: Boss_Thread.i::UC8_5.3
 By: SendEventPort
-P [1519] << (I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop)
+P [1520] << (I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop)
             and display_message@now
             and Occurs(display_message,now) >>
-S [1520] ->
-Q [1521] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
+S [1521] ->
+Q [1522] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
                 >>
 ``` -/
 theorem «UC8_5.3.1» :
@@ -7031,11 +7031,11 @@ theorem «UC8_5.3.1» :
 ```
 From: Boss_Thread.i::UC8_5.4
 By: SendEventPort
-P [1521] << (I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop)
+P [1522] << (I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop)
             and end_flushing@now
             and Occurs(end_flushing,now) >>
-S [1522] ->
-Q [1523] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
+S [1523] ->
+Q [1524] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
                 >>
 ``` -/
 theorem «UC8_5.4.1» :
@@ -7060,10 +7060,10 @@ theorem «UC8_5.4.1» :
 ```
 From: Boss_Thread.i::UC8_5.5
 By: Assignment
-P [1523] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
+P [1524] << I[[display_message::itm::value,now]] = Message::Remove_Flushing_Liquid_Then_Press_Stop
                 >>
-S [1524] ->
-Q [1526] << (LoggedEvent::Flushing_Stopped) = LoggedEvent::Flushing_Stopped >>
+S [1525] ->
+Q [1527] << (LoggedEvent::Flushing_Stopped) = LoggedEvent::Flushing_Stopped >>
 ``` -/
 theorem «UC8_5.5.1» :
     holds (cond% << UC8_5_5_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -7086,14 +7086,14 @@ theorem «UC8_5.5.1» :
 ```
 From: Boss_Thread.i::UC1_19.1
 By: Accept
-P [1532] << (stop_button_pressed@now and (exists v~Item that
+P [1533] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC1_18_display_remove_vial) ., now are
                    not (stop_button_pressed@u and (exists v~Item that
                          v in I[[stop_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1537] ->
-Q [1538] << stop_button_pressed@now >>
+S [1538] ->
+Q [1539] << stop_button_pressed@now >>
 ``` -/
 theorem «UC1_19.1.1» :
     holds (cond% << UC1_19_1_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir,UC1_18_display_remove_vial~Occurrence :
@@ -7118,9 +7118,9 @@ theorem «UC1_19.1.1» :
 ```
 From: Boss_Thread.i::UC1_19.2
 By: Assignment
-P [1538] << stop_button_pressed@now >>
-S [1539] ->
-Q [1540] << (Message::turn_off) = Message::turn_off >>
+P [1539] << stop_button_pressed@now >>
+S [1540] ->
+Q [1541] << (Message::turn_off) = Message::turn_off >>
 ``` -/
 theorem «UC1_19.2.1» :
     holds (cond% << UC1_19_2_1 : display_message,stop_button_pressed,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -7143,11 +7143,11 @@ theorem «UC1_19.2.1» :
 ```
 From: Boss_Thread.i::UC1_19.3
 By: SendEventPort
-P [1540] << (I[[display_message::itm::value,now]] = Message::turn_off)
+P [1541] << (I[[display_message::itm::value,now]] = Message::turn_off)
             and display_message@now
             and Occurs(display_message,now) >>
-S [1541] ->
-Q [1542] << I[[display_message::itm::value,now]] = Message::turn_off >>
+S [1542] ->
+Q [1543] << I[[display_message::itm::value,now]] = Message::turn_off >>
 ``` -/
 theorem «UC1_19.3.1» :
     holds (cond% << UC1_19_3_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -7171,9 +7171,9 @@ theorem «UC1_19.3.1» :
 ```
 From: Boss_Thread.i::UC1_19.4
 By: Assignment
-P [1542] << I[[display_message::itm::value,now]] = Message::turn_off >>
-S [1543] ->
-Q [1545] << (LoggedEvent::Vial_Removed) = LoggedEvent::Vial_Removed >>
+P [1543] << I[[display_message::itm::value,now]] = Message::turn_off >>
+S [1544] ->
+Q [1546] << (LoggedEvent::Vial_Removed) = LoggedEvent::Vial_Removed >>
 ``` -/
 theorem «UC1_19.4.1» :
     holds (cond% << UC1_19_4_1 : display_message,check_prescription,prescription_okay,low_reservoir,empty_reservoir~Occurrence :
@@ -7196,13 +7196,13 @@ theorem «UC1_19.4.1» :
 ```
 From: Boss_Thread.i::UC1_19a.1
 By: Accept
-P [1551] << (turn_off@now and (exists v~Item that
+P [1552] << (turn_off@now and (exists v~Item that
                                  v in I[[turn_off::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC1_19_display_turn_off_pump) ., now are
                    not (turn_off@u and (exists v~Item that
                                           v in I[[turn_off::incomingBuffer::elements,u]]))) >>
-S [1556] ->
-Q [1557] << turn_off@now >>
+S [1557] ->
+Q [1558] << turn_off@now >>
 ``` -/
 theorem «UC1_19a.1.1» :
     holds (cond% << UC1_19a_1_1 : display_message,check_prescription,prescription_okay,turn_off,low_reservoir,empty_reservoir,UC1_19_display_turn_off_pump~Occurrence :
@@ -7227,9 +7227,9 @@ theorem «UC1_19a.1.1» :
 ```
 From: Boss_Thread.i::UC1_19a.2
 By: Assignment
-P [1557] << turn_off@now >>
-S [1558] ->
-Q [1560] << (LoggedEvent::Turned_Off) = LoggedEvent::Turned_Off >>
+P [1558] << turn_off@now >>
+S [1559] ->
+Q [1561] << (LoggedEvent::Turned_Off) = LoggedEvent::Turned_Off >>
 ``` -/
 theorem «UC1_19a.2.1» :
     holds (cond% << UC1_19a_2_1 : display_message,check_prescription,prescription_okay,turn_off,low_reservoir,empty_reservoir~Occurrence :

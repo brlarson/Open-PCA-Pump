@@ -1270,6 +1270,7 @@ package iPCA_Operation {
   //this represents the device implementation that stores & retrieves fault indications
   //must add hardware faults
   #whitebox part def 'Event_Logger_Thread.i' :> Event_Logger_Thread {
+    attribute props : iPCA_Properties::iPCA_Properties { doc /* the pump's properties */ }
     state Event_Logger_Thread_States : StateMachine {
       doc
       /*
@@ -1342,7 +1343,7 @@ package iPCA_Operation {
 
       transition append : Transition  // the log has room:  put event record into array, increment count
         first received
-        if event_count < iPCA_Properties::Event_Log_Size
+        if event_count < props.Event_Log_Size
         do action {
           first start;
           then assign log := (log, an_event) {
@@ -1368,7 +1369,7 @@ package iPCA_Operation {
 
       transition overwrite : Transition  // the log is full:  drop its oldest record, add the new one
         first received
-        if event_count == iPCA_Properties::Event_Log_Size
+        if event_count == props.Event_Log_Size
         do action {
           first start;
           then assign log := (tail(log), an_event) {

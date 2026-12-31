@@ -22,9 +22,9 @@ namespace DL_0.Drug_Library_Thread.i
 `P implies Q` at every instant `now`.
 
 ```
-P [181] << not (exists v~Item that
+P [182] << not (exists v~Item that
                   v in I[[Drug_Library_Thread::dl,now]]) >>
-S [180] ->
+S [181] ->
 Q [142] << DLL() or not (exists v~Item that
                            v in I[[Drug_Library_Thread::dl,now]]) >>
 ``` -/
@@ -48,8 +48,8 @@ theorem wait_invariant : holds (cond% << wait_invariant : load_drug_library,get_
 `P implies Q` at every instant `now`.
 
 ```
-P [184] << DLL() >>
-S [183] ->
+P [185] << DLL() >>
+S [184] ->
 Q [142] << DLL() or not (exists v~Item that
                            v in I[[Drug_Library_Thread::dl,now]]) >>
 ``` -/
@@ -73,10 +73,10 @@ theorem run_invariant : holds (cond% << run_invariant : load_drug_library,get_dr
 `P implies Q` at every instant `now`.
 
 ```
-P [178] << not (exists v~Item that
+P [179] << not (exists v~Item that
                   v in I[[Drug_Library_Thread::dl,now]]) >>
-S [189] ->
-Q [181] << not (exists v~Item that
+S [190] ->
+Q [182] << not (exists v~Item that
                   v in I[[Drug_Library_Thread::dl,now]]) >>
 ``` -/
 theorem dlt0 : holds (cond% << dlt0 : load_drug_library,get_drug_record~Occurrence :
@@ -100,7 +100,7 @@ Drug_Library_Thread.i: <<M(wait) and x>> A <<M(run)>> for dlt1: wait-[x]->run{A}
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [181] << (not (exists v~Item that
+P [182] << (not (exists v~Item that
                    v in I[[Drug_Library_Thread::dl,now]]))
            and (load_drug_library@now and (exists v~Item that
                                              v in
@@ -110,14 +110,14 @@ P [181] << (not (exists v~Item that
                                                   v in
                                                I[[load_drug_library::incomingBuffer::elements,u]])))
                                                       >>
-S [197] first start;
+S [198] first start;
         then accept AadlEvent via load_drug_library {
           @Assert{k=AssertKind::post; f="<< not (exists v~Item that "+
             "v in I[[Drug_Library_Thread::dl,now]]) and "+
             "load_drug_library@now >>";} }
         then assign dl := load_drug_library.itm.value;
         then done;
-Q [184] << DLL() >>
+Q [185] << DLL() >>
 ```
 
 Reduced in `DL_1` (its obligations derived from `Drug_Library_Thread.i::dlt1`):  no theorem.  As a theorem
@@ -132,7 +132,7 @@ Drug_Library_Thread.i: <<M(run) and x>> A <<M(run)>> for dlt2: run-[x]->run{A}
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [184] << DLL()
+P [185] << DLL()
            and (load_drug_library@now and (exists v~Item that
                                              v in
                                               I[[load_drug_library::incomingBuffer::elements,now]]))
@@ -143,12 +143,12 @@ P [184] << DLL()
                                   v in I[[get_drug_record::incomingBuffer::elements,u]]))
                                       or (quit@u and (exists v~Item that
                                             v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [211] first start;
+S [212] first start;
         then accept AadlEvent via load_drug_library {
           @Assert{k=AssertKind::post; f="<< DLL() and load_drug_library@now >>";} }
         then assign dl := load_drug_library.itm.value;
         then done;
-Q [184] << DLL() >>
+Q [185] << DLL() >>
 ```
 
 Reduced in `DL_1` (its obligations derived from `Drug_Library_Thread.i::dlt2`):  no theorem.  As a theorem
@@ -163,7 +163,7 @@ Drug_Library_Thread.i: <<M(run) and x>> A <<M(run)>> for dlt3: run-[x]->run{A}
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [184] << DLL()
+P [185] << DLL()
            and (get_drug_record@now and (exists v~Item that
                                            v in I[[get_drug_record::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
@@ -173,7 +173,7 @@ P [184] << DLL()
                                   v in I[[get_drug_record::incomingBuffer::elements,u]]))
                                       or (quit@u and (exists v~Item that
                                             v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [223] first start;
+S [224] first start;
         then accept AadlEvent via get_drug_record {
           @Assert{k=AssertKind::post; f="<< DLL() and get_drug_record@now >>";} }
         // read drug code from in port queue
@@ -187,7 +187,7 @@ S [223] first start;
             "= 0 >>";} }
         // look through all records in the drug library
         then while dc != (dl.records#(k + 1)).code and
-            iPCA_Properties::Drug_Library_Size - k > 0 {
+            props.Drug_Library_Size - k > 0 {
           @Assert{k=AssertKind::invariant; f="<< INVW() and "+
             "valNat(I[[Drug_Library_Thread::k,now]]) <= "+
             "valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) >>";
@@ -208,7 +208,7 @@ S [223] first start;
               "I[[the_drug_record::itm::value::code,now]] = "+
               "I[[iPCA_Assertions::DRUG_CODE,now]] >>";} }
           then send the_drug_record.itm via the_drug_record;
-        } else if iPCA_Properties::Drug_Library_Size - k <= 0 {
+        } else if props.Drug_Library_Size - k <= 0 {
           // drug with code not found
           send new AadlEvent() via no_drug_found {
             @Assert{k=AssertKind::pre; f="<< INVW() and "+
@@ -217,7 +217,7 @@ S [223] first start;
             @Assert{k=AssertKind::post; f="<< DLL() >>";} }
         }
         then done;
-Q [184] << DLL() >>
+Q [185] << DLL() >>
 ```
 
 Reduced in `DL_1` (its obligations derived from `Drug_Library_Thread.i::dlt3`):  no theorem.  As a theorem
@@ -232,7 +232,7 @@ Drug_Library_Thread.i: <<M(run) and x>> A <<M(done_)>> for dlt4: run-[x]->done_{
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [184] << DLL()
+P [185] << DLL()
            and (quit@now and (exists v~Item that
                                 v in I[[quit::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
@@ -242,11 +242,11 @@ P [184] << DLL()
                                   v in I[[get_drug_record::incomingBuffer::elements,u]]))
                                       or (quit@u and (exists v~Item that
                                             v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [274] first start;
+S [275] first start;
         then accept AadlEvent via quit {
           @Assert{k=AssertKind::post; f="<< DLL() and quit@now >>";} }
         then done;
-Q [185] << true >>
+Q [186] << true >>
 ```
 
 Reduced in `DL_1` (its obligations derived from `Drug_Library_Thread.i::dlt4`):  no theorem.  As a theorem

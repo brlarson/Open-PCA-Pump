@@ -22,9 +22,9 @@ namespace RVT_1.Reservoir_Volume_Tracker.i
 `P implies Q` at every instant `now`.
 
 ```
-P [2898] << true >>
-S [2898] ->
-Q [2925] << (not (I[[vial_loaded::itm::value,now]] = true))
+P [2902] << true >>
+S [2902] ->
+Q [2929] << (not (I[[vial_loaded::itm::value,now]] = true))
             or (I[[vial_loaded::itm::value,now]] = true) >>
 ``` -/
 theorem look_serban : holds (cond% << look_serban :  :
@@ -47,9 +47,9 @@ theorem look_serban : holds (cond% << look_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2902] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
-S [2901] ->
-Q [2950] << (I[[vial_loaded::itm::value,now]] = true)
+P [2906] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
+S [2905] ->
+Q [2954] << (I[[vial_loaded::itm::value,now]] = true)
             or (not (I[[vial_loaded::itm::value,now]] = true)) >>
 ``` -/
 theorem measure_serban : holds (cond% << measure_serban :  :
@@ -78,9 +78,9 @@ theorem measure_serban : holds (cond% << measure_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2904] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
-S [2903] ->
-Q [2968] << ((realOf(I[[upstream_flow_rate::itm::value,now]]) <= (1 / 36000000000))
+P [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+S [2907] ->
+Q [2972] << ((realOf(I[[upstream_flow_rate::itm::value,now]]) <= (1 / 36000000000))
                 or (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) >= 0.000001))
             or (((realOf(I[[upstream_flow_rate::itm::value,now]]) > (1 / 36000000000))
                 and (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) < 0.000001))
@@ -128,9 +128,9 @@ theorem compare_serban : holds (cond% << compare_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
-S [2907] ->
-Q [3005] << (I[[vial_loaded::itm::value,now]] = true)
+P [2912] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
+S [2911] ->
+Q [3009] << (I[[vial_loaded::itm::value,now]] = true)
             or (not (I[[vial_loaded::itm::value,now]] = true)) >>
 ``` -/
 theorem measure_low_serban : holds (cond% << measure_low_serban :  :
@@ -159,9 +159,9 @@ theorem measure_low_serban : holds (cond% << measure_low_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2910] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
-S [2909] ->
-Q [3023] << ((realOf(I[[upstream_flow_rate::itm::value,now]]) <= (1 / 36000000000))
+P [2914] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+S [2913] ->
+Q [3027] << ((realOf(I[[upstream_flow_rate::itm::value,now]]) <= (1 / 36000000000))
                 or (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) >= 0.0000005))
             or ((realOf(I[[upstream_flow_rate::itm::value,now]]) > (1 / 36000000000))
                 and (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) < 0.0000005)) >>
@@ -199,9 +199,9 @@ theorem compare_low_serban : holds (cond% << compare_low_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2912] << true >>
-S [2912] ->
-Q [3046] << (I[[vial_loaded::itm::value,now]] = true)
+P [2916] << true >>
+S [2916] ->
+Q [3050] << (I[[vial_loaded::itm::value,now]] = true)
             or (not (I[[vial_loaded::itm::value,now]] = true)) >>
 ``` -/
 theorem look_empty_serban : holds (cond% << look_empty_serban :  :
@@ -228,9 +228,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Reservoir_Volume_Tracker.i::load
 By: reduce succession
-P [2930] << I[[vial_loaded::itm::value,now]] = true >>
-S [2935] assign myRx := prescription.itm.value
-Q [2936] << I[[Reservoir_Volume_Tracker::myRx,now]] = I[[prescription::itm::value,now]] >>
+P [2934] << I[[vial_loaded::itm::value,now]] = true >>
+S [2939] assign myRx := prescription.itm.value
+Q [2940] << I[[Reservoir_Volume_Tracker::myRx,now]] = I[[prescription::itm::value,now]] >>
 ```
 
 Reduced in `RVT_2` (its obligations derived from `Reservoir_Volume_Tracker.i::load.1`):  no theorem.  As a theorem
@@ -247,9 +247,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Reservoir_Volume_Tracker.i::load
 By: reduce succession
-P [2936] << I[[Reservoir_Volume_Tracker::myRx,now]] = I[[prescription::itm::value,now]] >>
-S [2938] assign num_samples := 0
-Q [2939] << I[[Reservoir_Volume_Tracker::num_samples,now]] = 0 >>
+P [2940] << I[[Reservoir_Volume_Tracker::myRx,now]] = I[[prescription::itm::value,now]] >>
+S [2942] assign num_samples := 0
+Q [2943] << I[[Reservoir_Volume_Tracker::num_samples,now]] = 0 >>
 ```
 
 Reduced in `RVT_2` (its obligations derived from `Reservoir_Volume_Tracker.i::load.2`):  no theorem.  As a theorem
@@ -266,9 +266,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Reservoir_Volume_Tracker.i::load
 By: reduce succession
-P [2939] << I[[Reservoir_Volume_Tracker::num_samples,now]] = 0 >>
-S [2940] assign volume := myRx.initial_volume - upstream_flow_rate.itm.value * iPCA_Properties::PCA_Period
-Q [2904] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+P [2943] << I[[Reservoir_Volume_Tracker::num_samples,now]] = 0 >>
+S [2944] assign volume := myRx.initial_volume - upstream_flow_rate.itm.value * props.PCA_Period
+Q [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
 ```
 
 Reduced in `RVT_2` (its obligations derived from `Reservoir_Volume_Tracker.i::load.3`):  no theorem.  As a theorem
@@ -281,7 +281,7 @@ effect by its action's rules from `RVT_2`'s obligations, as a proof of the part 
 `P implies Q` at every instant `now`.
 
 ```
-P [2900] << (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) =
+P [2904] << (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) =
                 realOf(I[[Reservoir_Volume_Tracker::myRx::initial_volume,now]]) -
                 (sumof s~Nat in 0 .. (valNat(I[[Reservoir_Volume_Tracker::num_samples,now]])) that
                 (realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]))^(-((s + 0) + 1))) *
@@ -289,8 +289,8 @@ P [2900] << (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) =
             and ElapsedSince(enough,realOf(I[[Reservoir_Volume_Tracker::period_s,now]]),now)
             and (forall u~Instant in birth(enough) ., now are
                    not ElapsedSince(enough,realOf(I[[Reservoir_Volume_Tracker::period_s,u]]),u)) >>
-S [2945] ->
-Q [2902] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
+S [2949] ->
+Q [2906] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
 ``` -/
 theorem each_enough : holds (cond% << each_enough : enough~Occurrence :
     (((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true) iff (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) <
@@ -330,10 +330,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Reservoir_Volume_Tracker.i::take
 By: reduce succession
-P [2902] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1)
+P [2906] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1)
             and (I[[vial_loaded::itm::value,now]] = true) >>
-S [2955] assign volume := volume - upstream_flow_rate.itm.value * iPCA_Properties::PCA_Period
-Q [2956] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]) + 1, 0) >>
+S [2959] assign volume := volume - upstream_flow_rate.itm.value * props.PCA_Period
+Q [2960] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]) + 1, 0) >>
 ```
 
 Reduced in `RVT_2` (its obligations derived from `Reservoir_Volume_Tracker.i::take.1`):  no theorem.  As a theorem
@@ -350,9 +350,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Reservoir_Volume_Tracker.i::take
 By: reduce succession
-P [2956] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]) + 1, 0) >>
-S [2958] assign num_samples := num_samples + 1
-Q [2904] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+P [2960] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]) + 1, 0) >>
+S [2962] assign num_samples := num_samples + 1
+Q [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
 ```
 
 Reduced in `RVT_2` (its obligations derived from `Reservoir_Volume_Tracker.i::take.2`):  no theorem.  As a theorem
@@ -365,11 +365,11 @@ effect by its action's rules from `RVT_2`'s obligations, as a proof of the part 
 `P implies Q` at every instant `now`.
 
 ```
-P [2904] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
+P [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
             and ((realOf(I[[upstream_flow_rate::itm::value,now]]) <= (1 / 36000000000))
                 or (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) >= 0.000001)) >>
-S [2968] ->
-Q [2900] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+S [2972] ->
+Q [2904] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
 ``` -/
 theorem enough_left : holds (cond% << enough_left :  :
     (((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true) iff (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) <
@@ -406,12 +406,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Reservoir_Volume_Tracker.i::is_low
 By: reduce succession
-P [2904] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
+P [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
             and (((realOf(I[[upstream_flow_rate::itm::value,now]]) > (1 / 36000000000))
                 and (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) < 0.000001))
                 and (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) >= 0.0000005)) >>
-S [2981] send new AadlEvent() via low_reservoir
-Q [2982] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+S [2985] send new AadlEvent() via low_reservoir
+Q [2986] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
 ```
 
 Reduced in `RVT_2` (its obligations derived from `Reservoir_Volume_Tracker.i::is_low.1`):  no theorem.  As a theorem
@@ -428,12 +428,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Reservoir_Volume_Tracker.i::is_empty
 By: reduce succession
-P [2904] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
+P [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
             and (((realOf(I[[upstream_flow_rate::itm::value,now]]) > (1 / 36000000000))
                 and (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) < 0.000001))
                 and (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) < 0.0000005)) >>
-S [2994] send new AadlEvent() via empty_reservoir
-Q [2995] << I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>
+S [2998] send new AadlEvent() via empty_reservoir
+Q [2999] << I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>
 ```
 
 Reduced in `RVT_2` (its obligations derived from `Reservoir_Volume_Tracker.i::is_empty.1`):  no theorem.  As a theorem
@@ -446,7 +446,7 @@ effect by its action's rules from `RVT_2`'s obligations, as a proof of the part 
 `P implies Q` at every instant `now`.
 
 ```
-P [2906] << (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) =
+P [2910] << (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) =
                 realOf(I[[Reservoir_Volume_Tracker::myRx::initial_volume,now]]) -
                 (sumof s~Nat in 0 .. (valNat(I[[Reservoir_Volume_Tracker::num_samples,now]])) that
                 (realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]))^(-((s + 0) + 1))) *
@@ -454,8 +454,8 @@ P [2906] << (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) =
             and ElapsedSince(low,realOf(I[[Reservoir_Volume_Tracker::period_s,now]]),now)
             and (forall u~Instant in birth(low) ., now are
                    not ElapsedSince(low,realOf(I[[Reservoir_Volume_Tracker::period_s,u]]),u)) >>
-S [3000] ->
-Q [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
+S [3004] ->
+Q [2912] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
 ``` -/
 theorem each_low : holds (cond% << each_low : low~Occurrence :
     (((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true) iff (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) <
@@ -495,10 +495,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Reservoir_Volume_Tracker.i::take_low
 By: reduce succession
-P [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1)
+P [2912] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1)
             and (I[[vial_loaded::itm::value,now]] = true) >>
-S [3010] assign volume := volume - upstream_flow_rate.itm.value * iPCA_Properties::PCA_Period
-Q [3011] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]) + 1, 0) >>
+S [3014] assign volume := volume - upstream_flow_rate.itm.value * props.PCA_Period
+Q [3015] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]) + 1, 0) >>
 ```
 
 Reduced in `RVT_2` (its obligations derived from `Reservoir_Volume_Tracker.i::take_low.1`):  no theorem.  As a theorem
@@ -515,9 +515,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Reservoir_Volume_Tracker.i::take_low
 By: reduce succession
-P [3011] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]) + 1, 0) >>
-S [3013] assign num_samples := num_samples + 1
-Q [2910] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+P [3015] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]) + 1, 0) >>
+S [3017] assign num_samples := num_samples + 1
+Q [2914] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
 ```
 
 Reduced in `RVT_2` (its obligations derived from `Reservoir_Volume_Tracker.i::take_low.2`):  no theorem.  As a theorem
@@ -530,11 +530,11 @@ effect by its action's rules from `RVT_2`'s obligations, as a proof of the part 
 `P implies Q` at every instant `now`.
 
 ```
-P [2910] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
+P [2914] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
             and ((realOf(I[[upstream_flow_rate::itm::value,now]]) <= (1 / 36000000000))
                 or (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) >= 0.0000005)) >>
-S [3023] ->
-Q [2906] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+S [3027] ->
+Q [2910] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
 ``` -/
 theorem still_low : holds (cond% << still_low :  :
     (((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true) iff (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) <
@@ -571,11 +571,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Reservoir_Volume_Tracker.i::low_is_empty
 By: reduce succession
-P [2910] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
+P [2914] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
             and ((realOf(I[[upstream_flow_rate::itm::value,now]]) > (1 / 36000000000))
                 and (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) < 0.0000005)) >>
-S [3035] send new AadlEvent() via empty_reservoir
-Q [3036] << I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>
+S [3039] send new AadlEvent() via empty_reservoir
+Q [3040] << I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>
 ```
 
 Reduced in `RVT_2` (its obligations derived from `Reservoir_Volume_Tracker.i::low_is_empty.1`):  no theorem.  As a theorem

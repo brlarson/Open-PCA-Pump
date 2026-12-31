@@ -4016,7 +4016,7 @@ Q [131] << infusion_set = realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]) >>
 Theorem PCA_Function.i::cryp_o_sec_10
 P [858] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 S [119] ->
-Q [1834] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+Q [1836] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 
 -- PCA_Function.i: <<cryp_o_sec = value(security_subsystem.crypto_control.prescription)>> ->
 --   <<cryp_o_sec =
@@ -4027,7 +4027,7 @@ Theorem PCA_Function.i::cryp_o_sec_10_value
 Values: cryp_o_sec
 P [856] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 S [119] ->
-Q [1832] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+Q [1834] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 
 -- PCA_Function.i: <<M(security_subsystem.crypto_control.prescription)>> ->
 --   <<M(operation_subsystem.operation_process.operation_threads.reservoir_tracker.prescription)>>
@@ -4044,7 +4044,7 @@ Q [1832] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 Theorem PCA_Function.i::cryp_o_sec_12
 P [858] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 S [119] ->
-Q [1834] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+Q [1836] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 
 -- PCA_Function.i: <<cryp_o_sec = value(security_subsystem.crypto_control.prescription)>> ->
 --   <<cryp_o_sec =
@@ -4055,7 +4055,7 @@ Theorem PCA_Function.i::cryp_o_sec_12_value
 Values: cryp_o_sec
 P [856] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 S [119] ->
-Q [1832] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+Q [1834] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 
 -- PCA_Function.i: <<M(security_subsystem.crypto_control.authentication_fail)>> ->
 --   <<M(operation_subsystem.operation_process.operation_threads.boss.authentication_fail)>> for
@@ -4242,7 +4242,7 @@ Q [79] << mo_t_c = I[[iPCA_Assertions::DRUG_LIBRARY,now]] >>
 -- operation_subsystem.operation_process.operation_threads.patient_bolus_checker.patient_request_not_too_soon
 --   to gui_subsystem.control_panel.ui_process.ui_thread.patient_request_not_too_soon
 Theorem PCA_Function.i::o_g_9
-P [2418] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2420] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
@@ -4274,7 +4274,7 @@ Q [89] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 -- operation_subsystem.operation_process.operation_threads.patient_bolus_checker.patient_request_too_soon
 --   to gui_subsystem.control_panel.ui_process.ui_thread.patient_request_too_soon
 Theorem PCA_Function.i::o_g_10
-P [2427] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2429] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
@@ -4310,7 +4310,7 @@ Q [92] << (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true
 --   operation_subsystem.operation_process.operation_threads.rate_controller.bolus_refused to
 --   gui_subsystem.control_panel.ui_process.ui_thread.bolus_refused
 Theorem PCA_Function.i::o_g_11
-P [471] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [472] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (realOf(I[[rate_controller::square_duration,now]]) =
                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
@@ -4456,7 +4456,7 @@ P [57] << (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOO
           and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
           and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true) >>
 S [123] ->
-Q [1900] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true >>
+Q [1902] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true >>
 
 -- PCA_Function.i:
 --   <<M(gui_subsystem.control_panel.ui_process.ui_thread.reject_soft_limit_exception)>> ->
@@ -4491,7 +4491,7 @@ P [66] << (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOO
           and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
           and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 S [123] ->
-Q [1905] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false >>
+Q [1907] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false >>
 
 -- PCA_Function.i: <<M(gui_subsystem.from_operation.alarm_inactivation)>> ->
 --   <<M(operation_subsystem.to_user.alarm_inactivation)>> for connection o_g_24:
@@ -4514,7 +4514,7 @@ Q [1905] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false >>
 --   safety_subsystem.from_operation.infusion_flow_rate
 Theorem PCA_Function.i::o_s_1_value
 Values: o_s
-P [406] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [407] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (realOf(I[[rate_controller::square_duration,now]]) =
                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
@@ -4643,7 +4643,7 @@ Q [650] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::Safe
 --   operation_subsystem.operation_process.operation_threads.patient_bolus_checker.bolus_withheld to
 --   safety_subsystem.from_operation.bolus_withheld
 Theorem PCA_Function.i::o_s_6
-P [2423] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2425] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
@@ -4694,7 +4694,7 @@ Q [657] << (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
 --   safety_subsystem.from_operation.Pumping_Mode
 Theorem PCA_Function.i::o_s_9_value
 Values: o_s
-P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [412] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (realOf(I[[rate_controller::square_duration,now]]) =
                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
@@ -4804,7 +4804,7 @@ Q [663] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::Safe
 --   operation_subsystem.operation_process.operation_threads.bolus_authorizer.long_pause to
 --   safety_subsystem.from_operation.long_pause
 Theorem PCA_Function.i::o_s_15
-P [2600] << (TimedOut({authentication_pass},180.0,now)
+P [2602] << (TimedOut({authentication_pass},180.0,now)
                 implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and (I[[pumping_mode::itm::value,now]] =
                 (if (I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump
@@ -4845,7 +4845,7 @@ Q [671] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 --   operation_subsystem.operation_process.operation_threads.reservoir_tracker.low_reservoir to
 --   safety_subsystem.from_operation.low_reservoir
 Theorem PCA_Function.i::o_s_17
-P [2832] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2836] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -4867,7 +4867,7 @@ Q [674] << I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true >>
 --   operation_subsystem.operation_process.operation_threads.reservoir_tracker.empty_reservoir to
 --   safety_subsystem.from_operation.empty_reservoir
 Theorem PCA_Function.i::o_s_18
-P [2836] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2840] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -4897,7 +4897,7 @@ Q [677] << I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>
 --   sensors_actuators.pump.rate
 Theorem PCA_Function.i::o_sa_1_value
 Values: o_sa
-P [406] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [407] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (realOf(I[[rate_controller::square_duration,now]]) =
                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
@@ -5017,7 +5017,7 @@ Q [203] << o_sa = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::Saf
 Theorem PCA_Function.i::o_sa_5
 P [163] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 S [127] ->
-Q [2413] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
+Q [2415] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 
 -- PCA_Function.i: <<M(sensors_actuators.from_operation.scan_done)>> ->
 --   <<M(operation_subsystem.to_peripherals.scan_done)>> for connection o_sa_6:
@@ -5040,7 +5040,7 @@ Theorem PCA_Function.i::o_sa_7_value
 Values: o_sa
 P [220] << o_sa = realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>
 S [127] ->
-Q [2827] << o_sa = realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>
+Q [2831] << o_sa = realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>
 
 -- PCA_Function.i: <<M(safety_subsystem.alarm.alarm)>> ->
 --   <<M(operation_subsystem.operation_process.operation_threads.rate_controller.alarm)>> for
@@ -5619,7 +5619,7 @@ Q [207] << (I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true
 --   operation_threads.prescription_checker.get_drug_record to drug_library.get_drug_record
 Theorem Operation_Process.i::gdr_value
 Values: gdr
-P [1880] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1882] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -5720,7 +5720,7 @@ P [89] << ((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
           and (I[[iPCA_Properties::Drug_Library_Size,now]] = 500)
           and (I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
 S [539] ->
-Q [1885] << I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+Q [1887] << I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 
 -- Operation_Process.i: <<M(drug_library.no_drug_found)>> ->
 --   <<M(operation_threads.boss.drug_not_in_library)>> for connection ndf_1:
@@ -5747,7 +5747,7 @@ P [95] << ((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
                           and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
                           I[[iPCA_Assertions::DRUG_CODE,now]])) >>
 S [541] ->
-Q [1891] << (not (exists j~Nat that
+Q [1893] << (not (exists j~Nat that
                     j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                         and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
                         I[[iPCA_Assertions::DRUG_CODE,now]])) >>
@@ -5807,7 +5807,7 @@ P [65] << (I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] = I[[log_event::itm::value
           and (empty_reservoir@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
           and (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
 S [889] ->
-Q [418] << (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
+Q [419] << (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
 
 -- Operation_Thread_Group.i: <<M(boss.halt_infusion)>> -> <<M(rate_controller.halt_infusion)>> for
 --   connection hi: boss.halt_infusion to rate_controller.halt_infusion
@@ -5823,7 +5823,7 @@ Q [418] << (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
 --   patient_bolus_checker.patient_request_not_too_soon to
 --   rate_controller.patient_request_not_too_soon
 Theorem Operation_Thread_Group.i::rcprnts
-P [2418] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2420] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
@@ -5846,7 +5846,7 @@ P [2418] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
                 realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))) >>
 S [900] ->
-Q [456] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
+Q [457] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 
 -- Operation_Thread_Group.i: <<M(bolus_authorizer.clinician_request_bolus)>> ->
 --   <<M(rate_controller.cp_clinician_request_bolus)>> for connection crr:
@@ -5863,7 +5863,7 @@ Q [456] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 --   bolus_authorizer.pumping_mode
 Theorem Operation_Thread_Group.i::bapm_value
 Values: bapm
-P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [412] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (realOf(I[[rate_controller::square_duration,now]]) =
                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
@@ -5914,7 +5914,7 @@ P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                (I[[rate_controller::la,now]] = LastAction::StartPriming) then PumpingMode::Priming
                else PumpingMode::Basal)) >>
 S [927] ->
-Q [2587] << bapm = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
+Q [2589] << bapm = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
                 or I[[rate_controller::la,now]] = LastAction::StopButton
                 or I[[rate_controller::la,now]] = LastAction::EndPriming) then PumpingMode::Off
                 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
@@ -5939,7 +5939,7 @@ P [88] << (I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] = I[[log_event::itm::value
           and (empty_reservoir@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
           and (I[[iPCA_Assertions::LONG_PAUSE,now]] = true) >>
 S [942] ->
-Q [3076] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+Q [3080] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 
 -- Operation_Thread_Group.i: <<M(boss.long_pause)>> -> <<M(prescription_checker.long_pause)>> for
 --   connection pclp: boss.long_pause to prescription_checker.long_pause
@@ -5952,7 +5952,7 @@ Q [3076] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 -- Operation_Thread_Group.i: <<M(reservoir_tracker.low_reservoir)>> -> <<M(boss.low_reservoir)>> for
 --   connection blr: reservoir_tracker.low_reservoir to boss.low_reservoir
 Theorem Operation_Thread_Group.i::blr
-P [2832] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2836] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -5971,7 +5971,7 @@ Q [101] << I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true >>
 -- Operation_Thread_Group.i: <<M(reservoir_tracker.empty_reservoir)>> -> <<M(boss.empty_reservoir)>>
 --   for connection ber: reservoir_tracker.empty_reservoir to boss.empty_reservoir
 Theorem Operation_Thread_Group.i::ber
-P [2836] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2840] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -5991,7 +5991,7 @@ Q [105] << I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>
 --   <<M(rate_controller.at_max_drug_per_hour)>> for connection pom:
 --   max_drug_watcher.at_max_drug_per_hour to rate_controller.at_max_drug_per_hour
 Theorem Operation_Thread_Group.i::pom
-P [31] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
+P [32] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
               (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^0)
           and (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) =
               (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0)
@@ -6034,7 +6034,7 @@ P [31] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
               (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
               realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 S [976] ->
-Q [478] << (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+Q [479] << (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
                (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
                realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 
@@ -6048,7 +6048,7 @@ Q [478] << (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,no
 --   rate_controller.infusion_flow_rate to max_drug_watcher.infusion_flow_rate
 Theorem Operation_Thread_Group.i::ifl_value
 Values: ifl
-P [406] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [407] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (realOf(I[[rate_controller::square_duration,now]]) =
                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
@@ -6113,7 +6113,7 @@ P [406] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                else realOf(I[[rate_controller::BASAL_RATE,now]]))) >>
 S [983] ->
-Q [44] << ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
+Q [45] << ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
               or I[[rate_controller::la,now]] = LastAction::StopButton
               or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
               else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
@@ -6151,7 +6151,7 @@ Q [44] << ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
 --   prescription_checker.max_drug_per_hour to max_drug_watcher.max_drug_per_hour
 Theorem Operation_Thread_Group.i::mdh_value
 Values: mdh
-P [1872] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1874] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -6233,7 +6233,7 @@ P [1872] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (mdh = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 S [985] ->
-Q [48] << mdh = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
+Q [49] << mdh = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.patient_bolus_rate)>> ->
 --   <<M(rate_controller.patient_bolus_rate)>> for connection pbr:
@@ -6245,7 +6245,7 @@ Q [48] << mdh = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 --   prescription_checker.patient_bolus_rate to rate_controller.patient_bolus_rate
 Theorem Operation_Thread_Group.i::pbr_value
 Values: pbr
-P [1856] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1858] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -6327,7 +6327,7 @@ P [1856] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])) >>
 S [989] ->
-Q [431] << pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
+Q [432] << pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.square_bolus_rate)>> ->
 --   <<M(rate_controller.square_bolus_rate)>> for connection sbr:
@@ -6339,7 +6339,7 @@ Q [431] << pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
 --   prescription_checker.square_bolus_rate to rate_controller.square_bolus_rate
 Theorem Operation_Thread_Group.i::sbr_value
 Values: sbr
-P [1851] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1853] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -6421,7 +6421,7 @@ P [1851] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])) >>
 S [991] ->
-Q [427] << sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
+Q [428] << sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.basal_rate)>> ->
 --   <<M(rate_controller.basal_rate)>> for connection bar: prescription_checker.basal_rate to
@@ -6433,7 +6433,7 @@ Q [427] << sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
 --   rate_controller.basal_rate
 Theorem Operation_Thread_Group.i::bar_value
 Values: bar
-P [1861] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1863] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -6515,7 +6515,7 @@ P [1861] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]])) >>
 S [993] ->
-Q [435] << bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
+Q [436] << bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.vtbi)>> -> <<M(rate_controller.vtbi)>> for
 --   connection vtb: prescription_checker.vtbi to rate_controller.vtbi
@@ -6526,7 +6526,7 @@ Q [435] << bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
 --   rate_controller.vtbi
 Theorem Operation_Thread_Group.i::vtb_value
 Values: vtb
-P [1846] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1848] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -6608,7 +6608,7 @@ P [1846] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])) >>
 S [995] ->
-Q [439] << vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+Q [440] << vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.minimum_time_between_bolus)>> ->
 --   <<M(rate_controller.minimum_time_between_bolus)>> for connection mtbr:
@@ -6620,7 +6620,7 @@ Q [439] << vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 --   prescription_checker.minimum_time_between_bolus to rate_controller.minimum_time_between_bolus
 Theorem Operation_Thread_Group.i::mtbr_value
 Values: mtbr
-P [1866] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1868] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -6702,7 +6702,7 @@ P [1866] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (mtbr = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
 S [996] ->
-Q [444] << mtbr = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
+Q [445] << mtbr = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.minimum_time_between_bolus)>> ->
 --   <<M(patient_bolus_checker.minimum_time_between_bolus)>> for connection mtbb:
@@ -6716,7 +6716,7 @@ Q [444] << mtbr = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >
 --   patient_bolus_checker.minimum_time_between_bolus
 Theorem Operation_Thread_Group.i::mtbb_value
 Values: mtbb
-P [1866] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1868] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -6798,7 +6798,7 @@ P [1866] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
 S [999] ->
-Q [2394] << mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
+Q [2396] << mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.vtbi)>> -> <<M(patient_bolus_checker.vtbi)>>
 --   for connection pvt: prescription_checker.vtbi to patient_bolus_checker.vtbi
@@ -6809,7 +6809,7 @@ Q [2394] << mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) 
 --   patient_bolus_checker.vtbi
 Theorem Operation_Thread_Group.i::pvt_value
 Values: pvt
-P [1846] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1848] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -6891,7 +6891,7 @@ P [1846] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])) >>
 S [1001] ->
-Q [2399] << pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+Q [2401] << pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.max_drug_per_hour)>> ->
 --   <<M(patient_bolus_checker.max_drug_per_hour)>> for connection pmd:
@@ -6903,7 +6903,7 @@ Q [2399] << pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 --   prescription_checker.max_drug_per_hour to patient_bolus_checker.max_drug_per_hour
 Theorem Operation_Thread_Group.i::pmd_value
 Values: pmd
-P [1872] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1874] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -6985,7 +6985,7 @@ P [1872] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 S [1003] ->
-Q [2404] << pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
+Q [2406] << pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(max_drug_watcher.drug_in_last_hour)>> ->
 --   <<M(patient_bolus_checker.drug_in_last_hour)>> for connection dlh:
@@ -6997,7 +6997,7 @@ Q [2404] << pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 --   max_drug_watcher.drug_in_last_hour to patient_bolus_checker.drug_in_last_hour
 Theorem Operation_Thread_Group.i::dlh_value
 Values: dlh
-P [35] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
+P [36] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
               (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^0)
           and (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) =
               (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0)
@@ -7038,13 +7038,13 @@ P [35] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
           and (I[[iPCA_Properties::Samples_Per_Hour,now]] = 3600)
           and (dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]])) >>
 S [1006] ->
-Q [2409] << dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) >>
+Q [2411] << dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.prescription_okay)>> ->
 --   <<M(boss.prescription_okay)>> for connection rxok: prescription_checker.prescription_okay to
 --   boss.prescription_okay
 Theorem Operation_Thread_Group.i::rxok
-P [1841] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
+P [1843] << ((I[[iPCA_Assertions::RxOKAY,now]] = true
                 implies ((I[[prescription_checker::myRx::code,now]] =
                 I[[prescription_checker::myDrugRecord::code,now]]
                 and I[[prescription_checker::myRx::drug_name,now]] =
@@ -7152,7 +7152,7 @@ Theorem Power.i::bv_value
 Values: bv
 P [116] << bv = realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) >>
 S [77] ->
-Q [148] << bv = realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) >>
+Q [149] << bv = realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) >>
 
 -- Power.i: <<M(btty.Battery_Current)>> -> <<M(pwr.Battery_Current)>> for connection bc:
 --   btty.Battery_Current to pwr.Battery_Current
@@ -7164,7 +7164,7 @@ Theorem Power.i::bc_value
 Values: bc
 P [121] << bc = realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) >>
 S [78] ->
-Q [153] << bc = realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) >>
+Q [154] << bc = realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) >>
 
 -- Power.i: <<M(vcc.power_voltage)>> -> <<M(pwr.Power_Voltage)>> for connection psv:
 --   vcc.power_voltage to pwr.Power_Voltage
@@ -7174,9 +7174,9 @@ Q [153] << bc = realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) >>
 --   psv: vcc.power_voltage to pwr.Power_Voltage
 Theorem Power.i::psv_value
 Values: psv
-P [350] << psv = realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >>
+P [351] << psv = realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >>
 S [80] ->
-Q [187] << psv = realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >>
+Q [188] << psv = realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >>
 
 -- Power.i: <<I(pwr, btty, vcc)>> -> <<I(Power.i)>>:  the subcomponents' invariants imply Power.i's
 --   trivially true:  Power.i has no invariant
@@ -7225,7 +7225,7 @@ Q [110] << (I[[i::itm::value,now]] = true implies (exists t~Instant that
 -- PCA_Alarm_Process.i: <<M(flow_rate.basal_overinfusion)>> -> <<M(alarm_thr.basal_overinfusion)>>
 --   for connection baso: flow_rate.basal_overinfusion to alarm_thr.basal_overinfusion
 Theorem PCA_Alarm_Process.i::baso
-P [2201] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+P [2204] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
                       s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
                           implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
@@ -7483,7 +7483,7 @@ Q [596] << I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true >>
 -- PCA_Alarm_Process.i: <<M(flow_rate.bolus_overinfusion)>> -> <<M(alarm_thr.bolus_overinfusion)>>
 --   for connection bolo: flow_rate.bolus_overinfusion to alarm_thr.bolus_overinfusion
 Theorem PCA_Alarm_Process.i::bolo
-P [2205] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+P [2208] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
                       s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
                           implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
@@ -7742,7 +7742,7 @@ Q [600] << I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true >>
 --   <<M(alarm_thr.square_bolus_overinfusion)>> for connection sbo:
 --   flow_rate.square_bolus_overinfusion to alarm_thr.square_bolus_overinfusion
 Theorem PCA_Alarm_Process.i::sbo
-P [2209] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+P [2212] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
                       s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
                           implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
@@ -8000,7 +8000,7 @@ Q [604] << I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true >>
 -- PCA_Alarm_Process.i: <<M(flow_rate.basal_underinfusion)>> -> <<M(alarm_thr.basal_underinfusion)>>
 --   for connection basu: flow_rate.basal_underinfusion to alarm_thr.basal_underinfusion
 Theorem PCA_Alarm_Process.i::basu
-P [2213] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+P [2216] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
                       s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
                           implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
@@ -8258,7 +8258,7 @@ Q [608] << I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true >>
 -- PCA_Alarm_Process.i: <<M(flow_rate.bolus_underinfusion)>> -> <<M(alarm_thr.bolus_underinfusion)>>
 --   for connection bolu: flow_rate.bolus_underinfusion to alarm_thr.bolus_underinfusion
 Theorem PCA_Alarm_Process.i::bolu
-P [2217] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+P [2220] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
                       s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
                           implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
@@ -8517,7 +8517,7 @@ Q [612] << I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true >>
 --   <<M(alarm_thr.square_bolus_underinfusion)>> for connection sbu:
 --   flow_rate.square_bolus_underinfusion to alarm_thr.square_bolus_underinfusion
 Theorem PCA_Alarm_Process.i::sbu
-P [2221] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+P [2224] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
                       s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
                           implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
@@ -8783,7 +8783,7 @@ Q [616] << I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true >>
 -- PCA_Alarm_Process.i: <<M(sequences.alert_stop_start)>> -> <<M(alarm_thr.alert_stop_start)>> for
 --   connection sqs: sequences.alert_stop_start to alarm_thr.alert_stop_start
 Theorem PCA_Alarm_Process.i::sqs
-P [1975] << (realOf(I[[sequences::one_before,now]]) =
+P [1976] << (realOf(I[[sequences::one_before,now]]) =
                 realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]))
             and (realOf(I[[iPCA_Properties::Alert_Sequence_Period_s,now]]) = 600.0)
             and (seconds(now) - realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]) <=

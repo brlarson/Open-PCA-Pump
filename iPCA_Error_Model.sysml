@@ -50,6 +50,7 @@ package iPCA_Error_Model {
 
   occurrence def Failure :> Error_Event {
     doc /* a component fails, or a person errs:  where a chain of causes begins */
+    attribute props : iPCA_Properties::iPCA_Properties { doc /* the pump's properties */ }
     ref component [1..*] {
       doc /* what fails, or, for a person's error, where it reaches the pump */ }
     attribute rate : Real [0..1] {
@@ -147,7 +148,7 @@ package iPCA_Error_Model {
     doc /* The mechanical pump delivers more than the rate it is given, by more than its tolerance:
          * out of calibration.  A lower rate still lowers the flow, and halt still stops it */
     ref :>> component = pump.board.pump;
-    attribute :>> rate = iPCA_Properties::PumpFailureRate;
+    attribute :>> rate = props.PumpFailureRate;
     ref :>> found_at = (pump.func.safety_subsystem.alarm_process.alarm_thr.basal_overinfusion,
       pump.func.safety_subsystem.alarm_process.alarm_thr.bolus_overinfusion,
       pump.func.safety_subsystem.alarm_process.alarm_thr.square_bolus_overinfusion);
@@ -159,7 +160,7 @@ package iPCA_Error_Model {
   occurrence pump_runs_slow : Failure {
     doc /* The mechanical pump delivers less than the rate it is given:  out of calibration, or worn */
     ref :>> component = pump.board.pump;
-    attribute :>> rate = iPCA_Properties::PumpFailureRate;
+    attribute :>> rate = props.PumpFailureRate;
     ref :>> found_at = (pump.func.safety_subsystem.alarm_process.alarm_thr.basal_underinfusion,
       pump.func.safety_subsystem.alarm_process.alarm_thr.bolus_underinfusion,
       pump.func.safety_subsystem.alarm_process.alarm_thr.square_bolus_underinfusion);
@@ -171,7 +172,7 @@ package iPCA_Error_Model {
   occurrence pump_stops : Failure {
     doc /* The mechanical pump stops by itself.  Not in EMV2, but for the error type DrugStopped */
     ref :>> component = pump.board.pump;
-    attribute :>> rate = iPCA_Properties::PumpFailureRate;
+    attribute :>> rate = props.PumpFailureRate;
     ref :>> found_at = (pump.func.safety_subsystem.alarm_process.alarm_thr.basal_underinfusion,
       pump.func.safety_subsystem.alarm_process.alarm_thr.bolus_underinfusion,
       pump.func.safety_subsystem.alarm_process.alarm_thr.square_bolus_underinfusion);
@@ -209,7 +210,7 @@ package iPCA_Error_Model {
   occurrence pump_draws_air : Failure {
     doc /* The mechanical pump, or a loose fitting before it, lets air into the line */
     ref :>> component = pump.board.pump;
-    attribute :>> rate = iPCA_Properties::PumpEmbolismRate;
+    attribute :>> rate = props.PumpEmbolismRate;
     ref :>> found_at = pump.func.safety_subsystem.alarm_process.alarm_thr.bubble;
     attribute :>> response = Response::Stops;
     attribute :>> proof = ("StopPump.alarm_thread_halts", "HazardsAnswered.stops_within");
@@ -217,7 +218,7 @@ package iPCA_Error_Model {
   occurrence pump_overheats : Failure {
     doc /* The mechanical pump gets too hot */
     ref :>> component = pump.board.pump;
-    attribute :>> rate = iPCA_Properties::PumpFailureRate;
+    attribute :>> rate = props.PumpFailureRate;
     ref :>> found_at = pump.func.safety_subsystem.alarm_process.alarm_thr.pump_hpt;
     attribute :>> response = Response::Stops;
     attribute :>> proof = ("StopPump.alarm_thread_halts", "HazardsAnswered.stops_within");
@@ -239,7 +240,7 @@ package iPCA_Error_Model {
   occurrence blocked_before_pump : Failure {
     doc /* The drug's path from the reservoir to the mechanical pump is blocked */
     ref :>> component = pump.board.drug_reservoir;
-    attribute :>> rate = iPCA_Properties::ReservoirOcclusionRate;
+    attribute :>> rate = props.ReservoirOcclusionRate;
     ref :>> found_at = pump.func.safety_subsystem.alarm_process.alarm_thr.upstream_occlusion;
     attribute :>> response = Response::Stops;
     attribute :>> proof = ("StopPump.alarm_thread_halts", "HazardsAnswered.stops_within");
@@ -264,12 +265,12 @@ package iPCA_Error_Model {
          * whatever passes.  Nothing compares it with the upstream monitor, whose flow rate
          * Flow_Rate_Checker does not read */
     ref :>> component = pump.board.downstream_monitor;
-    attribute :>> rate = iPCA_Properties::DownstreamMonitorFailureRate;
+    attribute :>> rate = props.DownstreamMonitorFailureRate;
   }
   occurrence downstream_monitor_false : Failure {
     doc /* The downstream monitor reports a bubble or an occlusion there is not */
     ref :>> component = pump.board.downstream_monitor;
-    attribute :>> rate = iPCA_Properties::FalsePositiveRate;
+    attribute :>> rate = props.FalsePositiveRate;
     ref :>> found_at = (pump.func.safety_subsystem.alarm_process.alarm_thr.bubble,
       pump.func.safety_subsystem.alarm_process.alarm_thr.downstream_occlusion);
     attribute :>> response = Response::Stops;
@@ -279,12 +280,12 @@ package iPCA_Error_Model {
     doc /* The upstream monitor does not report an occlusion, or reports less flow than there is, by
          * which Reservoir_Volume_Tracker has more drug left than there is */
     ref :>> component = pump.board.upstream_monitor;
-    attribute :>> rate = iPCA_Properties::UpstreamMonitorFailureRate;
+    attribute :>> rate = props.UpstreamMonitorFailureRate;
   }
   occurrence upstream_monitor_false : Failure {
     doc /* The upstream monitor reports an occlusion there is not */
     ref :>> component = pump.board.upstream_monitor;
-    attribute :>> rate = iPCA_Properties::FalsePositiveRate;
+    attribute :>> rate = props.FalsePositiveRate;
     ref :>> found_at = pump.func.safety_subsystem.alarm_process.alarm_thr.upstream_occlusion;
     attribute :>> response = Response::Stops;
     attribute :>> proof = ("StopPump.alarm_thread_halts", "HazardsAnswered.stops_within");
@@ -299,12 +300,12 @@ package iPCA_Error_Model {
   occurrence patient_button_dead : Failure {
     doc /* The patient's button does nothing when pressed.  Nothing in the pump tests it */
     ref :>> component = pump.board.button;
-    attribute :>> rate = iPCA_Properties::PatientButtonFailureRate;
+    attribute :>> rate = props.PatientButtonFailureRate;
   }
   occurrence scanner_misreads : Failure {
     doc /* The scanner reads a label as another */
     ref :>> component = pump.func.operation_subsystem.scanner;
-    attribute :>> rate = iPCA_Properties::BadDataRate;
+    attribute :>> rate = props.BadDataRate;
     ref :>> found_at =
       pump.func.operation_subsystem.operation_process.operation_threads.boss.authentication_fail;
     attribute :>> response = Response::Refuses;
@@ -315,7 +316,7 @@ package iPCA_Error_Model {
          * the clinician is asked after 1 minute to check it (RA(7));  dying later, after 3 minutes
          * (EC24) the long pause warning is issued, and then the same */
     ref :>> component = pump.func.operation_subsystem.scanner;
-    attribute :>> rate = iPCA_Properties::ScannerFailureRate;
+    attribute :>> rate = props.ScannerFailureRate;
     ref :>> found_at = pump.func.safety_subsystem.alarm_process.alarm_thr.long_pause;
     attribute :>> response = Response::Warns;
     attribute :>> proof = "Inactivity.pause_reaches";
@@ -326,7 +327,7 @@ package iPCA_Error_Model {
   occurrence processor_dead : Failure {
     doc /* The processor stops:  every thread stops with it, Alarm_Thread too */
     ref :>> component = pump.board.cpu;
-    attribute :>> rate = iPCA_Properties::CPUfailureRate;
+    attribute :>> rate = props.CPUfailureRate;
     ref :>> found_at = pump.func.safety_subsystem.error_detect.halt;
     attribute :>> response = Response::Stops;
     attribute :>> proof = "StopPump.error_detector_halts";
@@ -334,7 +335,7 @@ package iPCA_Error_Model {
   occurrence memory_dead : Failure {
     doc /* RAM fails */
     ref :>> component = pump.board.cpu.ram;
-    attribute :>> rate = iPCA_Properties::RAMfailureRate;
+    attribute :>> rate = props.RAMfailureRate;
     ref :>> found_at = pump.func.safety_subsystem.error_detect.halt;
     attribute :>> response = Response::Stops;
     attribute :>> proof = "StopPump.error_detector_halts";
@@ -342,7 +343,7 @@ package iPCA_Error_Model {
   occurrence program_memory_dead : Failure {
     doc /* ROM (flash) fails */
     ref :>> component = pump.board.cpu.rom;
-    attribute :>> rate = iPCA_Properties::ROMfailureRate;
+    attribute :>> rate = props.ROMfailureRate;
     ref :>> found_at = pump.func.safety_subsystem.error_detect.halt;
     attribute :>> response = Response::Stops;
     attribute :>> proof = "StopPump.error_detector_halts";
@@ -358,7 +359,7 @@ package iPCA_Error_Model {
   occurrence memory_upset : Failure {
     doc /* A particle changes a value in RAM.  R6.4.0(4):  masked, or detected to fail-stop */
     ref :>> component = pump.board.cpu.ram;
-    attribute :>> rate = iPCA_Properties::RAMseuRate;
+    attribute :>> rate = props.RAMseuRate;
     ref :>> found_at = pump.func.safety_subsystem.error_detect.halt;
     attribute :>> response = Response::Stops;
     attribute :>> proof = "StopPump.error_detector_halts";
@@ -368,14 +369,14 @@ package iPCA_Error_Model {
          * processor.  EMV2 gave each kind of fault its own chance of being missed;  here one failure
          * misses all, as they share the one device.  Nothing in the model tests the detector itself */
     ref :>> component = pump.func.safety_subsystem.error_detect;
-    attribute :>> rate = iPCA_Properties::HWfailureToDetectRate;
+    attribute :>> rate = props.HWfailureToDetectRate;
   }
   occurrence failure_light_dead : Failure {
     doc /* The failure light, the one sign of a fault the error detector finds, does not light
          * (R6.4.0(7)).  It adds no hazard here only because the light, at worst, is taken to go
          * unnoticed even when lit.  Not in EMV2 */
     ref :>> component = pump.func.safety_subsystem.led;
-    attribute :>> rate = iPCA_Properties::LEDfailureRate;
+    attribute :>> rate = props.LEDfailureRate;
   }
 
   // -- threads:  each stops, by a fault of the machine it runs on
@@ -384,7 +385,7 @@ package iPCA_Error_Model {
     doc /* Rate_Controller stops, and the last rate it gave stays in force:  a bolus would not end */
     ref :>> component =
       pump.func.operation_subsystem.operation_process.operation_threads.rate_controller;
-    attribute :>> rate = iPCA_Properties::ThreadFailureRate;
+    attribute :>> rate = props.ThreadFailureRate;
     ref :>> found_at = pump.func.safety_subsystem.error_detect.halt;
     attribute :>> response = Response::Stops;
     attribute :>> proof = "StopPump.error_detector_halts";
@@ -393,7 +394,7 @@ package iPCA_Error_Model {
     doc /* Max_Drug_Per_Hour_Watcher stops */
     ref :>> component =
       pump.func.operation_subsystem.operation_process.operation_threads.max_drug_watcher;
-    attribute :>> rate = iPCA_Properties::ThreadFailureRate;
+    attribute :>> rate = props.ThreadFailureRate;
     ref :>> found_at = pump.func.safety_subsystem.error_detect.halt;
     attribute :>> response = Response::Stops;
     attribute :>> proof = "StopPump.error_detector_halts";
@@ -402,7 +403,7 @@ package iPCA_Error_Model {
     doc /* Reservoir_Volume_Tracker stops.  Not in EMV2:  added 2026-12-30 */
     ref :>> component =
       pump.func.operation_subsystem.operation_process.operation_threads.reservoir_tracker;
-    attribute :>> rate = iPCA_Properties::ThreadFailureRate;
+    attribute :>> rate = props.ThreadFailureRate;
     ref :>> found_at = pump.func.safety_subsystem.error_detect.halt;
     attribute :>> response = Response::Stops;
     attribute :>> proof = "StopPump.error_detector_halts";
@@ -410,7 +411,7 @@ package iPCA_Error_Model {
   occurrence alarm_thread_stops : Failure {
     doc /* Alarm_Thread stops */
     ref :>> component = pump.func.safety_subsystem.alarm_process.alarm_thr;
-    attribute :>> rate = iPCA_Properties::AlarmThreadFailureRate;
+    attribute :>> rate = props.AlarmThreadFailureRate;
     ref :>> found_at = pump.func.safety_subsystem.error_detect.halt;
     attribute :>> response = Response::Stops;
     attribute :>> proof = "StopPump.error_detector_halts";
@@ -418,7 +419,7 @@ package iPCA_Error_Model {
   occurrence flow_checker_stops : Failure {
     doc /* Flow_Rate_Checker stops.  Not in EMV2:  it had no behavior then */
     ref :>> component = pump.func.safety_subsystem.alarm_process.flow_rate;
-    attribute :>> rate = iPCA_Properties::ThreadFailureRate;
+    attribute :>> rate = props.ThreadFailureRate;
     ref :>> found_at = pump.func.safety_subsystem.error_detect.halt;
     attribute :>> response = Response::Stops;
     attribute :>> proof = "StopPump.error_detector_halts";
@@ -426,7 +427,7 @@ package iPCA_Error_Model {
   occurrence user_interface_stops : Failure {
     doc /* The user interface's thread stops */
     ref :>> component = pump.func.gui_subsystem.control_panel.ui_process.ui_thread;
-    attribute :>> rate = iPCA_Properties::ThreadFailureRate;
+    attribute :>> rate = props.ThreadFailureRate;
     ref :>> found_at = pump.func.safety_subsystem.error_detect.halt;
     attribute :>> response = Response::Stops;
     attribute :>> proof = "StopPump.error_detector_halts";
@@ -439,13 +440,13 @@ package iPCA_Error_Model {
          * not press stop on hearing nothing (EC17);  nothing finds it later.  An alarm is then only
          * shown */
     ref :>> component = pump.func.gui_subsystem.control_panel.audible;
-    attribute :>> rate = iPCA_Properties::SpeakerFailureRate;
+    attribute :>> rate = props.SpeakerFailureRate;
   }
   occurrence screen_dead : Failure {
     doc /* The touch screen shows nothing and feels nothing:  the clinician can't press stop, but
          * alarms still sound.  By itself no hazard here */
     ref :>> component = pump.func.gui_subsystem.control_panel.display;
-    attribute :>> rate = iPCA_Properties::TouchScreenFailureRate;
+    attribute :>> rate = props.TouchScreenFailureRate;
   }
 
   // -- power
@@ -463,7 +464,7 @@ package iPCA_Error_Model {
   occurrence battery_dead : Failure {
     doc /* The battery is defective:  the infusion goes on from the mains (R5.4.1(3)) */
     ref :>> component = pump.func.power_subsystem.btty;
-    attribute :>> rate = iPCA_Properties::BatteryFailureRate;
+    attribute :>> rate = props.BatteryFailureRate;
     ref :>> found_at = pump.func.safety_subsystem.alarm_process.alarm_thr.defective_btty;
     attribute :>> response = Response::Warns;
     attribute :>> proof = ("PWC.PWC_correct", "HazardsAnswered.every_hazard_answered");
@@ -476,12 +477,12 @@ package iPCA_Error_Model {
          * minimum time between boluses and the hourly limit bound the drug, but the patient's
          * drowsiness, which stops a patient from pressing, does not */
     ref :>> component = pump.func.sensors_actuators.button;
-    attribute :>> rate = iPCA_Properties::ThirdPartyButtonRate;
+    attribute :>> rate = props.ThirdPartyButtonRate;
   }
   occurrence patient_presses_too_soon : Human_Error {
     doc /* The patient presses before the minimum time between boluses:  refused */
     ref :>> component = pump.func.sensors_actuators.button;
-    attribute :>> rate = iPCA_Properties::TooSoonButtonRate;
+    attribute :>> rate = props.TooSoonButtonRate;
     ref :>> found_at = pump.func.operation_subsystem.operation_process.operation_threads
       .patient_bolus_checker.patient_button_request;
     attribute :>> response = Response::Refuses;
@@ -505,13 +506,13 @@ package iPCA_Error_Model {
   occurrence clinician_overrides_wrongly : Human_Error {
     doc /* The clinician confirms a prescription over a soft limit that should not be */
     ref :>> component = pump.func.gui_subsystem.control_panel.ui_process.ui_thread;
-    attribute :>> rate = iPCA_Properties::OperatorErrorRate;
+    attribute :>> rate = props.OperatorErrorRate;
   }
   occurrence clinician_sets_wrong_duration : Human_Error {
     doc /* The clinician sets too short a duration for a bolus, and so too high a rate.  One outside
          * the limits is refused */
     ref :>> component = pump.func.gui_subsystem.control_panel.ui_process.ui_thread;
-    attribute :>> rate = iPCA_Properties::OperatorErrorRate;
+    attribute :>> rate = props.OperatorErrorRate;
     ref :>> found_at =
       pump.func.operation_subsystem.operation_process.operation_threads.rate_controller
       .cp_bolus_duration;
@@ -521,12 +522,12 @@ package iPCA_Error_Model {
   occurrence library_wrong : Human_Error {
     doc /* The hospital's drug library has a wrong limit for the drug */
     ref :>> component = pump.func.operation_subsystem.operation_process.drug_library;
-    attribute :>> rate = iPCA_Properties::DrugLibraryFailureRate;
+    attribute :>> rate = props.DrugLibraryFailureRate;
   }
   occurrence pharmacy_fills_wrong : Human_Error {
     doc /* The drug or concentration in the vial is not what its label says */
     ref :>> component = pump.board.fill_drug;
-    attribute :>> rate = iPCA_Properties::WrongDrugKindRate;
+    attribute :>> rate = props.WrongDrugKindRate;
   }
   occurrence another_vial_inserted : Human_Error {
     doc /* The vial put into the pump (UC1.10) is not the one whose label was scanned (UC1.7).

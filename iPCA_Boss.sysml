@@ -108,6 +108,7 @@ package iPCA_Boss {
   }
 
   #whitebox part def 'Boss_Thread.i' :> Boss_Thread {
+    attribute props : iPCA_Properties::iPCA_Properties { doc /* the pump's properties */ }
     state Boss_Thread_States : StateMachine {
       doc
       /*
@@ -425,7 +426,7 @@ package iPCA_Boss {
 
       transition UC1_3_rescan : DispatchTransition  // no badge scanned:  is the scanner working? (RA(7))
         first UC1_3_do_scan
-        if Timeout(do_scan, iPCA_Properties::Badge_Scan_Timeout_s)
+        if Timeout(do_scan, props.Badge_Scan_Timeout_s)
         do action {
           first start;
           then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge_Or_Check_Scanner {
@@ -943,7 +944,7 @@ package iPCA_Boss {
 
       transition EC6 : DispatchTransition  // priming failure
         first UC1_12_prime_start
-        if Timeout(begin_priming, iPCA_Properties::Prime_Time_s)
+        if Timeout(begin_priming, props.Prime_Time_s)
         do action {
           first start;
           then assign display_message.itm.value := iPCA_Types::Message::Priming_Failure {
@@ -1012,7 +1013,7 @@ package iPCA_Boss {
 
       transition EC24_wristband_pause : DispatchTransition  // inactive:  the clinician must be authenticated again
         first UC1_5_display_scan_wristband
-        if Timeout(display_message, iPCA_Properties::Inactivity_Timeout_s)
+        if Timeout(display_message, props.Inactivity_Timeout_s)
         do action {
           first start;
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -1070,7 +1071,7 @@ package iPCA_Boss {
 
       transition EC24_label_pause : DispatchTransition
         first UC1_7_display_scan_Rx
-        if Timeout(display_message, iPCA_Properties::Inactivity_Timeout_s)
+        if Timeout(display_message, props.Inactivity_Timeout_s)
         do action {
           first start;
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -1128,7 +1129,7 @@ package iPCA_Boss {
 
       transition EC24_check_pause : DispatchTransition
         first UC1_9_drug_check
-        if Timeout(check_prescription, iPCA_Properties::Inactivity_Timeout_s)
+        if Timeout(check_prescription, props.Inactivity_Timeout_s)
         do action {
           first start;
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -1162,7 +1163,7 @@ package iPCA_Boss {
 
       transition EC24_vial_pause : DispatchTransition
         first UC1_10_display_insert_vial
-        if Timeout(display_message, iPCA_Properties::Inactivity_Timeout_s)
+        if Timeout(display_message, props.Inactivity_Timeout_s)
         do action {
           first start;
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -1215,7 +1216,7 @@ package iPCA_Boss {
 
       transition EC24_prime_pause : DispatchTransition
         first UC1_12_display_prime_pump
-        if Timeout(display_message, iPCA_Properties::Inactivity_Timeout_s)
+        if Timeout(display_message, props.Inactivity_Timeout_s)
         do action {
           first start;
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -1268,7 +1269,7 @@ package iPCA_Boss {
 
       transition EC24_needle_pause : DispatchTransition
         first UC1_13_display_insert_needle
-        if Timeout(display_message, iPCA_Properties::Inactivity_Timeout_s)
+        if Timeout(display_message, props.Inactivity_Timeout_s)
         do action {
           first start;
           then assign log_event.itm.value := new iPCA_Types::EventRecord(

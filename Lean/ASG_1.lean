@@ -22,9 +22,9 @@ namespace ASG_1.Alarm_Signal_Thread.i
 `P implies Q` at every instant `now`.
 
 ```
-P [1661] << true >>
-S [1661] ->
-Q [1778] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
+P [1662] << true >>
+S [1662] ->
+Q [1779] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
             or ((I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused)
                 or (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused))
             or (((not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
@@ -51,10 +51,10 @@ theorem chosen_serban : holds (cond% << chosen_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1663] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1664] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
-S [1662] ->
-Q [1897] << (I[[Alarm_Signal_Thread::by_network,now]] = true)
+S [1663] ->
+Q [1898] << (I[[Alarm_Signal_Thread::by_network,now]] = true)
             or (not (I[[Alarm_Signal_Thread::by_network,now]] = true)) >>
 ``` -/
 theorem lost_paused_serban : holds (cond% << lost_paused_serban :  :
@@ -72,9 +72,9 @@ theorem lost_paused_serban : holds (cond% << lost_paused_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1667] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
-S [1666] ->
-Q [1932] << (I[[Alarm_Signal_Thread::by_network,now]] = true)
+P [1668] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+S [1667] ->
+Q [1933] << (I[[Alarm_Signal_Thread::by_network,now]] = true)
             or (not (I[[Alarm_Signal_Thread::by_network,now]] = true)) >>
 ``` -/
 theorem lost_silenced_serban : holds (cond% << lost_silenced_serban :  :
@@ -95,9 +95,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::go
 By: reduce succession
-P [1672] << true >>
-S [1676] assign choice := iPCA_Types::AlarmInactivation::On
-Q [1677] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+P [1673] << true >>
+S [1677] assign choice := iPCA_Types::AlarmInactivation::On
+Q [1678] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::go.1`):  no theorem.  As a theorem
@@ -114,9 +114,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::go
 By: reduce succession
-P [1677] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1679] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
-Q [1680] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1678] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1680] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
+Q [1681] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
 ```
 
@@ -134,10 +134,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::go
 By: reduce succession
-P [1680] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1681] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
-S [1683] send alarm_signals.itm via alarm_signals
-Q [1652] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1684] send alarm_signals.itm via alarm_signals
+Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::go.3`):  no theorem.  As a theorem
@@ -154,7 +154,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::cp_sounding
 By: reduce succession
-P [1652] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
+P [1653] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
             and (cp_inactivation@now and (exists v~Item that
                                             v in
                                                 I[[cp_inactivation::incomingBuffer::elements,now]]))
@@ -168,8 +168,8 @@ P [1652] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
                                                             v in
                                            I[[network_inactivation::incomingBuffer::elements,u]]))))
                                                                 >>
-S [1693] accept AadlEvent via cp_inactivation
-Q [1694] << cp_inactivation@now >>
+S [1694] accept AadlEvent via cp_inactivation
+Q [1695] << cp_inactivation@now >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::cp_sounding.1`):  no theorem.  As a theorem
@@ -186,9 +186,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::cp_sounding
 By: reduce succession
-P [1694] << cp_inactivation@now >>
-S [1695] assign choice := cp_inactivation.itm.value
-Q [1696] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
+P [1695] << cp_inactivation@now >>
+S [1696] assign choice := cp_inactivation.itm.value
+Q [1697] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::cp_sounding.2`):  no theorem.  As a theorem
@@ -205,9 +205,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::cp_sounding
 By: reduce succession
-P [1696] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
-S [1698] assign by_network := false
-Q [1661] << true >>
+P [1697] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
+S [1699] assign by_network := false
+Q [1662] << true >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::cp_sounding.3`):  no theorem.  As a theorem
@@ -224,7 +224,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::net_sounding
 By: reduce succession
-P [1652] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
+P [1653] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
             and (network_inactivation@now and (exists v~Item that
                                                  v in
                                            I[[network_inactivation::incomingBuffer::elements,now]]))
@@ -238,8 +238,8 @@ P [1652] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
                                                             v in
                                            I[[network_inactivation::incomingBuffer::elements,u]]))))
                                                                 >>
-S [1708] accept AadlEvent via network_inactivation
-Q [1709] << network_inactivation@now >>
+S [1709] accept AadlEvent via network_inactivation
+Q [1710] << network_inactivation@now >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::net_sounding.1`):  no theorem.  As a theorem
@@ -256,9 +256,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::net_sounding
 By: reduce succession
-P [1709] << network_inactivation@now >>
-S [1710] assign choice := network_inactivation.itm.value
-Q [1711] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
+P [1710] << network_inactivation@now >>
+S [1711] assign choice := network_inactivation.itm.value
+Q [1712] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::net_sounding.2`):  no theorem.  As a theorem
@@ -275,9 +275,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::net_sounding
 By: reduce succession
-P [1711] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
-S [1713] assign by_network := true
-Q [1661] << true >>
+P [1712] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
+S [1714] assign by_network := true
+Q [1662] << true >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::net_sounding.3`):  no theorem.  As a theorem
@@ -294,7 +294,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::cp_paused
 By: reduce succession
-P [1655] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (cp_inactivation@now and (exists v~Item that
                                             v in
@@ -320,8 +320,8 @@ P [1655] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1723] accept AadlEvent via cp_inactivation
-Q [1724] << cp_inactivation@now >>
+S [1724] accept AadlEvent via cp_inactivation
+Q [1725] << cp_inactivation@now >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::cp_paused.1`):  no theorem.  As a theorem
@@ -338,9 +338,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::cp_paused
 By: reduce succession
-P [1724] << cp_inactivation@now >>
-S [1725] assign choice := cp_inactivation.itm.value
-Q [1726] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
+P [1725] << cp_inactivation@now >>
+S [1726] assign choice := cp_inactivation.itm.value
+Q [1727] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::cp_paused.2`):  no theorem.  As a theorem
@@ -357,9 +357,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::cp_paused
 By: reduce succession
-P [1726] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
-S [1728] assign by_network := false
-Q [1661] << true >>
+P [1727] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
+S [1729] assign by_network := false
+Q [1662] << true >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::cp_paused.3`):  no theorem.  As a theorem
@@ -376,7 +376,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::net_paused
 By: reduce succession
-P [1655] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (network_inactivation@now and (exists v~Item that
                                                  v in
@@ -402,8 +402,8 @@ P [1655] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1738] accept AadlEvent via network_inactivation
-Q [1739] << network_inactivation@now >>
+S [1739] accept AadlEvent via network_inactivation
+Q [1740] << network_inactivation@now >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::net_paused.1`):  no theorem.  As a theorem
@@ -420,9 +420,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::net_paused
 By: reduce succession
-P [1739] << network_inactivation@now >>
-S [1740] assign choice := network_inactivation.itm.value
-Q [1741] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
+P [1740] << network_inactivation@now >>
+S [1741] assign choice := network_inactivation.itm.value
+Q [1742] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::net_paused.2`):  no theorem.  As a theorem
@@ -439,9 +439,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::net_paused
 By: reduce succession
-P [1741] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
-S [1743] assign by_network := true
-Q [1661] << true >>
+P [1742] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
+S [1744] assign by_network := true
+Q [1662] << true >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::net_paused.3`):  no theorem.  As a theorem
@@ -458,7 +458,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::cp_silenced
 By: reduce succession
-P [1659] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (cp_inactivation@now and (exists v~Item that
                                             v in
                                                 I[[cp_inactivation::incomingBuffer::elements,now]]))
@@ -482,8 +482,8 @@ P [1659] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1753] accept AadlEvent via cp_inactivation
-Q [1754] << cp_inactivation@now >>
+S [1754] accept AadlEvent via cp_inactivation
+Q [1755] << cp_inactivation@now >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::cp_silenced.1`):  no theorem.  As a theorem
@@ -500,9 +500,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::cp_silenced
 By: reduce succession
-P [1754] << cp_inactivation@now >>
-S [1755] assign choice := cp_inactivation.itm.value
-Q [1756] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
+P [1755] << cp_inactivation@now >>
+S [1756] assign choice := cp_inactivation.itm.value
+Q [1757] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::cp_silenced.2`):  no theorem.  As a theorem
@@ -519,9 +519,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::cp_silenced
 By: reduce succession
-P [1756] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
-S [1758] assign by_network := false
-Q [1661] << true >>
+P [1757] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
+S [1759] assign by_network := false
+Q [1662] << true >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::cp_silenced.3`):  no theorem.  As a theorem
@@ -538,7 +538,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::net_silenced
 By: reduce succession
-P [1659] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (network_inactivation@now and (exists v~Item that
                                                  v in
                                            I[[network_inactivation::incomingBuffer::elements,now]]))
@@ -562,8 +562,8 @@ P [1659] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1768] accept AadlEvent via network_inactivation
-Q [1769] << network_inactivation@now >>
+S [1769] accept AadlEvent via network_inactivation
+Q [1770] << network_inactivation@now >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::net_silenced.1`):  no theorem.  As a theorem
@@ -580,9 +580,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::net_silenced
 By: reduce succession
-P [1769] << network_inactivation@now >>
-S [1770] assign choice := network_inactivation.itm.value
-Q [1771] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
+P [1770] << network_inactivation@now >>
+S [1771] assign choice := network_inactivation.itm.value
+Q [1772] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::net_silenced.2`):  no theorem.  As a theorem
@@ -599,9 +599,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::net_silenced
 By: reduce succession
-P [1771] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
-S [1773] assign by_network := true
-Q [1661] << true >>
+P [1772] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
+S [1774] assign by_network := true
+Q [1662] << true >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::net_silenced.3`):  no theorem.  As a theorem
@@ -618,9 +618,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::turn_on
 By: reduce succession
-P [1784] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1783] assign alarm_signals.itm.value := choice
-Q [1786] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+P [1785] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1784] assign alarm_signals.itm.value := choice
+Q [1787] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::turn_on.1`):  no theorem.  As a theorem
@@ -637,9 +637,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::turn_on
 By: reduce succession
-P [1786] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1788] send alarm_signals.itm via alarm_signals
-Q [1652] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+P [1787] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1789] send alarm_signals.itm via alarm_signals
+Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::turn_on.2`):  no theorem.  As a theorem
@@ -654,10 +654,10 @@ effect by its action's rules from `ASG_2`'s obligations, as a proof of the part 
 ```
 From: Alarm_Signal_Thread.i::pause
 By: reduce succession
-P [1793] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused)
+P [1794] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused)
                 or (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused) >>
-S [1799] ->
-Q [1800] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+S [1800] ->
+Q [1801] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
 ``` -/
 theorem «pause.1» : holds (cond% << pause_1 :  :
@@ -680,10 +680,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::pause
 By: reduce succession
-P [1800] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1801] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
-S [1799] assign alarm_signals.itm.value := choice
-Q [1803] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+S [1800] assign alarm_signals.itm.value := choice
+Q [1804] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
 ```
 
@@ -701,10 +701,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::pause
 By: reduce succession
-P [1803] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1804] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
-S [1806] send alarm_signals.itm via alarm_signals
-Q [1655] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+S [1807] send alarm_signals.itm via alarm_signals
+Q [1656] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
 ```
 
@@ -720,12 +720,12 @@ effect by its action's rules from `ASG_2`'s obligations, as a proof of the part 
 ```
 From: Alarm_Signal_Thread.i::turn_off
 By: reduce succession
-P [1811] << ((not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1812] << ((not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                 and (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused)))
                 and (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused))
                 >>
-S [1818] ->
-Q [1819] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+S [1819] ->
+Q [1820] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
 ``` -/
 theorem «turn_off.1» : holds (cond% << turn_off_1 :  :
     ((I[[Alarm_Signal_Thread::by_network,now]] = true or I[[Alarm_Signal_Thread::by_network,now]] = false))
@@ -747,9 +747,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::turn_off
 By: reduce succession
-P [1819] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
-S [1818] assign alarm_signals.itm.value := choice
-Q [1821] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+P [1820] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+S [1819] assign alarm_signals.itm.value := choice
+Q [1822] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::turn_off.2`):  no theorem.  As a theorem
@@ -766,9 +766,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::turn_off
 By: reduce succession
-P [1821] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
-S [1823] send alarm_signals.itm via alarm_signals
-Q [1659] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+P [1822] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+S [1824] send alarm_signals.itm via alarm_signals
+Q [1660] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::turn_off.3`):  no theorem.  As a theorem
@@ -785,7 +785,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::pause_ends
 By: reduce succession
-P [1655] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and TimedOut({alarm_signals},600.0,now)
             and (forall u~Instant in birth(paused) ., now are
@@ -809,8 +809,8 @@ P [1655] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1833] assign choice := iPCA_Types::AlarmInactivation::On
-Q [1834] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1834] assign choice := iPCA_Types::AlarmInactivation::On
+Q [1835] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::pause_ends.1`):  no theorem.  As a theorem
@@ -827,9 +827,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::pause_ends
 By: reduce succession
-P [1834] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1836] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
-Q [1837] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1835] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1837] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
+Q [1838] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
 ```
 
@@ -847,10 +847,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::pause_ends
 By: reduce succession
-P [1837] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1838] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
-S [1840] send alarm_signals.itm via alarm_signals
-Q [1652] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1841] send alarm_signals.itm via alarm_signals
+Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::pause_ends.3`):  no theorem.  As a theorem
@@ -867,7 +867,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::stop_paused
 By: reduce succession
-P [1655] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (stop_button_pressed@now and (exists v~Item that
                                                 v in
@@ -893,8 +893,8 @@ P [1655] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1850] accept AadlEvent via stop_button_pressed
-Q [1851] << stop_button_pressed@now >>
+S [1851] accept AadlEvent via stop_button_pressed
+Q [1852] << stop_button_pressed@now >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::stop_paused.1`):  no theorem.  As a theorem
@@ -911,9 +911,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::stop_paused
 By: reduce succession
-P [1851] << stop_button_pressed@now >>
-S [1852] assign choice := iPCA_Types::AlarmInactivation::On
-Q [1853] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+P [1852] << stop_button_pressed@now >>
+S [1853] assign choice := iPCA_Types::AlarmInactivation::On
+Q [1854] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::stop_paused.2`):  no theorem.  As a theorem
@@ -930,9 +930,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::stop_paused
 By: reduce succession
-P [1853] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1855] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
-Q [1856] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1854] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1856] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
+Q [1857] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
 ```
 
@@ -950,10 +950,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::stop_paused
 By: reduce succession
-P [1856] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1857] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
-S [1859] send alarm_signals.itm via alarm_signals
-Q [1652] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1860] send alarm_signals.itm via alarm_signals
+Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::stop_paused.4`):  no theorem.  As a theorem
@@ -970,7 +970,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::stop_silenced
 By: reduce succession
-P [1659] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (stop_button_pressed@now and (exists v~Item that
                                                 v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
@@ -994,8 +994,8 @@ P [1659] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1869] accept AadlEvent via stop_button_pressed
-Q [1870] << stop_button_pressed@now >>
+S [1870] accept AadlEvent via stop_button_pressed
+Q [1871] << stop_button_pressed@now >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::stop_silenced.1`):  no theorem.  As a theorem
@@ -1012,9 +1012,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::stop_silenced
 By: reduce succession
-P [1870] << stop_button_pressed@now >>
-S [1871] assign choice := iPCA_Types::AlarmInactivation::On
-Q [1872] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+P [1871] << stop_button_pressed@now >>
+S [1872] assign choice := iPCA_Types::AlarmInactivation::On
+Q [1873] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::stop_silenced.2`):  no theorem.  As a theorem
@@ -1031,9 +1031,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::stop_silenced
 By: reduce succession
-P [1872] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1874] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
-Q [1875] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1873] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1875] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
+Q [1876] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
 ```
 
@@ -1051,10 +1051,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::stop_silenced
 By: reduce succession
-P [1875] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1876] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
-S [1878] send alarm_signals.itm via alarm_signals
-Q [1652] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1879] send alarm_signals.itm via alarm_signals
+Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::stop_silenced.4`):  no theorem.  As a theorem
@@ -1071,7 +1071,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::network_lost_paused
 By: reduce succession
-P [1655] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (network_lost@now and (exists v~Item that
                                          v in I[[network_lost::incomingBuffer::elements,now]]))
@@ -1096,8 +1096,8 @@ P [1655] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1888] accept AadlEvent via network_lost
-Q [1889] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+S [1889] accept AadlEvent via network_lost
+Q [1890] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
                 and network_lost@now >>
 ```
@@ -1114,11 +1114,11 @@ effect by its action's rules from `ASG_2`'s obligations, as a proof of the part 
 ```
 From: Alarm_Signal_Thread.i::network_lost_paused
 By: reduce succession
-P [1889] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1890] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
                 and network_lost@now >>
-S [1893] ->
-Q [1663] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+S [1894] ->
+Q [1664] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
 ``` -/
 theorem «network_lost_paused.2» : holds (cond% << network_lost_paused_2 : network_lost~Occurrence :
@@ -1141,11 +1141,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::reactivate_paused
 By: reduce succession
-P [1663] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1664] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (I[[Alarm_Signal_Thread::by_network,now]] = true) >>
-S [1902] assign choice := iPCA_Types::AlarmInactivation::On
-Q [1903] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1903] assign choice := iPCA_Types::AlarmInactivation::On
+Q [1904] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::reactivate_paused.1`):  no theorem.  As a theorem
@@ -1162,9 +1162,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::reactivate_paused
 By: reduce succession
-P [1903] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1905] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
-Q [1906] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1904] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1906] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
+Q [1907] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
 ```
 
@@ -1182,10 +1182,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::reactivate_paused
 By: reduce succession
-P [1906] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1907] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
-S [1909] send alarm_signals.itm via alarm_signals
-Q [1652] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1910] send alarm_signals.itm via alarm_signals
+Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::reactivate_paused.3`):  no theorem.  As a theorem
@@ -1198,11 +1198,11 @@ effect by its action's rules from `ASG_2`'s obligations, as a proof of the part 
 `P implies Q` at every instant `now`.
 
 ```
-P [1663] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1664] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (not (I[[Alarm_Signal_Thread::by_network,now]] = true)) >>
-S [1914] ->
-Q [1655] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+S [1915] ->
+Q [1656] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
 ``` -/
 theorem keep_paused : holds (cond% << keep_paused :  :
@@ -1226,7 +1226,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::network_lost_silenced
 By: reduce succession
-P [1659] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (network_lost@now and (exists v~Item that
                                          v in I[[network_lost::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(silenced) ., now are
@@ -1249,8 +1249,8 @@ P [1659] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1924] accept AadlEvent via network_lost
-Q [1925] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+S [1925] accept AadlEvent via network_lost
+Q [1926] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                 and network_lost@now >>
 ```
 
@@ -1266,10 +1266,10 @@ effect by its action's rules from `ASG_2`'s obligations, as a proof of the part 
 ```
 From: Alarm_Signal_Thread.i::network_lost_silenced
 By: reduce succession
-P [1925] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1926] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                 and network_lost@now >>
-S [1928] ->
-Q [1667] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+S [1929] ->
+Q [1668] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
 ``` -/
 theorem «network_lost_silenced.2» : holds (cond% << network_lost_silenced_2 : network_lost~Occurrence :
     ((I[[Alarm_Signal_Thread::by_network,now]] = true or I[[Alarm_Signal_Thread::by_network,now]] = false))
@@ -1289,10 +1289,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::reactivate_silenced
 By: reduce succession
-P [1667] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1668] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (I[[Alarm_Signal_Thread::by_network,now]] = true) >>
-S [1937] assign choice := iPCA_Types::AlarmInactivation::On
-Q [1938] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1938] assign choice := iPCA_Types::AlarmInactivation::On
+Q [1939] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::reactivate_silenced.1`):  no theorem.  As a theorem
@@ -1309,9 +1309,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::reactivate_silenced
 By: reduce succession
-P [1938] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1940] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
-Q [1941] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1939] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1941] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
+Q [1942] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
 ```
 
@@ -1329,10 +1329,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Signal_Thread.i::reactivate_silenced
 By: reduce succession
-P [1941] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1942] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
-S [1944] send alarm_signals.itm via alarm_signals
-Q [1652] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1945] send alarm_signals.itm via alarm_signals
+Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 ```
 
 Reduced in `ASG_2` (its obligations derived from `Alarm_Signal_Thread.i::reactivate_silenced.3`):  no theorem.  As a theorem
@@ -1345,10 +1345,10 @@ effect by its action's rules from `ASG_2`'s obligations, as a proof of the part 
 `P implies Q` at every instant `now`.
 
 ```
-P [1667] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1668] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (not (I[[Alarm_Signal_Thread::by_network,now]] = true)) >>
-S [1949] ->
-Q [1659] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+S [1950] ->
+Q [1660] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
 ``` -/
 theorem keep_silenced : holds (cond% << keep_silenced :  :
     ((I[[Alarm_Signal_Thread::by_network,now]] = true or I[[Alarm_Signal_Thread::by_network,now]] = false))

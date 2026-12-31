@@ -22,9 +22,9 @@ namespace PCA_2.Rate_Controller.i
 `P implies Q` at every instant `now`.
 
 ```
-P [521] << RxOKAY() >>
-S [520] ->
-Q [569] << ((realOf(I[[patient_bolus_rate::itm::value,now]]) <= 0)
+P [523] << RxOKAY() >>
+S [522] ->
+Q [571] << ((realOf(I[[patient_bolus_rate::itm::value,now]]) <= 0)
                or (realOf(I[[square_bolus_rate::itm::value,now]]) <= 0))
            or ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0)
                and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0)) >>
@@ -87,9 +87,9 @@ theorem CheckPBR_serban (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 `P implies Q` at every instant `now`.
 
 ```
-P [533] << BASAL_RATE_A() and PB_DURATION_A() >>
-S [532] ->
-Q [762] << (((realOf(I[[Rate_Controller::square_duration,now]]) <= 0.0)
+P [535] << BASAL_RATE_A() and PB_DURATION_A() >>
+S [534] ->
+Q [764] << (((realOf(I[[Rate_Controller::square_duration,now]]) <= 0.0)
                or (realOf(I[[Rate_Controller::square_duration,now]]) <
                realOf(I[[minimum_time_between_bolus::itm::value,now]])))
                or (realOf(I[[Rate_Controller::square_duration,now]]) > 21600))
@@ -167,15 +167,15 @@ theorem CheckDuration_serban (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::rxo.1
 By: Accept
-P [558] << (begin_infusion@now and (exists v~Item that
+P [560] << (begin_infusion@now and (exists v~Item that
                                       v in I[[begin_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForRx) ., now are
                   not (begin_infusion@u and (exists v~Item that
                                                v in
                                                   I[[begin_infusion::incomingBuffer::elements,u]])))
                                                    >>
-S [563] ->
-Q [564] << begin_infusion@now >>
+S [565] ->
+Q [566] << begin_infusion@now >>
 ``` -/
 theorem «rxo.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << rxo_1_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour,WaitForRx~Occurrence :
@@ -231,9 +231,9 @@ theorem «rxo.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::rxo
 By: reduce succession
-P [564] << begin_infusion@now >>
-S [565] ->
-Q [521] << RxOKAY() >>
+P [566] << begin_infusion@now >>
+S [567] ->
+Q [523] << RxOKAY() >>
 ``` -/
 theorem «rxo.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << rxo_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -287,11 +287,11 @@ theorem «rxo.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pbrok.1
 By: Assignment
-P [521] << RxOKAY()
+P [523] << RxOKAY()
            and ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0)
                and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0)) >>
-S [581] ->
-Q [582] << RxOKAY() and ((realOf(I[[vtbi::itm::value,now]]) /
+S [583] ->
+Q [584] << RxOKAY() and ((realOf(I[[vtbi::itm::value,now]]) /
                realOf(I[[patient_bolus_rate::itm::value,now]])) =
                realOf(I[[Rate_Controller::PRESCRIBED_VTBI,now]]) /
                realOf(I[[Rate_Controller::PATIENT_BOLUS_RATE,now]])) >>
@@ -357,9 +357,9 @@ theorem «pbrok.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pbrok.2
 By: Assignment
-P [582] << RxOKAY() and PB_DURATION_A() >>
-S [583] ->
-Q [584] << RxOKAY() and PB_DURATION_A() >>
+P [584] << RxOKAY() and PB_DURATION_A() >>
+S [585] ->
+Q [586] << RxOKAY() and PB_DURATION_A() >>
 ``` -/
 theorem «pbrok.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pbrok_2_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -415,15 +415,15 @@ theorem «pbrok.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::rxpri.1
 By: Accept
-P [523] << (RxOKAY() and PB_DURATION_A())
+P [525] << (RxOKAY() and PB_DURATION_A())
            and (begin_priming@now and (exists v~Item that
                                          v in I[[begin_priming::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(RxApproved) ., now are
                   not (begin_priming@u and (exists v~Item that
                                               v in I[[begin_priming::incomingBuffer::elements,u]])))
                                                   >>
-S [594] ->
-Q [595] << RxOKAY() and PB_DURATION_A() and begin_priming@now >>
+S [596] ->
+Q [597] << RxOKAY() and PB_DURATION_A() and begin_priming@now >>
 ``` -/
 theorem «rxpri.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << rxpri_1_1 : begin_infusion,begin_priming,patient_request_not_too_soon,at_max_drug_per_hour,RxApproved~Occurrence :
@@ -483,9 +483,9 @@ theorem «rxpri.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::rxpri.2
 By: Assignment
-P [595] << RxOKAY() and PB_DURATION_A() and begin_priming@now >>
-S [596] ->
-Q [597] << begin_priming@now and RxOKAY() and (LastAction::StartPriming) = LastAction::StartPriming
+P [597] << RxOKAY() and PB_DURATION_A() and begin_priming@now >>
+S [598] ->
+Q [599] << begin_priming@now and RxOKAY() and (LastAction::StartPriming) = LastAction::StartPriming
                and PB_DURATION_A() >>
 ``` -/
 theorem «rxpri.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -538,17 +538,17 @@ theorem «rxpri.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate]>> for assignment (Assignment, wp) in rxpri.3
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := props.Prime_Rate]>> for assignment (Assignment, wp) in rxpri.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::rxpri.3
 By: Assignment
-P [597] << begin_priming@now and RxOKAY() and I[[Rate_Controller::la,now]] =
+P [599] << begin_priming@now and RxOKAY() and I[[Rate_Controller::la,now]] =
                LastAction::StartPriming and PB_DURATION_A() >>
-S [599] ->
-Q [600] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and ((1 / 6000000) = PUMP_RATE()) >>
+S [601] ->
+Q [602] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and ((1 / 6000000) = PUMP_RATE()) >>
 ``` -/
 theorem «rxpri.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << rxpri_3_1 : begin_infusion,begin_priming,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -633,9 +633,9 @@ theorem «rxpri.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::rxpri.4
 By: SendDataPort
-P [600] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and RATE_OUT() >>
-S [601] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [602] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and RATE_OUT() >>
+S [603] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «rxpri.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << rxpri_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -720,9 +720,9 @@ theorem «rxpri.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::rxpri.4
 By: SendDataPort
-P [600] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and RATE_OUT() >>
-S [601] ->
-Q [602] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() >>
+P [602] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and RATE_OUT() >>
+S [603] ->
+Q [604] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() >>
 ``` -/
 theorem «rxpri.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << rxpri_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -794,9 +794,9 @@ theorem «rxpri.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::rxpri.5
 By: Assignment
-P [602] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() >>
-S [603] ->
-Q [604] << RxOKAY() and PB_DURATION_A() and PRIME_RATE()
+P [604] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() >>
+S [605] ->
+Q [606] << RxOKAY() and PB_DURATION_A() and PRIME_RATE()
                and ((PumpingMode::Priming) = PUMPING_MODE()) >>
 ``` -/
 theorem «rxpri.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -874,9 +874,9 @@ theorem «rxpri.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::rxpri.6
 By: SendDataPort
-P [604] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and MODE_OUT() >>
-S [605] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [606] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and MODE_OUT() >>
+S [607] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «rxpri.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << rxpri_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -946,9 +946,9 @@ theorem «rxpri.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::rxpri.6
 By: SendDataPort
-P [604] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and MODE_OUT() >>
-S [605] ->
-Q [525] << PRIME_RATE() and PB_DURATION_A() >>
+P [606] << RxOKAY() and PB_DURATION_A() and PRIME_RATE() and MODE_OUT() >>
+S [607] ->
+Q [527] << PRIME_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «rxpri.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << rxpri_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -1012,7 +1012,7 @@ theorem «rxpri.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::prd_end_priming.1
 By: Accept
-P [525] << (PRIME_RATE() and PB_DURATION_A())
+P [527] << (PRIME_RATE() and PB_DURATION_A())
            and (end_priming@now and (exists v~Item that
                                        v in I[[end_priming::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(Priming) ., now are
@@ -1033,8 +1033,8 @@ P [525] << (PRIME_RATE() and PB_DURATION_A())
                                                                            v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                >>
-S [615] ->
-Q [616] << PRIME_RATE() and PB_DURATION_A() and end_priming@now >>
+S [617] ->
+Q [618] << PRIME_RATE() and PB_DURATION_A() and end_priming@now >>
 ``` -/
 theorem «prd_end_priming.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << prd_end_priming_1_1 : begin_infusion,begin_priming,end_priming,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,Priming~Occurrence :
@@ -1099,9 +1099,9 @@ theorem «prd_end_priming.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::prd_end_priming.2
 By: Assignment
-P [616] << PRIME_RATE() and PB_DURATION_A() and end_priming@now >>
-S [618] ->
-Q [619] << PB_DURATION_A() and (LastAction::EndPriming) = LastAction::EndPriming >>
+P [618] << PRIME_RATE() and PB_DURATION_A() and end_priming@now >>
+S [620] ->
+Q [621] << PB_DURATION_A() and (LastAction::EndPriming) = LastAction::EndPriming >>
 ``` -/
 theorem «prd_end_priming.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << prd_end_priming_2_1 : begin_infusion,end_priming,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -1158,9 +1158,9 @@ theorem «prd_end_priming.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::prd_end_priming.3
 By: Assignment
-P [619] << PB_DURATION_A() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
-S [621] ->
-Q [622] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [621] << PB_DURATION_A() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
+S [623] ->
+Q [624] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «prd_end_priming.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << prd_end_priming_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -1244,9 +1244,9 @@ theorem «prd_end_priming.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::prd_end_priming.4
 By: SendDataPort
-P [622] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [623] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [624] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [625] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «prd_end_priming.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << prd_end_priming_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -1331,9 +1331,9 @@ theorem «prd_end_priming.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::prd_end_priming.4
 By: SendDataPort
-P [622] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [623] ->
-Q [624] << HALT() and PB_DURATION_A() >>
+P [624] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [625] ->
+Q [626] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «prd_end_priming.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << prd_end_priming_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -1406,9 +1406,9 @@ theorem «prd_end_priming.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::prd_end_priming.5
 By: Assignment
-P [624] << HALT() and PB_DURATION_A() >>
-S [625] ->
-Q [626] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [626] << HALT() and PB_DURATION_A() >>
+S [627] ->
+Q [628] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «prd_end_priming.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << prd_end_priming_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -1487,9 +1487,9 @@ theorem «prd_end_priming.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::prd_end_priming.6
 By: SendDataPort
-P [626] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [627] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [628] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [629] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «prd_end_priming.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << prd_end_priming_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -1560,9 +1560,9 @@ theorem «prd_end_priming.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::prd_end_priming.6
 By: SendDataPort
-P [626] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [627] ->
-Q [527] << HALT() and PB_DURATION_A() >>
+P [628] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [629] ->
+Q [529] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «prd_end_priming.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << prd_end_priming_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -1628,7 +1628,7 @@ theorem «prd_end_priming.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::prd_timeout.1
 By: Assignment
-P [525] << (PRIME_RATE() and PB_DURATION_A())
+P [527] << (PRIME_RATE() and PB_DURATION_A())
            and TimedOut({begin_priming},6.0,now)
            and (forall u~Instant in birth(Priming) ., now are
                   not ((end_priming@u and (exists v~Item that
@@ -1648,8 +1648,8 @@ P [525] << (PRIME_RATE() and PB_DURATION_A())
                                                                            v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                >>
-S [637] ->
-Q [638] << PB_DURATION_A() and (LastAction::EndPriming) = LastAction::EndPriming >>
+S [639] ->
+Q [640] << PB_DURATION_A() and (LastAction::EndPriming) = LastAction::EndPriming >>
 ``` -/
 theorem «prd_timeout.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << prd_timeout_1_1 : begin_infusion,begin_priming,end_priming,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,Priming~Occurrence :
@@ -1712,9 +1712,9 @@ theorem «prd_timeout.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::prd_timeout.2
 By: Assignment
-P [638] << PB_DURATION_A() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
-S [640] ->
-Q [641] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [640] << PB_DURATION_A() and I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
+S [642] ->
+Q [643] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «prd_timeout.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << prd_timeout_2_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -1798,9 +1798,9 @@ theorem «prd_timeout.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::prd_timeout.3
 By: SendDataPort
-P [641] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [642] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [643] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [644] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «prd_timeout.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << prd_timeout_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -1885,9 +1885,9 @@ theorem «prd_timeout.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::prd_timeout.3
 By: SendDataPort
-P [641] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [642] ->
-Q [643] << HALT() and PB_DURATION_A() >>
+P [643] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [644] ->
+Q [645] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «prd_timeout.3.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << prd_timeout_3_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -1960,9 +1960,9 @@ theorem «prd_timeout.3.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::prd_timeout.4
 By: Assignment
-P [643] << HALT() and PB_DURATION_A() >>
-S [644] ->
-Q [645] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [645] << HALT() and PB_DURATION_A() >>
+S [646] ->
+Q [647] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «prd_timeout.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << prd_timeout_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -2041,9 +2041,9 @@ theorem «prd_timeout.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::prd_timeout.5
 By: SendDataPort
-P [645] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [646] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [647] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [648] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «prd_timeout.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << prd_timeout_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -2114,9 +2114,9 @@ theorem «prd_timeout.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::prd_timeout.5
 By: SendDataPort
-P [645] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [646] ->
-Q [527] << HALT() and PB_DURATION_A() >>
+P [647] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [648] ->
+Q [529] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «prd_timeout.5.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << prd_timeout_5_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -2182,7 +2182,7 @@ theorem «prd_timeout.5.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pri.1
 By: Accept
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (begin_priming@now and (exists v~Item that
                                          v in I[[begin_priming::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForStart) ., now are
@@ -2216,8 +2216,8 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [656] ->
-Q [657] << HALT() and PB_DURATION_A() and begin_priming@now >>
+S [658] ->
+Q [659] << HALT() and PB_DURATION_A() and begin_priming@now >>
 ``` -/
 theorem «pri.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pri_1_1 : begin_infusion,begin_priming,begin_flushing,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,WaitForStart~Occurrence :
@@ -2286,9 +2286,9 @@ theorem «pri.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pri.2
 By: Assignment
-P [657] << HALT() and PB_DURATION_A() and begin_priming@now >>
-S [658] ->
-Q [659] << begin_priming@now and PB_DURATION_A() and (LastAction::StartPriming) =
+P [659] << HALT() and PB_DURATION_A() and begin_priming@now >>
+S [660] ->
+Q [661] << begin_priming@now and PB_DURATION_A() and (LastAction::StartPriming) =
                LastAction::StartPriming >>
 ``` -/
 theorem «pri.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -2341,17 +2341,17 @@ theorem «pri.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate]>> for assignment (Assignment, wp) in pri.3
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := props.Prime_Rate]>> for assignment (Assignment, wp) in pri.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::pri.3
 By: Assignment
-P [659] << begin_priming@now and PB_DURATION_A() and I[[Rate_Controller::la,now]] =
+P [661] << begin_priming@now and PB_DURATION_A() and I[[Rate_Controller::la,now]] =
                LastAction::StartPriming >>
-S [661] ->
-Q [662] << PRIME_RATE() and PB_DURATION_A() and ((1 / 6000000) = PUMP_RATE()) >>
+S [663] ->
+Q [664] << PRIME_RATE() and PB_DURATION_A() and ((1 / 6000000) = PUMP_RATE()) >>
 ``` -/
 theorem «pri.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pri_3_1 : begin_infusion,begin_priming,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -2435,9 +2435,9 @@ theorem «pri.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pri.4
 By: SendDataPort
-P [662] << PRIME_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [663] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [664] << PRIME_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [665] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «pri.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pri_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -2521,9 +2521,9 @@ theorem «pri.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pri.4
 By: SendDataPort
-P [662] << PRIME_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [663] ->
-Q [664] << PRIME_RATE() and PB_DURATION_A() >>
+P [664] << PRIME_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [665] ->
+Q [666] << PRIME_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «pri.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pri_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -2594,9 +2594,9 @@ theorem «pri.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pri.5
 By: Assignment
-P [664] << PRIME_RATE() and PB_DURATION_A() >>
-S [665] ->
-Q [666] << PRIME_RATE() and PB_DURATION_A() and ((PumpingMode::Priming) = PUMPING_MODE()) >>
+P [666] << PRIME_RATE() and PB_DURATION_A() >>
+S [667] ->
+Q [668] << PRIME_RATE() and PB_DURATION_A() and ((PumpingMode::Priming) = PUMPING_MODE()) >>
 ``` -/
 theorem «pri.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pri_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -2673,9 +2673,9 @@ theorem «pri.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pri.6
 By: SendDataPort
-P [666] << PRIME_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [667] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [668] << PRIME_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [669] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «pri.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pri_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -2745,9 +2745,9 @@ theorem «pri.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pri.6
 By: SendDataPort
-P [666] << PRIME_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [667] ->
-Q [525] << PRIME_RATE() and PB_DURATION_A() >>
+P [668] << PRIME_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [669] ->
+Q [527] << PRIME_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «pri.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pri_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -2811,7 +2811,7 @@ theorem «pri.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::sap.1
 By: Accept
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (begin_infusion@now and (exists v~Item that
                                           v in I[[begin_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForStart) ., now are
@@ -2845,8 +2845,8 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [677] ->
-Q [678] << HALT() and PB_DURATION_A() and begin_infusion@now >>
+S [679] ->
+Q [680] << HALT() and PB_DURATION_A() and begin_infusion@now >>
 ``` -/
 theorem «sap.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << sap_1_1 : begin_infusion,begin_priming,begin_flushing,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,WaitForStart~Occurrence :
@@ -2915,9 +2915,9 @@ theorem «sap.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::sap.2
 By: Assignment
-P [678] << HALT() and PB_DURATION_A() and begin_infusion@now >>
-S [679] ->
-Q [680] << (LastAction::StartButton) = LastAction::StartButton and RxOKAY() and PB_DURATION_A() >>
+P [680] << HALT() and PB_DURATION_A() and begin_infusion@now >>
+S [681] ->
+Q [682] << (LastAction::StartButton) = LastAction::StartButton and RxOKAY() and PB_DURATION_A() >>
 ``` -/
 theorem «sap.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << sap_2_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -2976,10 +2976,10 @@ theorem «sap.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::sap.3
 By: Assignment
-P [680] << I[[Rate_Controller::la,now]] = LastAction::StartButton and RxOKAY()
+P [682] << I[[Rate_Controller::la,now]] = LastAction::StartButton and RxOKAY()
                and PB_DURATION_A() >>
-S [682] ->
-Q [683] << BASAL_RATE_A() and PB_DURATION_A() and (realOf(I[[basal_rate::itm::value,now]]) =
+S [684] ->
+Q [685] << BASAL_RATE_A() and PB_DURATION_A() and (realOf(I[[basal_rate::itm::value,now]]) =
                PUMP_RATE()) >>
 ``` -/
 theorem «sap.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -3065,9 +3065,9 @@ theorem «sap.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::sap.4
 By: SendDataPort
-P [683] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
-S [684] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [685] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+S [686] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «sap.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << sap_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -3152,9 +3152,9 @@ theorem «sap.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::sap.4
 By: SendDataPort
-P [683] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
-S [684] ->
-Q [685] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [685] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+S [686] ->
+Q [687] << BASAL_RATE_A() and PB_DURATION_A() >>
 ``` -/
 theorem «sap.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << sap_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -3227,9 +3227,9 @@ theorem «sap.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::sap.5
 By: Assignment
-P [685] << BASAL_RATE_A() and PB_DURATION_A() >>
-S [686] ->
-Q [687] << BASAL_RATE_A() and PB_DURATION_A() and ((PumpingMode::Basal) = PUMPING_MODE()) >>
+P [687] << BASAL_RATE_A() and PB_DURATION_A() >>
+S [688] ->
+Q [689] << BASAL_RATE_A() and PB_DURATION_A() and ((PumpingMode::Basal) = PUMPING_MODE()) >>
 ``` -/
 theorem «sap.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << sap_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -3308,9 +3308,9 @@ theorem «sap.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::sap.6
 By: SendDataPort
-P [687] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
-S [688] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [689] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+S [690] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «sap.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << sap_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -3381,9 +3381,9 @@ theorem «sap.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::sap.6
 By: SendDataPort
-P [687] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
-S [688] ->
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [689] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+S [690] ->
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ``` -/
 theorem «sap.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << sap_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -3449,7 +3449,7 @@ theorem «sap.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::patient_button.1
 By: Accept
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (patient_request_not_too_soon@now and (exists v~Item that
                  v in I[[patient_request_not_too_soon::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -3487,8 +3487,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [698] ->
-Q [699] << BASAL_RATE_A() and PB_DURATION_A() and patient_request_not_too_soon@now >>
+S [700] ->
+Q [701] << BASAL_RATE_A() and PB_DURATION_A() and patient_request_not_too_soon@now >>
 ``` -/
 theorem «patient_button.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << patient_button_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,cp_clinician_request_bolus,cp_bolus_duration,at_max_drug_per_hour,network_KVO_rate,PumpBasalRate~Occurrence :
@@ -3562,9 +3562,9 @@ theorem «patient_button.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::patient_button.2
 By: Assignment
-P [699] << BASAL_RATE_A() and PB_DURATION_A() and patient_request_not_too_soon@now >>
-S [701] ->
-Q [702] << (LastAction::PatientButton) = LastAction::PatientButton and PB_DURATION_A() >>
+P [701] << BASAL_RATE_A() and PB_DURATION_A() and patient_request_not_too_soon@now >>
+S [703] ->
+Q [704] << (LastAction::PatientButton) = LastAction::PatientButton and PB_DURATION_A() >>
 ``` -/
 theorem «patient_button.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << patient_button_2_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -3616,16 +3616,16 @@ theorem «patient_button.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := if patient_bolus_rate.itm.value + basal_rate.itm.value - iPCA_Properties::Max_Rate <= 0.0 [SI::mL/SI::h] ? patient_bolus_rate.itm.value + basal_rate.itm.value else iPCA_Properties::Max_Rate]>> for assignment (Assignment, wp) in patient_button.3
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := if patient_bolus_rate.itm.value + basal_rate.itm.value - props.Max_Rate <= 0.0 [SI::mL/SI::h] ? patient_bolus_rate.itm.value + basal_rate.itm.value else props.Max_Rate]>> for assignment (Assignment, wp) in patient_button.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::patient_button.3
 By: Assignment
-P [702] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and PB_DURATION_A() >>
-S [704] ->
-Q [707] << PB_RATE() and PB_DURATION_A() and ((if (realOf(I[[patient_bolus_rate::itm::value,now]]) +
+P [704] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and PB_DURATION_A() >>
+S [706] ->
+Q [709] << PB_RATE() and PB_DURATION_A() and ((if (realOf(I[[patient_bolus_rate::itm::value,now]]) +
                realOf(I[[basal_rate::itm::value,now]])) - (1 / 6000000) <= 0
                then realOf(I[[patient_bolus_rate::itm::value,now]]) +
                realOf(I[[basal_rate::itm::value,now]]) else (1 / 6000000)) = PUMP_RATE()) >>
@@ -3718,9 +3718,9 @@ theorem «patient_button.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::patient_button.4
 By: SendDataPort
-P [707] << PB_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [708] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [709] << PB_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [710] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «patient_button.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << patient_button_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -3804,9 +3804,9 @@ theorem «patient_button.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::patient_button.4
 By: SendDataPort
-P [707] << PB_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [708] ->
-Q [709] << PB_RATE() and PB_DURATION_A() >>
+P [709] << PB_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [710] ->
+Q [711] << PB_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «patient_button.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << patient_button_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -3877,9 +3877,9 @@ theorem «patient_button.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::patient_button.5
 By: Assignment
-P [709] << PB_RATE() and PB_DURATION_A() >>
-S [710] ->
-Q [711] << PB_RATE() and PB_DURATION_A() and ((PumpingMode::Patient_Bolus) = PUMPING_MODE()) >>
+P [711] << PB_RATE() and PB_DURATION_A() >>
+S [712] ->
+Q [713] << PB_RATE() and PB_DURATION_A() and ((PumpingMode::Patient_Bolus) = PUMPING_MODE()) >>
 ``` -/
 theorem «patient_button.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << patient_button_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -3956,9 +3956,9 @@ theorem «patient_button.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::patient_button.6
 By: SendDataPort
-P [711] << PB_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [712] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [713] << PB_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [714] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «patient_button.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << patient_button_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -4028,9 +4028,9 @@ theorem «patient_button.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::patient_button.6
 By: SendDataPort
-P [711] << PB_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [712] ->
-Q [531] << PB_RATE() and PB_DURATION_A() >>
+P [713] << PB_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [714] ->
+Q [533] << PB_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «patient_button.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << patient_button_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -4094,7 +4094,7 @@ theorem «patient_button.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::vtbi_delivered.1
 By: Assignment
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and
           TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,now]]),now)
            and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
@@ -4117,8 +4117,8 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [722] ->
-Q [723] << (LastAction::ResumeBasal) = LastAction::ResumeBasal and PB_DURATION_A() >>
+S [724] ->
+Q [725] << (LastAction::ResumeBasal) = LastAction::ResumeBasal and PB_DURATION_A() >>
 ``` -/
 theorem «vtbi_delivered.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << vtbi_delivered_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,PumpPatientButtonVTBI~Occurrence :
@@ -4184,9 +4184,9 @@ theorem «vtbi_delivered.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::vtbi_delivered.2
 By: Assignment
-P [723] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and PB_DURATION_A() >>
-S [725] ->
-Q [726] << BASAL_RATE_A() and PB_DURATION_A() and (realOf(I[[basal_rate::itm::value,now]]) =
+P [725] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and PB_DURATION_A() >>
+S [727] ->
+Q [728] << BASAL_RATE_A() and PB_DURATION_A() and (realOf(I[[basal_rate::itm::value,now]]) =
                PUMP_RATE()) >>
 ``` -/
 theorem «vtbi_delivered.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -4272,9 +4272,9 @@ theorem «vtbi_delivered.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::vtbi_delivered.3
 By: SendDataPort
-P [726] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
-S [727] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [728] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+S [729] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «vtbi_delivered.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << vtbi_delivered_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -4359,9 +4359,9 @@ theorem «vtbi_delivered.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::vtbi_delivered.3
 By: SendDataPort
-P [726] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
-S [727] ->
-Q [728] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [728] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+S [729] ->
+Q [730] << BASAL_RATE_A() and PB_DURATION_A() >>
 ``` -/
 theorem «vtbi_delivered.3.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << vtbi_delivered_3_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -4434,9 +4434,9 @@ theorem «vtbi_delivered.3.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::vtbi_delivered.4
 By: Assignment
-P [728] << BASAL_RATE_A() and PB_DURATION_A() >>
-S [729] ->
-Q [730] << BASAL_RATE_A() and PB_DURATION_A() and ((PumpingMode::Basal) = PUMPING_MODE()) >>
+P [730] << BASAL_RATE_A() and PB_DURATION_A() >>
+S [731] ->
+Q [732] << BASAL_RATE_A() and PB_DURATION_A() and ((PumpingMode::Basal) = PUMPING_MODE()) >>
 ``` -/
 theorem «vtbi_delivered.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << vtbi_delivered_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -4515,9 +4515,9 @@ theorem «vtbi_delivered.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::vtbi_delivered.5
 By: SendDataPort
-P [730] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
-S [731] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [732] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+S [733] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «vtbi_delivered.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << vtbi_delivered_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -4588,9 +4588,9 @@ theorem «vtbi_delivered.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::vtbi_delivered.5
 By: SendDataPort
-P [730] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
-S [731] ->
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [732] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+S [733] ->
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ``` -/
 theorem «vtbi_delivered.5.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << vtbi_delivered_5_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -4656,7 +4656,7 @@ theorem «vtbi_delivered.5.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::choose_duration.1
 By: Accept
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (cp_bolus_duration@now and (exists v~Item that
                                              v in
                                               I[[cp_bolus_duration::incomingBuffer::elements,now]]))
@@ -4695,8 +4695,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [741] ->
-Q [742] << BASAL_RATE_A() and PB_DURATION_A() and cp_bolus_duration@now >>
+S [743] ->
+Q [744] << BASAL_RATE_A() and PB_DURATION_A() and cp_bolus_duration@now >>
 ``` -/
 theorem «choose_duration.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << choose_duration_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,cp_clinician_request_bolus,cp_bolus_duration,at_max_drug_per_hour,network_KVO_rate,PumpBasalRate~Occurrence :
@@ -4769,9 +4769,9 @@ theorem «choose_duration.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::choose_duration.2
 By: Assignment
-P [742] << BASAL_RATE_A() and PB_DURATION_A() and cp_bolus_duration@now >>
-S [744] ->
-Q [745] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [744] << BASAL_RATE_A() and PB_DURATION_A() and cp_bolus_duration@now >>
+S [746] ->
+Q [747] << BASAL_RATE_A() and PB_DURATION_A() >>
 ``` -/
 theorem «choose_duration.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << choose_duration_2_1 : begin_infusion,patient_request_not_too_soon,cp_bolus_duration,at_max_drug_per_hour~Occurrence :
@@ -4831,7 +4831,7 @@ theorem «choose_duration.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::square_request.1
 By: Accept
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (cp_clinician_request_bolus@now and (exists v~Item that
                  v in I[[cp_clinician_request_bolus::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -4869,8 +4869,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [755] ->
-Q [756] << BASAL_RATE_A() and PB_DURATION_A() and cp_clinician_request_bolus@now >>
+S [757] ->
+Q [758] << BASAL_RATE_A() and PB_DURATION_A() and cp_clinician_request_bolus@now >>
 ``` -/
 theorem «square_request.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_request_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,cp_clinician_request_bolus,cp_bolus_duration,at_max_drug_per_hour,network_KVO_rate,PumpBasalRate~Occurrence :
@@ -4944,9 +4944,9 @@ theorem «square_request.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::square_request
 By: reduce succession
-P [756] << BASAL_RATE_A() and PB_DURATION_A() and cp_clinician_request_bolus@now >>
-S [758] ->
-Q [533] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [758] << BASAL_RATE_A() and PB_DURATION_A() and cp_clinician_request_bolus@now >>
+S [760] ->
+Q [535] << BASAL_RATE_A() and PB_DURATION_A() >>
 ``` -/
 theorem «square_request.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_request_2 : begin_infusion,patient_request_not_too_soon,cp_clinician_request_bolus,at_max_drug_per_hour~Occurrence :
@@ -5006,13 +5006,13 @@ theorem «square_request.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::square_refused.1
 By: SendEventPort
-P [533] << (BASAL_RATE_A() and PB_DURATION_A())
+P [535] << (BASAL_RATE_A() and PB_DURATION_A())
            and (((realOf(I[[Rate_Controller::square_duration,now]]) <= 0.0)
                or (realOf(I[[Rate_Controller::square_duration,now]]) <
                realOf(I[[minimum_time_between_bolus::itm::value,now]])))
                or (realOf(I[[Rate_Controller::square_duration,now]]) > 21600)) >>
-S [769] ->
-Q [471] << not BOLUS_DURATION_IN_LIMITS() >>
+S [771] ->
+Q [472] << not BOLUS_DURATION_IN_LIMITS() >>
 ``` -/
 theorem «square_refused.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_refused_1_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -5090,15 +5090,15 @@ theorem «square_refused.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::square_refused.1
 By: SendEventPort
-P [533] << ((BASAL_RATE_A() and PB_DURATION_A()) and
+P [535] << ((BASAL_RATE_A() and PB_DURATION_A()) and
                (((realOf(I[[Rate_Controller::square_duration,now]]) <= 0.0)
                or (realOf(I[[Rate_Controller::square_duration,now]]) <
                realOf(I[[minimum_time_between_bolus::itm::value,now]])))
                or (realOf(I[[Rate_Controller::square_duration,now]]) > 21600)))
            and bolus_refused@now
            and Occurs(bolus_refused,now) >>
-S [769] ->
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+S [771] ->
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ``` -/
 theorem «square_refused.1.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_refused_1_2 : begin_infusion,patient_request_not_too_soon,bolus_refused,at_max_drug_per_hour~Occurrence :
@@ -5163,13 +5163,13 @@ theorem «square_refused.1.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::square_bolus.1
 By: Assignment
-P [533] << (BASAL_RATE_A() and PB_DURATION_A())
+P [535] << (BASAL_RATE_A() and PB_DURATION_A())
            and (((realOf(I[[Rate_Controller::square_duration,now]]) > 0.0)
                and (realOf(I[[Rate_Controller::square_duration,now]]) >=
                realOf(I[[minimum_time_between_bolus::itm::value,now]])))
                and (realOf(I[[Rate_Controller::square_duration,now]]) <= 21600)) >>
-S [781] ->
-Q [782] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [783] ->
+Q [784] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ``` -/
 theorem «square_bolus.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_bolus_1_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -5246,9 +5246,9 @@ theorem «square_bolus.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::square_bolus.2
 By: Assignment
-P [782] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
-S [783] ->
-Q [784] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+P [784] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [785] ->
+Q [786] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ``` -/
 theorem «square_bolus.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_bolus_2_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -5314,9 +5314,9 @@ theorem «square_bolus.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::square_bolus.3
 By: Assignment
-P [784] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
-S [785] ->
-Q [786] << (LastAction::StartSquareBolus) = LastAction::StartSquareBolus and PB_DURATION_A()
+P [786] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [787] ->
+Q [788] << (LastAction::StartSquareBolus) = LastAction::StartSquareBolus and PB_DURATION_A()
                and BOLUS_DURATION_IN_LIMITS() >>
 ``` -/
 theorem «square_bolus.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -5377,17 +5377,17 @@ theorem «square_bolus.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := if vtbi.itm.value / square_duration + basal_rate.itm.value - iPCA_Properties::Max_Rate <= 0.0 [SI::mL/SI::h] ? vtbi.itm.value / square_duration + basal_rate.itm.value else iPCA_Properties::Max_Rate]>> for assignment (Assignment, wp) in square_bolus.4
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := if vtbi.itm.value / square_duration + basal_rate.itm.value - props.Max_Rate <= 0.0 [SI::mL/SI::h] ? vtbi.itm.value / square_duration + basal_rate.itm.value else props.Max_Rate]>> for assignment (Assignment, wp) in square_bolus.4
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::square_bolus.4
 By: Assignment
-P [786] << I[[Rate_Controller::la,now]] = LastAction::StartSquareBolus and PB_DURATION_A()
+P [788] << I[[Rate_Controller::la,now]] = LastAction::StartSquareBolus and PB_DURATION_A()
                and BOLUS_DURATION_IN_LIMITS() >>
-S [789] ->
-Q [792] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
+S [791] ->
+Q [794] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
                and ((if ((realOf(I[[vtbi::itm::value,now]]) /
                realOf(I[[Rate_Controller::square_duration,now]])) +
                realOf(I[[basal_rate::itm::value,now]])) - (1 / 6000000) <= 0
@@ -5496,9 +5496,9 @@ theorem «square_bolus.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::square_bolus.5
 By: SendDataPort
-P [792] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
-S [794] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [794] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
+S [796] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «square_bolus.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_bolus_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -5589,9 +5589,9 @@ theorem «square_bolus.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::square_bolus.5
 By: SendDataPort
-P [792] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
-S [794] ->
-Q [795] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+P [794] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
+S [796] ->
+Q [797] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ``` -/
 theorem «square_bolus.5.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_bolus_5_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -5675,9 +5675,9 @@ theorem «square_bolus.5.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::square_bolus.6
 By: Assignment
-P [795] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
-S [797] ->
-Q [798] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
+P [797] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [799] ->
+Q [800] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
                and ((PumpingMode::Clinician_Bolus) = PUMPING_MODE()) >>
 ``` -/
 theorem «square_bolus.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -5767,9 +5767,9 @@ theorem «square_bolus.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::square_bolus.7
 By: SendDataPort
-P [798] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
-S [800] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [800] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
+S [802] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «square_bolus.7.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_bolus_7_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -5845,9 +5845,9 @@ theorem «square_bolus.7.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::square_bolus.7
 By: SendDataPort
-P [798] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
-S [800] ->
-Q [535] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+P [800] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
+S [802] ->
+Q [537] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ``` -/
 theorem «square_bolus.7.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_bolus_7_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -5923,7 +5923,7 @@ theorem «square_bolus.7.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::square_delivered.1
 By: Assignment
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and ElapsedSince(PumpCCBRate,realOf(I[[Rate_Controller::square_remaining,now]]),now)
            and (forall u~Instant in birth(PumpCCBRate) ., now are
                   not (ElapsedSince(PumpCCBRate,realOf(I[[Rate_Controller::square_remaining,u]]),u)
@@ -5948,8 +5948,8 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [810] ->
-Q [811] << (LastAction::ResumeBasal) = LastAction::ResumeBasal and PB_DURATION_A() >>
+S [812] ->
+Q [813] << (LastAction::ResumeBasal) = LastAction::ResumeBasal and PB_DURATION_A() >>
 ``` -/
 theorem «square_delivered.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_delivered_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,PumpCCBRate~Occurrence :
@@ -6023,9 +6023,9 @@ theorem «square_delivered.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::square_delivered.2
 By: Assignment
-P [811] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and PB_DURATION_A() >>
-S [813] ->
-Q [814] << BASAL_RATE_A() and PB_DURATION_A() and (realOf(I[[basal_rate::itm::value,now]]) =
+P [813] << I[[Rate_Controller::la,now]] = LastAction::ResumeBasal and PB_DURATION_A() >>
+S [815] ->
+Q [816] << BASAL_RATE_A() and PB_DURATION_A() and (realOf(I[[basal_rate::itm::value,now]]) =
                PUMP_RATE()) >>
 ``` -/
 theorem «square_delivered.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -6111,9 +6111,9 @@ theorem «square_delivered.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::square_delivered.3
 By: SendDataPort
-P [814] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
-S [815] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [816] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+S [817] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «square_delivered.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_delivered_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -6198,9 +6198,9 @@ theorem «square_delivered.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::square_delivered.3
 By: SendDataPort
-P [814] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
-S [815] ->
-Q [816] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [816] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+S [817] ->
+Q [818] << BASAL_RATE_A() and PB_DURATION_A() >>
 ``` -/
 theorem «square_delivered.3.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_delivered_3_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -6273,9 +6273,9 @@ theorem «square_delivered.3.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::square_delivered.4
 By: Assignment
-P [816] << BASAL_RATE_A() and PB_DURATION_A() >>
-S [817] ->
-Q [818] << BASAL_RATE_A() and PB_DURATION_A() and ((PumpingMode::Basal) = PUMPING_MODE()) >>
+P [818] << BASAL_RATE_A() and PB_DURATION_A() >>
+S [819] ->
+Q [820] << BASAL_RATE_A() and PB_DURATION_A() and ((PumpingMode::Basal) = PUMPING_MODE()) >>
 ``` -/
 theorem «square_delivered.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_delivered_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -6354,9 +6354,9 @@ theorem «square_delivered.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::square_delivered.5
 By: SendDataPort
-P [818] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
-S [819] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [820] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+S [821] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «square_delivered.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_delivered_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -6427,9 +6427,9 @@ theorem «square_delivered.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::square_delivered.5
 By: SendDataPort
-P [818] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
-S [819] ->
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [820] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+S [821] ->
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ``` -/
 theorem «square_delivered.5.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << square_delivered_5_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -6495,7 +6495,7 @@ theorem «square_delivered.5.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::pb_square.1
 By: Accept
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (patient_request_not_too_soon@now and (exists v~Item that
                  v in I[[patient_request_not_too_soon::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpCCBRate) ., now are
@@ -6521,8 +6521,8 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [829] ->
-Q [830] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
+S [831] ->
+Q [832] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
                and patient_request_not_too_soon@now >>
 ``` -/
 theorem «pb_square.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -6605,10 +6605,10 @@ theorem «pb_square.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pb_square.2
 By: Assignment
-P [830] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
+P [832] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
                and patient_request_not_too_soon@now >>
-S [833] ->
-Q [835] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [835] ->
+Q [837] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ``` -/
 theorem «pb_square.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pb_square_2_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -6676,9 +6676,9 @@ theorem «pb_square.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pb_square.3
 By: Assignment
-P [835] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
-S [836] ->
-Q [837] << (LastAction::PatientButton) = LastAction::PatientButton and PB_DURATION_A()
+P [837] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [838] ->
+Q [839] << (LastAction::PatientButton) = LastAction::PatientButton and PB_DURATION_A()
                and BOLUS_DURATION_IN_LIMITS() >>
 ``` -/
 theorem «pb_square.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -6739,17 +6739,17 @@ theorem «pb_square.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := if patient_bolus_rate.itm.value + basal_rate.itm.value - iPCA_Properties::Max_Rate <= 0.0 [SI::mL/SI::h] ? patient_bolus_rate.itm.value + basal_rate.itm.value else iPCA_Properties::Max_Rate]>> for assignment (Assignment, wp) in pb_square.4
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := if patient_bolus_rate.itm.value + basal_rate.itm.value - props.Max_Rate <= 0.0 [SI::mL/SI::h] ? patient_bolus_rate.itm.value + basal_rate.itm.value else props.Max_Rate]>> for assignment (Assignment, wp) in pb_square.4
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::pb_square.4
 By: Assignment
-P [837] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and PB_DURATION_A()
+P [839] << I[[Rate_Controller::la,now]] = LastAction::PatientButton and PB_DURATION_A()
                and BOLUS_DURATION_IN_LIMITS() >>
-S [840] ->
-Q [843] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
+S [842] ->
+Q [845] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
                and ((if (realOf(I[[patient_bolus_rate::itm::value,now]]) +
                realOf(I[[basal_rate::itm::value,now]])) - (1 / 6000000) <= 0
                then realOf(I[[patient_bolus_rate::itm::value,now]]) +
@@ -6853,9 +6853,9 @@ theorem «pb_square.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pb_square.5
 By: SendDataPort
-P [843] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
-S [845] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [845] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
+S [847] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «pb_square.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pb_square_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -6945,9 +6945,9 @@ theorem «pb_square.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pb_square.5
 By: SendDataPort
-P [843] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
-S [845] ->
-Q [846] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+P [845] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
+S [847] ->
+Q [848] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ``` -/
 theorem «pb_square.5.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pb_square_5_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -7029,9 +7029,9 @@ theorem «pb_square.5.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pb_square.6
 By: Assignment
-P [846] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
-S [848] ->
-Q [849] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
+P [848] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [850] ->
+Q [851] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
                and ((PumpingMode::Patient_Bolus) = PUMPING_MODE()) >>
 ``` -/
 theorem «pb_square.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -7119,9 +7119,9 @@ theorem «pb_square.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pb_square.7
 By: SendDataPort
-P [849] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
-S [851] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [851] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
+S [853] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «pb_square.7.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pb_square_7_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -7196,9 +7196,9 @@ theorem «pb_square.7.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pb_square.7
 By: SendDataPort
-P [849] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
-S [851] ->
-Q [538] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+P [851] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
+S [853] ->
+Q [540] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ``` -/
 theorem «pb_square.7.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pb_square_7_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -7272,7 +7272,7 @@ theorem «pb_square.7.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::pb_square_delivered.1
 By: Assignment
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and
           TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,now]]),now)
            and (forall u~Instant in birth(ButtonDuringSquare) ., now are
@@ -7295,8 +7295,8 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [861] ->
-Q [862] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [863] ->
+Q [864] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ``` -/
 theorem «pb_square_delivered.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pb_square_delivered_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,ButtonDuringSquare~Occurrence :
@@ -7372,9 +7372,9 @@ theorem «pb_square_delivered.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Pro
 ```
 From: Rate_Controller.i::pb_square_delivered.2
 By: Assignment
-P [862] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
-S [863] ->
-Q [864] << (LastAction::ResumeSquareBolus) = LastAction::ResumeSquareBolus and PB_DURATION_A()
+P [864] << PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [865] ->
+Q [866] << (LastAction::ResumeSquareBolus) = LastAction::ResumeSquareBolus and PB_DURATION_A()
                and BOLUS_DURATION_IN_LIMITS() >>
 ``` -/
 theorem «pb_square_delivered.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -7435,17 +7435,17 @@ theorem «pb_square_delivered.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Pro
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := if vtbi.itm.value / square_duration + basal_rate.itm.value - iPCA_Properties::Max_Rate <= 0.0 [SI::mL/SI::h] ? vtbi.itm.value / square_duration + basal_rate.itm.value else iPCA_Properties::Max_Rate]>> for assignment (Assignment, wp) in pb_square_delivered.3
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := if vtbi.itm.value / square_duration + basal_rate.itm.value - props.Max_Rate <= 0.0 [SI::mL/SI::h] ? vtbi.itm.value / square_duration + basal_rate.itm.value else props.Max_Rate]>> for assignment (Assignment, wp) in pb_square_delivered.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::pb_square_delivered.3
 By: Assignment
-P [864] << I[[Rate_Controller::la,now]] = LastAction::ResumeSquareBolus and PB_DURATION_A()
+P [866] << I[[Rate_Controller::la,now]] = LastAction::ResumeSquareBolus and PB_DURATION_A()
                and BOLUS_DURATION_IN_LIMITS() >>
-S [867] ->
-Q [870] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
+S [869] ->
+Q [872] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
                and ((if ((realOf(I[[vtbi::itm::value,now]]) /
                realOf(I[[Rate_Controller::square_duration,now]])) +
                realOf(I[[basal_rate::itm::value,now]])) - (1 / 6000000) <= 0
@@ -7554,9 +7554,9 @@ theorem «pb_square_delivered.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Pro
 ```
 From: Rate_Controller.i::pb_square_delivered.4
 By: SendDataPort
-P [870] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
-S [872] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [872] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
+S [874] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «pb_square_delivered.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pb_square_delivered_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -7647,9 +7647,9 @@ theorem «pb_square_delivered.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Pro
 ```
 From: Rate_Controller.i::pb_square_delivered.4
 By: SendDataPort
-P [870] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
-S [872] ->
-Q [873] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+P [872] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>
+S [874] ->
+Q [875] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ``` -/
 theorem «pb_square_delivered.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pb_square_delivered_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -7733,9 +7733,9 @@ theorem «pb_square_delivered.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Pro
 ```
 From: Rate_Controller.i::pb_square_delivered.5
 By: Assignment
-P [873] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
-S [875] ->
-Q [876] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
+P [875] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+S [877] ->
+Q [878] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS()
                and ((PumpingMode::Clinician_Bolus) = PUMPING_MODE()) >>
 ``` -/
 theorem «pb_square_delivered.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -7825,9 +7825,9 @@ theorem «pb_square_delivered.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Pro
 ```
 From: Rate_Controller.i::pb_square_delivered.6
 By: SendDataPort
-P [876] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
-S [878] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [878] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
+S [880] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «pb_square_delivered.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pb_square_delivered_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -7903,9 +7903,9 @@ theorem «pb_square_delivered.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Pro
 ```
 From: Rate_Controller.i::pb_square_delivered.6
 By: SendDataPort
-P [876] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
-S [878] ->
-Q [535] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+P [878] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>
+S [880] ->
+Q [537] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ``` -/
 theorem «pb_square_delivered.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << pb_square_delivered_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -7981,7 +7981,7 @@ theorem «pb_square_delivered.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Pro
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.1
 By: Accept
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -8005,8 +8005,8 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [888] ->
-Q [889] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [890] ->
+Q [891] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_hw_detected_failure_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,ButtonDuringSquare~Occurrence :
@@ -8078,9 +8078,9 @@ theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.1.1» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.2
 By: Assignment
-P [889] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
-S [891] ->
-Q [892] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [891] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [893] ->
+Q [894] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_hw_detected_failure_2_1 : begin_infusion,hw_detected_failure,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -8138,9 +8138,9 @@ theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.2.1» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.3
 By: Assignment
-P [892] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [894] ->
-Q [895] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [894] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [896] ->
+Q [897] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_hw_detected_failure_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -8225,9 +8225,9 @@ theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.3.1» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.4
 By: SendDataPort
-P [895] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [896] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [897] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [898] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_hw_detected_failure_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -8312,9 +8312,9 @@ theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.4.1» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.4
 By: SendDataPort
-P [895] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [896] ->
-Q [897] << HALT() and PB_DURATION_A() >>
+P [897] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [898] ->
+Q [899] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_hw_detected_failure_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -8387,9 +8387,9 @@ theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.4.2» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.5
 By: Assignment
-P [897] << HALT() and PB_DURATION_A() >>
-S [898] ->
-Q [899] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [899] << HALT() and PB_DURATION_A() >>
+S [900] ->
+Q [901] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_hw_detected_failure_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -8468,9 +8468,9 @@ theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.5.1» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.6
 By: SendDataPort
-P [899] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [900] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [901] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [902] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_hw_detected_failure_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -8541,9 +8541,9 @@ theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.6.1» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure.6
 By: SendDataPort
-P [899] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [900] ->
-Q [545] << HALT() >>
+P [901] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [902] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_hw_detected_failure_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -8607,7 +8607,7 @@ theorem «alarm_halt_ButtonDuringSquare_hw_detected_failure.6.2» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.1
 By: Accept
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(ButtonDuringSquare) ., now are
@@ -8630,8 +8630,8 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [910] ->
-Q [911] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [912] ->
+Q [913] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_stop_pumping_completely_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,ButtonDuringSquare~Occurrence :
@@ -8704,9 +8704,9 @@ theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.1.1» (PATIENT_R
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.2
 By: Assignment
-P [911] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [913] ->
-Q [914] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [913] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [915] ->
+Q [916] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_stop_pumping_completely_2_1 : begin_infusion,stop_pumping_completely,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -8764,9 +8764,9 @@ theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.2.1» (PATIENT_R
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.3
 By: Assignment
-P [914] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [916] ->
-Q [917] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [916] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [918] ->
+Q [919] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_stop_pumping_completely_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -8851,9 +8851,9 @@ theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.3.1» (PATIENT_R
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.4
 By: SendDataPort
-P [917] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [918] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [919] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [920] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_stop_pumping_completely_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -8938,9 +8938,9 @@ theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.4.1» (PATIENT_R
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.4
 By: SendDataPort
-P [917] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [918] ->
-Q [919] << HALT() and PB_DURATION_A() >>
+P [919] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [920] ->
+Q [921] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_stop_pumping_completely_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -9013,9 +9013,9 @@ theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.4.2» (PATIENT_R
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.5
 By: Assignment
-P [919] << HALT() and PB_DURATION_A() >>
-S [920] ->
-Q [921] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [921] << HALT() and PB_DURATION_A() >>
+S [922] ->
+Q [923] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_stop_pumping_completely_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -9094,9 +9094,9 @@ theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.5.1» (PATIENT_R
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.6
 By: SendDataPort
-P [921] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [922] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [923] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [924] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_stop_pumping_completely_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -9167,9 +9167,9 @@ theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.6.1» (PATIENT_R
 ```
 From: Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely.6
 By: SendDataPort
-P [921] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [922] ->
-Q [545] << HALT() >>
+P [923] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [924] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_ButtonDuringSquare_stop_pumping_completely_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -9233,7 +9233,7 @@ theorem «alarm_halt_ButtonDuringSquare_stop_pumping_completely.6.2» (PATIENT_R
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.1
 By: Accept
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -9260,8 +9260,8 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [932] ->
-Q [933] << CCB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [934] ->
+Q [935] << CCB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_hw_detected_failure.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_hw_detected_failure_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,PumpCCBRate~Occurrence :
@@ -9337,9 +9337,9 @@ theorem «alarm_halt_PumpCCBRate_hw_detected_failure.1.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.2
 By: Assignment
-P [933] << CCB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
-S [935] ->
-Q [936] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [935] << CCB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [937] ->
+Q [938] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_hw_detected_failure.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_hw_detected_failure_2_1 : begin_infusion,hw_detected_failure,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -9398,9 +9398,9 @@ theorem «alarm_halt_PumpCCBRate_hw_detected_failure.2.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.3
 By: Assignment
-P [936] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [938] ->
-Q [939] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [938] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [940] ->
+Q [941] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_hw_detected_failure.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_hw_detected_failure_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -9485,9 +9485,9 @@ theorem «alarm_halt_PumpCCBRate_hw_detected_failure.3.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.4
 By: SendDataPort
-P [939] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [940] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [941] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [942] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_hw_detected_failure.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_hw_detected_failure_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -9572,9 +9572,9 @@ theorem «alarm_halt_PumpCCBRate_hw_detected_failure.4.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.4
 By: SendDataPort
-P [939] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [940] ->
-Q [941] << HALT() and PB_DURATION_A() >>
+P [941] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [942] ->
+Q [943] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_hw_detected_failure.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_hw_detected_failure_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -9647,9 +9647,9 @@ theorem «alarm_halt_PumpCCBRate_hw_detected_failure.4.2» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.5
 By: Assignment
-P [941] << HALT() and PB_DURATION_A() >>
-S [942] ->
-Q [943] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [943] << HALT() and PB_DURATION_A() >>
+S [944] ->
+Q [945] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_hw_detected_failure.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_hw_detected_failure_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -9728,9 +9728,9 @@ theorem «alarm_halt_PumpCCBRate_hw_detected_failure.5.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.6
 By: SendDataPort
-P [943] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [944] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [945] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [946] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_hw_detected_failure.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_hw_detected_failure_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -9801,9 +9801,9 @@ theorem «alarm_halt_PumpCCBRate_hw_detected_failure.6.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure.6
 By: SendDataPort
-P [943] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [944] ->
-Q [545] << HALT() >>
+P [945] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [946] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_hw_detected_failure.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_hw_detected_failure_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -9867,7 +9867,7 @@ theorem «alarm_halt_PumpCCBRate_hw_detected_failure.6.2» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.1
 By: Accept
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpCCBRate) ., now are
@@ -9893,8 +9893,8 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [954] ->
-Q [955] << CCB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [956] ->
+Q [957] << CCB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_stop_pumping_completely_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,PumpCCBRate~Occurrence :
@@ -9971,9 +9971,9 @@ theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.1.1» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.2
 By: Assignment
-P [955] << CCB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [957] ->
-Q [958] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [957] << CCB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [959] ->
+Q [960] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_stop_pumping_completely_2_1 : begin_infusion,stop_pumping_completely,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -10032,9 +10032,9 @@ theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.2.1» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.3
 By: Assignment
-P [958] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [960] ->
-Q [961] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [960] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [962] ->
+Q [963] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_stop_pumping_completely_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -10119,9 +10119,9 @@ theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.3.1» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.4
 By: SendDataPort
-P [961] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [962] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [963] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [964] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_stop_pumping_completely_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -10206,9 +10206,9 @@ theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.4.1» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.4
 By: SendDataPort
-P [961] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [962] ->
-Q [963] << HALT() and PB_DURATION_A() >>
+P [963] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [964] ->
+Q [965] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_stop_pumping_completely_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -10281,9 +10281,9 @@ theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.4.2» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.5
 By: Assignment
-P [963] << HALT() and PB_DURATION_A() >>
-S [964] ->
-Q [965] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [965] << HALT() and PB_DURATION_A() >>
+S [966] ->
+Q [967] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_stop_pumping_completely_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -10362,9 +10362,9 @@ theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.5.1» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.6
 By: SendDataPort
-P [965] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [966] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [967] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [968] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_stop_pumping_completely_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -10435,9 +10435,9 @@ theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.6.1» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely.6
 By: SendDataPort
-P [965] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [966] ->
-Q [545] << HALT() >>
+P [967] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [968] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpCCBRate_stop_pumping_completely_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -10501,7 +10501,7 @@ theorem «alarm_halt_PumpCCBRate_stop_pumping_completely.6.2» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.1
 By: Accept
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -10540,8 +10540,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [976] ->
-Q [977] << BASAL_RATE_A() and PB_DURATION_A() and hw_detected_failure@now >>
+S [978] ->
+Q [979] << BASAL_RATE_A() and PB_DURATION_A() and hw_detected_failure@now >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_hw_detected_failure.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_hw_detected_failure_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,cp_clinician_request_bolus,cp_bolus_duration,at_max_drug_per_hour,network_KVO_rate,PumpBasalRate~Occurrence :
@@ -10614,9 +10614,9 @@ theorem «alarm_halt_PumpBasalRate_hw_detected_failure.1.1» (PATIENT_REQUEST_NO
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.2
 By: Assignment
-P [977] << BASAL_RATE_A() and PB_DURATION_A() and hw_detected_failure@now >>
-S [979] ->
-Q [980] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [979] << BASAL_RATE_A() and PB_DURATION_A() and hw_detected_failure@now >>
+S [981] ->
+Q [982] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_hw_detected_failure.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_hw_detected_failure_2_1 : begin_infusion,hw_detected_failure,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -10675,9 +10675,9 @@ theorem «alarm_halt_PumpBasalRate_hw_detected_failure.2.1» (PATIENT_REQUEST_NO
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.3
 By: Assignment
-P [980] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [982] ->
-Q [983] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [982] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [984] ->
+Q [985] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_hw_detected_failure.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_hw_detected_failure_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -10762,9 +10762,9 @@ theorem «alarm_halt_PumpBasalRate_hw_detected_failure.3.1» (PATIENT_REQUEST_NO
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.4
 By: SendDataPort
-P [983] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [984] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [985] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [986] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_hw_detected_failure.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_hw_detected_failure_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -10849,9 +10849,9 @@ theorem «alarm_halt_PumpBasalRate_hw_detected_failure.4.1» (PATIENT_REQUEST_NO
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.4
 By: SendDataPort
-P [983] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [984] ->
-Q [985] << HALT() and PB_DURATION_A() >>
+P [985] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [986] ->
+Q [987] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_hw_detected_failure.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_hw_detected_failure_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -10924,9 +10924,9 @@ theorem «alarm_halt_PumpBasalRate_hw_detected_failure.4.2» (PATIENT_REQUEST_NO
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.5
 By: Assignment
-P [985] << HALT() and PB_DURATION_A() >>
-S [986] ->
-Q [987] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [987] << HALT() and PB_DURATION_A() >>
+S [988] ->
+Q [989] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_hw_detected_failure.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_hw_detected_failure_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -11005,9 +11005,9 @@ theorem «alarm_halt_PumpBasalRate_hw_detected_failure.5.1» (PATIENT_REQUEST_NO
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.6
 By: SendDataPort
-P [987] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [988] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [989] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [990] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_hw_detected_failure.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_hw_detected_failure_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -11078,9 +11078,9 @@ theorem «alarm_halt_PumpBasalRate_hw_detected_failure.6.1» (PATIENT_REQUEST_NO
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure.6
 By: SendDataPort
-P [987] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [988] ->
-Q [545] << HALT() >>
+P [989] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [990] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_hw_detected_failure.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_hw_detected_failure_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -11144,7 +11144,7 @@ theorem «alarm_halt_PumpBasalRate_hw_detected_failure.6.2» (PATIENT_REQUEST_NO
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.1
 By: Accept
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -11182,8 +11182,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [998] ->
-Q [999] << BASAL_RATE_A() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1000] ->
+Q [1001] << BASAL_RATE_A() and PB_DURATION_A() and stop_pumping_completely@now >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_stop_pumping_completely_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,cp_clinician_request_bolus,cp_bolus_duration,at_max_drug_per_hour,network_KVO_rate,PumpBasalRate~Occurrence :
@@ -11257,9 +11257,9 @@ theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.1.1» (PATIENT_REQUES
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.2
 By: Assignment
-P [999] << BASAL_RATE_A() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [1001] ->
-Q [1002] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1001] << BASAL_RATE_A() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1003] ->
+Q [1004] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_stop_pumping_completely_2_1 : begin_infusion,stop_pumping_completely,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -11318,9 +11318,9 @@ theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.2.1» (PATIENT_REQUES
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.3
 By: Assignment
-P [1002] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1004] ->
-Q [1005] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1004] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1006] ->
+Q [1007] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_stop_pumping_completely_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -11405,9 +11405,9 @@ theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.3.1» (PATIENT_REQUES
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.4
 By: SendDataPort
-P [1005] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1006] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1007] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1008] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_stop_pumping_completely_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -11492,9 +11492,9 @@ theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.4.1» (PATIENT_REQUES
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.4
 By: SendDataPort
-P [1005] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1006] ->
-Q [1007] << HALT() and PB_DURATION_A() >>
+P [1007] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1008] ->
+Q [1009] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_stop_pumping_completely_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -11567,9 +11567,9 @@ theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.4.2» (PATIENT_REQUES
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.5
 By: Assignment
-P [1007] << HALT() and PB_DURATION_A() >>
-S [1008] ->
-Q [1009] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1009] << HALT() and PB_DURATION_A() >>
+S [1010] ->
+Q [1011] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_stop_pumping_completely_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -11648,9 +11648,9 @@ theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.5.1» (PATIENT_REQUES
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.6
 By: SendDataPort
-P [1009] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1010] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1011] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1012] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_stop_pumping_completely_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -11721,9 +11721,9 @@ theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.6.1» (PATIENT_REQUES
 ```
 From: Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely.6
 By: SendDataPort
-P [1009] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1010] ->
-Q [545] << HALT() >>
+P [1011] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1012] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpBasalRate_stop_pumping_completely_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -11787,7 +11787,7 @@ theorem «alarm_halt_PumpBasalRate_stop_pumping_completely.6.2» (PATIENT_REQUES
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1
 By: Accept
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -11811,8 +11811,8 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1020] ->
-Q [1021] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1022] ->
+Q [1023] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_hw_detected_failure_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,PumpPatientButtonVTBI~Occurrence :
@@ -11879,9 +11879,9 @@ theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.1.1» (PATIENT_RE
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.2
 By: Assignment
-P [1021] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
-S [1023] ->
-Q [1024] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1023] << PB_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1025] ->
+Q [1026] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_hw_detected_failure_2_1 : begin_infusion,hw_detected_failure,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -11939,9 +11939,9 @@ theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.2.1» (PATIENT_RE
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.3
 By: Assignment
-P [1024] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1026] ->
-Q [1027] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1026] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1028] ->
+Q [1029] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_hw_detected_failure_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -12026,9 +12026,9 @@ theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.3.1» (PATIENT_RE
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4
 By: SendDataPort
-P [1027] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1028] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1029] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1030] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_hw_detected_failure_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -12113,9 +12113,9 @@ theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4.1» (PATIENT_RE
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4
 By: SendDataPort
-P [1027] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1028] ->
-Q [1029] << HALT() and PB_DURATION_A() >>
+P [1029] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1030] ->
+Q [1031] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_hw_detected_failure_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -12188,9 +12188,9 @@ theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.4.2» (PATIENT_RE
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.5
 By: Assignment
-P [1029] << HALT() and PB_DURATION_A() >>
-S [1030] ->
-Q [1031] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1031] << HALT() and PB_DURATION_A() >>
+S [1032] ->
+Q [1033] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_hw_detected_failure_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -12269,9 +12269,9 @@ theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.5.1» (PATIENT_RE
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.6
 By: SendDataPort
-P [1031] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1032] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1033] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1034] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_hw_detected_failure_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -12342,9 +12342,9 @@ theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.6.1» (PATIENT_RE
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.6
 By: SendDataPort
-P [1031] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1032] ->
-Q [545] << HALT() >>
+P [1033] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1034] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_hw_detected_failure_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -12408,7 +12408,7 @@ theorem «alarm_halt_PumpPatientButtonVTBI_hw_detected_failure.6.2» (PATIENT_RE
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1
 By: Accept
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
@@ -12431,8 +12431,8 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1042] ->
-Q [1043] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1044] ->
+Q [1045] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,PumpPatientButtonVTBI~Occurrence :
@@ -12500,9 +12500,9 @@ theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.1.1» (PATIEN
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.2
 By: Assignment
-P [1043] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [1045] ->
-Q [1046] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1045] << PB_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1047] ->
+Q [1048] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely_2_1 : begin_infusion,stop_pumping_completely,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -12560,9 +12560,9 @@ theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.2.1» (PATIEN
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.3
 By: Assignment
-P [1046] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1048] ->
-Q [1049] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1048] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1050] ->
+Q [1051] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -12647,9 +12647,9 @@ theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.3.1» (PATIEN
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4
 By: SendDataPort
-P [1049] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1050] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1051] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1052] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -12734,9 +12734,9 @@ theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4.1» (PATIEN
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4
 By: SendDataPort
-P [1049] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1050] ->
-Q [1051] << HALT() and PB_DURATION_A() >>
+P [1051] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1052] ->
+Q [1053] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -12809,9 +12809,9 @@ theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.4.2» (PATIEN
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.5
 By: Assignment
-P [1051] << HALT() and PB_DURATION_A() >>
-S [1052] ->
-Q [1053] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1053] << HALT() and PB_DURATION_A() >>
+S [1054] ->
+Q [1055] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -12890,9 +12890,9 @@ theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.5.1» (PATIEN
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.6
 By: SendDataPort
-P [1053] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1054] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1055] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1056] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -12963,9 +12963,9 @@ theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.6.1» (PATIEN
 ```
 From: Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.6
 By: SendDataPort
-P [1053] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1054] ->
-Q [545] << HALT() >>
+P [1055] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1056] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -13029,7 +13029,7 @@ theorem «alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely.6.2» (PATIEN
 ```
 From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare.1
 By: Accept
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -13053,8 +13053,8 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1064] ->
-Q [1065] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1066] ->
+Q [1067] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
 ``` -/
 theorem «alarm_kvo_ButtonDuringSquare.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_ButtonDuringSquare_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,ButtonDuringSquare~Occurrence :
@@ -13126,9 +13126,9 @@ theorem «alarm_kvo_ButtonDuringSquare.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
 ```
 From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare.2
 By: Assignment
-P [1065] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
-S [1067] ->
-Q [1068] << (LastAction::KVOalarm) = LastAction::KVOalarm and PB_DURATION_A() >>
+P [1067] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1069] ->
+Q [1070] << (LastAction::KVOalarm) = LastAction::KVOalarm and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_ButtonDuringSquare.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_ButtonDuringSquare_2_1 : begin_infusion,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -13178,16 +13178,16 @@ theorem «alarm_kvo_ButtonDuringSquare.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate]>> for assignment (Assignment, wp) in alarm_kvo_ButtonDuringSquare.3
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := props.KVO_Rate]>> for assignment (Assignment, wp) in alarm_kvo_ButtonDuringSquare.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare.3
 By: Assignment
-P [1068] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
-S [1070] ->
-Q [1071] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
+P [1070] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
+S [1072] ->
+Q [1073] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_kvo_ButtonDuringSquare.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_ButtonDuringSquare_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -13271,9 +13271,9 @@ theorem «alarm_kvo_ButtonDuringSquare.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
 ```
 From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare.4
 By: SendDataPort
-P [1071] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1072] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1073] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1074] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_kvo_ButtonDuringSquare.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_ButtonDuringSquare_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -13358,9 +13358,9 @@ theorem «alarm_kvo_ButtonDuringSquare.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
 ```
 From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare.4
 By: SendDataPort
-P [1071] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1072] ->
-Q [1073] << KVO_RATE() and PB_DURATION_A() >>
+P [1073] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1074] ->
+Q [1075] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_ButtonDuringSquare.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_ButtonDuringSquare_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -13433,9 +13433,9 @@ theorem «alarm_kvo_ButtonDuringSquare.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
 ```
 From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare.5
 By: Assignment
-P [1073] << KVO_RATE() and PB_DURATION_A() >>
-S [1074] ->
-Q [1075] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
+P [1075] << KVO_RATE() and PB_DURATION_A() >>
+S [1076] ->
+Q [1077] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_kvo_ButtonDuringSquare.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_ButtonDuringSquare_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -13514,9 +13514,9 @@ theorem «alarm_kvo_ButtonDuringSquare.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
 ```
 From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare.6
 By: SendDataPort
-P [1075] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1076] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1077] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1078] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_kvo_ButtonDuringSquare.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_ButtonDuringSquare_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -13587,9 +13587,9 @@ theorem «alarm_kvo_ButtonDuringSquare.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
 ```
 From: Rate_Controller.i::alarm_kvo_ButtonDuringSquare.6
 By: SendDataPort
-P [1075] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1076] ->
-Q [541] << KVO_RATE() and PB_DURATION_A() >>
+P [1077] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1078] ->
+Q [543] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_ButtonDuringSquare.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_ButtonDuringSquare_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -13655,7 +13655,7 @@ theorem «alarm_kvo_ButtonDuringSquare.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
 ```
 From: Rate_Controller.i::alarm_kvo_PumpCCBRate.1
 By: Accept
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -13682,8 +13682,8 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [1086] ->
-Q [1087] << CCB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1088] ->
+Q [1089] << CCB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
 ``` -/
 theorem «alarm_kvo_PumpCCBRate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpCCBRate_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,PumpCCBRate~Occurrence :
@@ -13759,9 +13759,9 @@ theorem «alarm_kvo_PumpCCBRate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → P
 ```
 From: Rate_Controller.i::alarm_kvo_PumpCCBRate.2
 By: Assignment
-P [1087] << CCB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
-S [1089] ->
-Q [1090] << (LastAction::KVOalarm) = LastAction::KVOalarm and PB_DURATION_A() >>
+P [1089] << CCB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1091] ->
+Q [1092] << (LastAction::KVOalarm) = LastAction::KVOalarm and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_PumpCCBRate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpCCBRate_2_1 : begin_infusion,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -13812,16 +13812,16 @@ theorem «alarm_kvo_PumpCCBRate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → P
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate]>> for assignment (Assignment, wp) in alarm_kvo_PumpCCBRate.3
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := props.KVO_Rate]>> for assignment (Assignment, wp) in alarm_kvo_PumpCCBRate.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::alarm_kvo_PumpCCBRate.3
 By: Assignment
-P [1090] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
-S [1092] ->
-Q [1093] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
+P [1092] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
+S [1094] ->
+Q [1095] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_kvo_PumpCCBRate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpCCBRate_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -13905,9 +13905,9 @@ theorem «alarm_kvo_PumpCCBRate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → P
 ```
 From: Rate_Controller.i::alarm_kvo_PumpCCBRate.4
 By: SendDataPort
-P [1093] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1094] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1095] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1096] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_kvo_PumpCCBRate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpCCBRate_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -13992,9 +13992,9 @@ theorem «alarm_kvo_PumpCCBRate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → P
 ```
 From: Rate_Controller.i::alarm_kvo_PumpCCBRate.4
 By: SendDataPort
-P [1093] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1094] ->
-Q [1095] << KVO_RATE() and PB_DURATION_A() >>
+P [1095] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1096] ->
+Q [1097] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_PumpCCBRate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpCCBRate_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -14067,9 +14067,9 @@ theorem «alarm_kvo_PumpCCBRate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → P
 ```
 From: Rate_Controller.i::alarm_kvo_PumpCCBRate.5
 By: Assignment
-P [1095] << KVO_RATE() and PB_DURATION_A() >>
-S [1096] ->
-Q [1097] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
+P [1097] << KVO_RATE() and PB_DURATION_A() >>
+S [1098] ->
+Q [1099] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_kvo_PumpCCBRate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpCCBRate_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -14148,9 +14148,9 @@ theorem «alarm_kvo_PumpCCBRate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → P
 ```
 From: Rate_Controller.i::alarm_kvo_PumpCCBRate.6
 By: SendDataPort
-P [1097] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1098] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1099] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1100] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_kvo_PumpCCBRate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpCCBRate_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -14221,9 +14221,9 @@ theorem «alarm_kvo_PumpCCBRate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → P
 ```
 From: Rate_Controller.i::alarm_kvo_PumpCCBRate.6
 By: SendDataPort
-P [1097] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1098] ->
-Q [541] << KVO_RATE() and PB_DURATION_A() >>
+P [1099] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1100] ->
+Q [543] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_PumpCCBRate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpCCBRate_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -14289,7 +14289,7 @@ theorem «alarm_kvo_PumpCCBRate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → P
 ```
 From: Rate_Controller.i::alarm_kvo_PumpBasalRate.1
 By: Accept
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -14328,8 +14328,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1108] ->
-Q [1109] << BASAL_RATE_A() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1110] ->
+Q [1111] << BASAL_RATE_A() and PB_DURATION_A() and pump_at_KVO_rate@now >>
 ``` -/
 theorem «alarm_kvo_PumpBasalRate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpBasalRate_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,cp_clinician_request_bolus,cp_bolus_duration,at_max_drug_per_hour,network_KVO_rate,PumpBasalRate~Occurrence :
@@ -14402,9 +14402,9 @@ theorem «alarm_kvo_PumpBasalRate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::alarm_kvo_PumpBasalRate.2
 By: Assignment
-P [1109] << BASAL_RATE_A() and PB_DURATION_A() and pump_at_KVO_rate@now >>
-S [1111] ->
-Q [1112] << (LastAction::KVOalarm) = LastAction::KVOalarm and PB_DURATION_A() >>
+P [1111] << BASAL_RATE_A() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1113] ->
+Q [1114] << (LastAction::KVOalarm) = LastAction::KVOalarm and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_PumpBasalRate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpBasalRate_2_1 : begin_infusion,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -14455,16 +14455,16 @@ theorem «alarm_kvo_PumpBasalRate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate]>> for assignment (Assignment, wp) in alarm_kvo_PumpBasalRate.3
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := props.KVO_Rate]>> for assignment (Assignment, wp) in alarm_kvo_PumpBasalRate.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::alarm_kvo_PumpBasalRate.3
 By: Assignment
-P [1112] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
-S [1114] ->
-Q [1115] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
+P [1114] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
+S [1116] ->
+Q [1117] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_kvo_PumpBasalRate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpBasalRate_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -14548,9 +14548,9 @@ theorem «alarm_kvo_PumpBasalRate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::alarm_kvo_PumpBasalRate.4
 By: SendDataPort
-P [1115] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1116] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1117] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1118] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_kvo_PumpBasalRate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpBasalRate_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -14635,9 +14635,9 @@ theorem «alarm_kvo_PumpBasalRate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::alarm_kvo_PumpBasalRate.4
 By: SendDataPort
-P [1115] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1116] ->
-Q [1117] << KVO_RATE() and PB_DURATION_A() >>
+P [1117] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1118] ->
+Q [1119] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_PumpBasalRate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpBasalRate_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -14710,9 +14710,9 @@ theorem «alarm_kvo_PumpBasalRate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::alarm_kvo_PumpBasalRate.5
 By: Assignment
-P [1117] << KVO_RATE() and PB_DURATION_A() >>
-S [1118] ->
-Q [1119] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
+P [1119] << KVO_RATE() and PB_DURATION_A() >>
+S [1120] ->
+Q [1121] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_kvo_PumpBasalRate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpBasalRate_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -14791,9 +14791,9 @@ theorem «alarm_kvo_PumpBasalRate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::alarm_kvo_PumpBasalRate.6
 By: SendDataPort
-P [1119] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1120] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1121] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1122] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_kvo_PumpBasalRate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpBasalRate_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -14864,9 +14864,9 @@ theorem «alarm_kvo_PumpBasalRate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::alarm_kvo_PumpBasalRate.6
 By: SendDataPort
-P [1119] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1120] ->
-Q [541] << KVO_RATE() and PB_DURATION_A() >>
+P [1121] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1122] ->
+Q [543] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_PumpBasalRate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpBasalRate_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -14932,7 +14932,7 @@ theorem «alarm_kvo_PumpBasalRate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.1
 By: Accept
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -14956,8 +14956,8 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1130] ->
-Q [1131] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1132] ->
+Q [1133] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
 ``` -/
 theorem «alarm_kvo_PumpPatientButtonVTBI.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpPatientButtonVTBI_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,PumpPatientButtonVTBI~Occurrence :
@@ -15024,9 +15024,9 @@ theorem «alarm_kvo_PumpPatientButtonVTBI.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : 
 ```
 From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.2
 By: Assignment
-P [1131] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
-S [1133] ->
-Q [1134] << (LastAction::KVOalarm) = LastAction::KVOalarm and PB_DURATION_A() >>
+P [1133] << PB_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1135] ->
+Q [1136] << (LastAction::KVOalarm) = LastAction::KVOalarm and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_PumpPatientButtonVTBI.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpPatientButtonVTBI_2_1 : begin_infusion,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -15076,16 +15076,16 @@ theorem «alarm_kvo_PumpPatientButtonVTBI.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : 
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate]>> for assignment (Assignment, wp) in alarm_kvo_PumpPatientButtonVTBI.3
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := props.KVO_Rate]>> for assignment (Assignment, wp) in alarm_kvo_PumpPatientButtonVTBI.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.3
 By: Assignment
-P [1134] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
-S [1136] ->
-Q [1137] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
+P [1136] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
+S [1138] ->
+Q [1139] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_kvo_PumpPatientButtonVTBI.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpPatientButtonVTBI_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -15169,9 +15169,9 @@ theorem «alarm_kvo_PumpPatientButtonVTBI.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : 
 ```
 From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.4
 By: SendDataPort
-P [1137] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1138] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1139] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1140] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_kvo_PumpPatientButtonVTBI.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpPatientButtonVTBI_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -15256,9 +15256,9 @@ theorem «alarm_kvo_PumpPatientButtonVTBI.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : 
 ```
 From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.4
 By: SendDataPort
-P [1137] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1138] ->
-Q [1139] << KVO_RATE() and PB_DURATION_A() >>
+P [1139] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1140] ->
+Q [1141] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_PumpPatientButtonVTBI.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpPatientButtonVTBI_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -15331,9 +15331,9 @@ theorem «alarm_kvo_PumpPatientButtonVTBI.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : 
 ```
 From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.5
 By: Assignment
-P [1139] << KVO_RATE() and PB_DURATION_A() >>
-S [1140] ->
-Q [1141] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
+P [1141] << KVO_RATE() and PB_DURATION_A() >>
+S [1142] ->
+Q [1143] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_kvo_PumpPatientButtonVTBI.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpPatientButtonVTBI_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -15412,9 +15412,9 @@ theorem «alarm_kvo_PumpPatientButtonVTBI.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : 
 ```
 From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.6
 By: SendDataPort
-P [1141] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1142] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1143] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1144] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_kvo_PumpPatientButtonVTBI.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpPatientButtonVTBI_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -15485,9 +15485,9 @@ theorem «alarm_kvo_PumpPatientButtonVTBI.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : 
 ```
 From: Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI.6
 By: SendDataPort
-P [1141] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1142] ->
-Q [541] << KVO_RATE() and PB_DURATION_A() >>
+P [1143] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1144] ->
+Q [543] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_PumpPatientButtonVTBI.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpPatientButtonVTBI_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -15553,7 +15553,7 @@ theorem «alarm_kvo_PumpPatientButtonVTBI.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : 
 ```
 From: Rate_Controller.i::stop_PumpBasalRate.1
 By: Accept
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -15591,8 +15591,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1152] ->
-Q [1153] << BASAL_RATE_A() and PB_DURATION_A() and halt_infusion@now >>
+S [1154] ->
+Q [1155] << BASAL_RATE_A() and PB_DURATION_A() and halt_infusion@now >>
 ``` -/
 theorem «stop_PumpBasalRate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpBasalRate_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,cp_clinician_request_bolus,cp_bolus_duration,at_max_drug_per_hour,network_KVO_rate,PumpBasalRate~Occurrence :
@@ -15665,9 +15665,9 @@ theorem «stop_PumpBasalRate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::stop_PumpBasalRate.2
 By: Assignment
-P [1153] << BASAL_RATE_A() and PB_DURATION_A() and halt_infusion@now >>
-S [1155] ->
-Q [1156] << (LastAction::StopButton) = LastAction::StopButton and PB_DURATION_A() >>
+P [1155] << BASAL_RATE_A() and PB_DURATION_A() and halt_infusion@now >>
+S [1157] ->
+Q [1158] << (LastAction::StopButton) = LastAction::StopButton and PB_DURATION_A() >>
 ``` -/
 theorem «stop_PumpBasalRate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpBasalRate_2_1 : begin_infusion,halt_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -15725,9 +15725,9 @@ theorem «stop_PumpBasalRate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::stop_PumpBasalRate.3
 By: Assignment
-P [1156] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
-S [1158] ->
-Q [1159] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1158] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+S [1160] ->
+Q [1161] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «stop_PumpBasalRate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpBasalRate_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -15812,9 +15812,9 @@ theorem «stop_PumpBasalRate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::stop_PumpBasalRate.4
 By: SendDataPort
-P [1159] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1160] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1161] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1162] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «stop_PumpBasalRate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpBasalRate_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -15899,9 +15899,9 @@ theorem «stop_PumpBasalRate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::stop_PumpBasalRate.4
 By: SendDataPort
-P [1159] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1160] ->
-Q [1161] << HALT() and PB_DURATION_A() >>
+P [1161] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1162] ->
+Q [1163] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «stop_PumpBasalRate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpBasalRate_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -15974,9 +15974,9 @@ theorem «stop_PumpBasalRate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::stop_PumpBasalRate.5
 By: Assignment
-P [1161] << HALT() and PB_DURATION_A() >>
-S [1162] ->
-Q [1163] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1163] << HALT() and PB_DURATION_A() >>
+S [1164] ->
+Q [1165] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «stop_PumpBasalRate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpBasalRate_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -16055,9 +16055,9 @@ theorem «stop_PumpBasalRate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::stop_PumpBasalRate.6
 By: SendDataPort
-P [1163] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1164] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1165] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1166] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «stop_PumpBasalRate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpBasalRate_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -16128,9 +16128,9 @@ theorem «stop_PumpBasalRate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::stop_PumpBasalRate.6
 By: SendDataPort
-P [1163] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1164] ->
-Q [527] << HALT() and PB_DURATION_A() >>
+P [1165] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1166] ->
+Q [529] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «stop_PumpBasalRate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpBasalRate_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -16196,7 +16196,7 @@ theorem «stop_PumpBasalRate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::stop_PumpPatientButtonVTBI.1
 By: Accept
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
@@ -16219,8 +16219,8 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1174] ->
-Q [1175] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1176] ->
+Q [1177] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
 ``` -/
 theorem «stop_PumpPatientButtonVTBI.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpPatientButtonVTBI_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,PumpPatientButtonVTBI~Occurrence :
@@ -16287,9 +16287,9 @@ theorem «stop_PumpPatientButtonVTBI.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time 
 ```
 From: Rate_Controller.i::stop_PumpPatientButtonVTBI.2
 By: Assignment
-P [1175] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
-S [1177] ->
-Q [1178] << (LastAction::StopButton) = LastAction::StopButton and PB_DURATION_A() >>
+P [1177] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1179] ->
+Q [1180] << (LastAction::StopButton) = LastAction::StopButton and PB_DURATION_A() >>
 ``` -/
 theorem «stop_PumpPatientButtonVTBI.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpPatientButtonVTBI_2_1 : begin_infusion,halt_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -16346,9 +16346,9 @@ theorem «stop_PumpPatientButtonVTBI.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time 
 ```
 From: Rate_Controller.i::stop_PumpPatientButtonVTBI.3
 By: Assignment
-P [1178] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
-S [1180] ->
-Q [1181] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1180] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+S [1182] ->
+Q [1183] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «stop_PumpPatientButtonVTBI.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpPatientButtonVTBI_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -16433,9 +16433,9 @@ theorem «stop_PumpPatientButtonVTBI.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time 
 ```
 From: Rate_Controller.i::stop_PumpPatientButtonVTBI.4
 By: SendDataPort
-P [1181] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1182] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1183] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1184] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «stop_PumpPatientButtonVTBI.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpPatientButtonVTBI_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -16520,9 +16520,9 @@ theorem «stop_PumpPatientButtonVTBI.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time 
 ```
 From: Rate_Controller.i::stop_PumpPatientButtonVTBI.4
 By: SendDataPort
-P [1181] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1182] ->
-Q [1183] << HALT() and PB_DURATION_A() >>
+P [1183] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1184] ->
+Q [1185] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «stop_PumpPatientButtonVTBI.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpPatientButtonVTBI_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -16595,9 +16595,9 @@ theorem «stop_PumpPatientButtonVTBI.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time 
 ```
 From: Rate_Controller.i::stop_PumpPatientButtonVTBI.5
 By: Assignment
-P [1183] << HALT() and PB_DURATION_A() >>
-S [1184] ->
-Q [1185] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1185] << HALT() and PB_DURATION_A() >>
+S [1186] ->
+Q [1187] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «stop_PumpPatientButtonVTBI.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpPatientButtonVTBI_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -16676,9 +16676,9 @@ theorem «stop_PumpPatientButtonVTBI.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time 
 ```
 From: Rate_Controller.i::stop_PumpPatientButtonVTBI.6
 By: SendDataPort
-P [1185] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1186] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1187] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1188] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «stop_PumpPatientButtonVTBI.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpPatientButtonVTBI_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -16749,9 +16749,9 @@ theorem «stop_PumpPatientButtonVTBI.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time 
 ```
 From: Rate_Controller.i::stop_PumpPatientButtonVTBI.6
 By: SendDataPort
-P [1185] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1186] ->
-Q [527] << HALT() and PB_DURATION_A() >>
+P [1187] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1188] ->
+Q [529] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «stop_PumpPatientButtonVTBI.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpPatientButtonVTBI_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -16817,7 +16817,7 @@ theorem «stop_PumpPatientButtonVTBI.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time 
 ```
 From: Rate_Controller.i::stop_PumpCCBRate.1
 By: Accept
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpCCBRate) ., now are
@@ -16843,8 +16843,8 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [1196] ->
-Q [1197] << CCB_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1198] ->
+Q [1199] << CCB_RATE() and PB_DURATION_A() and halt_infusion@now >>
 ``` -/
 theorem «stop_PumpCCBRate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpCCBRate_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,PumpCCBRate~Occurrence :
@@ -16920,9 +16920,9 @@ theorem «stop_PumpCCBRate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::stop_PumpCCBRate.2
 By: Assignment
-P [1197] << CCB_RATE() and PB_DURATION_A() and halt_infusion@now >>
-S [1199] ->
-Q [1200] << (LastAction::StopButton) = LastAction::StopButton and PB_DURATION_A() >>
+P [1199] << CCB_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1201] ->
+Q [1202] << (LastAction::StopButton) = LastAction::StopButton and PB_DURATION_A() >>
 ``` -/
 theorem «stop_PumpCCBRate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpCCBRate_2_1 : begin_infusion,halt_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -16980,9 +16980,9 @@ theorem «stop_PumpCCBRate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::stop_PumpCCBRate.3
 By: Assignment
-P [1200] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
-S [1202] ->
-Q [1203] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1202] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+S [1204] ->
+Q [1205] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «stop_PumpCCBRate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpCCBRate_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -17067,9 +17067,9 @@ theorem «stop_PumpCCBRate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::stop_PumpCCBRate.4
 By: SendDataPort
-P [1203] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1204] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1205] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1206] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «stop_PumpCCBRate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpCCBRate_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -17154,9 +17154,9 @@ theorem «stop_PumpCCBRate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::stop_PumpCCBRate.4
 By: SendDataPort
-P [1203] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1204] ->
-Q [1205] << HALT() and PB_DURATION_A() >>
+P [1205] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1206] ->
+Q [1207] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «stop_PumpCCBRate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpCCBRate_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -17229,9 +17229,9 @@ theorem «stop_PumpCCBRate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::stop_PumpCCBRate.5
 By: Assignment
-P [1205] << HALT() and PB_DURATION_A() >>
-S [1206] ->
-Q [1207] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1207] << HALT() and PB_DURATION_A() >>
+S [1208] ->
+Q [1209] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «stop_PumpCCBRate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpCCBRate_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -17310,9 +17310,9 @@ theorem «stop_PumpCCBRate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::stop_PumpCCBRate.6
 By: SendDataPort
-P [1207] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1208] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1209] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1210] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «stop_PumpCCBRate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpCCBRate_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -17383,9 +17383,9 @@ theorem «stop_PumpCCBRate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::stop_PumpCCBRate.6
 By: SendDataPort
-P [1207] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1208] ->
-Q [527] << HALT() and PB_DURATION_A() >>
+P [1209] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1210] ->
+Q [529] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «stop_PumpCCBRate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpCCBRate_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -17451,7 +17451,7 @@ theorem «stop_PumpCCBRate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::stop_ButtonDuringSquare.1
 By: Accept
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(ButtonDuringSquare) ., now are
@@ -17474,8 +17474,8 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1218] ->
-Q [1219] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1220] ->
+Q [1221] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
 ``` -/
 theorem «stop_ButtonDuringSquare.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_ButtonDuringSquare_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,ButtonDuringSquare~Occurrence :
@@ -17547,9 +17547,9 @@ theorem «stop_ButtonDuringSquare.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::stop_ButtonDuringSquare.2
 By: Assignment
-P [1219] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
-S [1221] ->
-Q [1222] << (LastAction::StopButton) = LastAction::StopButton and PB_DURATION_A() >>
+P [1221] << PB_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1223] ->
+Q [1224] << (LastAction::StopButton) = LastAction::StopButton and PB_DURATION_A() >>
 ``` -/
 theorem «stop_ButtonDuringSquare.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_ButtonDuringSquare_2_1 : begin_infusion,halt_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -17606,9 +17606,9 @@ theorem «stop_ButtonDuringSquare.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::stop_ButtonDuringSquare.3
 By: Assignment
-P [1222] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
-S [1224] ->
-Q [1225] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1224] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+S [1226] ->
+Q [1227] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «stop_ButtonDuringSquare.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_ButtonDuringSquare_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -17693,9 +17693,9 @@ theorem «stop_ButtonDuringSquare.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::stop_ButtonDuringSquare.4
 By: SendDataPort
-P [1225] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1226] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1227] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1228] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «stop_ButtonDuringSquare.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_ButtonDuringSquare_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -17780,9 +17780,9 @@ theorem «stop_ButtonDuringSquare.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::stop_ButtonDuringSquare.4
 By: SendDataPort
-P [1225] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1226] ->
-Q [1227] << HALT() and PB_DURATION_A() >>
+P [1227] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1228] ->
+Q [1229] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «stop_ButtonDuringSquare.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_ButtonDuringSquare_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -17855,9 +17855,9 @@ theorem «stop_ButtonDuringSquare.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::stop_ButtonDuringSquare.5
 By: Assignment
-P [1227] << HALT() and PB_DURATION_A() >>
-S [1228] ->
-Q [1229] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1229] << HALT() and PB_DURATION_A() >>
+S [1230] ->
+Q [1231] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «stop_ButtonDuringSquare.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_ButtonDuringSquare_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -17936,9 +17936,9 @@ theorem «stop_ButtonDuringSquare.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::stop_ButtonDuringSquare.6
 By: SendDataPort
-P [1229] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1230] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1231] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1232] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «stop_ButtonDuringSquare.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_ButtonDuringSquare_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -18009,9 +18009,9 @@ theorem «stop_ButtonDuringSquare.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::stop_ButtonDuringSquare.6
 By: SendDataPort
-P [1229] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1230] ->
-Q [527] << HALT() and PB_DURATION_A() >>
+P [1231] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1232] ->
+Q [529] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «stop_ButtonDuringSquare.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_ButtonDuringSquare_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -18077,7 +18077,7 @@ theorem «stop_ButtonDuringSquare.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::stop_PumpKVORate.1
 By: Accept
-P [541] << (KVO_RATE() and PB_DURATION_A())
+P [543] << (KVO_RATE() and PB_DURATION_A())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpKVORate) ., now are
@@ -18092,8 +18092,8 @@ P [541] << (KVO_RATE() and PB_DURATION_A())
                                                                    v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                        >>
-S [1240] ->
-Q [1241] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1242] ->
+Q [1243] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
 ``` -/
 theorem «stop_PumpKVORate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpKVORate_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,patient_request_not_too_soon,at_max_drug_per_hour,PumpKVORate~Occurrence :
@@ -18159,9 +18159,9 @@ theorem «stop_PumpKVORate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::stop_PumpKVORate.2
 By: Assignment
-P [1241] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
-S [1243] ->
-Q [1244] << (LastAction::StopButton) = LastAction::StopButton and PB_DURATION_A() >>
+P [1243] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1245] ->
+Q [1246] << (LastAction::StopButton) = LastAction::StopButton and PB_DURATION_A() >>
 ``` -/
 theorem «stop_PumpKVORate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpKVORate_2_1 : begin_infusion,halt_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -18219,9 +18219,9 @@ theorem «stop_PumpKVORate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::stop_PumpKVORate.3
 By: Assignment
-P [1244] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
-S [1246] ->
-Q [1247] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1246] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+S [1248] ->
+Q [1249] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «stop_PumpKVORate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpKVORate_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -18306,9 +18306,9 @@ theorem «stop_PumpKVORate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::stop_PumpKVORate.4
 By: SendDataPort
-P [1247] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1248] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1249] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1250] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «stop_PumpKVORate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpKVORate_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -18393,9 +18393,9 @@ theorem «stop_PumpKVORate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::stop_PumpKVORate.4
 By: SendDataPort
-P [1247] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1248] ->
-Q [1249] << HALT() and PB_DURATION_A() >>
+P [1249] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1250] ->
+Q [1251] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «stop_PumpKVORate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpKVORate_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -18468,9 +18468,9 @@ theorem «stop_PumpKVORate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::stop_PumpKVORate.5
 By: Assignment
-P [1249] << HALT() and PB_DURATION_A() >>
-S [1250] ->
-Q [1251] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1251] << HALT() and PB_DURATION_A() >>
+S [1252] ->
+Q [1253] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «stop_PumpKVORate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpKVORate_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -18549,9 +18549,9 @@ theorem «stop_PumpKVORate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::stop_PumpKVORate.6
 By: SendDataPort
-P [1251] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1252] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1253] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1254] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «stop_PumpKVORate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpKVORate_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -18622,9 +18622,9 @@ theorem «stop_PumpKVORate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::stop_PumpKVORate.6
 By: SendDataPort
-P [1251] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1252] ->
-Q [545] << HALT() >>
+P [1253] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1254] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «stop_PumpKVORate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpKVORate_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -18688,7 +18688,7 @@ theorem «stop_PumpKVORate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) 
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure.1
 By: Accept
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -18723,8 +18723,8 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1262] ->
-Q [1263] << HALT() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1264] ->
+Q [1265] << HALT() and PB_DURATION_A() and hw_detected_failure@now >>
 ``` -/
 theorem «alarm_halt_WaitForStart_hw_detected_failure.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_hw_detected_failure_1_1 : begin_infusion,begin_priming,begin_flushing,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,WaitForStart~Occurrence :
@@ -18793,9 +18793,9 @@ theorem «alarm_halt_WaitForStart_hw_detected_failure.1.1» (PATIENT_REQUEST_NOT
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure.2
 By: Assignment
-P [1263] << HALT() and PB_DURATION_A() and hw_detected_failure@now >>
-S [1265] ->
-Q [1266] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1265] << HALT() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1267] ->
+Q [1268] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_WaitForStart_hw_detected_failure.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_hw_detected_failure_2_1 : begin_infusion,hw_detected_failure,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -18854,9 +18854,9 @@ theorem «alarm_halt_WaitForStart_hw_detected_failure.2.1» (PATIENT_REQUEST_NOT
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure.3
 By: Assignment
-P [1266] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1268] ->
-Q [1269] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1268] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1270] ->
+Q [1271] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_WaitForStart_hw_detected_failure.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_hw_detected_failure_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -18941,9 +18941,9 @@ theorem «alarm_halt_WaitForStart_hw_detected_failure.3.1» (PATIENT_REQUEST_NOT
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure.4
 By: SendDataPort
-P [1269] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1270] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1271] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1272] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_WaitForStart_hw_detected_failure.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_hw_detected_failure_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -19028,9 +19028,9 @@ theorem «alarm_halt_WaitForStart_hw_detected_failure.4.1» (PATIENT_REQUEST_NOT
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure.4
 By: SendDataPort
-P [1269] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1270] ->
-Q [1271] << HALT() and PB_DURATION_A() >>
+P [1271] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1272] ->
+Q [1273] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_WaitForStart_hw_detected_failure.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_hw_detected_failure_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -19103,9 +19103,9 @@ theorem «alarm_halt_WaitForStart_hw_detected_failure.4.2» (PATIENT_REQUEST_NOT
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure.5
 By: Assignment
-P [1271] << HALT() and PB_DURATION_A() >>
-S [1272] ->
-Q [1273] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1273] << HALT() and PB_DURATION_A() >>
+S [1274] ->
+Q [1275] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_WaitForStart_hw_detected_failure.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_hw_detected_failure_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -19184,9 +19184,9 @@ theorem «alarm_halt_WaitForStart_hw_detected_failure.5.1» (PATIENT_REQUEST_NOT
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure.6
 By: SendDataPort
-P [1273] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1274] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1275] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1276] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_WaitForStart_hw_detected_failure.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_hw_detected_failure_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -19257,9 +19257,9 @@ theorem «alarm_halt_WaitForStart_hw_detected_failure.6.1» (PATIENT_REQUEST_NOT
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure.6
 By: SendDataPort
-P [1273] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1274] ->
-Q [545] << HALT() >>
+P [1275] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1276] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_WaitForStart_hw_detected_failure.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_hw_detected_failure_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -19323,7 +19323,7 @@ theorem «alarm_halt_WaitForStart_hw_detected_failure.6.2» (PATIENT_REQUEST_NOT
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely.1
 By: Accept
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForStart) ., now are
@@ -19357,8 +19357,8 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1284] ->
-Q [1285] << HALT() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1286] ->
+Q [1287] << HALT() and PB_DURATION_A() and stop_pumping_completely@now >>
 ``` -/
 theorem «alarm_halt_WaitForStart_stop_pumping_completely.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_stop_pumping_completely_1_1 : begin_infusion,begin_priming,begin_flushing,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,WaitForStart~Occurrence :
@@ -19428,9 +19428,9 @@ theorem «alarm_halt_WaitForStart_stop_pumping_completely.1.1» (PATIENT_REQUEST
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely.2
 By: Assignment
-P [1285] << HALT() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [1287] ->
-Q [1288] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1287] << HALT() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1289] ->
+Q [1290] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_WaitForStart_stop_pumping_completely.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_stop_pumping_completely_2_1 : begin_infusion,stop_pumping_completely,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -19489,9 +19489,9 @@ theorem «alarm_halt_WaitForStart_stop_pumping_completely.2.1» (PATIENT_REQUEST
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely.3
 By: Assignment
-P [1288] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1290] ->
-Q [1291] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1290] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1292] ->
+Q [1293] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_WaitForStart_stop_pumping_completely.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_stop_pumping_completely_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -19576,9 +19576,9 @@ theorem «alarm_halt_WaitForStart_stop_pumping_completely.3.1» (PATIENT_REQUEST
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely.4
 By: SendDataPort
-P [1291] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1292] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1293] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1294] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_WaitForStart_stop_pumping_completely.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_stop_pumping_completely_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -19663,9 +19663,9 @@ theorem «alarm_halt_WaitForStart_stop_pumping_completely.4.1» (PATIENT_REQUEST
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely.4
 By: SendDataPort
-P [1291] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1292] ->
-Q [1293] << HALT() and PB_DURATION_A() >>
+P [1293] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1294] ->
+Q [1295] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_WaitForStart_stop_pumping_completely.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_stop_pumping_completely_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -19738,9 +19738,9 @@ theorem «alarm_halt_WaitForStart_stop_pumping_completely.4.2» (PATIENT_REQUEST
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely.5
 By: Assignment
-P [1293] << HALT() and PB_DURATION_A() >>
-S [1294] ->
-Q [1295] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1295] << HALT() and PB_DURATION_A() >>
+S [1296] ->
+Q [1297] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_WaitForStart_stop_pumping_completely.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_stop_pumping_completely_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -19819,9 +19819,9 @@ theorem «alarm_halt_WaitForStart_stop_pumping_completely.5.1» (PATIENT_REQUEST
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely.6
 By: SendDataPort
-P [1295] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1296] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1297] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1298] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_WaitForStart_stop_pumping_completely.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_stop_pumping_completely_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -19892,9 +19892,9 @@ theorem «alarm_halt_WaitForStart_stop_pumping_completely.6.1» (PATIENT_REQUEST
 ```
 From: Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely.6
 By: SendDataPort
-P [1295] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1296] ->
-Q [545] << HALT() >>
+P [1297] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1298] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_WaitForStart_stop_pumping_completely.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_WaitForStart_stop_pumping_completely_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -19958,7 +19958,7 @@ theorem «alarm_halt_WaitForStart_stop_pumping_completely.6.2» (PATIENT_REQUEST
 ```
 From: Rate_Controller.i::alarm_halt_Priming_hw_detected_failure.1
 By: Accept
-P [525] << (PRIME_RATE() and PB_DURATION_A())
+P [527] << (PRIME_RATE() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -19980,8 +19980,8 @@ P [525] << (PRIME_RATE() and PB_DURATION_A())
                                                                            v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                >>
-S [1306] ->
-Q [1307] << PRIME_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1308] ->
+Q [1309] << PRIME_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
 ``` -/
 theorem «alarm_halt_Priming_hw_detected_failure.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_hw_detected_failure_1_1 : begin_infusion,begin_priming,end_priming,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,Priming~Occurrence :
@@ -20046,9 +20046,9 @@ theorem «alarm_halt_Priming_hw_detected_failure.1.1» (PATIENT_REQUEST_NOT_TOO_
 ```
 From: Rate_Controller.i::alarm_halt_Priming_hw_detected_failure.2
 By: Assignment
-P [1307] << PRIME_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
-S [1309] ->
-Q [1310] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1309] << PRIME_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1311] ->
+Q [1312] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_Priming_hw_detected_failure.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_hw_detected_failure_2_1 : begin_infusion,hw_detected_failure,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -20106,9 +20106,9 @@ theorem «alarm_halt_Priming_hw_detected_failure.2.1» (PATIENT_REQUEST_NOT_TOO_
 ```
 From: Rate_Controller.i::alarm_halt_Priming_hw_detected_failure.3
 By: Assignment
-P [1310] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1312] ->
-Q [1313] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1312] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1314] ->
+Q [1315] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_Priming_hw_detected_failure.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_hw_detected_failure_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -20193,9 +20193,9 @@ theorem «alarm_halt_Priming_hw_detected_failure.3.1» (PATIENT_REQUEST_NOT_TOO_
 ```
 From: Rate_Controller.i::alarm_halt_Priming_hw_detected_failure.4
 By: SendDataPort
-P [1313] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1314] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1315] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1316] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_Priming_hw_detected_failure.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_hw_detected_failure_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -20280,9 +20280,9 @@ theorem «alarm_halt_Priming_hw_detected_failure.4.1» (PATIENT_REQUEST_NOT_TOO_
 ```
 From: Rate_Controller.i::alarm_halt_Priming_hw_detected_failure.4
 By: SendDataPort
-P [1313] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1314] ->
-Q [1315] << HALT() and PB_DURATION_A() >>
+P [1315] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1316] ->
+Q [1317] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_Priming_hw_detected_failure.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_hw_detected_failure_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -20355,9 +20355,9 @@ theorem «alarm_halt_Priming_hw_detected_failure.4.2» (PATIENT_REQUEST_NOT_TOO_
 ```
 From: Rate_Controller.i::alarm_halt_Priming_hw_detected_failure.5
 By: Assignment
-P [1315] << HALT() and PB_DURATION_A() >>
-S [1316] ->
-Q [1317] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1317] << HALT() and PB_DURATION_A() >>
+S [1318] ->
+Q [1319] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_Priming_hw_detected_failure.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_hw_detected_failure_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -20436,9 +20436,9 @@ theorem «alarm_halt_Priming_hw_detected_failure.5.1» (PATIENT_REQUEST_NOT_TOO_
 ```
 From: Rate_Controller.i::alarm_halt_Priming_hw_detected_failure.6
 By: SendDataPort
-P [1317] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1318] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1319] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1320] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_Priming_hw_detected_failure.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_hw_detected_failure_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -20509,9 +20509,9 @@ theorem «alarm_halt_Priming_hw_detected_failure.6.1» (PATIENT_REQUEST_NOT_TOO_
 ```
 From: Rate_Controller.i::alarm_halt_Priming_hw_detected_failure.6
 By: SendDataPort
-P [1317] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1318] ->
-Q [545] << HALT() >>
+P [1319] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1320] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_Priming_hw_detected_failure.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_hw_detected_failure_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -20575,7 +20575,7 @@ theorem «alarm_halt_Priming_hw_detected_failure.6.2» (PATIENT_REQUEST_NOT_TOO_
 ```
 From: Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely.1
 By: Accept
-P [525] << (PRIME_RATE() and PB_DURATION_A())
+P [527] << (PRIME_RATE() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(Priming) ., now are
@@ -20596,8 +20596,8 @@ P [525] << (PRIME_RATE() and PB_DURATION_A())
                                                                            v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                >>
-S [1328] ->
-Q [1329] << PRIME_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1330] ->
+Q [1331] << PRIME_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
 ``` -/
 theorem «alarm_halt_Priming_stop_pumping_completely.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_stop_pumping_completely_1_1 : begin_infusion,begin_priming,end_priming,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,Priming~Occurrence :
@@ -20663,9 +20663,9 @@ theorem «alarm_halt_Priming_stop_pumping_completely.1.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely.2
 By: Assignment
-P [1329] << PRIME_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [1331] ->
-Q [1332] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1331] << PRIME_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1333] ->
+Q [1334] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_Priming_stop_pumping_completely.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_stop_pumping_completely_2_1 : begin_infusion,stop_pumping_completely,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -20723,9 +20723,9 @@ theorem «alarm_halt_Priming_stop_pumping_completely.2.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely.3
 By: Assignment
-P [1332] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1334] ->
-Q [1335] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1334] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1336] ->
+Q [1337] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_Priming_stop_pumping_completely.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_stop_pumping_completely_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -20810,9 +20810,9 @@ theorem «alarm_halt_Priming_stop_pumping_completely.3.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely.4
 By: SendDataPort
-P [1335] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1336] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1337] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1338] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_Priming_stop_pumping_completely.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_stop_pumping_completely_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -20897,9 +20897,9 @@ theorem «alarm_halt_Priming_stop_pumping_completely.4.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely.4
 By: SendDataPort
-P [1335] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1336] ->
-Q [1337] << HALT() and PB_DURATION_A() >>
+P [1337] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1338] ->
+Q [1339] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_Priming_stop_pumping_completely.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_stop_pumping_completely_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -20972,9 +20972,9 @@ theorem «alarm_halt_Priming_stop_pumping_completely.4.2» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely.5
 By: Assignment
-P [1337] << HALT() and PB_DURATION_A() >>
-S [1338] ->
-Q [1339] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1339] << HALT() and PB_DURATION_A() >>
+S [1340] ->
+Q [1341] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_Priming_stop_pumping_completely.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_stop_pumping_completely_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -21053,9 +21053,9 @@ theorem «alarm_halt_Priming_stop_pumping_completely.5.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely.6
 By: SendDataPort
-P [1339] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1340] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1341] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1342] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_Priming_stop_pumping_completely.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_stop_pumping_completely_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -21126,9 +21126,9 @@ theorem «alarm_halt_Priming_stop_pumping_completely.6.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely.6
 By: SendDataPort
-P [1339] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1340] ->
-Q [545] << HALT() >>
+P [1341] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1342] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_Priming_stop_pumping_completely.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Priming_stop_pumping_completely_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -21192,7 +21192,7 @@ theorem «alarm_halt_Priming_stop_pumping_completely.6.2» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure.1
 By: Accept
-P [541] << (KVO_RATE() and PB_DURATION_A())
+P [543] << (KVO_RATE() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -21208,8 +21208,8 @@ P [541] << (KVO_RATE() and PB_DURATION_A())
                                                                    v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                        >>
-S [1350] ->
-Q [1351] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1352] ->
+Q [1353] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_hw_detected_failure.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_hw_detected_failure_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,patient_request_not_too_soon,at_max_drug_per_hour,PumpKVORate~Occurrence :
@@ -21275,9 +21275,9 @@ theorem «alarm_halt_PumpKVORate_hw_detected_failure.1.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure.2
 By: Assignment
-P [1351] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
-S [1353] ->
-Q [1354] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1353] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1355] ->
+Q [1356] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_hw_detected_failure.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_hw_detected_failure_2_1 : begin_infusion,hw_detected_failure,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -21336,9 +21336,9 @@ theorem «alarm_halt_PumpKVORate_hw_detected_failure.2.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure.3
 By: Assignment
-P [1354] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1356] ->
-Q [1357] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1356] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1358] ->
+Q [1359] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_hw_detected_failure.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_hw_detected_failure_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -21423,9 +21423,9 @@ theorem «alarm_halt_PumpKVORate_hw_detected_failure.3.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure.4
 By: SendDataPort
-P [1357] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1358] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1359] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1360] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_hw_detected_failure.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_hw_detected_failure_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -21510,9 +21510,9 @@ theorem «alarm_halt_PumpKVORate_hw_detected_failure.4.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure.4
 By: SendDataPort
-P [1357] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1358] ->
-Q [1359] << HALT() and PB_DURATION_A() >>
+P [1359] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1360] ->
+Q [1361] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_hw_detected_failure.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_hw_detected_failure_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -21585,9 +21585,9 @@ theorem «alarm_halt_PumpKVORate_hw_detected_failure.4.2» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure.5
 By: Assignment
-P [1359] << HALT() and PB_DURATION_A() >>
-S [1360] ->
-Q [1361] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1361] << HALT() and PB_DURATION_A() >>
+S [1362] ->
+Q [1363] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_hw_detected_failure.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_hw_detected_failure_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -21666,9 +21666,9 @@ theorem «alarm_halt_PumpKVORate_hw_detected_failure.5.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure.6
 By: SendDataPort
-P [1361] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1362] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1363] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1364] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_hw_detected_failure.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_hw_detected_failure_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -21739,9 +21739,9 @@ theorem «alarm_halt_PumpKVORate_hw_detected_failure.6.1» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure.6
 By: SendDataPort
-P [1361] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1362] ->
-Q [545] << HALT() >>
+P [1363] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1364] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_hw_detected_failure.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_hw_detected_failure_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -21805,7 +21805,7 @@ theorem «alarm_halt_PumpKVORate_hw_detected_failure.6.2» (PATIENT_REQUEST_NOT_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely.1
 By: Accept
-P [541] << (KVO_RATE() and PB_DURATION_A())
+P [543] << (KVO_RATE() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpKVORate) ., now are
@@ -21820,8 +21820,8 @@ P [541] << (KVO_RATE() and PB_DURATION_A())
                                                                    v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                        >>
-S [1372] ->
-Q [1373] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1374] ->
+Q [1375] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_stop_pumping_completely.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_stop_pumping_completely_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,patient_request_not_too_soon,at_max_drug_per_hour,PumpKVORate~Occurrence :
@@ -21888,9 +21888,9 @@ theorem «alarm_halt_PumpKVORate_stop_pumping_completely.1.1» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely.2
 By: Assignment
-P [1373] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [1375] ->
-Q [1376] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1375] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1377] ->
+Q [1378] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_stop_pumping_completely.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_stop_pumping_completely_2_1 : begin_infusion,stop_pumping_completely,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -21949,9 +21949,9 @@ theorem «alarm_halt_PumpKVORate_stop_pumping_completely.2.1» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely.3
 By: Assignment
-P [1376] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1378] ->
-Q [1379] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1378] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1380] ->
+Q [1381] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_stop_pumping_completely.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_stop_pumping_completely_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -22036,9 +22036,9 @@ theorem «alarm_halt_PumpKVORate_stop_pumping_completely.3.1» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely.4
 By: SendDataPort
-P [1379] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1380] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1381] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1382] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_stop_pumping_completely.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_stop_pumping_completely_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -22123,9 +22123,9 @@ theorem «alarm_halt_PumpKVORate_stop_pumping_completely.4.1» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely.4
 By: SendDataPort
-P [1379] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1380] ->
-Q [1381] << HALT() and PB_DURATION_A() >>
+P [1381] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1382] ->
+Q [1383] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_stop_pumping_completely.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_stop_pumping_completely_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -22198,9 +22198,9 @@ theorem «alarm_halt_PumpKVORate_stop_pumping_completely.4.2» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely.5
 By: Assignment
-P [1381] << HALT() and PB_DURATION_A() >>
-S [1382] ->
-Q [1383] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1383] << HALT() and PB_DURATION_A() >>
+S [1384] ->
+Q [1385] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_stop_pumping_completely.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_stop_pumping_completely_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -22279,9 +22279,9 @@ theorem «alarm_halt_PumpKVORate_stop_pumping_completely.5.1» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely.6
 By: SendDataPort
-P [1383] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1384] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1385] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1386] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_stop_pumping_completely.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_stop_pumping_completely_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -22352,9 +22352,9 @@ theorem «alarm_halt_PumpKVORate_stop_pumping_completely.6.1» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely.6
 By: SendDataPort
-P [1383] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1384] ->
-Q [545] << HALT() >>
+P [1385] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1386] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_PumpKVORate_stop_pumping_completely.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpKVORate_stop_pumping_completely_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -22418,7 +22418,7 @@ theorem «alarm_halt_PumpKVORate_stop_pumping_completely.6.2» (PATIENT_REQUEST_
 ```
 From: Rate_Controller.i::alarm_kvo_WaitForStart.1
 By: Accept
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -22453,8 +22453,8 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1394] ->
-Q [1395] << HALT() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1396] ->
+Q [1397] << HALT() and PB_DURATION_A() and pump_at_KVO_rate@now >>
 ``` -/
 theorem «alarm_kvo_WaitForStart.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_WaitForStart_1_1 : begin_infusion,begin_priming,begin_flushing,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,WaitForStart~Occurrence :
@@ -22523,9 +22523,9 @@ theorem «alarm_kvo_WaitForStart.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
 ```
 From: Rate_Controller.i::alarm_kvo_WaitForStart.2
 By: Assignment
-P [1395] << HALT() and PB_DURATION_A() and pump_at_KVO_rate@now >>
-S [1397] ->
-Q [1398] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1397] << HALT() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1399] ->
+Q [1400] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_WaitForStart.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_WaitForStart_2_1 : begin_infusion,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -22584,9 +22584,9 @@ theorem «alarm_kvo_WaitForStart.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
 ```
 From: Rate_Controller.i::alarm_kvo_WaitForStart.3
 By: Assignment
-P [1398] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1400] ->
-Q [1401] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1400] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1402] ->
+Q [1403] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_kvo_WaitForStart.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_WaitForStart_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -22671,9 +22671,9 @@ theorem «alarm_kvo_WaitForStart.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
 ```
 From: Rate_Controller.i::alarm_kvo_WaitForStart.4
 By: SendDataPort
-P [1401] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1402] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1403] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1404] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_kvo_WaitForStart.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_WaitForStart_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -22758,9 +22758,9 @@ theorem «alarm_kvo_WaitForStart.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
 ```
 From: Rate_Controller.i::alarm_kvo_WaitForStart.4
 By: SendDataPort
-P [1401] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1402] ->
-Q [1403] << HALT() and PB_DURATION_A() >>
+P [1403] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1404] ->
+Q [1405] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_WaitForStart.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_WaitForStart_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -22833,9 +22833,9 @@ theorem «alarm_kvo_WaitForStart.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
 ```
 From: Rate_Controller.i::alarm_kvo_WaitForStart.5
 By: Assignment
-P [1403] << HALT() and PB_DURATION_A() >>
-S [1404] ->
-Q [1405] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1405] << HALT() and PB_DURATION_A() >>
+S [1406] ->
+Q [1407] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_kvo_WaitForStart.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_WaitForStart_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -22914,9 +22914,9 @@ theorem «alarm_kvo_WaitForStart.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
 ```
 From: Rate_Controller.i::alarm_kvo_WaitForStart.6
 By: SendDataPort
-P [1405] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1406] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1407] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1408] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_kvo_WaitForStart.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_WaitForStart_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -22987,9 +22987,9 @@ theorem «alarm_kvo_WaitForStart.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
 ```
 From: Rate_Controller.i::alarm_kvo_WaitForStart.6
 By: SendDataPort
-P [1405] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1406] ->
-Q [545] << HALT() >>
+P [1407] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1408] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_kvo_WaitForStart.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_WaitForStart_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -23053,7 +23053,7 @@ theorem «alarm_kvo_WaitForStart.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
 ```
 From: Rate_Controller.i::alarm_kvo_Priming.1
 By: Accept
-P [525] << (PRIME_RATE() and PB_DURATION_A())
+P [527] << (PRIME_RATE() and PB_DURATION_A())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -23075,8 +23075,8 @@ P [525] << (PRIME_RATE() and PB_DURATION_A())
                                                                            v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                >>
-S [1416] ->
-Q [1417] << PRIME_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1418] ->
+Q [1419] << PRIME_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
 ``` -/
 theorem «alarm_kvo_Priming.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_Priming_1_1 : begin_infusion,begin_priming,end_priming,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,Priming~Occurrence :
@@ -23141,9 +23141,9 @@ theorem «alarm_kvo_Priming.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop)
 ```
 From: Rate_Controller.i::alarm_kvo_Priming.2
 By: Assignment
-P [1417] << PRIME_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
-S [1419] ->
-Q [1420] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1419] << PRIME_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1421] ->
+Q [1422] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_Priming.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_Priming_2_1 : begin_infusion,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -23201,9 +23201,9 @@ theorem «alarm_kvo_Priming.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop)
 ```
 From: Rate_Controller.i::alarm_kvo_Priming.3
 By: Assignment
-P [1420] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1422] ->
-Q [1423] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1422] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1424] ->
+Q [1425] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_kvo_Priming.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_Priming_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -23288,9 +23288,9 @@ theorem «alarm_kvo_Priming.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop)
 ```
 From: Rate_Controller.i::alarm_kvo_Priming.4
 By: SendDataPort
-P [1423] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1424] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1425] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1426] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_kvo_Priming.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_Priming_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -23375,9 +23375,9 @@ theorem «alarm_kvo_Priming.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop)
 ```
 From: Rate_Controller.i::alarm_kvo_Priming.4
 By: SendDataPort
-P [1423] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1424] ->
-Q [1425] << HALT() and PB_DURATION_A() >>
+P [1425] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1426] ->
+Q [1427] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_Priming.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_Priming_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -23450,9 +23450,9 @@ theorem «alarm_kvo_Priming.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop)
 ```
 From: Rate_Controller.i::alarm_kvo_Priming.5
 By: Assignment
-P [1425] << HALT() and PB_DURATION_A() >>
-S [1426] ->
-Q [1427] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1427] << HALT() and PB_DURATION_A() >>
+S [1428] ->
+Q [1429] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_kvo_Priming.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_Priming_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -23531,9 +23531,9 @@ theorem «alarm_kvo_Priming.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop)
 ```
 From: Rate_Controller.i::alarm_kvo_Priming.6
 By: SendDataPort
-P [1427] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1428] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1429] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1430] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_kvo_Priming.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_Priming_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -23604,9 +23604,9 @@ theorem «alarm_kvo_Priming.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop)
 ```
 From: Rate_Controller.i::alarm_kvo_Priming.6
 By: SendDataPort
-P [1427] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1428] ->
-Q [545] << HALT() >>
+P [1429] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1430] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_kvo_Priming.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_Priming_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -23670,7 +23670,7 @@ theorem «alarm_kvo_Priming.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop)
 ```
 From: Rate_Controller.i::network_kvo_PumpBasalRate.1
 By: Accept
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -23709,8 +23709,8 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1438] ->
-Q [1439] << BASAL_RATE_A() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1440] ->
+Q [1441] << BASAL_RATE_A() and PB_DURATION_A() and network_KVO_rate@now >>
 ``` -/
 theorem «network_kvo_PumpBasalRate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpBasalRate_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,cp_clinician_request_bolus,cp_bolus_duration,at_max_drug_per_hour,network_KVO_rate,PumpBasalRate~Occurrence :
@@ -23783,9 +23783,9 @@ theorem «network_kvo_PumpBasalRate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time �
 ```
 From: Rate_Controller.i::network_kvo_PumpBasalRate.2
 By: Assignment
-P [1439] << BASAL_RATE_A() and PB_DURATION_A() and network_KVO_rate@now >>
-S [1441] ->
-Q [1442] << (LastAction::KVOcommand) = LastAction::KVOcommand and PB_DURATION_A() >>
+P [1441] << BASAL_RATE_A() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1443] ->
+Q [1444] << (LastAction::KVOcommand) = LastAction::KVOcommand and PB_DURATION_A() >>
 ``` -/
 theorem «network_kvo_PumpBasalRate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpBasalRate_2_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate~Occurrence :
@@ -23836,16 +23836,16 @@ theorem «network_kvo_PumpBasalRate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time �
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate]>> for assignment (Assignment, wp) in network_kvo_PumpBasalRate.3
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := props.KVO_Rate]>> for assignment (Assignment, wp) in network_kvo_PumpBasalRate.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::network_kvo_PumpBasalRate.3
 By: Assignment
-P [1442] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
-S [1444] ->
-Q [1445] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
+P [1444] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
+S [1446] ->
+Q [1447] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
 ``` -/
 theorem «network_kvo_PumpBasalRate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpBasalRate_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -23930,9 +23930,9 @@ theorem «network_kvo_PumpBasalRate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time �
 ```
 From: Rate_Controller.i::network_kvo_PumpBasalRate.4
 By: SendDataPort
-P [1445] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1446] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1447] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1448] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «network_kvo_PumpBasalRate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpBasalRate_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -24017,9 +24017,9 @@ theorem «network_kvo_PumpBasalRate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time �
 ```
 From: Rate_Controller.i::network_kvo_PumpBasalRate.4
 By: SendDataPort
-P [1445] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1446] ->
-Q [1447] << KVO_RATE() and PB_DURATION_A() >>
+P [1447] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1448] ->
+Q [1449] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «network_kvo_PumpBasalRate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpBasalRate_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -24092,9 +24092,9 @@ theorem «network_kvo_PumpBasalRate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time �
 ```
 From: Rate_Controller.i::network_kvo_PumpBasalRate.5
 By: Assignment
-P [1447] << KVO_RATE() and PB_DURATION_A() >>
-S [1448] ->
-Q [1449] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
+P [1449] << KVO_RATE() and PB_DURATION_A() >>
+S [1450] ->
+Q [1451] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
 ``` -/
 theorem «network_kvo_PumpBasalRate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpBasalRate_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -24173,9 +24173,9 @@ theorem «network_kvo_PumpBasalRate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time �
 ```
 From: Rate_Controller.i::network_kvo_PumpBasalRate.6
 By: SendDataPort
-P [1449] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1450] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1451] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1452] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «network_kvo_PumpBasalRate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpBasalRate_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -24246,9 +24246,9 @@ theorem «network_kvo_PumpBasalRate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time �
 ```
 From: Rate_Controller.i::network_kvo_PumpBasalRate.6
 By: SendDataPort
-P [1449] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1450] ->
-Q [543] << KVO_RATE() and PB_DURATION_A() >>
+P [1451] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1452] ->
+Q [545] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «network_kvo_PumpBasalRate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpBasalRate_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -24314,7 +24314,7 @@ theorem «network_kvo_PumpBasalRate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time �
 ```
 From: Rate_Controller.i::network_kvo_PumpPatientButtonVTBI.1
 By: Accept
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -24338,8 +24338,8 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1460] ->
-Q [1461] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1462] ->
+Q [1463] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
 ``` -/
 theorem «network_kvo_PumpPatientButtonVTBI.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpPatientButtonVTBI_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,PumpPatientButtonVTBI~Occurrence :
@@ -24406,9 +24406,9 @@ theorem «network_kvo_PumpPatientButtonVTBI.1.1» (PATIENT_REQUEST_NOT_TOO_SOON 
 ```
 From: Rate_Controller.i::network_kvo_PumpPatientButtonVTBI.2
 By: Assignment
-P [1461] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
-S [1463] ->
-Q [1464] << (LastAction::KVOcommand) = LastAction::KVOcommand and PB_DURATION_A() >>
+P [1463] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1465] ->
+Q [1466] << (LastAction::KVOcommand) = LastAction::KVOcommand and PB_DURATION_A() >>
 ``` -/
 theorem «network_kvo_PumpPatientButtonVTBI.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpPatientButtonVTBI_2_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate~Occurrence :
@@ -24458,16 +24458,16 @@ theorem «network_kvo_PumpPatientButtonVTBI.2.1» (PATIENT_REQUEST_NOT_TOO_SOON 
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate]>> for assignment (Assignment, wp) in network_kvo_PumpPatientButtonVTBI.3
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := props.KVO_Rate]>> for assignment (Assignment, wp) in network_kvo_PumpPatientButtonVTBI.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::network_kvo_PumpPatientButtonVTBI.3
 By: Assignment
-P [1464] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
-S [1466] ->
-Q [1467] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
+P [1466] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
+S [1468] ->
+Q [1469] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
 ``` -/
 theorem «network_kvo_PumpPatientButtonVTBI.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpPatientButtonVTBI_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -24552,9 +24552,9 @@ theorem «network_kvo_PumpPatientButtonVTBI.3.1» (PATIENT_REQUEST_NOT_TOO_SOON 
 ```
 From: Rate_Controller.i::network_kvo_PumpPatientButtonVTBI.4
 By: SendDataPort
-P [1467] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1468] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1469] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1470] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «network_kvo_PumpPatientButtonVTBI.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpPatientButtonVTBI_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -24639,9 +24639,9 @@ theorem «network_kvo_PumpPatientButtonVTBI.4.1» (PATIENT_REQUEST_NOT_TOO_SOON 
 ```
 From: Rate_Controller.i::network_kvo_PumpPatientButtonVTBI.4
 By: SendDataPort
-P [1467] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1468] ->
-Q [1469] << KVO_RATE() and PB_DURATION_A() >>
+P [1469] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1470] ->
+Q [1471] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «network_kvo_PumpPatientButtonVTBI.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpPatientButtonVTBI_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -24714,9 +24714,9 @@ theorem «network_kvo_PumpPatientButtonVTBI.4.2» (PATIENT_REQUEST_NOT_TOO_SOON 
 ```
 From: Rate_Controller.i::network_kvo_PumpPatientButtonVTBI.5
 By: Assignment
-P [1469] << KVO_RATE() and PB_DURATION_A() >>
-S [1470] ->
-Q [1471] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
+P [1471] << KVO_RATE() and PB_DURATION_A() >>
+S [1472] ->
+Q [1473] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
 ``` -/
 theorem «network_kvo_PumpPatientButtonVTBI.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpPatientButtonVTBI_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -24795,9 +24795,9 @@ theorem «network_kvo_PumpPatientButtonVTBI.5.1» (PATIENT_REQUEST_NOT_TOO_SOON 
 ```
 From: Rate_Controller.i::network_kvo_PumpPatientButtonVTBI.6
 By: SendDataPort
-P [1471] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1472] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1473] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1474] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «network_kvo_PumpPatientButtonVTBI.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpPatientButtonVTBI_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -24868,9 +24868,9 @@ theorem «network_kvo_PumpPatientButtonVTBI.6.1» (PATIENT_REQUEST_NOT_TOO_SOON 
 ```
 From: Rate_Controller.i::network_kvo_PumpPatientButtonVTBI.6
 By: SendDataPort
-P [1471] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1472] ->
-Q [543] << KVO_RATE() and PB_DURATION_A() >>
+P [1473] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1474] ->
+Q [545] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «network_kvo_PumpPatientButtonVTBI.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpPatientButtonVTBI_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -24936,7 +24936,7 @@ theorem «network_kvo_PumpPatientButtonVTBI.6.2» (PATIENT_REQUEST_NOT_TOO_SOON 
 ```
 From: Rate_Controller.i::network_kvo_PumpCCBRate.1
 By: Accept
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -24963,8 +24963,8 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [1482] ->
-Q [1483] << CCB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1484] ->
+Q [1485] << CCB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
 ``` -/
 theorem «network_kvo_PumpCCBRate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpCCBRate_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,PumpCCBRate~Occurrence :
@@ -25040,9 +25040,9 @@ theorem «network_kvo_PumpCCBRate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::network_kvo_PumpCCBRate.2
 By: Assignment
-P [1483] << CCB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
-S [1485] ->
-Q [1486] << (LastAction::KVOcommand) = LastAction::KVOcommand and PB_DURATION_A() >>
+P [1485] << CCB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1487] ->
+Q [1488] << (LastAction::KVOcommand) = LastAction::KVOcommand and PB_DURATION_A() >>
 ``` -/
 theorem «network_kvo_PumpCCBRate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpCCBRate_2_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate~Occurrence :
@@ -25093,16 +25093,16 @@ theorem «network_kvo_PumpCCBRate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate]>> for assignment (Assignment, wp) in network_kvo_PumpCCBRate.3
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := props.KVO_Rate]>> for assignment (Assignment, wp) in network_kvo_PumpCCBRate.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::network_kvo_PumpCCBRate.3
 By: Assignment
-P [1486] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
-S [1488] ->
-Q [1489] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
+P [1488] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
+S [1490] ->
+Q [1491] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
 ``` -/
 theorem «network_kvo_PumpCCBRate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpCCBRate_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -25187,9 +25187,9 @@ theorem «network_kvo_PumpCCBRate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::network_kvo_PumpCCBRate.4
 By: SendDataPort
-P [1489] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1490] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1491] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1492] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «network_kvo_PumpCCBRate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpCCBRate_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -25274,9 +25274,9 @@ theorem «network_kvo_PumpCCBRate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::network_kvo_PumpCCBRate.4
 By: SendDataPort
-P [1489] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1490] ->
-Q [1491] << KVO_RATE() and PB_DURATION_A() >>
+P [1491] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1492] ->
+Q [1493] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «network_kvo_PumpCCBRate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpCCBRate_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -25349,9 +25349,9 @@ theorem «network_kvo_PumpCCBRate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::network_kvo_PumpCCBRate.5
 By: Assignment
-P [1491] << KVO_RATE() and PB_DURATION_A() >>
-S [1492] ->
-Q [1493] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
+P [1493] << KVO_RATE() and PB_DURATION_A() >>
+S [1494] ->
+Q [1495] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
 ``` -/
 theorem «network_kvo_PumpCCBRate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpCCBRate_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -25430,9 +25430,9 @@ theorem «network_kvo_PumpCCBRate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::network_kvo_PumpCCBRate.6
 By: SendDataPort
-P [1493] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1494] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1495] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1496] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «network_kvo_PumpCCBRate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpCCBRate_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -25503,9 +25503,9 @@ theorem «network_kvo_PumpCCBRate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::network_kvo_PumpCCBRate.6
 By: SendDataPort
-P [1493] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1494] ->
-Q [543] << KVO_RATE() and PB_DURATION_A() >>
+P [1495] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1496] ->
+Q [545] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «network_kvo_PumpCCBRate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_PumpCCBRate_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -25571,7 +25571,7 @@ theorem «network_kvo_PumpCCBRate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::network_kvo_ButtonDuringSquare.1
 By: Accept
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -25595,8 +25595,8 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1504] ->
-Q [1505] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1506] ->
+Q [1507] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
 ``` -/
 theorem «network_kvo_ButtonDuringSquare.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_ButtonDuringSquare_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate,ButtonDuringSquare~Occurrence :
@@ -25668,9 +25668,9 @@ theorem «network_kvo_ButtonDuringSquare.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : T
 ```
 From: Rate_Controller.i::network_kvo_ButtonDuringSquare.2
 By: Assignment
-P [1505] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
-S [1507] ->
-Q [1508] << (LastAction::KVOcommand) = LastAction::KVOcommand and PB_DURATION_A() >>
+P [1507] << PB_RATE() and PB_DURATION_A() and network_KVO_rate@now >>
+S [1509] ->
+Q [1510] << (LastAction::KVOcommand) = LastAction::KVOcommand and PB_DURATION_A() >>
 ``` -/
 theorem «network_kvo_ButtonDuringSquare.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_ButtonDuringSquare_2_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour,network_KVO_rate~Occurrence :
@@ -25720,16 +25720,16 @@ theorem «network_kvo_ButtonDuringSquare.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : T
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate]>> for assignment (Assignment, wp) in network_kvo_ButtonDuringSquare.3
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := props.KVO_Rate]>> for assignment (Assignment, wp) in network_kvo_ButtonDuringSquare.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::network_kvo_ButtonDuringSquare.3
 By: Assignment
-P [1508] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
-S [1510] ->
-Q [1511] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
+P [1510] << I[[Rate_Controller::la,now]] = LastAction::KVOcommand and PB_DURATION_A() >>
+S [1512] ->
+Q [1513] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
 ``` -/
 theorem «network_kvo_ButtonDuringSquare.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_ButtonDuringSquare_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -25814,9 +25814,9 @@ theorem «network_kvo_ButtonDuringSquare.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : T
 ```
 From: Rate_Controller.i::network_kvo_ButtonDuringSquare.4
 By: SendDataPort
-P [1511] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1512] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1513] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1514] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «network_kvo_ButtonDuringSquare.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_ButtonDuringSquare_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -25901,9 +25901,9 @@ theorem «network_kvo_ButtonDuringSquare.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : T
 ```
 From: Rate_Controller.i::network_kvo_ButtonDuringSquare.4
 By: SendDataPort
-P [1511] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1512] ->
-Q [1513] << KVO_RATE() and PB_DURATION_A() >>
+P [1513] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1514] ->
+Q [1515] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «network_kvo_ButtonDuringSquare.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_ButtonDuringSquare_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -25976,9 +25976,9 @@ theorem «network_kvo_ButtonDuringSquare.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : T
 ```
 From: Rate_Controller.i::network_kvo_ButtonDuringSquare.5
 By: Assignment
-P [1513] << KVO_RATE() and PB_DURATION_A() >>
-S [1514] ->
-Q [1515] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
+P [1515] << KVO_RATE() and PB_DURATION_A() >>
+S [1516] ->
+Q [1517] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
 ``` -/
 theorem «network_kvo_ButtonDuringSquare.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_ButtonDuringSquare_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -26057,9 +26057,9 @@ theorem «network_kvo_ButtonDuringSquare.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : T
 ```
 From: Rate_Controller.i::network_kvo_ButtonDuringSquare.6
 By: SendDataPort
-P [1515] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1516] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1517] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1518] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «network_kvo_ButtonDuringSquare.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_ButtonDuringSquare_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -26130,9 +26130,9 @@ theorem «network_kvo_ButtonDuringSquare.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : T
 ```
 From: Rate_Controller.i::network_kvo_ButtonDuringSquare.6
 By: SendDataPort
-P [1515] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1516] ->
-Q [543] << KVO_RATE() and PB_DURATION_A() >>
+P [1517] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1518] ->
+Q [545] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «network_kvo_ButtonDuringSquare.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << network_kvo_ButtonDuringSquare_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -26198,7 +26198,7 @@ theorem «network_kvo_ButtonDuringSquare.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : T
 ```
 From: Rate_Controller.i::resume_network_kvo.1
 By: Accept
-P [543] << (KVO_RATE() and PB_DURATION_A())
+P [545] << (KVO_RATE() and PB_DURATION_A())
            and (begin_infusion@now and (exists v~Item that
                                           v in I[[begin_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpNetworkKVORate) ., now are
@@ -26226,8 +26226,8 @@ P [543] << (KVO_RATE() and PB_DURATION_A())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1526] ->
-Q [1527] << KVO_RATE() and PB_DURATION_A() and begin_infusion@now >>
+S [1528] ->
+Q [1529] << KVO_RATE() and PB_DURATION_A() and begin_infusion@now >>
 ``` -/
 theorem «resume_network_kvo.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << resume_network_kvo_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,PumpNetworkKVORate~Occurrence :
@@ -26295,9 +26295,9 @@ theorem «resume_network_kvo.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::resume_network_kvo.2
 By: Assignment
-P [1527] << KVO_RATE() and PB_DURATION_A() and begin_infusion@now >>
-S [1528] ->
-Q [1529] << (LastAction::StartButton) = LastAction::StartButton and RxOKAY() and PB_DURATION_A() >>
+P [1529] << KVO_RATE() and PB_DURATION_A() and begin_infusion@now >>
+S [1530] ->
+Q [1531] << (LastAction::StartButton) = LastAction::StartButton and RxOKAY() and PB_DURATION_A() >>
 ``` -/
 theorem «resume_network_kvo.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << resume_network_kvo_2_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -26356,10 +26356,10 @@ theorem «resume_network_kvo.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::resume_network_kvo.3
 By: Assignment
-P [1529] << I[[Rate_Controller::la,now]] = LastAction::StartButton and RxOKAY()
+P [1531] << I[[Rate_Controller::la,now]] = LastAction::StartButton and RxOKAY()
                 and PB_DURATION_A() >>
-S [1531] ->
-Q [1532] << BASAL_RATE_A() and PB_DURATION_A() and
+S [1533] ->
+Q [1534] << BASAL_RATE_A() and PB_DURATION_A() and
                 (realOf(I[[basal_rate::itm::value,now]]) = PUMP_RATE()) >>
 ``` -/
 theorem «resume_network_kvo.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
@@ -26445,9 +26445,9 @@ theorem «resume_network_kvo.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::resume_network_kvo.4
 By: SendDataPort
-P [1532] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
-S [1533] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1534] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+S [1535] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «resume_network_kvo.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << resume_network_kvo_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -26532,9 +26532,9 @@ theorem «resume_network_kvo.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::resume_network_kvo.4
 By: SendDataPort
-P [1532] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
-S [1533] ->
-Q [1534] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [1534] << BASAL_RATE_A() and PB_DURATION_A() and RATE_OUT() >>
+S [1535] ->
+Q [1536] << BASAL_RATE_A() and PB_DURATION_A() >>
 ``` -/
 theorem «resume_network_kvo.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << resume_network_kvo_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -26607,9 +26607,9 @@ theorem «resume_network_kvo.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::resume_network_kvo.5
 By: Assignment
-P [1534] << BASAL_RATE_A() and PB_DURATION_A() >>
-S [1535] ->
-Q [1536] << BASAL_RATE_A() and PB_DURATION_A() and ((PumpingMode::Basal) = PUMPING_MODE()) >>
+P [1536] << BASAL_RATE_A() and PB_DURATION_A() >>
+S [1537] ->
+Q [1538] << BASAL_RATE_A() and PB_DURATION_A() and ((PumpingMode::Basal) = PUMPING_MODE()) >>
 ``` -/
 theorem «resume_network_kvo.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << resume_network_kvo_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -26688,9 +26688,9 @@ theorem «resume_network_kvo.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::resume_network_kvo.6
 By: SendDataPort
-P [1536] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
-S [1537] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1538] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+S [1539] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «resume_network_kvo.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << resume_network_kvo_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -26761,9 +26761,9 @@ theorem «resume_network_kvo.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::resume_network_kvo.6
 By: SendDataPort
-P [1536] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
-S [1537] ->
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+P [1538] << BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>
+S [1539] ->
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ``` -/
 theorem «resume_network_kvo.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << resume_network_kvo_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -26829,7 +26829,7 @@ theorem «resume_network_kvo.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::alarm_kvo_PumpNetworkKVORate.1
 By: Accept
-P [543] << (KVO_RATE() and PB_DURATION_A())
+P [545] << (KVO_RATE() and PB_DURATION_A())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -26858,8 +26858,8 @@ P [543] << (KVO_RATE() and PB_DURATION_A())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1547] ->
-Q [1548] << KVO_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1549] ->
+Q [1550] << KVO_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
 ``` -/
 theorem «alarm_kvo_PumpNetworkKVORate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpNetworkKVORate_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,PumpNetworkKVORate~Occurrence :
@@ -26927,9 +26927,9 @@ theorem «alarm_kvo_PumpNetworkKVORate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
 ```
 From: Rate_Controller.i::alarm_kvo_PumpNetworkKVORate.2
 By: Assignment
-P [1548] << KVO_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
-S [1550] ->
-Q [1551] << (LastAction::KVOalarm) = LastAction::KVOalarm and PB_DURATION_A() >>
+P [1550] << KVO_RATE() and PB_DURATION_A() and pump_at_KVO_rate@now >>
+S [1552] ->
+Q [1553] << (LastAction::KVOalarm) = LastAction::KVOalarm and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_PumpNetworkKVORate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpNetworkKVORate_2_1 : begin_infusion,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -26980,16 +26980,16 @@ theorem «alarm_kvo_PumpNetworkKVORate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate]>> for assignment (Assignment, wp) in alarm_kvo_PumpNetworkKVORate.3
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := props.KVO_Rate]>> for assignment (Assignment, wp) in alarm_kvo_PumpNetworkKVORate.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::alarm_kvo_PumpNetworkKVORate.3
 By: Assignment
-P [1551] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
-S [1553] ->
-Q [1554] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
+P [1553] << I[[Rate_Controller::la,now]] = LastAction::KVOalarm and PB_DURATION_A() >>
+S [1555] ->
+Q [1556] << KVO_RATE() and PB_DURATION_A() and ((1 / 3600000000) = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_kvo_PumpNetworkKVORate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpNetworkKVORate_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -27073,9 +27073,9 @@ theorem «alarm_kvo_PumpNetworkKVORate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
 ```
 From: Rate_Controller.i::alarm_kvo_PumpNetworkKVORate.4
 By: SendDataPort
-P [1554] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1555] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1556] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1557] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_kvo_PumpNetworkKVORate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpNetworkKVORate_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -27160,9 +27160,9 @@ theorem «alarm_kvo_PumpNetworkKVORate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
 ```
 From: Rate_Controller.i::alarm_kvo_PumpNetworkKVORate.4
 By: SendDataPort
-P [1554] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
-S [1555] ->
-Q [1556] << KVO_RATE() and PB_DURATION_A() >>
+P [1556] << KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>
+S [1557] ->
+Q [1558] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_PumpNetworkKVORate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpNetworkKVORate_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -27235,9 +27235,9 @@ theorem «alarm_kvo_PumpNetworkKVORate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
 ```
 From: Rate_Controller.i::alarm_kvo_PumpNetworkKVORate.5
 By: Assignment
-P [1556] << KVO_RATE() and PB_DURATION_A() >>
-S [1557] ->
-Q [1558] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
+P [1558] << KVO_RATE() and PB_DURATION_A() >>
+S [1559] ->
+Q [1560] << KVO_RATE() and PB_DURATION_A() and ((PumpingMode::KVO) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_kvo_PumpNetworkKVORate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpNetworkKVORate_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -27316,9 +27316,9 @@ theorem «alarm_kvo_PumpNetworkKVORate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
 ```
 From: Rate_Controller.i::alarm_kvo_PumpNetworkKVORate.6
 By: SendDataPort
-P [1558] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1559] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1560] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1561] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_kvo_PumpNetworkKVORate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpNetworkKVORate_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -27389,9 +27389,9 @@ theorem «alarm_kvo_PumpNetworkKVORate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
 ```
 From: Rate_Controller.i::alarm_kvo_PumpNetworkKVORate.6
 By: SendDataPort
-P [1558] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
-S [1559] ->
-Q [541] << KVO_RATE() and PB_DURATION_A() >>
+P [1560] << KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>
+S [1561] ->
+Q [543] << KVO_RATE() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_kvo_PumpNetworkKVORate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_kvo_PumpNetworkKVORate_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -27457,7 +27457,7 @@ theorem «alarm_kvo_PumpNetworkKVORate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Tim
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure.1
 By: Accept
-P [543] << (KVO_RATE() and PB_DURATION_A())
+P [545] << (KVO_RATE() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -27486,8 +27486,8 @@ P [543] << (KVO_RATE() and PB_DURATION_A())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1569] ->
-Q [1570] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1571] ->
+Q [1572] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_hw_detected_failure_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,PumpNetworkKVORate~Occurrence :
@@ -27555,9 +27555,9 @@ theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.1.1» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure.2
 By: Assignment
-P [1570] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
-S [1572] ->
-Q [1573] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1572] << KVO_RATE() and PB_DURATION_A() and hw_detected_failure@now >>
+S [1574] ->
+Q [1575] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_hw_detected_failure_2_1 : begin_infusion,hw_detected_failure,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -27616,9 +27616,9 @@ theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.2.1» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure.3
 By: Assignment
-P [1573] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1575] ->
-Q [1576] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1575] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1577] ->
+Q [1578] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_hw_detected_failure_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -27703,9 +27703,9 @@ theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.3.1» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure.4
 By: SendDataPort
-P [1576] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1577] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1578] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1579] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_hw_detected_failure_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -27790,9 +27790,9 @@ theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.4.1» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure.4
 By: SendDataPort
-P [1576] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1577] ->
-Q [1578] << HALT() and PB_DURATION_A() >>
+P [1578] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1579] ->
+Q [1580] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_hw_detected_failure_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -27865,9 +27865,9 @@ theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.4.2» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure.5
 By: Assignment
-P [1578] << HALT() and PB_DURATION_A() >>
-S [1579] ->
-Q [1580] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1580] << HALT() and PB_DURATION_A() >>
+S [1581] ->
+Q [1582] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_hw_detected_failure_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -27946,9 +27946,9 @@ theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.5.1» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure.6
 By: SendDataPort
-P [1580] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1581] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1582] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1583] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_hw_detected_failure_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -28019,9 +28019,9 @@ theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.6.1» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure.6
 By: SendDataPort
-P [1580] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1581] ->
-Q [545] << HALT() >>
+P [1582] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1583] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_hw_detected_failure_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -28085,7 +28085,7 @@ theorem «alarm_halt_PumpNetworkKVORate_hw_detected_failure.6.2» (PATIENT_REQUE
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely.1
 By: Accept
-P [543] << (KVO_RATE() and PB_DURATION_A())
+P [545] << (KVO_RATE() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpNetworkKVORate) ., now are
@@ -28113,8 +28113,8 @@ P [543] << (KVO_RATE() and PB_DURATION_A())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1591] ->
-Q [1592] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1593] ->
+Q [1594] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_stop_pumping_completely_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,PumpNetworkKVORate~Occurrence :
@@ -28183,9 +28183,9 @@ theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.1.1» (PATIENT_R
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely.2
 By: Assignment
-P [1592] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
-S [1594] ->
-Q [1595] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
+P [1594] << KVO_RATE() and PB_DURATION_A() and stop_pumping_completely@now >>
+S [1596] ->
+Q [1597] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_stop_pumping_completely_2_1 : begin_infusion,stop_pumping_completely,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -28244,9 +28244,9 @@ theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.2.1» (PATIENT_R
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely.3
 By: Assignment
-P [1595] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
-S [1597] ->
-Q [1598] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1597] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump and PB_DURATION_A() >>
+S [1599] ->
+Q [1600] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_stop_pumping_completely_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -28331,9 +28331,9 @@ theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.3.1» (PATIENT_R
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely.4
 By: SendDataPort
-P [1598] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1599] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1600] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1601] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_stop_pumping_completely_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -28418,9 +28418,9 @@ theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.4.1» (PATIENT_R
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely.4
 By: SendDataPort
-P [1598] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1599] ->
-Q [1600] << HALT() and PB_DURATION_A() >>
+P [1600] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1601] ->
+Q [1602] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_stop_pumping_completely_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -28493,9 +28493,9 @@ theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.4.2» (PATIENT_R
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely.5
 By: Assignment
-P [1600] << HALT() and PB_DURATION_A() >>
-S [1601] ->
-Q [1602] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1602] << HALT() and PB_DURATION_A() >>
+S [1603] ->
+Q [1604] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_stop_pumping_completely_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -28574,9 +28574,9 @@ theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.5.1» (PATIENT_R
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely.6
 By: SendDataPort
-P [1602] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1603] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1604] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1605] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_stop_pumping_completely_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -28647,9 +28647,9 @@ theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.6.1» (PATIENT_R
 ```
 From: Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely.6
 By: SendDataPort
-P [1602] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1603] ->
-Q [545] << HALT() >>
+P [1604] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1605] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_PumpNetworkKVORate_stop_pumping_completely_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -28713,7 +28713,7 @@ theorem «alarm_halt_PumpNetworkKVORate_stop_pumping_completely.6.2» (PATIENT_R
 ```
 From: Rate_Controller.i::stop_PumpNetworkKVORate.1
 By: Accept
-P [543] << (KVO_RATE() and PB_DURATION_A())
+P [545] << (KVO_RATE() and PB_DURATION_A())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpNetworkKVORate) ., now are
@@ -28741,8 +28741,8 @@ P [543] << (KVO_RATE() and PB_DURATION_A())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1613] ->
-Q [1614] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1615] ->
+Q [1616] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
 ``` -/
 theorem «stop_PumpNetworkKVORate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpNetworkKVORate_1_1 : begin_infusion,halt_infusion,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,PumpNetworkKVORate~Occurrence :
@@ -28810,9 +28810,9 @@ theorem «stop_PumpNetworkKVORate.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::stop_PumpNetworkKVORate.2
 By: Assignment
-P [1614] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
-S [1616] ->
-Q [1617] << (LastAction::StopButton) = LastAction::StopButton and PB_DURATION_A() >>
+P [1616] << KVO_RATE() and PB_DURATION_A() and halt_infusion@now >>
+S [1618] ->
+Q [1619] << (LastAction::StopButton) = LastAction::StopButton and PB_DURATION_A() >>
 ``` -/
 theorem «stop_PumpNetworkKVORate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpNetworkKVORate_2_1 : begin_infusion,halt_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -28870,9 +28870,9 @@ theorem «stop_PumpNetworkKVORate.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::stop_PumpNetworkKVORate.3
 By: Assignment
-P [1617] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
-S [1619] ->
-Q [1620] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
+P [1619] << I[[Rate_Controller::la,now]] = LastAction::StopButton and PB_DURATION_A() >>
+S [1621] ->
+Q [1622] << HALT() and PB_DURATION_A() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «stop_PumpNetworkKVORate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpNetworkKVORate_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -28957,9 +28957,9 @@ theorem «stop_PumpNetworkKVORate.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::stop_PumpNetworkKVORate.4
 By: SendDataPort
-P [1620] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1621] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1622] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1623] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «stop_PumpNetworkKVORate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpNetworkKVORate_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -29044,9 +29044,9 @@ theorem «stop_PumpNetworkKVORate.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::stop_PumpNetworkKVORate.4
 By: SendDataPort
-P [1620] << HALT() and PB_DURATION_A() and RATE_OUT() >>
-S [1621] ->
-Q [1622] << HALT() and PB_DURATION_A() >>
+P [1622] << HALT() and PB_DURATION_A() and RATE_OUT() >>
+S [1623] ->
+Q [1624] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «stop_PumpNetworkKVORate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpNetworkKVORate_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -29119,9 +29119,9 @@ theorem «stop_PumpNetworkKVORate.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::stop_PumpNetworkKVORate.5
 By: Assignment
-P [1622] << HALT() and PB_DURATION_A() >>
-S [1623] ->
-Q [1624] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1624] << HALT() and PB_DURATION_A() >>
+S [1625] ->
+Q [1626] << HALT() and PB_DURATION_A() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «stop_PumpNetworkKVORate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpNetworkKVORate_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -29200,9 +29200,9 @@ theorem «stop_PumpNetworkKVORate.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::stop_PumpNetworkKVORate.6
 By: SendDataPort
-P [1624] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1625] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1626] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1627] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «stop_PumpNetworkKVORate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpNetworkKVORate_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -29273,9 +29273,9 @@ theorem «stop_PumpNetworkKVORate.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::stop_PumpNetworkKVORate.6
 By: SendDataPort
-P [1624] << HALT() and PB_DURATION_A() and MODE_OUT() >>
-S [1625] ->
-Q [527] << HALT() and PB_DURATION_A() >>
+P [1626] << HALT() and PB_DURATION_A() and MODE_OUT() >>
+S [1627] ->
+Q [529] << HALT() and PB_DURATION_A() >>
 ``` -/
 theorem «stop_PumpNetworkKVORate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << stop_PumpNetworkKVORate_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -29341,7 +29341,7 @@ theorem «stop_PumpNetworkKVORate.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time →
 ```
 From: Rate_Controller.i::flush_WaitForStart.1
 By: Accept
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (begin_flushing@now and (exists v~Item that
                                           v in I[[begin_flushing::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForStart) ., now are
@@ -29375,8 +29375,8 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1635] ->
-Q [1636] << HALT() and begin_flushing@now >>
+S [1637] ->
+Q [1638] << HALT() and begin_flushing@now >>
 ``` -/
 theorem «flush_WaitForStart.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_WaitForStart_1_1 : begin_infusion,begin_priming,begin_flushing,hw_detected_failure,stop_pumping_completely,pump_at_KVO_rate,patient_request_not_too_soon,at_max_drug_per_hour,WaitForStart~Occurrence :
@@ -29443,9 +29443,9 @@ theorem «flush_WaitForStart.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::flush_WaitForStart.2
 By: Assignment
-P [1636] << HALT() and begin_flushing@now >>
-S [1637] ->
-Q [1638] << begin_flushing@now and (LastAction::StartPriming) = LastAction::StartPriming >>
+P [1638] << HALT() and begin_flushing@now >>
+S [1639] ->
+Q [1640] << begin_flushing@now and (LastAction::StartPriming) = LastAction::StartPriming >>
 ``` -/
 theorem «flush_WaitForStart.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_WaitForStart_2_1 : begin_infusion,begin_flushing,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -29494,16 +29494,16 @@ theorem «flush_WaitForStart.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate]>> for assignment (Assignment, wp) in flush_WaitForStart.3
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := props.Prime_Rate]>> for assignment (Assignment, wp) in flush_WaitForStart.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::flush_WaitForStart.3
 By: Assignment
-P [1638] << begin_flushing@now and I[[Rate_Controller::la,now]] = LastAction::StartPriming >>
-S [1640] ->
-Q [1641] << PRIME_RATE() and ((1 / 6000000) = PUMP_RATE()) >>
+P [1640] << begin_flushing@now and I[[Rate_Controller::la,now]] = LastAction::StartPriming >>
+S [1642] ->
+Q [1643] << PRIME_RATE() and ((1 / 6000000) = PUMP_RATE()) >>
 ``` -/
 theorem «flush_WaitForStart.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_WaitForStart_3_1 : begin_infusion,begin_flushing,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -29583,9 +29583,9 @@ theorem «flush_WaitForStart.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::flush_WaitForStart.4
 By: SendDataPort
-P [1641] << PRIME_RATE() and RATE_OUT() >>
-S [1642] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1643] << PRIME_RATE() and RATE_OUT() >>
+S [1644] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «flush_WaitForStart.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_WaitForStart_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -29668,9 +29668,9 @@ theorem «flush_WaitForStart.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::flush_WaitForStart.4
 By: SendDataPort
-P [1641] << PRIME_RATE() and RATE_OUT() >>
-S [1642] ->
-Q [1643] << PRIME_RATE() >>
+P [1643] << PRIME_RATE() and RATE_OUT() >>
+S [1644] ->
+Q [1645] << PRIME_RATE() >>
 ``` -/
 theorem «flush_WaitForStart.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_WaitForStart_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -29738,9 +29738,9 @@ theorem «flush_WaitForStart.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::flush_WaitForStart.5
 By: Assignment
-P [1643] << PRIME_RATE() >>
-S [1644] ->
-Q [1645] << PRIME_RATE() and ((PumpingMode::Priming) = PUMPING_MODE()) >>
+P [1645] << PRIME_RATE() >>
+S [1646] ->
+Q [1647] << PRIME_RATE() and ((PumpingMode::Priming) = PUMPING_MODE()) >>
 ``` -/
 theorem «flush_WaitForStart.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_WaitForStart_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -29813,9 +29813,9 @@ theorem «flush_WaitForStart.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::flush_WaitForStart.6
 By: SendDataPort
-P [1645] << PRIME_RATE() and MODE_OUT() >>
-S [1646] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1647] << PRIME_RATE() and MODE_OUT() >>
+S [1648] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «flush_WaitForStart.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_WaitForStart_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -29883,9 +29883,9 @@ theorem «flush_WaitForStart.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::flush_WaitForStart.6
 By: SendDataPort
-P [1645] << PRIME_RATE() and MODE_OUT() >>
-S [1646] ->
-Q [547] << PRIME_RATE() >>
+P [1647] << PRIME_RATE() and MODE_OUT() >>
+S [1648] ->
+Q [549] << PRIME_RATE() >>
 ``` -/
 theorem «flush_WaitForStart.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_WaitForStart_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -29945,7 +29945,7 @@ theorem «flush_WaitForStart.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop
 ```
 From: Rate_Controller.i::flush_PumpingSuspended.1
 By: Accept
-P [545] << HALT()
+P [547] << HALT()
            and (begin_flushing@now and (exists v~Item that
                                           v in I[[begin_flushing::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpingSuspended) ., now are
@@ -29953,8 +29953,8 @@ P [545] << HALT()
                                                v in
                                                   I[[begin_flushing::incomingBuffer::elements,u]])))
                                                    >>
-S [1656] ->
-Q [1657] << HALT() and begin_flushing@now >>
+S [1658] ->
+Q [1659] << HALT() and begin_flushing@now >>
 ``` -/
 theorem «flush_PumpingSuspended.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_PumpingSuspended_1_1 : begin_infusion,begin_flushing,patient_request_not_too_soon,at_max_drug_per_hour,PumpingSuspended~Occurrence :
@@ -30013,9 +30013,9 @@ theorem «flush_PumpingSuspended.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
 ```
 From: Rate_Controller.i::flush_PumpingSuspended.2
 By: Assignment
-P [1657] << HALT() and begin_flushing@now >>
-S [1658] ->
-Q [1659] << begin_flushing@now and (LastAction::StartPriming) = LastAction::StartPriming >>
+P [1659] << HALT() and begin_flushing@now >>
+S [1660] ->
+Q [1661] << begin_flushing@now and (LastAction::StartPriming) = LastAction::StartPriming >>
 ``` -/
 theorem «flush_PumpingSuspended.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_PumpingSuspended_2_1 : begin_infusion,begin_flushing,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -30064,16 +30064,16 @@ theorem «flush_PumpingSuspended.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
   unfold_projs at *
   tauto
 
-/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate]>> for assignment (Assignment, wp) in flush_PumpingSuspended.3
+/-- Rate_Controller.i: <<P>> -> <<Q[infusion_flow_rate.itm.value := props.Prime_Rate]>> for assignment (Assignment, wp) in flush_PumpingSuspended.3
 
 `P implies Q` at every instant `now`.
 
 ```
 From: Rate_Controller.i::flush_PumpingSuspended.3
 By: Assignment
-P [1659] << begin_flushing@now and I[[Rate_Controller::la,now]] = LastAction::StartPriming >>
-S [1661] ->
-Q [1662] << PRIME_RATE() and ((1 / 6000000) = PUMP_RATE()) >>
+P [1661] << begin_flushing@now and I[[Rate_Controller::la,now]] = LastAction::StartPriming >>
+S [1663] ->
+Q [1664] << PRIME_RATE() and ((1 / 6000000) = PUMP_RATE()) >>
 ``` -/
 theorem «flush_PumpingSuspended.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_PumpingSuspended_3_1 : begin_infusion,begin_flushing,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -30153,9 +30153,9 @@ theorem «flush_PumpingSuspended.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
 ```
 From: Rate_Controller.i::flush_PumpingSuspended.4
 By: SendDataPort
-P [1662] << PRIME_RATE() and RATE_OUT() >>
-S [1663] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1664] << PRIME_RATE() and RATE_OUT() >>
+S [1665] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «flush_PumpingSuspended.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_PumpingSuspended_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -30238,9 +30238,9 @@ theorem «flush_PumpingSuspended.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
 ```
 From: Rate_Controller.i::flush_PumpingSuspended.4
 By: SendDataPort
-P [1662] << PRIME_RATE() and RATE_OUT() >>
-S [1663] ->
-Q [1664] << PRIME_RATE() >>
+P [1664] << PRIME_RATE() and RATE_OUT() >>
+S [1665] ->
+Q [1666] << PRIME_RATE() >>
 ``` -/
 theorem «flush_PumpingSuspended.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_PumpingSuspended_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -30308,9 +30308,9 @@ theorem «flush_PumpingSuspended.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
 ```
 From: Rate_Controller.i::flush_PumpingSuspended.5
 By: Assignment
-P [1664] << PRIME_RATE() >>
-S [1665] ->
-Q [1666] << PRIME_RATE() and ((PumpingMode::Priming) = PUMPING_MODE()) >>
+P [1666] << PRIME_RATE() >>
+S [1667] ->
+Q [1668] << PRIME_RATE() and ((PumpingMode::Priming) = PUMPING_MODE()) >>
 ``` -/
 theorem «flush_PumpingSuspended.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_PumpingSuspended_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -30383,9 +30383,9 @@ theorem «flush_PumpingSuspended.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
 ```
 From: Rate_Controller.i::flush_PumpingSuspended.6
 By: SendDataPort
-P [1666] << PRIME_RATE() and MODE_OUT() >>
-S [1667] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1668] << PRIME_RATE() and MODE_OUT() >>
+S [1669] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «flush_PumpingSuspended.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_PumpingSuspended_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -30453,9 +30453,9 @@ theorem «flush_PumpingSuspended.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
 ```
 From: Rate_Controller.i::flush_PumpingSuspended.6
 By: SendDataPort
-P [1666] << PRIME_RATE() and MODE_OUT() >>
-S [1667] ->
-Q [547] << PRIME_RATE() >>
+P [1668] << PRIME_RATE() and MODE_OUT() >>
+S [1669] ->
+Q [549] << PRIME_RATE() >>
 ``` -/
 theorem «flush_PumpingSuspended.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << flush_PumpingSuspended_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -30515,7 +30515,7 @@ theorem «flush_PumpingSuspended.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → 
 ```
 From: Rate_Controller.i::end_flush.1
 By: Accept
-P [547] << PRIME_RATE()
+P [549] << PRIME_RATE()
            and (end_flushing@now and (exists v~Item that
                                         v in I[[end_flushing::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(Flushing) ., now are
@@ -30530,8 +30530,8 @@ P [547] << PRIME_RATE()
                                                                   v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                       >>
-S [1677] ->
-Q [1678] << PRIME_RATE() and end_flushing@now >>
+S [1679] ->
+Q [1680] << PRIME_RATE() and end_flushing@now >>
 ``` -/
 theorem «end_flush.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << end_flush_1_1 : begin_infusion,end_flushing,hw_detected_failure,stop_pumping_completely,patient_request_not_too_soon,at_max_drug_per_hour,Flushing~Occurrence :
@@ -30591,9 +30591,9 @@ theorem «end_flush.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::end_flush.2
 By: Assignment
-P [1678] << PRIME_RATE() and end_flushing@now >>
-S [1679] ->
-Q [1680] << (LastAction::EndPriming) = LastAction::EndPriming >>
+P [1680] << PRIME_RATE() and end_flushing@now >>
+S [1681] ->
+Q [1682] << (LastAction::EndPriming) = LastAction::EndPriming >>
 ``` -/
 theorem «end_flush.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << end_flush_2_1 : begin_infusion,end_flushing,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -30647,9 +30647,9 @@ theorem «end_flush.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::end_flush.3
 By: Assignment
-P [1680] << I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
-S [1681] ->
-Q [1682] << HALT() and (0 = PUMP_RATE()) >>
+P [1682] << I[[Rate_Controller::la,now]] = LastAction::EndPriming >>
+S [1683] ->
+Q [1684] << HALT() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «end_flush.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << end_flush_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -30730,9 +30730,9 @@ theorem «end_flush.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::end_flush.4
 By: SendDataPort
-P [1682] << HALT() and RATE_OUT() >>
-S [1683] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1684] << HALT() and RATE_OUT() >>
+S [1685] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «end_flush.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << end_flush_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -30816,9 +30816,9 @@ theorem «end_flush.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::end_flush.4
 By: SendDataPort
-P [1682] << HALT() and RATE_OUT() >>
-S [1683] ->
-Q [1684] << HALT() >>
+P [1684] << HALT() and RATE_OUT() >>
+S [1685] ->
+Q [1686] << HALT() >>
 ``` -/
 theorem «end_flush.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << end_flush_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -30888,9 +30888,9 @@ theorem «end_flush.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::end_flush.5
 By: Assignment
-P [1684] << HALT() >>
-S [1685] ->
-Q [1686] << HALT() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1686] << HALT() >>
+S [1687] ->
+Q [1688] << HALT() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «end_flush.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << end_flush_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -30966,9 +30966,9 @@ theorem «end_flush.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::end_flush.6
 By: SendDataPort
-P [1686] << HALT() and MODE_OUT() >>
-S [1687] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1688] << HALT() and MODE_OUT() >>
+S [1689] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «end_flush.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << end_flush_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -31037,9 +31037,9 @@ theorem «end_flush.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::end_flush.6
 By: SendDataPort
-P [1686] << HALT() and MODE_OUT() >>
-S [1687] ->
-Q [545] << HALT() >>
+P [1688] << HALT() and MODE_OUT() >>
+S [1689] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «end_flush.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << end_flush_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -31101,7 +31101,7 @@ theorem «end_flush.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure.1
 By: Accept
-P [547] << PRIME_RATE()
+P [549] << PRIME_RATE()
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -31117,8 +31117,8 @@ P [547] << PRIME_RATE()
                                                                   v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                       >>
-S [1697] ->
-Q [1698] << PRIME_RATE() and hw_detected_failure@now >>
+S [1699] ->
+Q [1700] << PRIME_RATE() and hw_detected_failure@now >>
 ``` -/
 theorem «alarm_halt_Flushing_hw_detected_failure.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_hw_detected_failure_1_1 : begin_infusion,end_flushing,hw_detected_failure,stop_pumping_completely,patient_request_not_too_soon,at_max_drug_per_hour,Flushing~Occurrence :
@@ -31178,9 +31178,9 @@ theorem «alarm_halt_Flushing_hw_detected_failure.1.1» (PATIENT_REQUEST_NOT_TOO
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure.2
 By: Assignment
-P [1698] << PRIME_RATE() and hw_detected_failure@now >>
-S [1699] ->
-Q [1700] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump >>
+P [1700] << PRIME_RATE() and hw_detected_failure@now >>
+S [1701] ->
+Q [1702] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump >>
 ``` -/
 theorem «alarm_halt_Flushing_hw_detected_failure.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_hw_detected_failure_2_1 : begin_infusion,hw_detected_failure,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -31234,9 +31234,9 @@ theorem «alarm_halt_Flushing_hw_detected_failure.2.1» (PATIENT_REQUEST_NOT_TOO
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure.3
 By: Assignment
-P [1700] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump >>
-S [1701] ->
-Q [1702] << HALT() and (0 = PUMP_RATE()) >>
+P [1702] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump >>
+S [1703] ->
+Q [1704] << HALT() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_Flushing_hw_detected_failure.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_hw_detected_failure_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -31317,9 +31317,9 @@ theorem «alarm_halt_Flushing_hw_detected_failure.3.1» (PATIENT_REQUEST_NOT_TOO
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure.4
 By: SendDataPort
-P [1702] << HALT() and RATE_OUT() >>
-S [1703] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1704] << HALT() and RATE_OUT() >>
+S [1705] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_Flushing_hw_detected_failure.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_hw_detected_failure_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -31403,9 +31403,9 @@ theorem «alarm_halt_Flushing_hw_detected_failure.4.1» (PATIENT_REQUEST_NOT_TOO
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure.4
 By: SendDataPort
-P [1702] << HALT() and RATE_OUT() >>
-S [1703] ->
-Q [1704] << HALT() >>
+P [1704] << HALT() and RATE_OUT() >>
+S [1705] ->
+Q [1706] << HALT() >>
 ``` -/
 theorem «alarm_halt_Flushing_hw_detected_failure.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_hw_detected_failure_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -31475,9 +31475,9 @@ theorem «alarm_halt_Flushing_hw_detected_failure.4.2» (PATIENT_REQUEST_NOT_TOO
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure.5
 By: Assignment
-P [1704] << HALT() >>
-S [1705] ->
-Q [1706] << HALT() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1706] << HALT() >>
+S [1707] ->
+Q [1708] << HALT() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_Flushing_hw_detected_failure.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_hw_detected_failure_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -31553,9 +31553,9 @@ theorem «alarm_halt_Flushing_hw_detected_failure.5.1» (PATIENT_REQUEST_NOT_TOO
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure.6
 By: SendDataPort
-P [1706] << HALT() and MODE_OUT() >>
-S [1707] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1708] << HALT() and MODE_OUT() >>
+S [1709] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_Flushing_hw_detected_failure.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_hw_detected_failure_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -31624,9 +31624,9 @@ theorem «alarm_halt_Flushing_hw_detected_failure.6.1» (PATIENT_REQUEST_NOT_TOO
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure.6
 By: SendDataPort
-P [1706] << HALT() and MODE_OUT() >>
-S [1707] ->
-Q [545] << HALT() >>
+P [1708] << HALT() and MODE_OUT() >>
+S [1709] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_Flushing_hw_detected_failure.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_hw_detected_failure_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -31688,7 +31688,7 @@ theorem «alarm_halt_Flushing_hw_detected_failure.6.2» (PATIENT_REQUEST_NOT_TOO
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely.1
 By: Accept
-P [547] << PRIME_RATE()
+P [549] << PRIME_RATE()
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(Flushing) ., now are
@@ -31703,8 +31703,8 @@ P [547] << PRIME_RATE()
                                                                   v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                       >>
-S [1717] ->
-Q [1718] << PRIME_RATE() and stop_pumping_completely@now >>
+S [1719] ->
+Q [1720] << PRIME_RATE() and stop_pumping_completely@now >>
 ``` -/
 theorem «alarm_halt_Flushing_stop_pumping_completely.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_stop_pumping_completely_1_1 : begin_infusion,end_flushing,hw_detected_failure,stop_pumping_completely,patient_request_not_too_soon,at_max_drug_per_hour,Flushing~Occurrence :
@@ -31765,9 +31765,9 @@ theorem «alarm_halt_Flushing_stop_pumping_completely.1.1» (PATIENT_REQUEST_NOT
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely.2
 By: Assignment
-P [1718] << PRIME_RATE() and stop_pumping_completely@now >>
-S [1719] ->
-Q [1720] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump >>
+P [1720] << PRIME_RATE() and stop_pumping_completely@now >>
+S [1721] ->
+Q [1722] << (LastAction::SafetyStopPump) = LastAction::SafetyStopPump >>
 ``` -/
 theorem «alarm_halt_Flushing_stop_pumping_completely.2.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_stop_pumping_completely_2_1 : begin_infusion,stop_pumping_completely,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -31821,9 +31821,9 @@ theorem «alarm_halt_Flushing_stop_pumping_completely.2.1» (PATIENT_REQUEST_NOT
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely.3
 By: Assignment
-P [1720] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump >>
-S [1721] ->
-Q [1722] << HALT() and (0 = PUMP_RATE()) >>
+P [1722] << I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump >>
+S [1723] ->
+Q [1724] << HALT() and (0 = PUMP_RATE()) >>
 ``` -/
 theorem «alarm_halt_Flushing_stop_pumping_completely.3.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_stop_pumping_completely_3_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -31904,9 +31904,9 @@ theorem «alarm_halt_Flushing_stop_pumping_completely.3.1» (PATIENT_REQUEST_NOT
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely.4
 By: SendDataPort
-P [1722] << HALT() and RATE_OUT() >>
-S [1723] ->
-Q [406] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
+P [1724] << HALT() and RATE_OUT() >>
+S [1725] ->
+Q [407] << realOf(I[[infusion_flow_rate::itm::value,now]]) = PUMP_RATE() >>
 ``` -/
 theorem «alarm_halt_Flushing_stop_pumping_completely.4.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_stop_pumping_completely_4_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -31990,9 +31990,9 @@ theorem «alarm_halt_Flushing_stop_pumping_completely.4.1» (PATIENT_REQUEST_NOT
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely.4
 By: SendDataPort
-P [1722] << HALT() and RATE_OUT() >>
-S [1723] ->
-Q [1724] << HALT() >>
+P [1724] << HALT() and RATE_OUT() >>
+S [1725] ->
+Q [1726] << HALT() >>
 ``` -/
 theorem «alarm_halt_Flushing_stop_pumping_completely.4.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_stop_pumping_completely_4_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -32062,9 +32062,9 @@ theorem «alarm_halt_Flushing_stop_pumping_completely.4.2» (PATIENT_REQUEST_NOT
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely.5
 By: Assignment
-P [1724] << HALT() >>
-S [1725] ->
-Q [1726] << HALT() and ((PumpingMode::Off) = PUMPING_MODE()) >>
+P [1726] << HALT() >>
+S [1727] ->
+Q [1728] << HALT() and ((PumpingMode::Off) = PUMPING_MODE()) >>
 ``` -/
 theorem «alarm_halt_Flushing_stop_pumping_completely.5.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_stop_pumping_completely_5_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -32140,9 +32140,9 @@ theorem «alarm_halt_Flushing_stop_pumping_completely.5.1» (PATIENT_REQUEST_NOT
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely.6
 By: SendDataPort
-P [1726] << HALT() and MODE_OUT() >>
-S [1727] ->
-Q [411] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
+P [1728] << HALT() and MODE_OUT() >>
+S [1729] ->
+Q [412] << I[[Pumping_Mode::itm::value,now]] = PUMPING_MODE() >>
 ``` -/
 theorem «alarm_halt_Flushing_stop_pumping_completely.6.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_stop_pumping_completely_6_1 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :
@@ -32211,9 +32211,9 @@ theorem «alarm_halt_Flushing_stop_pumping_completely.6.1» (PATIENT_REQUEST_NOT
 ```
 From: Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely.6
 By: SendDataPort
-P [1726] << HALT() and MODE_OUT() >>
-S [1727] ->
-Q [545] << HALT() >>
+P [1728] << HALT() and MODE_OUT() >>
+S [1729] ->
+Q [547] << HALT() >>
 ``` -/
 theorem «alarm_halt_Flushing_stop_pumping_completely.6.2» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << alarm_halt_Flushing_stop_pumping_completely_6_2 : begin_infusion,patient_request_not_too_soon,at_max_drug_per_hour~Occurrence :

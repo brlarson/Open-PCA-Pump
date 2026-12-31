@@ -22,9 +22,9 @@ namespace PCA_0.Rate_Controller.i
 `P implies Q` at every instant `now`.
 
 ```
-P [521] << RxOKAY() >>
-S [520] ->
-Q [569] << ((realOf(I[[patient_bolus_rate::itm::value,now]]) <= 0)
+P [523] << RxOKAY() >>
+S [522] ->
+Q [571] << ((realOf(I[[patient_bolus_rate::itm::value,now]]) <= 0)
                or (realOf(I[[square_bolus_rate::itm::value,now]]) <= 0))
            or ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0)
                and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0)) >>
@@ -87,9 +87,9 @@ theorem CheckPBR_serban (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 `P implies Q` at every instant `now`.
 
 ```
-P [533] << BASAL_RATE_A() and PB_DURATION_A() >>
-S [532] ->
-Q [762] << (((realOf(I[[Rate_Controller::square_duration,now]]) <= 0.0)
+P [535] << BASAL_RATE_A() and PB_DURATION_A() >>
+S [534] ->
+Q [764] << (((realOf(I[[Rate_Controller::square_duration,now]]) <= 0.0)
                or (realOf(I[[Rate_Controller::square_duration,now]]) <
                realOf(I[[minimum_time_between_bolus::itm::value,now]])))
                or (realOf(I[[Rate_Controller::square_duration,now]]) > 21600))
@@ -167,18 +167,18 @@ Rate_Controller.i: <<M(WaitForRx) and x>> A <<M(CheckPBR)>> for rxo: WaitForRx-[
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [558] << (begin_infusion@now and (exists v~Item that
+P [560] << (begin_infusion@now and (exists v~Item that
                                       v in I[[begin_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForRx) ., now are
                   not (begin_infusion@u and (exists v~Item that
                                                v in
                                                   I[[begin_infusion::incomingBuffer::elements,u]])))
                                                    >>
-S [562] first start;
+S [564] first start;
         then accept AadlEvent via begin_infusion {
           @Assert{k=AssertKind::post; f="<< begin_infusion@now >>";} }
         then done;
-Q [521] << RxOKAY() >>
+Q [523] << RxOKAY() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::rxo`):  no theorem.  As a theorem
@@ -193,16 +193,16 @@ Rate_Controller.i: <<M(CheckPBR) and x>> A <<M(RxApproved)>> for pbrok: CheckPBR
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [521] << RxOKAY()
+P [523] << RxOKAY()
            and ((realOf(I[[patient_bolus_rate::itm::value,now]]) > 0)
                and (realOf(I[[square_bolus_rate::itm::value,now]]) > 0)) >>
-S [580] first start;
+S [582] first start;
         then assign pb_duration := vtbi.itm.value / patient_bolus_rate.itm.value {
           @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() >>";} }
         then assign square_duration := vtbi.itm.value / square_bolus_rate.itm.value {
           @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() >>";} }
         then done;
-Q [523] << RxOKAY() and PB_DURATION_A() >>
+Q [525] << RxOKAY() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::pbrok`):  no theorem.  As a theorem
@@ -217,20 +217,20 @@ Rate_Controller.i: <<M(RxApproved) and x>> A <<M(Priming)>> for rxpri: RxApprove
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [523] << (RxOKAY() and PB_DURATION_A())
+P [525] << (RxOKAY() and PB_DURATION_A())
            and (begin_priming@now and (exists v~Item that
                                          v in I[[begin_priming::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(RxApproved) ., now are
                   not (begin_priming@u and (exists v~Item that
                                               v in I[[begin_priming::incomingBuffer::elements,u]])))
                                                   >>
-S [593] first start;
+S [595] first start;
         then accept AadlEvent via begin_priming {
           @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() and begin_priming@now >>";} }
         then assign la := iPCA_Types::LastAction::StartPriming {
           @Assert{k=AssertKind::post; f="<< begin_priming@now and RxOKAY() and "+
             "I[[Rate_Controller::la,now]] = LastAction::StartPriming and PB_DURATION_A() >>";} }
-        then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate {
+        then assign infusion_flow_rate.itm.value := props.Prime_Rate {
           @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() and PRIME_RATE() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate {
           @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() and PRIME_RATE() >>";} }
@@ -238,7 +238,7 @@ S [593] first start;
           @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() and PRIME_RATE() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [525] << PRIME_RATE() and PB_DURATION_A() >>
+Q [527] << PRIME_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::rxpri`):  no theorem.  As a theorem
@@ -253,7 +253,7 @@ Rate_Controller.i: <<M(Priming) and x>> A <<M(WaitForStart)>> for prd_end_primin
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [525] << (PRIME_RATE() and PB_DURATION_A())
+P [527] << (PRIME_RATE() and PB_DURATION_A())
            and (end_priming@now and (exists v~Item that
                                        v in I[[end_priming::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(Priming) ., now are
@@ -274,7 +274,7 @@ P [525] << (PRIME_RATE() and PB_DURATION_A())
                                                                            v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                >>
-S [614] first start;
+S [616] first start;
         then accept AadlEvent via end_priming {
           @Assert{k=AssertKind::post; f="<< PRIME_RATE() and PB_DURATION_A() and end_priming@now "+
             ">>";} }
@@ -289,7 +289,7 @@ S [614] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [527] << HALT() and PB_DURATION_A() >>
+Q [529] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::prd_end_priming`):  no theorem.  As a theorem
@@ -304,7 +304,7 @@ Rate_Controller.i: <<M(Priming) and x>> A <<M(WaitForStart)>> for prd_timeout: P
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [525] << (PRIME_RATE() and PB_DURATION_A())
+P [527] << (PRIME_RATE() and PB_DURATION_A())
            and TimedOut({begin_priming},6.0,now)
            and (forall u~Instant in birth(Priming) ., now are
                   not ((end_priming@u and (exists v~Item that
@@ -324,7 +324,7 @@ P [525] << (PRIME_RATE() and PB_DURATION_A())
                                                                            v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                >>
-S [636] first start;
+S [638] first start;
         then assign la := iPCA_Types::LastAction::EndPriming {
           @Assert{k=AssertKind::post; f="<< PB_DURATION_A() and I[[Rate_Controller::la,now]] = "+
             "LastAction::EndPriming >>";} }
@@ -336,7 +336,7 @@ S [636] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [527] << HALT() and PB_DURATION_A() >>
+Q [529] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::prd_timeout`):  no theorem.  As a theorem
@@ -351,7 +351,7 @@ Rate_Controller.i: <<M(WaitForStart) and x>> A <<M(Priming)>> for pri: WaitForSt
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (begin_priming@now and (exists v~Item that
                                          v in I[[begin_priming::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForStart) ., now are
@@ -385,13 +385,13 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [655] first start;
+S [657] first start;
         then accept AadlEvent via begin_priming {
           @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and begin_priming@now >>";} }
         then assign la := iPCA_Types::LastAction::StartPriming {
           @Assert{k=AssertKind::post; f="<< begin_priming@now and PB_DURATION_A() and "+
             "I[[Rate_Controller::la,now]] = LastAction::StartPriming >>";} }
-        then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate {
+        then assign infusion_flow_rate.itm.value := props.Prime_Rate {
           @Assert{k=AssertKind::post; f="<< PRIME_RATE() and PB_DURATION_A() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate {
           @Assert{k=AssertKind::post; f="<< PRIME_RATE() and PB_DURATION_A() >>";} }
@@ -399,7 +399,7 @@ S [655] first start;
           @Assert{k=AssertKind::post; f="<< PRIME_RATE() and PB_DURATION_A() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [525] << PRIME_RATE() and PB_DURATION_A() >>
+Q [527] << PRIME_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::pri`):  no theorem.  As a theorem
@@ -414,7 +414,7 @@ Rate_Controller.i: <<M(WaitForStart) and x>> A <<M(PumpBasalRate)>> for sap: Wai
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (begin_infusion@now and (exists v~Item that
                                           v in I[[begin_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForStart) ., now are
@@ -448,7 +448,7 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [676] first start;
+S [678] first start;
         then accept AadlEvent via begin_infusion {
           @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and begin_infusion@now >>";} }
         then assign la := iPCA_Types::LastAction::StartButton {
@@ -462,7 +462,7 @@ S [676] first start;
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::sap`):  no theorem.  As a theorem
@@ -477,7 +477,7 @@ Rate_Controller.i: <<M(PumpBasalRate) and x>> A <<M(PumpPatientButtonVTBI)>> for
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (patient_request_not_too_soon@now and (exists v~Item that
                  v in I[[patient_request_not_too_soon::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -515,7 +515,7 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [697] first start;
+S [699] first start;
         then accept AadlEvent via patient_request_not_too_soon {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and PB_DURATION_A() and "+
             "patient_request_not_too_soon@now >>";} }
@@ -523,8 +523,8 @@ S [697] first start;
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::PatientButton and PB_DURATION_A() >>";} }
         then assign infusion_flow_rate.itm.value :=
-            if patient_bolus_rate.itm.value + basal_rate.itm.value - iPCA_Properties::Max_Rate <= 0.0 [SI::mL/SI::h]
-            ? patient_bolus_rate.itm.value + basal_rate.itm.value else iPCA_Properties::Max_Rate {
+            if patient_bolus_rate.itm.value + basal_rate.itm.value - props.Max_Rate <= 0.0 [SI::mL/SI::h]
+            ? patient_bolus_rate.itm.value + basal_rate.itm.value else props.Max_Rate {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and PB_DURATION_A() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and PB_DURATION_A() >>";} }
@@ -532,7 +532,7 @@ S [697] first start;
           @Assert{k=AssertKind::post; f="<< PB_RATE() and PB_DURATION_A() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [531] << PB_RATE() and PB_DURATION_A() >>
+Q [533] << PB_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::patient_button`):  no theorem.  As a theorem
@@ -547,7 +547,7 @@ Rate_Controller.i: <<M(PumpPatientButtonVTBI) and x>> A <<M(PumpBasalRate)>> for
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and
           TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,now]]),now)
            and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
@@ -570,7 +570,7 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [721] first start;
+S [723] first start;
         then assign la := iPCA_Types::LastAction::ResumeBasal {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::ResumeBasal and PB_DURATION_A() >>";} }
@@ -582,7 +582,7 @@ S [721] first start;
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::vtbi_delivered`):  no theorem.  As a theorem
@@ -597,7 +597,7 @@ Rate_Controller.i: <<M(PumpBasalRate) and x>> A <<M(PumpBasalRate)>> for choose_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (cp_bolus_duration@now and (exists v~Item that
                                              v in
                                               I[[cp_bolus_duration::incomingBuffer::elements,now]]))
@@ -636,14 +636,14 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [740] first start;
+S [742] first start;
         then accept AadlEvent via cp_bolus_duration {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and PB_DURATION_A() and "+
             "cp_bolus_duration@now >>";} }
         then assign square_duration := cp_bolus_duration.itm.value {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and PB_DURATION_A() >>";} }
         then done;
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::choose_duration`):  no theorem.  As a theorem
@@ -658,7 +658,7 @@ Rate_Controller.i: <<M(PumpBasalRate) and x>> A <<M(CheckDuration)>> for square_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (cp_clinician_request_bolus@now and (exists v~Item that
                  v in I[[cp_clinician_request_bolus::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -696,12 +696,12 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [754] first start;
+S [756] first start;
         then accept AadlEvent via cp_clinician_request_bolus {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and PB_DURATION_A() and "+
             "cp_clinician_request_bolus@now >>";} }
         then done;
-Q [533] << BASAL_RATE_A() and PB_DURATION_A() >>
+Q [535] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::square_request`):  no theorem.  As a theorem
@@ -716,15 +716,15 @@ Rate_Controller.i: <<M(CheckDuration) and x>> A <<M(PumpBasalRate)>> for square_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [533] << (BASAL_RATE_A() and PB_DURATION_A())
+P [535] << (BASAL_RATE_A() and PB_DURATION_A())
            and (((realOf(I[[Rate_Controller::square_duration,now]]) <= 0.0)
                or (realOf(I[[Rate_Controller::square_duration,now]]) <
                realOf(I[[minimum_time_between_bolus::itm::value,now]])))
                or (realOf(I[[Rate_Controller::square_duration,now]]) > 21600)) >>
-S [768] first start;
+S [770] first start;
         then send new AadlEvent() via bolus_refused;
         then done;
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::square_refused`):  no theorem.  As a theorem
@@ -739,12 +739,12 @@ Rate_Controller.i: <<M(CheckDuration) and x>> A <<M(PumpCCBRate)>> for square_bo
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [533] << (BASAL_RATE_A() and PB_DURATION_A())
+P [535] << (BASAL_RATE_A() and PB_DURATION_A())
            and (((realOf(I[[Rate_Controller::square_duration,now]]) > 0.0)
                and (realOf(I[[Rate_Controller::square_duration,now]]) >=
                realOf(I[[minimum_time_between_bolus::itm::value,now]])))
                and (realOf(I[[Rate_Controller::square_duration,now]]) <= 21600)) >>
-S [780] first start;
+S [782] first start;
         then assign square_remaining := square_duration / 1 [SI::s] {
           @Assert{k=AssertKind::post; f="<< PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>";} }
         then assign tla := seconds(localClock.currentTime) {
@@ -754,8 +754,8 @@ S [780] first start;
             "LastAction::StartSquareBolus and PB_DURATION_A() and "+
             "BOLUS_DURATION_IN_LIMITS() >>";} }
         then assign infusion_flow_rate.itm.value :=
-            if vtbi.itm.value / square_duration + basal_rate.itm.value - iPCA_Properties::Max_Rate <= 0.0 [SI::mL/SI::h]
-            ? vtbi.itm.value / square_duration + basal_rate.itm.value else iPCA_Properties::Max_Rate {
+            if vtbi.itm.value / square_duration + basal_rate.itm.value - props.Max_Rate <= 0.0 [SI::mL/SI::h]
+            ? vtbi.itm.value / square_duration + basal_rate.itm.value else props.Max_Rate {
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and PB_DURATION_A() and "+
             "BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate {
@@ -766,7 +766,7 @@ S [780] first start;
             "BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [535] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+Q [537] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::square_bolus`):  no theorem.  As a theorem
@@ -781,7 +781,7 @@ Rate_Controller.i: <<M(PumpCCBRate) and x>> A <<M(PumpBasalRate)>> for square_de
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and ElapsedSince(PumpCCBRate,realOf(I[[Rate_Controller::square_remaining,now]]),now)
            and (forall u~Instant in birth(PumpCCBRate) ., now are
                   not (ElapsedSince(PumpCCBRate,realOf(I[[Rate_Controller::square_remaining,u]]),u)
@@ -806,7 +806,7 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [809] first start;
+S [811] first start;
         then assign la := iPCA_Types::LastAction::ResumeBasal {
           @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = "+
             "LastAction::ResumeBasal and PB_DURATION_A() >>";} }
@@ -818,7 +818,7 @@ S [809] first start;
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::square_delivered`):  no theorem.  As a theorem
@@ -833,7 +833,7 @@ Rate_Controller.i: <<M(PumpCCBRate) and x>> A <<M(ButtonDuringSquare)>> for pb_s
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (patient_request_not_too_soon@now and (exists v~Item that
                  v in I[[patient_request_not_too_soon::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpCCBRate) ., now are
@@ -859,7 +859,7 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [828] first start;
+S [830] first start;
         then accept AadlEvent via patient_request_not_too_soon {
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and PB_DURATION_A() and "+
             "BOLUS_DURATION_IN_LIMITS() and "+
@@ -872,8 +872,8 @@ S [828] first start;
             "LastAction::PatientButton and PB_DURATION_A() and "+
             "BOLUS_DURATION_IN_LIMITS() >>";} }
         then assign infusion_flow_rate.itm.value :=
-            if patient_bolus_rate.itm.value + basal_rate.itm.value - iPCA_Properties::Max_Rate <= 0.0 [SI::mL/SI::h]
-            ? patient_bolus_rate.itm.value + basal_rate.itm.value else iPCA_Properties::Max_Rate {
+            if patient_bolus_rate.itm.value + basal_rate.itm.value - props.Max_Rate <= 0.0 [SI::mL/SI::h]
+            ? patient_bolus_rate.itm.value + basal_rate.itm.value else props.Max_Rate {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and PB_DURATION_A() and "+
             "BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate {
@@ -884,7 +884,7 @@ S [828] first start;
             "BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [538] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+Q [540] << PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::pb_square`):  no theorem.  As a theorem
@@ -899,7 +899,7 @@ Rate_Controller.i: <<M(ButtonDuringSquare) and x>> A <<M(PumpCCBRate)>> for pb_s
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and
           TimedOut({patient_request_not_too_soon},realOf(I[[Rate_Controller::pb_duration,now]]),now)
            and (forall u~Instant in birth(ButtonDuringSquare) ., now are
@@ -922,7 +922,7 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [860] first start;
+S [862] first start;
         then assign tla := seconds(localClock.currentTime) {
           @Assert{k=AssertKind::post; f="<< PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>";} }
         then assign la := iPCA_Types::LastAction::ResumeSquareBolus {
@@ -930,8 +930,8 @@ S [860] first start;
             "LastAction::ResumeSquareBolus and PB_DURATION_A() and "+
             "BOLUS_DURATION_IN_LIMITS() >>";} }
         then assign infusion_flow_rate.itm.value :=
-            if vtbi.itm.value / square_duration + basal_rate.itm.value - iPCA_Properties::Max_Rate <= 0.0 [SI::mL/SI::h]
-            ? vtbi.itm.value / square_duration + basal_rate.itm.value else iPCA_Properties::Max_Rate {
+            if vtbi.itm.value / square_duration + basal_rate.itm.value - props.Max_Rate <= 0.0 [SI::mL/SI::h]
+            ? vtbi.itm.value / square_duration + basal_rate.itm.value else props.Max_Rate {
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and PB_DURATION_A() and "+
             "BOLUS_DURATION_IN_LIMITS() and RATE_OUT() >>";} }
         then send infusion_flow_rate.itm via infusion_flow_rate {
@@ -942,7 +942,7 @@ S [860] first start;
             "BOLUS_DURATION_IN_LIMITS() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [535] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
+Q [537] << CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::pb_square_delivered`):  no theorem.  As a theorem
@@ -957,7 +957,7 @@ Rate_Controller.i: <<M(ButtonDuringSquare) and x>> A <<M(PumpingSuspended)>> for
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -981,7 +981,7 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [887] first start;
+S [889] first start;
         then accept AadlEvent via hw_detected_failure {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and PB_DURATION_A() and "+
             "hw_detected_failure@now >>";} }
@@ -996,7 +996,7 @@ S [887] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_ButtonDuringSquare_hw_detected_failure`):  no theorem.  As a theorem
@@ -1011,7 +1011,7 @@ Rate_Controller.i: <<M(ButtonDuringSquare) and x>> A <<M(PumpingSuspended)>> for
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(ButtonDuringSquare) ., now are
@@ -1034,7 +1034,7 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [909] first start;
+S [911] first start;
         then accept AadlEvent via stop_pumping_completely {
           @Assert{k=AssertKind::post; f="<< PB_RATE() and PB_DURATION_A() and "+
             "stop_pumping_completely@now >>";} }
@@ -1049,7 +1049,7 @@ S [909] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_ButtonDuringSquare_stop_pumping_completely`):  no theorem.  As a theorem
@@ -1064,7 +1064,7 @@ Rate_Controller.i: <<M(PumpCCBRate) and x>> A <<M(PumpingSuspended)>> for alarm_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -1091,7 +1091,7 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [931] first start;
+S [933] first start;
         then accept AadlEvent via hw_detected_failure {
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and PB_DURATION_A() and "+
             "hw_detected_failure@now >>";} }
@@ -1106,7 +1106,7 @@ S [931] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpCCBRate_hw_detected_failure`):  no theorem.  As a theorem
@@ -1121,7 +1121,7 @@ Rate_Controller.i: <<M(PumpCCBRate) and x>> A <<M(PumpingSuspended)>> for alarm_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpCCBRate) ., now are
@@ -1147,7 +1147,7 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [953] first start;
+S [955] first start;
         then accept AadlEvent via stop_pumping_completely {
           @Assert{k=AssertKind::post; f="<< CCB_RATE() and PB_DURATION_A() and "+
             "stop_pumping_completely@now >>";} }
@@ -1162,7 +1162,7 @@ S [953] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpCCBRate_stop_pumping_completely`):  no theorem.  As a theorem
@@ -1177,7 +1177,7 @@ Rate_Controller.i: <<M(PumpBasalRate) and x>> A <<M(PumpingSuspended)>> for alar
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -1216,7 +1216,7 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [975] first start;
+S [977] first start;
         then accept AadlEvent via hw_detected_failure {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and PB_DURATION_A() and "+
             "hw_detected_failure@now >>";} }
@@ -1231,7 +1231,7 @@ S [975] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure`):  no theorem.  As a theorem
@@ -1246,7 +1246,7 @@ Rate_Controller.i: <<M(PumpBasalRate) and x>> A <<M(PumpingSuspended)>> for alar
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -1284,7 +1284,7 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [997] first start;
+S [999] first start;
         then accept AadlEvent via stop_pumping_completely {
           @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and PB_DURATION_A() and "+
             "stop_pumping_completely@now >>";} }
@@ -1299,7 +1299,7 @@ S [997] first start;
           @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
         then send Pumping_Mode.itm via Pumping_Mode;
         then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely`):  no theorem.  As a theorem
@@ -1314,7 +1314,7 @@ Rate_Controller.i: <<M(PumpPatientButtonVTBI) and x>> A <<M(PumpingSuspended)>> 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -1338,7 +1338,7 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1019] first start;
+S [1021] first start;
          then accept AadlEvent via hw_detected_failure {
            @Assert{k=AssertKind::post; f="<< PB_RATE() and PB_DURATION_A() and "+
              "hw_detected_failure@now >>";} }
@@ -1353,7 +1353,7 @@ S [1019] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_hw_detected_failure`):  no theorem.  As a theorem
@@ -1368,7 +1368,7 @@ Rate_Controller.i: <<M(PumpPatientButtonVTBI) and x>> A <<M(PumpingSuspended)>> 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
@@ -1391,7 +1391,7 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1041] first start;
+S [1043] first start;
          then accept AadlEvent via stop_pumping_completely {
            @Assert{k=AssertKind::post; f="<< PB_RATE() and PB_DURATION_A() and "+
              "stop_pumping_completely@now >>";} }
@@ -1406,7 +1406,7 @@ S [1041] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpPatientButtonVTBI_stop_pumping_completely`):  no theorem.  As a theorem
@@ -1421,7 +1421,7 @@ Rate_Controller.i: <<M(ButtonDuringSquare) and x>> A <<M(PumpKVORate)>> for alar
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -1445,14 +1445,14 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1063] first start;
+S [1065] first start;
          then accept AadlEvent via pump_at_KVO_rate {
            @Assert{k=AssertKind::post; f="<< PB_RATE() and PB_DURATION_A() and "+
              "pump_at_KVO_rate@now >>";} }
          then assign la := iPCA_Types::LastAction::KVOalarm {
            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
              "and PB_DURATION_A() >>";} }
-         then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
+         then assign infusion_flow_rate.itm.value := props.KVO_Rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() >>";} }
@@ -1460,7 +1460,7 @@ S [1063] first start;
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [541] << KVO_RATE() and PB_DURATION_A() >>
+Q [543] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_kvo_ButtonDuringSquare`):  no theorem.  As a theorem
@@ -1475,7 +1475,7 @@ Rate_Controller.i: <<M(PumpCCBRate) and x>> A <<M(PumpKVORate)>> for alarm_kvo_P
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -1502,14 +1502,14 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [1085] first start;
+S [1087] first start;
          then accept AadlEvent via pump_at_KVO_rate {
            @Assert{k=AssertKind::post; f="<< CCB_RATE() and PB_DURATION_A() and "+
              "pump_at_KVO_rate@now >>";} }
          then assign la := iPCA_Types::LastAction::KVOalarm {
            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
              "and PB_DURATION_A() >>";} }
-         then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
+         then assign infusion_flow_rate.itm.value := props.KVO_Rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() >>";} }
@@ -1517,7 +1517,7 @@ S [1085] first start;
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [541] << KVO_RATE() and PB_DURATION_A() >>
+Q [543] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpCCBRate`):  no theorem.  As a theorem
@@ -1532,7 +1532,7 @@ Rate_Controller.i: <<M(PumpBasalRate) and x>> A <<M(PumpKVORate)>> for alarm_kvo
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -1571,14 +1571,14 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1107] first start;
+S [1109] first start;
          then accept AadlEvent via pump_at_KVO_rate {
            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and PB_DURATION_A() and "+
              "pump_at_KVO_rate@now >>";} }
          then assign la := iPCA_Types::LastAction::KVOalarm {
            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
              "and PB_DURATION_A() >>";} }
-         then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
+         then assign infusion_flow_rate.itm.value := props.KVO_Rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() >>";} }
@@ -1586,7 +1586,7 @@ S [1107] first start;
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [541] << KVO_RATE() and PB_DURATION_A() >>
+Q [543] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpBasalRate`):  no theorem.  As a theorem
@@ -1601,7 +1601,7 @@ Rate_Controller.i: <<M(PumpPatientButtonVTBI) and x>> A <<M(PumpKVORate)>> for a
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -1625,14 +1625,14 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1129] first start;
+S [1131] first start;
          then accept AadlEvent via pump_at_KVO_rate {
            @Assert{k=AssertKind::post; f="<< PB_RATE() and PB_DURATION_A() and "+
              "pump_at_KVO_rate@now >>";} }
          then assign la := iPCA_Types::LastAction::KVOalarm {
            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
              "and PB_DURATION_A() >>";} }
-         then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
+         then assign infusion_flow_rate.itm.value := props.KVO_Rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() >>";} }
@@ -1640,7 +1640,7 @@ S [1129] first start;
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [541] << KVO_RATE() and PB_DURATION_A() >>
+Q [543] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpPatientButtonVTBI`):  no theorem.  As a theorem
@@ -1655,7 +1655,7 @@ Rate_Controller.i: <<M(PumpBasalRate) and x>> A <<M(WaitForStart)>> for stop_Pum
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpBasalRate) ., now are
@@ -1693,7 +1693,7 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1151] first start;
+S [1153] first start;
          then accept AadlEvent via halt_infusion {
            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and PB_DURATION_A() and "+
              "halt_infusion@now >>";} }
@@ -1708,7 +1708,7 @@ S [1151] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [527] << HALT() and PB_DURATION_A() >>
+Q [529] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::stop_PumpBasalRate`):  no theorem.  As a theorem
@@ -1723,7 +1723,7 @@ Rate_Controller.i: <<M(PumpPatientButtonVTBI) and x>> A <<M(WaitForStart)>> for 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpPatientButtonVTBI) ., now are
@@ -1746,7 +1746,7 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1173] first start;
+S [1175] first start;
          then accept AadlEvent via halt_infusion {
            @Assert{k=AssertKind::post; f="<< PB_RATE() and PB_DURATION_A() and "+
              "halt_infusion@now >>";} }
@@ -1761,7 +1761,7 @@ S [1173] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [527] << HALT() and PB_DURATION_A() >>
+Q [529] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::stop_PumpPatientButtonVTBI`):  no theorem.  As a theorem
@@ -1776,7 +1776,7 @@ Rate_Controller.i: <<M(PumpCCBRate) and x>> A <<M(WaitForStart)>> for stop_PumpC
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpCCBRate) ., now are
@@ -1802,7 +1802,7 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [1195] first start;
+S [1197] first start;
          then accept AadlEvent via halt_infusion {
            @Assert{k=AssertKind::post; f="<< CCB_RATE() and PB_DURATION_A() and "+
              "halt_infusion@now >>";} }
@@ -1817,7 +1817,7 @@ S [1195] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [527] << HALT() and PB_DURATION_A() >>
+Q [529] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::stop_PumpCCBRate`):  no theorem.  As a theorem
@@ -1832,7 +1832,7 @@ Rate_Controller.i: <<M(ButtonDuringSquare) and x>> A <<M(WaitForStart)>> for sto
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(ButtonDuringSquare) ., now are
@@ -1855,7 +1855,7 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1217] first start;
+S [1219] first start;
          then accept AadlEvent via halt_infusion {
            @Assert{k=AssertKind::post; f="<< PB_RATE() and PB_DURATION_A() and "+
              "halt_infusion@now >>";} }
@@ -1870,7 +1870,7 @@ S [1217] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [527] << HALT() and PB_DURATION_A() >>
+Q [529] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::stop_ButtonDuringSquare`):  no theorem.  As a theorem
@@ -1885,7 +1885,7 @@ Rate_Controller.i: <<M(PumpKVORate) and x>> A <<M(PumpingSuspended)>> for stop_P
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [541] << (KVO_RATE() and PB_DURATION_A())
+P [543] << (KVO_RATE() and PB_DURATION_A())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpKVORate) ., now are
@@ -1900,7 +1900,7 @@ P [541] << (KVO_RATE() and PB_DURATION_A())
                                                                    v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                        >>
-S [1239] first start;
+S [1241] first start;
          then accept AadlEvent via halt_infusion {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and "+
              "halt_infusion@now >>";} }
@@ -1915,7 +1915,7 @@ S [1239] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::stop_PumpKVORate`):  no theorem.  As a theorem
@@ -1930,7 +1930,7 @@ Rate_Controller.i: <<M(WaitForStart) and x>> A <<M(PumpingSuspended)>> for alarm
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -1965,7 +1965,7 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1261] first start;
+S [1263] first start;
          then accept AadlEvent via hw_detected_failure {
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and "+
              "hw_detected_failure@now >>";} }
@@ -1980,7 +1980,7 @@ S [1261] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_WaitForStart_hw_detected_failure`):  no theorem.  As a theorem
@@ -1995,7 +1995,7 @@ Rate_Controller.i: <<M(WaitForStart) and x>> A <<M(PumpingSuspended)>> for alarm
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForStart) ., now are
@@ -2029,7 +2029,7 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1283] first start;
+S [1285] first start;
          then accept AadlEvent via stop_pumping_completely {
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and "+
              "stop_pumping_completely@now >>";} }
@@ -2044,7 +2044,7 @@ S [1283] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_WaitForStart_stop_pumping_completely`):  no theorem.  As a theorem
@@ -2059,7 +2059,7 @@ Rate_Controller.i: <<M(Priming) and x>> A <<M(PumpingSuspended)>> for alarm_halt
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [525] << (PRIME_RATE() and PB_DURATION_A())
+P [527] << (PRIME_RATE() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -2081,7 +2081,7 @@ P [525] << (PRIME_RATE() and PB_DURATION_A())
                                                                            v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                >>
-S [1305] first start;
+S [1307] first start;
          then accept AadlEvent via hw_detected_failure {
            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and PB_DURATION_A() and "+
              "hw_detected_failure@now >>";} }
@@ -2096,7 +2096,7 @@ S [1305] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_Priming_hw_detected_failure`):  no theorem.  As a theorem
@@ -2111,7 +2111,7 @@ Rate_Controller.i: <<M(Priming) and x>> A <<M(PumpingSuspended)>> for alarm_halt
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [525] << (PRIME_RATE() and PB_DURATION_A())
+P [527] << (PRIME_RATE() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(Priming) ., now are
@@ -2132,7 +2132,7 @@ P [525] << (PRIME_RATE() and PB_DURATION_A())
                                                                            v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                >>
-S [1327] first start;
+S [1329] first start;
          then accept AadlEvent via stop_pumping_completely {
            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and PB_DURATION_A() and "+
              "stop_pumping_completely@now >>";} }
@@ -2147,7 +2147,7 @@ S [1327] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_Priming_stop_pumping_completely`):  no theorem.  As a theorem
@@ -2162,7 +2162,7 @@ Rate_Controller.i: <<M(PumpKVORate) and x>> A <<M(PumpingSuspended)>> for alarm_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [541] << (KVO_RATE() and PB_DURATION_A())
+P [543] << (KVO_RATE() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -2178,7 +2178,7 @@ P [541] << (KVO_RATE() and PB_DURATION_A())
                                                                    v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                        >>
-S [1349] first start;
+S [1351] first start;
          then accept AadlEvent via hw_detected_failure {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and "+
              "hw_detected_failure@now >>";} }
@@ -2193,7 +2193,7 @@ S [1349] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpKVORate_hw_detected_failure`):  no theorem.  As a theorem
@@ -2208,7 +2208,7 @@ Rate_Controller.i: <<M(PumpKVORate) and x>> A <<M(PumpingSuspended)>> for alarm_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [541] << (KVO_RATE() and PB_DURATION_A())
+P [543] << (KVO_RATE() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpKVORate) ., now are
@@ -2223,7 +2223,7 @@ P [541] << (KVO_RATE() and PB_DURATION_A())
                                                                    v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                        >>
-S [1371] first start;
+S [1373] first start;
          then accept AadlEvent via stop_pumping_completely {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and "+
              "stop_pumping_completely@now >>";} }
@@ -2238,7 +2238,7 @@ S [1371] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpKVORate_stop_pumping_completely`):  no theorem.  As a theorem
@@ -2253,7 +2253,7 @@ Rate_Controller.i: <<M(WaitForStart) and x>> A <<M(PumpingSuspended)>> for alarm
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -2288,7 +2288,7 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1393] first start;
+S [1395] first start;
          then accept AadlEvent via pump_at_KVO_rate {
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and "+
              "pump_at_KVO_rate@now >>";} }
@@ -2303,7 +2303,7 @@ S [1393] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_kvo_WaitForStart`):  no theorem.  As a theorem
@@ -2318,7 +2318,7 @@ Rate_Controller.i: <<M(Priming) and x>> A <<M(PumpingSuspended)>> for alarm_kvo_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [525] << (PRIME_RATE() and PB_DURATION_A())
+P [527] << (PRIME_RATE() and PB_DURATION_A())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -2340,7 +2340,7 @@ P [525] << (PRIME_RATE() and PB_DURATION_A())
                                                                            v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                >>
-S [1415] first start;
+S [1417] first start;
          then accept AadlEvent via pump_at_KVO_rate {
            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and PB_DURATION_A() and "+
              "pump_at_KVO_rate@now >>";} }
@@ -2355,7 +2355,7 @@ S [1415] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_kvo_Priming`):  no theorem.  As a theorem
@@ -2370,7 +2370,7 @@ Rate_Controller.i: <<M(PumpBasalRate) and x>> A <<M(PumpNetworkKVORate)>> for ne
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [529] << (BASAL_RATE_A() and PB_DURATION_A())
+P [531] << (BASAL_RATE_A() and PB_DURATION_A())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -2409,14 +2409,14 @@ P [529] << (BASAL_RATE_A() and PB_DURATION_A())
                                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1437] first start;
+S [1439] first start;
          then accept AadlEvent via network_KVO_rate {
            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and PB_DURATION_A() and "+
              "network_KVO_rate@now >>";} }
          then assign la := iPCA_Types::LastAction::KVOcommand {
            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOcommand "+
              "and PB_DURATION_A() >>";} }
-         then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
+         then assign infusion_flow_rate.itm.value := props.KVO_Rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() >>";} }
@@ -2424,7 +2424,7 @@ S [1437] first start;
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [543] << KVO_RATE() and PB_DURATION_A() >>
+Q [545] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::network_kvo_PumpBasalRate`):  no theorem.  As a theorem
@@ -2439,7 +2439,7 @@ Rate_Controller.i: <<M(PumpPatientButtonVTBI) and x>> A <<M(PumpNetworkKVORate)>
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [531] << (PB_RATE() and PB_DURATION_A())
+P [533] << (PB_RATE() and PB_DURATION_A())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -2463,14 +2463,14 @@ P [531] << (PB_RATE() and PB_DURATION_A())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1459] first start;
+S [1461] first start;
          then accept AadlEvent via network_KVO_rate {
            @Assert{k=AssertKind::post; f="<< PB_RATE() and PB_DURATION_A() and "+
              "network_KVO_rate@now >>";} }
          then assign la := iPCA_Types::LastAction::KVOcommand {
            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOcommand "+
              "and PB_DURATION_A() >>";} }
-         then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
+         then assign infusion_flow_rate.itm.value := props.KVO_Rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() >>";} }
@@ -2478,7 +2478,7 @@ S [1459] first start;
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [543] << KVO_RATE() and PB_DURATION_A() >>
+Q [545] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::network_kvo_PumpPatientButtonVTBI`):  no theorem.  As a theorem
@@ -2493,7 +2493,7 @@ Rate_Controller.i: <<M(PumpCCBRate) and x>> A <<M(PumpNetworkKVORate)>> for netw
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [537] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -2520,14 +2520,14 @@ P [535] << (CCB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                               v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                                   >>
-S [1481] first start;
+S [1483] first start;
          then accept AadlEvent via network_KVO_rate {
            @Assert{k=AssertKind::post; f="<< CCB_RATE() and PB_DURATION_A() and "+
              "network_KVO_rate@now >>";} }
          then assign la := iPCA_Types::LastAction::KVOcommand {
            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOcommand "+
              "and PB_DURATION_A() >>";} }
-         then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
+         then assign infusion_flow_rate.itm.value := props.KVO_Rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() >>";} }
@@ -2535,7 +2535,7 @@ S [1481] first start;
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [543] << KVO_RATE() and PB_DURATION_A() >>
+Q [545] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::network_kvo_PumpCCBRate`):  no theorem.  As a theorem
@@ -2550,7 +2550,7 @@ Rate_Controller.i: <<M(ButtonDuringSquare) and x>> A <<M(PumpNetworkKVORate)>> f
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
+P [540] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
            and (network_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[network_KVO_rate::incomingBuffer::elements,now]]))
@@ -2574,14 +2574,14 @@ P [538] << (PB_RATE() and PB_DURATION_A() and BOLUS_DURATION_IN_LIMITS())
                                                                     v in
                                                I[[network_KVO_rate::incomingBuffer::elements,u]]))))
                                                                         >>
-S [1503] first start;
+S [1505] first start;
          then accept AadlEvent via network_KVO_rate {
            @Assert{k=AssertKind::post; f="<< PB_RATE() and PB_DURATION_A() and "+
              "network_KVO_rate@now >>";} }
          then assign la := iPCA_Types::LastAction::KVOcommand {
            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOcommand "+
              "and PB_DURATION_A() >>";} }
-         then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
+         then assign infusion_flow_rate.itm.value := props.KVO_Rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() >>";} }
@@ -2589,7 +2589,7 @@ S [1503] first start;
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [543] << KVO_RATE() and PB_DURATION_A() >>
+Q [545] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::network_kvo_ButtonDuringSquare`):  no theorem.  As a theorem
@@ -2604,7 +2604,7 @@ Rate_Controller.i: <<M(PumpNetworkKVORate) and x>> A <<M(PumpBasalRate)>> for re
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [543] << (KVO_RATE() and PB_DURATION_A())
+P [545] << (KVO_RATE() and PB_DURATION_A())
            and (begin_infusion@now and (exists v~Item that
                                           v in I[[begin_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpNetworkKVORate) ., now are
@@ -2632,7 +2632,7 @@ P [543] << (KVO_RATE() and PB_DURATION_A())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1525] first start;
+S [1527] first start;
          then accept AadlEvent via begin_infusion {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and begin_infusion@now >>";} }
          then assign la := iPCA_Types::LastAction::StartButton {
@@ -2646,7 +2646,7 @@ S [1525] first start;
            @Assert{k=AssertKind::post; f="<< BASAL_RATE_A() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [529] << BASAL_RATE_A() and PB_DURATION_A() >>
+Q [531] << BASAL_RATE_A() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::resume_network_kvo`):  no theorem.  As a theorem
@@ -2661,7 +2661,7 @@ Rate_Controller.i: <<M(PumpNetworkKVORate) and x>> A <<M(PumpKVORate)>> for alar
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [543] << (KVO_RATE() and PB_DURATION_A())
+P [545] << (KVO_RATE() and PB_DURATION_A())
            and (pump_at_KVO_rate@now and (exists v~Item that
                                             v in
                                                I[[pump_at_KVO_rate::incomingBuffer::elements,now]]))
@@ -2690,14 +2690,14 @@ P [543] << (KVO_RATE() and PB_DURATION_A())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1546] first start;
+S [1548] first start;
          then accept AadlEvent via pump_at_KVO_rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and "+
              "pump_at_KVO_rate@now >>";} }
          then assign la := iPCA_Types::LastAction::KVOalarm {
            @Assert{k=AssertKind::post; f="<< I[[Rate_Controller::la,now]] = LastAction::KVOalarm "+
              "and PB_DURATION_A() >>";} }
-         then assign infusion_flow_rate.itm.value := iPCA_Properties::KVO_Rate {
+         then assign infusion_flow_rate.itm.value := props.KVO_Rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() >>";} }
@@ -2705,7 +2705,7 @@ S [1546] first start;
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [541] << KVO_RATE() and PB_DURATION_A() >>
+Q [543] << KVO_RATE() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_kvo_PumpNetworkKVORate`):  no theorem.  As a theorem
@@ -2720,7 +2720,7 @@ Rate_Controller.i: <<M(PumpNetworkKVORate) and x>> A <<M(PumpingSuspended)>> for
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [543] << (KVO_RATE() and PB_DURATION_A())
+P [545] << (KVO_RATE() and PB_DURATION_A())
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -2749,7 +2749,7 @@ P [543] << (KVO_RATE() and PB_DURATION_A())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1568] first start;
+S [1570] first start;
          then accept AadlEvent via hw_detected_failure {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and "+
              "hw_detected_failure@now >>";} }
@@ -2764,7 +2764,7 @@ S [1568] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpNetworkKVORate_hw_detected_failure`):  no theorem.  As a theorem
@@ -2779,7 +2779,7 @@ Rate_Controller.i: <<M(PumpNetworkKVORate) and x>> A <<M(PumpingSuspended)>> for
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [543] << (KVO_RATE() and PB_DURATION_A())
+P [545] << (KVO_RATE() and PB_DURATION_A())
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpNetworkKVORate) ., now are
@@ -2807,7 +2807,7 @@ P [543] << (KVO_RATE() and PB_DURATION_A())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1590] first start;
+S [1592] first start;
          then accept AadlEvent via stop_pumping_completely {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and "+
              "stop_pumping_completely@now >>";} }
@@ -2822,7 +2822,7 @@ S [1590] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_PumpNetworkKVORate_stop_pumping_completely`):  no theorem.  As a theorem
@@ -2837,7 +2837,7 @@ Rate_Controller.i: <<M(PumpNetworkKVORate) and x>> A <<M(WaitForStart)>> for sto
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [543] << (KVO_RATE() and PB_DURATION_A())
+P [545] << (KVO_RATE() and PB_DURATION_A())
            and (halt_infusion@now and (exists v~Item that
                                          v in I[[halt_infusion::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpNetworkKVORate) ., now are
@@ -2865,7 +2865,7 @@ P [543] << (KVO_RATE() and PB_DURATION_A())
                                                                                         v in
                                                   I[[halt_infusion::incomingBuffer::elements,u]]))))
                                                                                             >>
-S [1612] first start;
+S [1614] first start;
          then accept AadlEvent via halt_infusion {
            @Assert{k=AssertKind::post; f="<< KVO_RATE() and PB_DURATION_A() and "+
              "halt_infusion@now >>";} }
@@ -2880,7 +2880,7 @@ S [1612] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and PB_DURATION_A() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [527] << HALT() and PB_DURATION_A() >>
+Q [529] << HALT() and PB_DURATION_A() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::stop_PumpNetworkKVORate`):  no theorem.  As a theorem
@@ -2895,7 +2895,7 @@ Rate_Controller.i: <<M(WaitForStart) and x>> A <<M(Flushing)>> for flush_WaitFor
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [527] << (HALT() and PB_DURATION_A())
+P [529] << (HALT() and PB_DURATION_A())
            and (begin_flushing@now and (exists v~Item that
                                           v in I[[begin_flushing::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(WaitForStart) ., now are
@@ -2929,13 +2929,13 @@ P [527] << (HALT() and PB_DURATION_A())
                                                                                                  v in
                                                  I[[begin_flushing::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1634] first start;
+S [1636] first start;
          then accept AadlEvent via begin_flushing {
            @Assert{k=AssertKind::post; f="<< HALT() and begin_flushing@now >>";} }
          then assign la := iPCA_Types::LastAction::StartPriming {
            @Assert{k=AssertKind::post; f="<< begin_flushing@now and "+
              "I[[Rate_Controller::la,now]] = LastAction::StartPriming >>";} }
-         then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate {
+         then assign infusion_flow_rate.itm.value := props.Prime_Rate {
            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate {
            @Assert{k=AssertKind::post; f="<< PRIME_RATE() >>";} }
@@ -2943,7 +2943,7 @@ S [1634] first start;
            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [547] << PRIME_RATE() >>
+Q [549] << PRIME_RATE() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::flush_WaitForStart`):  no theorem.  As a theorem
@@ -2958,7 +2958,7 @@ Rate_Controller.i: <<M(PumpingSuspended) and x>> A <<M(Flushing)>> for flush_Pum
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [545] << HALT()
+P [547] << HALT()
            and (begin_flushing@now and (exists v~Item that
                                           v in I[[begin_flushing::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(PumpingSuspended) ., now are
@@ -2966,13 +2966,13 @@ P [545] << HALT()
                                                v in
                                                   I[[begin_flushing::incomingBuffer::elements,u]])))
                                                    >>
-S [1655] first start;
+S [1657] first start;
          then accept AadlEvent via begin_flushing {
            @Assert{k=AssertKind::post; f="<< HALT() and begin_flushing@now >>";} }
          then assign la := iPCA_Types::LastAction::StartPriming {
            @Assert{k=AssertKind::post; f="<< begin_flushing@now and "+
              "I[[Rate_Controller::la,now]] = LastAction::StartPriming >>";} }
-         then assign infusion_flow_rate.itm.value := iPCA_Properties::Prime_Rate {
+         then assign infusion_flow_rate.itm.value := props.Prime_Rate {
            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and RATE_OUT() >>";} }
          then send infusion_flow_rate.itm via infusion_flow_rate {
            @Assert{k=AssertKind::post; f="<< PRIME_RATE() >>";} }
@@ -2980,7 +2980,7 @@ S [1655] first start;
            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [547] << PRIME_RATE() >>
+Q [549] << PRIME_RATE() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::flush_PumpingSuspended`):  no theorem.  As a theorem
@@ -2995,7 +2995,7 @@ Rate_Controller.i: <<M(Flushing) and x>> A <<M(PumpingSuspended)>> for end_flush
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [547] << PRIME_RATE()
+P [549] << PRIME_RATE()
            and (end_flushing@now and (exists v~Item that
                                         v in I[[end_flushing::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(Flushing) ., now are
@@ -3010,7 +3010,7 @@ P [547] << PRIME_RATE()
                                                                   v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                       >>
-S [1676] first start;
+S [1678] first start;
          then accept AadlEvent via end_flushing {
            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and end_flushing@now >>";} }
          then assign la := iPCA_Types::LastAction::EndPriming {
@@ -3023,7 +3023,7 @@ S [1676] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::end_flush`):  no theorem.  As a theorem
@@ -3038,7 +3038,7 @@ Rate_Controller.i: <<M(Flushing) and x>> A <<M(PumpingSuspended)>> for alarm_hal
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [547] << PRIME_RATE()
+P [549] << PRIME_RATE()
            and (hw_detected_failure@now and (exists v~Item that
                                                v in
                                             I[[hw_detected_failure::incomingBuffer::elements,now]]))
@@ -3054,7 +3054,7 @@ P [547] << PRIME_RATE()
                                                                   v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                       >>
-S [1696] first start;
+S [1698] first start;
          then accept AadlEvent via hw_detected_failure {
            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and hw_detected_failure@now >>";} }
          then assign la := iPCA_Types::LastAction::SafetyStopPump {
@@ -3067,7 +3067,7 @@ S [1696] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_Flushing_hw_detected_failure`):  no theorem.  As a theorem
@@ -3082,7 +3082,7 @@ Rate_Controller.i: <<M(Flushing) and x>> A <<M(PumpingSuspended)>> for alarm_hal
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [547] << PRIME_RATE()
+P [549] << PRIME_RATE()
            and (stop_pumping_completely@now and (exists v~Item that
                  v in I[[stop_pumping_completely::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(Flushing) ., now are
@@ -3097,7 +3097,7 @@ P [547] << PRIME_RATE()
                                                                   v in
                                         I[[stop_pumping_completely::incomingBuffer::elements,u]]))))
                                                                       >>
-S [1716] first start;
+S [1718] first start;
          then accept AadlEvent via stop_pumping_completely {
            @Assert{k=AssertKind::post; f="<< PRIME_RATE() and stop_pumping_completely@now >>";} }
          then assign la := iPCA_Types::LastAction::SafetyStopPump {
@@ -3110,7 +3110,7 @@ S [1716] first start;
            @Assert{k=AssertKind::post; f="<< HALT() and MODE_OUT() >>";} }
          then send Pumping_Mode.itm via Pumping_Mode;
          then done;
-Q [545] << HALT() >>
+Q [547] << HALT() >>
 ```
 
 Reduced in `PCA_1` (its obligations derived from `Rate_Controller.i::alarm_halt_Flushing_stop_pumping_completely`):  no theorem.  As a theorem

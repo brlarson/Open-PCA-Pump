@@ -22,9 +22,9 @@ namespace CBA_1.Clinician_Bolus_Authorizer.i
 `P implies Q` at every instant `now`.
 
 ```
-P [2614] << true >>
-S [2614] ->
-Q [2637] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
+P [2617] << true >>
+S [2617] ->
+Q [2640] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
             or (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)) >>
 ``` -/
 theorem requested_serban : holds (cond% << requested_serban : authentication_pass~Occurrence :
@@ -51,9 +51,9 @@ theorem requested_serban : holds (cond% << requested_serban : authentication_pas
 `P implies Q` at every instant `now`.
 
 ```
-P [2618] << true >>
-S [2618] ->
-Q [2715] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
+P [2621] << true >>
+S [2621] ->
+Q [2718] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
             or (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)) >>
 ``` -/
 theorem started_serban : holds (cond% << started_serban : authentication_pass~Occurrence :
@@ -84,13 +84,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::request
 By: reduce succession
-P [2627] << (cp_clinician_request_bolus@now and (exists v~Item that
+P [2630] << (cp_clinician_request_bolus@now and (exists v~Item that
                   v in I[[cp_clinician_request_bolus::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(ready) ., now are
                    not (cp_clinician_request_bolus@u and (exists v~Item that
                          v in I[[cp_clinician_request_bolus::incomingBuffer::elements,u]]))) >>
-S [2632] accept AadlEvent via cp_clinician_request_bolus
-Q [2614] << true >>
+S [2635] accept AadlEvent via cp_clinician_request_bolus
+Q [2617] << true >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::request.1`):  no theorem.  As a theorem
@@ -107,9 +107,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::scan
 By: reduce succession
-P [2637] << I[[pumping_mode::itm::value,now]] = PumpingMode::Basal >>
-S [2642] assign display_message.itm.value := iPCA_Types::Message::Scan_Badge
-Q [2643] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+P [2640] << I[[pumping_mode::itm::value,now]] = PumpingMode::Basal >>
+S [2645] assign display_message.itm.value := iPCA_Types::Message::Scan_Badge
+Q [2646] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::scan.1`):  no theorem.  As a theorem
@@ -126,9 +126,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::scan
 By: reduce succession
-P [2643] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
-S [2645] send display_message.itm via display_message
-Q [2646] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+P [2646] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [2648] send display_message.itm via display_message
+Q [2649] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::scan.2`):  no theorem.  As a theorem
@@ -145,9 +145,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::scan
 By: reduce succession
-P [2646] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
-S [2648] send new AadlEvent() via do_scan
-Q [2615] << true >>
+P [2649] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [2651] send new AadlEvent() via do_scan
+Q [2618] << true >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::scan.3`):  no theorem.  As a theorem
@@ -164,7 +164,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::scanned
 By: reduce succession
-P [2658] << (scan_done@now and (exists v~Item that
+P [2661] << (scan_done@now and (exists v~Item that
                                   v in I[[scan_done::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
@@ -174,8 +174,8 @@ P [2658] << (scan_done@now and (exists v~Item that
                                                       v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                           >>
-S [2663] accept AadlEvent via scan_done
-Q [2664] << scan_done@now >>
+S [2666] accept AadlEvent via scan_done
+Q [2667] << scan_done@now >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::scanned.1`):  no theorem.  As a theorem
@@ -192,9 +192,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::scanned
 By: reduce succession
-P [2664] << scan_done@now >>
-S [2665] send new AadlEvent() via authenticate_clinician
-Q [2616] << true >>
+P [2667] << scan_done@now >>
+S [2668] send new AadlEvent() via authenticate_clinician
+Q [2619] << true >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::scanned.2`):  no theorem.  As a theorem
@@ -211,7 +211,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::pass
 By: reduce succession
-P [2670] << (authentication_pass@now and (exists v~Item that
+P [2673] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -224,8 +224,8 @@ P [2670] << (authentication_pass@now and (exists v~Item that
                                              v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                  >>
-S [2675] accept AadlEvent via authentication_pass
-Q [2676] << authentication_pass@now >>
+S [2678] accept AadlEvent via authentication_pass
+Q [2679] << authentication_pass@now >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::pass.1`):  no theorem.  As a theorem
@@ -242,9 +242,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::pass
 By: reduce succession
-P [2676] << authentication_pass@now >>
-S [2677] assign display_message.itm.value := iPCA_Types::Message::Press_Start_To_Begin_Bolus
-Q [2678] << I[[display_message::itm::value,now]] = Message::Press_Start_To_Begin_Bolus >>
+P [2679] << authentication_pass@now >>
+S [2680] assign display_message.itm.value := iPCA_Types::Message::Press_Start_To_Begin_Bolus
+Q [2681] << I[[display_message::itm::value,now]] = Message::Press_Start_To_Begin_Bolus >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::pass.2`):  no theorem.  As a theorem
@@ -261,9 +261,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::pass
 By: reduce succession
-P [2678] << I[[display_message::itm::value,now]] = Message::Press_Start_To_Begin_Bolus >>
-S [2680] send display_message.itm via display_message
-Q [2617] << true >>
+P [2681] << I[[display_message::itm::value,now]] = Message::Press_Start_To_Begin_Bolus >>
+S [2683] send display_message.itm via display_message
+Q [2620] << true >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::pass.3`):  no theorem.  As a theorem
@@ -280,7 +280,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::fail
 By: reduce succession
-P [2685] << (authentication_fail@now and (exists v~Item that
+P [2688] << (authentication_fail@now and (exists v~Item that
                                             v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -293,8 +293,8 @@ P [2685] << (authentication_fail@now and (exists v~Item that
                                              v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                  >>
-S [2690] accept AadlEvent via authentication_fail
-Q [2691] << authentication_fail@now >>
+S [2693] accept AadlEvent via authentication_fail
+Q [2694] << authentication_fail@now >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::fail.1`):  no theorem.  As a theorem
@@ -311,9 +311,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::fail
 By: reduce succession
-P [2691] << authentication_fail@now >>
-S [2692] assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated
-Q [2693] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
+P [2694] << authentication_fail@now >>
+S [2695] assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated
+Q [2696] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::fail.2`):  no theorem.  As a theorem
@@ -330,9 +330,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::fail
 By: reduce succession
-P [2693] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
-S [2695] send display_message.itm via display_message
-Q [2613] << true >>
+P [2696] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
+S [2698] send display_message.itm via display_message
+Q [2616] << true >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::fail.3`):  no theorem.  As a theorem
@@ -349,7 +349,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::start_
 By: reduce succession
-P [2700] << (start_button_pressed@now and (exists v~Item that
+P [2703] << (start_button_pressed@now and (exists v~Item that
                                              v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticated) ., now are
@@ -358,8 +358,8 @@ P [2700] << (start_button_pressed@now and (exists v~Item that
                              or TimedOut({authentication_pass},180.0,u)
                              or (stop_button_pressed@u and (exists v~Item that
                                    v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [2705] accept AadlEvent via start_button_pressed
-Q [2706] << start_button_pressed@now >>
+S [2708] accept AadlEvent via start_button_pressed
+Q [2709] << start_button_pressed@now >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::start_.1`):  no theorem.  As a theorem
@@ -376,9 +376,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::start_
 By: reduce succession
-P [2706] << start_button_pressed@now >>
-S [2707] assign display_message.itm.value := iPCA_Types::Message::No_Message
-Q [2708] << I[[display_message::itm::value,now]] = Message::No_Message >>
+P [2709] << start_button_pressed@now >>
+S [2710] assign display_message.itm.value := iPCA_Types::Message::No_Message
+Q [2711] << I[[display_message::itm::value,now]] = Message::No_Message >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::start_.2`):  no theorem.  As a theorem
@@ -395,9 +395,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::start_
 By: reduce succession
-P [2708] << I[[display_message::itm::value,now]] = Message::No_Message >>
-S [2710] send display_message.itm via display_message
-Q [2618] << true >>
+P [2711] << I[[display_message::itm::value,now]] = Message::No_Message >>
+S [2713] send display_message.itm via display_message
+Q [2621] << true >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::start_.3`):  no theorem.  As a theorem
@@ -414,9 +414,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::begin_bolus
 By: reduce succession
-P [2715] << I[[pumping_mode::itm::value,now]] = PumpingMode::Basal >>
-S [2720] send new AadlEvent() via clinician_request_bolus
-Q [2613] << true >>
+P [2718] << I[[pumping_mode::itm::value,now]] = PumpingMode::Basal >>
+S [2723] send new AadlEvent() via clinician_request_bolus
+Q [2616] << true >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::begin_bolus.1`):  no theorem.  As a theorem
@@ -433,15 +433,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::stall
 By: reduce succession
-P [2730] << TimedOut({authentication_pass},180.0,now)
+P [2733] << TimedOut({authentication_pass},180.0,now)
             and (forall u~Instant in birth(authenticated) ., now are
                    not ((start_button_pressed@u and (exists v~Item that
                          v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                              or TimedOut({authentication_pass},180.0,u)
                              or (stop_button_pressed@u and (exists v~Item that
                                    v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [2735] send new AadlEvent() via long_pause
-Q [2736] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [2738] send new AadlEvent() via long_pause
+Q [2739] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::stall.1`):  no theorem.  As a theorem
@@ -458,9 +458,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::stall
 By: reduce succession
-P [2736] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [2737] assign display_message.itm.value := iPCA_Types::Message::Inactivity_Timeout
-Q [2738] << I[[display_message::itm::value,now]] = Message::Inactivity_Timeout >>
+P [2739] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [2740] assign display_message.itm.value := iPCA_Types::Message::Inactivity_Timeout
+Q [2741] << I[[display_message::itm::value,now]] = Message::Inactivity_Timeout >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::stall.2`):  no theorem.  As a theorem
@@ -477,9 +477,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::stall
 By: reduce succession
-P [2738] << I[[display_message::itm::value,now]] = Message::Inactivity_Timeout >>
-S [2740] send display_message.itm via display_message
-Q [2619] << true >>
+P [2741] << I[[display_message::itm::value,now]] = Message::Inactivity_Timeout >>
+S [2743] send display_message.itm via display_message
+Q [2622] << true >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::stall.3`):  no theorem.  As a theorem
@@ -496,11 +496,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::displayed
 By: reduce succession
-P [2745] << TimedOut({long_pause},3.0,now)
+P [2748] << TimedOut({long_pause},3.0,now)
             and (forall u~Instant in birth(timed_out) ., now are
                    not TimedOut({long_pause},3.0,u)) >>
-S [2750] assign display_message.itm.value := iPCA_Types::Message::No_Message
-Q [2751] << I[[display_message::itm::value,now]] = Message::No_Message >>
+S [2753] assign display_message.itm.value := iPCA_Types::Message::No_Message
+Q [2754] << I[[display_message::itm::value,now]] = Message::No_Message >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::displayed.1`):  no theorem.  As a theorem
@@ -517,9 +517,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::displayed
 By: reduce succession
-P [2751] << I[[display_message::itm::value,now]] = Message::No_Message >>
-S [2753] send display_message.itm via display_message
-Q [2613] << true >>
+P [2754] << I[[display_message::itm::value,now]] = Message::No_Message >>
+S [2756] send display_message.itm via display_message
+Q [2616] << true >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::displayed.2`):  no theorem.  As a theorem
@@ -536,7 +536,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::no_badge
 By: reduce succession
-P [2758] << TimedOut({do_scan},180.0,now)
+P [2761] << TimedOut({do_scan},180.0,now)
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
@@ -545,8 +545,8 @@ P [2758] << TimedOut({do_scan},180.0,now)
                                                       v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                           >>
-S [2763] assign display_message.itm.value := iPCA_Types::Message::No_Message
-Q [2764] << I[[display_message::itm::value,now]] = Message::No_Message >>
+S [2766] assign display_message.itm.value := iPCA_Types::Message::No_Message
+Q [2767] << I[[display_message::itm::value,now]] = Message::No_Message >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::no_badge.1`):  no theorem.  As a theorem
@@ -563,9 +563,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::no_badge
 By: reduce succession
-P [2764] << I[[display_message::itm::value,now]] = Message::No_Message >>
-S [2766] send display_message.itm via display_message
-Q [2613] << true >>
+P [2767] << I[[display_message::itm::value,now]] = Message::No_Message >>
+S [2769] send display_message.itm via display_message
+Q [2616] << true >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::no_badge.2`):  no theorem.  As a theorem
@@ -582,7 +582,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::no_answer
 By: reduce succession
-P [2771] << TimedOut({authenticate_clinician},180.0,now)
+P [2774] << TimedOut({authenticate_clinician},180.0,now)
             and (forall u~Instant in birth(authenticating) ., now are
                    not ((authentication_pass@u and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
@@ -593,8 +593,8 @@ P [2771] << TimedOut({authenticate_clinician},180.0,now)
                                              v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                  >>
-S [2776] assign display_message.itm.value := iPCA_Types::Message::No_Message
-Q [2777] << I[[display_message::itm::value,now]] = Message::No_Message >>
+S [2779] assign display_message.itm.value := iPCA_Types::Message::No_Message
+Q [2780] << I[[display_message::itm::value,now]] = Message::No_Message >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::no_answer.1`):  no theorem.  As a theorem
@@ -611,9 +611,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::no_answer
 By: reduce succession
-P [2777] << I[[display_message::itm::value,now]] = Message::No_Message >>
-S [2779] send display_message.itm via display_message
-Q [2613] << true >>
+P [2780] << I[[display_message::itm::value,now]] = Message::No_Message >>
+S [2782] send display_message.itm via display_message
+Q [2616] << true >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::no_answer.2`):  no theorem.  As a theorem
@@ -630,7 +630,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::stop_scanning
 By: reduce succession
-P [2784] << (stop_button_pressed@now and (exists v~Item that
+P [2787] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(scanning) ., now are
@@ -641,8 +641,8 @@ P [2784] << (stop_button_pressed@now and (exists v~Item that
                                                       v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                           >>
-S [2789] accept AadlEvent via stop_button_pressed
-Q [2613] << true >>
+S [2792] accept AadlEvent via stop_button_pressed
+Q [2616] << true >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::stop_scanning.1`):  no theorem.  As a theorem
@@ -659,7 +659,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::stop_authenticating
 By: reduce succession
-P [2794] << (stop_button_pressed@now and (exists v~Item that
+P [2797] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -672,8 +672,8 @@ P [2794] << (stop_button_pressed@now and (exists v~Item that
                                              v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                  >>
-S [2799] accept AadlEvent via stop_button_pressed
-Q [2613] << true >>
+S [2802] accept AadlEvent via stop_button_pressed
+Q [2616] << true >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::stop_authenticating.1`):  no theorem.  As a theorem
@@ -690,7 +690,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Bolus_Authorizer.i::stop_authenticated
 By: reduce succession
-P [2804] << (stop_button_pressed@now and (exists v~Item that
+P [2807] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticated) ., now are
@@ -699,8 +699,8 @@ P [2804] << (stop_button_pressed@now and (exists v~Item that
                              or TimedOut({authentication_pass},180.0,u)
                              or (stop_button_pressed@u and (exists v~Item that
                                    v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [2809] accept AadlEvent via stop_button_pressed
-Q [2613] << true >>
+S [2812] accept AadlEvent via stop_button_pressed
+Q [2616] << true >>
 ```
 
 Reduced in `CBA_2` (its obligations derived from `Clinician_Bolus_Authorizer.i::stop_authenticated.1`):  no theorem.  As a theorem

@@ -24,8 +24,8 @@ Boss_Thread.i: <<M(UC1_1_press_power_switch) and x>> A <<M(EC4_POST)>> for UC1_1
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [245] << true >>
-S [248] first start;
+P [246] << true >>
+S [249] first start;
         then assign display_message.itm.value := iPCA_Types::Message::No_Message {
           @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::No_Message >>";} }
         then send display_message.itm via display_message {
@@ -43,7 +43,7 @@ S [248] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Power_On >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [193] << true >>
+Q [194] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_1`):  no theorem.  As a theorem
@@ -58,7 +58,7 @@ Boss_Thread.i: <<M(EC4_POST) and x>> A <<M(EC4_POST_fail)>> for EC4: EC4_POST-[x
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [269] << (post_fail@now and (exists v~Item that
+P [270] << (post_fail@now and (exists v~Item that
                                  v in I[[post_fail::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC4_POST) ., now are
                   not ((post_fail@u and (exists v~Item that
@@ -67,7 +67,7 @@ P [269] << (post_fail@now and (exists v~Item that
                                                      v in
                                                       I[[post_done::incomingBuffer::elements,u]]))))
                                                          >>
-S [273] first start;
+S [274] first start;
         then accept AadlEvent via post_fail {
           @Assert{k=AssertKind::post; f="<< post_fail@now >>";} }
         then assign display_message.itm.value := iPCA_Types::Message::POST_failure {
@@ -83,7 +83,7 @@ S [273] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::POST_Failed >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [194] << true >>
+Q [195] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC4`):  no theorem.  As a theorem
@@ -98,10 +98,10 @@ Boss_Thread.i: <<M(EC4_POST_fail) and x>> A <<M(UC1_17_display_remove_needle)>> 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [292] << TimedOut({post_fail},2.0,now)
+P [293] << TimedOut({post_fail},2.0,now)
            and (forall u~Instant in birth(EC4_POST_fail) ., now are
                   not TimedOut({post_fail},2.0,u)) >>
-S [296] first start;
+S [297] first start;
         then assign sound_type.itm.value := iPCA_Types::PcaSound::Silence {
           @Assert{k=AssertKind::post; f="<< I[[sound_type::itm::value,now]] = PcaSound::Silence >>";} }
         then send sound_type.itm via sound_type {
@@ -111,7 +111,7 @@ S [296] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC4a`):  no theorem.  As a theorem
@@ -126,7 +126,7 @@ Boss_Thread.i: <<M(EC4_POST) and x>> A <<M(UC1_2_make_sound)>> for EC4b: EC4_POS
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [309] << (post_done@now and (exists v~Item that
+P [310] << (post_done@now and (exists v~Item that
                                  v in I[[post_done::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC4_POST) ., now are
                   not ((post_fail@u and (exists v~Item that
@@ -135,7 +135,7 @@ P [309] << (post_done@now and (exists v~Item that
                                                      v in
                                                       I[[post_done::incomingBuffer::elements,u]]))))
                                                          >>
-S [313] first start;
+S [314] first start;
         then accept AadlEvent via post_done {
           @Assert{k=AssertKind::post; f="<< post_done@now >>";} }
         then assign display_message.itm.value := iPCA_Types::Message::If_Beep_Press_Stop_Button {
@@ -151,7 +151,7 @@ S [313] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::POST_Passed >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [195] << true >>
+Q [196] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC4b`):  no theorem.  As a theorem
@@ -166,14 +166,14 @@ Boss_Thread.i: <<M(UC1_2_make_sound) and x>> A <<M(UC1_3_display_scan_badge)>> f
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [332] << (stop_button_pressed@now and (exists v~Item that
+P [333] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_2_make_sound) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({post_done},10.0,u))) >>
-S [336] first start;
+S [337] first start;
         then accept AadlEvent via stop_button_pressed {
           @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -181,7 +181,7 @@ S [336] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Audio_Confirmed >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [197] << true >>
+Q [198] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_2`):  no theorem.  As a theorem
@@ -196,12 +196,12 @@ Boss_Thread.i: <<M(UC1_2_make_sound) and x>> A <<M(EC17_audio_fail)>> for EC17: 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [347] << TimedOut({post_done},10.0,now)
+P [348] << TimedOut({post_done},10.0,now)
            and (forall u~Instant in birth(UC1_2_make_sound) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({post_done},10.0,u))) >>
-S [351] first start;
+S [352] first start;
         then assign display_message.itm.value := iPCA_Types::Message::Sound_Failure {
           @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Sound_Failure >>";} }
         then send display_message.itm via display_message {
@@ -215,7 +215,7 @@ S [351] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Audio_Not_Confirmed >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [196] << true >>
+Q [197] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC17`):  no theorem.  As a theorem
@@ -230,14 +230,14 @@ Boss_Thread.i: <<M(EC17_audio_fail) and x>> A <<M(UC1_17_display_remove_needle)>
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [368] << (stop_button_pressed@now and (exists v~Item that
+P [369] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC17_audio_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({post_done},15.0,u))) >>
-S [372] first start;
+S [373] first start;
         then accept AadlEvent via stop_button_pressed {
           @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -245,7 +245,7 @@ S [372] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC17a_stop_button_pressed`):  no theorem.  As a theorem
@@ -260,18 +260,18 @@ Boss_Thread.i: <<M(EC17_audio_fail) and x>> A <<M(UC1_17_display_remove_needle)>
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [383] << TimedOut({post_done},15.0,now)
+P [384] << TimedOut({post_done},15.0,now)
            and (forall u~Instant in birth(EC17_audio_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({post_done},15.0,u))) >>
-S [387] first start;
+S [388] first start;
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC17a_timeout`):  no theorem.  As a theorem
@@ -286,15 +286,15 @@ Boss_Thread.i: <<M(UC1_3_display_scan_badge) and x>> A <<M(UC1_3_do_scan)>> for 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [396] << true >>
-S [399] first start;
+P [397] << true >>
+S [400] first start;
         then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge {
           @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Badge >>";} }
         then send display_message.itm via display_message {
           @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Scan_Badge >>";} }
         then send new AadlEvent() via do_scan;
         then done;
-Q [198] << true >>
+Q [199] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_3`):  no theorem.  As a theorem
@@ -309,13 +309,13 @@ Boss_Thread.i: <<M(UC1_3_do_scan) and x>> A <<M(UC1_4_authenticate_clinician)>> 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [409] << (scan_done@now and (exists v~Item that
+P [410] << (scan_done@now and (exists v~Item that
                                  v in I[[scan_done::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_3_do_scan) ., now are
                   not ((scan_done@u and (exists v~Item that
                                            v in I[[scan_done::incomingBuffer::elements,u]]))
                                                or TimedOut({do_scan},60.0,u))) >>
-S [413] first start;
+S [414] first start;
         then accept AadlEvent via scan_done {
           @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
         then send new AadlEvent() via authenticate_clinician {
@@ -325,7 +325,7 @@ S [413] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Badge_Scanned >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [199] << true >>
+Q [200] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_3a`):  no theorem.  As a theorem
@@ -340,12 +340,12 @@ Boss_Thread.i: <<M(UC1_3_do_scan) and x>> A <<M(UC1_3_do_scan)>> for UC1_3_resca
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [426] << TimedOut({do_scan},60.0,now)
+P [427] << TimedOut({do_scan},60.0,now)
            and (forall u~Instant in birth(UC1_3_do_scan) ., now are
                   not ((scan_done@u and (exists v~Item that
                                            v in I[[scan_done::incomingBuffer::elements,u]]))
                                                or TimedOut({do_scan},60.0,u))) >>
-S [430] first start;
+S [431] first start;
         then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge_Or_Check_Scanner {
           @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
             "Message::Scan_Badge_Or_Check_Scanner >>";} }
@@ -354,7 +354,7 @@ S [430] first start;
             "Message::Scan_Badge_Or_Check_Scanner >>";} }
         then send new AadlEvent() via do_scan;
         then done;
-Q [198] << true >>
+Q [199] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_3_rescan`):  no theorem.  As a theorem
@@ -369,7 +369,7 @@ Boss_Thread.i: <<M(UC1_4_authenticate_clinician) and x>> A <<M(UC1_5_display_sca
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [442] << (authentication_pass@now and (exists v~Item that
+P [443] << (authentication_pass@now and (exists v~Item that
                                            v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_4_authenticate_clinician) ., now are
@@ -377,7 +377,7 @@ P [442] << (authentication_pass@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [446] first start;
+S [447] first start;
         then accept AadlEvent via authentication_pass {
           @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
         then assign display_message.itm.value := iPCA_Types::Message::Scan_Wristband {
@@ -391,7 +391,7 @@ S [446] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Authenticated >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [201] << true >>
+Q [202] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_4`):  no theorem.  As a theorem
@@ -406,7 +406,7 @@ Boss_Thread.i: <<M(UC1_4_authenticate_clinician) and x>> A <<M(EC14_clinician_au
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [463] << (authentication_fail@now and (exists v~Item that
+P [464] << (authentication_fail@now and (exists v~Item that
                                            v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_4_authenticate_clinician) ., now are
@@ -414,7 +414,7 @@ P [463] << (authentication_fail@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [467] first start;
+S [468] first start;
         then accept AadlEvent via authentication_fail {
           @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
         then assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated {
@@ -426,7 +426,7 @@ S [467] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Not_Authenticated >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [200] << true >>
+Q [201] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC14`):  no theorem.  As a theorem
@@ -441,14 +441,14 @@ Boss_Thread.i: <<M(EC14_clinician_authentication_fail) and x>> A <<M(UC1_17_disp
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [482] << (stop_button_pressed@now and (exists v~Item that
+P [483] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC14_clinician_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_clinician},90.0,u))) >>
-S [486] first start;
+S [487] first start;
         then accept AadlEvent via stop_button_pressed {
           @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -456,7 +456,7 @@ S [486] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC14a_stop_button_pressed`):  no theorem.  As a theorem
@@ -471,18 +471,18 @@ Boss_Thread.i: <<M(EC14_clinician_authentication_fail) and x>> A <<M(UC1_17_disp
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [497] << TimedOut({authenticate_clinician},90.0,now)
+P [498] << TimedOut({authenticate_clinician},90.0,now)
            and (forall u~Instant in birth(EC14_clinician_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_clinician},90.0,u))) >>
-S [501] first start;
+S [502] first start;
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC14a_timeout`):  no theorem.  As a theorem
@@ -497,13 +497,13 @@ Boss_Thread.i: <<M(UC1_5_display_scan_wristband) and x>> A <<M(UC1_6_authenticat
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [510] << (scan_done@now and (exists v~Item that
+P [511] << (scan_done@now and (exists v~Item that
                                  v in I[[scan_done::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_5_display_scan_wristband) ., now are
                   not ((scan_done@u and (exists v~Item that
                                            v in I[[scan_done::incomingBuffer::elements,u]]))
                                                or TimedOut({display_message},180.0,u))) >>
-S [514] first start;
+S [515] first start;
         then accept AadlEvent via scan_done {
           @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
         then send new AadlEvent() via authenticate_patient {
@@ -513,7 +513,7 @@ S [514] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Wristband_Scanned >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [202] << true >>
+Q [203] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_5`):  no theorem.  As a theorem
@@ -528,7 +528,7 @@ Boss_Thread.i: <<M(UC1_6_authenticate_patient) and x>> A <<M(UC1_7_display_scan_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [527] << (authentication_pass@now and (exists v~Item that
+P [528] << (authentication_pass@now and (exists v~Item that
                                            v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_6_authenticate_patient) ., now are
@@ -536,7 +536,7 @@ P [527] << (authentication_pass@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [531] first start;
+S [532] first start;
         then accept AadlEvent via authentication_pass {
           @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
         then assign display_message.itm.value := iPCA_Types::Message::Scan_Rx {
@@ -550,7 +550,7 @@ S [531] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Patient_Authenticated >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [204] << true >>
+Q [205] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_6`):  no theorem.  As a theorem
@@ -565,7 +565,7 @@ Boss_Thread.i: <<M(UC1_6_authenticate_patient) and x>> A <<M(EC15_patient_authen
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [548] << (authentication_fail@now and (exists v~Item that
+P [549] << (authentication_fail@now and (exists v~Item that
                                            v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_6_authenticate_patient) ., now are
@@ -573,7 +573,7 @@ P [548] << (authentication_fail@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [552] first start;
+S [553] first start;
         then accept AadlEvent via authentication_fail {
           @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
         then assign display_message.itm.value := iPCA_Types::Message::Patient_Not_Authenticated {
@@ -585,7 +585,7 @@ S [552] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Patient_Not_Authenticated >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [203] << true >>
+Q [204] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC15`):  no theorem.  As a theorem
@@ -600,14 +600,14 @@ Boss_Thread.i: <<M(EC15_patient_authentication_fail) and x>> A <<M(UC1_17_displa
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [567] << (stop_button_pressed@now and (exists v~Item that
+P [568] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC15_patient_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_patient},90.0,u))) >>
-S [571] first start;
+S [572] first start;
         then accept AadlEvent via stop_button_pressed {
           @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -615,7 +615,7 @@ S [571] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC15a_stop_button_pressed`):  no theorem.  As a theorem
@@ -630,18 +630,18 @@ Boss_Thread.i: <<M(EC15_patient_authentication_fail) and x>> A <<M(UC1_17_displa
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [582] << TimedOut({authenticate_patient},90.0,now)
+P [583] << TimedOut({authenticate_patient},90.0,now)
            and (forall u~Instant in birth(EC15_patient_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_patient},90.0,u))) >>
-S [586] first start;
+S [587] first start;
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC15a_timeout`):  no theorem.  As a theorem
@@ -656,13 +656,13 @@ Boss_Thread.i: <<M(UC1_7_display_scan_Rx) and x>> A <<M(UC1_8_authenticate_Rx)>>
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [595] << (scan_done@now and (exists v~Item that
+P [596] << (scan_done@now and (exists v~Item that
                                  v in I[[scan_done::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_7_display_scan_Rx) ., now are
                   not ((scan_done@u and (exists v~Item that
                                            v in I[[scan_done::incomingBuffer::elements,u]]))
                                                or TimedOut({display_message},180.0,u))) >>
-S [599] first start;
+S [600] first start;
         then accept AadlEvent via scan_done {
           @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
         then send new AadlEvent() via authenticate_prescription {
@@ -672,7 +672,7 @@ S [599] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Scanned >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [205] << true >>
+Q [206] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_7`):  no theorem.  As a theorem
@@ -687,7 +687,7 @@ Boss_Thread.i: <<M(UC1_8_authenticate_Rx) and x>> A <<M(UC1_9_drug_check)>> for 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [612] << (authentication_pass@now and (exists v~Item that
+P [613] << (authentication_pass@now and (exists v~Item that
                                            v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_8_authenticate_Rx) ., now are
@@ -695,7 +695,7 @@ P [612] << (authentication_pass@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [616] first start;
+S [617] first start;
         then accept AadlEvent via authentication_pass {
           @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
         then send new AadlEvent() via check_prescription {
@@ -705,7 +705,7 @@ S [616] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Authenticated >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [207] << true >>
+Q [208] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_8`):  no theorem.  As a theorem
@@ -720,7 +720,7 @@ Boss_Thread.i: <<M(UC1_8_authenticate_Rx) and x>> A <<M(EC16_Rx_authentication_f
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [629] << (authentication_fail@now and (exists v~Item that
+P [630] << (authentication_fail@now and (exists v~Item that
                                            v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_8_authenticate_Rx) ., now are
@@ -728,7 +728,7 @@ P [629] << (authentication_fail@now and (exists v~Item that
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (authentication_fail@u and (exists v~Item that
                                   v in I[[authentication_fail::incomingBuffer::elements,u]])))) >>
-S [633] first start;
+S [634] first start;
         then accept AadlEvent via authentication_fail {
           @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
         then assign display_message.itm.value := iPCA_Types::Message::Prescription_Not_Authenticated {
@@ -740,7 +740,7 @@ S [633] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Not_Authenticated >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [206] << true >>
+Q [207] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC16`):  no theorem.  As a theorem
@@ -755,14 +755,14 @@ Boss_Thread.i: <<M(EC16_Rx_authentication_fail) and x>> A <<M(UC1_17_display_rem
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [648] << (stop_button_pressed@now and (exists v~Item that
+P [649] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC16_Rx_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_prescription},90.0,u))) >>
-S [652] first start;
+S [653] first start;
         then accept AadlEvent via stop_button_pressed {
           @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -770,7 +770,7 @@ S [652] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC16a_stop_button_pressed`):  no theorem.  As a theorem
@@ -785,18 +785,18 @@ Boss_Thread.i: <<M(EC16_Rx_authentication_fail) and x>> A <<M(UC1_17_display_rem
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [663] << TimedOut({authenticate_prescription},90.0,now)
+P [664] << TimedOut({authenticate_prescription},90.0,now)
            and (forall u~Instant in birth(EC16_Rx_authentication_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({authenticate_prescription},90.0,u))) >>
-S [667] first start;
+S [668] first start;
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC16a_timeout`):  no theorem.  As a theorem
@@ -811,7 +811,7 @@ Boss_Thread.i: <<M(UC1_9_drug_check) and x>> A <<M(UC1_9_drug_not_in_library)>> 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [676] << (drug_not_in_library@now and (exists v~Item that
+P [677] << (drug_not_in_library@now and (exists v~Item that
                                            v in
                                             I[[drug_not_in_library::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_9_drug_check) ., now are
@@ -828,7 +828,7 @@ P [676] << (drug_not_in_library@now and (exists v~Item that
                                                           or
                                                           TimedOut({check_prescription},180.0,u)))
                                                           >>
-S [680] first start;
+S [681] first start;
         then accept AadlEvent via drug_not_in_library {
           @Assert{k=AssertKind::post; f="<< drug_not_in_library@now >>";} }
         then assign display_message.itm.value := iPCA_Types::Message::drug_not_in_library {
@@ -840,7 +840,7 @@ S [680] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Drug_Not_In_Library >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [208] << true >>
+Q [209] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_9a`):  no theorem.  As a theorem
@@ -855,14 +855,14 @@ Boss_Thread.i: <<M(UC1_9_drug_not_in_library) and x>> A <<M(UC1_17_display_remov
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [695] << (stop_button_pressed@now and (exists v~Item that
+P [696] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_9_drug_not_in_library) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({check_prescription},90.0,u))) >>
-S [699] first start;
+S [700] first start;
         then accept AadlEvent via stop_button_pressed {
           @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -870,7 +870,7 @@ S [699] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_9b_stop_button_pressed`):  no theorem.  As a theorem
@@ -885,18 +885,18 @@ Boss_Thread.i: <<M(UC1_9_drug_not_in_library) and x>> A <<M(UC1_17_display_remov
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [710] << TimedOut({check_prescription},90.0,now)
+P [711] << TimedOut({check_prescription},90.0,now)
            and (forall u~Instant in birth(UC1_9_drug_not_in_library) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({check_prescription},90.0,u))) >>
-S [714] first start;
+S [715] first start;
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_9b_timeout`):  no theorem.  As a theorem
@@ -911,7 +911,7 @@ Boss_Thread.i: <<M(UC1_9_drug_check) and x>> A <<M(EC3_hard_limit_fail)>> for EC
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [723] << (hard_limit_violated@now and (exists v~Item that
+P [724] << (hard_limit_violated@now and (exists v~Item that
                                            v in
                                             I[[hard_limit_violated::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_9_drug_check) ., now are
@@ -928,7 +928,7 @@ P [723] << (hard_limit_violated@now and (exists v~Item that
                                                           or
                                                           TimedOut({check_prescription},180.0,u)))
                                                           >>
-S [727] first start;
+S [728] first start;
         then accept AadlEvent via hard_limit_violated {
           @Assert{k=AssertKind::post; f="<< hard_limit_violated@now >>";} }
         then assign display_message.itm.value := iPCA_Types::Message::hard_limit_violated {
@@ -940,7 +940,7 @@ S [727] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Hard_Limit_Violated >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [209] << true >>
+Q [210] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC3`):  no theorem.  As a theorem
@@ -955,14 +955,14 @@ Boss_Thread.i: <<M(EC3_hard_limit_fail) and x>> A <<M(UC1_17_display_remove_need
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [742] << (stop_button_pressed@now and (exists v~Item that
+P [743] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC3_hard_limit_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({hard_limit_violated},90.0,u))) >>
-S [746] first start;
+S [747] first start;
         then accept AadlEvent via stop_button_pressed {
           @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -970,7 +970,7 @@ S [746] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC3a_stop_button_pressed`):  no theorem.  As a theorem
@@ -985,18 +985,18 @@ Boss_Thread.i: <<M(EC3_hard_limit_fail) and x>> A <<M(UC1_17_display_remove_need
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [757] << TimedOut({hard_limit_violated},90.0,now)
+P [758] << TimedOut({hard_limit_violated},90.0,now)
            and (forall u~Instant in birth(EC3_hard_limit_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({hard_limit_violated},90.0,u))) >>
-S [761] first start;
+S [762] first start;
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC3a_timeout`):  no theorem.  As a theorem
@@ -1011,7 +1011,7 @@ Boss_Thread.i: <<M(UC1_9_drug_check) and x>> A <<M(EC2_soft_limit_rejected)>> fo
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [770] << (reject_soft_limit_exception@now and (exists v~Item that
+P [771] << (reject_soft_limit_exception@now and (exists v~Item that
                  v in I[[reject_soft_limit_exception::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_9_drug_check) ., now are
                   not ((drug_not_in_library@u and (exists v~Item that
@@ -1027,7 +1027,7 @@ P [770] << (reject_soft_limit_exception@now and (exists v~Item that
                                                           or
                                                           TimedOut({check_prescription},180.0,u)))
                                                           >>
-S [774] first start;
+S [775] first start;
         then accept AadlEvent via reject_soft_limit_exception {
           @Assert{k=AssertKind::post; f="<< reject_soft_limit_exception@now >>";} }
         then assign display_message.itm.value := iPCA_Types::Message::Soft_Limit_Rejected {
@@ -1039,7 +1039,7 @@ S [774] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Soft_Limit_Rejected >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [210] << true >>
+Q [211] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC2`):  no theorem.  As a theorem
@@ -1054,14 +1054,14 @@ Boss_Thread.i: <<M(EC2_soft_limit_rejected) and x>> A <<M(UC1_17_display_remove_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [789] << (stop_button_pressed@now and (exists v~Item that
+P [790] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC2_soft_limit_rejected) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({reject_soft_limit_exception},90.0,u))) >>
-S [793] first start;
+S [794] first start;
         then accept AadlEvent via stop_button_pressed {
           @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -1069,7 +1069,7 @@ S [793] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC2a_stop_button_pressed`):  no theorem.  As a theorem
@@ -1084,18 +1084,18 @@ Boss_Thread.i: <<M(EC2_soft_limit_rejected) and x>> A <<M(UC1_17_display_remove_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [804] << TimedOut({reject_soft_limit_exception},90.0,now)
+P [805] << TimedOut({reject_soft_limit_exception},90.0,now)
            and (forall u~Instant in birth(EC2_soft_limit_rejected) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({reject_soft_limit_exception},90.0,u))) >>
-S [808] first start;
+S [809] first start;
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC2a_timeout`):  no theorem.  As a theorem
@@ -1110,7 +1110,7 @@ Boss_Thread.i: <<M(UC1_9_drug_check) and x>> A <<M(UC1_10_display_insert_vial)>>
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [817] << (prescription_okay@now and (exists v~Item that
+P [818] << (prescription_okay@now and (exists v~Item that
                                          v in I[[prescription_okay::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_9_drug_check) ., now are
                   not ((drug_not_in_library@u and (exists v~Item that
@@ -1126,7 +1126,7 @@ P [817] << (prescription_okay@now and (exists v~Item that
                                                           or
                                                           TimedOut({check_prescription},180.0,u)))
                                                           >>
-S [821] first start;
+S [822] first start;
         then accept AadlEvent via prescription_okay {
           @Assert{k=AssertKind::post; f="<< prescription_okay@now and "+
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -1145,7 +1145,7 @@ S [821] first start;
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [212] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [213] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_9c`):  no theorem.  As a theorem
@@ -1160,14 +1160,14 @@ Boss_Thread.i: <<M(UC1_10_display_insert_vial) and x>> A <<M(UC1_11_display_atta
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [212] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [213] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (door_closed@now and (exists v~Item that
                                        v in I[[door_closed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_10_display_insert_vial) ., now are
                   not ((door_closed@u and (exists v~Item that
                                              v in I[[door_closed::incomingBuffer::elements,u]]))
                                                  or TimedOut({display_message},180.0,u))) >>
-S [847] first start;
+S [848] first start;
         then accept AadlEvent via door_closed {
           @Assert{k=AssertKind::post; f="<< door_closed@now and "+
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -1189,7 +1189,7 @@ S [847] first start;
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [214] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [215] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_10`):  no theorem.  As a theorem
@@ -1204,11 +1204,11 @@ Boss_Thread.i: <<M(UC1_11_display_attach_tube) and x>> A <<M(UC1_12_display_prim
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [214] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [215] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({door_closed},20.0,now)
            and (forall u~Instant in birth(UC1_11_display_attach_tube) ., now are
                   not TimedOut({door_closed},20.0,u)) >>
-S [876] first start;
+S [877] first start;
         then assign display_message.itm.value := iPCA_Types::Message::Press_start_to_begin_priming {
           @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming and "+
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -1221,7 +1221,7 @@ S [876] first start;
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [216] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [217] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_11`):  no theorem.  As a theorem
@@ -1236,7 +1236,7 @@ Boss_Thread.i: <<M(UC1_12_display_prime_pump) and x>> A <<M(UC1_12_prime_start)>
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [216] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [217] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -1244,7 +1244,7 @@ P [216] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [896] first start;
+S [897] first start;
         then accept AadlEvent via start_button_pressed {
           @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -1263,7 +1263,7 @@ S [896] first start;
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [218] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [219] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_12`):  no theorem.  As a theorem
@@ -1278,7 +1278,7 @@ Boss_Thread.i: <<M(UC1_12_prime_start) and x>> A <<M(UC1_13_display_insert_needl
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [218] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [219] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (stop_button_pressed@now and (exists v~Item that
                                                v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
@@ -1286,7 +1286,7 @@ P [218] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},6.0,u))) >>
-S [922] first start;
+S [923] first start;
         then accept AadlEvent via stop_button_pressed {
           @Assert{k=AssertKind::post; f="<< stop_button_pressed@now and "+
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -1305,7 +1305,7 @@ S [922] first start;
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [221] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [222] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_13`):  no theorem.  As a theorem
@@ -1320,13 +1320,13 @@ Boss_Thread.i: <<M(UC1_12_prime_start) and x>> A <<M(EC6_display_priming_fail)>>
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [218] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [219] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({begin_priming},6.0,now)
            and (forall u~Instant in birth(UC1_12_prime_start) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},6.0,u))) >>
-S [948] first start;
+S [949] first start;
         then assign display_message.itm.value := iPCA_Types::Message::Priming_Failure {
           @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Priming_Failure >>";} }
         then send display_message.itm via display_message {
@@ -1340,7 +1340,7 @@ S [948] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Failed >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [219] << true >>
+Q [220] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC6`):  no theorem.  As a theorem
@@ -1355,14 +1355,14 @@ Boss_Thread.i: <<M(EC6_display_priming_fail) and x>> A <<M(UC1_17_display_remove
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [965] << (stop_button_pressed@now and (exists v~Item that
+P [966] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC6_display_priming_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},90.0,u))) >>
-S [969] first start;
+S [970] first start;
         then accept AadlEvent via stop_button_pressed {
           @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -1370,7 +1370,7 @@ S [969] first start;
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Acknowledged >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC6a_stop_button_pressed`):  no theorem.  As a theorem
@@ -1385,18 +1385,18 @@ Boss_Thread.i: <<M(EC6_display_priming_fail) and x>> A <<M(UC1_17_display_remove
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [980] << TimedOut({begin_priming},90.0,now)
+P [981] << TimedOut({begin_priming},90.0,now)
            and (forall u~Instant in birth(EC6_display_priming_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},90.0,u))) >>
-S [984] first start;
+S [985] first start;
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC6a_timeout`):  no theorem.  As a theorem
@@ -1411,7 +1411,7 @@ Boss_Thread.i: <<M(UC1_13_display_insert_needle) and x>> A <<M(UC1_15_continue_b
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [221] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [222] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -1419,7 +1419,7 @@ P [221] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [997] first start;
+S [998] first start;
         then accept AadlEvent via start_button_pressed {
           @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -1432,7 +1432,7 @@ S [997] first start;
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
         then send log_event.itm via log_event;
         then done;
-Q [232] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [233] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_15`):  no theorem.  As a theorem
@@ -1447,12 +1447,12 @@ Boss_Thread.i: <<M(UC1_5_display_scan_wristband) and x>> A <<M(EC24_wristband)>>
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1013] << TimedOut({display_message},180.0,now)
+P [1014] << TimedOut({display_message},180.0,now)
             and (forall u~Instant in birth(UC1_5_display_scan_wristband) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({display_message},180.0,u))) >>
-S [1017] first start;
+S [1018] first start;
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
@@ -1462,7 +1462,7 @@ S [1017] first start;
              "I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
          then send new AadlEvent() via long_pause;
          then done;
-Q [222] << true >>
+Q [223] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_wristband_pause`):  no theorem.  As a theorem
@@ -1477,7 +1477,7 @@ Boss_Thread.i: <<M(EC24_wristband) and x>> A <<M(UC1_5_display_scan_wristband)>>
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1030] << (authentication_pass@now and (exists v~Item that
+P [1031] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_wristband) ., now are
@@ -1489,7 +1489,7 @@ P [1030] << (authentication_pass@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1034] first start;
+S [1035] first start;
          then accept AadlEvent via authentication_pass {
            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::Scan_Wristband {
@@ -1503,7 +1503,7 @@ S [1034] first start;
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [201] << true >>
+Q [202] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_wristband_resume`):  no theorem.  As a theorem
@@ -1518,7 +1518,7 @@ Boss_Thread.i: <<M(EC24_wristband) and x>> A <<M(EC24_wristband)>> for EC24_wris
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1051] << (scan_done@now and (exists v~Item that
+P [1052] << (scan_done@now and (exists v~Item that
                                   v in I[[scan_done::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_wristband) ., now are
                    not ((authentication_pass@u and (exists v~Item that
@@ -1529,10 +1529,10 @@ P [1051] << (scan_done@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1055] first start;
+S [1056] first start;
          then accept AadlEvent via scan_done;
          then done;
-Q [222] << true >>
+Q [223] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_wristband_scan`):  no theorem.  As a theorem
@@ -1547,7 +1547,7 @@ Boss_Thread.i: <<M(EC24_wristband) and x>> A <<M(EC24_wristband)>> for EC24_wris
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1061] << (authentication_fail@now and (exists v~Item that
+P [1062] << (authentication_fail@now and (exists v~Item that
                                             v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_wristband) ., now are
@@ -1559,10 +1559,10 @@ P [1061] << (authentication_fail@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1065] first start;
+S [1066] first start;
          then accept AadlEvent via authentication_fail;
          then done;
-Q [222] << true >>
+Q [223] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_wristband_fail`):  no theorem.  As a theorem
@@ -1577,12 +1577,12 @@ Boss_Thread.i: <<M(UC1_7_display_scan_Rx) and x>> A <<M(EC24_label)>> for EC24_l
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1071] << TimedOut({display_message},180.0,now)
+P [1072] << TimedOut({display_message},180.0,now)
             and (forall u~Instant in birth(UC1_7_display_scan_Rx) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({display_message},180.0,u))) >>
-S [1075] first start;
+S [1076] first start;
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
@@ -1592,7 +1592,7 @@ S [1075] first start;
              "I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
          then send new AadlEvent() via long_pause;
          then done;
-Q [223] << true >>
+Q [224] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_label_pause`):  no theorem.  As a theorem
@@ -1607,7 +1607,7 @@ Boss_Thread.i: <<M(EC24_label) and x>> A <<M(UC1_7_display_scan_Rx)>> for EC24_l
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1088] << (authentication_pass@now and (exists v~Item that
+P [1089] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_label) ., now are
@@ -1619,7 +1619,7 @@ P [1088] << (authentication_pass@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1092] first start;
+S [1093] first start;
          then accept AadlEvent via authentication_pass {
            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::Scan_Rx {
@@ -1633,7 +1633,7 @@ S [1092] first start;
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [204] << true >>
+Q [205] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_label_resume`):  no theorem.  As a theorem
@@ -1648,7 +1648,7 @@ Boss_Thread.i: <<M(EC24_label) and x>> A <<M(EC24_label)>> for EC24_label_scan: 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1109] << (scan_done@now and (exists v~Item that
+P [1110] << (scan_done@now and (exists v~Item that
                                   v in I[[scan_done::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_label) ., now are
                    not ((authentication_pass@u and (exists v~Item that
@@ -1659,10 +1659,10 @@ P [1109] << (scan_done@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1113] first start;
+S [1114] first start;
          then accept AadlEvent via scan_done;
          then done;
-Q [223] << true >>
+Q [224] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_label_scan`):  no theorem.  As a theorem
@@ -1677,7 +1677,7 @@ Boss_Thread.i: <<M(EC24_label) and x>> A <<M(EC24_label)>> for EC24_label_fail: 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1119] << (authentication_fail@now and (exists v~Item that
+P [1120] << (authentication_fail@now and (exists v~Item that
                                             v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_label) ., now are
@@ -1689,10 +1689,10 @@ P [1119] << (authentication_fail@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1123] first start;
+S [1124] first start;
          then accept AadlEvent via authentication_fail;
          then done;
-Q [223] << true >>
+Q [224] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_label_fail`):  no theorem.  As a theorem
@@ -1707,7 +1707,7 @@ Boss_Thread.i: <<M(UC1_9_drug_check) and x>> A <<M(EC24_check)>> for EC24_check_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1129] << TimedOut({check_prescription},180.0,now)
+P [1130] << TimedOut({check_prescription},180.0,now)
             and (forall u~Instant in birth(UC1_9_drug_check) ., now are
                    not ((drug_not_in_library@u and (exists v~Item that
                          v in I[[drug_not_in_library::incomingBuffer::elements,u]]))
@@ -1722,7 +1722,7 @@ P [1129] << TimedOut({check_prescription},180.0,now)
                                                            or
                                                            TimedOut({check_prescription},180.0,u)))
                                                            >>
-S [1133] first start;
+S [1134] first start;
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
@@ -1732,7 +1732,7 @@ S [1133] first start;
              "I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
          then send new AadlEvent() via long_pause;
          then done;
-Q [224] << true >>
+Q [225] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_check_pause`):  no theorem.  As a theorem
@@ -1747,7 +1747,7 @@ Boss_Thread.i: <<M(EC24_check) and x>> A <<M(UC1_9_drug_check)>> for EC24_check_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1146] << (authentication_pass@now and (exists v~Item that
+P [1147] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_check) ., now are
@@ -1755,7 +1755,7 @@ P [1146] << (authentication_pass@now and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
                              or (prescription_okay@u and (exists v~Item that
                                    v in I[[prescription_okay::incomingBuffer::elements,u]])))) >>
-S [1150] first start;
+S [1151] first start;
          then accept AadlEvent via authentication_pass {
            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
          then send new AadlEvent() via check_prescription {
@@ -1765,7 +1765,7 @@ S [1150] first start;
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Clinician_Reauthenticated >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [207] << true >>
+Q [208] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_check_resume`):  no theorem.  As a theorem
@@ -1780,13 +1780,13 @@ Boss_Thread.i: <<M(UC1_10_display_insert_vial) and x>> A <<M(EC24_vial)>> for EC
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [212] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [213] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({display_message},180.0,now)
            and (forall u~Instant in birth(UC1_10_display_insert_vial) ., now are
                   not ((door_closed@u and (exists v~Item that
                                              v in I[[door_closed::incomingBuffer::elements,u]]))
                                                  or TimedOut({display_message},180.0,u))) >>
-S [1167] first start;
+S [1168] first start;
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
@@ -1797,7 +1797,7 @@ S [1167] first start;
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then send new AadlEvent() via long_pause;
          then done;
-Q [226] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [227] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_vial_pause`):  no theorem.  As a theorem
@@ -1812,7 +1812,7 @@ Boss_Thread.i: <<M(EC24_vial) and x>> A <<M(UC1_10_display_insert_vial)>> for EC
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [226] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [227] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (authentication_pass@now and (exists v~Item that
                                                v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
@@ -1821,7 +1821,7 @@ P [226] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (door_closed@u and (exists v~Item that
                                   v in I[[door_closed::incomingBuffer::elements,u]])))) >>
-S [1185] first start;
+S [1186] first start;
          then accept AadlEvent via authentication_pass {
            @Assert{k=AssertKind::post; f="<< authentication_pass@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -1837,7 +1837,7 @@ S [1185] first start;
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [212] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [213] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_vial_resume`):  no theorem.  As a theorem
@@ -1852,7 +1852,7 @@ Boss_Thread.i: <<M(EC24_vial) and x>> A <<M(EC24_vial)>> for EC24_vial_door: EC2
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [226] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [227] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (door_closed@now and (exists v~Item that
                                        v in I[[door_closed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC24_vial) ., now are
@@ -1860,12 +1860,12 @@ P [226] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (door_closed@u and (exists v~Item that
                                   v in I[[door_closed::incomingBuffer::elements,u]])))) >>
-S [1208] first start;
+S [1209] first start;
          then accept AadlEvent via door_closed {
            @Assert{k=AssertKind::post; f="<< door_closed@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then done;
-Q [226] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [227] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_vial_door`):  no theorem.  As a theorem
@@ -1880,13 +1880,13 @@ Boss_Thread.i: <<M(UC1_12_display_prime_pump) and x>> A <<M(EC24_prime)>> for EC
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [216] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [217] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({display_message},180.0,now)
            and (forall u~Instant in birth(UC1_12_display_prime_pump) ., now are
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [1220] first start;
+S [1221] first start;
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
@@ -1897,7 +1897,7 @@ S [1220] first start;
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then send new AadlEvent() via long_pause;
          then done;
-Q [228] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [229] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_prime_pause`):  no theorem.  As a theorem
@@ -1912,7 +1912,7 @@ Boss_Thread.i: <<M(EC24_prime) and x>> A <<M(UC1_12_display_prime_pump)>> for EC
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [228] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [229] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (authentication_pass@now and (exists v~Item that
                                                v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
@@ -1921,7 +1921,7 @@ P [228] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1238] first start;
+S [1239] first start;
          then accept AadlEvent via authentication_pass {
            @Assert{k=AssertKind::post; f="<< authentication_pass@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -1937,7 +1937,7 @@ S [1238] first start;
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [216] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [217] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_prime_resume`):  no theorem.  As a theorem
@@ -1952,7 +1952,7 @@ Boss_Thread.i: <<M(EC24_prime) and x>> A <<M(EC24_prime)>> for EC24_prime_start:
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [228] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [229] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -1961,12 +1961,12 @@ P [228] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1261] first start;
+S [1262] first start;
          then accept AadlEvent via start_button_pressed {
            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then done;
-Q [228] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [229] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_prime_start`):  no theorem.  As a theorem
@@ -1981,13 +1981,13 @@ Boss_Thread.i: <<M(UC1_13_display_insert_needle) and x>> A <<M(EC24_needle)>> fo
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [221] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [222] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({display_message},180.0,now)
            and (forall u~Instant in birth(UC1_13_display_insert_needle) ., now are
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [1273] first start;
+S [1274] first start;
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
@@ -1998,7 +1998,7 @@ S [1273] first start;
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then send new AadlEvent() via long_pause;
          then done;
-Q [230] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [231] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_needle_pause`):  no theorem.  As a theorem
@@ -2013,7 +2013,7 @@ Boss_Thread.i: <<M(EC24_needle) and x>> A <<M(UC1_13_display_insert_needle)>> fo
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [230] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [231] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (authentication_pass@now and (exists v~Item that
                                                v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
@@ -2022,7 +2022,7 @@ P [230] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1291] first start;
+S [1292] first start;
          then accept AadlEvent via authentication_pass {
            @Assert{k=AssertKind::post; f="<< authentication_pass@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -2038,7 +2038,7 @@ S [1291] first start;
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [221] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [222] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_needle_resume`):  no theorem.  As a theorem
@@ -2053,7 +2053,7 @@ Boss_Thread.i: <<M(EC24_needle) and x>> A <<M(EC24_needle)>> for EC24_needle_sta
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [230] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [231] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -2062,12 +2062,12 @@ P [230] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1314] first start;
+S [1315] first start;
          then accept AadlEvent via start_button_pressed {
            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then done;
-Q [230] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [231] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_needle_start`):  no theorem.  As a theorem
@@ -2082,7 +2082,7 @@ Boss_Thread.i: <<M(EC24_check) and x>> A <<M(EC24_vial)>> for EC24_check_okay: E
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1322] << (prescription_okay@now and (exists v~Item that
+P [1323] << (prescription_okay@now and (exists v~Item that
                                           v in
                                               I[[prescription_okay::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_check) ., now are
@@ -2090,7 +2090,7 @@ P [1322] << (prescription_okay@now and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
                              or (prescription_okay@u and (exists v~Item that
                                    v in I[[prescription_okay::incomingBuffer::elements,u]])))) >>
-S [1326] first start;
+S [1327] first start;
          then accept AadlEvent via prescription_okay {
            @Assert{k=AssertKind::post; f="<< prescription_okay@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -2103,7 +2103,7 @@ S [1326] first start;
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [226] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [227] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC24_check_okay`):  no theorem.  As a theorem
@@ -2118,7 +2118,7 @@ Boss_Thread.i: <<M(UC1_15_continue_basal) and x>> A <<M(UC1_16_stop_button_press
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (stop_button_pressed@now and (exists v~Item that
                                                v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
@@ -2133,7 +2133,7 @@ P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                                       v in
                                                 I[[empty_reservoir::incomingBuffer::elements,u]]))))
                                                           >>
-S [1346] first start;
+S [1347] first start;
          then accept AadlEvent via stop_button_pressed {
            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -2146,7 +2146,7 @@ S [1346] first start;
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [234] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [235] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_16`):  no theorem.  As a theorem
@@ -2161,7 +2161,7 @@ Boss_Thread.i: <<M(UC1_16_stop_button_pressed) and x>> A <<M(UC1_15_continue_bas
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [234] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [235] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -2170,7 +2170,7 @@ P [234] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or (stop_button_pressed@u and (exists v~Item that
                                   v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1366] first start;
+S [1367] first start;
          then accept AadlEvent via start_button_pressed {
            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -2183,7 +2183,7 @@ S [1366] first start;
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [232] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [233] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC7`):  no theorem.  As a theorem
@@ -2198,7 +2198,7 @@ Boss_Thread.i: <<M(UC1_15_continue_basal) and x>> A <<M(UC1_15_continue_basal)>>
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (start_button_pressed@now and (exists v~Item that
                                                 v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
@@ -2213,7 +2213,7 @@ P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                                       v in
                                                 I[[empty_reservoir::incomingBuffer::elements,u]]))))
                                                           >>
-S [1386] first start;
+S [1387] first start;
          then accept AadlEvent via start_button_pressed {
            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -2226,7 +2226,7 @@ S [1386] first start;
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [232] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [233] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC5`):  no theorem.  As a theorem
@@ -2241,7 +2241,7 @@ Boss_Thread.i: <<M(UC1_15_continue_basal) and x>> A <<M(UC1_15_continue_basal)>>
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (low_reservoir@now and (exists v~Item that
                                          v in I[[low_reservoir::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_15_continue_basal) ., now are
@@ -2255,7 +2255,7 @@ P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                                       v in
                                                 I[[empty_reservoir::incomingBuffer::elements,u]]))))
                                                           >>
-S [1406] first start;
+S [1407] first start;
          then accept AadlEvent via low_reservoir {
            @Assert{k=AssertKind::post; f="<< low_reservoir@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -2265,7 +2265,7 @@ S [1406] first start;
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [232] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
+Q [233] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC20`):  no theorem.  As a theorem
@@ -2280,7 +2280,7 @@ Boss_Thread.i: <<M(UC1_15_continue_basal) and x>> A <<M(UC1_17_display_remove_ne
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (empty_reservoir@now and (exists v~Item that
                                            v in I[[empty_reservoir::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(UC1_15_continue_basal) ., now are
@@ -2294,7 +2294,7 @@ P [232] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                                       v in
                                                 I[[empty_reservoir::incomingBuffer::elements,u]]))))
                                                           >>
-S [1423] first start;
+S [1424] first start;
          then accept AadlEvent via empty_reservoir {
            @Assert{k=AssertKind::post; f="<< empty_reservoir@now >>";} }
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -2302,7 +2302,7 @@ S [1423] first start;
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Empty >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::EC21`):  no theorem.  As a theorem
@@ -2317,7 +2317,7 @@ Boss_Thread.i: <<M(UC1_16_stop_button_pressed) and x>> A <<M(UC1_17_display_remo
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [234] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
+P [235] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and (stop_button_pressed@now and (exists v~Item that
                                                v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
@@ -2326,7 +2326,7 @@ P [234] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or (stop_button_pressed@u and (exists v~Item that
                                   v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1438] first start;
+S [1439] first start;
          then accept AadlEvent via stop_button_pressed {
            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -2334,7 +2334,7 @@ S [1438] first start;
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Ended >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [235] << true >>
+Q [236] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_17a`):  no theorem.  As a theorem
@@ -2349,8 +2349,8 @@ Boss_Thread.i: <<M(UC1_17_display_remove_needle) and x>> A <<M(UC1_17_remove_nee
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1449] << true >>
-S [1452] first start;
+P [1450] << true >>
+S [1453] first start;
          then assign display_message.itm.value := iPCA_Types::Message::Remove_Needle_Then_Press_Stop {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>";} }
          then send display_message.itm via display_message {
@@ -2359,7 +2359,7 @@ S [1452] first start;
            @Assert{k=AssertKind::post; f="<< I[[sound_type::itm::value,now]] = PcaSound::Silence >>";} }
          then send sound_type.itm via sound_type;
          then done;
-Q [236] << true >>
+Q [237] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_17`):  no theorem.  As a theorem
@@ -2374,13 +2374,13 @@ Boss_Thread.i: <<M(UC1_17_remove_needle) and x>> A <<M(UC8_2_display_replace_via
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1464] << (stop_button_pressed@now and (exists v~Item that
+P [1465] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC1_17_remove_needle) ., now are
                    not (stop_button_pressed@u and (exists v~Item that
                          v in I[[stop_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1468] first start;
+S [1469] first start;
          then accept AadlEvent via stop_button_pressed {
            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
          then assign display_message.itm.value :=
@@ -2397,7 +2397,7 @@ S [1468] first start;
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Needle_Removed >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [237] << true >>
+Q [238] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_18`):  no theorem.  As a theorem
@@ -2412,13 +2412,13 @@ Boss_Thread.i: <<M(UC8_2_display_replace_vial) and x>> A <<M(UC8_5_flushing)>> f
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1488] << (flush_button_pressed@now and (exists v~Item that
+P [1489] << (flush_button_pressed@now and (exists v~Item that
                                              v in
                                            I[[flush_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC8_2_display_replace_vial) ., now are
                    not (flush_button_pressed@u and (exists v~Item that
                          v in I[[flush_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1492] first start;
+S [1493] first start;
          then accept AadlEvent via flush_button_pressed {
            @Assert{k=AssertKind::post; f="<< flush_button_pressed@now >>";} }
          then assign display_message.itm.value :=
@@ -2433,7 +2433,7 @@ S [1492] first start;
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Flushing_Started >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [238] << true >>
+Q [239] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC8_4`):  no theorem.  As a theorem
@@ -2448,13 +2448,13 @@ Boss_Thread.i: <<M(UC8_5_flushing) and x>> A <<M(UC1_18_display_remove_vial)>> f
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1510] << (stop_button_pressed@now and (exists v~Item that
+P [1511] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC8_5_flushing) ., now are
                    not (stop_button_pressed@u and (exists v~Item that
                          v in I[[stop_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1514] first start;
+S [1515] first start;
          then accept AadlEvent via stop_button_pressed {
            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
          then assign display_message.itm.value :=
@@ -2469,7 +2469,7 @@ S [1514] first start;
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Flushing_Stopped >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [239] << true >>
+Q [240] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC8_5`):  no theorem.  As a theorem
@@ -2484,13 +2484,13 @@ Boss_Thread.i: <<M(UC1_18_display_remove_vial) and x>> A <<M(UC1_19_display_turn
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1532] << (stop_button_pressed@now and (exists v~Item that
+P [1533] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC1_18_display_remove_vial) ., now are
                    not (stop_button_pressed@u and (exists v~Item that
                          v in I[[stop_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1536] first start;
+S [1537] first start;
          then accept AadlEvent via stop_button_pressed {
            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::turn_off {
@@ -2502,7 +2502,7 @@ S [1536] first start;
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Vial_Removed >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [240] << true >>
+Q [241] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_19`):  no theorem.  As a theorem
@@ -2517,12 +2517,12 @@ Boss_Thread.i: <<M(UC1_19_display_turn_off_pump) and x>> A <<M(Power_Down)>> for
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1551] << (turn_off@now and (exists v~Item that
+P [1552] << (turn_off@now and (exists v~Item that
                                  v in I[[turn_off::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC1_19_display_turn_off_pump) ., now are
                    not (turn_off@u and (exists v~Item that
                                           v in I[[turn_off::incomingBuffer::elements,u]]))) >>
-S [1555] first start;
+S [1556] first start;
          then accept AadlEvent via turn_off {
            @Assert{k=AssertKind::post; f="<< turn_off@now >>";} }
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -2530,7 +2530,7 @@ S [1555] first start;
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Turned_Off >>";} }
          then send log_event.itm via log_event;
          then done;
-Q [241] << true >>
+Q [242] << true >>
 ```
 
 Reduced in `BT_1` (its obligations derived from `Boss_Thread.i::UC1_19a`):  no theorem.  As a theorem

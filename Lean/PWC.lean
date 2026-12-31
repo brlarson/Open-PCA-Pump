@@ -134,23 +134,23 @@ def «bbc1.9.1/W» (e : Env) : Condition := fun condNow =>
 
 /-! ## What each action of each transition's effect does, and its triple -/
 
-/-- What a performance `a` of `bbc1.1`:  `first start; then if Battery_Voltage.itm.value < iPCA_Properties::Defective_Batt` does. -/
+/-- What a performance `a` of `bbc1.1`:  `first start; then if Battery_Voltage.itm.value < props.Defective_Battery_Voltage` does. -/
 def «sem:bbc1.1» (e : Env) (a : Occurrence) : Prop :=
   True
 
-/-- What a performance `a` of `bbc1.2`:  `first start; then if Battery_Voltage.itm.value < iPCA_Properties::Low_Battery_Vo` does. -/
+/-- What a performance `a` of `bbc1.2`:  `first start; then if Battery_Voltage.itm.value < props.Low_Battery_Voltage and B` does. -/
 def «sem:bbc1.2» (e : Env) (a : Occurrence) : Prop :=
   True
 
-/-- What a performance `a` of `bbc1.3`:  `first start; then if Power_Voltage.itm.value < iPCA_Properties::Minimum_Power_Vo` does. -/
+/-- What a performance `a` of `bbc1.3`:  `first start; then if Power_Voltage.itm.value < props.Minimum_Power_Voltage or Po` does. -/
 def «sem:bbc1.3» (e : Env) (a : Occurrence) : Prop :=
   True
 
-/-- What a performance `a` of `bbc1.4`:  `first start; then if Power_Voltage.itm.value < iPCA_Properties::Power_Failure_Vo` does. -/
+/-- What a performance `a` of `bbc1.4`:  `first start; then if Power_Voltage.itm.value < props.Power_Failure_Voltage { sen` does. -/
 def «sem:bbc1.4» (e : Env) (a : Occurrence) : Prop :=
   True
 
-/-- What a performance `a` of `bbc1.5`:  `first start; then if Battery_Voltage.itm.value < iPCA_Properties::Defective_Batt` does. -/
+/-- What a performance `a` of `bbc1.5`:  `first start; then if Battery_Voltage.itm.value < props.Defective_Battery_Voltage` does. -/
 def «sem:bbc1.5» (e : Env) (a : Occurrence) : Prop :=
   True
 

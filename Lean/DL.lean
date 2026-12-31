@@ -377,7 +377,7 @@ def «sem:dlt3.3» (e : Env) (a : Occurrence) : Prop :=
 def «sem:dlt3.4.2» (e : Env) (a : Occurrence) : Prop :=
   ((«dlt3.4.2/W» e) (birth a) → («dlt3.4/I» e) (effectiveEnd a))
 
-/-- What a performance `a` of `dlt3.4`:  `while dc != (dl.records#(k + 1)).code and iPCA_Properties::Drug_Library_Size - k` does. -/
+/-- What a performance `a` of `dlt3.4`:  `while dc != (dl.records#(k + 1)).code and props.Drug_Library_Size - k > 0 { @Ass` does. -/
 def «sem:dlt3.4» (e : Env) (a : Occurrence) : Prop :=
   ∃ (n : ℕ) (iter : ℕ → Occurrence),
     (n = 0 → ¬ («dlt3.4/W» e) (birth a) ∧ birth a = effectiveEnd a) ∧ (0 < n → birth (iter 0) = birth a) ∧
@@ -407,7 +407,7 @@ def «sem:dlt3.5.1» (e : Env) (a : Occurrence) : Prop :=
 def «sem:dlt3.5.2.2» (e : Env) (a : Occurrence) : Prop :=
   ((«dlt3.5.2.1/Q» e) (birth a) → («dlt3.5.2.1/Q» e) (effectiveEnd a)) ∧ Occurs e.no_drug_found (effectiveEnd a)
 
-/-- What a performance `a` of `dlt3.5.2`:  `if iPCA_Properties::Drug_Library_Size - k <= 0 { // drug with code not found sen` does. -/
+/-- What a performance `a` of `dlt3.5.2`:  `if props.Drug_Library_Size - k <= 0 { // drug with code not found send new AadlE` does. -/
 def «sem:dlt3.5.2» (e : Env) (a : Occurrence) : Prop :=
   ∃ th : Occurrence, IfThenSemantics («dlt3.5.2/B» e) a th ∧ CarryTest («dlt3.5.2.1/Q» e) a th ∧ «sem:dlt3.5.2.2» e th
 

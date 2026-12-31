@@ -108,6 +108,7 @@ package iPCA_Communication {
   }
 
   #whitebox part def 'iPCA_Network_Interface_Thread.i' :> iPCA_Network_Interface_Thread, Comm::'Network_Interface_Thread.i' {
+    attribute props : iPCA_Properties::iPCA_Properties { doc /* the pump's properties */ }
     // SFS (2026-12-29):  finds the loss of the network, and no more:  what else the thread does is
     // not modeled
     state Network_States : StateMachine {
@@ -143,7 +144,7 @@ package iPCA_Communication {
 
       transition lost : DispatchTransition  // no message for Network_Timeout_s
         first connected
-        if Timeout(message_received, iPCA_Properties::Network_Timeout_s)
+        if Timeout(message_received, props.Network_Timeout_s)
         do action {
           first start;
           then send new AadlEvent() via to_safety.network_lost;

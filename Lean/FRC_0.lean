@@ -22,9 +22,9 @@ namespace FRC_0.Flow_Rate_Checker.i
 `P implies Q` at every instant `now`.
 
 ```
-P [2388] << COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
-S [2387] ->
-Q [2422] << ((I[[pumping_mode::itm::value,now]] = I[[Flow_Rate_Checker::last_mode,now]])
+P [2391] << COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+S [2390] ->
+Q [2425] << ((I[[pumping_mode::itm::value,now]] = I[[Flow_Rate_Checker::last_mode,now]])
                 and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
                 realOf(I[[Flow_Rate_Checker::last_setting,now]])))
             or ((not (I[[pumping_mode::itm::value,now]] = I[[Flow_Rate_Checker::last_mode,now]]))
@@ -245,9 +245,9 @@ theorem compare_serban : holds (cond% << compare_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2391] << COUNTS(1) and CURRENT() >>
-S [2390] ->
-Q [2455] << (realOf(I[[downstream_flow_rate::itm::value,now]]) >
+P [2394] << COUNTS(1) and CURRENT() >>
+S [2393] ->
+Q [2458] << (realOf(I[[downstream_flow_rate::itm::value,now]]) >
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) +
                 ((1 / 7200000000) + (realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 0.01)))
             or (realOf(I[[downstream_flow_rate::itm::value,now]]) <
@@ -479,9 +479,9 @@ theorem count_serban : holds (cond% << count_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2393] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
-S [2392] ->
-Q [2552] << (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal)
+P [2396] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
+S [2395] ->
+Q [2555] << (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal)
             or (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus)
             or (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus)
             or (((not (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal))
@@ -708,10 +708,10 @@ theorem judge_serban : holds (cond% << judge_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2396] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2399] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal >>
-S [2395] ->
-Q [2574] << ((I[[Flow_Rate_Checker::num_over,now]] > 60000 + 1)
+S [2398] ->
+Q [2577] << ((I[[Flow_Rate_Checker::num_over,now]] > 60000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (I[[Flow_Rate_Checker::num_over,now]] > 0))
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) >
@@ -996,10 +996,10 @@ theorem judge_basal_serban : holds (cond% << judge_basal_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2400] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2403] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus >>
-S [2399] ->
-Q [2612] << ((I[[Flow_Rate_Checker::num_over,now]] > 2000 + 1)
+S [2402] ->
+Q [2615] << ((I[[Flow_Rate_Checker::num_over,now]] > 2000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (I[[Flow_Rate_Checker::num_over,now]] > 0))
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) >
@@ -1284,10 +1284,10 @@ theorem judge_bolus_serban : holds (cond% << judge_bolus_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2404] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2407] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus >>
-S [2403] ->
-Q [2650] << ((I[[Flow_Rate_Checker::num_over,now]] > 12000 + 1)
+S [2406] ->
+Q [2653] << ((I[[Flow_Rate_Checker::num_over,now]] > 12000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (I[[Flow_Rate_Checker::num_over,now]] > 0))
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) >
@@ -1572,7 +1572,7 @@ theorem judge_square_bolus_serban : holds (cond% << judge_square_bolus_serban : 
 `P implies Q` at every instant `now`.
 
 ```
-P [2375] << I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Off
+P [2378] << I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Off
                 and realOf(I[[Flow_Rate_Checker::last_setting,now]]) = 0
                 and valNat(I[[Flow_Rate_Checker::num_settled,now]]) = 1
                 and valNat(I[[Flow_Rate_Checker::num_over,now]]) = 0
@@ -1580,8 +1580,8 @@ P [2375] << I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Off
                 and (I[[Flow_Rate_Checker::MODE,now]])^0 = PumpingMode::Off
                 and (realOf(I[[Flow_Rate_Checker::SETTING,now]]))^0 = 0
                 and (realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^0 = 0 >>
-S [2413] ->
-Q [2385] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+S [2416] ->
+Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 ``` -/
 theorem begin : holds (cond% << begin :  :
     (((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff
@@ -1821,7 +1821,7 @@ theorem begin : holds (cond% << begin :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2385] << ((((forall s~Nat are
+P [2388] << ((((forall s~Nat are
                   s < (valNat(I[[Flow_Rate_Checker::num_settled,now]]))
                       implies ((I[[Flow_Rate_Checker::MODE,now]])^(-((s + 0) + 1)) =
                       I[[Flow_Rate_Checker::last_mode,now]]
@@ -1940,8 +1940,8 @@ P [2385] << ((((forall s~Nat are
             and ElapsedSince(checking,realOf(I[[Flow_Rate_Checker::period_s,now]]),now)
             and (forall u~Instant in birth(checking) ., now are
                    not ElapsedSince(checking,realOf(I[[Flow_Rate_Checker::period_s,u]]),u)) >>
-S [2417] ->
-Q [2388] << COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+S [2420] ->
+Q [2391] << COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 ``` -/
 theorem each_period : holds (cond% << each_period : checking~Occurrence :
     (((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff
@@ -2200,12 +2200,12 @@ theorem each_period : holds (cond% << each_period : checking~Occurrence :
 `P implies Q` at every instant `now`.
 
 ```
-P [2388] << (COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0)
+P [2391] << (COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0)
             and ((I[[pumping_mode::itm::value,now]] = I[[Flow_Rate_Checker::last_mode,now]])
                 and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]))) >>
-S [2422] ->
-Q [2391] << COUNTS(1) and CURRENT() >>
+S [2425] ->
+Q [2394] << COUNTS(1) and CURRENT() >>
 ``` -/
 theorem same : holds (cond% << same :  :
     (((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff
@@ -2466,11 +2466,11 @@ Flow_Rate_Checker.i: <<M(compare) and x>> A <<M(count)>> for changed: compare-[x
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2388] << (COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0)
+P [2391] << (COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0)
             and ((not (I[[pumping_mode::itm::value,now]] = I[[Flow_Rate_Checker::last_mode,now]]))
                 or (not (realOf(I[[infusion_flow_rate::itm::value,now]]) =
                 realOf(I[[Flow_Rate_Checker::last_setting,now]])))) >>
-S [2431] first start;
+S [2434] first start;
          then assign num_settled := 0 {
            @Assert{k=AssertKind::post; f="<< CHANGED() and "+
              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) = 0 >>";} }
@@ -2491,7 +2491,7 @@ S [2431] first start;
              "I[[Flow_Rate_Checker::MODE,now]] = I[[Flow_Rate_Checker::last_mode,now]] >>";} }
          then assign last_setting := infusion_flow_rate.itm.value;
          then done;
-Q [2391] << COUNTS(1) and CURRENT() >>
+Q [2394] << COUNTS(1) and CURRENT() >>
 ```
 
 Reduced in `FRC_1` (its obligations derived from `Flow_Rate_Checker.i::changed`):  no theorem.  As a theorem
@@ -2506,11 +2506,11 @@ Flow_Rate_Checker.i: <<M(count) and x>> A <<M(judge)>> for too_much: count-[x]->
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2391] << (COUNTS(1) and CURRENT())
+P [2394] << (COUNTS(1) and CURRENT())
             and (realOf(I[[downstream_flow_rate::itm::value,now]]) >
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) +
                 ((1 / 7200000000) + (realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 0.01))) >>
-S [2461] first start;
+S [2464] first start;
          then assign num_settled := num_settled + 1 {
            @Assert{k=AssertKind::post; f="<< SETTLED(0) and "+
              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and "+
@@ -2529,7 +2529,7 @@ S [2461] first start;
              "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])) >>";} }
          then assign num_under := 0;
          then done;
-Q [2393] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
+Q [2396] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
 ```
 
 Reduced in `FRC_1` (its obligations derived from `Flow_Rate_Checker.i::too_much`):  no theorem.  As a theorem
@@ -2544,11 +2544,11 @@ Flow_Rate_Checker.i: <<M(count) and x>> A <<M(judge)>> for too_little: count-[x]
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2391] << (COUNTS(1) and CURRENT())
+P [2394] << (COUNTS(1) and CURRENT())
             and (realOf(I[[downstream_flow_rate::itm::value,now]]) <
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) -
                 ((1 / 7200000000) + (realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 0.01))) >>
-S [2489] first start;
+S [2492] first start;
          then assign num_settled := num_settled + 1 {
            @Assert{k=AssertKind::post; f="<< SETTLED(0) and "+
              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and "+
@@ -2567,7 +2567,7 @@ S [2489] first start;
              "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])) >>";} }
          then assign num_under := num_under + 1;
          then done;
-Q [2393] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
+Q [2396] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
 ```
 
 Reduced in `FRC_1` (its obligations derived from `Flow_Rate_Checker.i::too_little`):  no theorem.  As a theorem
@@ -2582,14 +2582,14 @@ Flow_Rate_Checker.i: <<M(count) and x>> A <<M(judge)>> for in_tolerance: count-[
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2391] << (COUNTS(1) and CURRENT())
+P [2394] << (COUNTS(1) and CURRENT())
             and ((realOf(I[[downstream_flow_rate::itm::value,now]]) <=
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) +
                 ((1 / 7200000000) + (realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 0.01)))
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) >=
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) -
                 ((1 / 7200000000) + (realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 0.01)))) >>
-S [2520] first start;
+S [2523] first start;
          then assign num_settled := num_settled + 1 {
            @Assert{k=AssertKind::post; f="<< SETTLED(0) and "+
              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and "+
@@ -2618,7 +2618,7 @@ S [2520] first start;
              "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))) >>";} }
          then assign num_under := 0;
          then done;
-Q [2393] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
+Q [2396] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
 ```
 
 Reduced in `FRC_1` (its obligations derived from `Flow_Rate_Checker.i::in_tolerance`):  no theorem.  As a theorem
@@ -2631,10 +2631,10 @@ effect by its action's rules from `FRC_1`'s obligations, as a proof of the part 
 `P implies Q` at every instant `now`.
 
 ```
-P [2393] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
+P [2396] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
             and (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal) >>
-S [2552] ->
-Q [2396] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+S [2555] ->
+Q [2399] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal >>
 ``` -/
 theorem is_basal : holds (cond% << is_basal :  :
@@ -2896,10 +2896,10 @@ theorem is_basal : holds (cond% << is_basal :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2393] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
+P [2396] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
             and (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus) >>
-S [2557] ->
-Q [2400] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+S [2560] ->
+Q [2403] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus >>
 ``` -/
 theorem is_bolus : holds (cond% << is_bolus :  :
@@ -3161,10 +3161,10 @@ theorem is_bolus : holds (cond% << is_bolus :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2393] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
+P [2396] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
             and (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus) >>
-S [2562] ->
-Q [2404] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+S [2565] ->
+Q [2407] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus >>
 ``` -/
 theorem is_square_bolus : holds (cond% << is_square_bolus :  :
@@ -3426,12 +3426,12 @@ theorem is_square_bolus : holds (cond% << is_square_bolus :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2393] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
+P [2396] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
             and (((not (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal))
                 and (not (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus)))
                 and (not (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus))) >>
-S [2567] ->
-Q [2408] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
+S [2570] ->
+Q [2411] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
 ``` -/
 theorem unchecked : holds (cond% << unchecked :  :
     (((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff
@@ -3702,17 +3702,17 @@ Flow_Rate_Checker.i: <<M(judge_basal) and x>> A <<M(checking)>> for basal_over: 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2396] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2399] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal)
             and ((I[[Flow_Rate_Checker::num_over,now]] > 60000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (I[[Flow_Rate_Checker::num_over,now]] > 0))
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) >
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 2))) >>
-S [2580] first start;
+S [2583] first start;
          then send new AadlEvent() via basal_overinfusion;
          then done;
-Q [2385] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 ```
 
 Reduced in `FRC_1` (its obligations derived from `Flow_Rate_Checker.i::basal_over`):  no theorem.  As a theorem
@@ -3727,17 +3727,17 @@ Flow_Rate_Checker.i: <<M(judge_basal) and x>> A <<M(checking)>> for basal_under:
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2396] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2399] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal)
             and ((I[[Flow_Rate_Checker::num_under,now]] > 60000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) - (1 / 36000000000) <= 0))
                 and (realOf(I[[Flow_Rate_Checker::last_setting,now]]) - ((1 / 36000000000) * 2) >
                 0))) >>
-S [2594] first start;
+S [2597] first start;
          then send new AadlEvent() via basal_underinfusion;
          then done;
-Q [2385] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 ```
 
 Reduced in `FRC_1` (its obligations derived from `Flow_Rate_Checker.i::basal_under`):  no theorem.  As a theorem
@@ -3750,7 +3750,7 @@ effect by its action's rules from `FRC_1`'s obligations, as a proof of the part 
 `P implies Q` at every instant `now`.
 
 ```
-P [2396] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2399] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal)
             and (((I[[Flow_Rate_Checker::num_over,now]] <= 60000 + 1)
                 and (I[[Flow_Rate_Checker::num_under,now]] <= 60000 + 1))
@@ -3761,8 +3761,8 @@ P [2396] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 a
                 and ((realOf(I[[downstream_flow_rate::itm::value,now]]) - (1 / 36000000000) > 0)
                 or (realOf(I[[Flow_Rate_Checker::last_setting,now]]) - ((1 / 36000000000) * 2) <=
                 0))))) >>
-S [2600] ->
-Q [2408] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
+S [2603] ->
+Q [2411] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
 ``` -/
 theorem basal_well : holds (cond% << basal_well :  :
     (((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff
@@ -4092,17 +4092,17 @@ Flow_Rate_Checker.i: <<M(judge_bolus) and x>> A <<M(checking)>> for bolus_over: 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2400] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2403] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus)
             and ((I[[Flow_Rate_Checker::num_over,now]] > 2000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (I[[Flow_Rate_Checker::num_over,now]] > 0))
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) >
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 2))) >>
-S [2618] first start;
+S [2621] first start;
          then send new AadlEvent() via bolus_overinfusion;
          then done;
-Q [2385] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 ```
 
 Reduced in `FRC_1` (its obligations derived from `Flow_Rate_Checker.i::bolus_over`):  no theorem.  As a theorem
@@ -4117,17 +4117,17 @@ Flow_Rate_Checker.i: <<M(judge_bolus) and x>> A <<M(checking)>> for bolus_under:
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2400] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2403] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus)
             and ((I[[Flow_Rate_Checker::num_under,now]] > 2000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) - (1 / 36000000000) <= 0))
                 and (realOf(I[[Flow_Rate_Checker::last_setting,now]]) - ((1 / 36000000000) * 2) >
                 0))) >>
-S [2632] first start;
+S [2635] first start;
          then send new AadlEvent() via bolus_underinfusion;
          then done;
-Q [2385] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 ```
 
 Reduced in `FRC_1` (its obligations derived from `Flow_Rate_Checker.i::bolus_under`):  no theorem.  As a theorem
@@ -4140,7 +4140,7 @@ effect by its action's rules from `FRC_1`'s obligations, as a proof of the part 
 `P implies Q` at every instant `now`.
 
 ```
-P [2400] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2403] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus)
             and (((I[[Flow_Rate_Checker::num_over,now]] <= 2000 + 1)
                 and (I[[Flow_Rate_Checker::num_under,now]] <= 2000 + 1))
@@ -4151,8 +4151,8 @@ P [2400] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 a
                 and ((realOf(I[[downstream_flow_rate::itm::value,now]]) - (1 / 36000000000) > 0)
                 or (realOf(I[[Flow_Rate_Checker::last_setting,now]]) - ((1 / 36000000000) * 2) <=
                 0))))) >>
-S [2638] ->
-Q [2408] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
+S [2641] ->
+Q [2411] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
 ``` -/
 theorem bolus_well : holds (cond% << bolus_well :  :
     (((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff
@@ -4481,17 +4481,17 @@ Flow_Rate_Checker.i: <<M(judge_square_bolus) and x>> A <<M(checking)>> for squar
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2404] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2407] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus)
             and ((I[[Flow_Rate_Checker::num_over,now]] > 12000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (I[[Flow_Rate_Checker::num_over,now]] > 0))
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) >
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 2))) >>
-S [2656] first start;
+S [2659] first start;
          then send new AadlEvent() via square_bolus_overinfusion;
          then done;
-Q [2385] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 ```
 
 Reduced in `FRC_1` (its obligations derived from `Flow_Rate_Checker.i::square_bolus_over`):  no theorem.  As a theorem
@@ -4506,17 +4506,17 @@ Flow_Rate_Checker.i: <<M(judge_square_bolus) and x>> A <<M(checking)>> for squar
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2404] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2407] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus)
             and ((I[[Flow_Rate_Checker::num_under,now]] > 12000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) - (1 / 36000000000) <= 0))
                 and (realOf(I[[Flow_Rate_Checker::last_setting,now]]) - ((1 / 36000000000) * 2) >
                 0))) >>
-S [2670] first start;
+S [2673] first start;
          then send new AadlEvent() via square_bolus_underinfusion;
          then done;
-Q [2385] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 ```
 
 Reduced in `FRC_1` (its obligations derived from `Flow_Rate_Checker.i::square_bolus_under`):  no theorem.  As a theorem
@@ -4529,7 +4529,7 @@ effect by its action's rules from `FRC_1`'s obligations, as a proof of the part 
 `P implies Q` at every instant `now`.
 
 ```
-P [2404] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2407] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus)
             and (((I[[Flow_Rate_Checker::num_over,now]] <= 12000 + 1)
                 and (I[[Flow_Rate_Checker::num_under,now]] <= 12000 + 1))
@@ -4540,8 +4540,8 @@ P [2404] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 a
                 and ((realOf(I[[downstream_flow_rate::itm::value,now]]) - (1 / 36000000000) > 0)
                 or (realOf(I[[Flow_Rate_Checker::last_setting,now]]) - ((1 / 36000000000) * 2) <=
                 0))))) >>
-S [2676] ->
-Q [2408] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
+S [2679] ->
+Q [2411] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
 ``` -/
 theorem square_bolus_well : holds (cond% << square_bolus_well :  :
     (((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff
@@ -4869,9 +4869,9 @@ theorem square_bolus_well : holds (cond% << square_bolus_well :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2408] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
-S [2688] ->
-Q [2385] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+P [2411] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
+S [2691] ->
+Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 ``` -/
 theorem checked : holds (cond% << checked :  :
     (((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) iff

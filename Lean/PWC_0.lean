@@ -24,10 +24,10 @@ Power_Control.i: <<M(run) and x>> A <<M(run)>> for bbc1: run-[x]->run{A}
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [249] << ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [250] << ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
            and (forall u~Instant in birth(run) ., now are
                   not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)) >>
-S [252] // BLESS's concurrent composition (&):  a fork of disjoint branches
+S [253] // BLESS's concurrent composition (&):  a fork of disjoint branches
                 first start;
                 then fork warnings;
                   then defective;
@@ -40,39 +40,39 @@ S [252] // BLESS's concurrent composition (&):  a fork of disjoint branches
                   then remaining;
                 action defective {
                   first start;
-                  then if Battery_Voltage.itm.value < iPCA_Properties::Defective_Battery_Voltage {
+                  then if Battery_Voltage.itm.value < props.Defective_Battery_Voltage {
                     send new AadlEvent() via Defective_Battery;
                   }
                   then done;
                 }
                 action low {
                   first start;
-                  then if Battery_Voltage.itm.value < iPCA_Properties::Low_Battery_Voltage and
-                      Battery_Voltage.itm.value >= iPCA_Properties::Defective_Battery_Voltage {
+                  then if Battery_Voltage.itm.value < props.Low_Battery_Voltage and
+                      Battery_Voltage.itm.value >= props.Defective_Battery_Voltage {
                     send new AadlEvent() via low_battery_warning;
                   }
                   then done;
                 }
                 action out_of_range {
                   first start;
-                  then if Power_Voltage.itm.value < iPCA_Properties::Minimum_Power_Voltage or
-                      Power_Voltage.itm.value > iPCA_Properties::Maximum_Power_Voltage {
+                  then if Power_Voltage.itm.value < props.Minimum_Power_Voltage or
+                      Power_Voltage.itm.value > props.Maximum_Power_Voltage {
                     send new AadlEvent() via voltage_oor;
                   }
                   then done;
                 }
                 action failed {
                   first start;
-                  then if Power_Voltage.itm.value < iPCA_Properties::Power_Failure_Voltage {
+                  then if Power_Voltage.itm.value < props.Power_Failure_Voltage {
                     send new AadlEvent() via supply_failure;
                   }
                   then done;
                 }
                 action neither {
                   first start;
-                  then if Battery_Voltage.itm.value < iPCA_Properties::Defective_Battery_Voltage and
-                      (Power_Voltage.itm.value < iPCA_Properties::Minimum_Power_Voltage or
-                      Power_Voltage.itm.value > iPCA_Properties::Maximum_Power_Voltage) {
+                  then if Battery_Voltage.itm.value < props.Defective_Battery_Voltage and
+                      (Power_Voltage.itm.value < props.Minimum_Power_Voltage or
+                      Power_Voltage.itm.value > props.Maximum_Power_Voltage) {
                     send new AadlEvent() via no_power;
                   }
                   then done;
@@ -117,7 +117,7 @@ S [252] // BLESS's concurrent composition (&):  a fork of disjoint branches
                 first remaining then joined;
                 join joined;
                 then done;
-Q [240] << true >>
+Q [241] << true >>
 ```
 
 Reduced in `PWC_1` (its obligations derived from `Power_Control.i::bbc1`):  no theorem.  As a theorem

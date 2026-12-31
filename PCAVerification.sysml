@@ -121,6 +121,7 @@ package PCAVerification {
   verification def Open_PCA_Pump_Verification {
     doc /* the verification of one Open PCA Pump, its subject, by all the cases below, each a subcase
       * of it.  It computes no verdict of its own:  each case has its own. */
+    attribute props : iPCA_Properties::iPCA_Properties { doc /* the pump's properties */ }
     subject pump : PCA_Pump_System;
 
     abstract verification pump_cases : PCA_VCP[0..*] :> subVerificationCases {
@@ -267,7 +268,7 @@ package PCAVerification {
       doc /* The design's highest rate covers the basal range. */
       @VerificationMethod { kind = VerificationMethodKind::analyze; }
       objective { verify reqs.basal_infusion_flow_range; }
-      attribute :>> actualValue : iPCA_Types::FlowRate = iPCA_Properties::Max_Rate;
+      attribute :>> actualValue : iPCA_Types::FlowRate = props.Max_Rate;
       constraint :>> criterion : MinimumCriterion {
         attribute :>> lowerBound : iPCA_Types::FlowRate = 10.0 [SI::mL/SI::h];
       }
@@ -304,7 +305,7 @@ package PCAVerification {
       @VerificationMethod { kind = VerificationMethodKind::analyze; }
       objective { verify reqs.basal_infusion_flow_tolerance; }
       attribute :>> actualValue : iPCA_Types::FlowRate =
-        iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance;
+        props.Commanded_Drug_Flow_Rate_Tolerance;
       constraint :>> criterion : MaximumCriterion {
         attribute :>> upperBound : iPCA_Types::FlowRate = 0.5 [SI::mL/SI::h];
       }
@@ -367,7 +368,7 @@ package PCAVerification {
       doc /* The KVO rate the design commands is at least F_KVO, before any tolerance. */
       @VerificationMethod { kind = VerificationMethodKind::analyze; }
       objective { verify reqs.minimum_KVO_flow_rate; }
-      attribute :>> actualValue : iPCA_Types::FlowRate = iPCA_Properties::KVO_Rate;
+      attribute :>> actualValue : iPCA_Types::FlowRate = props.KVO_Rate;
       constraint :>> criterion : MinimumCriterion {
         attribute :>> lowerBound : iPCA_Types::FlowRate = 1.0 [SI::mL/SI::h];
       }
@@ -440,7 +441,7 @@ package PCAVerification {
       objective { verify reqs.patient_requested_bolus; }
       attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
       constraint :>> criterion : MaximumCriterion {
-        attribute :>> upperBound : iPCA_Types::FlowRate = iPCA_Properties::Max_Rate;
+        attribute :>> upperBound : iPCA_Types::FlowRate = props.Max_Rate;
       }
     }
 
@@ -708,7 +709,7 @@ package PCAVerification {
       objective { verify reqs.clinician_requested_bolus; }
       attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
       constraint :>> criterion : MaximumCriterion {
-        attribute :>> upperBound : iPCA_Types::FlowRate = iPCA_Properties::Max_Rate;
+        attribute :>> upperBound : iPCA_Types::FlowRate = props.Max_Rate;
       }
     }
 
@@ -860,7 +861,7 @@ package PCAVerification {
       @VerificationMethod { kind = VerificationMethodKind::analyze; }
       objective { verify reqs.measure_drug_flow; }
       attribute :>> actualValue : Real =
-        iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance;
+        props.Measured_Drug_Flow_Rate_Tolerance;
       constraint :>> criterion : MaximumCriterion {
         attribute :>> upperBound : Real = 0.01;
       }
@@ -2280,7 +2281,7 @@ package PCAVerification {
         * too), so this case passes. */
       @VerificationMethod { kind = VerificationMethodKind::analyze; }
       objective { verify reqs.fault_log_size; }
-      attribute :>> actualValue : Natural = iPCA_Properties::Fault_Log_Size;
+      attribute :>> actualValue : Natural = props.Fault_Log_Size;
       constraint :>> criterion : MinimumCriterion {
         attribute :>> lowerBound : Natural = 1000;
       }
@@ -2789,7 +2790,7 @@ package PCAVerification {
       doc /* The design's battery duration is enough. */
       @VerificationMethod { kind = VerificationMethodKind::analyze; }
       objective { verify reqs.battery_backup; }
-      attribute :>> actualValue : ISQBase::DurationValue = iPCA_Properties::Battery_Power_Duration;
+      attribute :>> actualValue : ISQBase::DurationValue = props.Battery_Power_Duration;
       constraint :>> criterion : MinimumCriterion {
         attribute :>> lowerBound : ISQBase::DurationValue = 10 [SI::min];
       }
@@ -2849,8 +2850,8 @@ package PCAVerification {
         * proportion to voltage as iPCA_Properties does, is at least the warning's 3 minutes. */
       @VerificationMethod { kind = VerificationMethodKind::analyze; }
       objective { verify reqs.low_battery_warning; }
-      attribute :>> actualValue : ISQBase::DurationValue = iPCA_Properties::Battery_Power_Duration *
-        (iPCA_Properties::Low_Battery_Voltage / iPCA_Properties::Full_Battery_Voltage);
+      attribute :>> actualValue : ISQBase::DurationValue = props.Battery_Power_Duration *
+        (props.Low_Battery_Voltage / props.Full_Battery_Voltage);
       constraint :>> criterion : MinimumCriterion {
         attribute :>> lowerBound : ISQBase::DurationValue = 3 [SI::min];
       }
@@ -2886,8 +2887,8 @@ package PCAVerification {
       objective { verify reqs.voltage_out_of_range_warning; }
       attribute :>> actualValue : Physical_Types::Voltage;
       constraint :>> criterion : AlarmOutsideCriterion {
-        attribute :>> lowerBound : Physical_Types::Voltage = iPCA_Properties::Minimum_Power_Voltage;
-        attribute :>> upperBound : Physical_Types::Voltage = iPCA_Properties::Maximum_Power_Voltage;
+        attribute :>> lowerBound : Physical_Types::Voltage = props.Minimum_Power_Voltage;
+        attribute :>> upperBound : Physical_Types::Voltage = props.Maximum_Power_Voltage;
       }
       attribute :>> proof = ("PWC.PWC_correct",
           "AT.AT_correct",

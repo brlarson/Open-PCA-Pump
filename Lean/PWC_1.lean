@@ -26,12 +26,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Power_Control.i::bbc1.1.1
 By: reduce if
-P [249] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and (realOf(I[[Battery_Voltage::itm::value,now]]) < 0.5) >>
-S [266] send new AadlEvent() via Defective_Battery
-Q [264] << true >>
+S [267] send new AadlEvent() via Defective_Battery
+Q [265] << true >>
 ```
 
 Reduced in `PWC_2` (its obligations derived from `Power_Control.i::bbc1.1.1.1`):  no theorem.  As a theorem
@@ -48,13 +48,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Power_Control.i::bbc1.2.1
 By: reduce if
-P [249] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and ((realOf(I[[Battery_Voltage::itm::value,now]]) < 1.5)
                and (realOf(I[[Battery_Voltage::itm::value,now]]) >= 0.5)) >>
-S [274] send new AadlEvent() via low_battery_warning
-Q [271] << true >>
+S [275] send new AadlEvent() via low_battery_warning
+Q [272] << true >>
 ```
 
 Reduced in `PWC_2` (its obligations derived from `Power_Control.i::bbc1.2.1.1`):  no theorem.  As a theorem
@@ -71,13 +71,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Power_Control.i::bbc1.3.1
 By: reduce if
-P [249] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and ((realOf(I[[Power_Voltage::itm::value,now]]) < 4.0)
                or (realOf(I[[Power_Voltage::itm::value,now]]) > 6.0)) >>
-S [282] send new AadlEvent() via voltage_oor
-Q [279] << true >>
+S [283] send new AadlEvent() via voltage_oor
+Q [280] << true >>
 ```
 
 Reduced in `PWC_2` (its obligations derived from `Power_Control.i::bbc1.3.1.1`):  no theorem.  As a theorem
@@ -94,12 +94,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Power_Control.i::bbc1.4.1
 By: reduce if
-P [249] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and (realOf(I[[Power_Voltage::itm::value,now]]) < 1.0) >>
-S [289] send new AadlEvent() via supply_failure
-Q [287] << true >>
+S [290] send new AadlEvent() via supply_failure
+Q [288] << true >>
 ```
 
 Reduced in `PWC_2` (its obligations derived from `Power_Control.i::bbc1.4.1.1`):  no theorem.  As a theorem
@@ -116,14 +116,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Power_Control.i::bbc1.5.1
 By: reduce if
-P [249] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and ((realOf(I[[Battery_Voltage::itm::value,now]]) < 0.5)
                and ((realOf(I[[Power_Voltage::itm::value,now]]) < 4.0)
                or (realOf(I[[Power_Voltage::itm::value,now]]) > 6.0))) >>
-S [298] send new AadlEvent() via no_power
-Q [294] << true >>
+S [299] send new AadlEvent() via no_power
+Q [295] << true >>
 ```
 
 Reduced in `PWC_2` (its obligations derived from `Power_Control.i::bbc1.5.1.1`):  no theorem.  As a theorem
@@ -140,12 +140,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Power_Control.i::bbc1.6.1
 By: reduce if
-P [249] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and (realOf(I[[Battery_Current::itm::value,now]]) > 0.0) >>
-S [305] send new AadlEvent() via battery_backup
-Q [303] << true >>
+S [306] send new AadlEvent() via battery_backup
+Q [304] << true >>
 ```
 
 Reduced in `PWC_2` (its obligations derived from `Power_Control.i::bbc1.6.1.1`):  no theorem.  As a theorem
@@ -162,12 +162,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Power_Control.i::bbc1.7.1
 By: reduce if
-P [249] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and (realOf(I[[Battery_Current::itm::value,now]]) > 0.0) >>
-S [312] assign Using_Battery_Power.itm.value := true
-Q [317] << (I[[Using_Battery_Power::itm::value,now]] = true
+S [313] assign Using_Battery_Power.itm.value := true
+Q [318] << (I[[Using_Battery_Power::itm::value,now]] = true
                implies realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0)
                and (realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0
                implies I[[Using_Battery_Power::itm::value,now]] = true) >>
@@ -187,12 +187,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Power_Control.i::bbc1.7.1
 By: reduce if
-P [249] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and (not (realOf(I[[Battery_Current::itm::value,now]]) > 0.0)) >>
-S [314] assign Using_Battery_Power.itm.value := false
-Q [317] << (I[[Using_Battery_Power::itm::value,now]] = true
+S [315] assign Using_Battery_Power.itm.value := false
+Q [318] << (I[[Using_Battery_Power::itm::value,now]] = true
                implies realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0)
                and (realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0
                implies I[[Using_Battery_Power::itm::value,now]] = true) >>
@@ -212,12 +212,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Power_Control.i::bbc1.7
 By: reduce succession
-P [317] << (I[[Using_Battery_Power::itm::value,now]] = true
+P [318] << (I[[Using_Battery_Power::itm::value,now]] = true
                implies realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0)
                and (realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0
                implies I[[Using_Battery_Power::itm::value,now]] = true) >>
-S [316] send Using_Battery_Power.itm via Using_Battery_Power
-Q [310] << true >>
+S [317] send Using_Battery_Power.itm via Using_Battery_Power
+Q [311] << true >>
 ```
 
 Reduced in `PWC_2` (its obligations derived from `Power_Control.i::bbc1.7.2`):  no theorem.  As a theorem
@@ -232,11 +232,11 @@ effect by its action's rules from `PWC_2`'s obligations, as a proof of the part 
 ```
 From: Power_Control.i::bbc1
 By: reduce fork
-P [249] << ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [250] << ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
            and (forall u~Instant in birth(run) ., now are
                   not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)) >>
-S [323] ->
-Q [324] << AXIOM_RBT() >>
+S [324] ->
+Q [325] << AXIOM_RBT() >>
 ``` -/
 theorem «bbc1.8» : holds (cond% << bbc1_8 : run~Occurrence :
     (((I[[Power_Control::remaining_btty_time,now]] = I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]]))
@@ -266,9 +266,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Power_Control.i::bbc1.9
 By: reduce succession
-P [324] << AXIOM_RBT() >>
-S [326] assign Remaining_Battery_Time.itm.value := remaining_btty_time
-Q [327] << realOf(I[[Remaining_Battery_Time::itm::value,now]]) =
+P [325] << AXIOM_RBT() >>
+S [327] assign Remaining_Battery_Time.itm.value := remaining_btty_time
+Q [328] << realOf(I[[Remaining_Battery_Time::itm::value,now]]) =
                realOf(I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]]) >>
 ```
 
@@ -286,10 +286,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Power_Control.i::bbc1.9
 By: reduce succession
-P [327] << realOf(I[[Remaining_Battery_Time::itm::value,now]]) =
+P [328] << realOf(I[[Remaining_Battery_Time::itm::value,now]]) =
                realOf(I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]]) >>
-S [329] send Remaining_Battery_Time.itm via Remaining_Battery_Time
-Q [323] << true >>
+S [330] send Remaining_Battery_Time.itm via Remaining_Battery_Time
+Q [324] << true >>
 ```
 
 Reduced in `PWC_2` (its obligations derived from `Power_Control.i::bbc1.9.2`):  no theorem.  As a theorem

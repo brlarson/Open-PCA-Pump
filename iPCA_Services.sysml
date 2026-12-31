@@ -24,13 +24,14 @@ package iPCA_Services {
   //pump driver gets rate from rate controller and drives pins 8&9 of GPIO
   //that connect to the stepper motor
   #blackbox part def CPAL_Mechanical_Pump_Driver :> CPAL::CPAL_Device_Driver {
+    attribute props : iPCA_Properties::iPCA_Properties { doc /* the pump's properties */ }
     port halt : BLESS_Types::'~BooleanPort';
     port step : '~EventPort';
     port pin8 : BLESS_Types::BooleanEventPort;
     port pin9 : BLESS_Types::BooleanEventPort;
     attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Periodic);
-    attribute :>> Period = iPCA_Properties::Stepper_Period;
-    attribute period_s : Domain::DurationInSeconds = iPCA_Properties::Stepper_Period_s { doc /* Period, in seconds */ }
+    attribute :>> Period = props.Stepper_Period;
+    attribute period_s : Domain::DurationInSeconds = props.Stepper_Period_s { doc /* Period, in seconds */ }
   }
 
   #whitebox part def 'CPAL_Mechanical_Pump_Driver.i' :> CPAL_Mechanical_Pump_Driver {

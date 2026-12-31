@@ -337,7 +337,7 @@ def «sem:load.1» (e : Env) (a : Occurrence) : Prop :=
 def «sem:load.2» (e : Env) (a : Occurrence) : Prop :=
   ((«load.2/W» e) (birth a) → («load.2/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `load.3`:  `assign volume := myRx.initial_volume - upstream_flow_rate.itm.value * iPCA_Prope` does. -/
+/-- What a performance `a` of `load.3`:  `assign volume := myRx.initial_volume - upstream_flow_rate.itm.value * props.PCA_` does. -/
 def «sem:load.3» (e : Env) (a : Occurrence) : Prop :=
   ((«load.3/W» e) (birth a) → (M_compare e) (effectiveEnd a))
 
@@ -347,7 +347,7 @@ def «sem:load» (e : Env) (a : Occurrence) : Prop :=
     CarryStart («load/P» e) a a1 ∧ Carry («load.1/Q» e) a1 a2 ∧ Carry («load.2/Q» e) a2 a3 ∧ CarryDone (M_compare e) a3 a ∧
     «sem:load.1» e a1 ∧ «sem:load.2» e a2 ∧ «sem:load.3» e a3
 
-/-- What a performance `a` of `take.1`:  `assign volume := volume - upstream_flow_rate.itm.value * iPCA_Properties::PCA_Pe` does. -/
+/-- What a performance `a` of `take.1`:  `assign volume := volume - upstream_flow_rate.itm.value * props.PCA_Period` does. -/
 def «sem:take.1» (e : Env) (a : Occurrence) : Prop :=
   ((«take.1/W» e) (birth a) → («take.1/Q» e) (effectiveEnd a))
 
@@ -355,7 +355,7 @@ def «sem:take.1» (e : Env) (a : Occurrence) : Prop :=
 def «sem:take.2» (e : Env) (a : Occurrence) : Prop :=
   ((«take.2/W» e) (birth a) → (M_compare e) (effectiveEnd a))
 
-/-- What a performance `a` of `take`:  `first start; then assign volume := volume - upstream_flow_rate.itm.value * iPCA_` does. -/
+/-- What a performance `a` of `take`:  `first start; then assign volume := volume - upstream_flow_rate.itm.value * props` does. -/
 def «sem:take» (e : Env) (a : Occurrence) : Prop :=
   ∃ a1 a2 : Occurrence,
     CarryStart («take/P» e) a a1 ∧ Carry («take.1/Q» e) a1 a2 ∧ CarryDone (M_compare e) a2 a ∧
@@ -381,7 +381,7 @@ def «sem:is_empty» (e : Env) (a : Occurrence) : Prop :=
     CarryStart («is_empty/P» e) a a1 ∧ CarryDone («is_empty.1/Q» e) a1 a ∧
     «sem:is_empty.1» e a1
 
-/-- What a performance `a` of `take_low.1`:  `assign volume := volume - upstream_flow_rate.itm.value * iPCA_Properties::PCA_Pe` does. -/
+/-- What a performance `a` of `take_low.1`:  `assign volume := volume - upstream_flow_rate.itm.value * props.PCA_Period` does. -/
 def «sem:take_low.1» (e : Env) (a : Occurrence) : Prop :=
   ((«take.1/W» e) (birth a) → («take.1/Q» e) (effectiveEnd a))
 
@@ -389,7 +389,7 @@ def «sem:take_low.1» (e : Env) (a : Occurrence) : Prop :=
 def «sem:take_low.2» (e : Env) (a : Occurrence) : Prop :=
   ((«take.2/W» e) (birth a) → (M_compare e) (effectiveEnd a))
 
-/-- What a performance `a` of `take_low`:  `first start; then assign volume := volume - upstream_flow_rate.itm.value * iPCA_` does. -/
+/-- What a performance `a` of `take_low`:  `first start; then assign volume := volume - upstream_flow_rate.itm.value * props` does. -/
 def «sem:take_low» (e : Env) (a : Occurrence) : Prop :=
   ∃ a1 a2 : Occurrence,
     CarryStart («take/P» e) a a1 ∧ Carry («take.1/Q» e) a1 a2 ∧ CarryDone (M_compare e) a2 a ∧

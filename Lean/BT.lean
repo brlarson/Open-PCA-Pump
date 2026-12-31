@@ -1181,17 +1181,18 @@ def «UC1_9c.1/Q» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.prescription_okay) condNow)
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY condNow) trueItem)
 
-/-- `UC1_9c.2/Q`:  << I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and I[[iPCA_Assertions::RxOKAY,now]] = true >> -/
+/-- `UC1_9c.2/Q`:  << I[[display_message::itm::value,now]] = Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set and I[[iPCA_Assertions::RxOKAY,now]] = true >> -/
 def «UC1_9c.2/Q» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.display_message e.itm e.value condNow) (enumItem
-    "Message" "Insert_Vial_and_Close_Door")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY
-    condNow) trueItem)
+    "Message" "Insert_Vial_Close_Door_and_Attach_Infusion_Set")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.RxOKAY condNow) trueItem)
 
-/-- `UC1_9c.2/W`:  << (Message::Insert_Vial_and_Close_Door) = Message::Insert_Vial_and_Close_Door and I[[iPCA_Assertions::RxOKAY,now]] = true >> -/
+/-- `UC1_9c.2/W`:  << (Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set) = Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set and I[[iPCA_Assertions::RxOKAY,now]] = true >> -/
 def «UC1_9c.2/W» (e : Env) : Condition := fun condNow =>
-    Assert.DSLAnd.conj (Assert.DSLEq.eq (enumItem "Message" "Insert_Vial_and_Close_Door") (enumItem
-    "Message" "Insert_Vial_and_Close_Door")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.RxOKAY
-    condNow) trueItem)
+    Assert.DSLAnd.conj (Assert.DSLEq.eq (enumItem "Message"
+    "Insert_Vial_Close_Door_and_Attach_Infusion_Set") (enumItem "Message"
+    "Insert_Vial_Close_Door_and_Attach_Infusion_Set")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.RxOKAY condNow) trueItem)
 
 /-- `UC1_9c.5/Q`:  << I[[log_event::itm::value::what,now]] = LoggedEvent::Prescription_Approved and I[[iPCA_Assertions::RxOKAY,now]] = true >> -/
 def «UC1_9c.5/Q» (e : Env) : Condition := fun condNow =>
@@ -2345,7 +2346,7 @@ def «sem:EC2a_timeout» (e : Env) (a : Occurrence) : Prop :=
 def «sem:UC1_9c.1» (e : Env) (a : Occurrence) : Prop :=
   ((«UC1_9c.1/Q» e) (birth a) → («UC1_9c.1/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `UC1_9c.2`:  `assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_and_Close_D` does. -/
+/-- What a performance `a` of `UC1_9c.2`:  `assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_Close_Door_` does. -/
 def «sem:UC1_9c.2» (e : Env) (a : Occurrence) : Prop :=
   ((«UC1_9c.2/W» e) (birth a) → («UC1_9c.2/Q» e) (effectiveEnd a))
 
@@ -2745,7 +2746,7 @@ def «sem:EC24_vial_pause» (e : Env) (a : Occurrence) : Prop :=
 def «sem:EC24_vial_resume.1» (e : Env) (a : Occurrence) : Prop :=
   ((«EC24_vial_resume.1/Q» e) (birth a) → («EC24_vial_resume.1/Q» e) (effectiveEnd a))
 
-/-- What a performance `a` of `EC24_vial_resume.2`:  `assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_and_Close_D` does. -/
+/-- What a performance `a` of `EC24_vial_resume.2`:  `assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_Close_Door_` does. -/
 def «sem:EC24_vial_resume.2» (e : Env) (a : Occurrence) : Prop :=
   ((«UC1_9c.2/W» e) (birth a) → («UC1_9c.2/Q» e) (effectiveEnd a))
 

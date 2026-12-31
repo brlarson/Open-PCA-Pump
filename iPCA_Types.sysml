@@ -84,7 +84,8 @@ package iPCA_Types {
     enum Prescription_Not_Authenticated;
     enum hard_limit_violated;
     enum Soft_Limit_Rejected;
-    enum Insert_Vial_and_Close_Door;
+    enum Insert_Vial_Close_Door_and_Attach_Infusion_Set {
+      doc /* was Insert_Vial_and_Close_Door (2026-12-31) */ }
     enum Press_start_to_begin_priming;
     enum Press_stop_to_end_priming;
     enum Priming_Failure;

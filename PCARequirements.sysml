@@ -1897,7 +1897,10 @@ package PCARequirements {
       // added 2026-12-30:  EC24 follows the clinician's authentication, so it does not find a scanner
       // that has not worked since the pump was turned on.  The minute is a design choice, the one the
       // BLESS annex had, to be validated
-      @Satisfies { steps = (UC1::uc1_3 meta SysML::Usage, EC24::s3_rescan meta SysML::Usage); }
+      @Satisfies {
+        steps = (UC1::uc1_3_timer meta SysML::Usage, UC1::uc1_3_rescan meta SysML::Usage,
+          EC24::badge_scan_timer meta SysML::Usage, EC24::s3_rescan meta SysML::Usage);
+      }
     }
   }
 

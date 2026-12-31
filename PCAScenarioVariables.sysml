@@ -77,9 +77,11 @@ package PCAScenarioVariables {
     enum Infusing_Patient_Bolus { doc /* none (set by no scenario) */ }
     enum Infusing_Clinician_Bolus { doc /* none (set by no scenario) */ }
     enum Infusing_KVO_Rate { doc /* none (set by no scenario) */ }
-    enum Inactivity_Timeout { doc /* Message::Inactivity_Timeout (this and the next are not in the UCM:
-      * EC24, 2026-12-30) */ }
+    enum Inactivity_Timeout { doc /* Message::Inactivity_Timeout (this and the next are EC24's,
+      * 2026-12-30) */ }
     enum Scan_Badge_Or_Check_Scanner { doc /* Message::Scan_Badge_Or_Check_Scanner */ }
+    enum Insert_Vial_Close_Door_and_Attach_Infusion_Set { doc /* Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set (UC1.10) */ }
+    enum Insert_Needle_Then_Press_Start { doc /* Message::Insert_Needle_Then_Press_Start (UC1.13) */ }
     enum Drug_Request_Too_Soon { doc /* none:  the design's event patient_request_too_soon (UI_Thread) */ }
   }
 
@@ -113,7 +115,7 @@ package PCAScenarioVariables {
 
   enum def Awaited_Step {
     doc /* what the clinician, authenticated, was asked to do, when the inactivity timer (EC24) was
-      * started;  not in the UCM (2026-12-30) */
+      * started (2026-12-30;  UCM Awaited_Step, 2026-12-31) */
     enum Nothing { doc /* the timer is stopped, or does not run out */ }
     enum Wristband_Scan { doc /* UC1.5:  Boss_Thread's UC1_5_display_scan_wristband */ }
     enum Label_Scan { doc /* UC1.7:  UC1_7_display_scan_Rx */ }
@@ -175,7 +177,7 @@ package PCAScenarioVariables {
     }
 
 
-    // inactivity (EC24, 2026-12-30;  not in the UCM)
+    // inactivity (EC24, 2026-12-30;  inactivity_timer is not in the UCM, whose timers read inactive_at)
     attribute inactivity_timer : Awaited_Step {
       doc /* the step the inactivity timer was last started for;  Nothing once the step is done, which
         * stops it.  Its limit is 3 minutes:  a Timeout(..., iPCA_Properties::Inactivity_Timeout_s) of
@@ -187,8 +189,10 @@ package PCAScenarioVariables {
     }
     attribute badge_scanned : Boolean {
       doc /* the badge was scanned within 1 minute (iPCA_Properties' Badge_Scan_Timeout_s) of being
-        * asked for in EC24:  scan_done at Clinician_Reauthenticator, else its check_scanner.  EC24's
-        * badge_scan_timer sets it (the UCM's, which UC1.3 sets, is of the same name) */
+        * asked for:  scan_done at Boss_Thread in UC1.3, else its UC1_3_rescan;  in EC24, scan_done at
+        * Clinician_Reauthenticator, else its check_scanner.  uc1_3_timer and EC24's badge_scan_timer
+        * set it (in the UCM, UC1.3 sets it, and UC1.3a and EC24.3a, so that a scenario's second scan
+        * succeeds) */
     }
 
     // prescription check (UC1.9;  EC2, EC3)

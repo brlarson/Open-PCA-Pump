@@ -1130,14 +1130,17 @@ S [822] first start;
         then accept AadlEvent via prescription_okay {
           @Assert{k=AssertKind::post; f="<< prescription_okay@now and "+
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
-        then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_and_Close_Door {
-          @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and "+
+        then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set {
+          @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+            "Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set and "+
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
         then send display_message.itm via display_message {
-          @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and "+
+          @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+            "Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set and "+
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
         then send new AadlEvent() via begin_infusion {
-          @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and "+
+          @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+            "Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set and "+
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Approved) {
@@ -1167,7 +1170,7 @@ P [213] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((door_closed@u and (exists v~Item that
                                              v in I[[door_closed::incomingBuffer::elements,u]]))
                                                  or TimedOut({display_message},180.0,u))) >>
-S [848] first start;
+S [851] first start;
         then accept AadlEvent via door_closed {
           @Assert{k=AssertKind::post; f="<< door_closed@now and "+
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -1208,7 +1211,7 @@ P [215] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
            and TimedOut({door_closed},20.0,now)
            and (forall u~Instant in birth(UC1_11_display_attach_tube) ., now are
                   not TimedOut({door_closed},20.0,u)) >>
-S [877] first start;
+S [880] first start;
         then assign display_message.itm.value := iPCA_Types::Message::Press_start_to_begin_priming {
           @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Press_start_to_begin_priming and "+
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -1244,7 +1247,7 @@ P [217] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [897] first start;
+S [900] first start;
         then accept AadlEvent via start_button_pressed {
           @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -1286,7 +1289,7 @@ P [219] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},6.0,u))) >>
-S [923] first start;
+S [926] first start;
         then accept AadlEvent via stop_button_pressed {
           @Assert{k=AssertKind::post; f="<< stop_button_pressed@now and "+
             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -1326,7 +1329,7 @@ P [219] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},6.0,u))) >>
-S [949] first start;
+S [952] first start;
         then assign display_message.itm.value := iPCA_Types::Message::Priming_Failure {
           @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Priming_Failure >>";} }
         then send display_message.itm via display_message {
@@ -1355,14 +1358,14 @@ Boss_Thread.i: <<M(EC6_display_priming_fail) and x>> A <<M(UC1_17_display_remove
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [966] << (stop_button_pressed@now and (exists v~Item that
+P [969] << (stop_button_pressed@now and (exists v~Item that
                                            v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(EC6_display_priming_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},90.0,u))) >>
-S [970] first start;
+S [973] first start;
         then accept AadlEvent via stop_button_pressed {
           @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -1385,12 +1388,12 @@ Boss_Thread.i: <<M(EC6_display_priming_fail) and x>> A <<M(UC1_17_display_remove
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [981] << TimedOut({begin_priming},90.0,now)
+P [984] << TimedOut({begin_priming},90.0,now)
            and (forall u~Instant in birth(EC6_display_priming_fail) ., now are
                   not ((stop_button_pressed@u and (exists v~Item that
                         v in I[[stop_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({begin_priming},90.0,u))) >>
-S [985] first start;
+S [988] first start;
         then assign log_event.itm.value := new iPCA_Types::EventRecord(
           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Failure_Timed_Out) {
           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Failure_Timed_Out >>";} }
@@ -1419,19 +1422,19 @@ P [222] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [998] first start;
-        then accept AadlEvent via start_button_pressed {
-          @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
-            "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
-        then send new AadlEvent() via begin_infusion {
-          @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
-            "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
-        then assign log_event.itm.value := new iPCA_Types::EventRecord(
-          seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Started) {
-          @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Started and "+
-            "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
-        then send log_event.itm via log_event;
-        then done;
+S [1001] first start;
+         then accept AadlEvent via start_button_pressed {
+           @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
+             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+         then send new AadlEvent() via begin_infusion {
+           @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
+             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+         then assign log_event.itm.value := new iPCA_Types::EventRecord(
+           seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Started) {
+           @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Started and "+
+             "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+         then send log_event.itm via log_event;
+         then done;
 Q [233] << I[[iPCA_Assertions::RxOKAY,now]] = true >>
 ```
 
@@ -1447,12 +1450,12 @@ Boss_Thread.i: <<M(UC1_5_display_scan_wristband) and x>> A <<M(EC24_wristband)>>
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1014] << TimedOut({display_message},180.0,now)
+P [1017] << TimedOut({display_message},180.0,now)
             and (forall u~Instant in birth(UC1_5_display_scan_wristband) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({display_message},180.0,u))) >>
-S [1018] first start;
+S [1021] first start;
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
@@ -1477,7 +1480,7 @@ Boss_Thread.i: <<M(EC24_wristband) and x>> A <<M(UC1_5_display_scan_wristband)>>
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1031] << (authentication_pass@now and (exists v~Item that
+P [1034] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_wristband) ., now are
@@ -1489,7 +1492,7 @@ P [1031] << (authentication_pass@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1035] first start;
+S [1038] first start;
          then accept AadlEvent via authentication_pass {
            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::Scan_Wristband {
@@ -1518,7 +1521,7 @@ Boss_Thread.i: <<M(EC24_wristband) and x>> A <<M(EC24_wristband)>> for EC24_wris
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1052] << (scan_done@now and (exists v~Item that
+P [1055] << (scan_done@now and (exists v~Item that
                                   v in I[[scan_done::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_wristband) ., now are
                    not ((authentication_pass@u and (exists v~Item that
@@ -1529,7 +1532,7 @@ P [1052] << (scan_done@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1056] first start;
+S [1059] first start;
          then accept AadlEvent via scan_done;
          then done;
 Q [223] << true >>
@@ -1547,7 +1550,7 @@ Boss_Thread.i: <<M(EC24_wristband) and x>> A <<M(EC24_wristband)>> for EC24_wris
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1062] << (authentication_fail@now and (exists v~Item that
+P [1065] << (authentication_fail@now and (exists v~Item that
                                             v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_wristband) ., now are
@@ -1559,7 +1562,7 @@ P [1062] << (authentication_fail@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1066] first start;
+S [1069] first start;
          then accept AadlEvent via authentication_fail;
          then done;
 Q [223] << true >>
@@ -1577,12 +1580,12 @@ Boss_Thread.i: <<M(UC1_7_display_scan_Rx) and x>> A <<M(EC24_label)>> for EC24_l
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1072] << TimedOut({display_message},180.0,now)
+P [1075] << TimedOut({display_message},180.0,now)
             and (forall u~Instant in birth(UC1_7_display_scan_Rx) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({display_message},180.0,u))) >>
-S [1076] first start;
+S [1079] first start;
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
@@ -1607,7 +1610,7 @@ Boss_Thread.i: <<M(EC24_label) and x>> A <<M(UC1_7_display_scan_Rx)>> for EC24_l
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1089] << (authentication_pass@now and (exists v~Item that
+P [1092] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_label) ., now are
@@ -1619,7 +1622,7 @@ P [1089] << (authentication_pass@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1093] first start;
+S [1096] first start;
          then accept AadlEvent via authentication_pass {
            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::Scan_Rx {
@@ -1648,7 +1651,7 @@ Boss_Thread.i: <<M(EC24_label) and x>> A <<M(EC24_label)>> for EC24_label_scan: 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1110] << (scan_done@now and (exists v~Item that
+P [1113] << (scan_done@now and (exists v~Item that
                                   v in I[[scan_done::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_label) ., now are
                    not ((authentication_pass@u and (exists v~Item that
@@ -1659,7 +1662,7 @@ P [1110] << (scan_done@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1114] first start;
+S [1117] first start;
          then accept AadlEvent via scan_done;
          then done;
 Q [224] << true >>
@@ -1677,7 +1680,7 @@ Boss_Thread.i: <<M(EC24_label) and x>> A <<M(EC24_label)>> for EC24_label_fail: 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1120] << (authentication_fail@now and (exists v~Item that
+P [1123] << (authentication_fail@now and (exists v~Item that
                                             v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_label) ., now are
@@ -1689,7 +1692,7 @@ P [1120] << (authentication_fail@now and (exists v~Item that
                                              v in
                                             I[[authentication_fail::incomingBuffer::elements,u]]))))
                                                  >>
-S [1124] first start;
+S [1127] first start;
          then accept AadlEvent via authentication_fail;
          then done;
 Q [224] << true >>
@@ -1707,7 +1710,7 @@ Boss_Thread.i: <<M(UC1_9_drug_check) and x>> A <<M(EC24_check)>> for EC24_check_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1130] << TimedOut({check_prescription},180.0,now)
+P [1133] << TimedOut({check_prescription},180.0,now)
             and (forall u~Instant in birth(UC1_9_drug_check) ., now are
                    not ((drug_not_in_library@u and (exists v~Item that
                          v in I[[drug_not_in_library::incomingBuffer::elements,u]]))
@@ -1722,7 +1725,7 @@ P [1130] << TimedOut({check_prescription},180.0,now)
                                                            or
                                                            TimedOut({check_prescription},180.0,u)))
                                                            >>
-S [1134] first start;
+S [1137] first start;
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
@@ -1747,7 +1750,7 @@ Boss_Thread.i: <<M(EC24_check) and x>> A <<M(UC1_9_drug_check)>> for EC24_check_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1147] << (authentication_pass@now and (exists v~Item that
+P [1150] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_check) ., now are
@@ -1755,7 +1758,7 @@ P [1147] << (authentication_pass@now and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
                              or (prescription_okay@u and (exists v~Item that
                                    v in I[[prescription_okay::incomingBuffer::elements,u]])))) >>
-S [1151] first start;
+S [1154] first start;
          then accept AadlEvent via authentication_pass {
            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
          then send new AadlEvent() via check_prescription {
@@ -1786,7 +1789,7 @@ P [213] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((door_closed@u and (exists v~Item that
                                              v in I[[door_closed::incomingBuffer::elements,u]]))
                                                  or TimedOut({display_message},180.0,u))) >>
-S [1168] first start;
+S [1171] first start;
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
@@ -1821,15 +1824,17 @@ P [227] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (door_closed@u and (exists v~Item that
                                   v in I[[door_closed::incomingBuffer::elements,u]])))) >>
-S [1186] first start;
+S [1189] first start;
          then accept AadlEvent via authentication_pass {
            @Assert{k=AssertKind::post; f="<< authentication_pass@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
-         then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_and_Close_Door {
-           @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and "+
+         then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set {
+           @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+             "Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then send display_message.itm via display_message {
-           @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and "+
+           @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+             "Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Reauthenticated) {
@@ -1860,7 +1865,7 @@ P [227] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (door_closed@u and (exists v~Item that
                                   v in I[[door_closed::incomingBuffer::elements,u]])))) >>
-S [1209] first start;
+S [1214] first start;
          then accept AadlEvent via door_closed {
            @Assert{k=AssertKind::post; f="<< door_closed@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -1886,7 +1891,7 @@ P [217] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [1221] first start;
+S [1226] first start;
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
@@ -1921,7 +1926,7 @@ P [229] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1239] first start;
+S [1244] first start;
          then accept AadlEvent via authentication_pass {
            @Assert{k=AssertKind::post; f="<< authentication_pass@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -1961,7 +1966,7 @@ P [229] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1262] first start;
+S [1267] first start;
          then accept AadlEvent via start_button_pressed {
            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -1987,7 +1992,7 @@ P [222] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                   not ((start_button_pressed@u and (exists v~Item that
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or TimedOut({display_message},180.0,u))) >>
-S [1274] first start;
+S [1279] first start;
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Inactivity_Timeout) {
            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Inactivity_Timeout and "+
@@ -2022,7 +2027,7 @@ P [231] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1292] first start;
+S [1297] first start;
          then accept AadlEvent via authentication_pass {
            @Assert{k=AssertKind::post; f="<< authentication_pass@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -2062,7 +2067,7 @@ P [231] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[authentication_pass::incomingBuffer::elements,u]]))
                             or (start_button_pressed@u and (exists v~Item that
                                   v in I[[start_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1315] first start;
+S [1320] first start;
          then accept AadlEvent via start_button_pressed {
            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -2082,7 +2087,7 @@ Boss_Thread.i: <<M(EC24_check) and x>> A <<M(EC24_vial)>> for EC24_check_okay: E
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1323] << (prescription_okay@now and (exists v~Item that
+P [1328] << (prescription_okay@now and (exists v~Item that
                                           v in
                                               I[[prescription_okay::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(EC24_check) ., now are
@@ -2090,7 +2095,7 @@ P [1323] << (prescription_okay@now and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
                              or (prescription_okay@u and (exists v~Item that
                                    v in I[[prescription_okay::incomingBuffer::elements,u]])))) >>
-S [1327] first start;
+S [1332] first start;
          then accept AadlEvent via prescription_okay {
            @Assert{k=AssertKind::post; f="<< prescription_okay@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -2133,7 +2138,7 @@ P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                                       v in
                                                 I[[empty_reservoir::incomingBuffer::elements,u]]))))
                                                           >>
-S [1347] first start;
+S [1352] first start;
          then accept AadlEvent via stop_button_pressed {
            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -2170,7 +2175,7 @@ P [235] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or (stop_button_pressed@u and (exists v~Item that
                                   v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1367] first start;
+S [1372] first start;
          then accept AadlEvent via start_button_pressed {
            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -2213,7 +2218,7 @@ P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                                       v in
                                                 I[[empty_reservoir::incomingBuffer::elements,u]]))))
                                                           >>
-S [1387] first start;
+S [1392] first start;
          then accept AadlEvent via start_button_pressed {
            @Assert{k=AssertKind::post; f="<< start_button_pressed@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -2255,7 +2260,7 @@ P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                                       v in
                                                 I[[empty_reservoir::incomingBuffer::elements,u]]))))
                                                           >>
-S [1407] first start;
+S [1412] first start;
          then accept AadlEvent via low_reservoir {
            @Assert{k=AssertKind::post; f="<< low_reservoir@now and "+
              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
@@ -2294,7 +2299,7 @@ P [233] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                                                       v in
                                                 I[[empty_reservoir::incomingBuffer::elements,u]]))))
                                                           >>
-S [1424] first start;
+S [1429] first start;
          then accept AadlEvent via empty_reservoir {
            @Assert{k=AssertKind::post; f="<< empty_reservoir@now >>";} }
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -2326,7 +2331,7 @@ P [235] << (I[[iPCA_Assertions::RxOKAY,now]] = true)
                         v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                             or (stop_button_pressed@u and (exists v~Item that
                                   v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [1439] first start;
+S [1444] first start;
          then accept AadlEvent via stop_button_pressed {
            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
          then assign log_event.itm.value := new iPCA_Types::EventRecord(
@@ -2349,8 +2354,8 @@ Boss_Thread.i: <<M(UC1_17_display_remove_needle) and x>> A <<M(UC1_17_remove_nee
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1450] << true >>
-S [1453] first start;
+P [1455] << true >>
+S [1458] first start;
          then assign display_message.itm.value := iPCA_Types::Message::Remove_Needle_Then_Press_Stop {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Remove_Needle_Then_Press_Stop >>";} }
          then send display_message.itm via display_message {
@@ -2374,13 +2379,13 @@ Boss_Thread.i: <<M(UC1_17_remove_needle) and x>> A <<M(UC8_2_display_replace_via
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1465] << (stop_button_pressed@now and (exists v~Item that
+P [1470] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC1_17_remove_needle) ., now are
                    not (stop_button_pressed@u and (exists v~Item that
                          v in I[[stop_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1469] first start;
+S [1474] first start;
          then accept AadlEvent via stop_button_pressed {
            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
          then assign display_message.itm.value :=
@@ -2412,13 +2417,13 @@ Boss_Thread.i: <<M(UC8_2_display_replace_vial) and x>> A <<M(UC8_5_flushing)>> f
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1489] << (flush_button_pressed@now and (exists v~Item that
+P [1494] << (flush_button_pressed@now and (exists v~Item that
                                              v in
                                            I[[flush_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC8_2_display_replace_vial) ., now are
                    not (flush_button_pressed@u and (exists v~Item that
                          v in I[[flush_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1493] first start;
+S [1498] first start;
          then accept AadlEvent via flush_button_pressed {
            @Assert{k=AssertKind::post; f="<< flush_button_pressed@now >>";} }
          then assign display_message.itm.value :=
@@ -2448,13 +2453,13 @@ Boss_Thread.i: <<M(UC8_5_flushing) and x>> A <<M(UC1_18_display_remove_vial)>> f
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1511] << (stop_button_pressed@now and (exists v~Item that
+P [1516] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC8_5_flushing) ., now are
                    not (stop_button_pressed@u and (exists v~Item that
                          v in I[[stop_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1515] first start;
+S [1520] first start;
          then accept AadlEvent via stop_button_pressed {
            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
          then assign display_message.itm.value :=
@@ -2484,13 +2489,13 @@ Boss_Thread.i: <<M(UC1_18_display_remove_vial) and x>> A <<M(UC1_19_display_turn
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1533] << (stop_button_pressed@now and (exists v~Item that
+P [1538] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC1_18_display_remove_vial) ., now are
                    not (stop_button_pressed@u and (exists v~Item that
                          v in I[[stop_button_pressed::incomingBuffer::elements,u]]))) >>
-S [1537] first start;
+S [1542] first start;
          then accept AadlEvent via stop_button_pressed {
            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::turn_off {
@@ -2517,12 +2522,12 @@ Boss_Thread.i: <<M(UC1_19_display_turn_off_pump) and x>> A <<M(Power_Down)>> for
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1552] << (turn_off@now and (exists v~Item that
+P [1557] << (turn_off@now and (exists v~Item that
                                  v in I[[turn_off::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(UC1_19_display_turn_off_pump) ., now are
                    not (turn_off@u and (exists v~Item that
                                           v in I[[turn_off::incomingBuffer::elements,u]]))) >>
-S [1556] first start;
+S [1561] first start;
          then accept AadlEvent via turn_off {
            @Assert{k=AssertKind::post; f="<< turn_off@now >>";} }
          then assign log_event.itm.value := new iPCA_Types::EventRecord(

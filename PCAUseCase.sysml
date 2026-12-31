@@ -35,6 +35,8 @@ package PCAUseCase {
    *     clinician to do something (uc1_5_timer, ...), which doing it stops, and include EC24 where it
    *     runs out;  EC24 says what follows:  before infusion, the badge scanned and authenticated
    *     again, and the step asked for again;  for a bolus, the request dropped (2026-12-30).
+   *   - UC1.3 has a timer too, not EC24's:  no badge scanned within 1 minute, the clinician is asked
+   *     to scan it or to check the scanner (RA(7);  2026-12-31).
    *
    * The exception cases (Requirements 3.2, Exception Cases:  EC1 .. EC24) are use case defs too,
    * the same way, their exception success scenario their steps (EC22's are lettered a .. f, as
@@ -70,7 +72,9 @@ package PCAUseCase {
    *     that event is done meanwhile:  running's do action, a step of the use case (do uc1_13).  UC3's
    *     can also be suspended.  A timer that only waits (UC1.2's and EC1's sounds) is an accept after
    *     in its step.  A waiting place with two outcomes is a decide node.
-   * The inactivity timers, and the EC24 they lead to, are not in the maps yet (2026-12-30).
+   *     The maps have them all (2026-12-31), a timer's second path its timeout;  their EC24 reads
+   *     inactive_at alone, and not inactivity_timer, which says here that the timer is stopped;
+   *   - UC3's timer is not suspended in its map, only described so.
    * Steps are named after the maps' step numbers, which may not be the Requirements':  uc1_4 is
    * UC1.4 (uc1_10, UC1.10a and UC1.10b), uc3_1 is UC3.1, the Requirements' step 3, and ec7_1a is
    * EC7.1a, its item (a).  A map's step that is two here has a suffix (UC8.3, uc8_3_remove and
@@ -218,13 +222,13 @@ package PCAUseCase {
       then done;
     }
     then decide audio_acknowledged { doc /* UC1.2's OrFork728 (the UC1.2 confirm audio stub) */ }
-      if vars.PingHeard then uc1_3;
+      if vars.PingHeard then uc1_3_ask;
       if vars.AudioFail then ec17;
     include use case ec17 : Sound_Failure;
     then initialization_failure;
-    action uc1_3 { doc /* Clinician scans own badge */
+    action uc1_3_ask { doc /* Clinician is asked to scan own badge */
       assert constraint pre_UC1_2end {
-        doc /* when uc1_3 starts:  UC1.2's end point UC1.2end (the audio acknowledged), not
+        doc /* when uc1_3_ask starts:  UC1.2's end point UC1.2end (the audio acknowledged), not
           * AudioFail and not POSTfail and Power=On and pump_rate=zero */
         not vars.AudioFail and not vars.POSTfail and vars.power_on and
           vars.pump_rate == PumpingMode::Off
@@ -232,7 +236,37 @@ package PCAUseCase {
       // initialize's show:  "Scan Your Badge"
       assign vars.'message' := Scenario_Message::Scan_Your_Badge;
     }
-    then action uc1_4 { doc /* Clinician is authenticated to operate PCA pump (Exception Case:
+    then wait_for_badge;
+    merge wait_for_badge { doc /* uc1_3_rescan comes back here */ }
+    then state uc1_3_timer {
+      doc /* the badge scanned, or Delta_bs = 1 minute without it:  is the scanner working? (RA(7)).  Either
+        * way it terminates.  Not EC24:  no clinician has been authenticated yet */
+      entry; then running;
+      state running {
+        do uc1_3;
+      }
+      transition stop_timer
+        first running
+        accept Badge_Scanned via pump
+        do assign vars.badge_scanned := true
+        then finish;
+      transition run_out
+        first running
+        accept after 1 [SI::min]
+        do assign vars.badge_scanned := false
+        then finish;
+      action finish : Actions::TerminateAction { in :>> terminatedOccurrence = uc1_3_timer; }
+    }
+    first [1] uc1_3_timer.stop_timer then [1] uc1_4;
+    first [1] uc1_3_timer.run_out then [1] uc1_3_rescan;
+    action uc1_3_rescan { doc /* "Scan badge, or check the scanner" displayed, and the scanner told to scan
+      * again */
+      // initialize's UC1.3a show:  "Scan Badge, or Check Scanner"
+      assign vars.'message' := Scenario_Message::Scan_Badge_Or_Check_Scanner;
+    }
+    then wait_for_badge;
+    action uc1_3 { doc /* Clinician scans own badge */ }
+    action uc1_4 { doc /* Clinician is authenticated to operate PCA pump (Exception Case:
       * Clinician Authentication Failure) */
       // initialize's UC1.4 authenticate clinician
       assign vars.clinician_ok := vars.clinician_authentic;
@@ -364,7 +398,11 @@ package PCAUseCase {
     }
     then ask_vial;
     merge ask_vial { doc /* EC24 comes back here */ }
-    then action uc1_10_ask { doc /* Clinician is asked to insert the vial and close the door */ }
+    then action uc1_10_ask { doc /* Clinician is asked to insert the vial, close the door, and attach the
+      * infusion set (uc1_11) */
+      // initialize's UC1.10 show:  "Insert Vial, Close Door, and Attach Infusion Set"
+      assign vars.'message' := Scenario_Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set;
+    }
     then state uc1_10_timer {
       doc /* the inactivity timer:  it starts on entry, and is stopped by the door's closing,
         * or runs out 3 minutes (T_to) later.  Either way it terminates */
@@ -414,8 +452,10 @@ package PCAUseCase {
       if vars.bad_prime then initialization_failure;
       if not vars.bad_prime then ask_needle;
     merge ask_needle { doc /* EC24 comes back here */ }
-    then action uc1_13_ask { doc /* Clinician is asked to insert the needle, then press the
-      * Start button */ }
+    then action uc1_13_ask { doc /* Clinician is asked to insert the needle, then press the Start button */
+      // initialize's UC1.13 show:  "Insert Needle, Then Press Start"
+      assign vars.'message' := Scenario_Message::Insert_Needle_Then_Press_Start;
+    }
     then state uc1_13_timer {
       doc /* the inactivity timer:  it starts on entry, and is stopped by the Start button (uc1_14),
         * or runs out 3 minutes (T_to) later.  Either way it terminates */
@@ -650,7 +690,7 @@ package PCAUseCase {
       ref part :>> vars = Patient_Requested_Bolus::vars;
     }
     then finished;
-    decide withheld { doc /* not in the map:  a bolus that would pass the maximum safe dose is not begun
+    decide withheld { doc /* UC2's OrFork withheld:  a bolus that would pass the maximum safe dose is not begun
       * (R4.2.0(5)) */ }
       if vars.maximum_safe_dose then maximum_dose;
       if not vars.maximum_safe_dose then uc2_3;
@@ -949,7 +989,8 @@ package PCAUseCase {
         then clinician_reactivates;
     state reactivation_timer {
       doc /* UC6's reactivation timer:  the clinician reactivates the alarms first, or the pause, Delta_ap =
-        * 10 minutes, elapses.  Either way it terminates */
+        * 10 minutes, elapses (the map's variable clinician_reactivates says which).  Either way it
+        * terminates */
       entry; then running;
       state running;
       transition stop_timer
@@ -1122,8 +1163,7 @@ package PCAUseCase {
     }
     then ask_start;
     action uc9_2 { doc /* Clinician presses Start Button (Exception Case: Inactivity Timeout) */
-      // UC9's UC9.2 Clinician presses Start button.  The map also sets primed there, from bad_prime,
-      // which is not known until uc9_3_timer ends
+      // UC9's UC9.2 Clinician presses Start button
     }
     then state uc9_3_timer {
       doc /* UC9's timer UC9.3 Pump drug until stop button:  the Stop button (uc9_4), or Delta_prime = 6
@@ -1153,6 +1193,7 @@ package PCAUseCase {
     }
     then finished;
     action uc9_4 { doc /* Clinician presses Stop Button before priming time-out */
+      // UC9's UC9.4 Clinician Presses stop button
       assign vars.primed := not vars.bad_prime;
     }
     then action uc9_5 { doc /* Stop pumping */ }
@@ -1233,8 +1274,8 @@ package PCAUseCase {
 
     // the EC2 map:  EC2.1 check soft limit;  violated, EC2.2 .. EC2.4, then the clinician's
     // decision.  Its two ends are both done (a use case has one):  Rx okay through OrJoin1006,
-    // Soft Limit Rejected after ec2_5_rejected;  UC1 tells them apart by Rx_ok.  Not in the map:  the
-    // inactivity timer, from when ec2_2 and ec2_3 are done to ec2_4.  (Boss_Thread, which is not told of the warning, times
+    // Soft Limit Rejected after ec2_5_rejected;  UC1 tells them apart by Rx_ok.  The
+    // inactivity timer runs from when ec2_2 and ec2_3 are done to ec2_4.  (Boss_Thread, which is not told of the warning, times
     // the whole check, and has it all done again, not only the soft limits':  what the pump itself
     // does in it takes little time, and comes out the same.)
     ref part :>> vars;  // redefined, to be named where EC24 is included
@@ -1982,7 +2023,8 @@ package PCAUseCase {
     }
 
     // the Requirements have s1 only;  the rest is the design's (2026-12-29 for the bolus, 2026-12-30
-    // before infusion;  RA(4), RA(7)).  No map has it yet
+    // before infusion;  RA(4), RA(7)).  Its map's steps are EC24.2 .. EC24.6,
+    // s2 .. s6 here (EC24.3a is s3_rescan, EC24.4a s4_failed)
     first start;
     then action s1 {
       doc /* During initialization, following clinician authentication (UC1.4) and

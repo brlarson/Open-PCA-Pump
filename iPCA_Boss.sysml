@@ -823,14 +823,17 @@ package iPCA_Boss {
           then accept AadlEvent via prescription_okay {
             @Assert{k=AssertKind::post; f="<< prescription_okay@now and "+
               "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_and_Close_Door {
-            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and "+
+          then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set and "+
               "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then send display_message.itm via display_message {
-            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and "+
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set and "+
               "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then send new AadlEvent() via begin_infusion {
-            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and "+
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set and "+
               "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
             seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Prescription_Approved) {
@@ -1187,11 +1190,13 @@ package iPCA_Boss {
           then accept AadlEvent via authentication_pass {
             @Assert{k=AssertKind::post; f="<< authentication_pass@now and "+
               "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
-          then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_and_Close_Door {
-            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and "+
+          then assign display_message.itm.value := iPCA_Types::Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set {
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set and "+
               "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then send display_message.itm via display_message {
-            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Insert_Vial_and_Close_Door and "+
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
+              "Message::Insert_Vial_Close_Door_and_Attach_Infusion_Set and "+
               "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
             seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Clinician_Reauthenticated) {

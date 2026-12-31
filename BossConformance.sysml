@@ -22,8 +22,8 @@ package BossConformance {
   @At about Boss::EC4_POST_fail { node = UC1::initialization_failure meta SysML::Usage; }
   @At about Boss::UC1_2_make_sound { node = UC1::uc1_2 meta SysML::Usage; }
   @At about Boss::EC17_audio_fail { node = UC1::ec17 meta SysML::Usage; }
-  @At about Boss::UC1_3_display_scan_badge { node = UC1::uc1_3 meta SysML::Usage; }
-  @At about Boss::UC1_3_do_scan { node = UC1::uc1_3 meta SysML::Usage; }
+  @At about Boss::UC1_3_display_scan_badge { node = UC1::uc1_3_ask meta SysML::Usage; }
+  @At about Boss::UC1_3_do_scan { node = UC1::uc1_3_timer meta SysML::Usage; }
   @At about Boss::UC1_4_authenticate_clinician { node = UC1::uc1_4 meta SysML::Usage; }
   @At about Boss::EC14_clinician_authentication_fail { node = UC1::ec14 meta SysML::Usage; }
   @At about Boss::UC1_5_display_scan_wristband { node = UC1::uc1_5_timer meta SysML::Usage; }
@@ -84,10 +84,7 @@ package BossConformance {
   @Takes about Boss::EC17 { steps = UC1::uc1_2 meta SysML::Usage; means = "vars.AudioFail"; }
   @Takes about Boss::EC17a_stop_button_pressed { steps = UC1::ec17 meta SysML::Usage; }
   @Takes about Boss::EC17a_timeout { steps = UC1::ec17 meta SysML::Usage; }
-  @Takes about Boss::UC1_3 {
-    doc /* no step:  it stays at UC1.3 (uc1_3), from showing scan badge to scanning;  UC1_3a
-      * carries out uc1_3 */
-  }
+  @Takes about Boss::UC1_3 { steps = UC1::uc1_3_ask meta SysML::Usage; }
   @Takes about Boss::UC1_3a { steps = UC1::uc1_3 meta SysML::Usage; }
   @Takes about Boss::UC1_4 {
     steps = (UC1::uc1_4 meta SysML::Usage,
@@ -204,9 +201,7 @@ package BossConformance {
     steps = (UC1::uc1_13 meta SysML::Usage,
       UC1::uc1_14 meta SysML::Usage);
   }
-  @Takes about Boss::UC1_3_rescan {
-    doc /* no step:  it stays at UC1.3 (uc1_3), asking for the badge again */
-  }
+  @Takes about Boss::UC1_3_rescan { steps = UC1::uc1_3_rescan meta SysML::Usage; }
   // EC24:  _pause, the step's timer runs out (Conform checks that its Timeout is the timer's time);  _resume, the clinician authenticated again, the step
   // asked for again;  the others stay in EC24.  For check and prime, EC24 is within EC2 and UC9:  no
   // step of UC1's
@@ -321,9 +316,17 @@ package BossConformance {
     transitions = (Boss::EC17a_stop_button_pressed meta SysML::Usage,
       Boss::EC17a_timeout meta SysML::Usage);
   }
+  @CarriedOutBy about UC1::uc1_3_ask {
+    states = Boss::UC1_3_display_scan_badge meta SysML::Usage;
+    transitions = Boss::UC1_3 meta SysML::Usage;
+  }
+  @CarriedOutBy about UC1::uc1_3_timer {
+    states = Boss::UC1_3_do_scan meta SysML::Usage;
+  }
+  @CarriedOutBy about UC1::uc1_3_rescan {
+    transitions = Boss::UC1_3_rescan meta SysML::Usage;
+  }
   @CarriedOutBy about UC1::uc1_3 {
-    states = (Boss::UC1_3_display_scan_badge meta SysML::Usage,
-      Boss::UC1_3_do_scan meta SysML::Usage);
     transitions = Boss::UC1_3a meta SysML::Usage;
   }
   @CarriedOutBy about UC1::uc1_4 {

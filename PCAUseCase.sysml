@@ -27,7 +27,7 @@ package PCAUseCase {
    *   - infusion is not resumed over the network:  in UC5.4 the clinician presses the start button.
    *     It resumes at the basal rate, as after the stop button (UC7):  a bolus is abandoned;
    *   - EC20, reservoir low, limits the pump rate to KVO, as the alarm table (R5.4.1(2)) has it,
-   *     not to basal (2026-12-29);
+   *     not to basal (2026-12-29), until the clinician presses Stop, as EC13 (2026-12-31);
    *   - EC5 has no alarm for a memory, processor or thread monitor fault, after which threads can't
    *     be assumed to be operating:  hardware halts the pump, lights the hardware fault indicator
    *     and logs the fault (2026-12-30);
@@ -522,7 +522,7 @@ package PCAUseCase {
     then exception_case_join;
 
     // operate (UC1.15-16):  infusing basal rate until an error, the stop button, or a bolus
-    // request;  a bolus (UC2, UC3) or a resumed hazard (UC4-5, EC8, EC18, EC20) loops back
+    // request;  a bolus (UC2, UC3) or a resumed hazard (UC4-5, EC8, EC18) loops back
     merge operating { doc /* operate's OrJoin254 */ }
     then action uc1_15 { doc /* Bolus dose infused upon request; see Use Case: Bolus Infusion */
       // operate's detect error?
@@ -615,8 +615,12 @@ package PCAUseCase {
     then stopped;
     include use case ec18 : Network_Failure;
     then resume_infusion;
-    include use case ec20 : Reservoir_Low;
-    then resume_infusion;
+    include use case ec20 : Reservoir_Low {
+      doc /* the EC20 stub, to exception's end Low Reservoir Stop, and operate's OrJoin before its end
+        * UC1.16-19 */
+      ref part :>> vars = Normal_Operation::vars;
+    }
+    then stopped;
     include use case ec21 : Reservoir_Empty;
     then error_halt;
     merge resume_infusion { doc /* exception's OrJoin5053, to its end Resume Infusion */ }
@@ -628,7 +632,8 @@ package PCAUseCase {
 
     // terminate (UC1.17-19):  stopped, the clinician resumes (UC7) or ends the infusion;  an
     // initialization failure or an error halt ends it the same way (UC1's Exception Case Join)
-    merge stopped { doc /* operate's OrJoin before UC1.16-19:  Stop pressed, or pressed at EC13's KVO rate */ }
+    merge stopped { doc /* operate's OrJoin before UC1.16-19:  Stop pressed, or pressed at EC13's or
+      * EC20's KVO rate */ }
     then action uc1_16 { doc /* Clinician presses Stop button to halt infusion */
       // terminate's stop pumping
       assign vars.pump_rate := PumpingMode::Off;
@@ -1911,13 +1916,23 @@ package PCAUseCase {
     then done;
   }
 
-  use case def <EC20> Reservoir_Low {
+  use case def <EC20> Reservoir_Low :> Scenario_Use_Case {
     doc /* Remaining drug falls below reservoir low limit. */
     subject pump : PCA_Pump_System;
+    actor clinician : Clinician;
     objective {
       frame concern g1 : Enough_Drug;
       assume constraint { doc /* normal operation */ }
-      require constraint { doc /* Warning sounded and displayed; pump rate limited to KVO rate */ }
+      require constraint { doc /* Warning sounded and displayed; pump rate limited to KVO rate, until the
+        * clinician presses Stop */ }
+      require constraint stop_pressed {
+        doc /* EC20's end point EC20 stopped:  stop_button and pump_rate=KVO.  UC1.16 stops the pump */
+        vars.stop_button and vars.pump_rate == PumpingMode::KVO
+      }
+      require constraint not_resumed {
+        doc /* Start does not then resume the infusion */
+        not vars.resume_infusion
+      }
     }
     first start;
     then action ec20_1 { doc /* Remaining volume of drug falls below a reservoir low limit, either
@@ -1934,8 +1949,20 @@ package PCAUseCase {
       join both_done { doc /* EC20's AndJoin6974 */ }
       then done;
     }
-    then action ec20_3 { doc /* Pump rate limited to KVO rate */ }
+    then action ec20_3 { doc /* Pump rate limited to KVO rate */
+      // EC20's EC20.3 Change Rate to KVO
+      assign vars.pump_rate := PumpingMode::KVO;
+    }
     then action ec20_4 { doc /* Occurrence recorded in Fault Log */ }
+    then action ec20_5 { doc /* Infusion goes on at the KVO rate until the clinician presses the Stop button, as in
+      * EC13 (ec13_5):  the Start button does not resume the basal rate, then or after the stop */
+      // EC20's waiting place pump KVO until Stop, and EC20.5 Clinician presses Stop
+      first start;
+      then accept Stop_Pressed via pump;
+      then assign vars.stop_button := true;
+      then assign vars.resume_infusion := false;
+      then done;
+    }
     then done;
   }
 

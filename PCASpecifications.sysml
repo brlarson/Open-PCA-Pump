@@ -462,7 +462,7 @@ package PCASpecifications {
       subject design = iPCA_Boss::Boss_Thread::long_pause meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.inactivity_timeout;
       attribute :>> proof = "BT.BT_correct";
-      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_16",
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_18",
           "SYS_0.Operation_Thread_Group.i.relp",
           "Inactivity.pause_reaches");
     }
@@ -481,7 +481,7 @@ package PCASpecifications {
       subject design = iPCA_Operation_Threads::Reservoir_Volume_Tracker::low_reservoir meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.low_reservoir_warning;
       attribute :>> proof = "RVT.RVT_correct";
-      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_17",
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_19",
           "SYS.PCA_Function_i.PCA_Function_i_correct",
           "ReservoirVolume.low_reaches");
     }
@@ -492,7 +492,7 @@ package PCASpecifications {
       subject design = iPCA_Operation_Threads::Reservoir_Volume_Tracker::empty_reservoir meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.empty_reservoir_alarm;
       attribute :>> proof = "RVT.RVT_correct";
-      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_18",
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_20",
           "SYS.PCA_Function_i.PCA_Function_i_correct",
           "ReservoirVolume.empty_reaches");
     }

@@ -318,7 +318,8 @@ package PCAVerification {
         * (R4.1.0(5)).
         * Proved:  from each state in which the pump infuses, Rate_Controller commands 0 on
         * stop_pumping_completely or hw_detected_failure and the KVO rate on pump_at_KVO_rate;
-        * and what Alarm_Thread sends to stop the pump arrives at it. */
+        * and what Alarm_Thread sends to stop the pump arrives at it.  Boss_Thread, told of either,
+        * never resumes the infusion after it (2026-12-31). */
       @VerificationMethod {
         kind = (VerificationMethodKind::analyze, VerificationMethodKind::test);
       }
@@ -331,7 +332,8 @@ package PCAVerification {
       attribute :>> proof = ("PCA.PCA_correct",
           "InfusionRate.rate_reaches_patient",
           "AT.AT_correct",
-          "StopPump.alarm_thread_halts");
+          "StopPump.alarm_thread_halts",
+          "PowerOn.never_resumes_after_alarm");
       attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure",
           "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely",
           "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpBasalRate");
@@ -2500,7 +2502,7 @@ package PCAVerification {
           "AT.AT_correct",
           "HazardsAnswered.slows_within");
       attribute :>> po = ("PO/RVT_0.po Reservoir_Volume_Tracker.i::is_low",
-          "PO/SYS_0.po PCA_Function.i::o_s_17",
+          "PO/SYS_0.po PCA_Function.i::o_s_19",
           "PO/AT_0.po Alarm_Thread.i::lr");
     }
 
@@ -2527,7 +2529,7 @@ package PCAVerification {
           "HazardsAnswered.stops_within");
       attribute :>> po = ("PO/RVT_0.po Reservoir_Volume_Tracker.i::is_empty",
           "PO/RVT_0.po Reservoir_Volume_Tracker.i::low_is_empty",
-          "PO/SYS_0.po PCA_Function.i::o_s_18",
+          "PO/SYS_0.po PCA_Function.i::o_s_20",
           "PO/AT_0.po Alarm_Thread.i::er");
     }
 
@@ -3334,7 +3336,7 @@ package PCAVerification {
           "PO/BT_0.po Boss_Thread.i::EC24_vial_pause",
           "PO/BT_0.po Boss_Thread.i::EC24_prime_pause",
           "PO/BT_0.po Boss_Thread.i::EC24_needle_pause",
-          "PO/SYS_0.po PCA_Function.i::o_s_16",
+          "PO/SYS_0.po PCA_Function.i::o_s_18",
           "PO/SYS_0.po Operation_Thread_Group.i::relp",
           "PO/AT_0.po Alarm_Thread.i::lp");
     }
@@ -3361,7 +3363,7 @@ package PCAVerification {
           "AT.AT_correct",
           "HazardsAnswered.every_hazard_answered");
       attribute :>> po = ("PO/CBA_0.po Clinician_Bolus_Authorizer.i::stall",
-          "PO/SYS_0.po PCA_Function.i::o_s_15",
+          "PO/SYS_0.po PCA_Function.i::o_s_17",
           "PO/AT_0.po Alarm_Thread.i::lp");
     }
 

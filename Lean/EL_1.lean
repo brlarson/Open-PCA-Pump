@@ -22,14 +22,14 @@ namespace EL_1.Event_Logger_Thread.i
 `P implies Q` at every instant `now`.
 
 ```
-P [1296] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1300] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = false >>
-S [1295] ->
-Q [1258] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) >>
+S [1299] ->
+Q [1262] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) >>
 ``` -/
 theorem run_invariant : holds (cond% << run_invariant : log_event~Occurrence :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
@@ -55,14 +55,14 @@ theorem run_invariant : holds (cond% << run_invariant : log_event~Occurrence :
 `P implies Q` at every instant `now`.
 
 ```
-P [1302] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1306] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = true >>
-S [1301] ->
-Q [1346] << (I[[Event_Logger_Thread::event_count,now]] < 1500)
+S [1305] ->
+Q [1350] << (I[[Event_Logger_Thread::event_count,now]] < 1500)
             or (I[[Event_Logger_Thread::event_count,now]] = 1500) >>
 ``` -/
 theorem received_serban : holds (cond% << received_serban : log_event~Occurrence :
@@ -98,14 +98,14 @@ theorem received_serban : holds (cond% << received_serban : log_event~Occurrence
 `P implies Q` at every instant `now`.
 
 ```
-P [1290] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1294] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = false >>
-S [1311] ->
-Q [1296] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1315] ->
+Q [1300] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -143,7 +143,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::elt1
 By: reduce succession
-P [1296] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1300] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -158,8 +158,8 @@ P [1296] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                                                       v in
                                                   I[[get_event_log::incomingBuffer::elements,u]]))))
                                                           >>
-S [1320] accept AadlEvent via log_event
-Q [1321] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1324] accept AadlEvent via log_event
+Q [1325] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -185,7 +185,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::elt1
 By: reduce succession
-P [1321] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1325] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -195,8 +195,8 @@ P [1321] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])) >>
-S [1326] assign an_event := log_event.itm.value
-Q [1331] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1330] assign an_event := log_event.itm.value
+Q [1335] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -219,15 +219,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::elt1
 By: reduce succession
-P [1331] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1335] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::an_event,now]] =
                 I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
-S [1336] assign pending := true
-Q [1337] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1340] assign pending := true
+Q [1341] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -249,15 +249,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::append
 By: reduce succession
-P [1302] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1306] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = true)
             and (I[[Event_Logger_Thread::event_count,now]] < 1500) >>
-S [1351] assign log := (log, an_event)
-Q [1352] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
+S [1355] assign log := (log, an_event)
+Q [1356] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]]) + 1
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <=
@@ -278,13 +278,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::append
 By: reduce succession
-P [1352] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
+P [1356] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]]) + 1
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]]) >>
-S [1356] assign pending := false
-Q [1357] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
+S [1360] assign pending := false
+Q [1361] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]]) + 1
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <=
@@ -306,14 +306,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::append
 By: reduce succession
-P [1357] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
+P [1361] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]]) + 1
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = false >>
-S [1362] assign event_count := event_count + 1
-Q [1363] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1366] assign event_count := event_count + 1
+Q [1367] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -335,15 +335,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::overwrite
 By: reduce succession
-P [1302] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1306] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = true)
             and (I[[Event_Logger_Thread::event_count,now]] = 1500) >>
-S [1377] assign log := (tail(log), an_event)
-Q [1378] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1381] assign log := (tail(log), an_event)
+Q [1382] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -364,13 +364,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::overwrite
 By: reduce succession
-P [1378] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1382] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]]) >>
-S [1382] assign pending := false
-Q [1383] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1386] assign pending := false
+Q [1387] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -392,14 +392,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::overwrite
 By: reduce succession
-P [1383] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1387] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = false >>
-S [1388] assign overwritten := overwritten + 1
-Q [1389] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1392] assign overwritten := overwritten + 1
+Q [1393] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -421,7 +421,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::elt2
 By: reduce succession
-P [1296] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1300] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -436,8 +436,8 @@ P [1296] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                                                       v in
                                                   I[[get_event_log::incomingBuffer::elements,u]]))))
                                                           >>
-S [1403] accept AadlEvent via get_event_log
-Q [1404] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1407] accept AadlEvent via get_event_log
+Q [1408] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -465,7 +465,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::elt2
 By: reduce succession
-P [1404] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1408] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -477,8 +477,8 @@ P [1404] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = false) >>
-S [1410] assign the_event_log.itm.value := new iPCA_Types::EventLog(log)
-Q [1416] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1414] assign the_event_log.itm.value := new iPCA_Types::EventLog(log)
+Q [1420] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -504,7 +504,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Event_Logger_Thread.i::elt2
 By: reduce succession
-P [1416] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1420] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -514,8 +514,8 @@ P [1416] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                        I[[the_event_log::itm::value::records,now]]#(k) =
      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]])
                            + k)) >>
-S [1424] send the_event_log.itm via the_event_log
-Q [1425] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1428] send the_event_log.itm via the_event_log
+Q [1429] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=

@@ -56,7 +56,7 @@ package BossConformance {
   @At about Boss::EC24_needle { node = UC1::ec24_needle meta SysML::Usage; }
   @At about Boss::UC1_15_continue_basal {
     node = UC1::uc1_15 meta SysML::Usage;
-    // an error (but the maximum dose, EC13, a low or an empty reservoir, EC20 and EC21), a patient's or a clinician's
+    // an error's exception case (Boss_Thread is told, and ends the infusion), a patient's or a clinician's
     // bolus:  Rate_Controller, Alarm_Thread, Patient_Bolus_Checker
     elsewhere = (UC1::exceptions meta SysML::Usage,
       UC1::uc2 meta SysML::Usage,
@@ -64,6 +64,10 @@ package BossConformance {
   }
   @At about Boss::UC1_16_stop_button_pressed { node = UC1::resume_after_stop meta SysML::Usage; }
   @At about Boss::EC13_KVO_until_stop { node = UC1::ec13 meta SysML::Usage; }
+  @At about Boss::EC20_KVO_until_stop { node = UC1::ec20 meta SysML::Usage; }
+  // of the hazards UC1 has, EC7;  also a low battery, which UC1 has not, and a clinician inactive after a
+  // bolus request (UC3's EC24), after which UC1 goes back to operating, at the KVO rate
+  @At about Boss::KVO_until_stop { node = UC1::ec7 meta SysML::Usage; }
   @At about Boss::UC1_17_display_remove_needle { node = UC1::uc1_17 meta SysML::Usage; }
   @At about Boss::UC1_17_remove_needle { node = UC1::uc1_17 meta SysML::Usage; }
   @At about Boss::UC8_2_display_replace_vial { node = UC1::uc8 meta SysML::Usage; }
@@ -264,10 +268,9 @@ package BossConformance {
     means = "vars.error_detected and vars.hazard == Hazard::External and vars.safe_to_resume";
   }
   @Takes about Boss::EC20 {
-    doc /* Reservoir_Volume_Tracker's low_reservoir:  Boss_Thread logs it;  Alarm_Thread, told of it
-      * too, carries out the rest of ec20 */
-    steps = (UC1::uc1_15 meta SysML::Usage,
-      UC1::ec20 meta SysML::Usage);
+    doc /* Reservoir_Volume_Tracker's low_reservoir:  Boss_Thread logs it, and waits for the stop button;
+      * Alarm_Thread, told of it too, carries out the rest of ec20 */
+    steps = UC1::uc1_15 meta SysML::Usage;
     means = "vars.error_detected and vars.hazard == Hazard::Reservoir_Low";
   }
   @Takes about Boss::EC21 {
@@ -291,6 +294,48 @@ package BossConformance {
   @Takes about Boss::EC13_start;
   @Takes about Boss::EC13_low;
   @Takes about Boss::EC13_empty;
+  @Takes about Boss::EC13_halt {
+    doc /* an alarm stops the pump meanwhile (ec13_5):  no stop button */
+    steps = UC1::ec13 meta SysML::Usage;
+    passes = UC1::uc1_16 meta SysML::Usage;
+    means = "not vars.resume_infusion";
+  }
+  @Takes about Boss::EC20_stop {
+    steps = (UC1::ec20 meta SysML::Usage,
+      UC1::uc1_16 meta SysML::Usage);
+    means = "not vars.resume_infusion";
+  }
+  @Takes about Boss::EC20_start;
+  @Takes about Boss::EC20_empty;
+  @Takes about Boss::EC20_halt {
+    steps = UC1::ec20 meta SysML::Usage;
+    passes = UC1::uc1_16 meta SysML::Usage;
+    means = "not vars.resume_infusion";
+  }
+  @Takes about Boss::KVO {
+    doc /* Alarm_Thread's pump_at_KVO_rate, for over-infusion (EC7):  for the maximum dose and a low
+      * reservoir, EC13 and EC20 come first */
+    steps = UC1::uc1_15 meta SysML::Usage;
+    means = "vars.error_detected and vars.hazard == Hazard::Over_Flow";
+  }
+  @Takes about Boss::KVO_stop { steps = UC1::ec7 meta SysML::Usage; }
+  @Takes about Boss::KVO_start;
+  @Takes about Boss::KVO_low;
+  @Takes about Boss::KVO_empty;
+  @Takes about Boss::KVO_halt { steps = UC1::ec7 meta SysML::Usage; }
+  @Takes about Boss::KVO_after_stop { means = "not vars.resume_infusion"; }
+  @Takes about Boss::Halt {
+    doc /* Alarm_Thread's stop_pumping_completely, for any of the hazards that stop the pump, whose
+      * exception cases it carries out:  Boss_Thread ends the infusion after whichever it is */
+    steps = UC1::uc1_15 meta SysML::Usage;
+    passes = (UC1::ec9 meta SysML::Usage,
+      UC1::ec10 meta SysML::Usage,
+      UC1::ec11 meta SysML::Usage,
+      UC1::ec12 meta SysML::Usage,
+      UC1::ec21 meta SysML::Usage);
+    means = "vars.error_detected and (vars.hazard == Hazard::Pump_Overheated or vars.hazard == Hazard::Downstream_Occlusion or vars.hazard == Hazard::Upstream_Occlusion or vars.hazard == Hazard::Air_In_Line or vars.hazard == Hazard::Reservoir_Empty)";
+  }
+  @Takes about Boss::Halt_after_stop { means = "not vars.resume_infusion"; }
   @Takes about Boss::EC13_after_stop { means = "not vars.resume_infusion"; }
   @Takes about Boss::UC7 {
     steps = (UC1::uc7 meta SysML::Usage,
@@ -483,19 +528,32 @@ package BossConformance {
     transitions = (Boss::UC1_16 meta SysML::Usage,
       Boss::UC5 meta SysML::Usage,
       Boss::EC13 meta SysML::Usage,
+      Boss::KVO meta SysML::Usage,
+      Boss::Halt meta SysML::Usage,
       Boss::EC20 meta SysML::Usage,
       Boss::EC21 meta SysML::Usage);
   }
   @CarriedOutBy about UC1::ec13 {
     states = Boss::EC13_KVO_until_stop meta SysML::Usage;
-    transitions = Boss::EC13_stop meta SysML::Usage;
+    transitions = (Boss::EC13_stop meta SysML::Usage,
+      Boss::EC13_halt meta SysML::Usage);
   }
-  @CarriedOutBy about UC1::ec20 { transitions = Boss::EC20 meta SysML::Usage; }
+  @CarriedOutBy about UC1::ec20 {
+    states = Boss::EC20_KVO_until_stop meta SysML::Usage;
+    transitions = (Boss::EC20_stop meta SysML::Usage,
+      Boss::EC20_halt meta SysML::Usage);
+  }
+  @CarriedOutBy about UC1::ec7 {
+    states = Boss::KVO_until_stop meta SysML::Usage;
+    transitions = (Boss::KVO_stop meta SysML::Usage,
+      Boss::KVO_halt meta SysML::Usage);
+  }
   @CarriedOutBy about UC1::ec21 { transitions = Boss::EC21 meta SysML::Usage; }
   @CarriedOutBy about UC1::uc5 { transitions = Boss::UC5 meta SysML::Usage; }
   @CarriedOutBy about UC1::uc1_16 {
     transitions = (Boss::UC1_16 meta SysML::Usage,
-      Boss::EC13_stop meta SysML::Usage);
+      Boss::EC13_stop meta SysML::Usage,
+      Boss::EC20_stop meta SysML::Usage);
   }
   @CarriedOutBy about UC1::resume_after_stop {
     states = Boss::UC1_16_stop_button_pressed meta SysML::Usage;

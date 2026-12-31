@@ -422,13 +422,13 @@ inductive Conn
   /-- `operation_subsystem.operation_process.operation_threads.rate_controller.Pumping_Mode to safety_subsystem.from_operation.Pumping_Mode` -/
   | o_s_9_value
   /-- `operation_subsystem.operation_process.operation_threads.bolus_authorizer.long_pause to safety_subsystem.from_operation.long_pause` -/
-  | o_s_15
-  /-- `operation_subsystem.operation_process.operation_threads.boss.long_pause to safety_subsystem.from_operation.long_pause` -/
-  | o_s_16
-  /-- `operation_subsystem.operation_process.operation_threads.reservoir_tracker.low_reservoir to safety_subsystem.from_operation.low_reservoir` -/
   | o_s_17
-  /-- `operation_subsystem.operation_process.operation_threads.reservoir_tracker.empty_reservoir to safety_subsystem.from_operation.empty_reservoir` -/
+  /-- `operation_subsystem.operation_process.operation_threads.boss.long_pause to safety_subsystem.from_operation.long_pause` -/
   | o_s_18
+  /-- `operation_subsystem.operation_process.operation_threads.reservoir_tracker.low_reservoir to safety_subsystem.from_operation.low_reservoir` -/
+  | o_s_19
+  /-- `operation_subsystem.operation_process.operation_threads.reservoir_tracker.empty_reservoir to safety_subsystem.from_operation.empty_reservoir` -/
+  | o_s_20
   /-- `operation_subsystem.operation_process.operation_threads.rate_controller.infusion_flow_rate to sensors_actuators.pump.rate` -/
   | o_sa_1_value
   /-- `sensors_actuators.button.request_bolus to operation_subsystem.operation_process.operation_threads.patient_bolus_checker.patient_button_request` -/
@@ -465,10 +465,10 @@ def Val : Conn → Type
   | .o_s_1_value => ℝ
   | .o_s_6 => Unit
   | .o_s_9_value => Set Item
-  | .o_s_15 => Unit
-  | .o_s_16 => Unit
   | .o_s_17 => Unit
   | .o_s_18 => Unit
+  | .o_s_19 => Unit
+  | .o_s_20 => Unit
   | .o_sa_1_value => ℝ
   | .o_sa_5 => Unit
   | .o_sa_7_value => ℝ
@@ -754,7 +754,7 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode" "Clinician_Bolus" else if
     Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "StartPriming") then
     enumItem "PumpingMode" "Priming" else enumItem "PumpingMode" "Basal")))))))))))))))))))))))
-  | .o_s_15, _ => fun condNow =>
+  | .o_s_17, _ => fun condNow =>
     Assert.DSLAnd.conj (TimedOut {e.authentication_pass} (180.0 : ℝ) condNow → Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn
     e.pumping_mode e.itm e.value condNow) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
@@ -773,7 +773,7 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "StartPriming") then
     enumItem "PumpingMode" "Priming" else enumItem "PumpingMode" "Basal")) (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem))
-  | .o_s_16, _ => fun condNow =>
+  | .o_s_18, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.NEW_EVENT_RECORD condNow) (GetIn
     e.log_event e.itm e.value condNow)) (Assert.DSLAnd.conj (Assert.DSLOr.disj (TimedOut
     {e.display_message} (180.0 : ℝ) condNow) (TimedOut {e.check_prescription} (180.0 : ℝ) condNow) →
@@ -784,7 +784,7 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     e.LOW_RESERVOIR condNow) trueItem) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
     e.empty_reservoir) condNow → Assert.DSLEq.eq (Get e.iPCA_Assertions e.EMPTY_RESERVOIR condNow)
     trueItem) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem)))))
-  | .o_s_17, _ => fun condNow =>
+  | .o_s_19, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LOW_RESERVOIR condNow) trueItem ↔
     Assert.DSLLt.lt (realOf (Get e.reservoir_tracker e.volume condNow)) (realOf (Get
     e.iPCA_Properties e.Low_Reservoir_Volume condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
@@ -799,7 +799,7 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     condNow)) (1e-6 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
     e.Empty_Reservoir_Volume condNow)) (5e-7 : ℝ)) (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.LOW_RESERVOIR condNow) trueItem)))))))
-  | .o_s_18, _ => fun condNow =>
+  | .o_s_20, _ => fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LOW_RESERVOIR condNow) trueItem ↔
     Assert.DSLLt.lt (realOf (Get e.reservoir_tracker e.volume condNow)) (realOf (Get
     e.iPCA_Properties e.Low_Reservoir_Volume condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get
@@ -1148,13 +1148,13 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
     condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
     enumItem "PumpingMode" "Basal")
-  | .o_s_15, _ => fun condNow =>
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem
-  | .o_s_16, _ => fun condNow =>
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem
   | .o_s_17, _ => fun condNow =>
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LOW_RESERVOIR condNow) trueItem
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem
   | .o_s_18, _ => fun condNow =>
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem
+  | .o_s_19, _ => fun condNow =>
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LOW_RESERVOIR condNow) trueItem
+  | .o_s_20, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.EMPTY_RESERVOIR condNow) trueItem
   | .o_sa_1_value, val => fun condNow =>
     Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
@@ -1361,20 +1361,20 @@ theorem vcs (e : Env) :
         e.SQUARE_BOLUS_RATE e.square_bolus_rate e.BASAL_RATE e.basal_rate e.PRESCRIBED_VTBI e.vtbi
         e.minimum_time_between_bolus e.Prime_Rate e.Max_Rate e.Maximum_Bolus_Duration e.KVO_Rate v t
         (e.assume t) h
-    | o_s_15 =>
-      exact SYS_0.PCA_Function.i.o_s_15 e.authentication_pass e.LONG_PAUSE e.iPCA_Assertions e.itm
+    | o_s_17 =>
+      exact SYS_0.PCA_Function.i.o_s_17 e.authentication_pass e.LONG_PAUSE e.iPCA_Assertions e.itm
         e.value e.pumping_mode e.la e.Rate_Controller t h
-    | o_s_16 =>
-      exact SYS_0.PCA_Function.i.o_s_16 e.check_prescription e.display_message e.empty_reservoir
+    | o_s_18 =>
+      exact SYS_0.PCA_Function.i.o_s_18 e.check_prescription e.display_message e.empty_reservoir
         e.low_reservoir e.prescription_okay e.NEW_EVENT_RECORD e.iPCA_Assertions e.itm e.value
         e.log_event e.LONG_PAUSE e.RxOKAY e.LOW_RESERVOIR e.EMPTY_RESERVOIR t h
-    | o_s_17 =>
-      exact SYS_0.PCA_Function.i.o_s_17 e.LOW_RESERVOIR e.iPCA_Assertions e.volume e.reservoir_tracker
+    | o_s_19 =>
+      exact SYS_0.PCA_Function.i.o_s_19 e.LOW_RESERVOIR e.iPCA_Assertions e.volume e.reservoir_tracker
         e.Low_Reservoir_Volume e.iPCA_Properties e.EMPTY_RESERVOIR e.Empty_Reservoir_Volume
         e.num_samples e.itm e.value e.upstream_flow_rate e.Period e.UPSTREAM_FLOW_RATE e.PCA_Period
         t h
-    | o_s_18 =>
-      exact SYS_0.PCA_Function.i.o_s_18 e.LOW_RESERVOIR e.iPCA_Assertions e.volume e.reservoir_tracker
+    | o_s_20 =>
+      exact SYS_0.PCA_Function.i.o_s_20 e.LOW_RESERVOIR e.iPCA_Assertions e.volume e.reservoir_tracker
         e.Low_Reservoir_Volume e.iPCA_Properties e.EMPTY_RESERVOIR e.Empty_Reservoir_Volume
         e.num_samples e.itm e.value e.upstream_flow_rate e.Period e.UPSTREAM_FLOW_RATE e.PCA_Period
         t h

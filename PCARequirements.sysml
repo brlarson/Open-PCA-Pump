@@ -1202,8 +1202,11 @@ package PCARequirements {
     }
 
     requirement <'R5.5.0(22)'> resume_infusion : PCA_Requirement[1] {
-      doc /* The PCA pump shall resume prescribed infusion when the Start button is pressed. */
-      // the Requirements cite UC7
+      doc /* The PCA pump shall resume prescribed infusion when the Start button is pressed, unless an
+        * alarm or warning has stopped it or reduced its rate to KVO. */
+      // the Requirements cite UC7, and have no exception:  decided for the maximum drug per hour (EC13)
+      // 2026-12-31, and for the others with it.  A KVO rate commanded over the network is not an alarm's
+      // (UC5)
       @Satisfies {
         steps = (UC7::s1 meta SysML::Usage, UC7::s2 meta SysML::Usage,
           UC5::uc5_4 meta SysML::Usage, UC5::uc5_5 meta SysML::Usage);

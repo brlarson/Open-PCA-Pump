@@ -910,6 +910,10 @@ package iPCA_Operation {
     interface spc : EventConnectionIn
         connect stop_pumping_completely to rate_controller.stop_pumping_completely;
     interface kvo : EventConnectionIn connect pump_at_KVO_rate to rate_controller.pump_at_KVO_rate;
+    //the same to the boss (2026-12-31):  the start button does not then resume the infusion
+    interface bkvo : EventConnectionIn connect pump_at_KVO_rate to boss.pump_at_KVO_rate;
+    interface bspc : EventConnectionIn
+        connect stop_pumping_completely to boss.stop_pumping_completely;
     interface nkvo : EventConnectionIn connect network_KVO_rate to rate_controller.network_KVO_rate;
     interface alm : EventDataConnectionIn connect alarm to rate_controller.alarm;
     interface war : EventDataConnectionIn connect warning to rate_controller.warning;

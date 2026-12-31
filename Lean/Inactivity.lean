@@ -78,7 +78,7 @@ theorem pause_reaches (w : Wiring e eg es) {alarm reauth : Occurrence}
     (p : ReservoirVolume.Path e.long_pause alarm) (c : EventConnectionSemantics e.long_pause reauth)
     (h0 : PowerOn.FromSwitch r) {i : ℕ} (hi : i < n) (h : Pauses (r.step i)) :
     ∃ snd : Occurrence,
-      (SYS.PCA_Function_i.target es .o_s_16 () (birth snd) ∧
+      (SYS.PCA_Function_i.target es .o_s_18 () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives alarm u) ∧
       (SYS.Operation_Thread_Group_i.target eg .relp () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives reauth u) := by

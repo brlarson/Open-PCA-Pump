@@ -77,7 +77,7 @@ theorem low_reaches (w : Wiring ev eg es) {alarm boss : Occurrence}
     (p : Path ev.low_reservoir alarm) (b : EventConnectionSemantics ev.low_reservoir boss)
     (h0 : FromPowerOn r) {i : ℕ} (hi : i < n) (h : r.step i = RVT.Trans.is_low) :
     ∃ snd : Occurrence,
-      (SYS.PCA_Function_i.target es .o_s_17 () (birth snd) ∧
+      (SYS.PCA_Function_i.target es .o_s_19 () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives alarm u) ∧
       (SYS.Operation_Thread_Group_i.target eg .blr () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives boss u) := by
@@ -93,7 +93,7 @@ theorem empty_reaches (w : Wiring ev eg es) {alarm boss : Occurrence}
     (h0 : FromPowerOn r) {i : ℕ} (hi : i < n)
     (h : r.step i = RVT.Trans.is_empty ∨ r.step i = RVT.Trans.low_is_empty) :
     ∃ snd : Occurrence,
-      (SYS.PCA_Function_i.target es .o_s_18 () (birth snd) ∧
+      (SYS.PCA_Function_i.target es .o_s_20 () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives alarm u) ∧
       (SYS.Operation_Thread_Group_i.target eg .ber () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives boss u) := by

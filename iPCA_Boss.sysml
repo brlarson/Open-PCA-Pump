@@ -108,6 +108,10 @@ package iPCA_Boss {
       doc /* the maximum drug per hour has been infused (EC13, 2026-12-31), from Max_Drug_Per_Hour_Watcher,
         * each second that it is */
     }
+    port pump_at_KVO_rate : '~EventPort' {
+      doc /* what Alarm_Thread tells Rate_Controller, for an alarm or warning (2026-12-31) */
+    }
+    port stop_pumping_completely : '~EventPort' { doc /* the same, for an alarm that stops the pump */ }
     attribute :>> Dispatch_Protocol = new Thread_Properties::Dispatch_Protocol(Sporadic);
   }
 
@@ -159,18 +163,25 @@ package iPCA_Boss {
        * what is in the reservoir.
        *
        * The reservoir (2026-12-30):  UC1_10 tells Reservoir_Volume_Tracker that the vial is in,
-       * UC1_18 that it is to be replaced.  While infusing, EC20, a low reservoir, is only logged:
-       * Alarm_Thread, told of it too, warns and drops the pump to the KVO rate.  EC21, an empty one,
+       * UC1_18 that it is to be replaced.  While infusing, EC20, a low reservoir, is logged:
+       * Alarm_Thread, told of it too, warns and drops the pump to the KVO rate, until stop.  EC21, an empty one,
        * which Alarm_Thread stops the pump for, ends the infusion, as UC1 has it:  the start button
        * would not resume it.  Either, if it comes before infusing begins or after a stop, waits at its
        * port until UC1_15_continue_basal.
        *
-       * EC13, the maximum drug per hour (2026-12-31):  Alarm_Thread, told of it too, warns and drops the
-       * pump to the KVO rate, at which it stays until the stop button is pressed;  the start button does
-       * not resume the infusion, then or after the stop.  So it waits in EC13_KVO_until_stop, and the
-       * stop button then ends the infusion.  Until now, start was taken for a resumption, and
-       * Infusion_Resumed logged, the pump stopped.  That is still so after a KVO rate for another
-       * warning, or an alarm's halt, of which it is not told.
+       * After an alarm or warning (2026-12-31), the start button does not resume the infusion, at the KVO
+       * rate or after a stop:  Rate_Controller does not heed it.  Until now it was taken for a
+       * resumption, and Infusion_Resumed logged, the pump stopped.  So, told what Alarm_Thread tells
+       * Rate_Controller:
+       *   - at its KVO rate, this thread waits for the stop button, which then ends the infusion:  in
+       *     EC13_KVO_until_stop, the maximum drug per hour reached, and EC20_KVO_until_stop, the
+       *     reservoir low, of which it is told directly too, and before;  and in KVO_until_stop, for
+       *     over-infusion (EC7), a low battery, or a clinician inactive after a bolus request;
+       *   - stopped by an alarm (Halt), or told of either once stopped (.._after_stop), the infusion is
+       *     over.
+       * An alarm before infusing begins waits at its port until UC1_15_continue_basal:  the infusion,
+       * logged as started, then ends the same way.  A hardware fault is not told:  hardware stops the
+       * pump, and no thread can then be assumed to operate (EC5).
        *
        * EC24, inactivity (2026-12-30):  while it waits for the authenticated clinician, to scan the
        * wristband or the label, answer a soft limit, insert the vial, press start to prime, or insert
@@ -245,6 +256,8 @@ package iPCA_Boss {
       state UC1_16_stop_button_pressed : CompleteState {
         @Assert{k=AssertKind::stateAssertion; f="<< I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
       state EC13_KVO_until_stop : CompleteState { doc /* maximum drug per hour reached */ }
+      state EC20_KVO_until_stop : CompleteState { doc /* the reservoir is low */ }
+      state KVO_until_stop : CompleteState { doc /* another alarm or warning's KVO rate */ }
       state UC1_17_display_remove_needle : ExecutionState;
       state UC1_17_remove_needle : CompleteState;
       state UC8_2_display_replace_vial : CompleteState;
@@ -1423,16 +1436,14 @@ package iPCA_Boss {
         do action {
           first start;
           then accept AadlEvent via low_reservoir {
-            @Assert{k=AssertKind::post; f="<< low_reservoir@now and "+
-              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+            @Assert{k=AssertKind::post; f="<< low_reservoir@now >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
             seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Reservoir_Low) {
-            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Low and "+
-              "I[[iPCA_Assertions::RxOKAY,now]] = true >>";} }
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Low >>";} }
           then send log_event.itm via log_event;
           then done;
         }
-        then UC1_15_continue_basal;
+        then EC20_KVO_until_stop;
 
       transition EC21 : DispatchTransition  // empty reservoir:  Alarm_Thread stops the pump;  end the infusion
         first UC1_15_continue_basal
@@ -1536,6 +1547,220 @@ package iPCA_Boss {
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
             seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Maximum_Dose_Reached) {
             @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Maximum_Dose_Reached >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition EC13_halt : DispatchTransition  // an alarm stops the pump:  the infusion is over
+        first EC13_KVO_until_stop
+        if Arrived(stop_pumping_completely)
+        do action {
+          first start;
+          then accept AadlEvent via stop_pumping_completely {
+            @Assert{k=AssertKind::post; f="<< stop_pumping_completely@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Halted_By_Alarm) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Halted_By_Alarm >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition EC20_stop : DispatchTransition  // stop button:  the pump stops, and 'start' would not resume it
+        first EC20_KVO_until_stop
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then send new AadlEvent() via halt_infusion {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Stopped) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Stopped >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition EC20_start : DispatchTransition  // start button:  no begin_infusion, which Rate_Controller would not heed
+        first EC20_KVO_until_stop
+        if Arrived(start_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via start_button_pressed {
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Start_Pressed) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Start_Pressed >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then EC20_KVO_until_stop;
+
+      transition EC20_empty : DispatchTransition  // empty reservoir:  Alarm_Thread stops the pump
+        first EC20_KVO_until_stop
+        if Arrived(empty_reservoir)
+        do action {
+          first start;
+          then accept AadlEvent via empty_reservoir {
+            @Assert{k=AssertKind::post; f="<< empty_reservoir@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Reservoir_Empty) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Empty >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then EC20_KVO_until_stop;
+
+      transition EC20_halt : DispatchTransition  // an alarm stops the pump:  the infusion is over
+        first EC20_KVO_until_stop
+        if Arrived(stop_pumping_completely)
+        do action {
+          first start;
+          then accept AadlEvent via stop_pumping_completely {
+            @Assert{k=AssertKind::post; f="<< stop_pumping_completely@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Halted_By_Alarm) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Halted_By_Alarm >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition KVO : DispatchTransition  // another alarm or warning's KVO rate
+        first UC1_15_continue_basal
+        if Arrived(pump_at_KVO_rate)
+        do action {
+          first start;
+          then accept AadlEvent via pump_at_KVO_rate {
+            @Assert{k=AssertKind::post; f="<< pump_at_KVO_rate@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Held_At_KVO) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Held_At_KVO >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then KVO_until_stop;
+
+      transition KVO_stop : DispatchTransition  // stop button:  the pump stops, and 'start' would not resume it
+        first KVO_until_stop
+        if Arrived(stop_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via stop_button_pressed {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then send new AadlEvent() via halt_infusion {
+            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Infusion_Stopped) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Infusion_Stopped >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition KVO_start : DispatchTransition  // start button:  no begin_infusion, which Rate_Controller would not heed
+        first KVO_until_stop
+        if Arrived(start_button_pressed)
+        do action {
+          first start;
+          then accept AadlEvent via start_button_pressed {
+            @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Start_Pressed) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Start_Pressed >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then KVO_until_stop;
+
+      transition KVO_low : DispatchTransition  // low reservoir, at the KVO rate already
+        first KVO_until_stop
+        if Arrived(low_reservoir)
+        do action {
+          first start;
+          then accept AadlEvent via low_reservoir {
+            @Assert{k=AssertKind::post; f="<< low_reservoir@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Reservoir_Low) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Low >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then KVO_until_stop;
+
+      transition KVO_empty : DispatchTransition  // empty reservoir:  Alarm_Thread stops the pump
+        first KVO_until_stop
+        if Arrived(empty_reservoir)
+        do action {
+          first start;
+          then accept AadlEvent via empty_reservoir {
+            @Assert{k=AssertKind::post; f="<< empty_reservoir@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Reservoir_Empty) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Reservoir_Empty >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then KVO_until_stop;
+
+      transition KVO_halt : DispatchTransition  // an alarm stops the pump:  the infusion is over
+        first KVO_until_stop
+        if Arrived(stop_pumping_completely)
+        do action {
+          first start;
+          then accept AadlEvent via stop_pumping_completely {
+            @Assert{k=AssertKind::post; f="<< stop_pumping_completely@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Halted_By_Alarm) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Halted_By_Alarm >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition KVO_after_stop : DispatchTransition  // an alarm or warning's KVO rate while stopped:  'start' would not resume it
+        first UC1_16_stop_button_pressed
+        if Arrived(pump_at_KVO_rate)
+        do action {
+          first start;
+          then accept AadlEvent via pump_at_KVO_rate {
+            @Assert{k=AssertKind::post; f="<< pump_at_KVO_rate@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Held_At_KVO) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Held_At_KVO >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition Halt : DispatchTransition  // an alarm stops the pump:  the infusion is over
+        first UC1_15_continue_basal
+        if Arrived(stop_pumping_completely)
+        do action {
+          first start;
+          then accept AadlEvent via stop_pumping_completely {
+            @Assert{k=AssertKind::post; f="<< stop_pumping_completely@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Halted_By_Alarm) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Halted_By_Alarm >>";} }
+          then send log_event.itm via log_event;
+          then done;
+        }
+        then UC1_17_display_remove_needle;
+
+      transition Halt_after_stop : DispatchTransition  // an alarm while stopped:  'start' would not resume it
+        first UC1_16_stop_button_pressed
+        if Arrived(stop_pumping_completely)
+        do action {
+          first start;
+          then accept AadlEvent via stop_pumping_completely {
+            @Assert{k=AssertKind::post; f="<< stop_pumping_completely@now >>";} }
+          then assign log_event.itm.value := new iPCA_Types::EventRecord(
+            seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Halted_By_Alarm) {
+            @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Halted_By_Alarm >>";} }
           then send log_event.itm via log_event;
           then done;
         }

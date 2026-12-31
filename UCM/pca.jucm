@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<urn:URNspec xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ucm.map="http:///ucm/map.ecore" xmlns:urn="http:///urn.ecore" name="URNspec" author="Brian Larson" created="December 10, 2026, 9:30:21&#x202f;AM CST" modified="December 31, 2026, 2:27:19&#x202f;PM CST" specVersion="456" urnVersion="1.27" nextGlobalID="7732">
+<urn:URNspec xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ucm.map="http:///ucm/map.ecore" xmlns:urn="http:///urn.ecore" name="URNspec" author="Brian Larson" created="December 10, 2026, 9:30:21&#x202f;AM CST" modified="December 31, 2026, 2:27:19&#x202f;PM CST" specVersion="456" urnVersion="1.27" nextGlobalID="7739">
   <ucmspec>
     <scenarioGroups name="PCA Scenarios" id="5">
       <scenarios name="Operate UC1.15" id="6" description="normal operation">
@@ -588,6 +588,7 @@
     <responsibilities name="EC13.4 Record in Log" id="7715" description="in the Fault Log and the Event Log" respRefs="7716"/>
     <responsibilities name="EC13.5 Clinician presses Stop" id="7718" description="the pump is then stopped (UC1.16);  Start does not resume the infusion" expression="stop_button:=true; resume_infusion:=false;" respRefs="7719"/>
     <responsibilities name="UC2.3a warn: Bolus Withheld" id="7722" description="Max dose warning sounded, displayed and recorded;  no bolus:  infusion goes on at its current rate (R4.2.0(5))" respRefs="7723"/>
+    <responsibilities name="EC20.5 Clinician presses Stop" id="7734" description="the pump is then stopped (UC1.16);  Start does not resume the infusion" expression="stop_button:=true; resume_infusion:=false;" respRefs="7735"/>
     <specDiagrams xsi:type="ucm.map:UCMmap" name="UC1" id="2" description="Normal Operation of PCA Pump (UC1)">
       <nodes xsi:type="ucm.map:StartPoint" name="power-off" id="11" description="precondition of use case 1" x="85" y="194" succ="//@urndef/@specDiagrams.0/@connections.0" scenarioStartPoints="//@ucmspec/@scenarioGroups.0/@scenarios.4/@startPoints.0">
         <label/>
@@ -1102,13 +1103,14 @@
         <label/>
       </nodes>
       <nodes xsi:type="ucm.map:OrFork" name="error occurs" id="313" x="304" y="267" contRef="399" succ="//@urndef/@specDiagrams.3/@connections.13 //@urndef/@specDiagrams.3/@connections.14" pred="//@urndef/@specDiagrams.3/@connections.45"/>
-      <nodes xsi:type="ucm.map:Stub" name="exception" id="327" x="143" y="298" contRef="1835" succ="//@urndef/@specDiagrams.3/@connections.15 //@urndef/@specDiagrams.3/@connections.31 //@urndef/@specDiagrams.3/@connections.41" pred="//@urndef/@specDiagrams.3/@connections.34">
+      <nodes xsi:type="ucm.map:Stub" name="exception" id="327" x="143" y="298" contRef="1835" succ="//@urndef/@specDiagrams.3/@connections.15 //@urndef/@specDiagrams.3/@connections.31 //@urndef/@specDiagrams.3/@connections.41 //@urndef/@specDiagrams.3/@connections.46" pred="//@urndef/@specDiagrams.3/@connections.34">
         <label deltaX="-1" deltaY="4"/>
         <bindings plugin="4888">
           <in startPoint="4889" stubEntry="//@urndef/@specDiagrams.3/@connections.34"/>
           <out endPoint="4891" stubExit="//@urndef/@specDiagrams.3/@connections.15"/>
           <out endPoint="4915" stubExit="//@urndef/@specDiagrams.3/@connections.31"/>
           <out endPoint="7725" stubExit="//@urndef/@specDiagrams.3/@connections.41"/>
+          <out endPoint="7736" stubExit="//@urndef/@specDiagrams.3/@connections.46"/>
           <precondition label="" expression="true"/>
         </bindings>
       </nodes>
@@ -1146,20 +1148,24 @@
       <nodes xsi:type="ucm.map:DirectionArrow" name="DirectionArrow3648" id="3648" x="184" y="361" contRef="1835" succ="//@urndef/@specDiagrams.3/@connections.36" pred="//@urndef/@specDiagrams.3/@connections.33"/>
       <nodes xsi:type="ucm.map:DirectionArrow" name="DirectionArrow3650" id="3650" x="199" y="258" contRef="1835" succ="//@urndef/@specDiagrams.3/@connections.37" pred="//@urndef/@specDiagrams.3/@connections.35"/>
       <nodes xsi:type="ucm.map:DirectionArrow" name="DirectionArrow7665" id="7665" x="46" y="420" contRef="1835" succ="//@urndef/@specDiagrams.3/@connections.39" pred="//@urndef/@specDiagrams.3/@connections.38"/>
-      <nodes xsi:type="ucm.map:OrJoin" name="OrJoin7726" id="7726" x="438" y="286" succ="//@urndef/@specDiagrams.3/@connections.40" pred="//@urndef/@specDiagrams.3/@connections.1 //@urndef/@specDiagrams.3/@connections.43"/>
+      <nodes xsi:type="ucm.map:OrJoin" name="OrJoin7726" id="7726" x="438" y="286" succ="//@urndef/@specDiagrams.3/@connections.40" pred="//@urndef/@specDiagrams.3/@connections.1 //@urndef/@specDiagrams.3/@connections.43 //@urndef/@specDiagrams.3/@connections.48"/>
       <nodes xsi:type="ucm.map:DirectionArrow" name="Max Drug" id="7727" x="262" y="352" contRef="399" succ="//@urndef/@specDiagrams.3/@connections.42" pred="//@urndef/@specDiagrams.3/@connections.41">
         <label deltaX="7" deltaY="-31"/>
       </nodes>
       <nodes xsi:type="ucm.map:DirectionArrow" name="DirectionArrow7728" id="7728" x="372" y="292" succ="//@urndef/@specDiagrams.3/@connections.43" pred="//@urndef/@specDiagrams.3/@connections.42"/>
       <nodes xsi:type="ucm.map:DirectionArrow" name="DirectionArrow7730" id="7730" x="93" y="250" contRef="1835" succ="//@urndef/@specDiagrams.3/@connections.44" pred="//@urndef/@specDiagrams.3/@connections.6"/>
       <nodes xsi:type="ucm.map:DirectionArrow" name="DirectionArrow7731" id="7731" x="291" y="251" contRef="399" succ="//@urndef/@specDiagrams.3/@connections.45" pred="//@urndef/@specDiagrams.3/@connections.25"/>
+      <nodes xsi:type="ucm.map:DirectionArrow" name="Low Reservoir" id="7737" x="250" y="385" contRef="399" succ="//@urndef/@specDiagrams.3/@connections.47" pred="//@urndef/@specDiagrams.3/@connections.46">
+        <label deltaX="-10" deltaY="-34"/>
+      </nodes>
+      <nodes xsi:type="ucm.map:DirectionArrow" name="DirectionArrow7738" id="7738" x="385" y="318" succ="//@urndef/@specDiagrams.3/@connections.48" pred="//@urndef/@specDiagrams.3/@connections.47"/>
       <contRefs xsi:type="ucm.map:ComponentRef" name="ComponentRef379" id="379" x="366" y="142" width="171" height="64" contDef="44" nodes="1982">
         <label/>
       </contRefs>
       <contRefs xsi:type="ucm.map:ComponentRef" name="ComponentRef392" id="392" x="348" y="380" width="279" height="137" contDef="40" nodes="1965 1987">
         <label/>
       </contRefs>
-      <contRefs xsi:type="ucm.map:ComponentRef" name="ComponentRef399" id="399" x="23" y="25" width="294" height="459" contDef="48" nodes="313 1947 7727 424 7731" children="1835">
+      <contRefs xsi:type="ucm.map:ComponentRef" name="ComponentRef399" id="399" x="23" y="25" width="294" height="459" contDef="48" nodes="313 1947 7727 424 7731 7737" children="1835">
         <label/>
       </contRefs>
       <contRefs xsi:type="ucm.map:ComponentRef" name="ComponentRef1835" id="1835" x="40" y="49" width="201" height="409" contDef="1834" nodes="327 305 329 279 240 275 254 339 411 278 2615 3613 3648 3650 7665 7730" parent="399">
@@ -1229,6 +1235,9 @@
       <connections xsi:type="ucm.map:NodeConnection" source="7728" target="7726"/>
       <connections xsi:type="ucm.map:NodeConnection" source="7730" target="339"/>
       <connections xsi:type="ucm.map:NodeConnection" source="7731" target="313"/>
+      <connections xsi:type="ucm.map:NodeConnection" source="327" target="7737" outBindings="//@urndef/@specDiagrams.3/@nodes.12/@bindings.0/@out.3"/>
+      <connections xsi:type="ucm.map:NodeConnection" source="7737" target="7738"/>
+      <connections xsi:type="ucm.map:NodeConnection" source="7738" target="7726"/>
     </specDiagrams>
     <specDiagrams xsi:type="ucm.map:UCMmap" name="exception" id="4888" parentStub="//@urndef/@specDiagrams.3/@nodes.12/@bindings.0">
       <nodes xsi:type="ucm.map:StartPoint" name="error detected" id="4889" x="37" y="427" succ="//@urndef/@specDiagrams.4/@connections.0" inBindings="//@urndef/@specDiagrams.3/@nodes.12/@bindings.0/@in.0">
@@ -1270,7 +1279,7 @@
           <precondition label="" expression="true"/>
         </bindings>
       </nodes>
-      <nodes xsi:type="ucm.map:OrJoin" name="OrJoin5053" id="5053" x="811" y="569" succ="//@urndef/@specDiagrams.4/@connections.9" pred="//@urndef/@specDiagrams.4/@connections.1 //@urndef/@specDiagrams.4/@connections.8 //@urndef/@specDiagrams.4/@connections.19 //@urndef/@specDiagrams.4/@connections.21"/>
+      <nodes xsi:type="ucm.map:OrJoin" name="OrJoin5053" id="5053" x="811" y="569" succ="//@urndef/@specDiagrams.4/@connections.9" pred="//@urndef/@specDiagrams.4/@connections.1 //@urndef/@specDiagrams.4/@connections.8 //@urndef/@specDiagrams.4/@connections.19"/>
       <nodes xsi:type="ucm.map:Stub" name="EC9 Pump Overheating" id="5063" x="489" y="380" succ="//@urndef/@specDiagrams.4/@connections.11" pred="//@urndef/@specDiagrams.4/@connections.10">
         <label/>
         <bindings plugin="5072">
@@ -1339,6 +1348,10 @@
         <label/>
         <postcondition label="" expression="stop_button"/>
       </nodes>
+      <nodes xsi:type="ucm.map:EndPoint" name="Low Reservoir Stop" id="7736" description="Clinician pressed Stop, the pump at the KVO rate since the reservoir was low (EC20)" x="532" y="615" pred="//@urndef/@specDiagrams.4/@connections.21" outBindings="//@urndef/@specDiagrams.3/@nodes.12/@bindings.0/@out.3">
+        <label/>
+        <postcondition label="" expression="stop_button"/>
+      </nodes>
       <connections xsi:type="ucm.map:NodeConnection" source="4889" target="4916"/>
       <connections xsi:type="ucm.map:NodeConnection" source="4911" target="5053" outBindings="//@urndef/@specDiagrams.4/@nodes.2/@bindings.0/@out.0"/>
       <connections xsi:type="ucm.map:NodeConnection" source="4911" target="4978" outBindings="//@urndef/@specDiagrams.4/@nodes.2/@bindings.0/@out.1"/>
@@ -1378,7 +1391,7 @@
       <connections xsi:type="ucm.map:NodeConnection" source="4916" target="5157" inBindings="//@urndef/@specDiagrams.4/@nodes.14/@bindings.0/@in.0">
         <condition label="" expression="!maximum_safe_dose"/>
       </connections>
-      <connections xsi:type="ucm.map:NodeConnection" source="5157" target="5053" outBindings="//@urndef/@specDiagrams.4/@nodes.14/@bindings.0/@out.0"/>
+      <connections xsi:type="ucm.map:NodeConnection" source="5157" target="7736" outBindings="//@urndef/@specDiagrams.4/@nodes.14/@bindings.0/@out.0"/>
       <connections xsi:type="ucm.map:NodeConnection" source="4916" target="5175" inBindings="//@urndef/@specDiagrams.4/@nodes.15/@bindings.0/@in.0">
         <condition label="" expression="!maximum_safe_dose"/>
       </connections>
@@ -2588,9 +2601,9 @@
         <label/>
         <precondition deltaX="40" deltaY="-17" label="" expression="true"/>
       </nodes>
-      <nodes xsi:type="ucm.map:EndPoint" name="Pump at KVO" id="6774" x="563" y="594" pred="//@urndef/@specDiagrams.26/@connections.8" outBindings="//@urndef/@specDiagrams.4/@nodes.14/@bindings.0/@out.0">
-        <label deltaX="5" deltaY="-31"/>
-        <postcondition deltaX="-40" deltaY="-20" label="" expression="pump_rate=KVO" description=""/>
+      <nodes xsi:type="ucm.map:EndPoint" name="EC20 stopped" id="6774" x="545" y="715" pred="//@urndef/@specDiagrams.26/@connections.10" outBindings="//@urndef/@specDiagrams.4/@nodes.14/@bindings.0/@out.0">
+        <label deltaY="-37"/>
+        <postcondition deltaX="-40" deltaY="-20" label="" expression="stop_button and pump_rate=KVO" description=""/>
       </nodes>
       <nodes xsi:type="ucm.map:RespRef" name="RespRef6778" id="6778" x="568" y="501" succ="//@urndef/@specDiagrams.26/@connections.1" pred="//@urndef/@specDiagrams.26/@connections.5" respDef="6777">
         <label deltaX="-86" deltaY="-15"/>
@@ -2609,10 +2622,19 @@
       <nodes xsi:type="ucm.map:RespRef" name="RespRef7259" id="7259" x="566" y="552" succ="//@urndef/@specDiagrams.26/@connections.8" pred="//@urndef/@specDiagrams.26/@connections.1" respDef="7258">
         <label deltaX="-67" deltaY="-18"/>
       </nodes>
+      <nodes xsi:type="ucm.map:WaitingPlace" name="pump KVO until Stop" id="7733" description="Infusion goes on at the KVO rate until the clinician presses the Stop button:  Start does not resume the basal rate" x="562" y="615" succ="//@urndef/@specDiagrams.26/@connections.9" pred="//@urndef/@specDiagrams.26/@connections.8">
+        <label deltaX="70" deltaY="-20"/>
+      </nodes>
+      <nodes xsi:type="ucm.map:RespRef" name="RespRef7735" id="7735" x="700" y="650" contRef="7732" succ="//@urndef/@specDiagrams.26/@connections.10" pred="//@urndef/@specDiagrams.26/@connections.9" respDef="7734">
+        <label/>
+      </nodes>
       <contRefs xsi:type="ucm.map:ComponentRef" name="ComponentRef7114" id="7114" x="250" y="302" width="236" height="100" contDef="5204">
         <label/>
       </contRefs>
       <contRefs xsi:type="ucm.map:ComponentRef" name="ComponentRef7257" id="7257" x="602" y="296" width="232" height="100" contDef="5222">
+        <label/>
+      </contRefs>
+      <contRefs xsi:type="ucm.map:ComponentRef" name="ComponentRef7732" id="7732" x="602" y="602" width="232" height="75" contDef="40" nodes="7735">
         <label/>
       </contRefs>
       <connections xsi:type="ucm.map:NodeConnection" source="6772" target="6874"/>
@@ -2623,7 +2645,11 @@
       <connections xsi:type="ucm.map:NodeConnection" source="6974" target="6778"/>
       <connections xsi:type="ucm.map:NodeConnection" source="6980" target="6974"/>
       <connections xsi:type="ucm.map:NodeConnection" source="6984" target="6974"/>
-      <connections xsi:type="ucm.map:NodeConnection" source="7259" target="6774"/>
+      <connections xsi:type="ucm.map:NodeConnection" source="7259" target="7733"/>
+      <connections xsi:type="ucm.map:NodeConnection" source="7733" target="7735">
+        <condition label="" expression="true"/>
+      </connections>
+      <connections xsi:type="ucm.map:NodeConnection" source="7735" target="6774"/>
     </specDiagrams>
     <specDiagrams xsi:type="ucm.map:UCMmap" name="EC21" id="6781" description="Reservoir Empty" parentStub="//@urndef/@specDiagrams.4/@nodes.15/@bindings.0">
       <nodes xsi:type="ucm.map:StartPoint" name="Empty Reservoir" id="6844" x="597" y="179" succ="//@urndef/@specDiagrams.27/@connections.0" inBindings="//@urndef/@specDiagrams.4/@nodes.15/@bindings.0/@in.0">
@@ -2777,7 +2803,7 @@
       <connections xsi:type="ucm.map:NodeConnection" source="7682" target="7636"/>
       <connections xsi:type="ucm.map:NodeConnection" source="7684" target="7634"/>
     </specDiagrams>
-    <components name="Clinician" id="40" fillColor="160,160,255" filled="true" contRefs="41 392 667 2540 3382 3796 3976 6038 6076 7703" kind="Actor"/>
+    <components name="Clinician" id="40" fillColor="160,160,255" filled="true" contRefs="41 392 667 2540 3382 3796 3976 6038 6076 7703 7732" kind="Actor"/>
     <components name="Patient" id="44" fillColor="160,255,255" filled="true" contRefs="379" kind="Actor"/>
     <components name="PCA Pump" id="48" fillColor="255,160,160" filled="true" contRefs="49 155 399 429 430 492 1848 4186 4575 4717 4884 6039 6077 6141 7612" kind="Object"/>
     <components name="initialize" id="52" fillColor="160,255,160" filled="true" contRefs="53" kind="Process"/>

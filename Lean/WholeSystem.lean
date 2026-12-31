@@ -289,7 +289,7 @@ structure Correct (M : Model) : Prop where
       BT.assertion M.boss .UC1_1_press_power_switch (birth (r.perf 0))) →
     ∀ {i}, i < n → Inactivity.Pauses (r.step i) →
     ∃ snd : Occurrence,
-      (SYS.PCA_Function_i.target M.pcaFunction .o_s_16 () (birth snd) ∧
+      (SYS.PCA_Function_i.target M.pcaFunction .o_s_18 () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.alarm.long_pause u) ∧
       (SYS.Operation_Thread_Group_i.target M.operationThreadGroup .relp () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.reauth.long_pause u)
@@ -298,7 +298,7 @@ structure Correct (M : Model) : Prop where
     (0 < n → r.state 0 = RVT.State.powerOn ∧ RVT.assertion M.tracker .powerOn (birth (r.perf 0))) →
     ∀ {i}, i < n → r.step i = RVT.Trans.is_low →
     ∃ snd : Occurrence,
-      (SYS.PCA_Function_i.target M.pcaFunction .o_s_17 () (birth snd) ∧
+      (SYS.PCA_Function_i.target M.pcaFunction .o_s_19 () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.alarm.low_res u) ∧
       (SYS.Operation_Thread_Group_i.target M.operationThreadGroup .blr () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.boss.low_reservoir u)
@@ -307,7 +307,7 @@ structure Correct (M : Model) : Prop where
     (0 < n → r.state 0 = RVT.State.powerOn ∧ RVT.assertion M.tracker .powerOn (birth (r.perf 0))) →
     ∀ {i}, i < n → (r.step i = RVT.Trans.is_empty ∨ r.step i = RVT.Trans.low_is_empty) →
     ∃ snd : Occurrence,
-      (SYS.PCA_Function_i.target M.pcaFunction .o_s_18 () (birth snd) ∧
+      (SYS.PCA_Function_i.target M.pcaFunction .o_s_20 () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.alarm.empty_res u) ∧
       (SYS.Operation_Thread_Group_i.target M.operationThreadGroup .ber () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.boss.empty_reservoir u)

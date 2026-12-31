@@ -2,18 +2,18 @@
 
 Occurrences Event_Logger_Thread.i : get_event_log, log_event, the_event_log, powerOn, run, received,
                                     done_
-EventPort Event_Logger_Thread.i::the_event_log [1234] << forall k~Nat in 1 ..
+EventPort Event_Logger_Thread.i::the_event_log [1238] << forall k~Nat in 1 ..
                                                    valNat(I[[Event_Logger_Thread::event_count,now]])
                                                              are
                                                      I[[the_event_log::itm::value::records,now]]#(k)
                                                              = I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]])
                                                              + k) >>
-Assume Event_Logger_Thread.i [1253] << AXIOM_NEXT() >>
-Assume Event_Logger_Thread.i [1264] << 0 <= I[[Event_Logger_Thread::event_count,now]] >>
-Assume Event_Logger_Thread.i [1265] << 0 <= I[[Event_Logger_Thread::overwritten,now]] >>
-Assume Event_Logger_Thread.i [1267] << I[[Event_Logger_Thread::pending,now]] = true
+Assume Event_Logger_Thread.i [1257] << AXIOM_NEXT() >>
+Assume Event_Logger_Thread.i [1268] << 0 <= I[[Event_Logger_Thread::event_count,now]] >>
+Assume Event_Logger_Thread.i [1269] << 0 <= I[[Event_Logger_Thread::overwritten,now]] >>
+Assume Event_Logger_Thread.i [1271] << I[[Event_Logger_Thread::pending,now]] = true
                                            or I[[Event_Logger_Thread::pending,now]] = false >>
-Assume Event_Logger_Thread.i [1228] << log_event@now
+Assume Event_Logger_Thread.i [1232] << log_event@now
                                            implies
                                            (I[[log_event::itm::value,now]] =
                                            I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]) >>
@@ -22,38 +22,38 @@ Assume Event_Logger_Thread.i [107] << I[[iPCA_Properties::Event_Log_Size,now]] =
 -- Event_Logger_Thread.i: <<M(run)>> -> <<I>> from invariant I when complete state run has Assertion
 --   <<M(run)>> in its definition.
 Theorem Event_Logger_Thread.i::run_invariant
-P [1296] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1300] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = false >>
-S [1295] ->
-Q [1258] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) >>
+S [1299] ->
+Q [1262] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) >>
 
 -- Event_Logger_Thread.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   received, <<M(received)>> -> <<e1 or e2 or . . . en>>
 Theorem Event_Logger_Thread.i::received_serban
-P [1302] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1306] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = true >>
-S [1301] ->
-Q [1346] << (I[[Event_Logger_Thread::event_count,now]] < 1500)
+S [1305] ->
+Q [1350] << (I[[Event_Logger_Thread::event_count,now]] < 1500)
             or (I[[Event_Logger_Thread::event_count,now]] = 1500) >>
 
 -- Event_Logger_Thread.i: <<M(powerOn) and x>> -> <<M(run)>> for elt0: powerOn-[x]->run{}
 Theorem Event_Logger_Thread.i::elt0
-P [1290] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1294] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = false >>
-S [1311] ->
-Q [1296] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1315] ->
+Q [1300] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -67,7 +67,7 @@ Q [1296] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
 Theorem Event_Logger_Thread.i::elt1.1
 From: Event_Logger_Thread.i::elt1
 By: reduce succession
-P [1296] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1300] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -82,8 +82,8 @@ P [1296] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                                                       v in
                                                   I[[get_event_log::incomingBuffer::elements,u]]))))
                                                           >>
-S [1320] accept AadlEvent via log_event
-Q [1321] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1324] accept AadlEvent via log_event
+Q [1325] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -98,7 +98,7 @@ Q [1321] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
 Theorem Event_Logger_Thread.i::elt1.2
 From: Event_Logger_Thread.i::elt1
 By: reduce succession
-P [1321] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1325] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -108,8 +108,8 @@ P [1321] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])) >>
-S [1326] assign an_event := log_event.itm.value
-Q [1331] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1330] assign an_event := log_event.itm.value
+Q [1335] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -121,15 +121,15 @@ Q [1331] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
 Theorem Event_Logger_Thread.i::elt1.3
 From: Event_Logger_Thread.i::elt1
 By: reduce succession
-P [1331] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1335] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::an_event,now]] =
                 I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
-S [1336] assign pending := true
-Q [1337] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1340] assign pending := true
+Q [1341] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -143,15 +143,15 @@ Q [1337] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
 Theorem Event_Logger_Thread.i::append.1
 From: Event_Logger_Thread.i::append
 By: reduce succession
-P [1302] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1306] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = true)
             and (I[[Event_Logger_Thread::event_count,now]] < 1500) >>
-S [1351] assign log := (log, an_event)
-Q [1352] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
+S [1355] assign log := (log, an_event)
+Q [1356] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]]) + 1
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <=
@@ -161,13 +161,13 @@ Q [1352] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
 Theorem Event_Logger_Thread.i::append.2
 From: Event_Logger_Thread.i::append
 By: reduce succession
-P [1352] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
+P [1356] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]]) + 1
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]]) >>
-S [1356] assign pending := false
-Q [1357] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
+S [1360] assign pending := false
+Q [1361] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]]) + 1
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <=
@@ -178,14 +178,14 @@ Q [1357] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
 Theorem Event_Logger_Thread.i::append.3
 From: Event_Logger_Thread.i::append
 By: reduce succession
-P [1357] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
+P [1361] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]]) + 1
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = false >>
-S [1362] assign event_count := event_count + 1
-Q [1363] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1366] assign event_count := event_count + 1
+Q [1367] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -199,15 +199,15 @@ Q [1363] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
 Theorem Event_Logger_Thread.i::overwrite.1
 From: Event_Logger_Thread.i::overwrite
 By: reduce succession
-P [1302] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1306] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = true)
             and (I[[Event_Logger_Thread::event_count,now]] = 1500) >>
-S [1377] assign log := (tail(log), an_event)
-Q [1378] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1381] assign log := (tail(log), an_event)
+Q [1382] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -217,13 +217,13 @@ Q [1378] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
 Theorem Event_Logger_Thread.i::overwrite.2
 From: Event_Logger_Thread.i::overwrite
 By: reduce succession
-P [1378] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1382] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]]) >>
-S [1382] assign pending := false
-Q [1383] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1386] assign pending := false
+Q [1387] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -234,14 +234,14 @@ Q [1383] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
 Theorem Event_Logger_Thread.i::overwrite.3
 From: Event_Logger_Thread.i::overwrite
 By: reduce succession
-P [1383] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1387] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = false >>
-S [1388] assign overwritten := overwritten + 1
-Q [1389] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1392] assign overwritten := overwritten + 1
+Q [1393] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -255,7 +255,7 @@ Q [1389] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
 Theorem Event_Logger_Thread.i::elt2.1
 From: Event_Logger_Thread.i::elt2
 By: reduce succession
-P [1296] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1300] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -270,8 +270,8 @@ P [1296] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                                                       v in
                                                   I[[get_event_log::incomingBuffer::elements,u]]))))
                                                           >>
-S [1403] accept AadlEvent via get_event_log
-Q [1404] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1407] accept AadlEvent via get_event_log
+Q [1408] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -288,7 +288,7 @@ Q [1404] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
 Theorem Event_Logger_Thread.i::elt2.2
 From: Event_Logger_Thread.i::elt2
 By: reduce succession
-P [1404] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1408] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -300,8 +300,8 @@ P [1404] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = false) >>
-S [1410] assign the_event_log.itm.value := new iPCA_Types::EventLog(log)
-Q [1416] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1414] assign the_event_log.itm.value := new iPCA_Types::EventLog(log)
+Q [1420] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -316,7 +316,7 @@ Q [1416] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
 Theorem Event_Logger_Thread.i::elt2.3
 From: Event_Logger_Thread.i::elt2
 By: reduce succession
-P [1416] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+P [1420] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -326,8 +326,8 @@ P [1416] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                        I[[the_event_log::itm::value::records,now]]#(k) =
      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]])
                            + k)) >>
-S [1424] send the_event_log.itm via the_event_log
-Q [1425] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+S [1428] send the_event_log.itm via the_event_log
+Q [1429] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
@@ -337,26 +337,26 @@ Q [1425] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
 -- Labelled assertions
 
 -- AXIOM_NEXT:  on Event_Logger_Thread, for Event_Logger_Thread.i
-[1241] << AXIOM_NEXT : : I[[Event_Logger_Thread::pending,now]] = true
+[1245] << AXIOM_NEXT : : I[[Event_Logger_Thread::pending,now]] = true
               implies
      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]])
               + valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) =
               I[[Event_Logger_Thread::an_event,now]] >>
 
 -- ELT:  on Event_Logger_Thread, for Event_Logger_Thread.i
-[1245] << ELT : c~Nat : forall k~Nat in 1 .. c are
+[1249] << ELT : c~Nat : forall k~Nat in 1 .. c are
                           I[[Event_Logger_Thread::log,now]]#(k) =
      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]])
                               + k) >>
 
 -- ELT_NEXT:  on Event_Logger_Thread, for Event_Logger_Thread.i
-[1249] << ELT_NEXT : c~Nat : forall k~Nat in 1 .. c are
+[1253] << ELT_NEXT : c~Nat : forall k~Nat in 1 .. c are
                                I[[Event_Logger_Thread::log,now]]#(k) =
      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]])
                                    + 1 + k) >>
 
 -- INV_ELT:  on Event_Logger_Thread, for Event_Logger_Thread.i, invariant
-[1258] << INV_ELT : : ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) >>
+[1262] << INV_ELT : : ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) >>
 
 -- log_eventValue:  on Event_Logger_Thread::log_event, for Event_Logger_Thread.i, value
-[1228] << log_eventValue : := I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
+[1232] << log_eventValue : := I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>

@@ -105,6 +105,10 @@ package PCAVerification {
   abstract verification def PCA_VCP :> VCP {
     doc /* a verification case of the Open PCA Pump */
     subject pump : PCA_Pump_System :>> mySystem;
+    ref requirement reqs : PCARequirements::Open_PCA_Pump_Requirements {
+      doc /* the requirements of the pump it verifies, one or more of which its objective verifies */
+      subject :>> pump = PCA_VCP::pump;
+    }
     attribute prescription : iPCA_Types::Prescription { doc /* the one the test infuses */ }
     attribute drugRecord : iPCA_Types::DrugRecord {
       doc /* the prescribed drug's, in the test's drug library */ }
@@ -127,7 +131,7 @@ package PCAVerification {
     doc /* Operate the pump at falling ambient temperature.  actualValue:  the lowest at which it
       * still meets its flow requirements;  10 degrees C is 283.15 K. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::temperature_range; }
+    objective { verify reqs.temperature_range; }
     attribute :>> actualValue : ISQBase::ThermodynamicTemperatureValue;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : ISQBase::ThermodynamicTemperatureValue = 283.15 [SI::K];
@@ -138,7 +142,7 @@ package PCAVerification {
     doc /* Operate the pump at rising ambient temperature.  actualValue:  the highest at which it
       * still meets its flow requirements;  50 degrees C is 323.15 K. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::temperature_range; }
+    objective { verify reqs.temperature_range; }
     attribute :>> actualValue : ISQBase::ThermodynamicTemperatureValue;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : ISQBase::ThermodynamicTemperatureValue = 323.15 [SI::K];
@@ -149,7 +153,7 @@ package PCAVerification {
     doc /* Operate the pump at falling pressure.  actualValue:  the lowest at which it still meets
       * its flow requirements. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::atmospheric_pressure; }
+    objective { verify reqs.atmospheric_pressure; }
     attribute :>> actualValue : ISQMechanics::PressureValue;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : ISQMechanics::PressureValue = 20 [USCustomaryUnits::inHg];
@@ -160,7 +164,7 @@ package PCAVerification {
     doc /* Operate the pump at rising pressure.  actualValue:  the highest at which it still meets
       * its flow requirements. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::atmospheric_pressure; }
+    objective { verify reqs.atmospheric_pressure; }
     attribute :>> actualValue : ISQMechanics::PressureValue;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : ISQMechanics::PressureValue = 35 [USCustomaryUnits::inHg];
@@ -171,7 +175,7 @@ package PCAVerification {
     doc /* Operate the pump in ever drier air.  actualValue:  the lowest relative humidity, in
       * percent, at which it still meets its flow requirements. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::relative_humidity; }
+    objective { verify reqs.relative_humidity; }
     attribute :>> actualValue : Real;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : Real = 0.0;
@@ -182,7 +186,7 @@ package PCAVerification {
     doc /* Operate the pump in ever more humid air, non-condensing.  actualValue:  the highest
       * relative humidity, in percent, at which it still meets its flow requirements. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::relative_humidity; }
+    objective { verify reqs.relative_humidity; }
     attribute :>> actualValue : Real;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : Real = 100.0;
@@ -193,7 +197,7 @@ package PCAVerification {
     doc /* Splash the pump, infusing, with water and with a substitute for bodily fluid;  do not
       * immerse it.  Expected:  it goes on infusing and no fluid gets in. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::splashing; }
+    objective { verify reqs.splashing; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -206,7 +210,7 @@ package PCAVerification {
       * Proved:  Prescription_Checker puts out the scanned prescription's value, and
       * Rate_Controller assumes the same value. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::basal_flow_rate; }
+    objective { verify reqs.basal_flow_rate; }
     attribute :>> actualValue : iPCA_Types::FlowRate;
     constraint :>> criterion : EqualCriterion {
       attribute :>> expected : iPCA_Types::FlowRate = prescription.basal_flow_rate;
@@ -222,7 +226,7 @@ package PCAVerification {
     doc /* Prescribe ever lower basal rates.  actualValue:  the lowest flow the pump delivers
       * within tolerance. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::basal_infusion_flow_range; }
+    objective { verify reqs.basal_infusion_flow_range; }
     attribute :>> actualValue : iPCA_Types::FlowRate;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : iPCA_Types::FlowRate = 1.0 [SI::mL/SI::h];
@@ -233,7 +237,7 @@ package PCAVerification {
     doc /* Prescribe ever higher basal rates.  actualValue:  the highest flow the pump delivers
       * within tolerance. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::basal_infusion_flow_range; }
+    objective { verify reqs.basal_infusion_flow_range; }
     attribute :>> actualValue : iPCA_Types::FlowRate;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : iPCA_Types::FlowRate = 10.0 [SI::mL/SI::h];
@@ -243,7 +247,7 @@ package PCAVerification {
   verification <'V4.1.0(2)-design'> verify_basal_infusion_flow_range_design : PCA_VCP {
     doc /* The design's highest rate covers the basal range. */
     @VerificationMethod { kind = VerificationMethodKind::analyze; }
-    objective { verify PCARequirements::basal_infusion_flow_range; }
+    objective { verify reqs.basal_infusion_flow_range; }
     attribute :>> actualValue : iPCA_Types::FlowRate = iPCA_Properties::Max_Rate;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : iPCA_Types::FlowRate = 10.0 [SI::mL/SI::h];
@@ -258,7 +262,7 @@ package PCAVerification {
       * (Mechanical_Pump_func's guaranty, relied on).  Only the test measures how closely it
       * does. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::basal_infusion_flow_tolerance; }
+    objective { verify reqs.basal_infusion_flow_tolerance; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : ToleranceCriterion {
       attribute :>> nominal : iPCA_Types::FlowRate = prescription.basal_flow_rate;
@@ -276,7 +280,7 @@ package PCAVerification {
   verification <'V4.1.0(3)-design'> verify_basal_infusion_flow_tolerance_design : PCA_VCP {
     doc /* The tolerance the design allows the mechanical pump is within the requirement's. */
     @VerificationMethod { kind = VerificationMethodKind::analyze; }
-    objective { verify PCARequirements::basal_infusion_flow_tolerance; }
+    objective { verify reqs.basal_infusion_flow_tolerance; }
     attribute :>> actualValue : iPCA_Types::FlowRate =
       iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance;
     constraint :>> criterion : MaximumCriterion {
@@ -293,7 +297,7 @@ package PCAVerification {
       * stop_pumping_completely or hw_detected_failure and the KVO rate on pump_at_KVO_rate;
       * and what Alarm_Thread sends to stop the pump arrives at it. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::alarm_stops_basal_rate; }
+    objective { verify reqs.alarm_stops_basal_rate; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : RangeCriterion {
       attribute :>> lowerBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
@@ -317,7 +321,7 @@ package PCAVerification {
       * rate it is given.  0.5 ml/hr is F_KVO, 1, less its tolerance, 0.5, which is also the
       * error the design allows the mechanical pump (Commanded_Drug_Flow_Rate_Tolerance). */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::minimum_KVO_flow_rate; }
+    objective { verify reqs.minimum_KVO_flow_rate; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : iPCA_Types::FlowRate = 0.5 [SI::mL/SI::h];
@@ -335,7 +339,7 @@ package PCAVerification {
   verification <'V4.1.0(5)-design'> verify_minimum_KVO_flow_rate_design : PCA_VCP {
     doc /* The KVO rate the design commands is at least F_KVO, before any tolerance. */
     @VerificationMethod { kind = VerificationMethodKind::analyze; }
-    objective { verify PCARequirements::minimum_KVO_flow_rate; }
+    objective { verify reqs.minimum_KVO_flow_rate; }
     attribute :>> actualValue : iPCA_Types::FlowRate = iPCA_Properties::KVO_Rate;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : iPCA_Types::FlowRate = 1.0 [SI::mL/SI::h];
@@ -353,7 +357,7 @@ package PCAVerification {
       * Max_Rate, the bolus is infused at what Max_Rate leaves, for the same duration, so it is
       * short of VTBI. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::patient_bolus_VTBI; }
+    objective { verify reqs.patient_bolus_VTBI; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
     constraint :>> criterion : ToleranceCriterion {
       attribute :>> nominal : iPCA_Types::DrugVolume = prescription.vtbi;
@@ -380,7 +384,7 @@ package PCAVerification {
       * together (PATIENT_BOLUS_FLOW), and that is the rate infused, if the mechanical pump
       * infuses at the rate it is given;  but no more than Max_Rate, R4.2.0(2)'s maximum. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::patient_requested_bolus; }
+    objective { verify reqs.patient_requested_bolus; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : ToleranceCriterion {
       attribute :>> nominal : iPCA_Types::FlowRate =
@@ -401,7 +405,7 @@ package PCAVerification {
     doc /* As above, with the highest prescribed rates.  actualValue:  the flow at the drug outlet
       * during the bolus. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::patient_requested_bolus; }
+    objective { verify reqs.patient_requested_bolus; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : iPCA_Types::FlowRate = iPCA_Properties::Max_Rate;
@@ -414,7 +418,7 @@ package PCAVerification {
       * Proved:  Patient_Bolus_Checker passes a request on to Rate_Controller only when none was
       * passed on in the prescribed time before it. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::minimum_time_between_patient_requested_bolus; }
+    objective { verify reqs.minimum_time_between_patient_requested_bolus; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : ISQBase::DurationValue = prescription.minimum_time_between_bolus;
@@ -435,7 +439,7 @@ package PCAVerification {
       * Proved:  a prescription is approved only with its VTBI, basal rate and patient's
       * bolus rate within the drug library's hard limits. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::maximum_VTBI; }
+    objective { verify reqs.maximum_VTBI; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : iPCA_Types::DrugVolume = drugRecord.vtbi_upper_hard;
@@ -452,7 +456,7 @@ package PCAVerification {
       * Proved:  a prescription is approved only with its VTBI, basal rate and patient's
       * bolus rate within the drug library's hard limits. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::maximum_VTBI; }
+    objective { verify reqs.maximum_VTBI; }
     attribute :>> actualValue : iPCA_Types::FlowRate;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : iPCA_Types::FlowRate = drugRecord.basal_rate_upper_hard;
@@ -470,7 +474,7 @@ package PCAVerification {
       * Proved:  a prescription is approved only with its VTBI, basal rate and patient's
       * bolus rate within the drug library's hard limits. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::maximum_VTBI; }
+    objective { verify reqs.maximum_VTBI; }
     attribute :>> actualValue : iPCA_Types::FlowRate;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : iPCA_Types::FlowRate = drugRecord.patient_bolus_rate_upper_hard;
@@ -492,7 +496,7 @@ package PCAVerification {
       * adds once the limit is reached is allowed (R4.2.0(5), decided 2026-12-29), and does not
       * count against the criterion. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::patient_bolus_max_dose_warning; }
+    objective { verify reqs.patient_bolus_max_dose_warning; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : iPCA_Types::DrugVolume = prescription.max_drug_per_hour;
@@ -525,7 +529,7 @@ package PCAVerification {
       * By inspection:  that transition (bw) sends no pump rate, and bolus_withheld is not
       * connected to Rate_Controller, so the rate is unchanged. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::patient_bolus_max_dose_warning; }
+    objective { verify reqs.patient_bolus_max_dose_warning; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : iPCA_Types::DrugVolume = prescription.max_drug_per_hour;
@@ -560,7 +564,7 @@ package PCAVerification {
       * stop_pumping_completely or hw_detected_failure and the KVO rate on pump_at_KVO_rate;
       * and what Alarm_Thread sends to stop the pump arrives at it. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::alarm_stops_patient_requested_bolus; }
+    objective { verify reqs.alarm_stops_patient_requested_bolus; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : RangeCriterion {
       attribute :>> lowerBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
@@ -591,7 +595,7 @@ package PCAVerification {
       * Rate_Controller's assignments give them (VolumeDelivered.Kept), and that the mechanical
       * pump infuses at the rate commanded. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::square_bolus; }
+    objective { verify reqs.square_bolus; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
     constraint :>> criterion : ToleranceCriterion {
       attribute :>> nominal : iPCA_Types::DrugVolume = prescription.vtbi;
@@ -624,7 +628,7 @@ package PCAVerification {
       * duration is the last one chosen, at the basal rate (choose_duration), and until one is,
       * VTBI divided by the drug record's square_bolus_rate_typical. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::clinician_requested_bolus; }
+    objective { verify reqs.clinician_requested_bolus; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : ToleranceCriterion {
       attribute :>> nominal : iPCA_Types::FlowRate =
@@ -647,7 +651,7 @@ package PCAVerification {
     doc /* As above, with the shortest duration and highest basal rate.  actualValue:  the flow at
       * the drug outlet during the bolus. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::clinician_requested_bolus; }
+    objective { verify reqs.clinician_requested_bolus; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : iPCA_Types::FlowRate = iPCA_Properties::Max_Rate;
@@ -661,7 +665,7 @@ package PCAVerification {
       * that remained of it, so it delivers its VTBI, as for R4.3.0(1), under the same
       * assumptions;  some run of the pump does so. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::patient_requested_bolus_takes_precedence; }
+    objective { verify reqs.patient_requested_bolus_takes_precedence; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PCA.PCA_correct",
@@ -682,7 +686,7 @@ package PCAVerification {
       * stop_pumping_completely or hw_detected_failure and the KVO rate on pump_at_KVO_rate;
       * and what Alarm_Thread sends to stop the pump arrives at it. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::alarm_halts_clinician_requested_bolus; }
+    objective { verify reqs.alarm_halts_clinician_requested_bolus; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : RangeCriterion {
       attribute :>> lowerBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
@@ -709,7 +713,7 @@ package PCAVerification {
       * (bolus_refused).  The duration is checked when the bolus is requested, not when it is
       * chosen. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::maximum_clinician_chosen_duration; }
+    objective { verify reqs.maximum_clinician_chosen_duration; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : ISQBase::DurationValue = 6 [SI::h];
@@ -728,7 +732,7 @@ package PCAVerification {
       * (bolus_refused).  The duration is checked when the bolus is requested, not when it is
       * chosen. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::minimum_clinician_chosen_duration; }
+    objective { verify reqs.minimum_clinician_chosen_duration; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : ISQBase::DurationValue = prescription.minimum_time_between_bolus;
@@ -748,7 +752,7 @@ package PCAVerification {
       * each second, has reached the prescribed limit;  on the maximum dose warning Alarm_Thread
       * asks for the KVO rate, which Rate_Controller then commands. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::clinician_bolus_max_dose_warning; }
+    objective { verify reqs.clinician_bolus_max_dose_warning; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : iPCA_Types::DrugVolume = prescription.max_drug_per_hour;
@@ -776,7 +780,7 @@ package PCAVerification {
     doc /* Compare the pump's measured flow with a reference flow meter's, across its flow range.
       * actualValue:  the flow the pump measures. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::measure_drug_flow; }
+    objective { verify reqs.measure_drug_flow; }
     attribute :>> actualValue : iPCA_Types::FlowRate;
     constraint :>> criterion : ToleranceCriterion {
       attribute :>> nominal : iPCA_Types::FlowRate = referenceFlow;
@@ -788,7 +792,7 @@ package PCAVerification {
     doc /* The tolerance the design allows its flow sensors, a fraction of the flow, is within the
       * requirement's, 1 percent. */
     @VerificationMethod { kind = VerificationMethodKind::analyze; }
-    objective { verify PCARequirements::measure_drug_flow; }
+    objective { verify reqs.measure_drug_flow; }
     attribute :>> actualValue : Real =
       iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance;
     constraint :>> criterion : MaximumCriterion {
@@ -800,7 +804,7 @@ package PCAVerification {
     doc /* Clamp the infusion tube between the pump and the patient.  Expected:  the pump detects a
       * downstream occlusion. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::detect_downstream_occlusion; }
+    objective { verify reqs.detect_downstream_occlusion; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -809,7 +813,7 @@ package PCAVerification {
     doc /* Clamp the tube between the reservoir and the pump.  Expected:  the pump detects an
       * upstream occlusion. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::detect_upstream_occlusion; }
+    objective { verify reqs.detect_upstream_occlusion; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -817,7 +821,7 @@ package PCAVerification {
   verification <'V5.1.0(4)'> verify_detect_air_in_line_embolism : PCA_VCP {
     doc /* Inject an air bubble into the infusion tube.  Expected:  the pump detects air in line. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::detect_air_in_line_embolism; }
+    objective { verify reqs.detect_air_in_line_embolism; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -830,7 +834,7 @@ package PCAVerification {
       * Proved:  the rate commanded is the prescribed one, or KVO, and is the rate infused, if
       * the mechanical pump infuses at the rate it is given. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::pump_drug; }
+    objective { verify reqs.pump_drug; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : ToleranceCriterion {
       attribute :>> nominal : iPCA_Types::FlowRate = commandedFlow;
@@ -863,7 +867,7 @@ package PCAVerification {
       * To be measured:  that delay, and the thread's time to run.  No requirement gives a time
       * from hazard to halt to compare them with. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::halt_pumping; }
+    objective { verify reqs.halt_pumping; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
@@ -905,7 +909,7 @@ package PCAVerification {
     doc /* Stop the pump and raise the pressure on the patient's side.  actualValue:  the flow at
       * the drug outlet, negative if into the pump. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::reverse_flow; }
+    objective { verify reqs.reverse_flow; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
@@ -921,7 +925,7 @@ package PCAVerification {
       * Prescription_Checker puts out are the prescription's, except the square bolus rate,
       * which is the drug record's, and are what the threads that use them assume. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::device_parameters; }
+    objective { verify reqs.device_parameters; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PC.PC_correct",
@@ -954,7 +958,7 @@ package PCAVerification {
       * Limits:  no power (neither battery nor supply usable) has no alarm of its own, only
       * those of its two parts. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::issue_alarms_and_warnings; }
+    objective { verify reqs.issue_alarms_and_warnings; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("AT.AT_correct",
@@ -999,7 +1003,7 @@ package PCAVerification {
       * periods;  Alarm_Thread announces it once, though it is reported at each period it lasts,
       * until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::basal_over_infusion_alarm; }
+    objective { verify reqs.basal_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 5 [SI::min];
@@ -1030,7 +1034,7 @@ package PCAVerification {
       * though it is reported at each period it lasts, until the alarms are reset or the stop
       * button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::basal_over_infusion_alarm; }
+    objective { verify reqs.basal_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
@@ -1062,7 +1066,7 @@ package PCAVerification {
       * stopped flow is reported;  Alarm_Thread announces it once, though it is reported at each
       * period it lasts, until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::basal_under_infusion_warning; }
+    objective { verify reqs.basal_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 5 [SI::min];
@@ -1093,7 +1097,7 @@ package PCAVerification {
       * though it is reported at each period it lasts, until the alarms are reset or the stop
       * button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::basal_under_infusion_warning; }
+    objective { verify reqs.basal_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
@@ -1124,7 +1128,7 @@ package PCAVerification {
       * periods;  Alarm_Thread announces it once, though it is reported at each period it lasts,
       * until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::bolus_over_infusion_alarm; }
+    objective { verify reqs.bolus_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 10 [SI::s];
@@ -1155,7 +1159,7 @@ package PCAVerification {
       * though it is reported at each period it lasts, until the alarms are reset or the stop
       * button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::bolus_over_infusion_alarm; }
+    objective { verify reqs.bolus_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
@@ -1187,7 +1191,7 @@ package PCAVerification {
       * stopped flow is reported;  Alarm_Thread announces it once, though it is reported at each
       * period it lasts, until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::bolus_under_infusion_warning; }
+    objective { verify reqs.bolus_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 10 [SI::s];
@@ -1219,7 +1223,7 @@ package PCAVerification {
       * though it is reported at each period it lasts, until the alarms are reset or the stop
       * button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::bolus_under_infusion_warning; }
+    objective { verify reqs.bolus_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
@@ -1250,7 +1254,7 @@ package PCAVerification {
       * periods;  Alarm_Thread announces it once, though it is reported at each period it lasts,
       * until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::square_bolus_over_infusion_alarm; }
+    objective { verify reqs.square_bolus_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 1 [SI::min];
@@ -1282,7 +1286,7 @@ package PCAVerification {
       * though it is reported at each period it lasts, until the alarms are reset or the stop
       * button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::square_bolus_over_infusion_alarm; }
+    objective { verify reqs.square_bolus_over_infusion_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
@@ -1314,7 +1318,7 @@ package PCAVerification {
       * stopped flow is reported;  Alarm_Thread announces it once, though it is reported at each
       * period it lasts, until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::square_bolus_under_infusion_warning; }
+    objective { verify reqs.square_bolus_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 1 [SI::min];
@@ -1346,7 +1350,7 @@ package PCAVerification {
       * though it is reported at each period it lasts, until the alarms are reset or the stop
       * button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::square_bolus_under_infusion_warning; }
+    objective { verify reqs.square_bolus_under_infusion_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 0 [SI::s];
@@ -1371,7 +1375,7 @@ package PCAVerification {
       * Proved:  when the pump reports it is too hot, Alarm_Thread issues the alarm and stops
       * the pump.  The temperature at which the pump does so is the hardware's, and only tested. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::pump_overheated_alarm; }
+    objective { verify reqs.pump_overheated_alarm; }
     attribute :>> actualValue : ISQBase::ThermodynamicTemperatureValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::ThermodynamicTemperatureValue = 328.15 [SI::K];
@@ -1388,7 +1392,7 @@ package PCAVerification {
     doc /* Inspect each alarm's and warning's priority against IEC 60601-1-8's Table 201.
       * Expected:  they agree. */
     @VerificationMethod { kind = VerificationMethodKind::inspect; }
-    objective { verify PCARequirements::alarm_priority; }
+    objective { verify reqs.alarm_priority; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1402,7 +1406,7 @@ package PCAVerification {
       * By inspection:  for the others, a patient's bolus withheld and an open door among them,
       * it sends no pump rate, and the rate goes on. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::alarm_pump_rate; }
+    objective { verify reqs.alarm_pump_rate; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("AT.AT_correct",
@@ -1450,7 +1454,7 @@ package PCAVerification {
       * supply, as Table PCA Pump Alarm Priority and Alarm Pump Rate has it;  Power_Control
       * samples once a minute. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::power_and_battery_failure; }
+    objective { verify reqs.power_and_battery_failure; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PWC.PWC_correct",
@@ -1470,7 +1474,7 @@ package PCAVerification {
     doc /* Move away from an alarming pump.  actualValue:  the greatest distance at which the
       * visual alarm signal's priority is perceived correctly. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::visual_alarm_signal; }
+    objective { verify reqs.visual_alarm_signal; }
     attribute :>> actualValue : ISQBase::LengthValue;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : ISQBase::LengthValue = 4 [SI::m];
@@ -1480,7 +1484,7 @@ package PCAVerification {
   verification <'V5.4.2(2)-high_frequency'> verify_alarm_indicator_appearance_high_frequency : PCA_VCP {
     doc /* Measure the high-priority indicator's flashing frequency. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::alarm_indicator_appearance; }
+    objective { verify reqs.alarm_indicator_appearance; }
     attribute :>> actualValue : ISQSpaceTime::FrequencyValue;
     constraint :>> criterion : RangeCriterion {
       attribute :>> lowerBound : ISQSpaceTime::FrequencyValue = 1.4 [SI::Hz];
@@ -1491,7 +1495,7 @@ package PCAVerification {
   verification <'V5.4.2(2)-high_duty_cycle'> verify_alarm_indicator_appearance_high_duty_cycle : PCA_VCP {
     doc /* Measure the high-priority indicator's duty cycle, in percent. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::alarm_indicator_appearance; }
+    objective { verify reqs.alarm_indicator_appearance; }
     attribute :>> actualValue : Real;
     constraint :>> criterion : RangeCriterion {
       attribute :>> lowerBound : Real = 20.0;
@@ -1502,7 +1506,7 @@ package PCAVerification {
   verification <'V5.4.2(2)-medium_frequency'> verify_alarm_indicator_appearance_medium_frequency : PCA_VCP {
     doc /* Measure the medium-priority indicator's flashing frequency. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::alarm_indicator_appearance; }
+    objective { verify reqs.alarm_indicator_appearance; }
     attribute :>> actualValue : ISQSpaceTime::FrequencyValue;
     constraint :>> criterion : RangeCriterion {
       attribute :>> lowerBound : ISQSpaceTime::FrequencyValue = 0.4 [SI::Hz];
@@ -1513,7 +1517,7 @@ package PCAVerification {
   verification <'V5.4.2(2)-medium_duty_cycle'> verify_alarm_indicator_appearance_medium_duty_cycle : PCA_VCP {
     doc /* Measure the medium-priority indicator's duty cycle, in percent. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::alarm_indicator_appearance; }
+    objective { verify reqs.alarm_indicator_appearance; }
     attribute :>> actualValue : Real;
     constraint :>> criterion : RangeCriterion {
       attribute :>> lowerBound : Real = 20.0;
@@ -1525,7 +1529,7 @@ package PCAVerification {
     doc /* Look at the indicator at each priority.  Expected:  red for high, yellow for medium, and
       * cyan, constantly on, for low. */
     @VerificationMethod { kind = VerificationMethodKind::inspect; }
-    objective { verify PCARequirements::alarm_indicator_appearance; }
+    objective { verify reqs.alarm_indicator_appearance; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1534,7 +1538,7 @@ package PCAVerification {
     doc /* Move away from an alarming pump.  actualValue:  the greatest distance at which the
       * signal naming the alarm condition and its priority is legible. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::see_alarm_signal; }
+    objective { verify reqs.see_alarm_signal; }
     attribute :>> actualValue : ISQBase::LengthValue;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : ISQBase::LengthValue = 1 [SI::m];
@@ -1545,7 +1549,7 @@ package PCAVerification {
     doc /* Inspect the visual alarms' symbols against IEC 60601-1-8's Table D.201.  Expected:  they
       * agree. */
     @VerificationMethod { kind = VerificationMethodKind::inspect; }
-    objective { verify PCARequirements::alarm_symbols; }
+    objective { verify reqs.alarm_symbols; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1556,7 +1560,7 @@ package PCAVerification {
     doc /* Measure the audible alarm signals' pulses, bursts and harmonics.  Expected:  they meet
       * Tables 203 and 204 of IEC 60601-1-8. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::audible_alarms_signals; }
+    objective { verify reqs.audible_alarms_signals; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1565,7 +1569,7 @@ package PCAVerification {
     doc /* Measure the audible alarm signals' volume.  Expected:  it conforms to Section 201.3.3.2
       * of IEC 60601-1-8. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::auditory_volume; }
+    objective { verify reqs.auditory_volume; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1574,7 +1578,7 @@ package PCAVerification {
     doc /* Listen to the alarm at each priority.  Expected:  C d g for medium, C d g - C d for
       * high, e c for warnings and low. */
     @VerificationMethod { kind = VerificationMethodKind::inspect; }
-    objective { verify PCARequirements::alarm_melody; }
+    objective { verify reqs.alarm_melody; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1583,7 +1587,7 @@ package PCAVerification {
     doc /* Analyze the spectrum of each tone of the melody.  actualValue:  the fewest harmonic
       * components a tone has between 300 Hz and 4000 Hz. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::harmonic_components; }
+    objective { verify reqs.harmonic_components; }
     attribute :>> actualValue : Natural;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : Natural = 4;
@@ -1597,7 +1601,7 @@ package PCAVerification {
       * on again (Alarm_Pause_Duration_s).
       * Limits:  that the panel's sound follows the thread's signal is not modeled. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::paused_alarms_reactivate; }
+    objective { verify reqs.paused_alarms_reactivate; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : ToleranceCriterion {
       attribute :>> nominal : ISQBase::DurationValue = 10 [SI::min];
@@ -1621,7 +1625,7 @@ package PCAVerification {
       * it is dispatched on them.
       * Limits:  events that arrive at the same instant, at different ports, have no order. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::alarms_in_order; }
+    objective { verify reqs.alarms_in_order; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("AT.AT_correct",
@@ -1664,7 +1668,7 @@ package PCAVerification {
       * Gap:  nothing in the design yet sends that thread a message from the network, so it
       * never finds the network to lose. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::network_loss_reactivates_alarms; }
+    objective { verify reqs.network_loss_reactivates_alarms; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = "ASG.ASG_correct";
@@ -1680,7 +1684,7 @@ package PCAVerification {
     doc /* Start an infusion.  Expected:  the control panel displays the patient's data, the
       * prescription and the infusion rate. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::control_panel_display; }
+    objective { verify reqs.control_panel_display; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1688,7 +1692,7 @@ package PCAVerification {
   verification <'V5.5.0(2)'> verify_start_button : PCA_VCP {
     doc /* Inspect the pump.  Expected:  it has a start button. */
     @VerificationMethod { kind = VerificationMethodKind::inspect; }
-    objective { verify PCARequirements::start_button; }
+    objective { verify reqs.start_button; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1704,7 +1708,7 @@ package PCAVerification {
       * Assumed:  an event that arrives waits until it is heard, and nothing else arrives with
       * it. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::start_infusion; }
+    objective { verify reqs.start_infusion; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : ToleranceCriterion {
       attribute :>> nominal : iPCA_Types::FlowRate = prescription.basal_flow_rate;
@@ -1726,7 +1730,7 @@ package PCAVerification {
     doc /* Take the pump through each use case and exception case.  Expected:  each message tells
       * the clinician what happened and what to do. */
     @VerificationMethod { kind = VerificationMethodKind::demo; }
-    objective { verify PCARequirements::helpful_messages; }
+    objective { verify reqs.helpful_messages; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1734,7 +1738,7 @@ package PCAVerification {
   verification <'V5.5.0(5)'> verify_stop_button : PCA_VCP {
     doc /* Inspect the pump.  Expected:  it has a stop button. */
     @VerificationMethod { kind = VerificationMethodKind::inspect; }
-    objective { verify PCARequirements::stop_button; }
+    objective { verify reqs.stop_button; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1748,7 +1752,7 @@ package PCAVerification {
       * Rate_Controller is listening and nothing else comes with it, that is the transition it
       * takes (PowerOn.stop_button_acts, 2026-12-29). */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::stop_infusion; }
+    objective { verify reqs.stop_infusion; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
@@ -1772,7 +1776,7 @@ package PCAVerification {
     doc /* Request a bolus and choose its duration at the control panel.  Expected:  both are
       * accepted. */
     @VerificationMethod { kind = VerificationMethodKind::demo; }
-    objective { verify PCARequirements::clinician_bolus_request; }
+    objective { verify reqs.clinician_bolus_request; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1783,7 +1787,7 @@ package PCAVerification {
       * Proved:  Prescription_Checker warns only of a soft limit violated, and approves such a
       * prescription only once the clinician has. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::soft_limit_confirmation; }
+    objective { verify reqs.soft_limit_confirmation; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = "PC.PC_correct";
@@ -1800,7 +1804,7 @@ package PCAVerification {
       * Proved:  no prescription outside a hard limit is approved, and the violation is reported
       * to Alarm_Thread, which issues its warning. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::hard_limit; }
+    objective { verify reqs.hard_limit; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PC.PC_correct",
@@ -1815,7 +1819,7 @@ package PCAVerification {
     doc /* Raise each alarm.  Expected:  the control panel shows it as Alarm Visual's requirements
       * have it. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::show_alarm; }
+    objective { verify reqs.show_alarm; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1824,7 +1828,7 @@ package PCAVerification {
     doc /* Raise each alarm.  Expected:  the control panel sounds it as Alarm Audible's
       * requirements have it. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::sound_alarm; }
+    objective { verify reqs.sound_alarm; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1836,7 +1840,7 @@ package PCAVerification {
       * Alarm_Signal_Thread, if the alarm signals were paused or silenced, turns them on again.
       * Limits:  that the panel falls silent when the alarm is cleared is not modeled. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::stop_silences_alarms; }
+    objective { verify reqs.stop_silences_alarms; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("AT.AT_correct",
@@ -1853,7 +1857,7 @@ package PCAVerification {
       * puts that out to the panel;  no time ends it.
       * Limits:  that the panel's sound follows the thread's signal is not modeled. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::inactivate_audible_alarms_indefinitely; }
+    objective { verify reqs.inactivate_audible_alarms_indefinitely; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = "ASG.ASG_correct";
@@ -1867,7 +1871,7 @@ package PCAVerification {
       * puts that out to the panel, and 10 minutes later turns them on again.
       * Limits:  that the panel's sound follows the thread's signal is not modeled. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::inactivate_audible_alarms_temporarily; }
+    objective { verify reqs.inactivate_audible_alarms_temporarily; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = "ASG.ASG_correct";
@@ -1882,7 +1886,7 @@ package PCAVerification {
       * puts that out to the panel.
       * Limits:  that the panel's sound follows the thread's signal is not modeled. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::cancel_alarm_signal_inactivation; }
+    objective { verify reqs.cancel_alarm_signal_inactivation; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = "ASG.ASG_correct";
@@ -1893,7 +1897,7 @@ package PCAVerification {
     doc /* Inactivate the audible alarms.  Expected:  the control panel displays Table D.201's
       * inactive auditory alarm symbol. */
     @VerificationMethod { kind = VerificationMethodKind::inspect; }
-    objective { verify PCARequirements::inactive_auditory_alarm_symbol; }
+    objective { verify reqs.inactive_auditory_alarm_symbol; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1907,7 +1911,7 @@ package PCAVerification {
       * Limits:  the sequences of any alerts are counted together, not only those of the same
       * one, so the pump may stop sooner than the requirement asks, never later. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::alert_stop_start_sequence; }
+    objective { verify reqs.alert_stop_start_sequence; }
     attribute :>> actualValue : Natural;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : Natural = 2;
@@ -1927,7 +1931,7 @@ package PCAVerification {
     doc /* Turn the pump on.  Expected:  after its self-test the control panel sounds the audible
       * alarm. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::sound_of_audible_alarm; }
+    objective { verify reqs.sound_of_audible_alarm; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1936,7 +1940,7 @@ package PCAVerification {
     doc /* Turn the pump on.  Expected:  after its self-test the control panel displays visual
       * information. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::display_of_visual_information; }
+    objective { verify reqs.display_of_visual_information; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1944,7 +1948,7 @@ package PCAVerification {
   verification <'V5.5.0(21)'> verify_tactile_response : PCA_VCP {
     doc /* Turn the pump on and press a button when asked.  Expected:  the control panel responds. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::tactile_response; }
+    objective { verify reqs.tactile_response; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -1964,7 +1968,7 @@ package PCAVerification {
       * Boss_Thread sends begin_infusion on the start button, and it reaches Rate_Controller
       * (PowerOn.start_button_acts, 2026-12-29). */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::resume_infusion; }
+    objective { verify reqs.resume_infusion; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : ToleranceCriterion {
       attribute :>> nominal : iPCA_Types::FlowRate = prescription.basal_flow_rate;
@@ -1992,7 +1996,7 @@ package PCAVerification {
   verification <'V5.5.0(23)'> verify_display_infusion_rate : PCA_VCP {
     doc /* Infuse at each of the pump's rates.  actualValue:  the rate displayed. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::display_infusion_rate; }
+    objective { verify reqs.display_infusion_rate; }
     attribute :>> actualValue : iPCA_Types::FlowRate;
     constraint :>> criterion : EqualCriterion {
       attribute :>> expected : iPCA_Types::FlowRate = commandedFlow;
@@ -2010,7 +2014,7 @@ package PCAVerification {
       * failure it handles, but nothing else does, so boluses, alarms, warnings and rate changes
       * are not logged. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::event_log; }
+    objective { verify reqs.event_log; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = "EL.EL_correct";
@@ -2031,7 +2035,7 @@ package PCAVerification {
       * Limits:  the log itself has no behavior in the design;  a fault reported repeatedly is
       * recorded once, until the alarms are reset or the stop button is pressed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::fault_log; }
+    objective { verify reqs.fault_log; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("AT.AT_correct",
@@ -2067,7 +2071,7 @@ package PCAVerification {
   verification <'V5.6.0(3)'> verify_time_stamp : PCA_VCP {
     doc /* Read the event and fault logs.  Expected:  every entry has the time it occurred. */
     @VerificationMethod { kind = VerificationMethodKind::inspect; }
-    objective { verify PCARequirements::time_stamp; }
+    objective { verify reqs.time_stamp; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2075,7 +2079,7 @@ package PCAVerification {
   verification <'V5.6.0(4)'> verify_prescription_retention : PCA_VCP {
     doc /* Turn the pump off and unplug it.  actualValue:  how long it retains the prescription. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::prescription_retention; }
+    objective { verify reqs.prescription_retention; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : ISQBase::DurationValue = 96 [SI::h];
@@ -2085,7 +2089,7 @@ package PCAVerification {
   verification <'V5.6.0(5)'> verify_log_retention : PCA_VCP {
     doc /* Turn the pump off and unplug it.  actualValue:  how long it retains both logs. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::log_retention; }
+    objective { verify reqs.log_retention; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : ISQBase::DurationValue = 1000 [SI::h];
@@ -2099,7 +2103,7 @@ package PCAVerification {
       * Proved:  Event_Logger_Thread overwrites a record only when its log holds Event_Log_Size,
       * and then the oldest;  the log never holds more. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::event_log_size; }
+    objective { verify reqs.event_log_size; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : ISQBase::DurationValue = 30 [SI::d];
@@ -2112,7 +2116,7 @@ package PCAVerification {
   verification <'V5.6.0(7)'> verify_fault_log_size : PCA_VCP {
     doc /* Log faults.  actualValue:  how many are held when the oldest is first overwritten. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::fault_log_size; }
+    objective { verify reqs.fault_log_size; }
     attribute :>> actualValue : Natural;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : Natural = 1000;
@@ -2123,7 +2127,7 @@ package PCAVerification {
     doc /* The design's fault log holds enough records:  1000 (FaultLog's records are 0..1000
       * too), so this case passes. */
     @VerificationMethod { kind = VerificationMethodKind::analyze; }
-    objective { verify PCARequirements::fault_log_size; }
+    objective { verify reqs.fault_log_size; }
     attribute :>> actualValue : Natural = iPCA_Properties::Fault_Log_Size;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : Natural = 1000;
@@ -2134,7 +2138,7 @@ package PCAVerification {
     doc /* Compare time stamps with a reference clock's.  actualValue:  the greatest error, either
       * way. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::real_time_clock; }
+    objective { verify reqs.real_time_clock; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : ISQBase::DurationValue = 0.010 [SI::s];
@@ -2146,7 +2150,7 @@ package PCAVerification {
   verification <'V5.7.0(1)'> verify_network_operating_status : PCA_VCP {
     doc /* Watch the network as the pump's status and rate change.  Expected:  each is transmitted. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::network_operating_status; }
+    objective { verify reqs.network_operating_status; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2155,7 +2159,7 @@ package PCAVerification {
     doc /* Watch the network while raising events, alarms and warnings.  Expected:  each is
       * transmitted. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::network_alarms; }
+    objective { verify reqs.network_alarms; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2169,7 +2173,7 @@ package PCAVerification {
       * but the basal rate, or is stopped, is not heard.  Not proved:  that the duration set at
       * the console is the one that arrives (the port has no assertion to carry it). */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::network_bolus_duration; }
+    objective { verify reqs.network_bolus_duration; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PCA.PCA_correct",
@@ -2187,7 +2191,7 @@ package PCAVerification {
       * Proved:  from each state in which the pump infuses, Rate_Controller commands the KVO
       * rate when network_KVO_rate arrives, to which the network's command is connected. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::network_KVO_rate; }
+    objective { verify reqs.network_KVO_rate; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : RangeCriterion {
       attribute :>> lowerBound : iPCA_Types::FlowRate = 1.0 [SI::mL/SI::h];
@@ -2206,7 +2210,7 @@ package PCAVerification {
     doc /* Repeat the infusion cases with no network, and lose the network during one.  Expected:
       * they pass as before. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::stand_alone; }
+    objective { verify reqs.stand_alone; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2214,7 +2218,7 @@ package PCAVerification {
   verification <'V5.7.0(7)'> verify_network_inactivate_alarms : PCA_VCP {
     doc /* Inactivate the alarms through the network interface.  Expected:  they are inactivated. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::network_inactivate_alarms; }
+    objective { verify reqs.network_inactivate_alarms; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2224,7 +2228,7 @@ package PCAVerification {
   verification <'V5.8.0(1)'> verify_drug_reservoir : PCA_VCP {
     doc /* Load a drug container.  Expected:  the reservoir holds it. */
     @VerificationMethod { kind = VerificationMethodKind::demo; }
-    objective { verify PCARequirements::drug_reservoir; }
+    objective { verify reqs.drug_reservoir; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2235,7 +2239,7 @@ package PCAVerification {
       * holds, less the flow the upstream monitor measures every 5 ms since, priming's too.
       * Limits:  calculated, not measured;  the label is taken to be right. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::reservoir_contents; }
+    objective { verify reqs.reservoir_contents; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = "RVT.RVT_correct";
@@ -2255,7 +2259,7 @@ package PCAVerification {
       * sampling the flow every 5 ms:  within the requirement for 100 boluses, if the vial holds what
       * its label says. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::reservoir_tolerance; }
+    objective { verify reqs.reservoir_tolerance; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
     constraint :>> criterion : ToleranceCriterion {
       attribute :>> nominal : iPCA_Types::DrugVolume = referenceVolume;
@@ -2267,7 +2271,7 @@ package PCAVerification {
     doc /* Inspect filled prescriptions.  Expected:  each label has every item the requirement
       * lists. */
     @VerificationMethod { kind = VerificationMethodKind::inspect; }
-    objective { verify PCARequirements::drug_label; }
+    objective { verify reqs.drug_label; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2275,7 +2279,7 @@ package PCAVerification {
   verification <'V5.8.0(5)'> verify_enter_prescription : PCA_VCP {
     doc /* Load the reservoir without scanning the label.  Expected:  the pump does not infuse. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::enter_prescription; }
+    objective { verify reqs.enter_prescription; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2284,7 +2288,7 @@ package PCAVerification {
     doc /* Follow the loading procedure.  Expected:  the clinician must confirm that the
       * prescription is the patient's. */
     @VerificationMethod { kind = VerificationMethodKind::inspect; }
-    objective { verify PCARequirements::prescription_confirmation; }
+    objective { verify reqs.prescription_confirmation; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2295,7 +2299,7 @@ package PCAVerification {
       * Proved:  a prescription is approved only if its drug code, name and concentration match
       * those of the drug library's record. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::drug_in_library; }
+    objective { verify reqs.drug_in_library; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PC.PC_correct",
@@ -2318,7 +2322,7 @@ package PCAVerification {
       * it tells Alarm_Thread, which issues the warning, and asks for the KVO rate.
       * Limits:  how far the volume calculated is from the reservoir's (V5.8.0(3)). */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::low_reservoir_warning; }
+    objective { verify reqs.low_reservoir_warning; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
     constraint :>> criterion : AlarmBelowCriterion {
       attribute :>> threshold : iPCA_Types::DrugVolume = 1.0 [SI::mL];
@@ -2341,7 +2345,7 @@ package PCAVerification {
       * the infusion.
       * Limits:  how far the volume calculated is from the reservoir's (V5.8.0(3)). */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::empty_reservoir_alarm; }
+    objective { verify reqs.empty_reservoir_alarm; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
     constraint :>> criterion : AlarmBelowCriterion {
       attribute :>> threshold : iPCA_Types::DrugVolume = 0.5 [SI::mL];
@@ -2365,7 +2369,7 @@ package PCAVerification {
       * uses it.
       * Proved:  once loaded, Drug_Library_Thread's library is the one loaded. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::drug_library; }
+    objective { verify reqs.drug_library; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = "DL.DL_correct";
@@ -2377,7 +2381,7 @@ package PCAVerification {
     doc /* Inspect drug library entries.  Expected:  each has every element of Table Data Elements
       * of a Drug Library Entry. */
     @VerificationMethod { kind = VerificationMethodKind::inspect; }
-    objective { verify PCARequirements::drug_library_entry; }
+    objective { verify reqs.drug_library_entry; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2388,7 +2392,7 @@ package PCAVerification {
       * Proved:  prescription_okay is sent only with the prescription valid, within its hard
       * limits, and within its soft ones or approved by the clinician. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::drug_library_checking; }
+    objective { verify reqs.drug_library_checking; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PC.PC_correct",
@@ -2411,7 +2415,7 @@ package PCAVerification {
       * and the prescription is then not approved;  told of it, Alarm_Thread issues the warning
       * and makes the fault record, which it sends to the fault log. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::unknown_drug; }
+    objective { verify reqs.unknown_drug; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("DL.DL_correct",
@@ -2430,7 +2434,7 @@ package PCAVerification {
     doc /* Scan valid and invalid patient wristbands.  Expected:  only the valid are read and
       * authenticated. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::patients_wristband; }
+    objective { verify reqs.patients_wristband; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2439,7 +2443,7 @@ package PCAVerification {
     doc /* Scan valid and invalid clinician badges.  Expected:  only the valid are read and
       * authenticated. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::clinicians_badge; }
+    objective { verify reqs.clinicians_badge; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2448,7 +2452,7 @@ package PCAVerification {
     doc /* Scan valid and invalid drug package labels.  Expected:  only the valid are read and
       * authenticated. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::drugs_package_label; }
+    objective { verify reqs.drugs_package_label; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2459,7 +2463,7 @@ package PCAVerification {
     doc /* Inspect the architecture.  Expected:  fault detection and response (the safety subsystem
       * and the error detector) are separate from normal operation (the operation subsystem). */
     @VerificationMethod { kind = VerificationMethodKind::inspect; }
-    objective { verify PCARequirements::safety_architecture; }
+    objective { verify reqs.safety_architecture; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2470,7 +2474,7 @@ package PCAVerification {
     doc /* Press the stop button in the middle of a pump stroke.  Expected:  the stroke is
       * completed, then the pump stops. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::complete_pump_stroke; }
+    objective { verify reqs.complete_pump_stroke; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2479,7 +2483,7 @@ package PCAVerification {
     doc /* Repeat reverse_flow's case in normal use and with each single fault.  actualValue:  the
       * flow at the drug outlet, negative if into the pump. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::continuous_reverse_delivery; }
+    objective { verify reqs.continuous_reverse_delivery; }
     attribute :>> actualValue : iPCA_Types::FlowRate = pump.act.drug_outlet.itm.value;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
@@ -2492,7 +2496,7 @@ package PCAVerification {
       * Proved:  when a bubble is reported to it, Alarm_Thread issues the alarm and stops the
       * pump.  That the monitor reports every bubble is not guaranteed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::air_in_line_alarm; }
+    objective { verify reqs.air_in_line_alarm; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("AT.AT_correct",
@@ -2508,7 +2512,7 @@ package PCAVerification {
       * the pump.  The pressure at which the monitor reports it is the hardware's, and only
       * tested. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::upstream_occlusion_alarm; }
+    objective { verify reqs.upstream_occlusion_alarm; }
     attribute :>> actualValue : ISQMechanics::PressureValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQMechanics::PressureValue = 1 [USCustomaryUnits::psi];
@@ -2526,7 +2530,7 @@ package PCAVerification {
       * the pump.  The pressure at which the monitor reports it is the hardware's, and only
       * tested. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::downstream_occlusion_alarm; }
+    objective { verify reqs.downstream_occlusion_alarm; }
     attribute :>> actualValue : ISQMechanics::PressureValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQMechanics::PressureValue = 10 [USCustomaryUnits::psi];
@@ -2543,7 +2547,7 @@ package PCAVerification {
       * Proved:  Alarm_Thread's stop reaches the pump.  No theorem bounds how soon, nor speaks
       * of strokes. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::occlusion_alarm; }
+    objective { verify reqs.occlusion_alarm; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("StopPump.alarm_thread_halts",
@@ -2559,7 +2563,7 @@ package PCAVerification {
       * Proved:  Alarm_Thread's stop reaches the pump.  Nothing in the design tells the pump to
       * complete this stroke but not an occluded one. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::empty_reservoir_completes_stroke; }
+    objective { verify reqs.empty_reservoir_completes_stroke; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("StopPump.alarm_thread_halts",
@@ -2575,7 +2579,7 @@ package PCAVerification {
       * By inspection:  it sends no pump rate, so the rate goes on (decided 2026-12-29).
       * Limits:  that the reservoir reports every opening is not guaranteed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::open_door_alarm; }
+    objective { verify reqs.open_door_alarm; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("AT.AT_correct",
@@ -2589,7 +2593,7 @@ package PCAVerification {
     doc /* Interrupt the mains during infusion with a charged battery.  actualValue:  how long
       * infusion goes on, in all, within an hour. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::battery_backup; }
+    objective { verify reqs.battery_backup; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : ISQBase::DurationValue = 10 [SI::min];
@@ -2599,7 +2603,7 @@ package PCAVerification {
   verification <'V6.3.0(1)-design'> verify_battery_backup_design : PCA_VCP {
     doc /* The design's battery duration is enough. */
     @VerificationMethod { kind = VerificationMethodKind::analyze; }
-    objective { verify PCARequirements::battery_backup; }
+    objective { verify reqs.battery_backup; }
     attribute :>> actualValue : ISQBase::DurationValue = iPCA_Properties::Battery_Power_Duration;
     constraint :>> criterion : MinimumCriterion {
       attribute :>> lowerBound : ISQBase::DurationValue = 10 [SI::min];
@@ -2613,7 +2617,7 @@ package PCAVerification {
       * current, and its remaining time is REMAINING_BATTERY_TIME, by assumption (AXIOM_RBT) the
       * time it computes. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::remaining_battery_minutes; }
+    objective { verify reqs.remaining_battery_minutes; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = "PWC.PWC_correct";
@@ -2624,7 +2628,7 @@ package PCAVerification {
     doc /* Run the pump on battery until it stops.  actualValue:  at each sample, the time it
       * estimated was left. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::remaining_battery_accuracy; }
+    objective { verify reqs.remaining_battery_accuracy; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : ToleranceCriterion {
       attribute :>> nominal : ISQBase::DurationValue = referenceTime;
@@ -2639,7 +2643,7 @@ package PCAVerification {
       * Low_Battery_Voltage and it is not defective, and Alarm_Thread issues the alarm.  That
       * this voltage means 3 minutes left is the case low_battery_warning_design's. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::low_battery_warning; }
+    objective { verify reqs.low_battery_warning; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmBelowCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 3 [SI::min];
@@ -2655,7 +2659,7 @@ package PCAVerification {
     doc /* The battery life left at the design's Low_Battery_Voltage, taking life to be in
       * proportion to voltage as iPCA_Properties does, is at least the warning's 3 minutes. */
     @VerificationMethod { kind = VerificationMethodKind::analyze; }
-    objective { verify PCARequirements::low_battery_warning; }
+    objective { verify reqs.low_battery_warning; }
     attribute :>> actualValue : ISQBase::DurationValue = iPCA_Properties::Battery_Power_Duration *
       (iPCA_Properties::Low_Battery_Voltage / iPCA_Properties::Full_Battery_Voltage);
     constraint :>> criterion : MinimumCriterion {
@@ -2668,7 +2672,7 @@ package PCAVerification {
       * Proved:  Power_Control reports a defective battery only when its voltage is below
       * Defective_Battery_Voltage, and Alarm_Thread issues the alarm. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::battery_failure_alarm; }
+    objective { verify reqs.battery_failure_alarm; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PWC.PWC_correct",
@@ -2686,7 +2690,7 @@ package PCAVerification {
       * range, and Alarm_Thread issues the warning.
       * Limits:  that the pump switches to its battery is hardware's, not modeled. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::voltage_out_of_range_warning; }
+    objective { verify reqs.voltage_out_of_range_warning; }
     attribute :>> actualValue : Physical_Types::Voltage;
     constraint :>> criterion : AlarmOutsideCriterion {
       attribute :>> lowerBound : Physical_Types::Voltage = iPCA_Properties::Minimum_Power_Voltage;
@@ -2702,7 +2706,7 @@ package PCAVerification {
   verification <'V6.3.0(7)'> verify_leakage_current : PCA_VCP {
     doc /* Measure the pump's leakage current;  150 microA is 0.000150 A. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::leakage_current; }
+    objective { verify reqs.leakage_current; }
     attribute :>> actualValue : Physical_Types::Current;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : Physical_Types::Current = 0.000150 [SI::A];
@@ -2712,7 +2716,7 @@ package PCAVerification {
   verification <'V6.3.0(8)'> verify_component_failure : PCA_VCP {
     doc /* Fail each component in turn.  Expected:  at worst the pump stops. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::component_failure; }
+    objective { verify reqs.component_failure; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2720,7 +2724,7 @@ package PCAVerification {
   verification <'V6.3.0(9)'> verify_electromagnetically_compatible : PCA_VCP {
     doc /* Test the pump to IEC 60601-1-2.  Expected:  it passes. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::electromagnetically_compatible; }
+    objective { verify reqs.electromagnetically_compatible; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2729,7 +2733,7 @@ package PCAVerification {
     doc /* Discharge static electricity to the pump during infusion.  Expected:  it goes on
       * infusing. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::electrostatic_discharge; }
+    objective { verify reqs.electrostatic_discharge; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2737,7 +2741,7 @@ package PCAVerification {
   verification <'V6.3.0(11)'> verify_filter_power_interference : PCA_VCP {
     doc /* Put interference on the mains during infusion.  Expected:  it goes on infusing. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::filter_power_interference; }
+    objective { verify reqs.filter_power_interference; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2748,7 +2752,7 @@ package PCAVerification {
     doc /* Turn the pump on with each fault its self-test looks for.  Expected:  the POST alarm, no
       * infusion, a fault log record, and the reason displayed. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::power_on_self_test; }
+    objective { verify reqs.power_on_self_test; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2757,7 +2761,7 @@ package PCAVerification {
     doc /* Run the pump for a long time, introducing each fault its self-tests look for.  Expected:
       * the self-test alarm, the pump stopped, a fault log record, and the reason displayed. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::periodic_self_tests; }
+    objective { verify reqs.periodic_self_tests; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2769,7 +2773,7 @@ package PCAVerification {
       * on hw_detected_failure.  That the error detector, hardware, detects each fault is relied
       * on. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::continuous_fault_detection; }
+    objective { verify reqs.continuous_fault_detection; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("StopPump.error_detector_halts",
@@ -2784,7 +2788,7 @@ package PCAVerification {
   verification <'V6.4.0(4)'> verify_single_event_upsets : PCA_VCP {
     doc /* Inject single-event upsets.  Expected:  each is masked, or detected and the pump stops. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::single_event_upsets; }
+    objective { verify reqs.single_event_upsets; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2793,7 +2797,7 @@ package PCAVerification {
     doc /* Introduce faults that are masked.  Expected:  each is in the fault log, and no alarm is
       * raised. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::masked_faults; }
+    objective { verify reqs.masked_faults; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2807,7 +2811,7 @@ package PCAVerification {
       * each fault is relied on.
       * By inspection:  the error detector tells the fault log itself, device to device. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::hardware_detected_faults; }
+    objective { verify reqs.hardware_detected_faults; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("StopPump.error_detector_halts",
@@ -2831,7 +2835,7 @@ package PCAVerification {
       * Proved:  the LED is commanded on exactly when the error detector's signal says that
       * hardware has failed. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::hardware_fault_indicator; }
+    objective { verify reqs.hardware_fault_indicator; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("FL.FL_correct",
@@ -2848,7 +2852,7 @@ package PCAVerification {
     doc /* Try to reach the drug reservoir, and to change the prescription, during infusion without
       * the key.  Expected:  neither is possible. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::tamper_resistant_door; }
+    objective { verify reqs.tamper_resistant_door; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2857,7 +2861,7 @@ package PCAVerification {
     doc /* Try to start infusion with the door open, and closed but unlocked.  Expected:  the pump
       * does not infuse. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::door_closed_and_locked; }
+    objective { verify reqs.door_closed_and_locked; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2866,7 +2870,7 @@ package PCAVerification {
     doc /* Inspect the hospital's key-handling procedures.  Expected:  only the attending clinician
       * has access to the key. */
     @VerificationMethod { kind = VerificationMethodKind::inspect; }
-    objective { verify PCARequirements::door_key; }
+    objective { verify reqs.door_key; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2874,7 +2878,7 @@ package PCAVerification {
   verification <'V6.5.0(4)'> verify_pump_case : PCA_VCP {
     doc /* Try to breach the case and the door.  Expected:  the case is at least as difficult. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::pump_case; }
+    objective { verify reqs.pump_case; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2885,7 +2889,7 @@ package PCAVerification {
     doc /* Inspect the material certificates of every part that contacts fluid.  Expected:  each is
       * biocompatible. */
     @VerificationMethod { kind = VerificationMethodKind::inspect; }
-    objective { verify PCARequirements::biocompatible; }
+    objective { verify reqs.biocompatible; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2894,7 +2898,7 @@ package PCAVerification {
     doc /* Clean and disinfect a used pump by its instructions.  Expected:  it is clean,
       * disinfected and undamaged. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::cleaned_and_disinfected; }
+    objective { verify reqs.cleaned_and_disinfected; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2904,7 +2908,7 @@ package PCAVerification {
   verification <'V6.7.0(1)'> verify_minimize_drug_leakage : PCA_VCP {
     doc /* Infuse a full reservoir into a container.  actualValue:  the volume that leaks. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::minimize_drug_leakage; }
+    objective { verify reqs.minimize_drug_leakage; }
     attribute :>> actualValue : iPCA_Types::DrugVolume;
     constraint :>> criterion : MaximumCriterion {
       attribute :>> upperBound : iPCA_Types::DrugVolume {
@@ -2918,7 +2922,7 @@ package PCAVerification {
     doc /* Try to operate the pump as an authorized clinician, as an unauthorized one and with no
       * badge.  Expected:  only the first can. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::clinician_authentication; }
+    objective { verify reqs.clinician_authentication; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2927,7 +2931,7 @@ package PCAVerification {
     doc /* Scan wristbands of an admitted patient and of others.  Expected:  only the first is
       * accepted. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::patient_authentication; }
+    objective { verify reqs.patient_authentication; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2936,7 +2940,7 @@ package PCAVerification {
     doc /* Scan prescriptions valid for the patient, for another patient, and forged.  Expected:
       * only the first is accepted. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::prescription_authentication; }
+    objective { verify reqs.prescription_authentication; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2944,7 +2948,7 @@ package PCAVerification {
   verification <'V7.1.0(4)'> verify_drug_library_authentication : PCA_VCP {
     doc /* Load authentic and altered drug libraries.  Expected:  only the authentic is accepted. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::drug_library_authentication; }
+    objective { verify reqs.drug_library_authentication; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2955,7 +2959,7 @@ package PCAVerification {
     doc /* Try to read patient information from the pump, its network traffic and its storage
       * without authorization.  Expected:  none can be read. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::confidentiality; }
+    objective { verify reqs.confidentiality; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2966,7 +2970,7 @@ package PCAVerification {
     doc /* Inspect the pump, and try to provision keys other than through the jack.  Expected:  the
       * jack is distinct from those of normal operation, and nothing else works. */
     @VerificationMethod { kind = (VerificationMethodKind::inspect, VerificationMethodKind::test); }
-    objective { verify PCARequirements::provisioning_jack; }
+    objective { verify reqs.provisioning_jack; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2974,7 +2978,7 @@ package PCAVerification {
   verification <'V7.3.0(2)'> verify_protected_jack : PCA_VCP {
     doc /* Inspect the pump.  Expected:  only authorized technical personnel can reach the jack. */
     @VerificationMethod { kind = VerificationMethodKind::inspect; }
-    objective { verify PCARequirements::protected_jack; }
+    objective { verify reqs.protected_jack; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2983,7 +2987,7 @@ package PCAVerification {
     doc /* Try to provision and re-provision keys through the network.  Expected:  neither is
       * possible. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::provisioning_channel_disjointness; }
+    objective { verify reqs.provisioning_channel_disjointness; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -2992,7 +2996,7 @@ package PCAVerification {
     doc /* Provision keys, and interrupt it.  Expected:  they are transferred in a single block,
       * all or none. */
     @VerificationMethod { kind = VerificationMethodKind::test; }
-    objective { verify PCARequirements::provisioning_unitarily; }
+    objective { verify reqs.provisioning_unitarily; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
   }
@@ -3005,7 +3009,7 @@ package PCAVerification {
       * Proved:  on begin_priming, Rate_Controller commands the priming rate, and on end_priming,
       * 0.  Boss_Thread sends them on the buttons, and they arrive (2026-12-29). */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::prime_pump; }
+    objective { verify reqs.prime_pump; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PowerOn.begin_priming_reaches",
@@ -3027,7 +3031,7 @@ package PCAVerification {
       * 0;  on priming_failure Alarm_Thread issues its warning and makes the fault record, which
       * it sends to the fault log. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::priming_failure_alarm; }
+    objective { verify reqs.priming_failure_alarm; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 6 [SI::s];
@@ -3056,7 +3060,7 @@ package PCAVerification {
       * warning may sound;  the flushing goes on.  After a failure before the prescription is
       * approved, the pump does not flush, though the control panel says it does. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::flush_pump; }
+    objective { verify reqs.flush_pump; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("Flushing.flush_ready",
@@ -3092,7 +3096,7 @@ package PCAVerification {
       * Limits:  the control panel's thread has no behavior, so that it displays what it is told is
       * not modeled. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::inactivity_timeout; }
+    objective { verify reqs.inactivity_timeout; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 3 [SI::min];
@@ -3127,7 +3131,7 @@ package PCAVerification {
       * By inspection:  the authorizer then displays "inactivity timeout" for 3 seconds and
       * drops the request, so that the clinician must be authenticated again. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::inactivity_timeout; }
+    objective { verify reqs.inactivity_timeout; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 3 [SI::min];
@@ -3145,7 +3149,7 @@ package PCAVerification {
       * Proved:  Power_Control sends supply_failure only when the supply's voltage is below
       * Power_Failure_Voltage (1 V, a design choice), and Alarm_Thread issues the alarm. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::power_supply_failure_alarm; }
+    objective { verify reqs.power_supply_failure_alarm; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PWC.PWC_correct",
@@ -3162,7 +3166,7 @@ package PCAVerification {
       * Alarm_Thread issues the warning.
       * By inspection:  it sends no pump rate, so the rate goes on. */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::battery_backup_warning; }
+    objective { verify reqs.battery_backup_warning; }
     attribute :>> actualValue : Boolean;
     constraint :>> criterion : ObservedCriterion;
     attribute :>> proof = ("PWC.PWC_correct",
@@ -3179,7 +3183,7 @@ package PCAVerification {
       * By inspection:  Boss_Thread displays that 1 minute after it asked for the scan, and asks the
       * scanner again;  so does Clinician_Reauthenticator (EC24). */
     @VerificationMethod { kind = (VerificationMethodKind::analyze, VerificationMethodKind::test); }
-    objective { verify PCARequirements::badge_scan_timeout; }
+    objective { verify reqs.badge_scan_timeout; }
     attribute :>> actualValue : ISQBase::DurationValue;
     constraint :>> criterion : AlarmAboveCriterion {
       attribute :>> threshold : ISQBase::DurationValue = 1 [SI::min];

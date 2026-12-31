@@ -28,8 +28,8 @@ package PCAAssurance {
    *     PCAVerification that verify it, all of them;  a fact's reference to a test, or to proof,
    *     has the cases that carry the test out, or that cite the theorems.  They say how the fact
    *     is to be shown, not that it has been:  no test has been done, and where a case's doc has a
-   *     gap in the design, the design doesn't yet support the fact (the inactivity timeout,
-   *     for example, for which it has no timer);
+   *     gap in the design, the design doesn't yet support the fact (messages from the
+   *     network, for example, which nothing sends the network's thread);
    *   - claim 2.2.E.3 has no command to resume infusion over the network, removed from the
    *     requirements (2026-12-28);
    *   - a claim whose strategy rests on facts citing requirements requires them, so it holds
@@ -70,6 +70,10 @@ package PCAAssurance {
 
     subject pump : iPCA_Medical_Device::'PCA_Pump_System.i';
     ref part context : iPCA_Context::'Open_PCA_Context.i' :> environment;
+    ref requirement reqs : PCARequirements::Open_PCA_Pump_Requirements {
+      doc /* the pump's requirements, which the claims require and the references cite */
+      subject :>> pump = 'Open PCA Pump Assurance Case'::pump;
+    }
 
     item 'An argument that Kansas State University\'s Open PCA Pump design is both acceptably safe and effective' : Information :> information {
       doc
@@ -495,7 +499,7 @@ package PCAAssurance {
        * of medical devices used by US Food and Drug Administration to determine approval.
        */
 
-      require PCARequirements::g0_safe_pain_relief;
+      require reqs.g0_safe_pain_relief;
 
       #Strategy 'Strategy 0: Argue for safety and effectiveness separately, but coordinated' :> strategies {
         requirement 'Rationale 0: No medical device can be completely safety; its benefit must justify its risk' : Rationale :> rationale {
@@ -564,7 +568,7 @@ package PCAAssurance {
                    * Background (normal) rate of infusion.
                    */
 
-                  require PCARequirements::basal_flow_rate;
+                  require reqs.basal_flow_rate;
 
                   #Strategy <'S1.1.2'> 'Strategy 1.1.2: Trace to Requirement and System Feature Test' :> strategies {
                     requirement <'R1.1.2'> 'Rationale 1.1.2: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
@@ -578,7 +582,7 @@ package PCAAssurance {
 
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
-                          PCARequirements::basal_flow_rate,
+                          reqs.basal_flow_rate,
                           PCAVerification::verify_basal_flow_rate);
                       }
                     }
@@ -594,7 +598,7 @@ package PCAAssurance {
                    * we're arguing that it performs its normal function.
                    */
 
-                  require PCARequirements::patient_requested_bolus;
+                  require reqs.patient_requested_bolus;
 
                   #Strategy <'S1.1.3'> 'Strategy 1.1.3: Trace to Requirement and System Feature Test' :> strategies {
                     requirement <'R1.1.3'> 'Rationale 1.1.3: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
@@ -608,7 +612,7 @@ package PCAAssurance {
 
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
-                          PCARequirements::patient_requested_bolus,
+                          reqs.patient_requested_bolus,
                           PCAVerification::verify_patient_requested_bolus,
                           PCAVerification::verify_patient_requested_bolus_maximum);
                       }
@@ -619,7 +623,7 @@ package PCAAssurance {
                   }
                 }
                 requirement <'C1.1.4'> 'Claim 1.1.4: Clinician may command VTBI to be infused over a specified period of time' : Claim :> premises {
-                  require PCARequirements::clinician_requested_bolus;
+                  require reqs.clinician_requested_bolus;
 
                   #Strategy <'S1.1.4'> 'Strategy 1.1.4: Trace to Requirement and System Feature Test' :> strategies {
                     requirement <'R1.1.4'> 'Rationale 1.1.4: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
@@ -633,7 +637,7 @@ package PCAAssurance {
 
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
-                          PCARequirements::clinician_requested_bolus,
+                          reqs.clinician_requested_bolus,
                           PCAVerification::verify_clinician_requested_bolus,
                           PCAVerification::verify_clinician_requested_bolus_maximum);
                       }
@@ -644,7 +648,7 @@ package PCAAssurance {
                   }
                 }
                 requirement <'C1.1.5'> 'Claim 1.1.5: Pressing Stop Button stops pumping' : Claim :> premises {
-                  require PCARequirements::stop_infusion;
+                  require reqs.stop_infusion;
 
                   #Strategy <'S1.1.5'> 'Strategy 1.1.5: Trace to Requirement and System Feature Test' :> strategies {
                     requirement <'R1.1.5'> 'Rationale 1.1.5: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
@@ -658,7 +662,7 @@ package PCAAssurance {
 
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
-                          PCARequirements::stop_infusion,
+                          reqs.stop_infusion,
                           PCAVerification::verify_stop_infusion);
                       }
                     }
@@ -673,9 +677,9 @@ package PCAAssurance {
                    * as specified in Table XX of the Requirements
                    */
 
-                  require PCARequirements::alarm_stops_patient_requested_bolus;
-                  require PCARequirements::alarm_halts_clinician_requested_bolus;
-                  require PCARequirements::alarm_stops_basal_rate;
+                  require reqs.alarm_stops_patient_requested_bolus;
+                  require reqs.alarm_halts_clinician_requested_bolus;
+                  require reqs.alarm_stops_basal_rate;
 
                   #Strategy <'S1.1.6'> 'Strategy 1.1.6: Trace to Requirement and System Feature Test' :> strategies {
                     requirement <'R1.1.6'> 'Rationale 1.1.6: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
@@ -689,7 +693,7 @@ package PCAAssurance {
 
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
-                          PCARequirements::alarm_stops_patient_requested_bolus,
+                          reqs.alarm_stops_patient_requested_bolus,
                           PCAVerification::verify_alarm_stops_patient_requested_bolus);
                       }
                       item 'Requirement R4.3.0(4): alarm_halts_clinician_requested_bolus' : Reference :> evidence {
@@ -701,7 +705,7 @@ package PCAAssurance {
 
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
-                          PCARequirements::alarm_halts_clinician_requested_bolus,
+                          reqs.alarm_halts_clinician_requested_bolus,
                           PCAVerification::verify_alarm_halts_clinician_requested_bolus);
                       }
                       item 'Requirement R4.1.0(4): alarm_stops_basal_rate' : Reference :> evidence {
@@ -713,7 +717,7 @@ package PCAAssurance {
 
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
-                          PCARequirements::alarm_stops_basal_rate,
+                          reqs.alarm_stops_basal_rate,
                           PCAVerification::verify_alarm_stops_basal_rate);
                       }
                     }
@@ -728,9 +732,9 @@ package PCAAssurance {
                    * as specified in Table XX of the Requirements
                    */
 
-                  require PCARequirements::alarm_stops_patient_requested_bolus;
-                  require PCARequirements::alarm_halts_clinician_requested_bolus;
-                  require PCARequirements::alarm_stops_basal_rate;
+                  require reqs.alarm_stops_patient_requested_bolus;
+                  require reqs.alarm_halts_clinician_requested_bolus;
+                  require reqs.alarm_stops_basal_rate;
 
                   #Strategy <'S1.1.7'> 'Strategy 1.1.7: Trace to Requirement and System Feature Test' :> strategies {
                     requirement <'R1.1.7'> 'Rationale 1.1.7: SFT is direct confirmation of behavior defined in requirment' : Rationale :> rationale;
@@ -744,7 +748,7 @@ package PCAAssurance {
 
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
-                          PCARequirements::alarm_stops_patient_requested_bolus,
+                          reqs.alarm_stops_patient_requested_bolus,
                           PCAVerification::verify_alarm_stops_patient_requested_bolus);
                       }
                       item 'Requirement R4.3.0(4): alarm_halts_clinician_requested_bolus' : Reference :> evidence {
@@ -756,7 +760,7 @@ package PCAAssurance {
 
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
-                          PCARequirements::alarm_halts_clinician_requested_bolus,
+                          reqs.alarm_halts_clinician_requested_bolus,
                           PCAVerification::verify_alarm_halts_clinician_requested_bolus);
                       }
                       item 'Requirement R4.1.0(4): alarm_stops_basal_rate' : Reference :> evidence {
@@ -768,7 +772,7 @@ package PCAAssurance {
 
                         :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                         ref :>> artifacts = (
-                          PCARequirements::alarm_stops_basal_rate,
+                          reqs.alarm_stops_basal_rate,
                           PCAVerification::verify_alarm_stops_basal_rate);
                       }
                     }
@@ -936,7 +940,7 @@ package PCAAssurance {
                           }
                         }
                         requirement <'C2.2.A.1.1'> 'Claim 2.2.A.1.1: Pump stopped when Internal air in line is detected' : Claim :> premises {
-                          require PCARequirements::detect_air_in_line_embolism;
+                          require reqs.detect_air_in_line_embolism;
 
                           #Strategy <'S2.2.A.1.1'> 'Strategy 2.2.A.1.1: Stopping pump prevents air in line from entering patient' :> strategies {
                             requirement 'Trace mitigation to requirements, architecture, and verification artifacts' : Rationale :> rationale;
@@ -950,7 +954,7 @@ package PCAAssurance {
 
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::detect_air_in_line_embolism,
+                                  reqs.detect_air_in_line_embolism,
                                   PCAVerification::verify_detect_air_in_line_embolism);
                               }
                             }
@@ -1018,8 +1022,8 @@ package PCAAssurance {
                       #Strategy <'S2.2.A.2'> 'Strategy 2.2.A.2: Detect occlusion; stop pump' :> strategies {
                         requirement 'Stopping pump upon occlusion is safe' : Rationale :> rationale;
                         requirement <'C2.2.A.2.1'> 'Claim 2.2.A.2.1: Occlusion is detected by up- and down-stream monitors' : Claim :> premises {
-                          require PCARequirements::detect_upstream_occlusion;
-                          require PCARequirements::detect_downstream_occlusion;
+                          require reqs.detect_upstream_occlusion;
+                          require reqs.detect_downstream_occlusion;
 
                           #Strategy 'Occluison is detected' :> strategies {
                             requirement 'Trace mitigation to requirements, architecture, and verification artifacts' : Rationale :> rationale;
@@ -1027,13 +1031,13 @@ package PCAAssurance {
                               item 'Requirement R5.1.0(3): detect_upstream_occlusion' : Reference :> evidence {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::detect_upstream_occlusion,
+                                  reqs.detect_upstream_occlusion,
                                   PCAVerification::verify_detect_upstream_occlusion);
                               }
                               item 'Requirement R5.1.0(2): detect_downstream_occlusion' : Reference :> evidence {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::detect_downstream_occlusion,
+                                  reqs.detect_downstream_occlusion,
                                   PCAVerification::verify_detect_downstream_occlusion);
                               }
                             }
@@ -1079,9 +1083,9 @@ package PCAAssurance {
                           }
                         }
                         requirement <'C2.2.A.2.2'> 'Claim 2.2.A.2.2: Pump stops' : Claim :> premises {
-                          require PCARequirements::upstream_occlusion_alarm;
-                          require PCARequirements::downstream_occlusion_alarm;
-                          require PCARequirements::alarm_pump_rate;
+                          require reqs.upstream_occlusion_alarm;
+                          require reqs.downstream_occlusion_alarm;
+                          require reqs.alarm_pump_rate;
 
                           #Strategy <'S2.2.A.2.2'> 'Strategy 2.2.A.2.2: Pump stops when commanded to do so' :> strategies {
                             requirement 'Trace mitigation to requirements, architecture, and verification artifacts' : Rationale :> rationale;
@@ -1089,19 +1093,19 @@ package PCAAssurance {
                               item 'Requirement R6.2.0(4): upstream_occlusion_alarm' : Reference :> evidence {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::upstream_occlusion_alarm,
+                                  reqs.upstream_occlusion_alarm,
                                   PCAVerification::verify_upstream_occlusion_alarm);
                               }
                               item 'Requirement R6.2.0(5): downstream_occlusion_alarm' : Reference :> evidence {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::downstream_occlusion_alarm,
+                                  reqs.downstream_occlusion_alarm,
                                   PCAVerification::verify_downstream_occlusion_alarm);
                               }
                               item 'Requirement R5.4.1(2): alarm_pump_rate' : Reference :> evidence {
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::alarm_pump_rate,
+                                  reqs.alarm_pump_rate,
                                   PCAVerification::verify_alarm_pump_rate);
                                 comment
                                 /*
@@ -1166,9 +1170,9 @@ package PCAAssurance {
                        * pump, but instead regulate gravity-fed flow.
                        */
 
-                      require PCARequirements::basal_over_infusion_alarm;
-                      require PCARequirements::bolus_over_infusion_alarm;
-                      require PCARequirements::square_bolus_over_infusion_alarm;
+                      require reqs.basal_over_infusion_alarm;
+                      require reqs.bolus_over_infusion_alarm;
+                      require reqs.square_bolus_over_infusion_alarm;
 
                       #Strategy <'S2.2.A.3'> 'Strategy 2.2.A.3: Show pump is incapable of free-flow' :> strategies {
                         requirement 'Rely on mechanical design of pumping mechanism' : Rationale :> rationale;
@@ -1182,21 +1186,21 @@ package PCAAssurance {
                           item 'Requirement R5.4.0(2): basal_over_infusion_alarm' : Reference :> evidence {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::basal_over_infusion_alarm,
+                              reqs.basal_over_infusion_alarm,
                               PCAVerification::verify_basal_over_infusion_alarm,
                               PCAVerification::verify_basal_over_infusion_alarm_immediate);
                           }
                           item 'Requirement R5.4.0(4): bolus_over_infusion_alarm' : Reference :> evidence {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::bolus_over_infusion_alarm,
+                              reqs.bolus_over_infusion_alarm,
                               PCAVerification::verify_bolus_over_infusion_alarm,
                               PCAVerification::verify_bolus_over_infusion_alarm_immediate);
                           }
                           item 'Requirement R5.4.0(6): square_bolus_over_infusion_alarm' : Reference :> evidence {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::square_bolus_over_infusion_alarm,
+                              reqs.square_bolus_over_infusion_alarm,
                               PCAVerification::verify_square_bolus_over_infusion_alarm,
                               PCAVerification::verify_square_bolus_over_infusion_alarm_immediate);
                           }
@@ -1233,8 +1237,8 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.A.4'> 'Claim 2.2.A.4: Reverse flow hazard has been mitigated' : Claim :> premises {
-                      require PCARequirements::reverse_flow;
-                      require PCARequirements::continuous_reverse_delivery;
+                      require reqs.reverse_flow;
+                      require reqs.continuous_reverse_delivery;
 
                       #Strategy <'S2.2.A.4'> 'Strategy 2.2.A.4: Show pump is incapable of reverse flow' :> strategies {
                         requirement 'Rely on mechanical design of pumping mechanism' : Rationale :> rationale;
@@ -1242,13 +1246,13 @@ package PCAAssurance {
                           item 'Requirement R5.2.0(3): reverse_flow' : Reference :> evidence {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::reverse_flow,
+                              reqs.reverse_flow,
                               PCAVerification::verify_reverse_flow);
                           }
                           item 'Requirement R6.2.0(2): continuous_reverse_delivery' : Reference :> evidence {
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::continuous_reverse_delivery,
+                              reqs.continuous_reverse_delivery,
                               PCAVerification::verify_continuous_reverse_delivery);
                           }
                         }
@@ -1289,7 +1293,7 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.A.5'> 'Claim 2.2.A.5: Too many user boluses hazard has been mitigated' : Claim :> premises {
-                      require PCARequirements::minimum_time_between_patient_requested_bolus;
+                      require reqs.minimum_time_between_patient_requested_bolus;
 
                       #Strategy <'S2.2.A.5'> 'Strategy 2.2.A.5: Show minimum time between patient-requested boluses' :> strategies {
                         requirement <'R2.2.A.5'> 'Rationale 2.2.A.5: Enforcing minimum time between boluses prevents too many user boluses' : Rationale :> rationale;
@@ -1304,7 +1308,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::minimum_time_between_patient_requested_bolus,
+                              reqs.minimum_time_between_patient_requested_bolus,
                               PCAVerification::verify_minimum_time_between_patient_requested_bolus);
                           }
                           item 'Architecture: PCA_Operation_Threads::Patient_Bolus_Checker.imp' : Reference :> evidence {
@@ -1327,12 +1331,12 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.A.6'> 'Claim 2.2.A.6: Uneven delivery hazard has been mitigated' : Claim :> premises {
-                      require PCARequirements::basal_over_infusion_alarm;
-                      require PCARequirements::basal_under_infusion_warning;
-                      require PCARequirements::bolus_over_infusion_alarm;
-                      require PCARequirements::bolus_under_infusion_warning;
-                      require PCARequirements::square_bolus_over_infusion_alarm;
-                      require PCARequirements::square_bolus_under_infusion_warning;
+                      require reqs.basal_over_infusion_alarm;
+                      require reqs.basal_under_infusion_warning;
+                      require reqs.bolus_over_infusion_alarm;
+                      require reqs.bolus_under_infusion_warning;
+                      require reqs.square_bolus_over_infusion_alarm;
+                      require reqs.square_bolus_under_infusion_warning;
 
                       #Strategy <'S2.2.A.6'> 'Strategy 2.2.A.6: Measure drug flow and alarm if measurement differs from intended pump rate by more than allowed tolerance' :> strategies {
                         requirement <'R2.2.A.6'> 'Rationale 2.2.A.6: Alarming when upon uneven delivery stops flow and hails clinician' : Rationale :> rationale;
@@ -1346,7 +1350,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::basal_over_infusion_alarm,
+                              reqs.basal_over_infusion_alarm,
                               PCAVerification::verify_basal_over_infusion_alarm,
                               PCAVerification::verify_basal_over_infusion_alarm_immediate);
                           }
@@ -1359,7 +1363,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::basal_under_infusion_warning,
+                              reqs.basal_under_infusion_warning,
                               PCAVerification::verify_basal_under_infusion_warning,
                               PCAVerification::verify_basal_under_infusion_warning_immediate);
                           }
@@ -1372,7 +1376,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::bolus_over_infusion_alarm,
+                              reqs.bolus_over_infusion_alarm,
                               PCAVerification::verify_bolus_over_infusion_alarm,
                               PCAVerification::verify_bolus_over_infusion_alarm_immediate);
                           }
@@ -1385,7 +1389,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::bolus_under_infusion_warning,
+                              reqs.bolus_under_infusion_warning,
                               PCAVerification::verify_bolus_under_infusion_warning,
                               PCAVerification::verify_bolus_under_infusion_warning_immediate);
                           }
@@ -1398,7 +1402,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::square_bolus_over_infusion_alarm,
+                              reqs.square_bolus_over_infusion_alarm,
                               PCAVerification::verify_square_bolus_over_infusion_alarm,
                               PCAVerification::verify_square_bolus_over_infusion_alarm_immediate);
                           }
@@ -1412,7 +1416,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::square_bolus_under_infusion_warning,
+                              reqs.square_bolus_under_infusion_warning,
                               PCAVerification::verify_square_bolus_under_infusion_warning,
                               PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
                           }
@@ -1446,7 +1450,7 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.A.7'> 'Claim 2.2.A.7: Drug leakage hazard has been mitigated' : Claim :> premises {
-                      require PCARequirements::minimize_drug_leakage;
+                      require reqs.minimize_drug_leakage;
 
                       #Strategy <'S2.2.A.7'> 'Strategy 2.2.A.7: Argue drug leakage minimized by competent mechanical engineering' :> strategies {
                         requirement <'R2.2.A.7'> 'Rationale 2.2.A.7: Mechanical engineers should be able to design pumps that don\'t leak by now' : Rationale :> rationale;
@@ -1460,19 +1464,19 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::minimize_drug_leakage,
+                              reqs.minimize_drug_leakage,
                               PCAVerification::verify_minimize_drug_leakage);
                           }
                         }
                       }
                     }
                     requirement <'C2.2.A.8'> 'Claim 2.2.A.8: Incorrect flow rate hazard has been mitigated' : Claim :> premises {
-                      require PCARequirements::basal_over_infusion_alarm;
-                      require PCARequirements::basal_under_infusion_warning;
-                      require PCARequirements::bolus_over_infusion_alarm;
-                      require PCARequirements::bolus_under_infusion_warning;
-                      require PCARequirements::square_bolus_over_infusion_alarm;
-                      require PCARequirements::square_bolus_under_infusion_warning;
+                      require reqs.basal_over_infusion_alarm;
+                      require reqs.basal_under_infusion_warning;
+                      require reqs.bolus_over_infusion_alarm;
+                      require reqs.bolus_under_infusion_warning;
+                      require reqs.square_bolus_over_infusion_alarm;
+                      require reqs.square_bolus_under_infusion_warning;
 
                       #Strategy <'S2.2.A.8'> 'Strategy 2.2.A.8: Measure drug flow and alarm if measurement differs from intended pump rate by more than allowed tolerance' :> strategies {
                         requirement <'R2.2.A.8'> 'Rationale 2.2.A.8: Alarming when upon uneven delivery stops flow and hails clinician' : Rationale :> rationale;
@@ -1486,7 +1490,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::basal_over_infusion_alarm,
+                              reqs.basal_over_infusion_alarm,
                               PCAVerification::verify_basal_over_infusion_alarm,
                               PCAVerification::verify_basal_over_infusion_alarm_immediate);
                           }
@@ -1499,7 +1503,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::basal_under_infusion_warning,
+                              reqs.basal_under_infusion_warning,
                               PCAVerification::verify_basal_under_infusion_warning,
                               PCAVerification::verify_basal_under_infusion_warning_immediate);
                           }
@@ -1512,7 +1516,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::bolus_over_infusion_alarm,
+                              reqs.bolus_over_infusion_alarm,
                               PCAVerification::verify_bolus_over_infusion_alarm,
                               PCAVerification::verify_bolus_over_infusion_alarm_immediate);
                           }
@@ -1525,7 +1529,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::bolus_under_infusion_warning,
+                              reqs.bolus_under_infusion_warning,
                               PCAVerification::verify_bolus_under_infusion_warning,
                               PCAVerification::verify_bolus_under_infusion_warning_immediate);
                           }
@@ -1538,7 +1542,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::square_bolus_over_infusion_alarm,
+                              reqs.square_bolus_over_infusion_alarm,
                               PCAVerification::verify_square_bolus_over_infusion_alarm,
                               PCAVerification::verify_square_bolus_over_infusion_alarm_immediate);
                           }
@@ -1552,7 +1556,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::square_bolus_under_infusion_warning,
+                              reqs.square_bolus_under_infusion_warning,
                               PCAVerification::verify_square_bolus_under_infusion_warning,
                               PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
                           }
@@ -1612,11 +1616,11 @@ package PCAAssurance {
                        * Temperature /Humidity/ Air pressure too high or too low
                        */
 
-                      require PCARequirements::temperature_range;
-                      require PCARequirements::labeling;
-                      require PCARequirements::atmospheric_pressure;
-                      require PCARequirements::relative_humidity;
-                      require PCARequirements::splashing;
+                      require reqs.temperature_range;
+                      require reqs.labeling;
+                      require reqs.atmospheric_pressure;
+                      require reqs.relative_humidity;
+                      require reqs.splashing;
 
                       #Strategy <'S2.2.B.1'> 'Strategy 2.2.B.1: Restrict operation to safe environments' :> strategies {
                         requirement <'R2.2.B.1'> 'Rationale 2.2.B.1: Restricting to environments for which the device was designed mitigates environmental effects' : Rationale :> rationale;
@@ -1630,7 +1634,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::temperature_range,
+                              reqs.temperature_range,
                               PCAVerification::verify_temperature_range_low,
                               PCAVerification::verify_temperature_range_high);
                           }
@@ -1642,7 +1646,7 @@ package PCAAssurance {
                              */
 
                             :>> location = "PCARequirements.sysml";
-                            ref :>> artifacts = PCARequirements::labeling;
+                            ref :>> artifacts = reqs.labeling;
                           }
                         }
                         requirement 'Restricted Atmospheric Pressure' : Fact :> premises {
@@ -1655,7 +1659,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::atmospheric_pressure,
+                              reqs.atmospheric_pressure,
                               PCAVerification::verify_atmospheric_pressure_low,
                               PCAVerification::verify_atmospheric_pressure_high);
                           }
@@ -1667,7 +1671,7 @@ package PCAAssurance {
                              */
 
                             :>> location = "PCARequirements.sysml";
-                            ref :>> artifacts = PCARequirements::labeling;
+                            ref :>> artifacts = reqs.labeling;
                           }
                         }
                         requirement 'Restricted Relative Humidity' : Fact :> premises {
@@ -1680,7 +1684,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::relative_humidity,
+                              reqs.relative_humidity,
                               PCAVerification::verify_relative_humidity_low,
                               PCAVerification::verify_relative_humidity_high);
                           }
@@ -1692,7 +1696,7 @@ package PCAAssurance {
                              */
 
                             :>> location = "PCARequirements.sysml";
-                            ref :>> artifacts = PCARequirements::labeling;
+                            ref :>> artifacts = reqs.labeling;
                           }
                         }
                         requirement 'Splashing Resistance' : Fact :> premises {
@@ -1705,7 +1709,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::splashing,
+                              reqs.splashing,
                               PCAVerification::verify_splashing);
                           }
                           item 'Requirement: labeling' : Reference :> evidence {
@@ -1716,7 +1720,7 @@ package PCAAssurance {
                              */
 
                             :>> location = "PCARequirements.sysml";
-                            ref :>> artifacts = PCARequirements::labeling;
+                            ref :>> artifacts = reqs.labeling;
                           }
                         }
                       }
@@ -1741,7 +1745,7 @@ package PCAAssurance {
                        * Contamination due to spillage / exposure to toxins
                        */
 
-                      require PCARequirements::component_failure;
+                      require reqs.component_failure;
 
                       #Strategy <'S2.2.B.2'> 'Strategy 2.2.B.2: Don\'t expose to hazardous subtances, limit battery leakage' :> strategies {
                         requirement <'R2.2.B.2'> 'Rationale 2.2.B.2: Prevent exposure and limiting battery leakage mitigates hazardous subtances' : Rationale :> rationale;
@@ -1755,7 +1759,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::component_failure,
+                              reqs.component_failure,
                               PCAVerification::verify_component_failure);
                           }
                         }
@@ -1786,7 +1790,7 @@ package PCAAssurance {
                            * Authentication of Clinician
                            */
 
-                          require PCARequirements::prescription_authentication;
+                          require reqs.prescription_authentication;
 
                           #Strategy <'S2.2.B.3.1'> 'Strategy 2.2.B.3.1: Pump setting can only be read from authenticated prescription on drug container label' :> strategies {
                             requirement <'R2.2.B.3.1'> 'Rationale 2.2.B.3.1: Can\'t tamper what can\'t be changed' : Rationale :> rationale;
@@ -1800,7 +1804,7 @@ package PCAAssurance {
 
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::prescription_authentication,
+                                  reqs.prescription_authentication,
                                   PCAVerification::verify_prescription_authentication);
                               }
                               item 'Architecture: PCA_Security::Security' : Reference :> evidence {
@@ -1828,8 +1832,8 @@ package PCAAssurance {
                            * Lock must be hard to pick too
                            */
 
-                          require PCARequirements::tamper_resistant_door;
-                          require PCARequirements::pump_case;
+                          require reqs.tamper_resistant_door;
+                          require reqs.pump_case;
 
                           #Strategy <'S2.2.B.3.2'> 'Strategy 2.2.B.3.2: Argue strong lock and case mitigates breakage' :> strategies {
                             requirement <'R2.2.B.3.2'> 'Rationale 2.2.B.3.2: Strong lock and case is hard to break' : Rationale :> rationale;
@@ -1843,7 +1847,7 @@ package PCAAssurance {
 
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::tamper_resistant_door,
+                                  reqs.tamper_resistant_door,
                                   PCAVerification::verify_tamper_resistant_door);
                               }
                               item 'Requirement R6.5.0(4): pump_case' : Reference :> evidence {
@@ -1855,15 +1859,15 @@ package PCAAssurance {
 
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::pump_case,
+                                  reqs.pump_case,
                                   PCAVerification::verify_pump_case);
                               }
                             }
                           }
                         }
                         requirement <'C2.2.B.3.3'> 'Claim 2.2.B.3.3: Panel/door opened during insfusion mitigated by strong lock and case' : Claim :> premises {
-                          require PCARequirements::tamper_resistant_door;
-                          require PCARequirements::pump_case;
+                          require reqs.tamper_resistant_door;
+                          require reqs.pump_case;
 
                           #Strategy <'S2.2.B.3.3'> 'Strategy 2.2.B.3.3: Argue strong lock and case mitigates door opening' :> strategies {
                             requirement <'R2.2.B.3.3'> 'Rationale 2.2.B.3.3: Strong lock and case makes door hard to open inappropriately' : Rationale :> rationale;
@@ -1877,7 +1881,7 @@ package PCAAssurance {
 
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::tamper_resistant_door,
+                                  reqs.tamper_resistant_door,
                                   PCAVerification::verify_tamper_resistant_door);
                               }
                               item 'Requirement R6.5.0(4): pump_case' : Reference :> evidence {
@@ -1889,7 +1893,7 @@ package PCAAssurance {
 
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::pump_case,
+                                  reqs.pump_case,
                                   PCAVerification::verify_pump_case);
                               }
                             }
@@ -1901,8 +1905,8 @@ package PCAAssurance {
                            * Trace to use case and architecture
                            */
 
-                          require PCARequirements::door_closed_and_locked;
-                          require PCARequirements::open_door_alarm;
+                          require reqs.door_closed_and_locked;
+                          require reqs.open_door_alarm;
 
                           #Strategy <'S2.2.B.3.4'> 'Strategy 2.2.B.3.4: Argue that requiring the door to be closed makes tampering difficult' :> strategies {
                             requirement <'R2.2.B.3.4'> 'Rationale 2.2.B.3.4: Temperis is difficult when the door is closed' : Rationale :> rationale;
@@ -1916,7 +1920,7 @@ package PCAAssurance {
 
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::door_closed_and_locked,
+                                  reqs.door_closed_and_locked,
                                   PCAVerification::verify_door_closed_and_locked);
                               }
                             }
@@ -1930,7 +1934,7 @@ package PCAAssurance {
 
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::open_door_alarm,
+                                  reqs.open_door_alarm,
                                   PCAVerification::verify_open_door_alarm);
                               }
                             }
@@ -1947,7 +1951,7 @@ package PCAAssurance {
                            * This should be added to the requirements
                            */
 
-                          require PCARequirements::electromagnetically_compatible;
+                          require reqs.electromagnetically_compatible;
 
                           #Strategy <'S2.2.B.4.1'> 'Strategy 2.2.B.4.1: Argue shielding mitigates electrical interference' :> strategies {
                             requirement <'R2.2.B.4.1'> 'Rationale 2.2.B.4.1: Shielding mitigates electrical interference' : Rationale :> rationale;
@@ -1968,14 +1972,14 @@ package PCAAssurance {
 
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::electromagnetically_compatible,
+                                  reqs.electromagnetically_compatible,
                                   PCAVerification::verify_electromagnetically_compatible);
                               }
                             }
                           }
                         }
                         requirement <'C2.2.B.4.2'> 'Claim 2.2.B.4.2: Electrostatic discharge mitigated by touch-screen and case design' : Claim :> premises {
-                          require PCARequirements::electrostatic_discharge;
+                          require reqs.electrostatic_discharge;
 
                           #Strategy <'S2.2.B.4.2'> 'Strategy 2.2.B.4.2: Argue reducing effects of electrostatic discharge mitigate interference' :> strategies {
                             requirement <'R2.2.B.4.2'> 'Rationale 2.2.B.4.2: Reducing effects of electrostatic discharge mitigate interference' : Rationale :> rationale;
@@ -1989,14 +1993,14 @@ package PCAAssurance {
 
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::electrostatic_discharge,
+                                  reqs.electrostatic_discharge,
                                   PCAVerification::verify_electrostatic_discharge);
                               }
                             }
                           }
                         }
                         requirement <'C2.2.B.4.3'> 'Claim 2.2.B.4.3: Interference from power mitigated by ferrite filter' : Claim :> premises {
-                          require PCARequirements::filter_power_interference;
+                          require reqs.filter_power_interference;
 
                           #Strategy <'S2.2.B.4.3'> 'Strategy 2.2.B.4.3: Argue reducing interference from power mitigates interference' :> strategies {
                             requirement <'R2.2.B.4.3'> 'Rationale 2.2.B.4.3: Reducing interference from power mitigates interference' : Rationale :> rationale;
@@ -2010,7 +2014,7 @@ package PCAAssurance {
 
                                 :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                                 ref :>> artifacts = (
-                                  PCARequirements::filter_power_interference,
+                                  reqs.filter_power_interference,
                                   PCAVerification::verify_filter_power_interference);
                               }
                             }
@@ -2034,7 +2038,7 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.C.1'> 'Claim 2.2.C.1: Power supply overheating mitigated by shutting down if temperature gets too high' : Claim :> premises {
-                      require PCARequirements::battery_backup;
+                      require reqs.battery_backup;
 
                       #Strategy <'S2.2.C.1'> 'Strategy 2.2.C.1: No power supply overheating detection' :> strategies {
                         requirement <'R2.2.C.1'> 'Rationale 2.2.C.1: Let it fail and switch to battery backup' : Rationale :> rationale;
@@ -2048,7 +2052,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::battery_backup,
+                              reqs.battery_backup,
                               PCAVerification::verify_battery_backup,
                               PCAVerification::verify_battery_backup_design);
                           }
@@ -2066,8 +2070,8 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.C.2'> 'Claim 2.2.C.2: Backup Battery Charge Fault Mitigated by Detection and Reporting' : Claim :> premises {
-                      require PCARequirements::low_battery_warning;
-                      require PCARequirements::battery_failure_alarm;
+                      require reqs.low_battery_warning;
+                      require reqs.battery_failure_alarm;
 
                       #Strategy <'S2.2.C.2'> 'Strategy 2.2.C.2: Detect and report battery failure and low battery voltage' :> strategies {
                         requirement <'R2.2.C.2'> 'Rationale 2.2.C.2: Detecting and reporting battery problems mitigates their effect' : Rationale :> rationale;
@@ -2081,7 +2085,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::low_battery_warning,
+                              reqs.low_battery_warning,
                               PCAVerification::verify_low_battery_warning,
                               PCAVerification::verify_low_battery_warning_design);
                           }
@@ -2094,7 +2098,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::battery_failure_alarm,
+                              reqs.battery_failure_alarm,
                               PCAVerification::verify_battery_failure_alarm);
                           }
                           item 'Architecture: PCA_Power::power_control.imp' : Reference :> evidence {
@@ -2111,7 +2115,7 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.C.3'> 'Claim 2.2.C.3: Supply voltage error mitiagetd by monitoring and reporting' : Claim :> premises {
-                      require PCARequirements::voltage_out_of_range_warning;
+                      require reqs.voltage_out_of_range_warning;
 
                       #Strategy <'S2.2.C.3'> 'Strategy 2.2.C.3: Detect and report power supply voltage out-of-range' :> strategies {
                         requirement <'R2.2.C.3'> 'Rationale 2.2.C.3: Detecting and reporting power supply voltage out-of-range mitigates their effect' : Rationale :> rationale;
@@ -2125,7 +2129,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::voltage_out_of_range_warning,
+                              reqs.voltage_out_of_range_warning,
                               PCAVerification::verify_voltage_out_of_range_warning);
                           }
                           item 'Architecture: PCA_Power::power_control.imp' : Reference :> evidence {
@@ -2142,7 +2146,7 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.C.4'> 'Claim 2.2.C.4: Battery failure mitigated by detection and reporting' : Claim :> premises {
-                      require PCARequirements::battery_failure_alarm;
+                      require reqs.battery_failure_alarm;
 
                       #Strategy <'S2.2.C.4'> 'Strategy 2.2.C.4: Detect and report battery failure' :> strategies {
                         requirement <'R2.2.C.4'> 'Rationale 2.2.C.4: Detecting and reporting battery failures mitigates their effect' : Rationale :> rationale;
@@ -2156,7 +2160,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::battery_failure_alarm,
+                              reqs.battery_failure_alarm,
                               PCAVerification::verify_battery_failure_alarm);
                           }
                           item 'Architecture: PCA_Power::power_control.imp' : Reference :> evidence {
@@ -2173,7 +2177,7 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.C.5'> 'Claim 2.2.C.5: Leakage current mitigated by isolating mains power' : Claim :> premises {
-                      require PCARequirements::leakage_current;
+                      require reqs.leakage_current;
 
                       #Strategy <'S2.2.C.5'> 'Strategy 2.2.C.5: Limit leakage current' :> strategies {
                         requirement <'R2.2.C.5'> 'Rationale 2.2.C.5: Limiting leakeage current mitigates its hazard' : Rationale :> rationale;
@@ -2187,14 +2191,14 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::leakage_current,
+                              reqs.leakage_current,
                               PCAVerification::verify_leakage_current);
                           }
                         }
                       }
                     }
                     requirement <'C2.2.C.6'> 'Claim 2.2.C.6: Power supply circuit failure mitigated by detection and shut off' : Claim :> premises {
-                      require PCARequirements::battery_backup;
+                      require reqs.battery_backup;
 
                       #Strategy <'S2.2.C.6'> 'Strategy 2.2.C.6: No power supply circuit failure detection' :> strategies {
                         requirement <'R2.2.C.6'> 'Rationale 2.2.C.6: Let it fail and switch to battery backup' : Rationale :> rationale;
@@ -2208,7 +2212,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::battery_backup,
+                              reqs.battery_backup,
                               PCAVerification::verify_battery_backup,
                               PCAVerification::verify_battery_backup_design);
                           }
@@ -2233,7 +2237,7 @@ package PCAAssurance {
                        * Cite FCC limits on commercial site emissions
                        */
 
-                      require PCARequirements::electromagnetically_compatible;
+                      require reqs.electromagnetically_compatible;
 
                       #Strategy <'S2.2.C.7'> 'Strategy 2.2.C.7: Argue shielding mitigates electrical interference' :> strategies {
                         requirement <'R2.2.C.7'> 'Rationale 2.2.C.7: Shielding mitigates electrical interference' : Rationale :> rationale;
@@ -2254,7 +2258,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::electromagnetically_compatible,
+                              reqs.electromagnetically_compatible,
                               PCAVerification::verify_electromagnetically_compatible);
                           }
                         }
@@ -2290,7 +2294,7 @@ package PCAAssurance {
                        * Reliability specification not met
                        */
 
-                      require PCARequirements::safety_architecture;
+                      require reqs.safety_architecture;
 
                       #Strategy <'S2.2.D.1'> 'Strategy 2.2.D.1: Argue that separate safety architecture detects and mitigates faults in operation' :> strategies {
                         requirement <'R2.2.D.1'> 'Rationale 2.2.D.1: Separate safety architecture detects and mitigates faults in operation' : Rationale :> rationale;
@@ -2304,7 +2308,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::safety_architecture,
+                              reqs.safety_architecture,
                               PCAVerification::verify_safety_architecture);
                           }
                           item 'Architecture: PCA_Safety::safety.imp' : Reference :> evidence {
@@ -2320,7 +2324,7 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.D.2'> 'Claim 2.2.D.2: Network error mitigated by switching to stand-alone mode' : Claim :> premises {
-                      require PCARequirements::stand_alone;
+                      require reqs.stand_alone;
 
                       #Strategy <'S2.2.D.2'> 'Strategy 2.2.D.2: Argue that witching from ICE to stand alone is always safe' :> strategies {
                         requirement <'R2.2.D.2'> 'Rationale 2.2.D.2: Switching from ICE to stand alone is always safe' : Rationale :> rationale;
@@ -2334,7 +2338,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::stand_alone,
+                              reqs.stand_alone,
                               PCAVerification::verify_stand_alone);
                           }
                           item 'Architecture: PCA_Operation_Threads::ICE_thread.imp' : Reference :> evidence {
@@ -2351,10 +2355,10 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.D.3'> 'Claim 2.2.D.3: Memory failure mitigated by error correction' : Claim :> premises {
-                      require PCARequirements::continuous_fault_detection;
-                      require PCARequirements::single_event_upsets;
-                      require PCARequirements::masked_faults;
-                      require PCARequirements::hardware_detected_faults;
+                      require reqs.continuous_fault_detection;
+                      require reqs.single_event_upsets;
+                      require reqs.masked_faults;
+                      require reqs.hardware_detected_faults;
 
                       #Strategy <'S2.2.D.3'> 'Strategy 2.2.D.3: Argue that error correction masks some memory errors' :> strategies {
                         requirement <'R2.2.D.3'> 'Rationale 2.2.D.3: Error correction masks some memory errors' : Rationale :> rationale;
@@ -2368,7 +2372,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::continuous_fault_detection,
+                              reqs.continuous_fault_detection,
                               PCAVerification::verify_continuous_fault_detection);
                           }
                           item 'Requirement R6.4.0(4): single_event_upsets' : Reference :> evidence {
@@ -2380,7 +2384,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::single_event_upsets,
+                              reqs.single_event_upsets,
                               PCAVerification::verify_single_event_upsets);
                           }
                           item 'Requirement R6.4.0(5): masked_faults' : Reference :> evidence {
@@ -2392,7 +2396,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::masked_faults,
+                              reqs.masked_faults,
                               PCAVerification::verify_masked_faults);
                           }
                           item 'Requirement R6.4.0(6): hardware_detected_faults' : Reference :> evidence {
@@ -2404,7 +2408,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::hardware_detected_faults,
+                              reqs.hardware_detected_faults,
                               PCAVerification::verify_hardware_detected_faults);
                           }
                         }
@@ -2416,15 +2420,15 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.D.5'> 'Claim 2.2.D.5: Missed alarm due to sensor failure mitigated by safety architecture' : Claim :> premises {
-                      require PCARequirements::safety_architecture;
-                      require PCARequirements::upstream_occlusion_alarm;
-                      require PCARequirements::downstream_occlusion_alarm;
-                      require PCARequirements::basal_over_infusion_alarm;
-                      require PCARequirements::basal_under_infusion_warning;
-                      require PCARequirements::bolus_over_infusion_alarm;
-                      require PCARequirements::bolus_under_infusion_warning;
-                      require PCARequirements::square_bolus_over_infusion_alarm;
-                      require PCARequirements::square_bolus_under_infusion_warning;
+                      require reqs.safety_architecture;
+                      require reqs.upstream_occlusion_alarm;
+                      require reqs.downstream_occlusion_alarm;
+                      require reqs.basal_over_infusion_alarm;
+                      require reqs.basal_under_infusion_warning;
+                      require reqs.bolus_over_infusion_alarm;
+                      require reqs.bolus_under_infusion_warning;
+                      require reqs.square_bolus_over_infusion_alarm;
+                      require reqs.square_bolus_under_infusion_warning;
 
                       #Strategy <'S2.2.D.5'> 'Strategy 2.2.D.5: Argue that separate safety architecture detects and mitigates sensor failure' :> strategies {
                         requirement <'R2.2.D.5'> 'Rationale 2.2.D.5: Separate safety architecture detects and mitigates sensor failure by continuously monitoring sensors and sounding alarm upon failure' : Rationale :> rationale;
@@ -2438,7 +2442,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::safety_architecture,
+                              reqs.safety_architecture,
                               PCAVerification::verify_safety_architecture);
                           }
                           item 'Architecture: PCA_Safety::safety.imp' : Reference :> evidence {
@@ -2459,7 +2463,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::upstream_occlusion_alarm,
+                              reqs.upstream_occlusion_alarm,
                               PCAVerification::verify_upstream_occlusion_alarm);
                           }
                           item 'Requirement R6.2.0(5): downstream_occlusion_alarm' : Reference :> evidence {
@@ -2471,7 +2475,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::downstream_occlusion_alarm,
+                              reqs.downstream_occlusion_alarm,
                               PCAVerification::verify_downstream_occlusion_alarm);
                           }
                         }
@@ -2485,7 +2489,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::basal_over_infusion_alarm,
+                              reqs.basal_over_infusion_alarm,
                               PCAVerification::verify_basal_over_infusion_alarm,
                               PCAVerification::verify_basal_over_infusion_alarm_immediate);
                           }
@@ -2498,7 +2502,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::basal_under_infusion_warning,
+                              reqs.basal_under_infusion_warning,
                               PCAVerification::verify_basal_under_infusion_warning,
                               PCAVerification::verify_basal_under_infusion_warning_immediate);
                           }
@@ -2511,7 +2515,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::bolus_over_infusion_alarm,
+                              reqs.bolus_over_infusion_alarm,
                               PCAVerification::verify_bolus_over_infusion_alarm,
                               PCAVerification::verify_bolus_over_infusion_alarm_immediate);
                           }
@@ -2524,7 +2528,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::bolus_under_infusion_warning,
+                              reqs.bolus_under_infusion_warning,
                               PCAVerification::verify_bolus_under_infusion_warning,
                               PCAVerification::verify_bolus_under_infusion_warning_immediate);
                           }
@@ -2537,7 +2541,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::square_bolus_over_infusion_alarm,
+                              reqs.square_bolus_over_infusion_alarm,
                               PCAVerification::verify_square_bolus_over_infusion_alarm,
                               PCAVerification::verify_square_bolus_over_infusion_alarm_immediate);
                           }
@@ -2551,7 +2555,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::square_bolus_under_infusion_warning,
+                              reqs.square_bolus_under_infusion_warning,
                               PCAVerification::verify_square_bolus_under_infusion_warning,
                               PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
                           }
@@ -2585,8 +2589,8 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.D.6'> 'Claim 2.2.D.6: Incorrect dose mitigated by Rx on label, authenticated' : Claim :> premises {
-                      require PCARequirements::prescription_authentication;
-                      require PCARequirements::drugs_package_label;
+                      require reqs.prescription_authentication;
+                      require reqs.drugs_package_label;
 
                       #Strategy <'S2.2.D.6'> 'Strategy 2.2.D.6: Scanning and authenticating the prescription from the label on the drug container obviates many mechanical and use hazards' :> strategies {
                         requirement <'R2.2.D.6'> 'Rationale 2.2.D.6: Scanning prescription avoids entry errors; authentication mitigates hazard the label is mis-read' : Rationale :> rationale;
@@ -2600,7 +2604,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::prescription_authentication,
+                              reqs.prescription_authentication,
                               PCAVerification::verify_prescription_authentication);
                           }
                           item 'Requirement R5.10.0(3): drugs_package_label' : Reference :> evidence {
@@ -2612,7 +2616,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::drugs_package_label,
+                              reqs.drugs_package_label,
                               PCAVerification::verify_drugs_package_label);
                           }
                           item 'Architecture: PCA_Mechanical::scanner.imp' : Reference :> evidence {
@@ -2660,11 +2664,11 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.E.1'> 'Claim 2.2.E.1: Data errors in event and fault logs are mitigated by fault masking and sending event reports to ICE as they occur' : Claim :> premises {
-                      require PCARequirements::continuous_fault_detection;
-                      require PCARequirements::single_event_upsets;
-                      require PCARequirements::masked_faults;
-                      require PCARequirements::hardware_detected_faults;
-                      require PCARequirements::network_alarms;
+                      require reqs.continuous_fault_detection;
+                      require reqs.single_event_upsets;
+                      require reqs.masked_faults;
+                      require reqs.hardware_detected_faults;
+                      require reqs.network_alarms;
 
                       #Strategy <'S2.2.E.1'> 'Strategy 2.2.E.1: Argue fault masking and redundant recording mitigate data errors' :> strategies {
                         requirement <'R2.2.E.1'> 'Rationale 2.2.E.1: Memory error correction masks many data errors, sending event to ICE as they occur provides redundant backup' : Rationale :> rationale;
@@ -2678,7 +2682,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::continuous_fault_detection,
+                              reqs.continuous_fault_detection,
                               PCAVerification::verify_continuous_fault_detection);
                           }
                           item 'Requirement R6.4.0(4): single_event_upsets' : Reference :> evidence {
@@ -2690,7 +2694,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::single_event_upsets,
+                              reqs.single_event_upsets,
                               PCAVerification::verify_single_event_upsets);
                           }
                           item 'Requirement R6.4.0(5): masked_faults' : Reference :> evidence {
@@ -2702,7 +2706,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::masked_faults,
+                              reqs.masked_faults,
                               PCAVerification::verify_masked_faults);
                           }
                           item 'Requirement R6.4.0(6): hardware_detected_faults' : Reference :> evidence {
@@ -2714,7 +2718,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::hardware_detected_faults,
+                              reqs.hardware_detected_faults,
                               PCAVerification::verify_hardware_detected_faults);
                           }
                           item 'Architecture: PCA_Safety::error_detector.imp' : Reference :> evidence {
@@ -2747,7 +2751,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::network_alarms,
+                              reqs.network_alarms,
                               PCAVerification::verify_network_alarms);
                           }
                           item 'Architecture: PCA_System::ice_bus_adaptor.imp' : Reference :> evidence {
@@ -2794,8 +2798,8 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.E.3'> 'Claim 2.2.E.3: Corrupted Infusion Commands mitigated by limiting their possible function' : Claim :> premises {
-                      require PCARequirements::network_KVO_rate;
-                      require PCARequirements::network_inactivate_alarms;
+                      require reqs.network_KVO_rate;
+                      require reqs.network_inactivate_alarms;
 
                       #Strategy <'S2.2.E.3'> 'Strategy 2.2.E.3: Argue limiting ICE commands to safe operations precludes their corrruption' :> strategies {
                         requirement <'R2.2.E.3'> 'Rationale 2.2.E.3: ICE can only suspend infusion or inactivate alarms which cannot cause harm' : Rationale :> rationale;
@@ -2809,7 +2813,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::network_KVO_rate,
+                              reqs.network_KVO_rate,
                               PCAVerification::verify_network_KVO_rate);
                           }
                           item 'Requirement R5.7.0(7): network_inactivate_alarms' : Reference :> evidence {
@@ -2821,7 +2825,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::network_inactivate_alarms,
+                              reqs.network_inactivate_alarms,
                               PCAVerification::verify_network_inactivate_alarms);
                           }
                         }
@@ -2839,7 +2843,7 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.E.6'> 'Claim 2.2.E.6: Incorrect drug library loaded mitigated by authentication' : Claim :> premises {
-                      require PCARequirements::drug_library_authentication;
+                      require reqs.drug_library_authentication;
 
                       #Strategy <'S2.2.E.6'> 'Strategy 2.2.E.6: Argue that drug library authentication mitigates mistakes and deliberate forgery' :> strategies {
                         requirement <'R2.2.E.6'> 'Rationale 2.2.E.6: Drug library authentication makes it difficut to install an incorrent drug library' : Rationale :> rationale;
@@ -2853,7 +2857,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::drug_library_authentication,
+                              reqs.drug_library_authentication,
                               PCAVerification::verify_drug_library_authentication);
                           }
                           item 'Architecture: PCA_Security::security.imp' : Reference :> evidence {
@@ -2891,8 +2895,8 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.F.1'> 'Claim 2.2.F.1: Unable to set dose mitigated by scanning Rx from label' : Claim :> premises {
-                      require PCARequirements::prescription_authentication;
-                      require PCARequirements::drugs_package_label;
+                      require reqs.prescription_authentication;
+                      require reqs.drugs_package_label;
 
                       #Strategy <'S2.2.F.1'> 'Strategy 2.2.F.1: Scanning and authenticating the prescription from the label on the drug container obviates many mechanical and use hazards' :> strategies {
                         requirement <'R2.2.F.1'> 'Rationale 2.2.F.1: Scanning prescription avoids entry errors; authentication mitigates hazard the label is mis-read' : Rationale :> rationale;
@@ -2906,7 +2910,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::prescription_authentication,
+                              reqs.prescription_authentication,
                               PCAVerification::verify_prescription_authentication);
                           }
                           item 'Requirement R5.10.0(3): drugs_package_label' : Reference :> evidence {
@@ -2918,7 +2922,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::drugs_package_label,
+                              reqs.drugs_package_label,
                               PCAVerification::verify_drugs_package_label);
                           }
                           item 'Architecture: PCA_Mechanical::scanner.imp' : Reference :> evidence {
@@ -2951,8 +2955,8 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.F.2'> 'Claim 2.2.F.2: Failure to alarm by broken speaker mitigated by alarm through ICE and audible test' : Claim :> premises {
-                      require PCARequirements::sound_of_audible_alarm;
-                      require PCARequirements::network_alarms;
+                      require reqs.sound_of_audible_alarm;
+                      require reqs.network_alarms;
 
                       #Strategy 'Argue that audible test ensures speaker works when beginning infusion, and that alarms through ICE mitigate sound failure during operation' :> strategies {
                         requirement 'Audible test ensure initially working speaker; ICE alarm mitigates failure during operation' : Rationale :> rationale;
@@ -2966,7 +2970,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::sound_of_audible_alarm,
+                              reqs.sound_of_audible_alarm,
                               PCAVerification::verify_sound_of_audible_alarm);
                           }
                         }
@@ -2980,7 +2984,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::network_alarms,
+                              reqs.network_alarms,
                               PCAVerification::verify_network_alarms);
                           }
                         }
@@ -2997,9 +3001,9 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.F.4'> 'Claim 2.2.F.4: Pump motor failure mitigated by alarm upon pump stopping' : Claim :> premises {
-                      require PCARequirements::basal_under_infusion_warning;
-                      require PCARequirements::bolus_under_infusion_warning;
-                      require PCARequirements::square_bolus_under_infusion_warning;
+                      require reqs.basal_under_infusion_warning;
+                      require reqs.bolus_under_infusion_warning;
+                      require reqs.square_bolus_under_infusion_warning;
 
                       #Strategy <'S2.2.F.5'> 'Strategy 2.2.F.5 Argue that alarm mitigates failure' :> strategies {
                         requirement <'R2.2.F.5'> 'Rationale 2.2.F.5 When notified of pump failure by alarm, clinician can substitute working pump' : Rationale :> rationale;
@@ -3013,7 +3017,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::basal_under_infusion_warning,
+                              reqs.basal_under_infusion_warning,
                               PCAVerification::verify_basal_under_infusion_warning,
                               PCAVerification::verify_basal_under_infusion_warning_immediate);
                           }
@@ -3026,7 +3030,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::bolus_under_infusion_warning,
+                              reqs.bolus_under_infusion_warning,
                               PCAVerification::verify_bolus_under_infusion_warning,
                               PCAVerification::verify_bolus_under_infusion_warning_immediate);
                           }
@@ -3040,7 +3044,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::square_bolus_under_infusion_warning,
+                              reqs.square_bolus_under_infusion_warning,
                               PCAVerification::verify_square_bolus_under_infusion_warning,
                               PCAVerification::verify_square_bolus_under_infusion_warning_immediate);
                           }
@@ -3115,8 +3119,8 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.H.1'> 'Claim 2.2.H.1: The hazard of user not understanding how to initiate pump operation is mitigated by clinician authentication and training' : Claim :> premises {
-                      require PCARequirements::clinician_authentication;
-                      require PCARequirements::labeling;
+                      require reqs.clinician_authentication;
+                      require reqs.labeling;
 
                       #Strategy 'Mitigation 2.2.H.1: Clinician authentication and clinician training' :> strategies {
                         requirement <'R2.2.H.1'> 'Rationale 2.2.H.1: Authentication prevents use by untrained persons' : Rationale :> rationale;
@@ -3130,7 +3134,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::clinician_authentication,
+                              reqs.clinician_authentication,
                               PCAVerification::verify_clinician_authentication);
                           }
                           item 'Architecture: PCA_Security::Security' : Reference :> evidence {
@@ -3157,13 +3161,13 @@ package PCAAssurance {
                              */
 
                             :>> location = "PCARequirements.sysml";
-                            ref :>> artifacts = PCARequirements::labeling;
+                            ref :>> artifacts = reqs.labeling;
                           }
                         }
                       }
                     }
                     requirement <'C2.2.H.2'> 'Claim 2.2.H.2: Incorrect prescription mitigated by prescription authentication' : Claim :> premises {
-                      require PCARequirements::prescription_authentication;
+                      require reqs.prescription_authentication;
 
                       #Strategy <'S2.2.H.2'> 'Strategy 2.2.H.2: Having prescription electronically read from drug container, and authenticated ensures the prescription from the pharmacy is used during operation' :> strategies {
                         requirement <'R2.2.H.2'> 'Rationale 2.2.H.2: Reading Rx from drug container precludes mistakes in entry, and authentication precludes deliberate mis-entry' : Rationale :> rationale;
@@ -3177,7 +3181,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::prescription_authentication,
+                              reqs.prescription_authentication,
                               PCAVerification::verify_prescription_authentication);
                           }
                           item 'Architecture: PCA_Security::Security' : Reference :> evidence {
@@ -3206,10 +3210,10 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.H.3'> 'Claim 2.2.H.3: The hazard that infusion is stopped prematurely can only be mitigated by proper procedure' : Claim :> premises {
-                      require PCARequirements::stop_button;
-                      require PCARequirements::stop_infusion;
-                      require PCARequirements::start_button;
-                      require PCARequirements::resume_infusion;
+                      require reqs.stop_button;
+                      require reqs.stop_infusion;
+                      require reqs.start_button;
+                      require reqs.resume_infusion;
 
                       #Strategy <'S2.2.H.3'> 'Strategy 2.2.H.3: Anyone can press the Stop Button to halt infusion' :> strategies {
                         requirement <'R2.2.H.3'> 'Rationale 2.2.H.3: Necessity to allow halting of infusion when (possibly) unsafe make the risk that infusion is stopped prematurely unpreventable' : Rationale :> rationale;
@@ -3223,7 +3227,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::stop_button,
+                              reqs.stop_button,
                               PCAVerification::verify_stop_button);
                           }
                           item 'Requirement R5.5.0(6): stop_infusion' : Reference :> evidence {
@@ -3235,7 +3239,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::stop_infusion,
+                              reqs.stop_infusion,
                               PCAVerification::verify_stop_infusion);
                           }
                           item 'PCA_Control_Panel::ui_thread' : Reference :> evidence {
@@ -3259,7 +3263,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::start_button,
+                              reqs.start_button,
                               PCAVerification::verify_start_button);
                           }
                           item 'Requirement R5.5.0(22): resume_infusion' : Reference :> evidence {
@@ -3271,7 +3275,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::resume_infusion,
+                              reqs.resume_infusion,
                               PCAVerification::verify_resume_infusion);
                           }
                           item 'PCA_Control_Panel::ui_thread' : Reference :> evidence {
@@ -3288,12 +3292,12 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.H.4'> 'Claim 2.2.H.4: The hazard that the user fails to detect notifications is mitigated' : Claim :> premises {
-                      require PCARequirements::sound_of_audible_alarm;
-                      require PCARequirements::issue_alarms_and_warnings;
-                      require PCARequirements::sound_alarm;
-                      require PCARequirements::inactivate_audible_alarms_indefinitely;
-                      require PCARequirements::inactivate_audible_alarms_temporarily;
-                      require PCARequirements::auditory_volume;
+                      require reqs.sound_of_audible_alarm;
+                      require reqs.issue_alarms_and_warnings;
+                      require reqs.sound_alarm;
+                      require reqs.inactivate_audible_alarms_indefinitely;
+                      require reqs.inactivate_audible_alarms_temporarily;
+                      require reqs.auditory_volume;
 
                       #Strategy <'S2.2.H.4'> 'Strategy 2.2.H.4: Pump makes audible alarms, which are heard by clinician(s), and not ignored' :> strategies {
                         requirement <'R2.2.H.4'> 'Rationale 2.2.H.4: To detect audible notification they must be heard and not ignored' : Rationale :> rationale;
@@ -3314,7 +3318,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::sound_of_audible_alarm,
+                              reqs.sound_of_audible_alarm,
                               PCAVerification::verify_sound_of_audible_alarm);
                           }
                           item 'Architecture: PCA_Control_Panel::pca_speaker' : Reference :> evidence {
@@ -3349,7 +3353,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::issue_alarms_and_warnings,
+                              reqs.issue_alarms_and_warnings,
                               PCAVerification::verify_issue_alarms_and_warnings);
                           }
                         }
@@ -3363,7 +3367,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::sound_alarm,
+                              reqs.sound_alarm,
                               PCAVerification::verify_sound_alarm);
                           }
                           item 'Architecture: PCA_Control_Panel::pca_speaker' : Reference :> evidence {
@@ -3393,7 +3397,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::inactivate_audible_alarms_indefinitely,
+                              reqs.inactivate_audible_alarms_indefinitely,
                               PCAVerification::verify_inactivate_audible_alarms_indefinitely);
                           }
                           item 'Requirement R5.5.0(15): inactivate_audible_alarms_temporarily' : Reference :> evidence {
@@ -3406,7 +3410,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::inactivate_audible_alarms_temporarily,
+                              reqs.inactivate_audible_alarms_temporarily,
                               PCAVerification::verify_inactivate_audible_alarms_temporarily);
                           }
                         }
@@ -3427,7 +3431,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::auditory_volume,
+                              reqs.auditory_volume,
                               PCAVerification::verify_auditory_volume);
                           }
                           item 'Architecture: PCA_Control_Panel::pca_speaker' : Reference :> evidence {
@@ -3444,7 +3448,7 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.H.5'> 'Claim 2.2.H.5: The wrong drug hazard has been mitigated by authenticating Rx.' : Claim :> premises {
-                      require PCARequirements::prescription_authentication;
+                      require reqs.prescription_authentication;
 
                       #Strategy 'Trace mitigation to requirements, architecture, SFT' :> strategies {
                         requirement 'Tracing is how the fact of mitigation is established' : Rationale :> rationale;
@@ -3475,15 +3479,15 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::prescription_authentication,
+                              reqs.prescription_authentication,
                               PCAVerification::verify_prescription_authentication);
                           }
                         }
                       }
                     }
                     requirement <'C2.2.H.6'> 'Claim 2.2.H.6: Physical set up is correct' : Claim :> premises {
-                      require PCARequirements::clinician_authentication;
-                      require PCARequirements::labeling;
+                      require reqs.clinician_authentication;
+                      require reqs.labeling;
 
                       #Strategy 'Mitigation 2.2.H.6: Physical set up, such as routing of tubing or selection of appropriate tubing set cannot be assured' :> strategies {
                         :>> isCounter = true;
@@ -3499,7 +3503,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::clinician_authentication,
+                              reqs.clinician_authentication,
                               PCAVerification::verify_clinician_authentication);
                           }
                           item 'PCA_Security::Security' : Reference :> evidence {
@@ -3526,14 +3530,14 @@ package PCAAssurance {
                              */
 
                             :>> location = "PCARequirements.sysml";
-                            ref :>> artifacts = PCARequirements::labeling;
+                            ref :>> artifacts = reqs.labeling;
                           }
                         }
                       }
                     }
                     requirement <'C2.2.H.7'> 'Claim 2.2.H.7: Users cannot "work around" or "bypass" software limits on drug/dose paprameters' : Claim :> premises {
-                      require PCARequirements::prescription_authentication;
-                      require PCARequirements::drug_library_checking;
+                      require reqs.prescription_authentication;
+                      require reqs.drug_library_checking;
 
                       #Strategy <'S2.2.H.7'> 'Strategy 2.2.H.7: Authenticated prescription and drug library hard/soft limits preclude work arounds' :> strategies {
                         requirement <'R2.2.H.7'> 'Rationale 2.2.H.7: PCA Pump features prevent anything other than correct prescription use' : Rationale :> rationale;
@@ -3547,7 +3551,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::prescription_authentication,
+                              reqs.prescription_authentication,
                               PCAVerification::verify_prescription_authentication);
                           }
                           item 'Architecture: PCA_Security::Security' : Reference :> evidence {
@@ -3576,7 +3580,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::drug_library_checking,
+                              reqs.drug_library_checking,
                               PCAVerification::verify_drug_library_checking);
                           }
                           item 'Architecture: PCA_Drug_Library::drug_library_thread.imp' : Reference :> evidence {
@@ -3613,10 +3617,10 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.H.8'> 'Claim 2.2.H.8: The hazard that clinicians ignore warnings and alarms is mitigated' : Claim :> premises {
-                      require PCARequirements::audible_alarms_signals;
-                      require PCARequirements::auditory_volume;
-                      require PCARequirements::alarm_melody;
-                      require PCARequirements::network_alarms;
+                      require reqs.audible_alarms_signals;
+                      require reqs.auditory_volume;
+                      require reqs.alarm_melody;
+                      require reqs.network_alarms;
 
                       #Strategy <'S2.2.H.8'> 'Strategy 2.2.H.8: Make alarms/warnings loud, distinctive, and redundant' :> strategies {
                         requirement <'R2.2.H.8'> 'Rationale 2.2.H.8: Loud, distinctive alarms/warnings are hard to ignore, minimizing false alarms reduces alarm fatigue, rendundant alarms make it more likely that someone will hear/see them' : Rationale :> rationale;
@@ -3630,7 +3634,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::audible_alarms_signals,
+                              reqs.audible_alarms_signals,
                               PCAVerification::verify_audible_alarms_signals);
                           }
                           item 'Requirement R5.4.3(2): auditory_volume' : Reference :> evidence {
@@ -3642,7 +3646,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::auditory_volume,
+                              reqs.auditory_volume,
                               PCAVerification::verify_auditory_volume);
                           }
                           item 'Requirement R5.4.3(3): alarm_melody' : Reference :> evidence {
@@ -3654,7 +3658,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::alarm_melody,
+                              reqs.alarm_melody,
                               PCAVerification::verify_alarm_melody);
                           }
                           item 'Architecture: PCA_Control_Panel::pca_speaker.imp and PCA_Control_Panel.ui_thread.imp' : Reference :> evidence {
@@ -3695,7 +3699,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::network_alarms,
+                              reqs.network_alarms,
                               PCAVerification::verify_network_alarms);
                           }
                           item 'Architecture: PCA_Operation_Threads::ICE_Thread.imp' : Reference :> evidence {
@@ -3726,10 +3730,10 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.H.9'> 'Claim 2.2.H.9: Clinicians do not misinterpret alarms/warnings' : Claim :> premises {
-                      require PCARequirements::audible_alarms_signals;
-                      require PCARequirements::auditory_volume;
-                      require PCARequirements::alarm_melody;
-                      require PCARequirements::helpful_messages;
+                      require reqs.audible_alarms_signals;
+                      require reqs.auditory_volume;
+                      require reqs.alarm_melody;
+                      require reqs.helpful_messages;
 
                       #Strategy <'S2.2.H.9'> 'Strategy 2.2.H.9: Use standard symbols and sounds; meaningful, unambiguous messages' :> strategies {
                         requirement <'R2.2.H.9'> 'Rationale 2.2.H.9: Standard symbols are commonly understood; meaningful, unambiguous messages are understood' : Rationale :> rationale;
@@ -3748,7 +3752,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::audible_alarms_signals,
+                              reqs.audible_alarms_signals,
                               PCAVerification::verify_audible_alarms_signals);
                           }
                           item 'Requirement R5.4.3(2): auditory_volume' : Reference :> evidence {
@@ -3760,7 +3764,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::auditory_volume,
+                              reqs.auditory_volume,
                               PCAVerification::verify_auditory_volume);
                           }
                           item 'Requirement R5.4.3(3): alarm_melody' : Reference :> evidence {
@@ -3772,7 +3776,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::alarm_melody,
+                              reqs.alarm_melody,
                               PCAVerification::verify_alarm_melody);
                           }
                           item 'Architecture: PCA_Control_Panel::pca_speaker.imp and PCA_Control_Panel.ui_thread.imp' : Reference :> evidence {
@@ -3814,7 +3818,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::helpful_messages,
+                              reqs.helpful_messages,
                               PCAVerification::verify_helpful_messages);
                           }
                           item 'Architecture: PCA_Control_Panel.ui_thread.imp' : Reference :> evidence {
@@ -3835,8 +3839,8 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.H.10'> 'Claim 2.2.H.10: Users understand pump status and operational modes' : Claim :> premises {
-                      require PCARequirements::display_infusion_rate;
-                      require PCARequirements::network_operating_status;
+                      require reqs.display_infusion_rate;
+                      require reqs.network_operating_status;
 
                       #Strategy <'S2.2.H.10'> 'Strategy 2.2.H.10: Test focus group of clinicians for their understanding of status and modes' :> strategies {
                         requirement <'R2.2.H.10'> 'Rationale 2.2.H.10: Asking users is the only way to assess understanding' : Rationale :> rationale;
@@ -3853,7 +3857,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::display_infusion_rate,
+                              reqs.display_infusion_rate,
                               PCAVerification::verify_display_infusion_rate);
                           }
                           item 'Architecture: PCA_Control_Panel::ui_thread.imp' : Reference :> evidence {
@@ -3875,7 +3879,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::network_operating_status,
+                              reqs.network_operating_status,
                               PCAVerification::verify_network_operating_status);
                           }
                           item 'Architecture: PCA_Operation_Threads::ICE_Thread.imp' : Reference :> evidence {
@@ -3904,7 +3908,7 @@ package PCAAssurance {
                        */
                     }
                     requirement <'C2.2.H.12'> 'Claim 2.2.H.12: The self over-medication hazard has been mitigated by requiring a minimum time between patient boluses.' : Claim :> premises {
-                      require PCARequirements::minimum_time_between_patient_requested_bolus;
+                      require reqs.minimum_time_between_patient_requested_bolus;
 
                       #Strategy 'Trace mitigation to requirements, architecture, SFT' :> strategies {
                         requirement 'Tracing is how the fact of mitigation is established' : Rationale :> rationale;
@@ -3919,7 +3923,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::minimum_time_between_patient_requested_bolus,
+                              reqs.minimum_time_between_patient_requested_bolus,
                               PCAVerification::verify_minimum_time_between_patient_requested_bolus);
                           }
                         }
@@ -3951,7 +3955,7 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.H.14'> 'Claim 2.2.H.14: The hazard of giving the drug to the wrong patient has been mitigated by patient authentication.' : Claim :> premises {
-                      require PCARequirements::patient_authentication;
+                      require reqs.patient_authentication;
 
                       #Strategy <'S2.2.H.14'> 'Strategy 2.2.H.14: Require patient authentication before operation' :> strategies {
                         requirement <'R2.2.H.14'> 'Rationale 2.2.H.14: Substantially reduce mistakes, and inhibit deliberate misuse' : Rationale :> rationale;
@@ -3965,7 +3969,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::patient_authentication,
+                              reqs.patient_authentication,
                               PCAVerification::verify_patient_authentication);
                           }
                         }
@@ -3985,7 +3989,7 @@ package PCAAssurance {
                       }
                     }
                     requirement <'C2.2.H.15'> 'Claim 2.2.H.15: The use by unauthorized persons hazard has been mitigated by clinician authentication.' : Claim :> premises {
-                      require PCARequirements::clinician_authentication;
+                      require reqs.clinician_authentication;
 
                       #Strategy 'Trace mitigation to requirements, architecture, SFT' :> strategies {
                         requirement 'Tracing is how the fact of mitigation is established' : Rationale :> rationale;
@@ -3999,7 +4003,7 @@ package PCAAssurance {
 
                             :>> location = "PCARequirements.sysml, PCAVerification.sysml";
                             ref :>> artifacts = (
-                              PCARequirements::clinician_authentication,
+                              reqs.clinician_authentication,
                               PCAVerification::verify_clinician_authentication);
                           }
                         }

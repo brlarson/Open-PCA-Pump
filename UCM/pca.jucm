@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<urn:URNspec xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ucm.map="http:///ucm/map.ecore" xmlns:urn="http:///urn.ecore" name="URNspec" author="Brian Larson" created="December 10, 2026, 9:30:21&#x202f;AM CST" modified="December 30, 2026, 6:25:12&#x202f;PM CST" specVersion="444" urnVersion="1.27" nextGlobalID="7608">
+<urn:URNspec xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ucm.map="http:///ucm/map.ecore" xmlns:urn="http:///urn.ecore" name="URNspec" author="Brian Larson" created="December 10, 2026, 9:30:21&#x202f;AM CST" modified="December 30, 2026, 6:30:56&#x202f;PM CST" specVersion="445" urnVersion="1.27" nextGlobalID="7608">
   <ucmspec>
     <scenarioGroups name="PCA Scenarios" id="5">
       <scenarios name="Operate UC1.15" id="6" description="normal operation">
@@ -279,7 +279,6 @@
     <variables name="drug_in_library" id="6429"/>
     <variables name="Rx_ready" id="6432"/>
     <variables name="badge_scanned" id="7603" description="Clinician Badge was scanned prior to authentication"/>
-    <variables name="infusing" id="7608" description="Drug being infused into patient above KVO rate"/>
     <enumerationTypes name="msg" id="760" values="Touch_Screen_After_Beep,Scan_Your_Badge,Clinician_Not_Authenticated,Scan_Patient_Wristband,Patient_Not_Authenticated,Scan_Drug_Label,Rx_Not_Authenticated,Rx_Exceeds_Hard_Limit,Rx_Exceeds_Soft_Limit,Use_Rx_Anyway,Rx_Approved,Prime_Pump,Prime_Failed,Infusing_Basal_Rate,Infusing_Patient_Bolus,Infusing_Clinician_Bolus,Infusing_KVO_Rate,Drug_Request_Too_Soon,Network_Failure" instances="761"/>
     <enumerationTypes name="door" id="1772" values="Open,Closed" instances="1773"/>
     <enumerationTypes name="phases" id="1824" values="Initializing,Operating,Terminating" instances="1825"/>
@@ -876,7 +875,7 @@
       <nodes xsi:type="ucm.map:DirectionArrow" name="DirectionArrow1988" id="1988" x="608" y="271" succ="//@urndef/@specDiagrams.3/@connections.30" pred="//@urndef/@specDiagrams.3/@connections.3"/>
       <nodes xsi:type="ucm.map:EndPoint" name="Error Stop" id="2615" x="138" y="336" contRef="1835" pred="//@urndef/@specDiagrams.3/@connections.31" outBindings="//@urndef/@specDiagrams.0/@nodes.3/@bindings.0/@out.1">
         <label deltaX="1" deltaY="-42"/>
-        <postcondition deltaX="-40" deltaY="-20" label="" expression="!infusing" description=""/>
+        <postcondition deltaX="-40" deltaY="-20" label="" expression="true" description=""/>
       </nodes>
       <nodes xsi:type="ucm.map:DirectionArrow" name="DirectionArrow2624" id="2624" x="-7" y="272" succ="//@urndef/@specDiagrams.3/@connections.32" pred="//@urndef/@specDiagrams.3/@connections.0"/>
       <nodes xsi:type="ucm.map:OrJoin" name="OrJoin3613" id="3613" x="169" y="303" contRef="1835" succ="//@urndef/@specDiagrams.3/@connections.34" pred="//@urndef/@specDiagrams.3/@connections.21 //@urndef/@specDiagrams.3/@connections.36 //@urndef/@specDiagrams.3/@connections.37"/>

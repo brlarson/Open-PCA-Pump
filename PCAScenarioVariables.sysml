@@ -186,8 +186,9 @@ package PCAScenarioVariables {
         * Boss_Thread's EC24_wristband_pause, ... (long_pause), or Clinician_Bolus_Authorizer's stall */
     }
     attribute badge_scanned : Boolean {
-      doc /* the badge was scanned within 1 minute (iPCA_Properties::Badge_Scan_Timeout_s) of being
-        * asked for in EC24:  scan_done at Clinician_Reauthenticator, else its check_scanner */
+      doc /* the badge was scanned within 1 minute (iPCA_Properties' Badge_Scan_Timeout_s) of being
+        * asked for in EC24:  scan_done at Clinician_Reauthenticator, else its check_scanner.  EC24's
+        * badge_scan_timer sets it (the UCM's, which UC1.3 sets, is of the same name) */
     }
 
     // prescription check (UC1.9;  EC2, EC3)

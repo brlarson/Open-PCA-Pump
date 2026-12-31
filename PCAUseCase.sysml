@@ -58,17 +58,18 @@ package PCAUseCase {
    *   - each OR-fork is a decide node named after it (its doc names the map's fork), each branch a
    *     succession guarded by the map's condition (!x is not vars.x;  alarm_inactivation=
    *     suspended_sound is vars.alarm_inactivation == Audio_Paused);  a condition the map writes
-   *     as the literal true or false stays so, except where a variable says it (UC2's and UC3's
-   *     timers read maximum_safe_dose, as UC3's map does;  UC1's exceptions read hazard);
+   *     as the literal true or false stays so, except where a variable says it (UC1's
+   *     exceptions read hazard);
    *   - each OR-join, and each loop's re-entry, is a merge node;  each AND-fork and AND-join a
    *     fork and a join node (EC1, EC10 .. EC12);
    *   - each stub whose plug-in is a use case or an exception case is an included use case
    *     (include use case ec4 : Power_On_Self_Test_Failure), at the step the stub stands for, or
    *     is that step (UC1's uc1_12, UC9);
-   *   - a timer or waiting place with two outcomes is a decide node;  but an inactivity timer is a
-   *     state (2026-12-30), which waits in running for the event that stops it (accept) or for its time
+   *   - a timer is a state (2026-12-30), which waits in running for an event (accept) or for its time
    *     to pass (accept after), and terminates by one or the other.  What the clinician is to do before
-   *     that event is done meanwhile:  running's do action, a step of the use case (do uc1_13).
+   *     that event is done meanwhile:  running's do action, a step of the use case (do uc1_13).  UC3's
+   *     can also be suspended.  A timer that only waits (UC1.2's and EC1's sounds) is an accept after
+   *     in its step.  A waiting place with two outcomes is a decide node.
    * The inactivity timers, and the EC24 they lead to, are not in the maps yet (2026-12-30).
    * Steps are named after the maps' step numbers, which may not be the Requirements':  uc1_4 is
    * UC1.4 (uc1_10, UC1.10a and UC1.10b), uc3_1 is UC3.1, the Requirements' step 3, and ec7_1a is
@@ -83,7 +84,7 @@ package PCAUseCase {
    * do:  each is included where the map enters its stub, and UC1 decides which of the stub's ends it
    * reached (soft_limit_ended, hard_limit_ended, POST_ended), reading the variables the stub reads
    * or, after EC2, the one it sets (Rx_ok).  Below a step's granularity, and not here:  UC1.2's
-   * OrFork740 (no sound, which its acknowledgement reads as AudioFail), EC1's squawk timer, and
+   * OrFork740 (no sound, which its acknowledgement reads as AudioFail), and
    * EC7's OrFork6167, which sounds the alarm on the control panel or the clinician console, where
    * the Requirements (and EC10 .. EC12's maps) have both.
    *
@@ -108,18 +109,30 @@ package PCAUseCase {
   private import PCAScenarioVariables::*;
   private import iPCA_Types::AlarmInactivation;
   private import iPCA_Types::PumpingMode;
+  private import Domain::seconds;
 
-  // the events that stop an inactivity timer, at the pump (2026-12-30)
+  // the events that stop or suspend a timer, at the pump (2026-12-30)
 
   item def Wristband_Scanned { doc /* the scanner's scan_done, the wristband asked for */ }
   item def Label_Scanned { doc /* the scanner's scan_done, the drug's label asked for */ }
   item def Door_Closed { doc /* the reservoir door's door_closed */ }
   item def Start_Pressed { doc /* the control panel's start_button_pressed */ }
+  item def Badge_Scanned { doc /* the scanner's scan_done, the badge asked for */ }
   item def Soft_Limit_Answer {
     doc /* the clinician's confirmation or rejection, at the pump, of a prescription over a soft limit
       * (UC1.9, EC2.4):  Prescription_Checker's confirm_soft_limit_exception or
       * reject_soft_limit_exception */
   }
+
+  item def Stop_Pressed { doc /* the control panel's stop_button_pressed */ }
+  item def Authentication_Passed { doc /* the security subsystem's authentication_pass */ }
+  item def Authentication_Failed { doc /* its authentication_fail */ }
+  item def Alarms_Reactivated {
+    doc /* the clinician's choice, at the control panel or the clinician console, to hear alarms again */ }
+  item def Maximum_Dose_Reached { doc /* Max_Drug_Per_Hour_Watcher's at_max_drug_per_hour */ }
+  item def Patient_Bolus_Begun { doc /* a patient's bolus, UC2:  Patient_Bolus_Checker's
+    * patient_request_not_too_soon */ }
+  item def Patient_Bolus_Ended { doc /* it has been infused */ }
 
   abstract use case def Scenario_Use_Case {
     doc /* a use case whose decisions and conditions read, and whose steps set, the scenario
@@ -199,6 +212,7 @@ package PCAUseCase {
       first start;
       then assign vars.'message' := Scenario_Message::Touch_Screen_After_Beep;
       then if vars.sound_made { assign vars.sound := Scenario_Sound::Ping; }
+      then accept after 0.5 [SI::s];  // UC1.2's wait half-second
       then assign vars.sound := Scenario_Sound::Silence;
       then assign vars.AudioFail := not vars.PingHeard;
       then done;
@@ -620,6 +634,10 @@ package PCAUseCase {
       require constraint { doc /* Resume basal rate infusion */ }
     }
     ref part :>> vars;  // redefined, to be named where EC1 is included
+    attribute prescription : iPCA_Types::Prescription { doc /* the patient's */ }
+    attribute bolus_duration : ISQBase::DurationValue =
+        prescription.vtbi / prescription.patient_bolus_rate {
+      doc /* how long the VTBI takes at the bolus rate:  Rate_Controller's pb_duration */ }
 
     first start;
     then action uc2_1 { doc /* Patient presses bolus request button */ }
@@ -627,20 +645,37 @@ package PCAUseCase {
       * boluses (Exception Case: Bolus Request Too Soon) */ }
     then decide too_soon { doc /* UC2's OrFork604 */ }
       if vars.patient_bolus_request_too_soon then ec1;
-      if not vars.patient_bolus_request_too_soon then uc2_3;
+      if not vars.patient_bolus_request_too_soon then withheld;
     include use case ec1 : Bolus_Request_Too_Soon {
       ref part :>> vars = Patient_Requested_Bolus::vars;
     }
     then finished;
+    decide withheld { doc /* not in the map:  a bolus that would pass the maximum safe dose is not begun
+      * (R4.2.0(5)) */ }
+      if vars.maximum_safe_dose then maximum_dose;
+      if not vars.maximum_safe_dose then uc2_3;
     action uc2_3 { doc /* If not too soon, begin infusing VTBI (Exception Case: Maximum Safe
       * Dose) */ }
-    then decide vtbi_infused {
-      doc /* UC2's timer U2.3 infuse VTBI:  the map's conditions are the literals true (to UC2.4)
-        * and false (to EC13), read here as UC3's timer reads them, maximum_safe_dose */
+    then state uc2_3_timer {
+      doc /* UC2's timer U2.3 infuse VTBI:  it runs until the VTBI is infused, or the maximum safe dose is
+        * reached.  Either way it terminates */
+      entry; then running;
+      state running;
+      transition run_out
+        first running
+        accept after bolus_duration
+        then finish;
+      transition reach_maximum
+        first running
+        accept Maximum_Dose_Reached via pump
+        do assign vars.maximum_safe_dose := true
+        then finish;
+      action finish : Actions::TerminateAction { in :>> terminatedOccurrence = uc2_3_timer; }
     }
-      if not vars.maximum_safe_dose then uc2_4;
-      if vars.maximum_safe_dose then ec13;
-    include use case ec13 : Maximum_Safe_Dose;
+    first [1] uc2_3_timer.run_out then [1] uc2_4;
+    first [0..1] uc2_3_timer.reach_maximum then [1] maximum_dose;
+    merge maximum_dose;
+    then include use case ec13 : Maximum_Safe_Dose;
     then finished;
     action uc2_4 { doc /* After prescribed volume-to-be-infused (VTBI) has been infused, resume
       * basal rate infusion */ }
@@ -662,6 +697,12 @@ package PCAUseCase {
     }
 
     ref part :>> vars;  // redefined, to be named where EC14 and EC24 are included
+    attribute bolus_duration : ISQBase::DurationValue {
+      doc /* what the clinician chose (uc3_1), or, choosing none, the prescription's:  Rate_Controller's
+        * square_duration */ }
+    attribute remaining : ISQBase::DurationValue { doc /* what is left of it:  its square_remaining */ }
+    attribute running_since : Domain::TimeInSeconds {
+      doc /* when uc3_3_timer last began to run:  its tla */ }
 
     first start;
     then action s1 { doc /* Clinician scans own badge */ }
@@ -727,12 +768,54 @@ package PCAUseCase {
       // UC3's UC3.3 begin clinician bolus (pump_rate:=square)
       assign vars.pump_rate := PumpingMode::Clinician_Bolus;
     }
-    then decide vtbi_infused {
-      doc /* UC3's timer U3.3:  maximum_safe_dose to EC13, else (the map's literal true) UC3.4 */
+    then state uc3_3_timer {
+      doc /* UC3's timer U3.3 infuse VTBI:  it runs for the bolus's duration, or until the maximum safe dose
+        * is reached.  A patient's bolus suspends it (R4.3.0(3)):  what is left of the duration runs once
+        * that has been infused.  Either way it terminates */
+      entry assign remaining := bolus_duration;
+        then running;
+      state running {
+        entry assign running_since := seconds(localClock.currentTime);
+      }
+      state suspended;
+      transition suspend
+        first running
+        accept Patient_Bolus_Begun via pump
+        do action {
+          first start;
+          then assign remaining := remaining -
+            (seconds(localClock.currentTime) - running_since) * 1 [SI::s];
+          then assign vars.pump_rate := PumpingMode::Patient_Bolus;
+          then done;
+        }
+        then suspended;
+      transition resume
+        first suspended
+        accept Patient_Bolus_Ended via pump
+        do assign vars.pump_rate := PumpingMode::Clinician_Bolus
+        then running;
+      transition run_out
+        first running
+        accept after remaining
+        do assign vars.maximum_safe_dose := false
+        then finish;
+      transition reach_maximum
+        first running
+        accept Maximum_Dose_Reached via pump
+        do assign vars.maximum_safe_dose := true
+        then finish;
+      transition reach_maximum_suspended
+        first suspended
+        accept Maximum_Dose_Reached via pump
+        do assign vars.maximum_safe_dose := true
+        then finish;
+      action finish : Actions::TerminateAction { in :>> terminatedOccurrence = uc3_3_timer; }
     }
-      if vars.maximum_safe_dose then ec13;
-      if not vars.maximum_safe_dose then uc3_4;
-    include use case ec13 : Maximum_Safe_Dose;
+    first [1] uc3_3_timer.run_out then [1] uc3_4;
+    first [0..1] uc3_3_timer.reach_maximum then [1] maximum_dose;
+    first [0..1] uc3_3_timer.reach_maximum_suspended then [1] maximum_dose;
+    merge maximum_dose;
+    then include use case ec13 : Maximum_Safe_Dose;
     then finished;
     action uc3_4 { doc /* When the duration ends, resume basal rate infusion */
       // UC3's UC3.4 resume basal rate
@@ -864,12 +947,23 @@ package PCAUseCase {
       if vars.alarm_inactivation == AlarmInactivation::Audio_Paused then reactivation_timer;
       if not (vars.alarm_inactivation == AlarmInactivation::Audio_Paused)
         then clinician_reactivates;
-    decide reactivation_timer {
-      doc /* UC6's reactivation timer:  the clinician reactivates first (the map's literal true), or
-        * the pause elapses (false) */
+    state reactivation_timer {
+      doc /* UC6's reactivation timer:  the clinician reactivates the alarms first, or the pause, Delta_ap =
+        * 10 minutes, elapses.  Either way it terminates */
+      entry; then running;
+      state running;
+      transition stop_timer
+        first running
+        accept Alarms_Reactivated via pump
+        then finish;
+      transition run_out
+        first running
+        accept after 10 [SI::min]
+        then finish;
+      action finish : Actions::TerminateAction { in :>> terminatedOccurrence = reactivation_timer; }
     }
-      if true then clinician_reactivates;
-      if false then uc6_6;
+    first [0..1] reactivation_timer.stop_timer then [1] clinician_reactivates;
+    first [1] reactivation_timer.run_out then [1] uc6_6;
     action uc6_6 { doc /* If temporary, alarm reactivates after alarm pause duration
       * Delta_ap = 10 minutes */
       // UC6's UC6.6 Pump Reactivates Alarm, after OrJoin4348
@@ -1028,19 +1122,39 @@ package PCAUseCase {
     }
     then ask_start;
     action uc9_2 { doc /* Clinician presses Start Button (Exception Case: Inactivity Timeout) */
-      // UC9's UC9.2 Clinician presses Start button
-      assign vars.primed := not vars.bad_prime;
+      // UC9's UC9.2 Clinician presses Start button.  The map also sets primed there, from bad_prime,
+      // which is not known until uc9_3_timer ends
     }
-    then action uc9_3 { doc /* Pump drug until Clinician presses Stop Button (time-out Exception
+    then state uc9_3_timer {
+      doc /* UC9's timer UC9.3 Pump drug until stop button:  the Stop button (uc9_4), or Delta_prime = 6
+        * seconds without it (RA(2)).  Either way it terminates */
+      entry; then running;
+      state running {
+        do uc9_3;
+      }
+      transition stop_timer
+        first running
+        accept Stop_Pressed via pump
+        do assign vars.bad_prime := false
+        then finish;
+      transition run_out
+        first running
+        accept after 6 [SI::s]
+        do assign vars.bad_prime := true
+        then finish;
+      action finish : Actions::TerminateAction { in :>> terminatedOccurrence = uc9_3_timer; }
+    }
+    first [1] uc9_3_timer.stop_timer then [1] uc9_4;
+    first [1] uc9_3_timer.run_out then [1] ec6;
+    action uc9_3 { doc /* Pump drug until Clinician presses Stop Button (time-out Exception
       * Case: Pump Priming Failure) */ }
-    then decide priming_timeout { doc /* UC9's timer UC9.3 */ }
-      if vars.bad_prime then ec6;
-      if not vars.bad_prime then uc9_4;
     include use case ec6 : Pump_Priming_Failure {
       ref part :>> vars = Prime_Pump::vars;
     }
     then finished;
-    action uc9_4 { doc /* Clinician presses Stop Button before priming time-out */ }
+    action uc9_4 { doc /* Clinician presses Stop Button before priming time-out */
+      assign vars.primed := not vars.bad_prime;
+    }
     then action uc9_5 { doc /* Stop pumping */ }
     then action uc9_6 { doc /* Message displayed that priming was successful */ }
     then finished;
@@ -1073,6 +1187,7 @@ package PCAUseCase {
       first start;
       then assign vars.'message' := Scenario_Message::Drug_Request_Too_Soon;
       then assign vars.sound := Scenario_Sound::Squawk;
+      then accept after 0.5 [SI::s];
       then assign vars.sound := Scenario_Sound::Silence;
       then done;
     }
@@ -1883,6 +1998,7 @@ package PCAUseCase {
       first start;
       then assign vars.'message' := Scenario_Message::Inactivity_Timeout;
       then if vars.inactivity_timer == Awaited_Step::Start_Bolus { assign vars.pump_rate := PumpingMode::KVO; }
+      then accept after 3 [SI::s];
       then done;
     }
     then decide what_was_awaited { doc /* a bolus, or a step before infusion */ }
@@ -1891,27 +2007,64 @@ package PCAUseCase {
 
     // before infusion:  the clinician must be authenticated again
     merge ask_for_badge { doc /* there is no other way out than s5 */ }
-    then action s3 { doc /* Clinician is asked to scan own badge:  the badge scan timer, 1 minute,
-      * starts */
+    then action s3 { doc /* Clinician is asked to scan own badge */
       assign vars.'message' := Scenario_Message::Scan_Your_Badge;
     }
     then wait_for_badge;
     merge wait_for_badge;
-    then decide badge_scan_timer { doc /* the badge scanned, or 1 minute without it (RA(7)) */ }
-      if vars.badge_scanned then s4;
-      if not vars.badge_scanned then s3_rescan;
+    then state badge_scan_timer {
+      doc /* the badge scanned, or Delta_bs = 1 minute without it (RA(7)).  Either way it terminates */
+      entry; then running;
+      state running;
+      transition stop_timer
+        first running
+        accept Badge_Scanned via pump
+        do assign vars.badge_scanned := true
+        then finish;
+      transition run_out
+        first running
+        accept after 1 [SI::min]
+        do assign vars.badge_scanned := false
+        then finish;
+      action finish : Actions::TerminateAction { in :>> terminatedOccurrence = badge_scan_timer; }
+    }
+    first [1] badge_scan_timer.stop_timer then [1] s4;
+    first [1] badge_scan_timer.run_out then [1] s3_rescan;
     action s3_rescan { doc /* "Scan badge, or check the scanner" displayed, and the scanner told to scan
-      * again, as at UC1.3:  the badge scan timer starts again */
+      * again, as at UC1.3 */
       assign vars.'message' := Scenario_Message::Scan_Badge_Or_Check_Scanner;
     }
     then wait_for_badge;
-    action s4 { doc /* Clinician is authenticated to operate PCA pump */ }
-    then decide check_clinician_authentication { doc /* authenticated;  or refused, or no answer from the
-      * security subsystem for 3 minutes */ }
-      if vars.clinician_authentic then s5;
-      if not vars.clinician_authentic then s4_failed;
-    action s4_failed { doc /* If refused, "clinician not authenticated" displayed for 3 seconds */
-      assign vars.'message' := Scenario_Message::Clinician_Not_Authenticated;
+    action s4 { doc /* Security subsystem is asked to authenticate the clinician to operate PCA pump */ }
+    then state s4_timer {
+      doc /* its answer, or 3 minutes without one.  Every way it terminates */
+      entry; then running;
+      state running;
+      transition pass
+        first running
+        accept Authentication_Passed via pump
+        do assign vars.clinician_authentic := true
+        then finish;
+      transition fail
+        first running
+        accept Authentication_Failed via pump
+        do assign vars.clinician_authentic := false
+        then finish;
+      transition run_out
+        first running
+        accept after 3 [SI::min]
+        do assign vars.clinician_authentic := false
+        then finish;
+      action finish : Actions::TerminateAction { in :>> terminatedOccurrence = s4_timer; }
+    }
+    first [1] s4_timer.pass then [1] s5;
+    first [1] s4_timer.fail then [1] s4_failed;
+    first [0..1] s4_timer.run_out then [1] ask_for_badge;
+    action s4_failed { doc /* "Clinician not authenticated" displayed for 3 seconds */
+      first start;
+      then assign vars.'message' := Scenario_Message::Clinician_Not_Authenticated;
+      then accept after 3 [SI::s];
+      then done;
     }
     then ask_for_badge;
     action s5 {

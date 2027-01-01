@@ -2350,7 +2350,7 @@ package iPCA_Operation_Threads {
      *   - the guards' now - minimum_time_between_bolus? > last_patient_bolus is in seconds,
      *     localClock.currentTime being now;
      *   - initial state start is powerOn, as start is the action's start;  its assertion
-     *     last_patient_bolus = 0.0 ms and now = 0.0 s and LPB() is now = start;  transition
+     *     last_patient_bolus = 0.0 ms and now = 0.0 s and LPB() is seconds(now) = 0;  transition
      *     quit is quit_run, as the port it dispatches on is named quit;
      *   - no bolus yet (2026-12-07):  BLESS's start assumed LPB(), which needs
      *     PATIENT_REQUEST_NOT_TOO_SOON(0), a button press at power-on, and so go was proved
@@ -2454,7 +2454,7 @@ package iPCA_Operation_Threads {
   #whitebox part def 'Patient_Bolus_Checker.i' :> Patient_Bolus_Checker {
     state Patient_Bolus_Checker_States : StateMachine {
       state powerOn : InitialState {  /* BLESS start */
-        @Assert{k=AssertKind::stateAssertion; f="<< now = start >>";} }
+        @Assert{k=AssertKind::stateAssertion; f="<< seconds(now) = 0 >>";} }
       state run : CompleteState {
         @Assert{k=AssertKind::stateAssertion; f="<< LPB() >>";} }
       state check_last_bolus_time : ExecutionState {

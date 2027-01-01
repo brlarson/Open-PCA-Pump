@@ -164,7 +164,7 @@ theorem check_last_bolus_time_serban (PATIENT_REQUEST_NOT_TOO_SOON : Time → Pr
 ```
 From: Patient_Bolus_Checker.i::go.1
 By: Assignment
-P [2457] << now = start >>
+P [2457] << seconds(now) = 0 >>
 S [2470] ->
 Q [2459] << ((false = true
                 implies
@@ -198,7 +198,7 @@ theorem «go.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (realOf(I[[max_drug_per_hour::itm::value,now]]) = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))
       and (realOf(I[[drug_in_last_hour::itm::value,now]]) = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]])))
     implies
-    ((now = start)
+    ((seconds(now) = 0)
     implies
     (((false = true implies (PATIENT_REQUEST_NOT_TOO_SOON(I[[Patient_Bolus_Checker::last_patient_bolus,now]])
       and not (exists t~Instant that seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]) < seconds(t)
@@ -206,11 +206,11 @@ theorem «go.1.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (false = false implies not (exists t~Instant that seconds(t) < seconds(now)
       and PATIENT_REQUEST_NOT_TOO_SOON(t)))))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
-  -- go sets bolus_allowed false at start:  no request before start, whose seconds are 0
+  -- go sets bolus_allowed false at start's seconds, 0:  no request is before them
   have hP' : _ = _ := hP
   refine ⟨fun h => absurd h (Ne.symm trueItem_ne_falseItem), fun _ => ?_⟩
   rintro ⟨t, h1, -⟩
-  rw [hP', seconds_start] at h1
+  rw [hP'] at h1
   exact absurd (seconds_nonneg t) (not_le.mpr h1)
 
 /-- Patient_Bolus_Checker.i: <<P>> -> <<Q>> for input on port patient_button_request (Accept) in button.1

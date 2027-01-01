@@ -164,7 +164,7 @@ Patient_Bolus_Checker.i: <<M(powerOn) and x>> A <<M(run)>> for go: powerOn-[x]->
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2457] << now = start >>
+P [2457] << seconds(now) = 0 >>
 S [2469] first start;
          then assign bolus_allowed := false;
          then done;

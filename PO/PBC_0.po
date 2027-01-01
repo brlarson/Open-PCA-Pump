@@ -95,7 +95,7 @@ Q [2486] << (((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
 
 -- Patient_Bolus_Checker.i: <<M(powerOn) and x>> A <<M(run)>> for go: powerOn-[x]->run{A}
 Theorem Patient_Bolus_Checker.i::go
-P [2457] << now = start >>
+P [2457] << seconds(now) = 0 >>
 S [2469] first start;
          then assign bolus_allowed := false;
          then done;

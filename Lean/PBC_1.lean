@@ -166,7 +166,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::go
 By: reduce succession
-P [2457] << now = start >>
+P [2457] << seconds(now) = 0 >>
 S [2470] assign bolus_allowed := false
 Q [2459] << LPB() >>
 ```

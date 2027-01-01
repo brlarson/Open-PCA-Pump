@@ -81,7 +81,7 @@ Q [2486] << (((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
 Theorem Patient_Bolus_Checker.i::go.1.1
 From: Patient_Bolus_Checker.i::go.1
 By: Assignment
-P [2457] << now = start >>
+P [2457] << seconds(now) = 0 >>
 S [2470] ->
 Q [2459] << ((false = true
                 implies

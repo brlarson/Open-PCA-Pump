@@ -92,9 +92,9 @@ structure Env where
 
 /-! ## Its conditions, as `cond%` elaborates them -/
 
-/-- `M_powerOn`:  << now = start >> -/
+/-- `M_powerOn`:  << seconds(now) = 0 >> -/
 def M_powerOn (e : Env) : Condition := fun condNow =>
-    Assert.DSLEq.eq condNow start
+    Assert.DSLEq.eq (seconds condNow) (0 : ℝ)
 
 /-- `M_run`:  << LPB() >> -/
 def M_run (e : Env) : Condition := fun condNow =>

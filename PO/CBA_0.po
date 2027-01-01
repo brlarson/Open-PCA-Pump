@@ -20,16 +20,16 @@ Occurrences Clinician_Bolus_Authorizer.i : cp_clinician_request_bolus, start_but
                                            clinician_request_bolus, long_pause, powerOn, ready,
                                            requested, scanning, authenticating, authenticated,
                                            started, timed_out
-EventPort Clinician_Bolus_Authorizer.i::do_scan [2591]
-EventPort Clinician_Bolus_Authorizer.i::authenticate_clinician [2593]
-EventPort Clinician_Bolus_Authorizer.i::display_message [2596]
-EventPort Clinician_Bolus_Authorizer.i::clinician_request_bolus [2598]
-EventPort Clinician_Bolus_Authorizer.i::long_pause [2602] << I[[iPCA_Assertions::LONG_PAUSE,now]] =
+EventPort Clinician_Bolus_Authorizer.i::do_scan [2596]
+EventPort Clinician_Bolus_Authorizer.i::authenticate_clinician [2598]
+EventPort Clinician_Bolus_Authorizer.i::display_message [2601]
+EventPort Clinician_Bolus_Authorizer.i::clinician_request_bolus [2603]
+EventPort Clinician_Bolus_Authorizer.i::long_pause [2607] << I[[iPCA_Assertions::LONG_PAUSE,now]] =
                                                                  true >>
-Assume Clinician_Bolus_Authorizer.i [2606] << TimedOut({authentication_pass},180.0,now)
+Assume Clinician_Bolus_Authorizer.i [2611] << TimedOut({authentication_pass},180.0,now)
                                                   implies I[[iPCA_Assertions::LONG_PAUSE,now]] =
                                                   true >>
-Assume Clinician_Bolus_Authorizer.i [2589] << I[[pumping_mode::itm::value,now]] = PUMPING_MODE() >>
+Assume Clinician_Bolus_Authorizer.i [2594] << I[[pumping_mode::itm::value,now]] = PUMPING_MODE() >>
 
 -- Clinician_Bolus_Authorizer.i: <<M(ready)>> -> <<I>> from invariant I when complete state ready
 --   has Assertion <<M(ready)>> in its definition.
@@ -58,17 +58,17 @@ Assume Clinician_Bolus_Authorizer.i [2589] << I[[pumping_mode::itm::value,now]] 
 -- Clinician_Bolus_Authorizer.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   requested, <<M(requested)>> -> <<e1 or e2 or . . . en>>
 Theorem Clinician_Bolus_Authorizer.i::requested_serban
-P [2617] << true >>
-S [2617] ->
-Q [2640] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
+P [2622] << true >>
+S [2622] ->
+Q [2645] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
             or (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)) >>
 
 -- Clinician_Bolus_Authorizer.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   started, <<M(started)>> -> <<e1 or e2 or . . . en>>
 Theorem Clinician_Bolus_Authorizer.i::started_serban
-P [2621] << true >>
-S [2621] ->
-Q [2718] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
+P [2626] << true >>
+S [2626] ->
+Q [2723] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
             or (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)) >>
 
 -- Clinician_Bolus_Authorizer.i: <<M(powerOn) and x>> -> <<M(ready)>> for begin:
@@ -78,21 +78,21 @@ Q [2718] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
 -- Clinician_Bolus_Authorizer.i: <<M(ready) and x>> A <<M(requested)>> for request:
 --   ready-[x]->requested{A}
 Theorem Clinician_Bolus_Authorizer.i::request
-P [2630] << (cp_clinician_request_bolus@now and (exists v~Item that
+P [2635] << (cp_clinician_request_bolus@now and (exists v~Item that
                   v in I[[cp_clinician_request_bolus::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(ready) ., now are
                    not (cp_clinician_request_bolus@u and (exists v~Item that
                          v in I[[cp_clinician_request_bolus::incomingBuffer::elements,u]]))) >>
-S [2634] first start;
+S [2639] first start;
          then accept AadlEvent via cp_clinician_request_bolus;
          then done;
-Q [2617] << true >>
+Q [2622] << true >>
 
 -- Clinician_Bolus_Authorizer.i: <<M(requested) and x>> A <<M(scanning)>> for scan:
 --   requested-[x]->scanning{A}
 Theorem Clinician_Bolus_Authorizer.i::scan
-P [2640] << I[[pumping_mode::itm::value,now]] = PumpingMode::Basal >>
-S [2644] first start;
+P [2645] << I[[pumping_mode::itm::value,now]] = PumpingMode::Basal >>
+S [2649] first start;
          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::Scan_Badge >>";} }
@@ -101,7 +101,7 @@ S [2644] first start;
              "Message::Scan_Badge >>";} }
          then send new AadlEvent() via do_scan;
          then done;
-Q [2618] << true >>
+Q [2623] << true >>
 
 -- Clinician_Bolus_Authorizer.i: <<M(requested) and x>> -> <<M(ready)>> for not_basal:
 --   requested-[x]->ready{}
@@ -110,7 +110,7 @@ Q [2618] << true >>
 -- Clinician_Bolus_Authorizer.i: <<M(scanning) and x>> A <<M(authenticating)>> for scanned:
 --   scanning-[x]->authenticating{A}
 Theorem Clinician_Bolus_Authorizer.i::scanned
-P [2661] << (scan_done@now and (exists v~Item that
+P [2666] << (scan_done@now and (exists v~Item that
                                   v in I[[scan_done::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
@@ -120,17 +120,17 @@ P [2661] << (scan_done@now and (exists v~Item that
                                                       v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                           >>
-S [2665] first start;
+S [2670] first start;
          then accept AadlEvent via scan_done {
            @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
          then send new AadlEvent() via authenticate_clinician;
          then done;
-Q [2619] << true >>
+Q [2624] << true >>
 
 -- Clinician_Bolus_Authorizer.i: <<M(authenticating)
 --   and x>> A <<M(authenticated)>> for pass: authenticating-[x]->authenticated{A}
 Theorem Clinician_Bolus_Authorizer.i::pass
-P [2673] << (authentication_pass@now and (exists v~Item that
+P [2678] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -143,7 +143,7 @@ P [2673] << (authentication_pass@now and (exists v~Item that
                                              v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                  >>
-S [2677] first start;
+S [2682] first start;
          then accept AadlEvent via authentication_pass {
            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::Press_Start_To_Begin_Bolus {
@@ -151,12 +151,12 @@ S [2677] first start;
              "Message::Press_Start_To_Begin_Bolus >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [2620] << true >>
+Q [2625] << true >>
 
 -- Clinician_Bolus_Authorizer.i: <<M(authenticating)
 --   and x>> A <<M(ready)>> for fail: authenticating-[x]->ready{A}
 Theorem Clinician_Bolus_Authorizer.i::fail
-P [2688] << (authentication_fail@now and (exists v~Item that
+P [2693] << (authentication_fail@now and (exists v~Item that
                                             v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -169,7 +169,7 @@ P [2688] << (authentication_fail@now and (exists v~Item that
                                              v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                  >>
-S [2692] first start;
+S [2697] first start;
          then accept AadlEvent via authentication_fail {
            @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated {
@@ -177,12 +177,12 @@ S [2692] first start;
              "Message::Clinician_Not_Authenticated >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [2616] << true >>
+Q [2621] << true >>
 
 -- Clinician_Bolus_Authorizer.i: <<M(authenticated)
 --   and x>> A <<M(started)>> for start_: authenticated-[x]->started{A}
 Theorem Clinician_Bolus_Authorizer.i::start_
-P [2703] << (start_button_pressed@now and (exists v~Item that
+P [2708] << (start_button_pressed@now and (exists v~Item that
                                              v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticated) ., now are
@@ -191,7 +191,7 @@ P [2703] << (start_button_pressed@now and (exists v~Item that
                              or TimedOut({authentication_pass},180.0,u)
                              or (stop_button_pressed@u and (exists v~Item that
                                    v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [2707] first start;
+S [2712] first start;
          then accept AadlEvent via start_button_pressed {
            @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::No_Message {
@@ -199,16 +199,16 @@ S [2707] first start;
              "Message::No_Message >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [2621] << true >>
+Q [2626] << true >>
 
 -- Clinician_Bolus_Authorizer.i: <<M(started) and x>> A <<M(ready)>> for begin_bolus:
 --   started-[x]->ready{A}
 Theorem Clinician_Bolus_Authorizer.i::begin_bolus
-P [2718] << I[[pumping_mode::itm::value,now]] = PumpingMode::Basal >>
-S [2722] first start;
+P [2723] << I[[pumping_mode::itm::value,now]] = PumpingMode::Basal >>
+S [2727] first start;
          then send new AadlEvent() via clinician_request_bolus;
          then done;
-Q [2616] << true >>
+Q [2621] << true >>
 
 -- Clinician_Bolus_Authorizer.i: <<M(started) and x>> -> <<M(ready)>> for rate_changed:
 --   started-[x]->ready{}
@@ -217,14 +217,14 @@ Q [2616] << true >>
 -- Clinician_Bolus_Authorizer.i: <<M(authenticated)
 --   and x>> A <<M(timed_out)>> for stall: authenticated-[x]->timed_out{A}
 Theorem Clinician_Bolus_Authorizer.i::stall
-P [2733] << TimedOut({authentication_pass},180.0,now)
+P [2738] << TimedOut({authentication_pass},180.0,now)
             and (forall u~Instant in birth(authenticated) ., now are
                    not ((start_button_pressed@u and (exists v~Item that
                          v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                              or TimedOut({authentication_pass},180.0,u)
                              or (stop_button_pressed@u and (exists v~Item that
                                    v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [2737] first start;
+S [2742] first start;
          then send new AadlEvent() via long_pause {
            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::Inactivity_Timeout {
@@ -232,26 +232,26 @@ S [2737] first start;
              "Message::Inactivity_Timeout >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [2622] << true >>
+Q [2627] << true >>
 
 -- Clinician_Bolus_Authorizer.i: <<M(timed_out) and x>> A <<M(ready)>> for displayed:
 --   timed_out-[x]->ready{A}
 Theorem Clinician_Bolus_Authorizer.i::displayed
-P [2748] << TimedOut({long_pause},3.0,now)
+P [2753] << TimedOut({long_pause},3.0,now)
             and (forall u~Instant in birth(timed_out) ., now are
                    not TimedOut({long_pause},3.0,u)) >>
-S [2752] first start;
+S [2757] first start;
          then assign display_message.itm.value := iPCA_Types::Message::No_Message {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::No_Message >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [2616] << true >>
+Q [2621] << true >>
 
 -- Clinician_Bolus_Authorizer.i: <<M(scanning) and x>> A <<M(ready)>> for no_badge:
 --   scanning-[x]->ready{A}
 Theorem Clinician_Bolus_Authorizer.i::no_badge
-P [2761] << TimedOut({do_scan},180.0,now)
+P [2766] << TimedOut({do_scan},180.0,now)
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
@@ -260,18 +260,18 @@ P [2761] << TimedOut({do_scan},180.0,now)
                                                       v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                           >>
-S [2765] first start;
+S [2770] first start;
          then assign display_message.itm.value := iPCA_Types::Message::No_Message {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::No_Message >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [2616] << true >>
+Q [2621] << true >>
 
 -- Clinician_Bolus_Authorizer.i: <<M(authenticating)
 --   and x>> A <<M(ready)>> for no_answer: authenticating-[x]->ready{A}
 Theorem Clinician_Bolus_Authorizer.i::no_answer
-P [2774] << TimedOut({authenticate_clinician},180.0,now)
+P [2779] << TimedOut({authenticate_clinician},180.0,now)
             and (forall u~Instant in birth(authenticating) ., now are
                    not ((authentication_pass@u and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
@@ -282,18 +282,18 @@ P [2774] << TimedOut({authenticate_clinician},180.0,now)
                                              v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                  >>
-S [2778] first start;
+S [2783] first start;
          then assign display_message.itm.value := iPCA_Types::Message::No_Message {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::No_Message >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [2616] << true >>
+Q [2621] << true >>
 
 -- Clinician_Bolus_Authorizer.i: <<M(scanning) and x>> A <<M(ready)>> for stop_scanning:
 --   scanning-[x]->ready{A}
 Theorem Clinician_Bolus_Authorizer.i::stop_scanning
-P [2787] << (stop_button_pressed@now and (exists v~Item that
+P [2792] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(scanning) ., now are
@@ -304,15 +304,15 @@ P [2787] << (stop_button_pressed@now and (exists v~Item that
                                                       v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                           >>
-S [2791] first start;
+S [2796] first start;
          then accept AadlEvent via stop_button_pressed;
          then done;
-Q [2616] << true >>
+Q [2621] << true >>
 
 -- Clinician_Bolus_Authorizer.i: <<M(authenticating)
 --   and x>> A <<M(ready)>> for stop_authenticating: authenticating-[x]->ready{A}
 Theorem Clinician_Bolus_Authorizer.i::stop_authenticating
-P [2797] << (stop_button_pressed@now and (exists v~Item that
+P [2802] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -325,15 +325,15 @@ P [2797] << (stop_button_pressed@now and (exists v~Item that
                                              v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                  >>
-S [2801] first start;
+S [2806] first start;
          then accept AadlEvent via stop_button_pressed;
          then done;
-Q [2616] << true >>
+Q [2621] << true >>
 
 -- Clinician_Bolus_Authorizer.i: <<M(authenticated)
 --   and x>> A <<M(ready)>> for stop_authenticated: authenticated-[x]->ready{A}
 Theorem Clinician_Bolus_Authorizer.i::stop_authenticated
-P [2807] << (stop_button_pressed@now and (exists v~Item that
+P [2812] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticated) ., now are
@@ -342,15 +342,15 @@ P [2807] << (stop_button_pressed@now and (exists v~Item that
                              or TimedOut({authentication_pass},180.0,u)
                              or (stop_button_pressed@u and (exists v~Item that
                                    v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [2811] first start;
+S [2816] first start;
          then accept AadlEvent via stop_button_pressed;
          then done;
-Q [2616] << true >>
+Q [2621] << true >>
 
 -- Labelled assertions
 
 -- pumping_modeValue:  on Clinician_Bolus_Authorizer::pumping_mode, for Clinician_Bolus_Authorizer.i, value
-[2589] << pumping_modeValue : := PUMPING_MODE() >>
+[2594] << pumping_modeValue : := PUMPING_MODE() >>
 
 -- HALT:  on iPCA_Assertions, for Clinician_Bolus_Authorizer.i
 [261] << HALT : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump

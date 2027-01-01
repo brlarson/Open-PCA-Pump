@@ -22,8 +22,8 @@ namespace PBC_1.Patient_Bolus_Checker.i
 `P implies Q` at every instant `now`.
 
 ```
-P [2454] << LPB() >>
-S [2453] ->
+P [2459] << LPB() >>
+S [2458] ->
 Q [2384] << (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
                 implies
                 (PATIENT_REQUEST_NOT_TOO_SOON(I[[Patient_Bolus_Checker::last_patient_bolus,now]])
@@ -45,12 +45,12 @@ theorem run_invariant (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
-      implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
+      implies I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
+      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,instant(seconds(now))]])
+      and (patient_button_request@now implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,instant(seconds(now))]])
       and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
       realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
       and (realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
@@ -79,9 +79,9 @@ theorem run_invariant (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 `P implies Q` at every instant `now`.
 
 ```
-P [2456] << LPB() and patient_button_request@now >>
-S [2455] ->
-Q [2481] << (((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
+P [2461] << LPB() and patient_button_request@now >>
+S [2460] ->
+Q [2486] << (((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
                 or (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) >
                 seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))
                 and (realOf(I[[drug_in_last_hour::itm::value,now]]) +
@@ -106,12 +106,12 @@ theorem check_last_bolus_time_serban (PATIENT_REQUEST_NOT_TOO_SOON : Time → Pr
       seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
-      implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
+      implies I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
+      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,instant(seconds(now))]])
+      and (patient_button_request@now implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,instant(seconds(now))]])
       and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
       realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
       and (realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
@@ -166,9 +166,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::go
 By: reduce succession
-P [2452] << now = start >>
-S [2465] assign bolus_allowed := false
-Q [2454] << LPB() >>
+P [2457] << now = start >>
+S [2470] assign bolus_allowed := false
+Q [2459] << LPB() >>
 ```
 
 Reduced in `PBC_2` (its obligations derived from `Patient_Bolus_Checker.i::go.1`):  no theorem.  As a theorem
@@ -185,7 +185,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::button
 By: reduce succession
-P [2454] << LPB()
+P [2459] << LPB()
             and (patient_button_request@now and (exists v~Item that
                   v in I[[patient_button_request::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(run) ., now are
@@ -193,8 +193,8 @@ P [2454] << LPB()
                          v in I[[patient_button_request::incomingBuffer::elements,u]]))
                              or (quit@u and (exists v~Item that
                                                v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [2475] accept AadlEvent via patient_button_request
-Q [2476] << LPB() and patient_button_request@now >>
+S [2480] accept AadlEvent via patient_button_request
+Q [2481] << LPB() and patient_button_request@now >>
 ```
 
 Reduced in `PBC_2` (its obligations derived from `Patient_Bolus_Checker.i::button.1`):  no theorem.  As a theorem
@@ -209,15 +209,15 @@ effect by its action's rules from `PBC_2`'s obligations, as a proof of the part 
 ```
 From: Patient_Bolus_Checker.i::nottoosoon
 By: reduce succession
-P [2456] << (LPB() and patient_button_request@now)
+P [2461] << (LPB() and patient_button_request@now)
             and (((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
                 or (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) >
                 seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))
                 and (realOf(I[[drug_in_last_hour::itm::value,now]]) +
                 realOf(I[[vtbi::itm::value,now]]) <=
                 realOf(I[[max_drug_per_hour::itm::value,now]]))) >>
-S [2489] ->
-Q [2490] << LPB() and patient_button_request@now and
+S [2494] ->
+Q [2495] << LPB() and patient_button_request@now and
                 (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
                 or seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
                 > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))
@@ -233,12 +233,12 @@ theorem «nottoosoon.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
-      implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
+      implies I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
+      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,instant(seconds(now))]])
+      and (patient_button_request@now implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,instant(seconds(now))]])
       and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
       realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
       and (realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
@@ -271,7 +271,7 @@ theorem «nottoosoon.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
   simp only [holds, id]; intros; rename_i hA hP
   -- not bolus_allowed is bolus_allowed = false (a Boolean's values);  MINIMUM_TIME_BETWEEN_BOLUS
   -- is the port's value (the ghost's binding);  and the limit's ghosts are their ports' values
-  obtain ⟨-, -, -, hMV, hBool, -, -, hV, hM, hD⟩ := hA
+  obtain ⟨-, -, -, -, hMV, hBool, -, hV, hM, hD⟩ := hA
   obtain ⟨⟨hL, hp⟩, hg, hx⟩ := hP
   have hMV' : _ = _ := hMV
   have hsum := congrArg₂ (· + ·) hD hV
@@ -289,13 +289,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::nottoosoon
 By: reduce succession
-P [2490] << LPB() and patient_button_request@now and
+P [2495] << LPB() and patient_button_request@now and
                 (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
                 or seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
                 > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))
                 and not BOLUS_PASSES_MAX_DRUG_PER_HOUR() >>
-S [2489] send new AadlEvent() via patient_request_not_too_soon
-Q [2496] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
+S [2494] send new AadlEvent() via patient_request_not_too_soon
+Q [2501] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 ```
 
 Reduced in `PBC_2` (its obligations derived from `Patient_Bolus_Checker.i::nottoosoon.2`):  no theorem.  As a theorem
@@ -312,9 +312,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::nottoosoon
 By: reduce succession
-P [2496] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
-S [2497] assign last_patient_bolus := localClock.currentTime
-Q [2498] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+P [2501] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
+S [2502] assign last_patient_bolus := localClock.currentTime
+Q [2503] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now >>
 ```
 
@@ -332,10 +332,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::nottoosoon
 By: reduce succession
-P [2498] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+P [2503] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now >>
-S [2500] assign bolus_allowed := true
-Q [2501] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+S [2505] assign bolus_allowed := true
+Q [2506] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now and I[[Patient_Bolus_Checker::bolus_allowed,now]] = true >>
 ```
 
@@ -351,10 +351,10 @@ effect by its action's rules from `PBC_2`'s obligations, as a proof of the part 
 ```
 From: Patient_Bolus_Checker.i::nottoosoon
 By: reduce succession
-P [2501] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+P [2506] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now and I[[Patient_Bolus_Checker::bolus_allowed,now]] = true >>
-S [2504] ->
-Q [2454] << LPB() >>
+S [2509] ->
+Q [2459] << LPB() >>
 ``` -/
 theorem «nottoosoon.5» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << nottoosoon_5 : patient_button_request~Occurrence :
@@ -366,12 +366,12 @@ theorem «nottoosoon.5» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
-      implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
+      implies I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
+      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,instant(seconds(now))]])
+      and (patient_button_request@now implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,instant(seconds(now))]])
       and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
       realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
       and (realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
@@ -392,14 +392,14 @@ theorem «nottoosoon.5» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
   -- there, by its equation, as at now (p@ is observed in real time, and the minimum time is the
   -- same there);  the window between it and now is empty;  and bolus_allowed is true, not false
   rename_i now
-  obtain ⟨hEq, -, -, -, -, hInst, -⟩ := hA
+  obtain ⟨hEq, -, hInst, -⟩ := hA
   obtain ⟨hR, hL, hB⟩ := hP
   have hL' : _ = _ := hL
   have hB' : _ = _ := hB
-  have hInst' : _ = _ := hInst
   have hs : seconds (instant (seconds now)) = seconds now :=
     seconds_instant (seconds_nonneg now) (seconds_le_now now)
   obtain ⟨hp, hNo⟩ := (hEq now).1 hR
+  have hInst' : _ = _ := hInst hp
   refine ⟨fun _ => ?_, fun hf => absurd (hB'.symm.trans hf) trueItem_ne_falseItem⟩
   rw [hL', instantOf_ofTime]
   refine ⟨?_, ?_⟩
@@ -420,15 +420,15 @@ theorem «nottoosoon.5» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 From: Patient_Bolus_Checker.i::overlimit
 By: reduce succession
-P [2456] << (LPB() and patient_button_request@now)
+P [2461] << (LPB() and patient_button_request@now)
             and (((not (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true))
                 or (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) >
                 seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]])))
                 and (realOf(I[[drug_in_last_hour::itm::value,now]]) +
                 realOf(I[[vtbi::itm::value,now]]) > realOf(I[[max_drug_per_hour::itm::value,now]])))
                 >>
-S [2516] ->
-Q [2517] << LPB() and patient_button_request@now and
+S [2521] ->
+Q [2522] << LPB() and patient_button_request@now and
                 (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
                 or seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
                 > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))
@@ -444,12 +444,12 @@ theorem «overlimit.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
-      implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
+      implies I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
+      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,instant(seconds(now))]])
+      and (patient_button_request@now implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,instant(seconds(now))]])
       and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
       realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
       and (realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
@@ -482,7 +482,7 @@ theorem «overlimit.1» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
   simp only [holds, id]; intros; rename_i hA hP
   -- not bolus_allowed is bolus_allowed = false (a Boolean's values);  MINIMUM_TIME_BETWEEN_BOLUS
   -- is the port's value (the ghost's binding);  and the limit's ghosts are their ports' values
-  obtain ⟨-, -, -, hMV, hBool, -, -, hV, hM, hD⟩ := hA
+  obtain ⟨-, -, -, -, hMV, hBool, -, hV, hM, hD⟩ := hA
   obtain ⟨⟨hL, hp⟩, hg, hx⟩ := hP
   have hMV' : _ = _ := hMV
   have hsum := congrArg₂ (· + ·) hD hV
@@ -500,13 +500,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::overlimit
 By: reduce succession
-P [2517] << LPB() and patient_button_request@now and
+P [2522] << LPB() and patient_button_request@now and
                 (I[[Patient_Bolus_Checker::bolus_allowed,now]] = false
                 or seconds(now) - realOf(I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]])
                 > seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))
                 and BOLUS_PASSES_MAX_DRUG_PER_HOUR() >>
-S [2516] send new AadlEvent() via bolus_withheld
-Q [2523] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
+S [2521] send new AadlEvent() via bolus_withheld
+Q [2528] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 ```
 
 Reduced in `PBC_2` (its obligations derived from `Patient_Bolus_Checker.i::overlimit.2`):  no theorem.  As a theorem
@@ -523,9 +523,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::overlimit
 By: reduce succession
-P [2523] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
-S [2524] assign last_patient_bolus := localClock.currentTime
-Q [2525] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+P [2528] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
+S [2529] assign last_patient_bolus := localClock.currentTime
+Q [2530] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now >>
 ```
 
@@ -543,10 +543,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::overlimit
 By: reduce succession
-P [2525] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+P [2530] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now >>
-S [2527] assign bolus_allowed := true
-Q [2528] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+S [2532] assign bolus_allowed := true
+Q [2533] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now and I[[Patient_Bolus_Checker::bolus_allowed,now]] = true >>
 ```
 
@@ -562,10 +562,10 @@ effect by its action's rules from `PBC_2`'s obligations, as a proof of the part 
 ```
 From: Patient_Bolus_Checker.i::overlimit
 By: reduce succession
-P [2528] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
+P [2533] << PATIENT_REQUEST_NOT_TOO_SOON(now) and I[[Patient_Bolus_Checker::last_patient_bolus,now]]
                 = now and I[[Patient_Bolus_Checker::bolus_allowed,now]] = true >>
-S [2531] ->
-Q [2454] << LPB() >>
+S [2536] ->
+Q [2459] << LPB() >>
 ``` -/
 theorem «overlimit.5» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << overlimit_5 : patient_button_request~Occurrence :
@@ -577,12 +577,12 @@ theorem «overlimit.5» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       seconds(t) and seconds(t) < seconds(x) and PATIENT_REQUEST_NOT_TOO_SOON(t)))
       implies PATIENT_REQUEST_NOT_TOO_SOON(x)))) and (I[[Patient_Bolus_Checker::last_patient_bolus,now]] =
       I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]]) and (patient_button_request@now
-      implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
+      implies I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
+      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,instant(seconds(now))]])
+      and (patient_button_request@now implies (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true))
       and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = I[[minimum_time_between_bolus::itm::value,now]])
       and (I[[Patient_Bolus_Checker::bolus_allowed,now]] = true
       or I[[Patient_Bolus_Checker::bolus_allowed,now]] = false)
-      and (I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
-      I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,instant(seconds(now))]])
       and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
       realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]))
       and (realOf(I[[vtbi::itm::value,now]]) = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]))
@@ -603,14 +603,14 @@ theorem «overlimit.5» (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
   -- there, by its equation, as at now (p@ is observed in real time, and the minimum time is the
   -- same there);  the window between it and now is empty;  and bolus_allowed is true, not false
   rename_i now
-  obtain ⟨hEq, -, -, -, -, hInst, -⟩ := hA
+  obtain ⟨hEq, -, hInst, -⟩ := hA
   obtain ⟨hR, hL, hB⟩ := hP
   have hL' : _ = _ := hL
   have hB' : _ = _ := hB
-  have hInst' : _ = _ := hInst
   have hs : seconds (instant (seconds now)) = seconds now :=
     seconds_instant (seconds_nonneg now) (seconds_le_now now)
   obtain ⟨hp, hNo⟩ := (hEq now).1 hR
+  have hInst' : _ = _ := hInst hp
   refine ⟨fun _ => ?_, fun hf => absurd (hB'.symm.trans hf) trueItem_ne_falseItem⟩
   rw [hL', instantOf_ofTime]
   refine ⟨?_, ?_⟩
@@ -633,12 +633,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::toosoon
 By: reduce succession
-P [2456] << (LPB() and patient_button_request@now)
+P [2461] << (LPB() and patient_button_request@now)
             and ((I[[Patient_Bolus_Checker::bolus_allowed,now]] = true)
                 and (seconds(now) - realOf(I[[minimum_time_between_bolus::itm::value,now]]) <=
                 seconds(I[[Patient_Bolus_Checker::last_patient_bolus,now]]))) >>
-S [2542] send new AadlEvent() via patient_request_too_soon
-Q [2454] << LPB() >>
+S [2547] send new AadlEvent() via patient_request_too_soon
+Q [2459] << LPB() >>
 ```
 
 Reduced in `PBC_2` (its obligations derived from `Patient_Bolus_Checker.i::toosoon.1`):  no theorem.  As a theorem
@@ -655,7 +655,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Patient_Bolus_Checker.i::quit_run
 By: reduce succession
-P [2454] << LPB()
+P [2459] << LPB()
             and (quit@now and (exists v~Item that
                                  v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(run) ., now are
@@ -663,8 +663,8 @@ P [2454] << LPB()
                          v in I[[patient_button_request::incomingBuffer::elements,u]]))
                              or (quit@u and (exists v~Item that
                                                v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [2552] accept AadlEvent via quit
-Q [2553] << LPB() and quit@now >>
+S [2557] accept AadlEvent via quit
+Q [2558] << LPB() and quit@now >>
 ```
 
 Reduced in `PBC_2` (its obligations derived from `Patient_Bolus_Checker.i::quit_run.1`):  no theorem.  As a theorem

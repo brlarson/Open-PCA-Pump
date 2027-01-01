@@ -57,8 +57,7 @@ structure Path (src alarm : Occurrence) where
 /-- An event sent at `t` arrives, no earlier. -/
 theorem Path.delivers {src alarm : Occurrence} (p : Path src alarm) {t : Time} (h : Occurs src t) :
     ∃ u : Time, t ≤ u ∧ Arrives alarm u :=
-  let ⟨u, h1, h2⟩ := p.o_s t (p.out₃ t (p.out₂ t (p.out₁ t h)))
-  ⟨u, h1, p.in₂ u (p.in₁ u h2)⟩
+  eventConnection_delivers ((p.out₁.trans p.out₂).trans p.out₃) p.o_s (p.in₁.trans p.in₂) h
 
 /-- **It tells in time.**  When a period's flow has been taken off, the tracker goes on without telling
 that the reservoir is low only if no more than the sensor's tolerance flows or 1 ml is left;  and, low,

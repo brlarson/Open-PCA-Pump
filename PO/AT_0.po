@@ -23,89 +23,89 @@ Occurrences Alarm_Thread.i : alarm, warning, stop_pumping_completely, pump_at_KV
                              square_bolus_overinfusion, basal_underinfusion, bolus_underinfusion,
                              square_bolus_underinfusion, bolus_withheld, security_fault, long_pause,
                              alert_stop_start, log_fault, quit, powerOn, normal, clearing, done_
-EventPort Alarm_Thread.i::alarm [478]
-EventPort Alarm_Thread.i::warning [483]
-EventPort Alarm_Thread.i::stop_pumping_completely [491] << STOP_PUMP() >>
-EventPort Alarm_Thread.i::pump_at_KVO_rate [496] << PUMP_KVO() >>
-EventPort Alarm_Thread.i::log_fault [641]
-Assume Alarm_Thread.i [502] << max_dose_warning@now
+EventPort Alarm_Thread.i::alarm [445]
+EventPort Alarm_Thread.i::warning [450]
+EventPort Alarm_Thread.i::stop_pumping_completely [458] << STOP_PUMP() >>
+EventPort Alarm_Thread.i::pump_at_KVO_rate [463] << PUMP_KVO() >>
+EventPort Alarm_Thread.i::log_fault [608]
+Assume Alarm_Thread.i [469] << max_dose_warning@now
                                    implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true) >>
-Assume Alarm_Thread.i [507] << hard_limit_violation@now
+Assume Alarm_Thread.i [474] << hard_limit_violation@now
                                    implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true) >>
-Assume Alarm_Thread.i [513] << empty_res@now implies
+Assume Alarm_Thread.i [480] << empty_res@now implies
                                    (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true) >>
-Assume Alarm_Thread.i [517] << low_res@now implies (I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+Assume Alarm_Thread.i [484] << low_res@now implies (I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                                    >>
-Assume Alarm_Thread.i [521] << pump_hpt@now implies
+Assume Alarm_Thread.i [488] << pump_hpt@now implies
                                    (I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true) >>
-Assume Alarm_Thread.i [524] << upstream_occlusion@now
+Assume Alarm_Thread.i [491] << upstream_occlusion@now
                                    implies (I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true) >>
-Assume Alarm_Thread.i [528] << downstream_occlusion@now
+Assume Alarm_Thread.i [495] << downstream_occlusion@now
                                    implies (I[[iPCA_Assertions::DOWNSTREAM_OCCLUSION,now]] = true)
                                    >>
-Assume Alarm_Thread.i [533] << bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true) >>
-Assume Alarm_Thread.i [542] << door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true)
+Assume Alarm_Thread.i [500] << bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true) >>
+Assume Alarm_Thread.i [509] << door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true)
                                    >>
-Assume Alarm_Thread.i [551] << priming_failure@now
+Assume Alarm_Thread.i [518] << priming_failure@now
                                    implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true) >>
-Assume Alarm_Thread.i [555] << cp_reset_alarm@now implies
+Assume Alarm_Thread.i [522] << cp_reset_alarm@now implies
                                    (I[[iPCA_Assertions::NO_ALARM,now]] = true
                                    and I[[iPCA_Assertions::NO_WARNING,now]] = true) >>
-Assume Alarm_Thread.i [565] << drug_not_in_library@now
+Assume Alarm_Thread.i [532] << drug_not_in_library@now
                                    implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) >>
-Assume Alarm_Thread.i [571] << defective_btty@now implies (BTTY_FAIL()) >>
-Assume Alarm_Thread.i [575] << low_battery_warning@now implies (LOW_BATTERY()) >>
-Assume Alarm_Thread.i [579] << voltage_oor@now implies (VOLTAGE_OOR()) >>
-Assume Alarm_Thread.i [583] << supply_failure@now implies (PS_FAIL()) >>
-Assume Alarm_Thread.i [587] << battery_backup@now implies (BTTY_BACKUP()) >>
-Assume Alarm_Thread.i [592] << no_power@now implies (BTTY_FAIL() and VOLTAGE_OOR()) >>
-Assume Alarm_Thread.i [596] << basal_overinfusion@now
+Assume Alarm_Thread.i [538] << defective_btty@now implies (BTTY_FAIL()) >>
+Assume Alarm_Thread.i [542] << low_battery_warning@now implies (LOW_BATTERY()) >>
+Assume Alarm_Thread.i [546] << voltage_oor@now implies (VOLTAGE_OOR()) >>
+Assume Alarm_Thread.i [550] << supply_failure@now implies (PS_FAIL()) >>
+Assume Alarm_Thread.i [554] << battery_backup@now implies (BTTY_BACKUP()) >>
+Assume Alarm_Thread.i [559] << no_power@now implies (BTTY_FAIL() and VOLTAGE_OOR()) >>
+Assume Alarm_Thread.i [563] << basal_overinfusion@now
                                    implies (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true) >>
-Assume Alarm_Thread.i [600] << bolus_overinfusion@now
+Assume Alarm_Thread.i [567] << bolus_overinfusion@now
                                    implies (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true) >>
-Assume Alarm_Thread.i [604] << square_bolus_overinfusion@now
+Assume Alarm_Thread.i [571] << square_bolus_overinfusion@now
                                    implies (I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
                                    >>
-Assume Alarm_Thread.i [608] << basal_underinfusion@now
+Assume Alarm_Thread.i [575] << basal_underinfusion@now
                                    implies (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true)
                                    >>
-Assume Alarm_Thread.i [612] << bolus_underinfusion@now
+Assume Alarm_Thread.i [579] << bolus_underinfusion@now
                                    implies (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true)
                                    >>
-Assume Alarm_Thread.i [616] << square_bolus_underinfusion@now
+Assume Alarm_Thread.i [583] << square_bolus_underinfusion@now
                                    implies (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
                                    >>
-Assume Alarm_Thread.i [622] << bolus_withheld@now implies (BOLUS_PASSES_MAX_DRUG_PER_HOUR()) >>
-Assume Alarm_Thread.i [627] << security_fault@now implies
+Assume Alarm_Thread.i [589] << bolus_withheld@now implies (BOLUS_PASSES_MAX_DRUG_PER_HOUR()) >>
+Assume Alarm_Thread.i [594] << security_fault@now implies
                                    (I[[iPCA_Assertions::SECURITY_FAULT,now]] = true) >>
-Assume Alarm_Thread.i [633] << long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
+Assume Alarm_Thread.i [600] << long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
                                    >>
-Assume Alarm_Thread.i [638] << alert_stop_start@now implies (ALERT_STOP_START()) >>
-Assume Alarm_Thread.i [653] << I[[Alarm_Thread::issued_max_dose,now]] = true
+Assume Alarm_Thread.i [605] << alert_stop_start@now implies (ALERT_STOP_START()) >>
+Assume Alarm_Thread.i [620] << I[[Alarm_Thread::issued_max_dose,now]] = true
                                    or I[[Alarm_Thread::issued_max_dose,now]] = false >>
-Assume Alarm_Thread.i [654] << I[[Alarm_Thread::issued_defective_battery,now]] = true
+Assume Alarm_Thread.i [621] << I[[Alarm_Thread::issued_defective_battery,now]] = true
                                    or I[[Alarm_Thread::issued_defective_battery,now]] = false >>
-Assume Alarm_Thread.i [656] << I[[Alarm_Thread::issued_low_battery,now]] = true
+Assume Alarm_Thread.i [623] << I[[Alarm_Thread::issued_low_battery,now]] = true
                                    or I[[Alarm_Thread::issued_low_battery,now]] = false >>
-Assume Alarm_Thread.i [657] << I[[Alarm_Thread::issued_voltage_oor,now]] = true
+Assume Alarm_Thread.i [624] << I[[Alarm_Thread::issued_voltage_oor,now]] = true
                                    or I[[Alarm_Thread::issued_voltage_oor,now]] = false >>
-Assume Alarm_Thread.i [659] << I[[Alarm_Thread::issued_supply_failure,now]] = true
+Assume Alarm_Thread.i [626] << I[[Alarm_Thread::issued_supply_failure,now]] = true
                                    or I[[Alarm_Thread::issued_supply_failure,now]] = false >>
-Assume Alarm_Thread.i [661] << I[[Alarm_Thread::issued_battery_backup,now]] = true
+Assume Alarm_Thread.i [628] << I[[Alarm_Thread::issued_battery_backup,now]] = true
                                    or I[[Alarm_Thread::issued_battery_backup,now]] = false >>
-Assume Alarm_Thread.i [663] << I[[Alarm_Thread::issued_basal_over,now]] = true
+Assume Alarm_Thread.i [630] << I[[Alarm_Thread::issued_basal_over,now]] = true
                                    or I[[Alarm_Thread::issued_basal_over,now]] = false >>
-Assume Alarm_Thread.i [665] << I[[Alarm_Thread::issued_bolus_over,now]] = true
+Assume Alarm_Thread.i [632] << I[[Alarm_Thread::issued_bolus_over,now]] = true
                                    or I[[Alarm_Thread::issued_bolus_over,now]] = false >>
-Assume Alarm_Thread.i [667] << I[[Alarm_Thread::issued_square_bolus_over,now]] = true
+Assume Alarm_Thread.i [634] << I[[Alarm_Thread::issued_square_bolus_over,now]] = true
                                    or I[[Alarm_Thread::issued_square_bolus_over,now]] = false >>
-Assume Alarm_Thread.i [669] << I[[Alarm_Thread::issued_basal_under,now]] = true
+Assume Alarm_Thread.i [636] << I[[Alarm_Thread::issued_basal_under,now]] = true
                                    or I[[Alarm_Thread::issued_basal_under,now]] = false >>
-Assume Alarm_Thread.i [671] << I[[Alarm_Thread::issued_bolus_under,now]] = true
+Assume Alarm_Thread.i [638] << I[[Alarm_Thread::issued_bolus_under,now]] = true
                                    or I[[Alarm_Thread::issued_bolus_under,now]] = false >>
-Assume Alarm_Thread.i [673] << I[[Alarm_Thread::issued_square_bolus_under,now]] = true
+Assume Alarm_Thread.i [640] << I[[Alarm_Thread::issued_square_bolus_under,now]] = true
                                    or I[[Alarm_Thread::issued_square_bolus_under,now]] = false >>
-Assume Alarm_Thread.i [546] << I[[pumping_mode::itm::value,now]] = PUMPING_MODE() >>
+Assume Alarm_Thread.i [513] << I[[pumping_mode::itm::value,now]] = PUMPING_MODE() >>
 
 -- Alarm_Thread.i: <<M(normal)>> -> <<I>> from invariant I when complete state normal has Assertion
 --   <<M(normal)>> in its definition.
@@ -121,11 +121,11 @@ Assume Alarm_Thread.i [546] << I[[pumping_mode::itm::value,now]] = PUMPING_MODE(
 
 -- Alarm_Thread.i: <<M(powerOn) and x>> A <<M(normal)>> for go: powerOn-[x]->normal{A}
 Theorem Alarm_Thread.i::go
-P [705] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [672] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and I[[iPCA_Assertions::NO_ALARM,now]] = true
                and I[[iPCA_Assertions::NO_WARNING,now]] = true >>
-S [717] // BLESS's concurrent composition (&):  a fork of disjoint branches
+S [684] // BLESS's concurrent composition (&):  a fork of disjoint branches
                 first start;
                 then fork concurrently;
                   then alarm_out;
@@ -150,11 +150,11 @@ S [717] // BLESS's concurrent composition (&):  a fork of disjoint branches
                 first warning_out then joined;
                 join joined;
                 then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for md: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::md
-P [745] << (max_dose_warning@now and (exists v~Item that
+P [712] << (max_dose_warning@now and (exists v~Item that
                                         v in I[[max_dose_warning::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -381,7 +381,7 @@ P [745] << (max_dose_warning@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [749] first start;
+S [716] first start;
         then accept AadlEvent via max_dose_warning {
           @Assert{k=AssertKind::post; f="<< max_dose_warning@now >>";} }
         then send new AadlEvent() via pump_at_KVO_rate {
@@ -407,11 +407,11 @@ S [749] first start;
           then assign issued_max_dose := true;
         }
         then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for bw: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::bw
-P [778] << (bolus_withheld@now and (exists v~Item that
+P [745] << (bolus_withheld@now and (exists v~Item that
                                       v in I[[bolus_withheld::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -638,7 +638,7 @@ P [778] << (bolus_withheld@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [782] first start;
+S [749] first start;
         then accept AadlEvent via bolus_withheld {
           @Assert{k=AssertKind::post; f="<< bolus_withheld@now >>";} }
         then assign currentWarning := iPCA_Types::WarningType::at_max_drug_per_hour {
@@ -657,11 +657,11 @@ S [782] first start;
             "WarningType::at_max_drug_per_hour >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for hlv: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::hlv
-P [804] << (hard_limit_violation@now and (exists v~Item that
+P [771] << (hard_limit_violation@now and (exists v~Item that
                                             v in
                                            I[[hard_limit_violation::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
@@ -889,7 +889,7 @@ P [804] << (hard_limit_violation@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [808] first start;
+S [775] first start;
         then accept AadlEvent via hard_limit_violation {
           @Assert{k=AssertKind::post; f="<< hard_limit_violation@now >>";} }
         then assign currentWarning := iPCA_Types::WarningType::hard_limit_violated {
@@ -908,11 +908,11 @@ S [808] first start;
             "WarningType::hard_limit_violated >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for dnl: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::dnl
-P [830] << (drug_not_in_library@now and (exists v~Item that
+P [797] << (drug_not_in_library@now and (exists v~Item that
                                            v in
                                             I[[drug_not_in_library::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
@@ -1140,7 +1140,7 @@ P [830] << (drug_not_in_library@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [834] first start;
+S [801] first start;
         then accept AadlEvent via drug_not_in_library {
           @Assert{k=AssertKind::post; f="<< drug_not_in_library@now >>";} }
         then assign currentWarning := iPCA_Types::WarningType::drug_not_in_library {
@@ -1159,11 +1159,11 @@ S [834] first start;
             "WarningType::drug_not_in_library >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for sec: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::sec
-P [856] << (security_fault@now and (exists v~Item that
+P [823] << (security_fault@now and (exists v~Item that
                                       v in I[[security_fault::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -1390,7 +1390,7 @@ P [856] << (security_fault@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [860] first start;
+S [827] first start;
         then accept AadlEvent via security_fault {
           @Assert{k=AssertKind::post; f="<< security_fault@now >>";} }
         then assign currentWarning := iPCA_Types::WarningType::Security_Fault {
@@ -1409,11 +1409,11 @@ S [860] first start;
             "WarningType::Security_Fault >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for er: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::er
-P [882] << (empty_res@now and (exists v~Item that
+P [849] << (empty_res@now and (exists v~Item that
                                  v in I[[empty_res::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -1640,7 +1640,7 @@ P [882] << (empty_res@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [886] first start;
+S [853] first start;
         then accept AadlEvent via empty_res {
           @Assert{k=AssertKind::post; f="<< empty_res@now >>";} }
         then send new AadlEvent() via stop_pumping_completely {
@@ -1661,11 +1661,11 @@ S [886] first start;
             "AlarmType::Empty_Reservoir >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for lr: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::lr
-P [910] << (low_res@now and (exists v~Item that
+P [877] << (low_res@now and (exists v~Item that
                                v in I[[low_res::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -1892,7 +1892,7 @@ P [910] << (low_res@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [914] first start;
+S [881] first start;
         then accept AadlEvent via low_res {
           @Assert{k=AssertKind::post; f="<< low_res@now >>";} }
         then send new AadlEvent() via pump_at_KVO_rate {
@@ -1913,11 +1913,11 @@ S [914] first start;
             "WarningType::Low_Reservoir >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for pf: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::pf
-P [938] << (priming_failure@now and (exists v~Item that
+P [905] << (priming_failure@now and (exists v~Item that
                                        v in I[[priming_failure::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -2144,7 +2144,7 @@ P [938] << (priming_failure@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [942] first start;
+S [909] first start;
         then accept AadlEvent via priming_failure {
           @Assert{k=AssertKind::post; f="<< priming_failure@now >>";} }
         then assign currentWarning := iPCA_Types::WarningType::Priming_Failure {
@@ -2163,11 +2163,11 @@ S [942] first start;
             "WarningType::Priming_Failure >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for ph: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::ph
-P [964] << (pump_hpt@now and (exists v~Item that
+P [931] << (pump_hpt@now and (exists v~Item that
                                 v in I[[pump_hpt::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -2394,7 +2394,7 @@ P [964] << (pump_hpt@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [968] first start;
+S [935] first start;
         then accept AadlEvent via pump_hpt {
           @Assert{k=AssertKind::post; f="<< pump_hpt@now >>";} }
         then send new AadlEvent() via stop_pumping_completely {
@@ -2415,11 +2415,11 @@ S [968] first start;
             "AlarmType::Pump_Overheated >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for d: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::d
-P [992] << (defective_btty@now and (exists v~Item that
+P [959] << (defective_btty@now and (exists v~Item that
                                       v in I[[defective_btty::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -2646,7 +2646,7 @@ P [992] << (defective_btty@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [996] first start;
+S [963] first start;
         then accept AadlEvent via defective_btty {
           @Assert{k=AssertKind::post; f="<< defective_btty@now >>";} }
         then if not issued_defective_battery {
@@ -2670,45 +2670,60 @@ S [996] first start;
           then assign issued_defective_battery := true;
         }
         then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for btlo: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::btlo
-P [1023] << (low_battery_warning@now and (exists v~Item that
-                                            v in
+P [990] << (low_battery_warning@now and (exists v~Item that
+                                           v in
                                             I[[low_battery_warning::incomingBuffer::elements,now]]))
-            and (forall u~Instant in birth(normal) ., now are
-                   not ((max_dose_warning@u and (exists v~Item that
-                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
-                             or (bolus_withheld@u and (exists v~Item that
-                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
-                                       or (hard_limit_violation@u and (exists v~Item that
-                                             v in
+           and (forall u~Instant in birth(normal) ., now are
+                  not ((max_dose_warning@u and (exists v~Item that
+                                                  v in
+                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
+                                                      or (bolus_withheld@u and (exists v~Item that
+                                                            v in
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                                                or
+                                                                (hard_limit_violation@u
+                                                                and (exists v~Item that
+                                                                      v in
                                              I[[hard_limit_violation::incomingBuffer::elements,u]]))
-                                                 or (drug_not_in_library@u and (exists v~Item that
-                                                       v in
+                                                                          or
+                                                                          (drug_not_in_library@u
+                                                                          and (exists v~Item that
+                                                                                v in
                                               I[[drug_not_in_library::incomingBuffer::elements,u]]))
-                                                           or
-                                                           (security_fault@u and (exists v~Item that
-                                                                 v in
+                                                                                    or
+                                                                                   (security_fault@u
+                                                                                    and
+                                                                                    (exists v~Item
+                                                                                    that
+                                                                                          v in
                                                    I[[security_fault::incomingBuffer::elements,u]]))
-                                                                     or
-                                                                     (empty_res@u
-                                                                     and (exists v~Item that
-                                                                           v in
+                                                                                              or
+                                                                                        (empty_res@u
+                                                                                              and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                              that
+                                                                                                   v in
                                                         I[[empty_res::incomingBuffer::elements,u]]))
-                                                                               or
-                                                                               (low_res@u
-                                                                               and
-                                                                               (exists v~Item that
-                                                                                     v in
+                                                                                                  or
+                                                                                          (low_res@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
-                                                                                         or
+                                                                                                  or
                                                                                   (priming_failure@u
-                                                                                         and
-                                                                                         (exists
-                                                                                         v~Item that
-                                                                                               v in
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
                                                   I[[priming_failure::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                          (pump_hpt@u
@@ -2887,37 +2902,37 @@ P [1023] << (low_battery_warning@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1027] first start;
-         then accept AadlEvent via low_battery_warning {
-           @Assert{k=AssertKind::post; f="<< low_battery_warning@now >>";} }
-         then send new AadlEvent() via pump_at_KVO_rate {
-           @Assert{k=AssertKind::post; f="<< low_battery_warning@now >>";} }
-         then if not issued_low_battery {
-           assign currentAlarm := iPCA_Types::AlarmType::Low_Battery {
-             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-               "AlarmType::Low_Battery >>";} }
-           then assign alarm.itm.value := iPCA_Types::AlarmType::Low_Battery {
-             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-               "AlarmType::Low_Battery and "+
-               "I[[alarm::itm::value,now]] = AlarmType::Low_Battery >>";} }
-           then send alarm.itm via alarm {
-             @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
-               "AlarmType::Low_Battery >>";} }
-           then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
-             currentAlarm, currentWarning, seconds(localClock.currentTime)) {
-             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
-               "AlarmType::Low_Battery >>";} }
-           then send log_fault.itm via log_fault {
-             @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
-               "AlarmType::Low_Battery >>";} }
-           then assign issued_low_battery := true;
-         }
-         then done;
-Q [709] << true >>
+S [994] first start;
+        then accept AadlEvent via low_battery_warning {
+          @Assert{k=AssertKind::post; f="<< low_battery_warning@now >>";} }
+        then send new AadlEvent() via pump_at_KVO_rate {
+          @Assert{k=AssertKind::post; f="<< low_battery_warning@now >>";} }
+        then if not issued_low_battery {
+          assign currentAlarm := iPCA_Types::AlarmType::Low_Battery {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Low_Battery >>";} }
+          then assign alarm.itm.value := iPCA_Types::AlarmType::Low_Battery {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Low_Battery and "+
+              "I[[alarm::itm::value,now]] = AlarmType::Low_Battery >>";} }
+          then send alarm.itm via alarm {
+            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
+              "AlarmType::Low_Battery >>";} }
+          then assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+            currentAlarm, currentWarning, seconds(localClock.currentTime)) {
+            @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+              "AlarmType::Low_Battery >>";} }
+          then send log_fault.itm via log_fault {
+            @Assert{k=AssertKind::post; f="<< I[[log_fault::itm::value::alarm,now]] = "+
+              "AlarmType::Low_Battery >>";} }
+          then assign issued_low_battery := true;
+        }
+        then done;
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for voo: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::voo
-P [1056] << (voltage_oor@now and (exists v~Item that
+P [1023] << (voltage_oor@now and (exists v~Item that
                                     v in I[[voltage_oor::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -3129,7 +3144,7 @@ P [1056] << (voltage_oor@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1060] first start;
+S [1027] first start;
          then accept AadlEvent via voltage_oor {
            @Assert{k=AssertKind::post; f="<< voltage_oor@now >>";} }
          then if not issued_voltage_oor {
@@ -3153,11 +3168,11 @@ S [1060] first start;
            then assign issued_voltage_oor := true;
          }
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for psf: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::psf
-P [1087] << (supply_failure@now and (exists v~Item that
+P [1054] << (supply_failure@now and (exists v~Item that
                                        v in I[[supply_failure::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -3369,7 +3384,7 @@ P [1087] << (supply_failure@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1091] first start;
+S [1058] first start;
          then accept AadlEvent via supply_failure {
            @Assert{k=AssertKind::post; f="<< supply_failure@now >>";} }
          then if not issued_supply_failure {
@@ -3393,11 +3408,11 @@ S [1091] first start;
            then assign issued_supply_failure := true;
          }
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for bbu: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::bbu
-P [1118] << (battery_backup@now and (exists v~Item that
+P [1085] << (battery_backup@now and (exists v~Item that
                                        v in I[[battery_backup::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -3609,7 +3624,7 @@ P [1118] << (battery_backup@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1122] first start;
+S [1089] first start;
          then accept AadlEvent via battery_backup {
            @Assert{k=AssertKind::post; f="<< battery_backup@now >>";} }
          then if not issued_battery_backup {
@@ -3633,11 +3648,11 @@ S [1122] first start;
            then assign issued_battery_backup := true;
          }
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for np: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::np
-P [1149] << (no_power@now and (exists v~Item that
+P [1116] << (no_power@now and (exists v~Item that
                                  v in I[[no_power::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -3849,17 +3864,17 @@ P [1149] << (no_power@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1153] first start;
+S [1120] first start;
          then accept AadlEvent via no_power {
            @Assert{k=AssertKind::post; f="<< no_power@now >>";} }
          then send new AadlEvent() via stop_pumping_completely {
            @Assert{k=AssertKind::post; f="<< no_power@now >>";} }
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for uso: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::uso
-P [1162] << (upstream_occlusion@now and (exists v~Item that
+P [1129] << (upstream_occlusion@now and (exists v~Item that
                                            v in
                                              I[[upstream_occlusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -4072,7 +4087,7 @@ P [1162] << (upstream_occlusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1166] first start;
+S [1133] first start;
          then accept AadlEvent via upstream_occlusion {
            @Assert{k=AssertKind::post; f="<< upstream_occlusion@now >>";} }
          then send new AadlEvent() via stop_pumping_completely {
@@ -4093,11 +4108,11 @@ S [1166] first start;
              "AlarmType::upstream_occlusion >>";} }
          then send log_fault.itm via log_fault;
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for dso: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::dso
-P [1190] << (downstream_occlusion@now and (exists v~Item that
+P [1157] << (downstream_occlusion@now and (exists v~Item that
                                              v in
                                            I[[downstream_occlusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -4310,7 +4325,7 @@ P [1190] << (downstream_occlusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1194] first start;
+S [1161] first start;
          then accept AadlEvent via downstream_occlusion {
            @Assert{k=AssertKind::post; f="<< downstream_occlusion@now >>";} }
          then send new AadlEvent() via stop_pumping_completely {
@@ -4331,11 +4346,11 @@ S [1194] first start;
              "AlarmType::downstream_occlusion >>";} }
          then send log_fault.itm via log_fault;
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for bub: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::bub
-P [1218] << (bubble@now and (exists v~Item that
+P [1185] << (bubble@now and (exists v~Item that
                                v in I[[bubble::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -4547,7 +4562,7 @@ P [1218] << (bubble@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1222] first start;
+S [1189] first start;
          then accept AadlEvent via bubble {
            @Assert{k=AssertKind::post; f="<< bubble@now >>";} }
          then send new AadlEvent() via stop_pumping_completely {
@@ -4568,11 +4583,11 @@ S [1222] first start;
              "AlarmType::Air_In_Line >>";} }
          then send log_fault.itm via log_fault;
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for door: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::door
-P [1246] << (door_opened@now and (exists v~Item that
+P [1213] << (door_opened@now and (exists v~Item that
                                     v in I[[door_opened::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -4784,7 +4799,7 @@ P [1246] << (door_opened@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1250] first start;
+S [1217] first start;
          then accept AadlEvent via door_opened {
            @Assert{k=AssertKind::post; f="<< door_opened@now >>";} }
          then if pumping_mode.itm.value != iPCA_Types::PumpingMode::Off {
@@ -4805,11 +4820,11 @@ S [1250] first start;
            then send log_fault.itm via log_fault;
          }
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for ass: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::ass
-P [1274] << (alert_stop_start@now and (exists v~Item that
+P [1241] << (alert_stop_start@now and (exists v~Item that
                                          v in I[[alert_stop_start::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -5021,7 +5036,7 @@ P [1274] << (alert_stop_start@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1278] first start;
+S [1245] first start;
          then accept AadlEvent via alert_stop_start {
            @Assert{k=AssertKind::post; f="<< alert_stop_start@now >>";} }
          then send new AadlEvent() via stop_pumping_completely {
@@ -5042,11 +5057,11 @@ S [1278] first start;
              "AlarmType::Alert_Stop_Start >>";} }
          then send log_fault.itm via log_fault;
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for lp: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::lp
-P [1302] << (long_pause@now and (exists v~Item that
+P [1269] << (long_pause@now and (exists v~Item that
                                    v in I[[long_pause::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -5258,7 +5273,7 @@ P [1302] << (long_pause@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1306] first start;
+S [1273] first start;
          then accept AadlEvent via long_pause {
            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
          then assign currentWarning := iPCA_Types::WarningType::Long_Pause {
@@ -5279,11 +5294,11 @@ S [1306] first start;
            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
          then if pumping_mode.itm.value != iPCA_Types::PumpingMode::Off { send new AadlEvent() via pump_at_KVO_rate; }
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for baso: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::baso
-P [1330] << (basal_overinfusion@now and (exists v~Item that
+P [1297] << (basal_overinfusion@now and (exists v~Item that
                                            v in
                                              I[[basal_overinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -5496,7 +5511,7 @@ P [1330] << (basal_overinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1334] first start;
+S [1301] first start;
          then accept AadlEvent via basal_overinfusion {
            @Assert{k=AssertKind::post; f="<< basal_overinfusion@now >>";} }
          then send new AadlEvent() via pump_at_KVO_rate {
@@ -5522,11 +5537,11 @@ S [1334] first start;
            then assign issued_basal_over := true;
          }
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for bolo: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::bolo
-P [1363] << (bolus_overinfusion@now and (exists v~Item that
+P [1330] << (bolus_overinfusion@now and (exists v~Item that
                                            v in
                                              I[[bolus_overinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -5739,7 +5754,7 @@ P [1363] << (bolus_overinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1367] first start;
+S [1334] first start;
          then accept AadlEvent via bolus_overinfusion {
            @Assert{k=AssertKind::post; f="<< bolus_overinfusion@now >>";} }
          then send new AadlEvent() via pump_at_KVO_rate {
@@ -5765,11 +5780,11 @@ S [1367] first start;
            then assign issued_bolus_over := true;
          }
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for sbo: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::sbo
-P [1396] << (square_bolus_overinfusion@now and (exists v~Item that
+P [1363] << (square_bolus_overinfusion@now and (exists v~Item that
                                                   v in
                                       I[[square_bolus_overinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -5982,7 +5997,7 @@ P [1396] << (square_bolus_overinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1400] first start;
+S [1367] first start;
          then accept AadlEvent via square_bolus_overinfusion {
            @Assert{k=AssertKind::post; f="<< square_bolus_overinfusion@now >>";} }
          then send new AadlEvent() via pump_at_KVO_rate {
@@ -6008,11 +6023,11 @@ S [1400] first start;
            then assign issued_square_bolus_over := true;
          }
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for basu: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::basu
-P [1429] << (basal_underinfusion@now and (exists v~Item that
+P [1396] << (basal_underinfusion@now and (exists v~Item that
                                             v in
                                             I[[basal_underinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -6225,7 +6240,7 @@ P [1429] << (basal_underinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1433] first start;
+S [1400] first start;
          then accept AadlEvent via basal_underinfusion {
            @Assert{k=AssertKind::post; f="<< basal_underinfusion@now >>";} }
          then if not issued_basal_under {
@@ -6249,11 +6264,11 @@ S [1433] first start;
            then assign issued_basal_under := true;
          }
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for bolu: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::bolu
-P [1460] << (bolus_underinfusion@now and (exists v~Item that
+P [1427] << (bolus_underinfusion@now and (exists v~Item that
                                             v in
                                             I[[bolus_underinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -6466,7 +6481,7 @@ P [1460] << (bolus_underinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1464] first start;
+S [1431] first start;
          then accept AadlEvent via bolus_underinfusion {
            @Assert{k=AssertKind::post; f="<< bolus_underinfusion@now >>";} }
          then if not issued_bolus_under {
@@ -6490,11 +6505,11 @@ S [1464] first start;
            then assign issued_bolus_under := true;
          }
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for sbu: normal-[x]->normal{A}
 Theorem Alarm_Thread.i::sbu
-P [1491] << (square_bolus_underinfusion@now and (exists v~Item that
+P [1458] << (square_bolus_underinfusion@now and (exists v~Item that
                   v in I[[square_bolus_underinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -6706,7 +6721,7 @@ P [1491] << (square_bolus_underinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1495] first start;
+S [1462] first start;
          then accept AadlEvent via square_bolus_underinfusion {
            @Assert{k=AssertKind::post; f="<< square_bolus_underinfusion@now >>";} }
          then if not issued_square_bolus_under {
@@ -6730,11 +6745,11 @@ S [1495] first start;
            then assign issued_square_bolus_under := true;
          }
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(clearing)>> for reset: normal-[x]->clearing{A}
 Theorem Alarm_Thread.i::reset
-P [1522] << (cp_reset_alarm@now and (exists v~Item that
+P [1489] << (cp_reset_alarm@now and (exists v~Item that
                                        v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -6946,14 +6961,14 @@ P [1522] << (cp_reset_alarm@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1526] first start;
+S [1493] first start;
          then accept AadlEvent via cp_reset_alarm;
          then done;
-Q [710] << true >>
+Q [677] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(clearing)>> for stop: normal-[x]->clearing{A}
 Theorem Alarm_Thread.i::stop
-P [1532] << (stop_button_pressed@now and (exists v~Item that
+P [1499] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -7166,15 +7181,15 @@ P [1532] << (stop_button_pressed@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1536] first start;
+S [1503] first start;
          then accept AadlEvent via stop_button_pressed;
          then done;
-Q [710] << true >>
+Q [677] << true >>
 
 -- Alarm_Thread.i: <<M(clearing) and x>> A <<M(normal)>> for clear: clearing-[x]->normal{A}
 Theorem Alarm_Thread.i::clear
-P [1542] << true >>
-S [1545] first start;
+P [1509] << true >>
+S [1512] first start;
          then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm {
            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
              "AlarmType::No_Alarm >>";} }
@@ -7227,11 +7242,11 @@ S [1545] first start;
              "false >>";} }
          then assign issued_square_bolus_under := false;
          then done;
-Q [709] << true >>
+Q [676] << true >>
 
 -- Alarm_Thread.i: <<M(normal) and x>> A <<M(done_)>> for quit_normal: normal-[x]->done_{A}
 Theorem Alarm_Thread.i::quit_normal
-P [1601] << (quit@now and (exists v~Item that
+P [1568] << (quit@now and (exists v~Item that
                              v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -7443,22 +7458,22 @@ P [1601] << (quit@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1605] first start;
+S [1572] first start;
          then accept AadlEvent via quit {
            @Assert{k=AssertKind::post; f="<< quit@now >>";} }
          then done;
-Q [711] << true >>
+Q [678] << true >>
 
 -- Labelled assertions
 
 -- alarmValue:  on Alarm_Thread::alarm, for Alarm_Thread.i, value
-[480] << alarmValue : := ALARM_TYPE() >>
+[447] << alarmValue : := ALARM_TYPE() >>
 
 -- warningValue:  on Alarm_Thread::warning, for Alarm_Thread.i, value
-[485] << warningValue : := WARNING_TYPE() >>
+[452] << warningValue : := WARNING_TYPE() >>
 
 -- pumping_modeValue:  on Alarm_Thread::pumping_mode, for Alarm_Thread.i, value
-[546] << pumping_modeValue : := PUMPING_MODE() >>
+[513] << pumping_modeValue : := PUMPING_MODE() >>
 
 -- ALERT_STOP_START:  on iPCA_Assertions, for Alarm_Thread.i
 [147] << ALERT_STOP_START : : seconds(now) - realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]) <=

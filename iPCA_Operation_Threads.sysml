@@ -142,7 +142,7 @@ package iPCA_Operation_Threads {
       state sample : ExecutionState {
         @Assert{k=AssertKind::stateAssertion; f="<< WINDOW(1) >>";} }
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition begin : Transition
         first powerOn
@@ -551,7 +551,7 @@ package iPCA_Operation_Threads {
       state Done : FinalState {  /* normal termination */
         @Assert{k=AssertKind::stateAssertion; f="<< HALT() >>";} }
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition go : Transition  // wait for valid prescription
         first powerOn
@@ -1954,7 +1954,7 @@ package iPCA_Operation_Threads {
           "I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>";} }
       state Done : FinalState;
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition go : Transition
         first powerOn
@@ -2440,6 +2440,11 @@ package iPCA_Operation_Threads {
       "I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]] >>";
       doc /* BLESS's AXIOM_LPB:  the ghost last patient bolus is last_patient_bolus (2026-12-08,
         * for the system's composition:  the GUI's assumption is stated over LAST_PATIENT_BOLUS) */}
+    @Assert{k=AssertKind::'assume'; f="<< patient_button_request@now implies "+
+      "I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] = "+
+      "I[[Patient_Bolus_Checker::MINIMUM_TIME_BETWEEN_BOLUS,instant(seconds(now))]] >>";
+      doc /* the prescription does not change at the very time, in real time, of a patient's request
+        * (2027-01-01):  last_patient_bolus holds only that time's seconds */}
     attribute last_patient_bolus : Instant {
       doc /* holds ghost value LAST_PATIENT_BOLUS (BLESS AXIOM_LPB), when bolus_allowed */ }
     attribute bolus_allowed : ScalarValues::Boolean {
@@ -2456,7 +2461,7 @@ package iPCA_Operation_Threads {
         @Assert{k=AssertKind::stateAssertion; f="<< LPB() and patient_button_request@now >>";} }
       state done_ : FinalState;  /* BLESS done */
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition go : Transition
         first powerOn
@@ -2621,7 +2626,7 @@ package iPCA_Operation_Threads {
       state started : ExecutionState;  /* still at the basal rate? */
       state timed_out : CompleteState;  /* "inactivity timeout" is displayed */
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition begin : Transition
         first powerOn
@@ -2915,7 +2920,7 @@ package iPCA_Operation_Threads {
       state empty_ : CompleteState;  /* told;  wait for the vial to be removed */
       state look_empty : ExecutionState;  /* is it still in? */
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition begin : Transition
         first powerOn
@@ -3099,7 +3104,7 @@ package iPCA_Operation_Threads {
       state authenticating : CompleteState;
       state refused : CompleteState;  /* "clinician not authenticated" is displayed */
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition begin : Transition
         first powerOn

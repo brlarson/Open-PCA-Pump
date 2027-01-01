@@ -321,9 +321,9 @@ package Hardware {
   //switch to stand alone mode
   #blackbox part def stand_alone_switch :> Device {
     //MONITORED VARIABLE
-    port stand_alone : BLESS_Types::UntypedPort { doc /* clinician disables ICE interface */ }
+    port stand_alone : DataPort { doc /* clinician disables ICE interface */ }
     //EXTERNAL PHENOMENON
-    port switch_position : BLESS_Types::'~UntypedPort' { doc /* physical position of the switch */ }
+    port switch_position : '~DataPort' { doc /* physical position of the switch */ }
   }
 
   #whitebox part def 'stand_alone_switch.i' :> stand_alone_switch {

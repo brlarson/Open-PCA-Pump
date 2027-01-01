@@ -24,12 +24,12 @@ namespace AT_2.Alarm_Thread.i
 ```
 From: Alarm_Thread.i::go.1.1
 By: Assignment
-P [705] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [672] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and I[[iPCA_Assertions::NO_ALARM,now]] = true
                and I[[iPCA_Assertions::NO_WARNING,now]] = true >>
-S [724] ->
-Q [725] << (AlarmType::No_Alarm) = AlarmType::No_Alarm >>
+S [691] ->
+Q [692] << (AlarmType::No_Alarm) = AlarmType::No_Alarm >>
 ``` -/
 theorem «go.1.1.1» :
     holds (cond% << go_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -113,12 +113,12 @@ theorem «go.1.1.1» :
 ```
 From: Alarm_Thread.i::go.2.1
 By: Assignment
-P [705] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [672] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and I[[iPCA_Assertions::NO_ALARM,now]] = true
                and I[[iPCA_Assertions::NO_WARNING,now]] = true >>
-S [732] ->
-Q [733] << (WarningType::No_Warning) = WarningType::No_Warning >>
+S [699] ->
+Q [700] << (WarningType::No_Warning) = WarningType::No_Warning >>
 ``` -/
 theorem «go.2.1.1» :
     holds (cond% << go_2_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -202,7 +202,7 @@ theorem «go.2.1.1» :
 ```
 From: Alarm_Thread.i::md.1
 By: Accept
-P [745] << (max_dose_warning@now and (exists v~Item that
+P [712] << (max_dose_warning@now and (exists v~Item that
                                         v in I[[max_dose_warning::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -429,8 +429,8 @@ P [745] << (max_dose_warning@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [750] ->
-Q [751] << max_dose_warning@now >>
+S [717] ->
+Q [718] << max_dose_warning@now >>
 ``` -/
 theorem «md.1.1» :
     holds (cond% << md_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -546,9 +546,9 @@ theorem «md.1.1» :
 ```
 From: Alarm_Thread.i::md.2
 By: SendEventPort
-P [751] << max_dose_warning@now >>
-S [752] ->
-Q [496] << PUMP_KVO() >>
+P [718] << max_dose_warning@now >>
+S [719] ->
+Q [463] << PUMP_KVO() >>
 ``` -/
 theorem «md.2.1» :
     holds (cond% << md_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -635,11 +635,11 @@ theorem «md.2.1» :
 ```
 From: Alarm_Thread.i::md.2
 By: SendEventPort
-P [751] << max_dose_warning@now
+P [718] << max_dose_warning@now
            and pump_at_KVO_rate@now
            and Occurs(pump_at_KVO_rate,now) >>
-S [752] ->
-Q [753] << max_dose_warning@now >>
+S [719] ->
+Q [720] << max_dose_warning@now >>
 ``` -/
 theorem «md.2.2» :
     holds (cond% << md_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -722,10 +722,10 @@ theorem «md.2.2» :
 ```
 From: Alarm_Thread.i::md.3.1.1
 By: Assignment
-P [753] << max_dose_warning@now
+P [720] << max_dose_warning@now
            and (not (I[[Alarm_Thread::issued_max_dose,now]] = true)) >>
-S [755] ->
-Q [756] << (WarningType::at_max_drug_per_hour) = WarningType::at_max_drug_per_hour >>
+S [722] ->
+Q [723] << (WarningType::at_max_drug_per_hour) = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «md.3.1.1.1» :
     holds (cond% << md_3_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -807,9 +807,9 @@ theorem «md.3.1.1.1» :
 ```
 From: Alarm_Thread.i::md.3.1.2
 By: Assignment
-P [756] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
-S [758] ->
-Q [759] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [723] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [725] ->
+Q [726] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                and (WarningType::at_max_drug_per_hour) = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «md.3.1.2.1» :
@@ -894,12 +894,12 @@ theorem «md.3.1.2.1» :
 ```
 From: Alarm_Thread.i::md.3.1.3
 By: SendEventPort
-P [759] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [726] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                and I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour)
            and warning@now
            and Occurs(warning,now) >>
-S [762] ->
-Q [763] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [729] ->
+Q [730] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «md.3.1.3.1» :
     holds (cond% << md_3_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -983,9 +983,9 @@ theorem «md.3.1.3.1» :
 ```
 From: Alarm_Thread.i::md.3.1.4
 By: Assignment
-P [763] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
-S [765] ->
-Q [767] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+P [730] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [732] ->
+Q [734] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «md.3.1.4.1» :
     holds (cond% << md_3_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -1068,11 +1068,11 @@ theorem «md.3.1.4.1» :
 ```
 From: Alarm_Thread.i::md.3.1.5
 By: SendEventPort
-P [767] << (I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour)
+P [734] << (I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour)
            and log_fault@now
            and Occurs(log_fault,now) >>
-S [769] ->
-Q [770] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
+S [736] ->
+Q [737] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «md.3.1.5.1» :
     holds (cond% << md_3_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
@@ -1156,7 +1156,7 @@ theorem «md.3.1.5.1» :
 ```
 From: Alarm_Thread.i::bw.1
 By: Accept
-P [778] << (bolus_withheld@now and (exists v~Item that
+P [745] << (bolus_withheld@now and (exists v~Item that
                                       v in I[[bolus_withheld::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -1383,8 +1383,8 @@ P [778] << (bolus_withheld@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [783] ->
-Q [784] << bolus_withheld@now >>
+S [750] ->
+Q [751] << bolus_withheld@now >>
 ``` -/
 theorem «bw.1.1» :
     holds (cond% << bw_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -1500,9 +1500,9 @@ theorem «bw.1.1» :
 ```
 From: Alarm_Thread.i::bw.2
 By: Assignment
-P [784] << bolus_withheld@now >>
-S [785] ->
-Q [786] << (WarningType::at_max_drug_per_hour) = WarningType::at_max_drug_per_hour >>
+P [751] << bolus_withheld@now >>
+S [752] ->
+Q [753] << (WarningType::at_max_drug_per_hour) = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «bw.2.1» :
     holds (cond% << bw_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -1584,9 +1584,9 @@ theorem «bw.2.1» :
 ```
 From: Alarm_Thread.i::bw.3
 By: Assignment
-P [786] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
-S [788] ->
-Q [789] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [753] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [755] ->
+Q [756] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                and (WarningType::at_max_drug_per_hour) = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «bw.3.1» :
@@ -1671,12 +1671,12 @@ theorem «bw.3.1» :
 ```
 From: Alarm_Thread.i::bw.4
 By: SendEventPort
-P [789] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [756] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                and I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour)
            and warning@now
            and Occurs(warning,now) >>
-S [792] ->
-Q [793] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [759] ->
+Q [760] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «bw.4.1» :
     holds (cond% << bw_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -1760,9 +1760,9 @@ theorem «bw.4.1» :
 ```
 From: Alarm_Thread.i::bw.5
 By: Assignment
-P [793] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
-S [795] ->
-Q [797] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+P [760] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [762] ->
+Q [764] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «bw.5.1» :
     holds (cond% << bw_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -1845,7 +1845,7 @@ theorem «bw.5.1» :
 ```
 From: Alarm_Thread.i::hlv.1
 By: Accept
-P [804] << (hard_limit_violation@now and (exists v~Item that
+P [771] << (hard_limit_violation@now and (exists v~Item that
                                             v in
                                            I[[hard_limit_violation::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
@@ -2073,8 +2073,8 @@ P [804] << (hard_limit_violation@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [809] ->
-Q [810] << hard_limit_violation@now >>
+S [776] ->
+Q [777] << hard_limit_violation@now >>
 ``` -/
 theorem «hlv.1.1» :
     holds (cond% << hlv_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -2190,9 +2190,9 @@ theorem «hlv.1.1» :
 ```
 From: Alarm_Thread.i::hlv.2
 By: Assignment
-P [810] << hard_limit_violation@now >>
-S [811] ->
-Q [812] << (WarningType::hard_limit_violated) = WarningType::hard_limit_violated >>
+P [777] << hard_limit_violation@now >>
+S [778] ->
+Q [779] << (WarningType::hard_limit_violated) = WarningType::hard_limit_violated >>
 ``` -/
 theorem «hlv.2.1» :
     holds (cond% << hlv_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -2274,9 +2274,9 @@ theorem «hlv.2.1» :
 ```
 From: Alarm_Thread.i::hlv.3
 By: Assignment
-P [812] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
-S [814] ->
-Q [815] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [779] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
+S [781] ->
+Q [782] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                and (WarningType::hard_limit_violated) = WarningType::hard_limit_violated >>
 ``` -/
 theorem «hlv.3.1» :
@@ -2361,12 +2361,12 @@ theorem «hlv.3.1» :
 ```
 From: Alarm_Thread.i::hlv.4
 By: SendEventPort
-P [815] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [782] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                and I[[warning::itm::value,now]] = WarningType::hard_limit_violated)
            and warning@now
            and Occurs(warning,now) >>
-S [818] ->
-Q [819] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
+S [785] ->
+Q [786] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
 ``` -/
 theorem «hlv.4.1» :
     holds (cond% << hlv_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -2450,9 +2450,9 @@ theorem «hlv.4.1» :
 ```
 From: Alarm_Thread.i::hlv.5
 By: Assignment
-P [819] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
-S [821] ->
-Q [823] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
+P [786] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
+S [788] ->
+Q [790] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
 ``` -/
 theorem «hlv.5.1» :
     holds (cond% << hlv_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -2535,7 +2535,7 @@ theorem «hlv.5.1» :
 ```
 From: Alarm_Thread.i::dnl.1
 By: Accept
-P [830] << (drug_not_in_library@now and (exists v~Item that
+P [797] << (drug_not_in_library@now and (exists v~Item that
                                            v in
                                             I[[drug_not_in_library::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
@@ -2763,8 +2763,8 @@ P [830] << (drug_not_in_library@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [835] ->
-Q [836] << drug_not_in_library@now >>
+S [802] ->
+Q [803] << drug_not_in_library@now >>
 ``` -/
 theorem «dnl.1.1» :
     holds (cond% << dnl_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -2880,9 +2880,9 @@ theorem «dnl.1.1» :
 ```
 From: Alarm_Thread.i::dnl.2
 By: Assignment
-P [836] << drug_not_in_library@now >>
-S [837] ->
-Q [838] << (WarningType::drug_not_in_library) = WarningType::drug_not_in_library >>
+P [803] << drug_not_in_library@now >>
+S [804] ->
+Q [805] << (WarningType::drug_not_in_library) = WarningType::drug_not_in_library >>
 ``` -/
 theorem «dnl.2.1» :
     holds (cond% << dnl_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -2964,9 +2964,9 @@ theorem «dnl.2.1» :
 ```
 From: Alarm_Thread.i::dnl.3
 By: Assignment
-P [838] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
-S [840] ->
-Q [841] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library
+P [805] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
+S [807] ->
+Q [808] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library
                and (WarningType::drug_not_in_library) = WarningType::drug_not_in_library >>
 ``` -/
 theorem «dnl.3.1» :
@@ -3051,12 +3051,12 @@ theorem «dnl.3.1» :
 ```
 From: Alarm_Thread.i::dnl.4
 By: SendEventPort
-P [841] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library
+P [808] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library
                and I[[warning::itm::value,now]] = WarningType::drug_not_in_library)
            and warning@now
            and Occurs(warning,now) >>
-S [844] ->
-Q [845] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
+S [811] ->
+Q [812] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
 ``` -/
 theorem «dnl.4.1» :
     holds (cond% << dnl_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -3140,9 +3140,9 @@ theorem «dnl.4.1» :
 ```
 From: Alarm_Thread.i::dnl.5
 By: Assignment
-P [845] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
-S [847] ->
-Q [849] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
+P [812] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
+S [814] ->
+Q [816] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
 ``` -/
 theorem «dnl.5.1» :
     holds (cond% << dnl_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -3225,7 +3225,7 @@ theorem «dnl.5.1» :
 ```
 From: Alarm_Thread.i::sec.1
 By: Accept
-P [856] << (security_fault@now and (exists v~Item that
+P [823] << (security_fault@now and (exists v~Item that
                                       v in I[[security_fault::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -3452,8 +3452,8 @@ P [856] << (security_fault@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [861] ->
-Q [862] << security_fault@now >>
+S [828] ->
+Q [829] << security_fault@now >>
 ``` -/
 theorem «sec.1.1» :
     holds (cond% << sec_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -3569,9 +3569,9 @@ theorem «sec.1.1» :
 ```
 From: Alarm_Thread.i::sec.2
 By: Assignment
-P [862] << security_fault@now >>
-S [863] ->
-Q [864] << (WarningType::Security_Fault) = WarningType::Security_Fault >>
+P [829] << security_fault@now >>
+S [830] ->
+Q [831] << (WarningType::Security_Fault) = WarningType::Security_Fault >>
 ``` -/
 theorem «sec.2.1» :
     holds (cond% << sec_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -3653,9 +3653,9 @@ theorem «sec.2.1» :
 ```
 From: Alarm_Thread.i::sec.3
 By: Assignment
-P [864] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
-S [866] ->
-Q [867] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault
+P [831] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
+S [833] ->
+Q [834] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault
                and (WarningType::Security_Fault) = WarningType::Security_Fault >>
 ``` -/
 theorem «sec.3.1» :
@@ -3740,12 +3740,12 @@ theorem «sec.3.1» :
 ```
 From: Alarm_Thread.i::sec.4
 By: SendEventPort
-P [867] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault
+P [834] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault
                and I[[warning::itm::value,now]] = WarningType::Security_Fault)
            and warning@now
            and Occurs(warning,now) >>
-S [870] ->
-Q [871] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
+S [837] ->
+Q [838] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
 ``` -/
 theorem «sec.4.1» :
     holds (cond% << sec_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -3829,9 +3829,9 @@ theorem «sec.4.1» :
 ```
 From: Alarm_Thread.i::sec.5
 By: Assignment
-P [871] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
-S [873] ->
-Q [875] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
+P [838] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
+S [840] ->
+Q [842] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
 ``` -/
 theorem «sec.5.1» :
     holds (cond% << sec_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -3914,7 +3914,7 @@ theorem «sec.5.1» :
 ```
 From: Alarm_Thread.i::er.1
 By: Accept
-P [882] << (empty_res@now and (exists v~Item that
+P [849] << (empty_res@now and (exists v~Item that
                                  v in I[[empty_res::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -4141,8 +4141,8 @@ P [882] << (empty_res@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [887] ->
-Q [888] << empty_res@now >>
+S [854] ->
+Q [855] << empty_res@now >>
 ``` -/
 theorem «er.1.1» :
     holds (cond% << er_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -4258,9 +4258,9 @@ theorem «er.1.1» :
 ```
 From: Alarm_Thread.i::er.2
 By: SendEventPort
-P [888] << empty_res@now >>
-S [889] ->
-Q [491] << STOP_PUMP() >>
+P [855] << empty_res@now >>
+S [856] ->
+Q [458] << STOP_PUMP() >>
 ``` -/
 theorem «er.2.1» :
     holds (cond% << er_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -4353,11 +4353,11 @@ theorem «er.2.1» :
 ```
 From: Alarm_Thread.i::er.2
 By: SendEventPort
-P [888] << empty_res@now
+P [855] << empty_res@now
            and stop_pumping_completely@now
            and Occurs(stop_pumping_completely,now) >>
-S [889] ->
-Q [890] << empty_res@now >>
+S [856] ->
+Q [857] << empty_res@now >>
 ``` -/
 theorem «er.2.2» :
     holds (cond% << er_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -4440,9 +4440,9 @@ theorem «er.2.2» :
 ```
 From: Alarm_Thread.i::er.3
 By: Assignment
-P [890] << empty_res@now >>
-S [891] ->
-Q [892] << (AlarmType::Empty_Reservoir) = AlarmType::Empty_Reservoir >>
+P [857] << empty_res@now >>
+S [858] ->
+Q [859] << (AlarmType::Empty_Reservoir) = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er.3.1» :
     holds (cond% << er_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -4524,9 +4524,9 @@ theorem «er.3.1» :
 ```
 From: Alarm_Thread.i::er.4
 By: Assignment
-P [892] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
-S [894] ->
-Q [895] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
+P [859] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [861] ->
+Q [862] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
                and (AlarmType::Empty_Reservoir) = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er.4.1» :
@@ -4611,12 +4611,12 @@ theorem «er.4.1» :
 ```
 From: Alarm_Thread.i::er.5
 By: SendEventPort
-P [895] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
+P [862] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
                and I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir)
            and alarm@now
            and Occurs(alarm,now) >>
-S [898] ->
-Q [899] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [865] ->
+Q [866] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er.5.1» :
     holds (cond% << er_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -4700,9 +4700,9 @@ theorem «er.5.1» :
 ```
 From: Alarm_Thread.i::er.6
 By: Assignment
-P [899] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
-S [901] ->
-Q [903] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+P [866] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [868] ->
+Q [870] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er.6.1» :
     holds (cond% << er_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -4785,7 +4785,7 @@ theorem «er.6.1» :
 ```
 From: Alarm_Thread.i::lr.1
 By: Accept
-P [910] << (low_res@now and (exists v~Item that
+P [877] << (low_res@now and (exists v~Item that
                                v in I[[low_res::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -5012,8 +5012,8 @@ P [910] << (low_res@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [915] ->
-Q [916] << low_res@now >>
+S [882] ->
+Q [883] << low_res@now >>
 ``` -/
 theorem «lr.1.1» :
     holds (cond% << lr_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -5129,9 +5129,9 @@ theorem «lr.1.1» :
 ```
 From: Alarm_Thread.i::lr.2
 By: SendEventPort
-P [916] << low_res@now >>
-S [917] ->
-Q [496] << PUMP_KVO() >>
+P [883] << low_res@now >>
+S [884] ->
+Q [463] << PUMP_KVO() >>
 ``` -/
 theorem «lr.2.1» :
     holds (cond% << lr_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -5218,11 +5218,11 @@ theorem «lr.2.1» :
 ```
 From: Alarm_Thread.i::lr.2
 By: SendEventPort
-P [916] << low_res@now
+P [883] << low_res@now
            and pump_at_KVO_rate@now
            and Occurs(pump_at_KVO_rate,now) >>
-S [917] ->
-Q [918] << low_res@now >>
+S [884] ->
+Q [885] << low_res@now >>
 ``` -/
 theorem «lr.2.2» :
     holds (cond% << lr_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -5305,9 +5305,9 @@ theorem «lr.2.2» :
 ```
 From: Alarm_Thread.i::lr.3
 By: Assignment
-P [918] << low_res@now >>
-S [919] ->
-Q [920] << (WarningType::Low_Reservoir) = WarningType::Low_Reservoir >>
+P [885] << low_res@now >>
+S [886] ->
+Q [887] << (WarningType::Low_Reservoir) = WarningType::Low_Reservoir >>
 ``` -/
 theorem «lr.3.1» :
     holds (cond% << lr_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -5389,9 +5389,9 @@ theorem «lr.3.1» :
 ```
 From: Alarm_Thread.i::lr.4
 By: Assignment
-P [920] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
-S [922] ->
-Q [923] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [887] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
+S [889] ->
+Q [890] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                and (WarningType::Low_Reservoir) = WarningType::Low_Reservoir >>
 ``` -/
 theorem «lr.4.1» :
@@ -5476,12 +5476,12 @@ theorem «lr.4.1» :
 ```
 From: Alarm_Thread.i::lr.5
 By: SendEventPort
-P [923] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [890] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                and I[[warning::itm::value,now]] = WarningType::Low_Reservoir)
            and warning@now
            and Occurs(warning,now) >>
-S [926] ->
-Q [927] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
+S [893] ->
+Q [894] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
 ``` -/
 theorem «lr.5.1» :
     holds (cond% << lr_5_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -5565,9 +5565,9 @@ theorem «lr.5.1» :
 ```
 From: Alarm_Thread.i::lr.6
 By: Assignment
-P [927] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
-S [929] ->
-Q [931] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
+P [894] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
+S [896] ->
+Q [898] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
 ``` -/
 theorem «lr.6.1» :
     holds (cond% << lr_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -5650,7 +5650,7 @@ theorem «lr.6.1» :
 ```
 From: Alarm_Thread.i::pf.1
 By: Accept
-P [938] << (priming_failure@now and (exists v~Item that
+P [905] << (priming_failure@now and (exists v~Item that
                                        v in I[[priming_failure::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -5877,8 +5877,8 @@ P [938] << (priming_failure@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [943] ->
-Q [944] << priming_failure@now >>
+S [910] ->
+Q [911] << priming_failure@now >>
 ``` -/
 theorem «pf.1.1» :
     holds (cond% << pf_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -5994,9 +5994,9 @@ theorem «pf.1.1» :
 ```
 From: Alarm_Thread.i::pf.2
 By: Assignment
-P [944] << priming_failure@now >>
-S [945] ->
-Q [946] << (WarningType::Priming_Failure) = WarningType::Priming_Failure >>
+P [911] << priming_failure@now >>
+S [912] ->
+Q [913] << (WarningType::Priming_Failure) = WarningType::Priming_Failure >>
 ``` -/
 theorem «pf.2.1» :
     holds (cond% << pf_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -6078,9 +6078,9 @@ theorem «pf.2.1» :
 ```
 From: Alarm_Thread.i::pf.3
 By: Assignment
-P [946] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
-S [948] ->
-Q [949] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [913] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
+S [915] ->
+Q [916] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                and (WarningType::Priming_Failure) = WarningType::Priming_Failure >>
 ``` -/
 theorem «pf.3.1» :
@@ -6165,12 +6165,12 @@ theorem «pf.3.1» :
 ```
 From: Alarm_Thread.i::pf.4
 By: SendEventPort
-P [949] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [916] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                and I[[warning::itm::value,now]] = WarningType::Priming_Failure)
            and warning@now
            and Occurs(warning,now) >>
-S [952] ->
-Q [953] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
+S [919] ->
+Q [920] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
 ``` -/
 theorem «pf.4.1» :
     holds (cond% << pf_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -6254,9 +6254,9 @@ theorem «pf.4.1» :
 ```
 From: Alarm_Thread.i::pf.5
 By: Assignment
-P [953] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
-S [955] ->
-Q [957] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
+P [920] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
+S [922] ->
+Q [924] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
 ``` -/
 theorem «pf.5.1» :
     holds (cond% << pf_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -6339,7 +6339,7 @@ theorem «pf.5.1» :
 ```
 From: Alarm_Thread.i::ph.1
 By: Accept
-P [964] << (pump_hpt@now and (exists v~Item that
+P [931] << (pump_hpt@now and (exists v~Item that
                                 v in I[[pump_hpt::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -6566,8 +6566,8 @@ P [964] << (pump_hpt@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [969] ->
-Q [970] << pump_hpt@now >>
+S [936] ->
+Q [937] << pump_hpt@now >>
 ``` -/
 theorem «ph.1.1» :
     holds (cond% << ph_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -6683,9 +6683,9 @@ theorem «ph.1.1» :
 ```
 From: Alarm_Thread.i::ph.2
 By: SendEventPort
-P [970] << pump_hpt@now >>
-S [971] ->
-Q [491] << STOP_PUMP() >>
+P [937] << pump_hpt@now >>
+S [938] ->
+Q [458] << STOP_PUMP() >>
 ``` -/
 theorem «ph.2.1» :
     holds (cond% << ph_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -6778,11 +6778,11 @@ theorem «ph.2.1» :
 ```
 From: Alarm_Thread.i::ph.2
 By: SendEventPort
-P [970] << pump_hpt@now
+P [937] << pump_hpt@now
            and stop_pumping_completely@now
            and Occurs(stop_pumping_completely,now) >>
-S [971] ->
-Q [972] << pump_hpt@now >>
+S [938] ->
+Q [939] << pump_hpt@now >>
 ``` -/
 theorem «ph.2.2» :
     holds (cond% << ph_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -6865,9 +6865,9 @@ theorem «ph.2.2» :
 ```
 From: Alarm_Thread.i::ph.3
 By: Assignment
-P [972] << pump_hpt@now >>
-S [973] ->
-Q [974] << (AlarmType::Pump_Overheated) = AlarmType::Pump_Overheated >>
+P [939] << pump_hpt@now >>
+S [940] ->
+Q [941] << (AlarmType::Pump_Overheated) = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph.3.1» :
     holds (cond% << ph_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -6949,9 +6949,9 @@ theorem «ph.3.1» :
 ```
 From: Alarm_Thread.i::ph.4
 By: Assignment
-P [974] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
-S [976] ->
-Q [977] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
+P [941] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [943] ->
+Q [944] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
                and (AlarmType::Pump_Overheated) = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph.4.1» :
@@ -7036,12 +7036,12 @@ theorem «ph.4.1» :
 ```
 From: Alarm_Thread.i::ph.5
 By: SendEventPort
-P [977] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
+P [944] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
                and I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated)
            and alarm@now
            and Occurs(alarm,now) >>
-S [980] ->
-Q [981] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [947] ->
+Q [948] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph.5.1» :
     holds (cond% << ph_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -7125,9 +7125,9 @@ theorem «ph.5.1» :
 ```
 From: Alarm_Thread.i::ph.6
 By: Assignment
-P [981] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
-S [983] ->
-Q [985] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+P [948] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [950] ->
+Q [952] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph.6.1» :
     holds (cond% << ph_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -7210,7 +7210,7 @@ theorem «ph.6.1» :
 ```
 From: Alarm_Thread.i::d.1
 By: Accept
-P [992] << (defective_btty@now and (exists v~Item that
+P [959] << (defective_btty@now and (exists v~Item that
                                       v in I[[defective_btty::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -7437,8 +7437,8 @@ P [992] << (defective_btty@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [997] ->
-Q [998] << defective_btty@now >>
+S [964] ->
+Q [965] << defective_btty@now >>
 ``` -/
 theorem «d.1.1» :
     holds (cond% << d_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -7554,10 +7554,10 @@ theorem «d.1.1» :
 ```
 From: Alarm_Thread.i::d.2.1.1
 By: Assignment
-P [998] << defective_btty@now
+P [965] << defective_btty@now
            and (not (I[[Alarm_Thread::issued_defective_battery,now]] = true)) >>
-S [1000] ->
-Q [1001] << (AlarmType::Defective_Battery) = AlarmType::Defective_Battery >>
+S [967] ->
+Q [968] << (AlarmType::Defective_Battery) = AlarmType::Defective_Battery >>
 ``` -/
 theorem «d.2.1.1.1» :
     holds (cond% << d_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -7639,10 +7639,10 @@ theorem «d.2.1.1.1» :
 ```
 From: Alarm_Thread.i::d.2.1.2
 By: Assignment
-P [1001] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
-S [1003] ->
-Q [1004] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-                and (AlarmType::Defective_Battery) = AlarmType::Defective_Battery >>
+P [968] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [970] ->
+Q [971] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+               and (AlarmType::Defective_Battery) = AlarmType::Defective_Battery >>
 ``` -/
 theorem «d.2.1.2.1» :
     holds (cond% << d_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -7726,12 +7726,12 @@ theorem «d.2.1.2.1» :
 ```
 From: Alarm_Thread.i::d.2.1.3
 By: SendEventPort
-P [1004] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
-                and I[[alarm::itm::value,now]] = AlarmType::Defective_Battery)
-            and alarm@now
-            and Occurs(alarm,now) >>
-S [1007] ->
-Q [1008] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+P [971] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+               and I[[alarm::itm::value,now]] = AlarmType::Defective_Battery)
+           and alarm@now
+           and Occurs(alarm,now) >>
+S [974] ->
+Q [975] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
 ``` -/
 theorem «d.2.1.3.1» :
     holds (cond% << d_2_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -7815,9 +7815,9 @@ theorem «d.2.1.3.1» :
 ```
 From: Alarm_Thread.i::d.2.1.4
 By: Assignment
-P [1008] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
-S [1010] ->
-Q [1012] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+P [975] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [977] ->
+Q [979] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
 ``` -/
 theorem «d.2.1.4.1» :
     holds (cond% << d_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -7900,11 +7900,11 @@ theorem «d.2.1.4.1» :
 ```
 From: Alarm_Thread.i::d.2.1.5
 By: SendEventPort
-P [1012] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery)
-            and log_fault@now
-            and Occurs(log_fault,now) >>
-S [1014] ->
-Q [1015] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery >>
+P [979] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery)
+           and log_fault@now
+           and Occurs(log_fault,now) >>
+S [981] ->
+Q [982] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery >>
 ``` -/
 theorem «d.2.1.5.1» :
     holds (cond% << d_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
@@ -7988,41 +7988,56 @@ theorem «d.2.1.5.1» :
 ```
 From: Alarm_Thread.i::btlo.1
 By: Accept
-P [1023] << (low_battery_warning@now and (exists v~Item that
-                                            v in
+P [990] << (low_battery_warning@now and (exists v~Item that
+                                           v in
                                             I[[low_battery_warning::incomingBuffer::elements,now]]))
-            and (forall u~Instant in birth(normal) ., now are
-                   not ((max_dose_warning@u and (exists v~Item that
-                         v in I[[max_dose_warning::incomingBuffer::elements,u]]))
-                             or (bolus_withheld@u and (exists v~Item that
-                                   v in I[[bolus_withheld::incomingBuffer::elements,u]]))
-                                       or (hard_limit_violation@u and (exists v~Item that
-                                             v in
+           and (forall u~Instant in birth(normal) ., now are
+                  not ((max_dose_warning@u and (exists v~Item that
+                                                  v in
+                                                 I[[max_dose_warning::incomingBuffer::elements,u]]))
+                                                      or (bolus_withheld@u and (exists v~Item that
+                                                            v in
+                                                   I[[bolus_withheld::incomingBuffer::elements,u]]))
+                                                                or
+                                                                (hard_limit_violation@u
+                                                                and (exists v~Item that
+                                                                      v in
                                              I[[hard_limit_violation::incomingBuffer::elements,u]]))
-                                                 or (drug_not_in_library@u and (exists v~Item that
-                                                       v in
+                                                                          or
+                                                                          (drug_not_in_library@u
+                                                                          and (exists v~Item that
+                                                                                v in
                                               I[[drug_not_in_library::incomingBuffer::elements,u]]))
-                                                           or
-                                                           (security_fault@u and (exists v~Item that
-                                                                 v in
+                                                                                    or
+                                                                                   (security_fault@u
+                                                                                    and
+                                                                                    (exists v~Item
+                                                                                    that
+                                                                                          v in
                                                    I[[security_fault::incomingBuffer::elements,u]]))
-                                                                     or
-                                                                     (empty_res@u
-                                                                     and (exists v~Item that
-                                                                           v in
+                                                                                              or
+                                                                                        (empty_res@u
+                                                                                              and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                              that
+                                                                                                   v in
                                                         I[[empty_res::incomingBuffer::elements,u]]))
-                                                                               or
-                                                                               (low_res@u
-                                                                               and
-                                                                               (exists v~Item that
-                                                                                     v in
+                                                                                                  or
+                                                                                          (low_res@u
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
                                                           I[[low_res::incomingBuffer::elements,u]]))
-                                                                                         or
+                                                                                                  or
                                                                                   (priming_failure@u
-                                                                                         and
-                                                                                         (exists
-                                                                                         v~Item that
-                                                                                               v in
+                                                                                                 and
+                                                                                             (exists
+                                                                                              v~Item
+                                                                                                that
+                                                                                                   v in
                                                   I[[priming_failure::incomingBuffer::elements,u]]))
                                                                                                   or
                                                                                          (pump_hpt@u
@@ -8201,8 +8216,8 @@ P [1023] << (low_battery_warning@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1028] ->
-Q [1029] << low_battery_warning@now >>
+S [995] ->
+Q [996] << low_battery_warning@now >>
 ``` -/
 theorem «btlo.1.1» :
     holds (cond% << btlo_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -8318,9 +8333,9 @@ theorem «btlo.1.1» :
 ```
 From: Alarm_Thread.i::btlo.2
 By: SendEventPort
-P [1029] << low_battery_warning@now >>
-S [1030] ->
-Q [496] << PUMP_KVO() >>
+P [996] << low_battery_warning@now >>
+S [997] ->
+Q [463] << PUMP_KVO() >>
 ``` -/
 theorem «btlo.2.1» :
     holds (cond% << btlo_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -8407,11 +8422,11 @@ theorem «btlo.2.1» :
 ```
 From: Alarm_Thread.i::btlo.2
 By: SendEventPort
-P [1029] << low_battery_warning@now
-            and pump_at_KVO_rate@now
-            and Occurs(pump_at_KVO_rate,now) >>
-S [1030] ->
-Q [1031] << low_battery_warning@now >>
+P [996] << low_battery_warning@now
+           and pump_at_KVO_rate@now
+           and Occurs(pump_at_KVO_rate,now) >>
+S [997] ->
+Q [998] << low_battery_warning@now >>
 ``` -/
 theorem «btlo.2.2» :
     holds (cond% << btlo_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -8494,10 +8509,10 @@ theorem «btlo.2.2» :
 ```
 From: Alarm_Thread.i::btlo.3.1.1
 By: Assignment
-P [1031] << low_battery_warning@now
-            and (not (I[[Alarm_Thread::issued_low_battery,now]] = true)) >>
-S [1033] ->
-Q [1034] << (AlarmType::Low_Battery) = AlarmType::Low_Battery >>
+P [998] << low_battery_warning@now
+           and (not (I[[Alarm_Thread::issued_low_battery,now]] = true)) >>
+S [1000] ->
+Q [1001] << (AlarmType::Low_Battery) = AlarmType::Low_Battery >>
 ``` -/
 theorem «btlo.3.1.1.1» :
     holds (cond% << btlo_3_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -8579,9 +8594,9 @@ theorem «btlo.3.1.1.1» :
 ```
 From: Alarm_Thread.i::btlo.3.1.2
 By: Assignment
-P [1034] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
-S [1036] ->
-Q [1037] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery
+P [1001] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
+S [1003] ->
+Q [1004] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery
                 and (AlarmType::Low_Battery) = AlarmType::Low_Battery >>
 ``` -/
 theorem «btlo.3.1.2.1» :
@@ -8666,12 +8681,12 @@ theorem «btlo.3.1.2.1» :
 ```
 From: Alarm_Thread.i::btlo.3.1.3
 By: SendEventPort
-P [1037] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery
+P [1004] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery
                 and I[[alarm::itm::value,now]] = AlarmType::Low_Battery)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1040] ->
-Q [1041] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
+S [1007] ->
+Q [1008] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ``` -/
 theorem «btlo.3.1.3.1» :
     holds (cond% << btlo_3_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -8755,9 +8770,9 @@ theorem «btlo.3.1.3.1» :
 ```
 From: Alarm_Thread.i::btlo.3.1.4
 By: Assignment
-P [1041] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
-S [1043] ->
-Q [1045] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
+P [1008] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
+S [1010] ->
+Q [1012] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ``` -/
 theorem «btlo.3.1.4.1» :
     holds (cond% << btlo_3_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -8840,11 +8855,11 @@ theorem «btlo.3.1.4.1» :
 ```
 From: Alarm_Thread.i::btlo.3.1.5
 By: SendEventPort
-P [1045] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery)
+P [1012] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1047] ->
-Q [1048] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery >>
+S [1014] ->
+Q [1015] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery >>
 ``` -/
 theorem «btlo.3.1.5.1» :
     holds (cond% << btlo_3_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
@@ -8927,7 +8942,7 @@ theorem «btlo.3.1.5.1» :
 ```
 From: Alarm_Thread.i::voo.1
 By: Accept
-P [1056] << (voltage_oor@now and (exists v~Item that
+P [1023] << (voltage_oor@now and (exists v~Item that
                                     v in I[[voltage_oor::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -9139,8 +9154,8 @@ P [1056] << (voltage_oor@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1061] ->
-Q [1062] << voltage_oor@now >>
+S [1028] ->
+Q [1029] << voltage_oor@now >>
 ``` -/
 theorem «voo.1.1» :
     holds (cond% << voo_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -9256,10 +9271,10 @@ theorem «voo.1.1» :
 ```
 From: Alarm_Thread.i::voo.2.1.1
 By: Assignment
-P [1062] << voltage_oor@now
+P [1029] << voltage_oor@now
             and (not (I[[Alarm_Thread::issued_voltage_oor,now]] = true)) >>
-S [1064] ->
-Q [1065] << (WarningType::voltage_oor) = WarningType::voltage_oor >>
+S [1031] ->
+Q [1032] << (WarningType::voltage_oor) = WarningType::voltage_oor >>
 ``` -/
 theorem «voo.2.1.1.1» :
     holds (cond% << voo_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -9341,9 +9356,9 @@ theorem «voo.2.1.1.1» :
 ```
 From: Alarm_Thread.i::voo.2.1.2
 By: Assignment
-P [1065] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
-S [1067] ->
-Q [1068] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor
+P [1032] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
+S [1034] ->
+Q [1035] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor
                 and (WarningType::voltage_oor) = WarningType::voltage_oor >>
 ``` -/
 theorem «voo.2.1.2.1» :
@@ -9428,12 +9443,12 @@ theorem «voo.2.1.2.1» :
 ```
 From: Alarm_Thread.i::voo.2.1.3
 By: SendEventPort
-P [1068] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor
+P [1035] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor
                 and I[[warning::itm::value,now]] = WarningType::voltage_oor)
             and warning@now
             and Occurs(warning,now) >>
-S [1071] ->
-Q [1072] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
+S [1038] ->
+Q [1039] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
 ``` -/
 theorem «voo.2.1.3.1» :
     holds (cond% << voo_2_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -9517,9 +9532,9 @@ theorem «voo.2.1.3.1» :
 ```
 From: Alarm_Thread.i::voo.2.1.4
 By: Assignment
-P [1072] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
-S [1074] ->
-Q [1076] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
+P [1039] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
+S [1041] ->
+Q [1043] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
 ``` -/
 theorem «voo.2.1.4.1» :
     holds (cond% << voo_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -9602,11 +9617,11 @@ theorem «voo.2.1.4.1» :
 ```
 From: Alarm_Thread.i::voo.2.1.5
 By: SendEventPort
-P [1076] << (I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor)
+P [1043] << (I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1078] ->
-Q [1079] << I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor >>
+S [1045] ->
+Q [1046] << I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor >>
 ``` -/
 theorem «voo.2.1.5.1» :
     holds (cond% << voo_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
@@ -9689,7 +9704,7 @@ theorem «voo.2.1.5.1» :
 ```
 From: Alarm_Thread.i::psf.1
 By: Accept
-P [1087] << (supply_failure@now and (exists v~Item that
+P [1054] << (supply_failure@now and (exists v~Item that
                                        v in I[[supply_failure::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -9901,8 +9916,8 @@ P [1087] << (supply_failure@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1092] ->
-Q [1093] << supply_failure@now >>
+S [1059] ->
+Q [1060] << supply_failure@now >>
 ``` -/
 theorem «psf.1.1» :
     holds (cond% << psf_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -10018,10 +10033,10 @@ theorem «psf.1.1» :
 ```
 From: Alarm_Thread.i::psf.2.1.1
 By: Assignment
-P [1093] << supply_failure@now
+P [1060] << supply_failure@now
             and (not (I[[Alarm_Thread::issued_supply_failure,now]] = true)) >>
-S [1095] ->
-Q [1096] << (AlarmType::Power_Supply_Failure) = AlarmType::Power_Supply_Failure >>
+S [1062] ->
+Q [1063] << (AlarmType::Power_Supply_Failure) = AlarmType::Power_Supply_Failure >>
 ``` -/
 theorem «psf.2.1.1.1» :
     holds (cond% << psf_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -10103,9 +10118,9 @@ theorem «psf.2.1.1.1» :
 ```
 From: Alarm_Thread.i::psf.2.1.2
 By: Assignment
-P [1096] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
-S [1098] ->
-Q [1099] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure
+P [1063] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
+S [1065] ->
+Q [1066] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure
                 and (AlarmType::Power_Supply_Failure) = AlarmType::Power_Supply_Failure >>
 ``` -/
 theorem «psf.2.1.2.1» :
@@ -10190,12 +10205,12 @@ theorem «psf.2.1.2.1» :
 ```
 From: Alarm_Thread.i::psf.2.1.3
 By: SendEventPort
-P [1099] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure
+P [1066] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure
                 and I[[alarm::itm::value,now]] = AlarmType::Power_Supply_Failure)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1102] ->
-Q [1103] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
+S [1069] ->
+Q [1070] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
 ``` -/
 theorem «psf.2.1.3.1» :
     holds (cond% << psf_2_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -10279,9 +10294,9 @@ theorem «psf.2.1.3.1» :
 ```
 From: Alarm_Thread.i::psf.2.1.4
 By: Assignment
-P [1103] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
-S [1105] ->
-Q [1107] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
+P [1070] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
+S [1072] ->
+Q [1074] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
 ``` -/
 theorem «psf.2.1.4.1» :
     holds (cond% << psf_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -10364,11 +10379,11 @@ theorem «psf.2.1.4.1» :
 ```
 From: Alarm_Thread.i::psf.2.1.5
 By: SendEventPort
-P [1107] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure)
+P [1074] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1109] ->
-Q [1110] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure >>
+S [1076] ->
+Q [1077] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure >>
 ``` -/
 theorem «psf.2.1.5.1» :
     holds (cond% << psf_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
@@ -10452,7 +10467,7 @@ theorem «psf.2.1.5.1» :
 ```
 From: Alarm_Thread.i::bbu.1
 By: Accept
-P [1118] << (battery_backup@now and (exists v~Item that
+P [1085] << (battery_backup@now and (exists v~Item that
                                        v in I[[battery_backup::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -10664,8 +10679,8 @@ P [1118] << (battery_backup@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1123] ->
-Q [1124] << battery_backup@now >>
+S [1090] ->
+Q [1091] << battery_backup@now >>
 ``` -/
 theorem «bbu.1.1» :
     holds (cond% << bbu_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -10781,10 +10796,10 @@ theorem «bbu.1.1» :
 ```
 From: Alarm_Thread.i::bbu.2.1.1
 By: Assignment
-P [1124] << battery_backup@now
+P [1091] << battery_backup@now
             and (not (I[[Alarm_Thread::issued_battery_backup,now]] = true)) >>
-S [1126] ->
-Q [1127] << (WarningType::Battery_Backup) = WarningType::Battery_Backup >>
+S [1093] ->
+Q [1094] << (WarningType::Battery_Backup) = WarningType::Battery_Backup >>
 ``` -/
 theorem «bbu.2.1.1.1» :
     holds (cond% << bbu_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -10866,9 +10881,9 @@ theorem «bbu.2.1.1.1» :
 ```
 From: Alarm_Thread.i::bbu.2.1.2
 By: Assignment
-P [1127] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
-S [1129] ->
-Q [1130] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup
+P [1094] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
+S [1096] ->
+Q [1097] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup
                 and (WarningType::Battery_Backup) = WarningType::Battery_Backup >>
 ``` -/
 theorem «bbu.2.1.2.1» :
@@ -10953,12 +10968,12 @@ theorem «bbu.2.1.2.1» :
 ```
 From: Alarm_Thread.i::bbu.2.1.3
 By: SendEventPort
-P [1130] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup
+P [1097] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup
                 and I[[warning::itm::value,now]] = WarningType::Battery_Backup)
             and warning@now
             and Occurs(warning,now) >>
-S [1133] ->
-Q [1134] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
+S [1100] ->
+Q [1101] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
 ``` -/
 theorem «bbu.2.1.3.1» :
     holds (cond% << bbu_2_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -11042,9 +11057,9 @@ theorem «bbu.2.1.3.1» :
 ```
 From: Alarm_Thread.i::bbu.2.1.4
 By: Assignment
-P [1134] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
-S [1136] ->
-Q [1138] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
+P [1101] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
+S [1103] ->
+Q [1105] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
 ``` -/
 theorem «bbu.2.1.4.1» :
     holds (cond% << bbu_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -11127,11 +11142,11 @@ theorem «bbu.2.1.4.1» :
 ```
 From: Alarm_Thread.i::bbu.2.1.5
 By: SendEventPort
-P [1138] << (I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup)
+P [1105] << (I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1140] ->
-Q [1141] << I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup >>
+S [1107] ->
+Q [1108] << I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup >>
 ``` -/
 theorem «bbu.2.1.5.1» :
     holds (cond% << bbu_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
@@ -11215,7 +11230,7 @@ theorem «bbu.2.1.5.1» :
 ```
 From: Alarm_Thread.i::np.1
 By: Accept
-P [1149] << (no_power@now and (exists v~Item that
+P [1116] << (no_power@now and (exists v~Item that
                                  v in I[[no_power::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -11427,8 +11442,8 @@ P [1149] << (no_power@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1154] ->
-Q [1155] << no_power@now >>
+S [1121] ->
+Q [1122] << no_power@now >>
 ``` -/
 theorem «np.1.1» :
     holds (cond% << np_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -11544,9 +11559,9 @@ theorem «np.1.1» :
 ```
 From: Alarm_Thread.i::np.2
 By: SendEventPort
-P [1155] << no_power@now >>
-S [1156] ->
-Q [491] << STOP_PUMP() >>
+P [1122] << no_power@now >>
+S [1123] ->
+Q [458] << STOP_PUMP() >>
 ``` -/
 theorem «np.2.1» :
     holds (cond% << np_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -11639,11 +11654,11 @@ theorem «np.2.1» :
 ```
 From: Alarm_Thread.i::np.2
 By: SendEventPort
-P [1155] << no_power@now
+P [1122] << no_power@now
             and stop_pumping_completely@now
             and Occurs(stop_pumping_completely,now) >>
-S [1156] ->
-Q [1157] << no_power@now >>
+S [1123] ->
+Q [1124] << no_power@now >>
 ``` -/
 theorem «np.2.2» :
     holds (cond% << np_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -11726,7 +11741,7 @@ theorem «np.2.2» :
 ```
 From: Alarm_Thread.i::uso.1
 By: Accept
-P [1162] << (upstream_occlusion@now and (exists v~Item that
+P [1129] << (upstream_occlusion@now and (exists v~Item that
                                            v in
                                              I[[upstream_occlusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -11939,8 +11954,8 @@ P [1162] << (upstream_occlusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1167] ->
-Q [1168] << upstream_occlusion@now >>
+S [1134] ->
+Q [1135] << upstream_occlusion@now >>
 ``` -/
 theorem «uso.1.1» :
     holds (cond% << uso_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -12056,9 +12071,9 @@ theorem «uso.1.1» :
 ```
 From: Alarm_Thread.i::uso.2
 By: SendEventPort
-P [1168] << upstream_occlusion@now >>
-S [1169] ->
-Q [491] << STOP_PUMP() >>
+P [1135] << upstream_occlusion@now >>
+S [1136] ->
+Q [458] << STOP_PUMP() >>
 ``` -/
 theorem «uso.2.1» :
     holds (cond% << uso_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -12151,11 +12166,11 @@ theorem «uso.2.1» :
 ```
 From: Alarm_Thread.i::uso.2
 By: SendEventPort
-P [1168] << upstream_occlusion@now
+P [1135] << upstream_occlusion@now
             and stop_pumping_completely@now
             and Occurs(stop_pumping_completely,now) >>
-S [1169] ->
-Q [1170] << upstream_occlusion@now >>
+S [1136] ->
+Q [1137] << upstream_occlusion@now >>
 ``` -/
 theorem «uso.2.2» :
     holds (cond% << uso_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -12238,9 +12253,9 @@ theorem «uso.2.2» :
 ```
 From: Alarm_Thread.i::uso.3
 By: Assignment
-P [1170] << upstream_occlusion@now >>
-S [1171] ->
-Q [1172] << (AlarmType::upstream_occlusion) = AlarmType::upstream_occlusion >>
+P [1137] << upstream_occlusion@now >>
+S [1138] ->
+Q [1139] << (AlarmType::upstream_occlusion) = AlarmType::upstream_occlusion >>
 ``` -/
 theorem «uso.3.1» :
     holds (cond% << uso_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -12322,9 +12337,9 @@ theorem «uso.3.1» :
 ```
 From: Alarm_Thread.i::uso.4
 By: Assignment
-P [1172] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
-S [1174] ->
-Q [1175] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+P [1139] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [1141] ->
+Q [1142] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                 and (AlarmType::upstream_occlusion) = AlarmType::upstream_occlusion >>
 ``` -/
 theorem «uso.4.1» :
@@ -12409,12 +12424,12 @@ theorem «uso.4.1» :
 ```
 From: Alarm_Thread.i::uso.5
 By: SendEventPort
-P [1175] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+P [1142] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                 and I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1178] ->
-Q [1179] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [1145] ->
+Q [1146] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
 ``` -/
 theorem «uso.5.1» :
     holds (cond% << uso_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -12498,9 +12513,9 @@ theorem «uso.5.1» :
 ```
 From: Alarm_Thread.i::uso.6
 By: Assignment
-P [1179] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
-S [1181] ->
-Q [1183] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+P [1146] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [1148] ->
+Q [1150] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
 ``` -/
 theorem «uso.6.1» :
     holds (cond% << uso_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -12583,7 +12598,7 @@ theorem «uso.6.1» :
 ```
 From: Alarm_Thread.i::dso.1
 By: Accept
-P [1190] << (downstream_occlusion@now and (exists v~Item that
+P [1157] << (downstream_occlusion@now and (exists v~Item that
                                              v in
                                            I[[downstream_occlusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -12796,8 +12811,8 @@ P [1190] << (downstream_occlusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1195] ->
-Q [1196] << downstream_occlusion@now >>
+S [1162] ->
+Q [1163] << downstream_occlusion@now >>
 ``` -/
 theorem «dso.1.1» :
     holds (cond% << dso_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -12913,9 +12928,9 @@ theorem «dso.1.1» :
 ```
 From: Alarm_Thread.i::dso.2
 By: SendEventPort
-P [1196] << downstream_occlusion@now >>
-S [1197] ->
-Q [491] << STOP_PUMP() >>
+P [1163] << downstream_occlusion@now >>
+S [1164] ->
+Q [458] << STOP_PUMP() >>
 ``` -/
 theorem «dso.2.1» :
     holds (cond% << dso_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -13008,11 +13023,11 @@ theorem «dso.2.1» :
 ```
 From: Alarm_Thread.i::dso.2
 By: SendEventPort
-P [1196] << downstream_occlusion@now
+P [1163] << downstream_occlusion@now
             and stop_pumping_completely@now
             and Occurs(stop_pumping_completely,now) >>
-S [1197] ->
-Q [1198] << downstream_occlusion@now >>
+S [1164] ->
+Q [1165] << downstream_occlusion@now >>
 ``` -/
 theorem «dso.2.2» :
     holds (cond% << dso_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -13095,9 +13110,9 @@ theorem «dso.2.2» :
 ```
 From: Alarm_Thread.i::dso.3
 By: Assignment
-P [1198] << downstream_occlusion@now >>
-S [1199] ->
-Q [1200] << (AlarmType::downstream_occlusion) = AlarmType::downstream_occlusion >>
+P [1165] << downstream_occlusion@now >>
+S [1166] ->
+Q [1167] << (AlarmType::downstream_occlusion) = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso.3.1» :
     holds (cond% << dso_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -13179,9 +13194,9 @@ theorem «dso.3.1» :
 ```
 From: Alarm_Thread.i::dso.4
 By: Assignment
-P [1200] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-S [1202] ->
-Q [1203] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion
+P [1167] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [1169] ->
+Q [1170] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion
                 and (AlarmType::downstream_occlusion) = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso.4.1» :
@@ -13266,12 +13281,12 @@ theorem «dso.4.1» :
 ```
 From: Alarm_Thread.i::dso.5
 By: SendEventPort
-P [1203] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion
+P [1170] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion
                 and I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1206] ->
-Q [1207] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [1173] ->
+Q [1174] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso.5.1» :
     holds (cond% << dso_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -13355,9 +13370,9 @@ theorem «dso.5.1» :
 ```
 From: Alarm_Thread.i::dso.6
 By: Assignment
-P [1207] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-S [1209] ->
-Q [1211] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+P [1174] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [1176] ->
+Q [1178] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso.6.1» :
     holds (cond% << dso_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -13440,7 +13455,7 @@ theorem «dso.6.1» :
 ```
 From: Alarm_Thread.i::bub.1
 By: Accept
-P [1218] << (bubble@now and (exists v~Item that
+P [1185] << (bubble@now and (exists v~Item that
                                v in I[[bubble::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -13652,8 +13667,8 @@ P [1218] << (bubble@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1223] ->
-Q [1224] << bubble@now >>
+S [1190] ->
+Q [1191] << bubble@now >>
 ``` -/
 theorem «bub.1.1» :
     holds (cond% << bub_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -13769,9 +13784,9 @@ theorem «bub.1.1» :
 ```
 From: Alarm_Thread.i::bub.2
 By: SendEventPort
-P [1224] << bubble@now >>
-S [1225] ->
-Q [491] << STOP_PUMP() >>
+P [1191] << bubble@now >>
+S [1192] ->
+Q [458] << STOP_PUMP() >>
 ``` -/
 theorem «bub.2.1» :
     holds (cond% << bub_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -13864,11 +13879,11 @@ theorem «bub.2.1» :
 ```
 From: Alarm_Thread.i::bub.2
 By: SendEventPort
-P [1224] << bubble@now
+P [1191] << bubble@now
             and stop_pumping_completely@now
             and Occurs(stop_pumping_completely,now) >>
-S [1225] ->
-Q [1226] << bubble@now >>
+S [1192] ->
+Q [1193] << bubble@now >>
 ``` -/
 theorem «bub.2.2» :
     holds (cond% << bub_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -13951,9 +13966,9 @@ theorem «bub.2.2» :
 ```
 From: Alarm_Thread.i::bub.3
 By: Assignment
-P [1226] << bubble@now >>
-S [1227] ->
-Q [1228] << (AlarmType::Air_In_Line) = AlarmType::Air_In_Line >>
+P [1193] << bubble@now >>
+S [1194] ->
+Q [1195] << (AlarmType::Air_In_Line) = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub.3.1» :
     holds (cond% << bub_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -14035,9 +14050,9 @@ theorem «bub.3.1» :
 ```
 From: Alarm_Thread.i::bub.4
 By: Assignment
-P [1228] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
-S [1230] ->
-Q [1231] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line
+P [1195] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [1197] ->
+Q [1198] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line
                 and (AlarmType::Air_In_Line) = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub.4.1» :
@@ -14122,12 +14137,12 @@ theorem «bub.4.1» :
 ```
 From: Alarm_Thread.i::bub.5
 By: SendEventPort
-P [1231] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line
+P [1198] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line
                 and I[[alarm::itm::value,now]] = AlarmType::Air_In_Line)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1234] ->
-Q [1235] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [1201] ->
+Q [1202] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub.5.1» :
     holds (cond% << bub_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -14211,9 +14226,9 @@ theorem «bub.5.1» :
 ```
 From: Alarm_Thread.i::bub.6
 By: Assignment
-P [1235] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
-S [1237] ->
-Q [1239] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+P [1202] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [1204] ->
+Q [1206] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub.6.1» :
     holds (cond% << bub_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -14296,7 +14311,7 @@ theorem «bub.6.1» :
 ```
 From: Alarm_Thread.i::door.1
 By: Accept
-P [1246] << (door_opened@now and (exists v~Item that
+P [1213] << (door_opened@now and (exists v~Item that
                                     v in I[[door_opened::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -14508,8 +14523,8 @@ P [1246] << (door_opened@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1251] ->
-Q [1252] << door_opened@now >>
+S [1218] ->
+Q [1219] << door_opened@now >>
 ``` -/
 theorem «door.1.1» :
     holds (cond% << door_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -14625,10 +14640,10 @@ theorem «door.1.1» :
 ```
 From: Alarm_Thread.i::door.2.1.1
 By: Assignment
-P [1252] << door_opened@now
+P [1219] << door_opened@now
             and (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Off)) >>
-S [1254] ->
-Q [1255] << (AlarmType::Open_Door) = AlarmType::Open_Door >>
+S [1221] ->
+Q [1222] << (AlarmType::Open_Door) = AlarmType::Open_Door >>
 ``` -/
 theorem «door.2.1.1.1» :
     holds (cond% << door_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -14710,9 +14725,9 @@ theorem «door.2.1.1.1» :
 ```
 From: Alarm_Thread.i::door.2.1.2
 By: Assignment
-P [1255] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
-S [1257] ->
-Q [1258] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door
+P [1222] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
+S [1224] ->
+Q [1225] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door
                 and (AlarmType::Open_Door) = AlarmType::Open_Door >>
 ``` -/
 theorem «door.2.1.2.1» :
@@ -14796,12 +14811,12 @@ theorem «door.2.1.2.1» :
 ```
 From: Alarm_Thread.i::door.2.1.3
 By: SendEventPort
-P [1258] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door
+P [1225] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door
                 and I[[alarm::itm::value,now]] = AlarmType::Open_Door)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1261] ->
-Q [1262] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
+S [1228] ->
+Q [1229] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
 ``` -/
 theorem «door.2.1.3.1» :
     holds (cond% << door_2_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -14885,9 +14900,9 @@ theorem «door.2.1.3.1» :
 ```
 From: Alarm_Thread.i::door.2.1.4
 By: Assignment
-P [1262] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
-S [1264] ->
-Q [1266] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
+P [1229] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
+S [1231] ->
+Q [1233] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
 ``` -/
 theorem «door.2.1.4.1» :
     holds (cond% << door_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -14970,7 +14985,7 @@ theorem «door.2.1.4.1» :
 ```
 From: Alarm_Thread.i::ass.1
 By: Accept
-P [1274] << (alert_stop_start@now and (exists v~Item that
+P [1241] << (alert_stop_start@now and (exists v~Item that
                                          v in I[[alert_stop_start::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -15182,8 +15197,8 @@ P [1274] << (alert_stop_start@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1279] ->
-Q [1280] << alert_stop_start@now >>
+S [1246] ->
+Q [1247] << alert_stop_start@now >>
 ``` -/
 theorem «ass.1.1» :
     holds (cond% << ass_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -15299,9 +15314,9 @@ theorem «ass.1.1» :
 ```
 From: Alarm_Thread.i::ass.2
 By: SendEventPort
-P [1280] << alert_stop_start@now >>
-S [1281] ->
-Q [491] << STOP_PUMP() >>
+P [1247] << alert_stop_start@now >>
+S [1248] ->
+Q [458] << STOP_PUMP() >>
 ``` -/
 theorem «ass.2.1» :
     holds (cond% << ass_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -15394,11 +15409,11 @@ theorem «ass.2.1» :
 ```
 From: Alarm_Thread.i::ass.2
 By: SendEventPort
-P [1280] << alert_stop_start@now
+P [1247] << alert_stop_start@now
             and stop_pumping_completely@now
             and Occurs(stop_pumping_completely,now) >>
-S [1281] ->
-Q [1282] << alert_stop_start@now >>
+S [1248] ->
+Q [1249] << alert_stop_start@now >>
 ``` -/
 theorem «ass.2.2» :
     holds (cond% << ass_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -15481,9 +15496,9 @@ theorem «ass.2.2» :
 ```
 From: Alarm_Thread.i::ass.3
 By: Assignment
-P [1282] << alert_stop_start@now >>
-S [1283] ->
-Q [1284] << (AlarmType::Alert_Stop_Start) = AlarmType::Alert_Stop_Start >>
+P [1249] << alert_stop_start@now >>
+S [1250] ->
+Q [1251] << (AlarmType::Alert_Stop_Start) = AlarmType::Alert_Stop_Start >>
 ``` -/
 theorem «ass.3.1» :
     holds (cond% << ass_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -15565,9 +15580,9 @@ theorem «ass.3.1» :
 ```
 From: Alarm_Thread.i::ass.4
 By: Assignment
-P [1284] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
-S [1286] ->
-Q [1287] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start
+P [1251] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
+S [1253] ->
+Q [1254] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start
                 and (AlarmType::Alert_Stop_Start) = AlarmType::Alert_Stop_Start >>
 ``` -/
 theorem «ass.4.1» :
@@ -15652,12 +15667,12 @@ theorem «ass.4.1» :
 ```
 From: Alarm_Thread.i::ass.5
 By: SendEventPort
-P [1287] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start
+P [1254] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start
                 and I[[alarm::itm::value,now]] = AlarmType::Alert_Stop_Start)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1290] ->
-Q [1291] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
+S [1257] ->
+Q [1258] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
 ``` -/
 theorem «ass.5.1» :
     holds (cond% << ass_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -15741,9 +15756,9 @@ theorem «ass.5.1» :
 ```
 From: Alarm_Thread.i::ass.6
 By: Assignment
-P [1291] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
-S [1293] ->
-Q [1295] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
+P [1258] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
+S [1260] ->
+Q [1262] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
 ``` -/
 theorem «ass.6.1» :
     holds (cond% << ass_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -15826,7 +15841,7 @@ theorem «ass.6.1» :
 ```
 From: Alarm_Thread.i::lp.1
 By: Accept
-P [1302] << (long_pause@now and (exists v~Item that
+P [1269] << (long_pause@now and (exists v~Item that
                                    v in I[[long_pause::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -16038,8 +16053,8 @@ P [1302] << (long_pause@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1307] ->
-Q [1308] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1274] ->
+Q [1275] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «lp.1.1» :
     holds (cond% << lp_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -16155,9 +16170,9 @@ theorem «lp.1.1» :
 ```
 From: Alarm_Thread.i::lp.2
 By: Assignment
-P [1308] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1309] ->
-Q [1310] << (WarningType::Long_Pause) = WarningType::Long_Pause
+P [1275] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1276] ->
+Q [1277] << (WarningType::Long_Pause) = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «lp.2.1» :
@@ -16241,10 +16256,10 @@ theorem «lp.2.1» :
 ```
 From: Alarm_Thread.i::lp.3
 By: Assignment
-P [1310] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+P [1277] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1312] ->
-Q [1313] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+S [1279] ->
+Q [1280] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and (WarningType::Long_Pause) = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
@@ -16330,13 +16345,13 @@ theorem «lp.3.1» :
 ```
 From: Alarm_Thread.i::lp.4
 By: SendEventPort
-P [1313] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+P [1280] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[warning::itm::value,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and warning@now
             and Occurs(warning,now) >>
-S [1316] ->
-Q [1317] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+S [1283] ->
+Q [1284] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «lp.4.1» :
@@ -16422,10 +16437,10 @@ theorem «lp.4.1» :
 ```
 From: Alarm_Thread.i::lp.5
 By: Assignment
-P [1317] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+P [1284] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1319] ->
-Q [1321] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+S [1286] ->
+Q [1288] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «lp.5.1» :
@@ -16509,12 +16524,12 @@ theorem «lp.5.1» :
 ```
 From: Alarm_Thread.i::lp.6
 By: SendEventPort
-P [1321] << (I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause
+P [1288] << (I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1323] ->
-Q [1324] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1290] ->
+Q [1291] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «lp.6.1» :
     holds (cond% << lp_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
@@ -16598,10 +16613,10 @@ theorem «lp.6.1» :
 ```
 From: Alarm_Thread.i::lp.7.1
 By: SendEventPort
-P [1324] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
+P [1291] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Off)) >>
-S [1325] ->
-Q [496] << PUMP_KVO() >>
+S [1292] ->
+Q [463] << PUMP_KVO() >>
 ``` -/
 theorem «lp.7.1.1» :
     holds (cond% << lp_7_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -16687,7 +16702,7 @@ theorem «lp.7.1.1» :
 ```
 From: Alarm_Thread.i::baso.1
 By: Accept
-P [1330] << (basal_overinfusion@now and (exists v~Item that
+P [1297] << (basal_overinfusion@now and (exists v~Item that
                                            v in
                                              I[[basal_overinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -16900,8 +16915,8 @@ P [1330] << (basal_overinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1335] ->
-Q [1336] << basal_overinfusion@now >>
+S [1302] ->
+Q [1303] << basal_overinfusion@now >>
 ``` -/
 theorem «baso.1.1» :
     holds (cond% << baso_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -17017,9 +17032,9 @@ theorem «baso.1.1» :
 ```
 From: Alarm_Thread.i::baso.2
 By: SendEventPort
-P [1336] << basal_overinfusion@now >>
-S [1337] ->
-Q [496] << PUMP_KVO() >>
+P [1303] << basal_overinfusion@now >>
+S [1304] ->
+Q [463] << PUMP_KVO() >>
 ``` -/
 theorem «baso.2.1» :
     holds (cond% << baso_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -17106,11 +17121,11 @@ theorem «baso.2.1» :
 ```
 From: Alarm_Thread.i::baso.2
 By: SendEventPort
-P [1336] << basal_overinfusion@now
+P [1303] << basal_overinfusion@now
             and pump_at_KVO_rate@now
             and Occurs(pump_at_KVO_rate,now) >>
-S [1337] ->
-Q [1338] << basal_overinfusion@now >>
+S [1304] ->
+Q [1305] << basal_overinfusion@now >>
 ``` -/
 theorem «baso.2.2» :
     holds (cond% << baso_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -17193,10 +17208,10 @@ theorem «baso.2.2» :
 ```
 From: Alarm_Thread.i::baso.3.1.1
 By: Assignment
-P [1338] << basal_overinfusion@now
+P [1305] << basal_overinfusion@now
             and (not (I[[Alarm_Thread::issued_basal_over,now]] = true)) >>
-S [1340] ->
-Q [1341] << (AlarmType::basal_overinfusion) = AlarmType::basal_overinfusion >>
+S [1307] ->
+Q [1308] << (AlarmType::basal_overinfusion) = AlarmType::basal_overinfusion >>
 ``` -/
 theorem «baso.3.1.1.1» :
     holds (cond% << baso_3_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -17278,9 +17293,9 @@ theorem «baso.3.1.1.1» :
 ```
 From: Alarm_Thread.i::baso.3.1.2
 By: Assignment
-P [1341] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
-S [1343] ->
-Q [1344] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [1308] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
+S [1310] ->
+Q [1311] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 and (AlarmType::basal_overinfusion) = AlarmType::basal_overinfusion >>
 ``` -/
 theorem «baso.3.1.2.1» :
@@ -17365,12 +17380,12 @@ theorem «baso.3.1.2.1» :
 ```
 From: Alarm_Thread.i::baso.3.1.3
 By: SendEventPort
-P [1344] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [1311] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 and I[[alarm::itm::value,now]] = AlarmType::basal_overinfusion)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1347] ->
-Q [1348] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
+S [1314] ->
+Q [1315] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
 ``` -/
 theorem «baso.3.1.3.1» :
     holds (cond% << baso_3_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -17454,9 +17469,9 @@ theorem «baso.3.1.3.1» :
 ```
 From: Alarm_Thread.i::baso.3.1.4
 By: Assignment
-P [1348] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
-S [1350] ->
-Q [1352] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
+P [1315] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
+S [1317] ->
+Q [1319] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
 ``` -/
 theorem «baso.3.1.4.1» :
     holds (cond% << baso_3_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -17539,11 +17554,11 @@ theorem «baso.3.1.4.1» :
 ```
 From: Alarm_Thread.i::baso.3.1.5
 By: SendEventPort
-P [1352] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion)
+P [1319] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1354] ->
-Q [1355] << I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion >>
+S [1321] ->
+Q [1322] << I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion >>
 ``` -/
 theorem «baso.3.1.5.1» :
     holds (cond% << baso_3_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
@@ -17627,7 +17642,7 @@ theorem «baso.3.1.5.1» :
 ```
 From: Alarm_Thread.i::bolo.1
 By: Accept
-P [1363] << (bolus_overinfusion@now and (exists v~Item that
+P [1330] << (bolus_overinfusion@now and (exists v~Item that
                                            v in
                                              I[[bolus_overinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -17840,8 +17855,8 @@ P [1363] << (bolus_overinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1368] ->
-Q [1369] << bolus_overinfusion@now >>
+S [1335] ->
+Q [1336] << bolus_overinfusion@now >>
 ``` -/
 theorem «bolo.1.1» :
     holds (cond% << bolo_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -17957,9 +17972,9 @@ theorem «bolo.1.1» :
 ```
 From: Alarm_Thread.i::bolo.2
 By: SendEventPort
-P [1369] << bolus_overinfusion@now >>
-S [1370] ->
-Q [496] << PUMP_KVO() >>
+P [1336] << bolus_overinfusion@now >>
+S [1337] ->
+Q [463] << PUMP_KVO() >>
 ``` -/
 theorem «bolo.2.1» :
     holds (cond% << bolo_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -18046,11 +18061,11 @@ theorem «bolo.2.1» :
 ```
 From: Alarm_Thread.i::bolo.2
 By: SendEventPort
-P [1369] << bolus_overinfusion@now
+P [1336] << bolus_overinfusion@now
             and pump_at_KVO_rate@now
             and Occurs(pump_at_KVO_rate,now) >>
-S [1370] ->
-Q [1371] << bolus_overinfusion@now >>
+S [1337] ->
+Q [1338] << bolus_overinfusion@now >>
 ``` -/
 theorem «bolo.2.2» :
     holds (cond% << bolo_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -18133,10 +18148,10 @@ theorem «bolo.2.2» :
 ```
 From: Alarm_Thread.i::bolo.3.1.1
 By: Assignment
-P [1371] << bolus_overinfusion@now
+P [1338] << bolus_overinfusion@now
             and (not (I[[Alarm_Thread::issued_bolus_over,now]] = true)) >>
-S [1373] ->
-Q [1374] << (AlarmType::bolus_overinfusion) = AlarmType::bolus_overinfusion >>
+S [1340] ->
+Q [1341] << (AlarmType::bolus_overinfusion) = AlarmType::bolus_overinfusion >>
 ``` -/
 theorem «bolo.3.1.1.1» :
     holds (cond% << bolo_3_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -18218,9 +18233,9 @@ theorem «bolo.3.1.1.1» :
 ```
 From: Alarm_Thread.i::bolo.3.1.2
 By: Assignment
-P [1374] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
-S [1376] ->
-Q [1377] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
+P [1341] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
+S [1343] ->
+Q [1344] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 and (AlarmType::bolus_overinfusion) = AlarmType::bolus_overinfusion >>
 ``` -/
 theorem «bolo.3.1.2.1» :
@@ -18305,12 +18320,12 @@ theorem «bolo.3.1.2.1» :
 ```
 From: Alarm_Thread.i::bolo.3.1.3
 By: SendEventPort
-P [1377] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
+P [1344] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 and I[[alarm::itm::value,now]] = AlarmType::bolus_overinfusion)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1380] ->
-Q [1381] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
+S [1347] ->
+Q [1348] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
 ``` -/
 theorem «bolo.3.1.3.1» :
     holds (cond% << bolo_3_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -18394,9 +18409,9 @@ theorem «bolo.3.1.3.1» :
 ```
 From: Alarm_Thread.i::bolo.3.1.4
 By: Assignment
-P [1381] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
-S [1383] ->
-Q [1385] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
+P [1348] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
+S [1350] ->
+Q [1352] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
 ``` -/
 theorem «bolo.3.1.4.1» :
     holds (cond% << bolo_3_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -18479,11 +18494,11 @@ theorem «bolo.3.1.4.1» :
 ```
 From: Alarm_Thread.i::bolo.3.1.5
 By: SendEventPort
-P [1385] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion)
+P [1352] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1387] ->
-Q [1388] << I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion >>
+S [1354] ->
+Q [1355] << I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion >>
 ``` -/
 theorem «bolo.3.1.5.1» :
     holds (cond% << bolo_3_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
@@ -18567,7 +18582,7 @@ theorem «bolo.3.1.5.1» :
 ```
 From: Alarm_Thread.i::sbo.1
 By: Accept
-P [1396] << (square_bolus_overinfusion@now and (exists v~Item that
+P [1363] << (square_bolus_overinfusion@now and (exists v~Item that
                                                   v in
                                       I[[square_bolus_overinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -18780,8 +18795,8 @@ P [1396] << (square_bolus_overinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1401] ->
-Q [1402] << square_bolus_overinfusion@now >>
+S [1368] ->
+Q [1369] << square_bolus_overinfusion@now >>
 ``` -/
 theorem «sbo.1.1» :
     holds (cond% << sbo_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -18898,9 +18913,9 @@ theorem «sbo.1.1» :
 ```
 From: Alarm_Thread.i::sbo.2
 By: SendEventPort
-P [1402] << square_bolus_overinfusion@now >>
-S [1403] ->
-Q [496] << PUMP_KVO() >>
+P [1369] << square_bolus_overinfusion@now >>
+S [1370] ->
+Q [463] << PUMP_KVO() >>
 ``` -/
 theorem «sbo.2.1» :
     holds (cond% << sbo_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -18987,11 +19002,11 @@ theorem «sbo.2.1» :
 ```
 From: Alarm_Thread.i::sbo.2
 By: SendEventPort
-P [1402] << square_bolus_overinfusion@now
+P [1369] << square_bolus_overinfusion@now
             and pump_at_KVO_rate@now
             and Occurs(pump_at_KVO_rate,now) >>
-S [1403] ->
-Q [1404] << square_bolus_overinfusion@now >>
+S [1370] ->
+Q [1371] << square_bolus_overinfusion@now >>
 ``` -/
 theorem «sbo.2.2» :
     holds (cond% << sbo_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -19074,10 +19089,10 @@ theorem «sbo.2.2» :
 ```
 From: Alarm_Thread.i::sbo.3.1.1
 By: Assignment
-P [1404] << square_bolus_overinfusion@now
+P [1371] << square_bolus_overinfusion@now
             and (not (I[[Alarm_Thread::issued_square_bolus_over,now]] = true)) >>
-S [1406] ->
-Q [1407] << (AlarmType::square_bolus_overinfusion) = AlarmType::square_bolus_overinfusion >>
+S [1373] ->
+Q [1374] << (AlarmType::square_bolus_overinfusion) = AlarmType::square_bolus_overinfusion >>
 ``` -/
 theorem «sbo.3.1.1.1» :
     holds (cond% << sbo_3_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -19159,9 +19174,9 @@ theorem «sbo.3.1.1.1» :
 ```
 From: Alarm_Thread.i::sbo.3.1.2
 By: Assignment
-P [1407] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
-S [1409] ->
-Q [1410] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion
+P [1374] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1376] ->
+Q [1377] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion
                 and (AlarmType::square_bolus_overinfusion) = AlarmType::square_bolus_overinfusion >>
 ``` -/
 theorem «sbo.3.1.2.1» :
@@ -19246,12 +19261,12 @@ theorem «sbo.3.1.2.1» :
 ```
 From: Alarm_Thread.i::sbo.3.1.3
 By: SendEventPort
-P [1410] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion
+P [1377] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion
                 and I[[alarm::itm::value,now]] = AlarmType::square_bolus_overinfusion)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1413] ->
-Q [1414] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1380] ->
+Q [1381] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
 ``` -/
 theorem «sbo.3.1.3.1» :
     holds (cond% << sbo_3_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -19335,9 +19350,9 @@ theorem «sbo.3.1.3.1» :
 ```
 From: Alarm_Thread.i::sbo.3.1.4
 By: Assignment
-P [1414] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
-S [1416] ->
-Q [1418] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+P [1381] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1383] ->
+Q [1385] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
 ``` -/
 theorem «sbo.3.1.4.1» :
     holds (cond% << sbo_3_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -19420,11 +19435,11 @@ theorem «sbo.3.1.4.1» :
 ```
 From: Alarm_Thread.i::sbo.3.1.5
 By: SendEventPort
-P [1418] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion)
+P [1385] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1420] ->
-Q [1421] << I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1387] ->
+Q [1388] << I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion >>
 ``` -/
 theorem «sbo.3.1.5.1» :
     holds (cond% << sbo_3_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
@@ -19508,7 +19523,7 @@ theorem «sbo.3.1.5.1» :
 ```
 From: Alarm_Thread.i::basu.1
 By: Accept
-P [1429] << (basal_underinfusion@now and (exists v~Item that
+P [1396] << (basal_underinfusion@now and (exists v~Item that
                                             v in
                                             I[[basal_underinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -19721,8 +19736,8 @@ P [1429] << (basal_underinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1434] ->
-Q [1435] << basal_underinfusion@now >>
+S [1401] ->
+Q [1402] << basal_underinfusion@now >>
 ``` -/
 theorem «basu.1.1» :
     holds (cond% << basu_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -19838,10 +19853,10 @@ theorem «basu.1.1» :
 ```
 From: Alarm_Thread.i::basu.2.1.1
 By: Assignment
-P [1435] << basal_underinfusion@now
+P [1402] << basal_underinfusion@now
             and (not (I[[Alarm_Thread::issued_basal_under,now]] = true)) >>
-S [1437] ->
-Q [1438] << (WarningType::basal_underinfusion) = WarningType::basal_underinfusion >>
+S [1404] ->
+Q [1405] << (WarningType::basal_underinfusion) = WarningType::basal_underinfusion >>
 ``` -/
 theorem «basu.2.1.1.1» :
     holds (cond% << basu_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -19923,9 +19938,9 @@ theorem «basu.2.1.1.1» :
 ```
 From: Alarm_Thread.i::basu.2.1.2
 By: Assignment
-P [1438] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
-S [1440] ->
-Q [1441] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [1405] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
+S [1407] ->
+Q [1408] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 and (WarningType::basal_underinfusion) = WarningType::basal_underinfusion >>
 ``` -/
 theorem «basu.2.1.2.1» :
@@ -20010,12 +20025,12 @@ theorem «basu.2.1.2.1» :
 ```
 From: Alarm_Thread.i::basu.2.1.3
 By: SendEventPort
-P [1441] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [1408] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 and I[[warning::itm::value,now]] = WarningType::basal_underinfusion)
             and warning@now
             and Occurs(warning,now) >>
-S [1444] ->
-Q [1445] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
+S [1411] ->
+Q [1412] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
 ``` -/
 theorem «basu.2.1.3.1» :
     holds (cond% << basu_2_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -20099,9 +20114,9 @@ theorem «basu.2.1.3.1» :
 ```
 From: Alarm_Thread.i::basu.2.1.4
 By: Assignment
-P [1445] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
-S [1447] ->
-Q [1449] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
+P [1412] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
+S [1414] ->
+Q [1416] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
 ``` -/
 theorem «basu.2.1.4.1» :
     holds (cond% << basu_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -20184,11 +20199,11 @@ theorem «basu.2.1.4.1» :
 ```
 From: Alarm_Thread.i::basu.2.1.5
 By: SendEventPort
-P [1449] << (I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion)
+P [1416] << (I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1451] ->
-Q [1452] << I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion >>
+S [1418] ->
+Q [1419] << I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion >>
 ``` -/
 theorem «basu.2.1.5.1» :
     holds (cond% << basu_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
@@ -20272,7 +20287,7 @@ theorem «basu.2.1.5.1» :
 ```
 From: Alarm_Thread.i::bolu.1
 By: Accept
-P [1460] << (bolus_underinfusion@now and (exists v~Item that
+P [1427] << (bolus_underinfusion@now and (exists v~Item that
                                             v in
                                             I[[bolus_underinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -20485,8 +20500,8 @@ P [1460] << (bolus_underinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1465] ->
-Q [1466] << bolus_underinfusion@now >>
+S [1432] ->
+Q [1433] << bolus_underinfusion@now >>
 ``` -/
 theorem «bolu.1.1» :
     holds (cond% << bolu_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -20602,10 +20617,10 @@ theorem «bolu.1.1» :
 ```
 From: Alarm_Thread.i::bolu.2.1.1
 By: Assignment
-P [1466] << bolus_underinfusion@now
+P [1433] << bolus_underinfusion@now
             and (not (I[[Alarm_Thread::issued_bolus_under,now]] = true)) >>
-S [1468] ->
-Q [1469] << (WarningType::bolus_underinfusion) = WarningType::bolus_underinfusion >>
+S [1435] ->
+Q [1436] << (WarningType::bolus_underinfusion) = WarningType::bolus_underinfusion >>
 ``` -/
 theorem «bolu.2.1.1.1» :
     holds (cond% << bolu_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -20687,9 +20702,9 @@ theorem «bolu.2.1.1.1» :
 ```
 From: Alarm_Thread.i::bolu.2.1.2
 By: Assignment
-P [1469] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
-S [1471] ->
-Q [1472] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
+P [1436] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
+S [1438] ->
+Q [1439] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 and (WarningType::bolus_underinfusion) = WarningType::bolus_underinfusion >>
 ``` -/
 theorem «bolu.2.1.2.1» :
@@ -20774,12 +20789,12 @@ theorem «bolu.2.1.2.1» :
 ```
 From: Alarm_Thread.i::bolu.2.1.3
 By: SendEventPort
-P [1472] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
+P [1439] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 and I[[warning::itm::value,now]] = WarningType::bolus_underinfusion)
             and warning@now
             and Occurs(warning,now) >>
-S [1475] ->
-Q [1476] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
+S [1442] ->
+Q [1443] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
 ``` -/
 theorem «bolu.2.1.3.1» :
     holds (cond% << bolu_2_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -20863,9 +20878,9 @@ theorem «bolu.2.1.3.1» :
 ```
 From: Alarm_Thread.i::bolu.2.1.4
 By: Assignment
-P [1476] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
-S [1478] ->
-Q [1480] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
+P [1443] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
+S [1445] ->
+Q [1447] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
 ``` -/
 theorem «bolu.2.1.4.1» :
     holds (cond% << bolu_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -20948,11 +20963,11 @@ theorem «bolu.2.1.4.1» :
 ```
 From: Alarm_Thread.i::bolu.2.1.5
 By: SendEventPort
-P [1480] << (I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion)
+P [1447] << (I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1482] ->
-Q [1483] << I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion >>
+S [1449] ->
+Q [1450] << I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion >>
 ``` -/
 theorem «bolu.2.1.5.1» :
     holds (cond% << bolu_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
@@ -21036,7 +21051,7 @@ theorem «bolu.2.1.5.1» :
 ```
 From: Alarm_Thread.i::sbu.1
 By: Accept
-P [1491] << (square_bolus_underinfusion@now and (exists v~Item that
+P [1458] << (square_bolus_underinfusion@now and (exists v~Item that
                   v in I[[square_bolus_underinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -21248,8 +21263,8 @@ P [1491] << (square_bolus_underinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1496] ->
-Q [1497] << square_bolus_underinfusion@now >>
+S [1463] ->
+Q [1464] << square_bolus_underinfusion@now >>
 ``` -/
 theorem «sbu.1.1» :
     holds (cond% << sbu_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -21366,10 +21381,10 @@ theorem «sbu.1.1» :
 ```
 From: Alarm_Thread.i::sbu.2.1.1
 By: Assignment
-P [1497] << square_bolus_underinfusion@now
+P [1464] << square_bolus_underinfusion@now
             and (not (I[[Alarm_Thread::issued_square_bolus_under,now]] = true)) >>
-S [1499] ->
-Q [1500] << (WarningType::square_bolus_underinfusion) = WarningType::square_bolus_underinfusion >>
+S [1466] ->
+Q [1467] << (WarningType::square_bolus_underinfusion) = WarningType::square_bolus_underinfusion >>
 ``` -/
 theorem «sbu.2.1.1.1» :
     holds (cond% << sbu_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -21451,9 +21466,9 @@ theorem «sbu.2.1.1.1» :
 ```
 From: Alarm_Thread.i::sbu.2.1.2
 By: Assignment
-P [1500] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
-S [1502] ->
-Q [1503] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion
+P [1467] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+S [1469] ->
+Q [1470] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion
                 and (WarningType::square_bolus_underinfusion) =
                 WarningType::square_bolus_underinfusion >>
 ``` -/
@@ -21539,12 +21554,12 @@ theorem «sbu.2.1.2.1» :
 ```
 From: Alarm_Thread.i::sbu.2.1.3
 By: SendEventPort
-P [1503] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion
+P [1470] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion
                 and I[[warning::itm::value,now]] = WarningType::square_bolus_underinfusion)
             and warning@now
             and Occurs(warning,now) >>
-S [1506] ->
-Q [1507] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+S [1473] ->
+Q [1474] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
 ``` -/
 theorem «sbu.2.1.3.1» :
     holds (cond% << sbu_2_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -21629,9 +21644,9 @@ theorem «sbu.2.1.3.1» :
 ```
 From: Alarm_Thread.i::sbu.2.1.4
 By: Assignment
-P [1507] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
-S [1509] ->
-Q [1511] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+P [1474] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+S [1476] ->
+Q [1478] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
 ``` -/
 theorem «sbu.2.1.4.1» :
     holds (cond% << sbu_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -21714,11 +21729,11 @@ theorem «sbu.2.1.4.1» :
 ```
 From: Alarm_Thread.i::sbu.2.1.5
 By: SendEventPort
-P [1511] << (I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion)
+P [1478] << (I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1513] ->
-Q [1514] << I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion >>
+S [1480] ->
+Q [1481] << I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion >>
 ``` -/
 theorem «sbu.2.1.5.1» :
     holds (cond% << sbu_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
@@ -21802,9 +21817,9 @@ theorem «sbu.2.1.5.1» :
 ```
 From: Alarm_Thread.i::clear.1
 By: Assignment
-P [1542] << true >>
-S [1546] ->
-Q [1547] << (AlarmType::No_Alarm) = AlarmType::No_Alarm >>
+P [1509] << true >>
+S [1513] ->
+Q [1514] << (AlarmType::No_Alarm) = AlarmType::No_Alarm >>
 ``` -/
 theorem «clear.1.1» :
     holds (cond% << clear_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -21884,9 +21899,9 @@ theorem «clear.1.1» :
 ```
 From: Alarm_Thread.i::clear.2
 By: Assignment
-P [1547] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
-S [1549] ->
-Q [1550] << (WarningType::No_Warning) = WarningType::No_Warning >>
+P [1514] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
+S [1516] ->
+Q [1517] << (WarningType::No_Warning) = WarningType::No_Warning >>
 ``` -/
 theorem «clear.2.1» :
     holds (cond% << clear_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -21968,9 +21983,9 @@ theorem «clear.2.1» :
 ```
 From: Alarm_Thread.i::clear.3
 By: Assignment
-P [1550] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
-S [1552] ->
-Q [1553] << (AlarmType::No_Alarm) = AlarmType::No_Alarm >>
+P [1517] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+S [1519] ->
+Q [1520] << (AlarmType::No_Alarm) = AlarmType::No_Alarm >>
 ``` -/
 theorem «clear.3.1» :
     holds (cond% << clear_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -22052,11 +22067,11 @@ theorem «clear.3.1» :
 ```
 From: Alarm_Thread.i::clear.4
 By: SendEventPort
-P [1553] << (I[[alarm::itm::value,now]] = AlarmType::No_Alarm)
+P [1520] << (I[[alarm::itm::value,now]] = AlarmType::No_Alarm)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1555] ->
-Q [1556] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [1522] ->
+Q [1523] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ``` -/
 theorem «clear.4.1» :
     holds (cond% << clear_4_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -22139,9 +22154,9 @@ theorem «clear.4.1» :
 ```
 From: Alarm_Thread.i::clear.5
 By: Assignment
-P [1556] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [1558] ->
-Q [1559] << (WarningType::No_Warning) = WarningType::No_Warning >>
+P [1523] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [1525] ->
+Q [1526] << (WarningType::No_Warning) = WarningType::No_Warning >>
 ``` -/
 theorem «clear.5.1» :
     holds (cond% << clear_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -22223,11 +22238,11 @@ theorem «clear.5.1» :
 ```
 From: Alarm_Thread.i::clear.6
 By: SendEventPort
-P [1559] << (I[[warning::itm::value,now]] = WarningType::No_Warning)
+P [1526] << (I[[warning::itm::value,now]] = WarningType::No_Warning)
             and warning@now
             and Occurs(warning,now) >>
-S [1561] ->
-Q [1562] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [1528] ->
+Q [1529] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ``` -/
 theorem «clear.6.1» :
     holds (cond% << clear_6_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -22310,9 +22325,9 @@ theorem «clear.6.1» :
 ```
 From: Alarm_Thread.i::clear.7
 By: Assignment
-P [1562] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [1564] ->
-Q [1565] << false = false >>
+P [1529] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [1531] ->
+Q [1532] << false = false >>
 ``` -/
 theorem «clear.7.1» :
     holds (cond% << clear_7_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -22394,9 +22409,9 @@ theorem «clear.7.1» :
 ```
 From: Alarm_Thread.i::clear.8
 By: Assignment
-P [1565] << I[[Alarm_Thread::issued_max_dose,now]] = false >>
-S [1566] ->
-Q [1567] << false = false >>
+P [1532] << I[[Alarm_Thread::issued_max_dose,now]] = false >>
+S [1533] ->
+Q [1534] << false = false >>
 ``` -/
 theorem «clear.8.1» :
     holds (cond% << clear_8_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -22478,9 +22493,9 @@ theorem «clear.8.1» :
 ```
 From: Alarm_Thread.i::clear.9
 By: Assignment
-P [1567] << I[[Alarm_Thread::issued_defective_battery,now]] = false >>
-S [1569] ->
-Q [1570] << false = false >>
+P [1534] << I[[Alarm_Thread::issued_defective_battery,now]] = false >>
+S [1536] ->
+Q [1537] << false = false >>
 ``` -/
 theorem «clear.9.1» :
     holds (cond% << clear_9_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -22562,9 +22577,9 @@ theorem «clear.9.1» :
 ```
 From: Alarm_Thread.i::clear.10
 By: Assignment
-P [1570] << I[[Alarm_Thread::issued_low_battery,now]] = false >>
-S [1572] ->
-Q [1573] << false = false >>
+P [1537] << I[[Alarm_Thread::issued_low_battery,now]] = false >>
+S [1539] ->
+Q [1540] << false = false >>
 ``` -/
 theorem «clear.10.1» :
     holds (cond% << clear_10_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -22646,9 +22661,9 @@ theorem «clear.10.1» :
 ```
 From: Alarm_Thread.i::clear.11
 By: Assignment
-P [1573] << I[[Alarm_Thread::issued_voltage_oor,now]] = false >>
-S [1575] ->
-Q [1576] << false = false >>
+P [1540] << I[[Alarm_Thread::issued_voltage_oor,now]] = false >>
+S [1542] ->
+Q [1543] << false = false >>
 ``` -/
 theorem «clear.11.1» :
     holds (cond% << clear_11_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -22730,9 +22745,9 @@ theorem «clear.11.1» :
 ```
 From: Alarm_Thread.i::clear.12
 By: Assignment
-P [1576] << I[[Alarm_Thread::issued_supply_failure,now]] = false >>
-S [1578] ->
-Q [1579] << false = false >>
+P [1543] << I[[Alarm_Thread::issued_supply_failure,now]] = false >>
+S [1545] ->
+Q [1546] << false = false >>
 ``` -/
 theorem «clear.12.1» :
     holds (cond% << clear_12_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -22814,9 +22829,9 @@ theorem «clear.12.1» :
 ```
 From: Alarm_Thread.i::clear.13
 By: Assignment
-P [1579] << I[[Alarm_Thread::issued_battery_backup,now]] = false >>
-S [1581] ->
-Q [1582] << false = false >>
+P [1546] << I[[Alarm_Thread::issued_battery_backup,now]] = false >>
+S [1548] ->
+Q [1549] << false = false >>
 ``` -/
 theorem «clear.13.1» :
     holds (cond% << clear_13_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -22898,9 +22913,9 @@ theorem «clear.13.1» :
 ```
 From: Alarm_Thread.i::clear.14
 By: Assignment
-P [1582] << I[[Alarm_Thread::issued_basal_over,now]] = false >>
-S [1584] ->
-Q [1585] << false = false >>
+P [1549] << I[[Alarm_Thread::issued_basal_over,now]] = false >>
+S [1551] ->
+Q [1552] << false = false >>
 ``` -/
 theorem «clear.14.1» :
     holds (cond% << clear_14_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -22982,9 +22997,9 @@ theorem «clear.14.1» :
 ```
 From: Alarm_Thread.i::clear.15
 By: Assignment
-P [1585] << I[[Alarm_Thread::issued_bolus_over,now]] = false >>
-S [1587] ->
-Q [1588] << false = false >>
+P [1552] << I[[Alarm_Thread::issued_bolus_over,now]] = false >>
+S [1554] ->
+Q [1555] << false = false >>
 ``` -/
 theorem «clear.15.1» :
     holds (cond% << clear_15_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -23066,9 +23081,9 @@ theorem «clear.15.1» :
 ```
 From: Alarm_Thread.i::clear.16
 By: Assignment
-P [1588] << I[[Alarm_Thread::issued_square_bolus_over,now]] = false >>
-S [1590] ->
-Q [1591] << false = false >>
+P [1555] << I[[Alarm_Thread::issued_square_bolus_over,now]] = false >>
+S [1557] ->
+Q [1558] << false = false >>
 ``` -/
 theorem «clear.16.1» :
     holds (cond% << clear_16_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -23150,9 +23165,9 @@ theorem «clear.16.1» :
 ```
 From: Alarm_Thread.i::clear.17
 By: Assignment
-P [1591] << I[[Alarm_Thread::issued_basal_under,now]] = false >>
-S [1593] ->
-Q [1594] << false = false >>
+P [1558] << I[[Alarm_Thread::issued_basal_under,now]] = false >>
+S [1560] ->
+Q [1561] << false = false >>
 ``` -/
 theorem «clear.17.1» :
     holds (cond% << clear_17_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
@@ -23234,7 +23249,7 @@ theorem «clear.17.1» :
 ```
 From: Alarm_Thread.i::quit_normal.1
 By: Accept
-P [1601] << (quit@now and (exists v~Item that
+P [1568] << (quit@now and (exists v~Item that
                              v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -23446,8 +23461,8 @@ P [1601] << (quit@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1606] ->
-Q [1607] << quit@now >>
+S [1573] ->
+Q [1574] << quit@now >>
 ``` -/
 theorem «quit_normal.1.1» :
     holds (cond% << quit_normal_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :

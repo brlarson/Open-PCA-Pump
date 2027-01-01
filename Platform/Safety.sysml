@@ -80,17 +80,12 @@ package Safety {
     connection ed_b connect main_bus to error_detect.main_bus {
       //AADL:  bus access main_bus -> error_detect.main_bus
     }
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_alarm_alarm : Forward { in :>> port_item = alarm.alarm.itm; }
-    action forward_alarm_info : Forward { in :>> port_item = alarm.info.itm; }
-    action forward_alarm_warning : Forward { in :>> port_item = alarm.warning.itm; }
-    action forward_alarm_inactivation : Forward { in :>> port_item = alarm_inactivation.itm; }
-    action forward_get_fault_log : Forward { in :>> port_item = get_fault_log.itm; }
-    action forward_halt : Forward { in :>> port_item = halt.itm; }
-    action forward_peripheral_malfunction : Forward {
-      in :>> port_item = peripheral_malfunction.itm;
-    }
-    action forward_the_fault_log : Forward { in :>> port_item = the_fault_log.itm; }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
+    action forward_alarm_alarm : Forward { in :>> port_item = alarm.alarm; }
+    action forward_alarm_info : Forward { in :>> port_item = alarm.info; }
+    action forward_alarm_warning : Forward { in :>> port_item = alarm.warning; }
+    action forward_get_fault_log : Forward { in :>> port_item = get_fault_log; }
+    action forward_halt : Forward { in :>> port_item = halt; }
   }
 
   @Assert{n="HW_FAILED"; f="<< HW_FAILED : : exists t~Instant that t <= now and ("+
@@ -135,7 +130,7 @@ package Safety {
       state run : CompleteState;
       state done_ : FinalState;  /* BLESS done */
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition led0 : Transition
         first powerOn
@@ -171,10 +166,10 @@ package Safety {
   #blackbox part def Fault_Logger :> Device {
     doc /* hardware-only logging of malfunctions (AADL):  a device, since threads cannot be assumed
       * to be operating after a hardware fault.  The event log, by contrast, is kept by a thread */
-    port log_hard_fault : BLESS_Types::'~UntypedEventPort' {
+    port log_hard_fault : '~EventDataPort' {
       doc /* Error_Indication.hardware;  --record hardware-detected fault in the log */
     }
-    port log_soft_fault : BLESS_Types::'~UntypedEventPort' {
+    port log_soft_fault : '~EventDataPort' {
       doc /* Error_Indication.software;  --record software-detected fault in the log */
     }
     port get_log : '~EventPort' { doc /* read the fault log */ }
@@ -217,7 +212,7 @@ package Safety {
         doc /* Not in BLESS (Error_Detector has no BLESS annex):  illuminate is true iff a hardware
           * failure has occurred, what Failure_LED's illuminate assumes (2026-12-08) */}
     }
-    port hardware_fault : BLESS_Types::UntypedEventPort {
+    port hardware_fault : EventDataPort {
       doc /* Error_Indication.hardware;  --tell logger hardware fault detected */
     }
     port halt : EventPort { doc /* halt medical device operation on hardware command */ }
@@ -239,7 +234,7 @@ package Safety {
     //  brl 5/17/2020
     port from_operation : FG::'~Operation_Safety';
     port from_power : FG::'~Power_to_Safety' { doc /* communicate with power subsystem */ }
-    port report_hazard : BLESS_Types::UntypedEventPort {
+    port report_hazard : EventDataPort {
       doc /* record hazard detected by software */
     }
     port send_alarm : FG::Alarm_Indication { doc /* alarm or warning for clinician */ }
@@ -274,11 +269,11 @@ package Safety {
         connect send_alarm to detect_hazard.send_alarm {
       //AADL:  feature group send_alarm <-> detect_hazard.send_alarm
     }
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_report_hazard : Forward { in :>> port_item = report_hazard.itm; }
-    action forward_send_alarm_alarm : Forward { in :>> port_item = send_alarm.alarm.itm; }
-    action forward_send_alarm_info : Forward { in :>> port_item = send_alarm.info.itm; }
-    action forward_send_alarm_warning : Forward { in :>> port_item = send_alarm.warning.itm; }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
+    action forward_report_hazard : Forward { in :>> port_item = report_hazard; }
+    action forward_send_alarm_alarm : Forward { in :>> port_item = send_alarm.alarm; }
+    action forward_send_alarm_info : Forward { in :>> port_item = send_alarm.info; }
+    action forward_send_alarm_warning : Forward { in :>> port_item = send_alarm.warning; }
   }
 
   #blackbox part def Hazard_Thread :> Thread {
@@ -287,7 +282,7 @@ package Safety {
     //  brl 5/17/2020
     port from_operation : FG::'~Operation_Safety';
     port from_power : FG::'~Power_to_Safety' { doc /* communicate with power subsystem */ }
-    port report_hazard : BLESS_Types::UntypedEventPort {
+    port report_hazard : EventDataPort {
       doc /* Error_Indication.software;      --record hazard detected by software */
     }
     port send_alarm : FG::Alarm_Indication { doc /* alarm or warning for clinician */ }

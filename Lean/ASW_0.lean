@@ -22,9 +22,9 @@ namespace ASW_0.Alert_Sequence_Watcher.i
 `P implies Q` at every instant `now`.
 
 ```
-P [1994] << true >>
-S [1994] ->
-Q [2020] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
+P [1961] << true >>
+S [1961] ->
+Q [1987] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
             or (I[[alarm::itm::value,now]] = AlarmType::No_Alarm) >>
 ``` -/
 theorem heard_alarm_serban : holds (cond% << heard_alarm_serban :  :
@@ -40,9 +40,9 @@ theorem heard_alarm_serban : holds (cond% << heard_alarm_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1995] << true >>
-S [1995] ->
-Q [2040] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
+P [1962] << true >>
+S [1962] ->
+Q [2007] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
             or (I[[warning::itm::value,now]] = WarningType::No_Warning) >>
 ``` -/
 theorem heard_warning_serban : holds (cond% << heard_warning_serban :  :
@@ -59,9 +59,9 @@ theorem heard_warning_serban : holds (cond% << heard_warning_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1998] << true >>
-S [1998] ->
-Q [2070] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
+P [1965] << true >>
+S [1965] ->
+Q [2037] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
             or (I[[alarm::itm::value,now]] = AlarmType::No_Alarm) >>
 ``` -/
 theorem stopped_alarm_serban : holds (cond% << stopped_alarm_serban :  :
@@ -77,9 +77,9 @@ theorem stopped_alarm_serban : holds (cond% << stopped_alarm_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1999] << true >>
-S [1999] ->
-Q [2090] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
+P [1966] << true >>
+S [1966] ->
+Q [2057] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
             or (I[[warning::itm::value,now]] = WarningType::No_Warning) >>
 ``` -/
 theorem stopped_warning_serban : holds (cond% << stopped_warning_serban :  :
@@ -96,9 +96,9 @@ theorem stopped_warning_serban : holds (cond% << stopped_warning_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2001] << true >>
-S [2001] ->
-Q [2110] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
+P [1968] << true >>
+S [1968] ->
+Q [2077] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
             or (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0) >>
 ``` -/
 theorem ended_serban : holds (cond% << ended_serban :  :
@@ -115,9 +115,9 @@ theorem ended_serban : holds (cond% << ended_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2002] << true >>
-S [2002] ->
-Q [2148] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
+P [1969] << true >>
+S [1969] ->
+Q [2115] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
             or (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0) >>
 ``` -/
 theorem ended_alerted_serban : holds (cond% << ended_alerted_serban :  :
@@ -136,7 +136,7 @@ Alert_Sequence_Watcher.i: <<M(watching) and x>> A <<M(heard_alarm)>> for hear_al
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2010] << (alarm@now and (exists v~Item that
+P [1977] << (alarm@now and (exists v~Item that
                               v in I[[alarm::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(watching) ., now are
                    not ((alarm@u and (exists v~Item that
@@ -144,10 +144,10 @@ P [2010] << (alarm@now and (exists v~Item that
                                             or (warning@u and (exists v~Item that
                                                   v in I[[warning::incomingBuffer::elements,u]]))))
                                                       >>
-S [2014] first start;
+S [1981] first start;
          then accept AadlEvent via alarm;
          then done;
-Q [1994] << true >>
+Q [1961] << true >>
 ```
 
 Reduced in `ASW_1` (its obligations derived from `Alert_Sequence_Watcher.i::hear_alarm`):  no theorem.  As a theorem
@@ -162,7 +162,7 @@ Alert_Sequence_Watcher.i: <<M(watching) and x>> A <<M(heard_warning)>> for hear_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2030] << (warning@now and (exists v~Item that
+P [1997] << (warning@now and (exists v~Item that
                                 v in I[[warning::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(watching) ., now are
                    not ((alarm@u and (exists v~Item that
@@ -170,10 +170,10 @@ P [2030] << (warning@now and (exists v~Item that
                                             or (warning@u and (exists v~Item that
                                                   v in I[[warning::incomingBuffer::elements,u]]))))
                                                       >>
-S [2034] first start;
+S [2001] first start;
          then accept AadlEvent via warning;
          then done;
-Q [1995] << true >>
+Q [1962] << true >>
 ```
 
 Reduced in `ASW_1` (its obligations derived from `Alert_Sequence_Watcher.i::hear_warning`):  no theorem.  As a theorem
@@ -188,16 +188,16 @@ Alert_Sequence_Watcher.i: <<M(alerted) and x>> A <<M(stopped)>> for stop: alerte
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2050] << (stop_button_pressed@now and (exists v~Item that
+P [2017] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(alerted) ., now are
                    not (stop_button_pressed@u and (exists v~Item that
                          v in I[[stop_button_pressed::incomingBuffer::elements,u]]))) >>
-S [2054] first start;
+S [2021] first start;
          then accept AadlEvent via stop_button_pressed;
          then done;
-Q [1997] << true >>
+Q [1964] << true >>
 ```
 
 Reduced in `ASW_1` (its obligations derived from `Alert_Sequence_Watcher.i::stop`):  no theorem.  As a theorem
@@ -212,7 +212,7 @@ Alert_Sequence_Watcher.i: <<M(stopped) and x>> A <<M(stopped_alarm)>> for hear_a
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2060] << (alarm@now and (exists v~Item that
+P [2027] << (alarm@now and (exists v~Item that
                               v in I[[alarm::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(stopped) ., now are
                    not ((alarm@u and (exists v~Item that
@@ -225,10 +225,10 @@ P [2060] << (alarm@now and (exists v~Item that
                                                             v in
                                            I[[start_button_pressed::incomingBuffer::elements,u]]))))
                                                                 >>
-S [2064] first start;
+S [2031] first start;
          then accept AadlEvent via alarm;
          then done;
-Q [1998] << true >>
+Q [1965] << true >>
 ```
 
 Reduced in `ASW_1` (its obligations derived from `Alert_Sequence_Watcher.i::hear_alarm_stopped`):  no theorem.  As a theorem
@@ -243,7 +243,7 @@ Alert_Sequence_Watcher.i: <<M(stopped) and x>> A <<M(stopped_warning)>> for hear
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2080] << (warning@now and (exists v~Item that
+P [2047] << (warning@now and (exists v~Item that
                                 v in I[[warning::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(stopped) ., now are
                    not ((alarm@u and (exists v~Item that
@@ -256,10 +256,10 @@ P [2080] << (warning@now and (exists v~Item that
                                                             v in
                                            I[[start_button_pressed::incomingBuffer::elements,u]]))))
                                                                 >>
-S [2084] first start;
+S [2051] first start;
          then accept AadlEvent via warning;
          then done;
-Q [1999] << true >>
+Q [1966] << true >>
 ```
 
 Reduced in `ASW_1` (its obligations derived from `Alert_Sequence_Watcher.i::hear_warning_stopped`):  no theorem.  As a theorem
@@ -274,7 +274,7 @@ Alert_Sequence_Watcher.i: <<M(stopped) and x>> A <<M(ended)>> for start_: stoppe
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2100] << (start_button_pressed@now and (exists v~Item that
+P [2067] << (start_button_pressed@now and (exists v~Item that
                                              v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(stopped) ., now are
@@ -288,10 +288,10 @@ P [2100] << (start_button_pressed@now and (exists v~Item that
                                                             v in
                                            I[[start_button_pressed::incomingBuffer::elements,u]]))))
                                                                 >>
-S [2104] first start;
+S [2071] first start;
          then accept AadlEvent via start_button_pressed;
          then done;
-Q [2001] << true >>
+Q [1968] << true >>
 ```
 
 Reduced in `ASW_1` (its obligations derived from `Alert_Sequence_Watcher.i::start_`):  no theorem.  As a theorem
@@ -306,8 +306,8 @@ Alert_Sequence_Watcher.i: <<M(ended) and x>> A <<M(watching)>> for third: ended-
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2110] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
-S [2114] first start;
+P [2077] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
+S [2081] first start;
          then send new AadlEvent() via alert_stop_start {
            @Assert{k=AssertKind::post; f="<< ALERT_STOP_START() >>";} }
          then assign one_before := latest {
@@ -315,7 +315,7 @@ S [2114] first start;
              "I[[Alert_Sequence_Watcher::latest,now]] >>";} }
          then assign latest := seconds(localClock.currentTime);
          then done;
-Q [1993] << true >>
+Q [1960] << true >>
 ```
 
 Reduced in `ASW_1` (its obligations derived from `Alert_Sequence_Watcher.i::third`):  no theorem.  As a theorem
@@ -330,14 +330,14 @@ Alert_Sequence_Watcher.i: <<M(ended) and x>> A <<M(watching)>> for fewer: ended-
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2125] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
-S [2129] first start;
+P [2092] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
+S [2096] first start;
          then assign one_before := latest {
            @Assert{k=AssertKind::post; f="<< I[[Alert_Sequence_Watcher::one_before,now]] = "+
              "I[[Alert_Sequence_Watcher::latest,now]] >>";} }
          then assign latest := seconds(localClock.currentTime);
          then done;
-Q [1993] << true >>
+Q [1960] << true >>
 ```
 
 Reduced in `ASW_1` (its obligations derived from `Alert_Sequence_Watcher.i::fewer`):  no theorem.  As a theorem
@@ -352,16 +352,16 @@ Alert_Sequence_Watcher.i: <<M(stopped_alerted) and x>> A <<M(ended_alerted)>> fo
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2138] << (start_button_pressed@now and (exists v~Item that
+P [2105] << (start_button_pressed@now and (exists v~Item that
                                              v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(stopped_alerted) ., now are
                    not (start_button_pressed@u and (exists v~Item that
                          v in I[[start_button_pressed::incomingBuffer::elements,u]]))) >>
-S [2142] first start;
+S [2109] first start;
          then accept AadlEvent via start_button_pressed;
          then done;
-Q [2002] << true >>
+Q [1969] << true >>
 ```
 
 Reduced in `ASW_1` (its obligations derived from `Alert_Sequence_Watcher.i::start_alerted`):  no theorem.  As a theorem
@@ -376,8 +376,8 @@ Alert_Sequence_Watcher.i: <<M(ended_alerted) and x>> A <<M(alerted)>> for third_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2148] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
-S [2152] first start;
+P [2115] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
+S [2119] first start;
          then send new AadlEvent() via alert_stop_start {
            @Assert{k=AssertKind::post; f="<< ALERT_STOP_START() >>";} }
          then assign one_before := latest {
@@ -385,7 +385,7 @@ S [2152] first start;
              "I[[Alert_Sequence_Watcher::latest,now]] >>";} }
          then assign latest := seconds(localClock.currentTime);
          then done;
-Q [1996] << true >>
+Q [1963] << true >>
 ```
 
 Reduced in `ASW_1` (its obligations derived from `Alert_Sequence_Watcher.i::third_alerted`):  no theorem.  As a theorem
@@ -400,14 +400,14 @@ Alert_Sequence_Watcher.i: <<M(ended_alerted) and x>> A <<M(alerted)>> for fewer_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2163] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
-S [2167] first start;
+P [2130] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
+S [2134] first start;
          then assign one_before := latest {
            @Assert{k=AssertKind::post; f="<< I[[Alert_Sequence_Watcher::one_before,now]] = "+
              "I[[Alert_Sequence_Watcher::latest,now]] >>";} }
          then assign latest := seconds(localClock.currentTime);
          then done;
-Q [1996] << true >>
+Q [1963] << true >>
 ```
 
 Reduced in `ASW_1` (its obligations derived from `Alert_Sequence_Watcher.i::fewer_alerted`):  no theorem.  As a theorem

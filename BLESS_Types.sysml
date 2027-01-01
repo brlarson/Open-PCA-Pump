@@ -18,7 +18,8 @@ package BLESS_Types {
    *     ports of Base_Types::String/Boolean/Integer are these types' ports;
    *   - BLESS's units annex (SI.aadl) has no counterpart:  a physical quantity is an ISQ one
    *     (Physical_Types, iPCA_Types), and only a literal has a unit.
-   * Untyped data ports (AADL "data port;" with no classifier) carry an Untyped item.
+   * An untyped port (AADL "data port;" or "event data port;" with no classifier) is a DataPort or
+   * EventDataPort itself, whose item is an AadlData or AadlEventData.
    */
   private import AADLpp::*;
   private import ScalarValues::*;
@@ -71,14 +72,5 @@ package BLESS_Types {
   port def '~DurationPort' :> DurationPort::'~DurationPort', AADLpp::'~DataPort';
   port def DurationEventPort :> EventDataPort { out item itm : DurationEvent :>> itm; }
   port def '~DurationEventPort' :> DurationEventPort::'~DurationEventPort',
-      AADLpp::'~EventDataPort';
-
-  item def UntypedItem :> AadlData { doc /* the data of an AADL data port with no classifier */ }
-  item def UntypedEvent :> AadlEventData {
-    doc /* the data of an AADL event data port with no classifier */ }
-  port def UntypedPort :> DataPort { out item itm : UntypedItem :>> itm; }
-  port def '~UntypedPort' :> UntypedPort::'~UntypedPort', AADLpp::'~DataPort';
-  port def UntypedEventPort :> EventDataPort { out item itm : UntypedEvent :>> itm; }
-  port def '~UntypedEventPort' :> UntypedEventPort::'~UntypedEventPort',
       AADLpp::'~EventDataPort';
 }

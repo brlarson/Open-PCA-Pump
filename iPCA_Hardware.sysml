@@ -106,9 +106,8 @@ package iPCA_Hardware {
     //upstream_monitor -> u_p -> pump -> p_d -> downstream_monitor -> d_p -> tube_connector -> t_c
     //-> act.drug_outlet;
     //annex EMV2 (error model, 10 lines) omitted:  AADL++ has no error model annex
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_act_drug_outlet : Forward { in :>> port_item = act.drug_outlet.itm; }
-    action forward_fill_drug : Forward { in :>> port_item = fill_drug.itm; }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
+    action forward_act_drug_outlet : Forward { in :>> port_item = act.drug_outlet; }
   }
 
   //this is the button provided to patients to request more painkiller
@@ -196,10 +195,10 @@ package iPCA_Hardware {
     port do_scan : '~EventPort' { doc /* tell scanner to scan */ }
     port scan_done : EventPort { doc /* scan completed */ }
     port scan_data : iPCA_Types::ScanDataEventPort { doc /* data from scanner */ }
-    port barcode_signal : BLESS_Types::'~UntypedPort' {
+    port barcode_signal : '~DataPort' {
       doc /* light from label(s) bar code (or QR or whatever) */
     }
-    port barcode_illumination : BLESS_Types::UntypedPort { doc /* laser light on barcode */ }
+    port barcode_illumination : DataPort { doc /* laser light on barcode */ }
     //internal bus
     port i_bus : RequiresBusAccess { in ref :>> type : iPCA_Buses::Internal_Bus; }
   }
@@ -231,7 +230,7 @@ package iPCA_Hardware {
   #blackbox part def PCA_Speaker :> Device, Human_Machine_Interface::Speaker {
     // SFS (2026-12-17):  also the HMI's speaker, so it can be the HMI's sp
     //CONTROLLED VARIABLE
-    port audio_signal : BLESS_Types::'~UntypedPort' {
+    port audio_signal : '~DataPort' {
       doc /* sound signal indicating alarm, warning, or confirmation */
     }
     //EXTERNAL EFFECT

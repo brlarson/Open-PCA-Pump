@@ -17,22 +17,22 @@ Occurrences Reservoir_Volume_Tracker.i : vial_loaded, prescription, upstream_flo
                                          low_reservoir, empty_reservoir, powerOn, no_vial, look,
                                          enough, measure, compare, low, measure_low, compare_low,
                                          empty_, look_empty
-EventPort Reservoir_Volume_Tracker.i::low_reservoir [2836] << I[[iPCA_Assertions::LOW_RESERVOIR,now]]
+EventPort Reservoir_Volume_Tracker.i::low_reservoir [2841] << I[[iPCA_Assertions::LOW_RESERVOIR,now]]
                                                                   = true >>
-EventPort Reservoir_Volume_Tracker.i::empty_reservoir [2840] << I[[iPCA_Assertions::EMPTY_RESERVOIR,now]]
+EventPort Reservoir_Volume_Tracker.i::empty_reservoir [2845] << I[[iPCA_Assertions::EMPTY_RESERVOIR,now]]
                                                                     = true >>
-Assume Reservoir_Volume_Tracker.i [2883] << (I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+Assume Reservoir_Volume_Tracker.i [2888] << (I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                                                 iff
                                                 (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) <
                                              realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]]))
                                                 >>
-Assume Reservoir_Volume_Tracker.i [2888] << (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
+Assume Reservoir_Volume_Tracker.i [2893] << (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
                                                 iff
                                                 (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) <
                                            realOf(I[[iPCA_Properties::Empty_Reservoir_Volume,now]]))
                                                 >>
-Assume Reservoir_Volume_Tracker.i [2897] << 0 <= I[[Reservoir_Volume_Tracker::num_samples,now]] >>
-Assume Reservoir_Volume_Tracker.i [2831] << realOf(I[[upstream_flow_rate::itm::value,now]]) =
+Assume Reservoir_Volume_Tracker.i [2902] << 0 <= I[[Reservoir_Volume_Tracker::num_samples,now]] >>
+Assume Reservoir_Volume_Tracker.i [2836] << realOf(I[[upstream_flow_rate::itm::value,now]]) =
                                             (realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]))^0
                                                 >>
 Assume Reservoir_Volume_Tracker.i [111] << realOf(I[[iPCA_Properties::PCA_Period,now]]) = 0.005 >>
@@ -64,25 +64,25 @@ Assume Reservoir_Volume_Tracker.i [148] << realOf(I[[iPCA_Properties::Empty_Rese
 -- Reservoir_Volume_Tracker.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   look, <<M(look)>> -> <<e1 or e2 or . . . en>>
 Theorem Reservoir_Volume_Tracker.i::look_serban
-P [2902] << true >>
-S [2902] ->
-Q [2929] << (not (I[[vial_loaded::itm::value,now]] = true))
+P [2907] << true >>
+S [2907] ->
+Q [2934] << (not (I[[vial_loaded::itm::value,now]] = true))
             or (I[[vial_loaded::itm::value,now]] = true) >>
 
 -- Reservoir_Volume_Tracker.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   measure, <<M(measure)>> -> <<e1 or e2 or . . . en>>
 Theorem Reservoir_Volume_Tracker.i::measure_serban
-P [2906] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
-S [2905] ->
-Q [2954] << (I[[vial_loaded::itm::value,now]] = true)
+P [2911] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
+S [2910] ->
+Q [2959] << (I[[vial_loaded::itm::value,now]] = true)
             or (not (I[[vial_loaded::itm::value,now]] = true)) >>
 
 -- Reservoir_Volume_Tracker.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   compare, <<M(compare)>> -> <<e1 or e2 or . . . en>>
 Theorem Reservoir_Volume_Tracker.i::compare_serban
-P [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
-S [2907] ->
-Q [2972] << ((realOf(I[[upstream_flow_rate::itm::value,now]]) <= (1 / 36000000000))
+P [2913] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+S [2912] ->
+Q [2977] << ((realOf(I[[upstream_flow_rate::itm::value,now]]) <= (1 / 36000000000))
                 or (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) >= 0.000001))
             or (((realOf(I[[upstream_flow_rate::itm::value,now]]) > (1 / 36000000000))
                 and (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) < 0.000001))
@@ -94,17 +94,17 @@ Q [2972] << ((realOf(I[[upstream_flow_rate::itm::value,now]]) <= (1 / 3600000000
 -- Reservoir_Volume_Tracker.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   measure_low, <<M(measure_low)>> -> <<e1 or e2 or . . . en>>
 Theorem Reservoir_Volume_Tracker.i::measure_low_serban
-P [2912] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
-S [2911] ->
-Q [3009] << (I[[vial_loaded::itm::value,now]] = true)
+P [2917] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
+S [2916] ->
+Q [3014] << (I[[vial_loaded::itm::value,now]] = true)
             or (not (I[[vial_loaded::itm::value,now]] = true)) >>
 
 -- Reservoir_Volume_Tracker.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   compare_low, <<M(compare_low)>> -> <<e1 or e2 or . . . en>>
 Theorem Reservoir_Volume_Tracker.i::compare_low_serban
-P [2914] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
-S [2913] ->
-Q [3027] << ((realOf(I[[upstream_flow_rate::itm::value,now]]) <= (1 / 36000000000))
+P [2919] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+S [2918] ->
+Q [3032] << ((realOf(I[[upstream_flow_rate::itm::value,now]]) <= (1 / 36000000000))
                 or (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) >= 0.0000005))
             or ((realOf(I[[upstream_flow_rate::itm::value,now]]) > (1 / 36000000000))
                 and (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) < 0.0000005)) >>
@@ -112,9 +112,9 @@ Q [3027] << ((realOf(I[[upstream_flow_rate::itm::value,now]]) <= (1 / 3600000000
 -- Reservoir_Volume_Tracker.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   look_empty, <<M(look_empty)>> -> <<e1 or e2 or . . . en>>
 Theorem Reservoir_Volume_Tracker.i::look_empty_serban
-P [2916] << true >>
-S [2916] ->
-Q [3050] << (I[[vial_loaded::itm::value,now]] = true)
+P [2921] << true >>
+S [2921] ->
+Q [3055] << (I[[vial_loaded::itm::value,now]] = true)
             or (not (I[[vial_loaded::itm::value,now]] = true)) >>
 
 -- Reservoir_Volume_Tracker.i: <<M(powerOn) and x>> -> <<M(no_vial)>> for begin:
@@ -131,8 +131,8 @@ Q [3050] << (I[[vial_loaded::itm::value,now]] = true)
 
 -- Reservoir_Volume_Tracker.i: <<M(look) and x>> A <<M(compare)>> for load: look-[x]->compare{A}
 Theorem Reservoir_Volume_Tracker.i::load
-P [2934] << I[[vial_loaded::itm::value,now]] = true >>
-S [2938] first start;
+P [2939] << I[[vial_loaded::itm::value,now]] = true >>
+S [2943] first start;
          then assign myRx := prescription.itm.value {
            @Assert{k=AssertKind::post; f="<< I[[Reservoir_Volume_Tracker::myRx,now]] = "+
              "I[[prescription::itm::value,now]] >>";} }
@@ -140,12 +140,12 @@ S [2938] first start;
            @Assert{k=AssertKind::post; f="<< I[[Reservoir_Volume_Tracker::num_samples,now]] = 0 >>";} }
          then assign volume := myRx.initial_volume - upstream_flow_rate.itm.value * props.PCA_Period;
          then done;
-Q [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+Q [2913] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
 
 -- Reservoir_Volume_Tracker.i: <<AGED(M(enough)) and x>> -> <<M(measure)>> for each_enough:
 --   enough-[x]->measure{}
 Theorem Reservoir_Volume_Tracker.i::each_enough
-P [2904] << (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) =
+P [2909] << (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) =
                 realOf(I[[Reservoir_Volume_Tracker::myRx::initial_volume,now]]) -
                 (sumof s~Nat in 0 .. (valNat(I[[Reservoir_Volume_Tracker::num_samples,now]])) that
                 (realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]))^(-((s + 0) + 1))) *
@@ -153,21 +153,21 @@ P [2904] << (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) =
             and ElapsedSince(enough,realOf(I[[Reservoir_Volume_Tracker::period_s,now]]),now)
             and (forall u~Instant in birth(enough) ., now are
                    not ElapsedSince(enough,realOf(I[[Reservoir_Volume_Tracker::period_s,u]]),u)) >>
-S [2949] ->
-Q [2906] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
+S [2954] ->
+Q [2911] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
 
 -- Reservoir_Volume_Tracker.i: <<M(measure) and x>> A <<M(compare)>> for take:
 --   measure-[x]->compare{A}
 Theorem Reservoir_Volume_Tracker.i::take
-P [2906] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1)
+P [2911] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1)
             and (I[[vial_loaded::itm::value,now]] = true) >>
-S [2958] first start;
+S [2963] first start;
          then assign volume := volume - upstream_flow_rate.itm.value * props.PCA_Period {
            @Assert{k=AssertKind::post;
              f="<< LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]) + 1, 0) >>";} }
          then assign num_samples := num_samples + 1;
          then done;
-Q [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+Q [2913] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
 
 -- Reservoir_Volume_Tracker.i: <<M(measure) and x>> -> <<M(no_vial)>> for unload:
 --   measure-[x]->no_vial{}
@@ -176,41 +176,41 @@ Q [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
 -- Reservoir_Volume_Tracker.i: <<M(compare) and x>> -> <<M(enough)>> for enough_left:
 --   compare-[x]->enough{}
 Theorem Reservoir_Volume_Tracker.i::enough_left
-P [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
+P [2913] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
             and ((realOf(I[[upstream_flow_rate::itm::value,now]]) <= (1 / 36000000000))
                 or (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) >= 0.000001)) >>
-S [2972] ->
-Q [2904] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+S [2977] ->
+Q [2909] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
 
 -- Reservoir_Volume_Tracker.i: <<M(compare) and x>> A <<M(low)>> for is_low: compare-[x]->low{A}
 Theorem Reservoir_Volume_Tracker.i::is_low
-P [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
+P [2913] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
             and (((realOf(I[[upstream_flow_rate::itm::value,now]]) > (1 / 36000000000))
                 and (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) < 0.000001))
                 and (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) >= 0.0000005)) >>
-S [2984] first start;
+S [2989] first start;
          then send new AadlEvent() via low_reservoir {
            @Assert{k=AssertKind::post; f="<< LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>";} }
          then done;
-Q [2910] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+Q [2915] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
 
 -- Reservoir_Volume_Tracker.i: <<M(compare) and x>> A <<M(empty_)>> for is_empty:
 --   compare-[x]->empty_{A}
 Theorem Reservoir_Volume_Tracker.i::is_empty
-P [2908] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
+P [2913] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
             and (((realOf(I[[upstream_flow_rate::itm::value,now]]) > (1 / 36000000000))
                 and (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) < 0.000001))
                 and (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) < 0.0000005)) >>
-S [2997] first start;
+S [3002] first start;
          then send new AadlEvent() via empty_reservoir {
            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>";} }
          then done;
-Q [2915] << true >>
+Q [2920] << true >>
 
 -- Reservoir_Volume_Tracker.i: <<AGED(M(low)) and x>> -> <<M(measure_low)>> for each_low:
 --   low-[x]->measure_low{}
 Theorem Reservoir_Volume_Tracker.i::each_low
-P [2910] << (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) =
+P [2915] << (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) =
                 realOf(I[[Reservoir_Volume_Tracker::myRx::initial_volume,now]]) -
                 (sumof s~Nat in 0 .. (valNat(I[[Reservoir_Volume_Tracker::num_samples,now]])) that
                 (realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]))^(-((s + 0) + 1))) *
@@ -218,21 +218,21 @@ P [2910] << (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) =
             and ElapsedSince(low,realOf(I[[Reservoir_Volume_Tracker::period_s,now]]),now)
             and (forall u~Instant in birth(low) ., now are
                    not ElapsedSince(low,realOf(I[[Reservoir_Volume_Tracker::period_s,u]]),u)) >>
-S [3004] ->
-Q [2912] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
+S [3009] ->
+Q [2917] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1) >>
 
 -- Reservoir_Volume_Tracker.i: <<M(measure_low) and x>> A <<M(compare_low)>> for take_low:
 --   measure_low-[x]->compare_low{A}
 Theorem Reservoir_Volume_Tracker.i::take_low
-P [2912] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1)
+P [2917] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 1)
             and (I[[vial_loaded::itm::value,now]] = true) >>
-S [3013] first start;
+S [3018] first start;
          then assign volume := volume - upstream_flow_rate.itm.value * props.PCA_Period {
            @Assert{k=AssertKind::post;
              f="<< LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]) + 1, 0) >>";} }
          then assign num_samples := num_samples + 1;
          then done;
-Q [2914] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+Q [2919] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
 
 -- Reservoir_Volume_Tracker.i: <<M(measure_low) and x>> -> <<M(no_vial)>> for unload_low:
 --   measure_low-[x]->no_vial{}
@@ -241,23 +241,23 @@ Q [2914] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
 -- Reservoir_Volume_Tracker.i: <<M(compare_low) and x>> -> <<M(low)>> for still_low:
 --   compare_low-[x]->low{}
 Theorem Reservoir_Volume_Tracker.i::still_low
-P [2914] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
+P [2919] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
             and ((realOf(I[[upstream_flow_rate::itm::value,now]]) <= (1 / 36000000000))
                 or (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) >= 0.0000005)) >>
-S [3027] ->
-Q [2910] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
+S [3032] ->
+Q [2915] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0) >>
 
 -- Reservoir_Volume_Tracker.i: <<M(compare_low) and x>> A <<M(empty_)>> for low_is_empty:
 --   compare_low-[x]->empty_{A}
 Theorem Reservoir_Volume_Tracker.i::low_is_empty
-P [2914] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
+P [2919] << LEFT(valNat(I[[Reservoir_Volume_Tracker::num_samples,now]]), 0)
             and ((realOf(I[[upstream_flow_rate::itm::value,now]]) > (1 / 36000000000))
                 and (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) < 0.0000005)) >>
-S [3038] first start;
+S [3043] first start;
          then send new AadlEvent() via empty_reservoir {
            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>";} }
          then done;
-Q [2915] << true >>
+Q [2920] << true >>
 
 -- Reservoir_Volume_Tracker.i: <<M(empty_) and x>> -> <<M(look_empty)>> for each_empty:
 --   empty_-[x]->look_empty{}
@@ -274,22 +274,22 @@ Q [2915] << true >>
 -- Labelled assertions
 
 -- upstream_flow_rateValue:  on Reservoir_Volume_Tracker::upstream_flow_rate, for Reservoir_Volume_Tracker.i, value
-[2831] << upstream_flow_rateValue : := realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>
+[2836] << upstream_flow_rateValue : := realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>
 
 -- LEFT:  on Reservoir_Volume_Tracker.i
-[2877] << LEFT : n,d~Nat : realOf(I[[Reservoir_Volume_Tracker::volume,now]]) =
+[2882] << LEFT : n,d~Nat : realOf(I[[Reservoir_Volume_Tracker::volume,now]]) =
               realOf(I[[Reservoir_Volume_Tracker::myRx::initial_volume,now]]) -
               (sumof s~Nat in 0 .. n that
               (realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]))^(-(s + d))) *
               realOf(I[[iPCA_Properties::PCA_Period,now]]) >>
 
 -- LOW:  on Reservoir_Volume_Tracker.i, assume
-[2883] << LOW : : (I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+[2888] << LOW : : (I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
               iff (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) <
               realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])) >>
 
 -- EMPTY:  on Reservoir_Volume_Tracker.i, assume
-[2888] << EMPTY : : (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
+[2893] << EMPTY : : (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
               iff (realOf(I[[Reservoir_Volume_Tracker::volume,now]]) <
               realOf(I[[iPCA_Properties::Empty_Reservoir_Volume,now]])) >>
 

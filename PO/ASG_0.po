@@ -16,8 +16,8 @@
 Occurrences Alarm_Signal_Thread.i : cp_inactivation, network_inactivation, network_lost,
                                     stop_button_pressed, alarm_signals, powerOn, sounding, paused,
                                     silenced, chosen, lost_paused, lost_silenced
-EventPort Alarm_Signal_Thread.i::alarm_signals [1639]
-Assume Alarm_Signal_Thread.i [1645] << I[[Alarm_Signal_Thread::by_network,now]] = true
+EventPort Alarm_Signal_Thread.i::alarm_signals [1606]
+Assume Alarm_Signal_Thread.i [1612] << I[[Alarm_Signal_Thread::by_network,now]] = true
                                            or I[[Alarm_Signal_Thread::by_network,now]] = false >>
 
 -- Alarm_Signal_Thread.i: <<M(sounding)>> -> <<I>> from invariant I when complete state sounding has
@@ -39,9 +39,9 @@ Assume Alarm_Signal_Thread.i [1645] << I[[Alarm_Signal_Thread::by_network,now]] 
 -- Alarm_Signal_Thread.i: Serban's Theorem:  disjunction of execute conditions leaving state chosen,
 --   <<M(chosen)>> -> <<e1 or e2 or . . . en>>
 Theorem Alarm_Signal_Thread.i::chosen_serban
-P [1662] << true >>
-S [1662] ->
-Q [1779] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
+P [1629] << true >>
+S [1629] ->
+Q [1746] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
             or ((I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused)
                 or (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused))
             or (((not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
@@ -52,24 +52,24 @@ Q [1779] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
 -- Alarm_Signal_Thread.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   lost_paused, <<M(lost_paused)>> -> <<e1 or e2 or . . . en>>
 Theorem Alarm_Signal_Thread.i::lost_paused_serban
-P [1664] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1631] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
-S [1663] ->
-Q [1898] << (I[[Alarm_Signal_Thread::by_network,now]] = true)
+S [1630] ->
+Q [1865] << (I[[Alarm_Signal_Thread::by_network,now]] = true)
             or (not (I[[Alarm_Signal_Thread::by_network,now]] = true)) >>
 
 -- Alarm_Signal_Thread.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   lost_silenced, <<M(lost_silenced)>> -> <<e1 or e2 or . . . en>>
 Theorem Alarm_Signal_Thread.i::lost_silenced_serban
-P [1668] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
-S [1667] ->
-Q [1933] << (I[[Alarm_Signal_Thread::by_network,now]] = true)
+P [1635] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+S [1634] ->
+Q [1900] << (I[[Alarm_Signal_Thread::by_network,now]] = true)
             or (not (I[[Alarm_Signal_Thread::by_network,now]] = true)) >>
 
 -- Alarm_Signal_Thread.i: <<M(powerOn) and x>> A <<M(sounding)>> for go: powerOn-[x]->sounding{A}
 Theorem Alarm_Signal_Thread.i::go
-P [1673] << true >>
-S [1676] first start;
+P [1640] << true >>
+S [1643] first start;
          then assign choice := iPCA_Types::AlarmInactivation::On {
            @Assert{k=AssertKind::post; f="<< I[[Alarm_Signal_Thread::choice,now]] = "+
              "AlarmInactivation::On >>";} }
@@ -79,12 +79,12 @@ S [1676] first start;
              "I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>";} }
          then send alarm_signals.itm via alarm_signals;
          then done;
-Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+Q [1620] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<M(sounding) and x>> A <<M(chosen)>> for cp_sounding:
 --   sounding-[x]->chosen{A}
 Theorem Alarm_Signal_Thread.i::cp_sounding
-P [1653] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
+P [1620] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
             and (cp_inactivation@now and (exists v~Item that
                                             v in
                                                 I[[cp_inactivation::incomingBuffer::elements,now]]))
@@ -98,7 +98,7 @@ P [1653] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
                                                             v in
                                            I[[network_inactivation::incomingBuffer::elements,u]]))))
                                                                 >>
-S [1693] first start;
+S [1660] first start;
          then accept AadlEvent via cp_inactivation {
            @Assert{k=AssertKind::post; f="<< cp_inactivation@now >>";} }
          then assign choice := cp_inactivation.itm.value {
@@ -106,12 +106,12 @@ S [1693] first start;
              "I[[cp_inactivation::itm::value,now]] >>";} }
          then assign by_network := false;
          then done;
-Q [1662] << true >>
+Q [1629] << true >>
 
 -- Alarm_Signal_Thread.i: <<M(sounding) and x>> A <<M(chosen)>> for net_sounding:
 --   sounding-[x]->chosen{A}
 Theorem Alarm_Signal_Thread.i::net_sounding
-P [1653] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
+P [1620] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
             and (network_inactivation@now and (exists v~Item that
                                                  v in
                                            I[[network_inactivation::incomingBuffer::elements,now]]))
@@ -125,7 +125,7 @@ P [1653] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
                                                             v in
                                            I[[network_inactivation::incomingBuffer::elements,u]]))))
                                                                 >>
-S [1708] first start;
+S [1675] first start;
          then accept AadlEvent via network_inactivation {
            @Assert{k=AssertKind::post; f="<< network_inactivation@now >>";} }
          then assign choice := network_inactivation.itm.value {
@@ -133,11 +133,11 @@ S [1708] first start;
              "I[[network_inactivation::itm::value,now]] >>";} }
          then assign by_network := true;
          then done;
-Q [1662] << true >>
+Q [1629] << true >>
 
 -- Alarm_Signal_Thread.i: <<M(paused) and x>> A <<M(chosen)>> for cp_paused: paused-[x]->chosen{A}
 Theorem Alarm_Signal_Thread.i::cp_paused
-P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1623] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (cp_inactivation@now and (exists v~Item that
                                             v in
@@ -163,7 +163,7 @@ P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1723] first start;
+S [1690] first start;
          then accept AadlEvent via cp_inactivation {
            @Assert{k=AssertKind::post; f="<< cp_inactivation@now >>";} }
          then assign choice := cp_inactivation.itm.value {
@@ -171,11 +171,11 @@ S [1723] first start;
              "I[[cp_inactivation::itm::value,now]] >>";} }
          then assign by_network := false;
          then done;
-Q [1662] << true >>
+Q [1629] << true >>
 
 -- Alarm_Signal_Thread.i: <<M(paused) and x>> A <<M(chosen)>> for net_paused: paused-[x]->chosen{A}
 Theorem Alarm_Signal_Thread.i::net_paused
-P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1623] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (network_inactivation@now and (exists v~Item that
                                                  v in
@@ -201,7 +201,7 @@ P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1738] first start;
+S [1705] first start;
          then accept AadlEvent via network_inactivation {
            @Assert{k=AssertKind::post; f="<< network_inactivation@now >>";} }
          then assign choice := network_inactivation.itm.value {
@@ -209,12 +209,12 @@ S [1738] first start;
              "I[[network_inactivation::itm::value,now]] >>";} }
          then assign by_network := true;
          then done;
-Q [1662] << true >>
+Q [1629] << true >>
 
 -- Alarm_Signal_Thread.i: <<M(silenced) and x>> A <<M(chosen)>> for cp_silenced:
 --   silenced-[x]->chosen{A}
 Theorem Alarm_Signal_Thread.i::cp_silenced
-P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1627] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (cp_inactivation@now and (exists v~Item that
                                             v in
                                                 I[[cp_inactivation::incomingBuffer::elements,now]]))
@@ -238,7 +238,7 @@ P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1753] first start;
+S [1720] first start;
          then accept AadlEvent via cp_inactivation {
            @Assert{k=AssertKind::post; f="<< cp_inactivation@now >>";} }
          then assign choice := cp_inactivation.itm.value {
@@ -246,12 +246,12 @@ S [1753] first start;
              "I[[cp_inactivation::itm::value,now]] >>";} }
          then assign by_network := false;
          then done;
-Q [1662] << true >>
+Q [1629] << true >>
 
 -- Alarm_Signal_Thread.i: <<M(silenced) and x>> A <<M(chosen)>> for net_silenced:
 --   silenced-[x]->chosen{A}
 Theorem Alarm_Signal_Thread.i::net_silenced
-P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1627] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (network_inactivation@now and (exists v~Item that
                                                  v in
                                            I[[network_inactivation::incomingBuffer::elements,now]]))
@@ -275,7 +275,7 @@ P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1768] first start;
+S [1735] first start;
          then accept AadlEvent via network_inactivation {
            @Assert{k=AssertKind::post; f="<< network_inactivation@now >>";} }
          then assign choice := network_inactivation.itm.value {
@@ -283,12 +283,12 @@ S [1768] first start;
              "I[[network_inactivation::itm::value,now]] >>";} }
          then assign by_network := true;
          then done;
-Q [1662] << true >>
+Q [1629] << true >>
 
 -- Alarm_Signal_Thread.i: <<M(chosen) and x>> A <<M(sounding)>> for turn_on: chosen-[x]->sounding{A}
 Theorem Alarm_Signal_Thread.i::turn_on
-P [1779] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1783] first start;
+P [1746] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1750] first start;
          then assign alarm_signals.itm.value := choice {
            @Assert{k=AssertKind::pre; f="<< I[[Alarm_Signal_Thread::choice,now]] = "+
              "AlarmInactivation::On >>";}
@@ -296,13 +296,13 @@ S [1783] first start;
              "AlarmInactivation::On >>";} }
          then send alarm_signals.itm via alarm_signals;
          then done;
-Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+Q [1620] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<M(chosen) and x>> A <<M(paused)>> for pause: chosen-[x]->paused{A}
 Theorem Alarm_Signal_Thread.i::pause
-P [1794] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused)
+P [1761] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused)
                 or (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused) >>
-S [1799] first start;
+S [1766] first start;
          then assign alarm_signals.itm.value := choice {
            @Assert{k=AssertKind::pre; f="<< I[[Alarm_Signal_Thread::choice,now]] = "+
              "AlarmInactivation::Alarm_Paused or "+
@@ -312,17 +312,17 @@ S [1799] first start;
              "I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>";} }
          then send alarm_signals.itm via alarm_signals;
          then done;
-Q [1656] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+Q [1623] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
 
 -- Alarm_Signal_Thread.i: <<M(chosen) and x>> A <<M(silenced)>> for turn_off:
 --   chosen-[x]->silenced{A}
 Theorem Alarm_Signal_Thread.i::turn_off
-P [1812] << ((not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1779] << ((not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                 and (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused)))
                 and (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused))
                 >>
-S [1818] first start;
+S [1785] first start;
          then assign alarm_signals.itm.value := choice {
            @Assert{k=AssertKind::pre; f="<< not (I[[Alarm_Signal_Thread::choice,now]] = "+
              "AlarmInactivation::On) >>";}
@@ -330,12 +330,12 @@ S [1818] first start;
              "AlarmInactivation::On) >>";} }
          then send alarm_signals.itm via alarm_signals;
          then done;
-Q [1660] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+Q [1627] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
 
 -- Alarm_Signal_Thread.i: <<M(paused) and x>> A <<M(sounding)>> for pause_ends:
 --   paused-[x]->sounding{A}
 Theorem Alarm_Signal_Thread.i::pause_ends
-P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1623] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and TimedOut({alarm_signals},600.0,now)
             and (forall u~Instant in birth(paused) ., now are
@@ -359,7 +359,7 @@ P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1833] first start;
+S [1800] first start;
          then assign choice := iPCA_Types::AlarmInactivation::On {
            @Assert{k=AssertKind::post; f="<< I[[Alarm_Signal_Thread::choice,now]] = "+
              "AlarmInactivation::On >>";} }
@@ -369,12 +369,12 @@ S [1833] first start;
              "I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>";} }
          then send alarm_signals.itm via alarm_signals;
          then done;
-Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+Q [1620] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<M(paused) and x>> A <<M(sounding)>> for stop_paused:
 --   paused-[x]->sounding{A}
 Theorem Alarm_Signal_Thread.i::stop_paused
-P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1623] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (stop_button_pressed@now and (exists v~Item that
                                                 v in
@@ -400,7 +400,7 @@ P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1850] first start;
+S [1817] first start;
          then accept AadlEvent via stop_button_pressed {
            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
          then assign choice := iPCA_Types::AlarmInactivation::On {
@@ -412,12 +412,12 @@ S [1850] first start;
              "I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>";} }
          then send alarm_signals.itm via alarm_signals;
          then done;
-Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+Q [1620] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<M(silenced) and x>> A <<M(sounding)>> for stop_silenced:
 --   silenced-[x]->sounding{A}
 Theorem Alarm_Signal_Thread.i::stop_silenced
-P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1627] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (stop_button_pressed@now and (exists v~Item that
                                                 v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
@@ -441,7 +441,7 @@ P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1869] first start;
+S [1836] first start;
          then accept AadlEvent via stop_button_pressed {
            @Assert{k=AssertKind::post; f="<< stop_button_pressed@now >>";} }
          then assign choice := iPCA_Types::AlarmInactivation::On {
@@ -453,12 +453,12 @@ S [1869] first start;
              "I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>";} }
          then send alarm_signals.itm via alarm_signals;
          then done;
-Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+Q [1620] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<M(paused) and x>> A <<M(lost_paused)>> for network_lost_paused:
 --   paused-[x]->lost_paused{A}
 Theorem Alarm_Signal_Thread.i::network_lost_paused
-P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1623] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (network_lost@now and (exists v~Item that
                                          v in I[[network_lost::incomingBuffer::elements,now]]))
@@ -483,23 +483,23 @@ P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1888] first start;
+S [1855] first start;
          then accept AadlEvent via network_lost {
            @Assert{k=AssertKind::post; f="<< (I[[Alarm_Signal_Thread::choice,now]] = "+
              "AlarmInactivation::Alarm_Paused or "+
              "I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused) and "+
              "network_lost@now >>";} }
          then done;
-Q [1664] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+Q [1631] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
 
 -- Alarm_Signal_Thread.i: <<M(lost_paused) and x>> A <<M(sounding)>> for reactivate_paused:
 --   lost_paused-[x]->sounding{A}
 Theorem Alarm_Signal_Thread.i::reactivate_paused
-P [1664] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1631] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (I[[Alarm_Signal_Thread::by_network,now]] = true) >>
-S [1902] first start;
+S [1869] first start;
          then assign choice := iPCA_Types::AlarmInactivation::On {
            @Assert{k=AssertKind::post; f="<< I[[Alarm_Signal_Thread::choice,now]] = "+
              "AlarmInactivation::On >>";} }
@@ -509,22 +509,22 @@ S [1902] first start;
              "I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>";} }
          then send alarm_signals.itm via alarm_signals;
          then done;
-Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+Q [1620] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<M(lost_paused) and x>> -> <<M(paused)>> for keep_paused:
 --   lost_paused-[x]->paused{}
 Theorem Alarm_Signal_Thread.i::keep_paused
-P [1664] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1631] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (not (I[[Alarm_Signal_Thread::by_network,now]] = true)) >>
-S [1915] ->
-Q [1656] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+S [1882] ->
+Q [1623] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
 
 -- Alarm_Signal_Thread.i: <<M(silenced) and x>> A <<M(lost_silenced)>> for network_lost_silenced:
 --   silenced-[x]->lost_silenced{A}
 Theorem Alarm_Signal_Thread.i::network_lost_silenced
-P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1627] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (network_lost@now and (exists v~Item that
                                          v in I[[network_lost::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(silenced) ., now are
@@ -547,20 +547,20 @@ P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1924] first start;
+S [1891] first start;
          then accept AadlEvent via network_lost {
            @Assert{k=AssertKind::post; f="<< (not (I[[Alarm_Signal_Thread::choice,now]] = "+
              "AlarmInactivation::On)) and "+
              "network_lost@now >>";} }
          then done;
-Q [1668] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+Q [1635] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
 
 -- Alarm_Signal_Thread.i: <<M(lost_silenced) and x>> A <<M(sounding)>> for reactivate_silenced:
 --   lost_silenced-[x]->sounding{A}
 Theorem Alarm_Signal_Thread.i::reactivate_silenced
-P [1668] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1635] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (I[[Alarm_Signal_Thread::by_network,now]] = true) >>
-S [1937] first start;
+S [1904] first start;
          then assign choice := iPCA_Types::AlarmInactivation::On {
            @Assert{k=AssertKind::post; f="<< I[[Alarm_Signal_Thread::choice,now]] = "+
              "AlarmInactivation::On >>";} }
@@ -570,13 +570,13 @@ S [1937] first start;
              "I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>";} }
          then send alarm_signals.itm via alarm_signals;
          then done;
-Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+Q [1620] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<M(lost_silenced) and x>> -> <<M(silenced)>> for keep_silenced:
 --   lost_silenced-[x]->silenced{}
 Theorem Alarm_Signal_Thread.i::keep_silenced
-P [1668] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1635] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (not (I[[Alarm_Signal_Thread::by_network,now]] = true)) >>
-S [1950] ->
-Q [1660] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+S [1917] ->
+Q [1627] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
 

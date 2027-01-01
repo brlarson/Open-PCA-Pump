@@ -24,10 +24,10 @@ Power_Control.i: <<M(run) and x>> A <<M(run)>> for bbc1: run-[x]->run{A}
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [250] << ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [244] << ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
            and (forall u~Instant in birth(run) ., now are
                   not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)) >>
-S [253] // BLESS's concurrent composition (&):  a fork of disjoint branches
+S [247] // BLESS's concurrent composition (&):  a fork of disjoint branches
                 first start;
                 then fork warnings;
                   then defective;
@@ -117,7 +117,7 @@ S [253] // BLESS's concurrent composition (&):  a fork of disjoint branches
                 first remaining then joined;
                 join joined;
                 then done;
-Q [241] << true >>
+Q [235] << true >>
 ```
 
 Reduced in `PWC_1` (its obligations derived from `Power_Control.i::bbc1`):  no theorem.  As a theorem

@@ -85,75 +85,72 @@ package iPCA_HMI {
         connect control_panel.start_button_pressed to to_safety.start_button_pressed;
     interface s_inac : EventDataConnectionOut
         connect control_panel.alarm_inactivation to to_safety.alarm_inactivation;
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_alarm_alarm : Forward { in :>> port_item = alarm.alarm.itm; }
-    action forward_alarm_warning : Forward { in :>> port_item = alarm.warning.itm; }
-    action forward_alarm_alarm_signals : Forward { in :>> port_item = alarm.alarm_signals.itm; }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
+    action forward_alarm_alarm : Forward { in :>> port_item = alarm.alarm; }
+    action forward_alarm_warning : Forward { in :>> port_item = alarm.warning; }
+    action forward_alarm_alarm_signals : Forward { in :>> port_item = alarm.alarm_signals; }
     action forward_to_safety_cp_reset_alarm : Forward {
-      in :>> port_item = to_safety.cp_reset_alarm.itm;
+      in :>> port_item = to_safety.cp_reset_alarm;
     }
     action forward_to_safety_stop_button_pressed : Forward {
-      in :>> port_item = to_safety.stop_button_pressed.itm;
+      in :>> port_item = to_safety.stop_button_pressed;
     }
     action forward_to_safety_start_button_pressed : Forward {
-      in :>> port_item = to_safety.start_button_pressed.itm;
+      in :>> port_item = to_safety.start_button_pressed;
     }
     action forward_to_safety_alarm_inactivation : Forward {
-      in :>> port_item = to_safety.alarm_inactivation.itm;
+      in :>> port_item = to_safety.alarm_inactivation;
     }
     action forward_from_operation_at_max_drug_per_hour : Forward {
-      in :>> port_item = from_operation.at_max_drug_per_hour.itm;
+      in :>> port_item = from_operation.at_max_drug_per_hour;
     }
     action forward_from_operation_bolus_refused : Forward {
-      in :>> port_item = from_operation.bolus_refused.itm;
+      in :>> port_item = from_operation.bolus_refused;
     }
     action forward_from_operation_clinician_bolus_duration : Forward {
-      in :>> port_item = from_operation.clinician_bolus_duration.itm;
+      in :>> port_item = from_operation.clinician_bolus_duration;
     }
     action forward_from_operation_clinician_request_bolus : Forward {
-      in :>> port_item = from_operation.clinician_request_bolus.itm;
+      in :>> port_item = from_operation.clinician_request_bolus;
     }
     action forward_from_operation_confirm_soft_limit_exception : Forward {
-      in :>> port_item = from_operation.confirm_soft_limit_exception.itm;
+      in :>> port_item = from_operation.confirm_soft_limit_exception;
     }
     action forward_from_operation_display_message : Forward {
-      in :>> port_item = from_operation.display_message.itm;
+      in :>> port_item = from_operation.display_message;
     }
     action forward_from_operation_hard_limit_violated : Forward {
-      in :>> port_item = from_operation.hard_limit_violated.itm;
+      in :>> port_item = from_operation.hard_limit_violated;
     }
     action forward_from_operation_patient_request_not_too_soon : Forward {
-      in :>> port_item = from_operation.patient_request_not_too_soon.itm;
+      in :>> port_item = from_operation.patient_request_not_too_soon;
     }
     action forward_from_operation_patient_request_too_soon : Forward {
-      in :>> port_item = from_operation.patient_request_too_soon.itm;
+      in :>> port_item = from_operation.patient_request_too_soon;
     }
     action forward_from_operation_reject_soft_limit_exception : Forward {
-      in :>> port_item = from_operation.reject_soft_limit_exception.itm;
+      in :>> port_item = from_operation.reject_soft_limit_exception;
     }
     action forward_from_operation_soft_limit_warning : Forward {
-      in :>> port_item = from_operation.soft_limit_warning.itm;
+      in :>> port_item = from_operation.soft_limit_warning;
     }
     action forward_from_operation_sound_type : Forward {
-      in :>> port_item = from_operation.sound_type.itm;
+      in :>> port_item = from_operation.sound_type;
     }
     action forward_from_operation_start_button_pressed : Forward {
-      in :>> port_item = from_operation.start_button_pressed.itm;
+      in :>> port_item = from_operation.start_button_pressed;
     }
     action forward_from_operation_flush_button_pressed : Forward {
-      in :>> port_item = from_operation.flush_button_pressed.itm;
+      in :>> port_item = from_operation.flush_button_pressed;
     }
     action forward_from_operation_stop_button_pressed : Forward {
-      in :>> port_item = from_operation.stop_button_pressed.itm;
+      in :>> port_item = from_operation.stop_button_pressed;
     }
     action forward_from_operation_system_status : Forward {
-      in :>> port_item = from_operation.system_status.itm;
+      in :>> port_item = from_operation.system_status;
     }
     action forward_from_operation_turn_off : Forward {
-      in :>> port_item = from_operation.turn_off.itm;
+      in :>> port_item = from_operation.turn_off;
     }
-    action forward_ui_image : Forward { in :>> port_item = ui_image.itm; }
-    action forward_ui_sound : Forward { in :>> port_item = ui_sound.itm; }
-    action forward_ui_touch : Forward { in :>> port_item = ui_touch.itm; }
   }
 }

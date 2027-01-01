@@ -52,24 +52,18 @@ package Comm {
         connect from_maintenance to maintenance_processor.from_maintenance {
       //AADL:  feature group to_maintenance -> maintenance_processor.to_maintenance
     }
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_alarm_alarm : Forward { in :>> port_item = alarm.alarm.itm; }
-    action forward_alarm_info : Forward { in :>> port_item = alarm.info.itm; }
-    action forward_alarm_warning : Forward { in :>> port_item = alarm.warning.itm; }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
+    action forward_alarm_alarm : Forward { in :>> port_item = alarm.alarm; }
+    action forward_alarm_info : Forward { in :>> port_item = alarm.info; }
+    action forward_alarm_warning : Forward { in :>> port_item = alarm.warning; }
     action forward_from_maintenance_get_event_log : Forward {
-      in :>> port_item = from_maintenance.get_event_log.itm;
+      in :>> port_item = from_maintenance.get_event_log;
     }
     action forward_from_maintenance_get_security_log : Forward {
-      in :>> port_item = from_maintenance.get_security_log.itm;
+      in :>> port_item = from_maintenance.get_security_log;
     }
     action forward_from_maintenance_load_drug_library : Forward {
-      in :>> port_item = from_maintenance.load_drug_library.itm;
-    }
-    action forward_from_maintenance_the_event_log : Forward {
-      in :>> port_item = from_maintenance.the_event_log.itm;
-    }
-    action forward_from_maintenance_the_security_log : Forward {
-      in :>> port_item = from_maintenance.the_security_log.itm;
+      in :>> port_item = from_maintenance.load_drug_library;
     }
   }
 
@@ -110,10 +104,10 @@ package Comm {
     interface sl : FG::'~Syslog_Interface_Connection' connect nit.syslog to firewall.syslog {
       //AADL:  feature group nit.syslog <-> firewall.syslog
     }
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_alarm_alarm : Forward { in :>> port_item = alarm.alarm.itm; }
-    action forward_alarm_info : Forward { in :>> port_item = alarm.info.itm; }
-    action forward_alarm_warning : Forward { in :>> port_item = alarm.warning.itm; }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
+    action forward_alarm_alarm : Forward { in :>> port_item = alarm.alarm; }
+    action forward_alarm_info : Forward { in :>> port_item = alarm.info; }
+    action forward_alarm_warning : Forward { in :>> port_item = alarm.warning; }
   }
 
   //maintenance processor is hardware for talking to the external maintenance controller used by

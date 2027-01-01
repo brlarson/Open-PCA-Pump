@@ -431,11 +431,13 @@ def Within (D : ℝ) (source target : Occurrence) : Prop :=
   ∀ t : Time, Occurs source t → ∃ u : Time, t ≤ u ∧ seconds u ≤ seconds t + D ∧ SFS.Arrives target u
 
 /-- Of the way from Alarm_Thread to the pump's `halt`, only one connection can delay:  the one between
-subsystems, `PCA_Function.i`'s `ha_1`.  The delegations out and in take no time. -/
+subsystems, `PCA_Function.i`'s `ha_1`.  The delegations out and in take only microsteps. -/
 theorem halt_within {src : Occurrence} (p : StopPump.Path src) {D : ℝ}
     (w : Within D p.ss p.toPump.sa) : Within D src p.toPump.pump := fun t ht =>
-  let ⟨u, h1, h2, h3⟩ := w t (p.ap_halt t (p.spc t ht))
-  ⟨u, h1, h2, p.toPump.h u h3⟩
+  let ⟨a, hta, hsa, ha⟩ := (p.spc.trans p.ap_halt) t ht
+  let ⟨b, hab, hb, hb'⟩ := w a ha
+  let ⟨c, hbc, hsc, hc⟩ := p.toPump.h b hb'
+  ⟨c, (hta.trans hab).trans hbc, by rw [hsc, ← hsa]; exact hb, hc⟩
 
 /-- When one of `τs` is taken, an event is sent at `p` while it is performed. -/
 def SendsDuring (r : Run (machine e) n) (τs : List Trans) (p : Occurrence) : Prop :=

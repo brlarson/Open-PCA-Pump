@@ -26,7 +26,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Failure_LED.i::led1
 By: reduce succession
-P [144] << (illuminate@now and (exists v~Item that
+P [139] << (illuminate@now and (exists v~Item that
                                   v in I[[illuminate::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
                   not ((illuminate@u and (exists v~Item that
@@ -34,10 +34,10 @@ P [144] << (illuminate@now and (exists v~Item that
                                                 or (stop@u and (exists v~Item that
                                                       v in I[[stop::incomingBuffer::elements,u]]))))
                                                           >>
-S [149] assign light.itm.value := illuminate.itm.value {
+S [144] assign light.itm.value := illuminate.itm.value {
           // BLESS light!(true)
         }
-Q [150] << (I[[light::itm::value,now]] = true implies HW_FAILED())
+Q [145] << (I[[light::itm::value,now]] = true implies HW_FAILED())
                and (HW_FAILED() implies I[[light::itm::value,now]] = true) >>
 ```
 
@@ -55,10 +55,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Failure_LED.i::led1
 By: reduce succession
-P [150] << (I[[light::itm::value,now]] = true implies HW_FAILED())
+P [145] << (I[[light::itm::value,now]] = true implies HW_FAILED())
                and (HW_FAILED() implies I[[light::itm::value,now]] = true) >>
-S [152] send light.itm via light
-Q [135] << true >>
+S [147] send light.itm via light
+Q [130] << true >>
 ```
 
 Reduced in `FL_2` (its obligations derived from `Failure_LED.i::led1.2`):  no theorem.  As a theorem
@@ -75,7 +75,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Failure_LED.i::led2
 By: reduce succession
-P [157] << (stop@now and (exists v~Item that
+P [152] << (stop@now and (exists v~Item that
                             v in I[[stop::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
                   not ((illuminate@u and (exists v~Item that
@@ -83,8 +83,8 @@ P [157] << (stop@now and (exists v~Item that
                                                 or (stop@u and (exists v~Item that
                                                       v in I[[stop::incomingBuffer::elements,u]]))))
                                                           >>
-S [162] accept AadlEvent via stop
-Q [163] << stop@now >>
+S [157] accept AadlEvent via stop
+Q [158] << stop@now >>
 ```
 
 Reduced in `FL_2` (its obligations derived from `Failure_LED.i::led2.1`):  no theorem.  As a theorem

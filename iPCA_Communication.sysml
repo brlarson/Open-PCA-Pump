@@ -30,22 +30,22 @@ package iPCA_Communication {
         connect to_comm to network_controller.to_comm;
     interface t_s : iPCA_Feature_Groups::Network_Alarm_Control_iPCA_ConnectionOut
         connect network_controller.to_safety to to_safety;
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
     action forward_to_comm_alarm_inactivation : Forward {
-      in :>> port_item = to_comm.alarm_inactivation.itm;
+      in :>> port_item = to_comm.alarm_inactivation;
     }
-    action forward_to_comm_halt : Forward { in :>> port_item = to_comm.halt.itm; }
+    action forward_to_comm_halt : Forward { in :>> port_item = to_comm.halt; }
     action forward_to_comm_pump_at_KVO_rate : Forward {
-      in :>> port_item = to_comm.pump_at_KVO_rate.itm;
+      in :>> port_item = to_comm.pump_at_KVO_rate;
     }
     action forward_to_comm_clinician_bolus_duration : Forward {
-      in :>> port_item = to_comm.clinician_bolus_duration.itm;
+      in :>> port_item = to_comm.clinician_bolus_duration;
     }
     action forward_to_safety_alarm_inactivation : Forward {
-      in :>> port_item = to_safety.alarm_inactivation.itm;
+      in :>> port_item = to_safety.alarm_inactivation;
     }
     action forward_to_safety_network_lost : Forward {
-      in :>> port_item = to_safety.network_lost.itm;
+      in :>> port_item = to_safety.network_lost;
     }
   }
 
@@ -75,22 +75,22 @@ package iPCA_Communication {
         connect nit.to_comm to to_comm;
     interface t_s : iPCA_Feature_Groups::Network_Alarm_Control_iPCA_ConnectionOut
         connect nit.to_safety to to_safety;
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
     action forward_to_comm_alarm_inactivation : Forward {
-      in :>> port_item = to_comm.alarm_inactivation.itm;
+      in :>> port_item = to_comm.alarm_inactivation;
     }
-    action forward_to_comm_halt : Forward { in :>> port_item = to_comm.halt.itm; }
+    action forward_to_comm_halt : Forward { in :>> port_item = to_comm.halt; }
     action forward_to_comm_pump_at_KVO_rate : Forward {
-      in :>> port_item = to_comm.pump_at_KVO_rate.itm;
+      in :>> port_item = to_comm.pump_at_KVO_rate;
     }
     action forward_to_comm_clinician_bolus_duration : Forward {
-      in :>> port_item = to_comm.clinician_bolus_duration.itm;
+      in :>> port_item = to_comm.clinician_bolus_duration;
     }
     action forward_to_safety_alarm_inactivation : Forward {
-      in :>> port_item = to_safety.alarm_inactivation.itm;
+      in :>> port_item = to_safety.alarm_inactivation;
     }
     action forward_to_safety_network_lost : Forward {
-      in :>> port_item = to_safety.network_lost.itm;
+      in :>> port_item = to_safety.network_lost;
     }
   }
 
@@ -116,7 +116,7 @@ package iPCA_Communication {
       state disconnected : CompleteState;  /* wait for a message */
       state connected : CompleteState;  /* messages come */
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition begin : Transition
         first powerOn

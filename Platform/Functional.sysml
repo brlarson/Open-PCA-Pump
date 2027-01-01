@@ -122,10 +122,6 @@ package Functional {
         connect safety_subsystem.the_fault_log to communication_subsystem.the_fault_log;
     interface gfl : EventConnection
         connect communication_subsystem.get_fault_log to safety_subsystem.get_fault_log;
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_ui_ui_image : Forward { in :>> port_item = ui.ui_image.itm; }
-    action forward_ui_ui_sound : Forward { in :>> port_item = ui.ui_sound.itm; }
-    action forward_ui_ui_touch : Forward { in :>> port_item = ui.ui_touch.itm; }
   }
 
   //added peripherals to perform medical function

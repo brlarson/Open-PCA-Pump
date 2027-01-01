@@ -62,10 +62,10 @@ package iPCA_Medical_Device {
     interface :>> ab : iPCA_Feature_Groups::Actuation_iPCA_ConnectionOut connect board.act to act;
     interface :>> s : iPCA_Feature_Groups::Sensing_iPCA_ConnectionIn connect sense to func.sense;
     interface :>> sb : iPCA_Feature_Groups::Sensing_iPCA_ConnectionIn connect sense to board.sense;
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_act_drug_outlet : Forward { in :>> port_item = act.drug_outlet.itm; }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
+    action forward_act_drug_outlet : Forward { in :>> port_item = act.drug_outlet; }
     action forward_sense_patient_button_press : Forward {
-      in :>> port_item = sense.patient_button_press.itm;
+      in :>> port_item = sense.patient_button_press;
     }
   }
 
@@ -148,14 +148,10 @@ package iPCA_Medical_Device {
         connect communication_subsystem.to_safety to safety_subsystem.from_network;
     interface sec_s : EventConnection
         connect security_subsystem.crypto_control.security_fault to safety_subsystem.security_fault;
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_act_barcode_illumination : Forward {
-      in :>> port_item = act.barcode_illumination.itm;
-    }
-    action forward_act_drug_outlet : Forward { in :>> port_item = act.drug_outlet.itm; }
-    action forward_sense_barcode_signal : Forward { in :>> port_item = sense.barcode_signal.itm; }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
+    action forward_act_drug_outlet : Forward { in :>> port_item = act.drug_outlet; }
     action forward_sense_patient_button_press : Forward {
-      in :>> port_item = sense.patient_button_press.itm;
+      in :>> port_item = sense.patient_button_press;
     }
   }
 

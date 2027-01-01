@@ -266,7 +266,7 @@ package iPCA_Boss {
       state UC1_19_display_turn_off_pump : CompleteState;
       state Power_Down : FinalState;
 
-      entry; then UC1_1_press_power_switch;
+      // UC1_1_press_power_switch, the InitialState, is entered at start
 
       transition UC1_1 : Transition  // power-on, do POST
         first UC1_1_press_power_switch

@@ -540,57 +540,42 @@ package Security {
         connect random.operation_failed to security_interface.operation_failed {
       //AADL:  port random.operation_failed -> security_interface.operation_failed
     }
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_security_interface_algorithm : Forward {
-      in :>> port_item = security_interface.algorithm.itm;
-    }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
     action forward_security_interface_bad_format : Forward {
-      in :>> port_item = security_interface.bad_format.itm;
+      in :>> port_item = security_interface.bad_format;
     }
     action forward_security_interface_decrypt : Forward {
-      in :>> port_item = security_interface.decrypt.itm;
+      in :>> port_item = security_interface.decrypt;
     }
     action forward_security_interface_encrypt : Forward {
-      in :>> port_item = security_interface.encrypt.itm;
+      in :>> port_item = security_interface.encrypt;
     }
     action forward_security_interface_generate_key : Forward {
-      in :>> port_item = security_interface.generate_key.itm;
+      in :>> port_item = security_interface.generate_key;
     }
     action forward_security_interface_generate_random_number : Forward {
-      in :>> port_item = security_interface.generate_random_number.itm;
-    }
-    action forward_security_interface_key_label : Forward {
-      in :>> port_item = security_interface.key_label.itm;
+      in :>> port_item = security_interface.generate_random_number;
     }
     action forward_security_interface_mac_message : Forward {
-      in :>> port_item = security_interface.mac_message.itm;
-    }
-    action forward_security_interface_nonce_in : Forward {
-      in :>> port_item = security_interface.nonce_in.itm;
+      in :>> port_item = security_interface.mac_message;
     }
     action forward_security_interface_okay : Forward {
-      in :>> port_item = security_interface.okay.itm;
+      in :>> port_item = security_interface.okay;
     }
     action forward_security_interface_operation_failed : Forward {
-      in :>> port_item = security_interface.operation_failed.itm;
+      in :>> port_item = security_interface.operation_failed;
     }
     action forward_security_interface_result_text : Forward {
-      in :>> port_item = security_interface.result_text.itm;
+      in :>> port_item = security_interface.result_text;
     }
     action forward_security_interface_sign_message : Forward {
-      in :>> port_item = security_interface.sign_message.itm;
-    }
-    action forward_security_interface_source_text : Forward {
-      in :>> port_item = security_interface.source_text.itm;
-    }
-    action forward_security_interface_tag : Forward {
-      in :>> port_item = security_interface.tag.itm;
+      in :>> port_item = security_interface.sign_message;
     }
     action forward_security_interface_verify_mac : Forward {
-      in :>> port_item = security_interface.verify_mac.itm;
+      in :>> port_item = security_interface.verify_mac;
     }
     action forward_security_interface_verify_signature : Forward {
-      in :>> port_item = security_interface.verify_signature.itm;
+      in :>> port_item = security_interface.verify_signature;
     }
   }
 }

@@ -18,36 +18,27 @@ package iPCA_Security {
     // inherited feature-group connections, typed with iPCA ones (their members' flows)
     interface :>> cont : iPCA_Feature_Groups::Crypto_Control_iPCA_ConnectionIn
         connect crypto_control to security_process.crypto_control;
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
     action forward_crypto_control_authenticate_clinician : Forward {
-      in :>> port_item = crypto_control.authenticate_clinician.itm;
+      in :>> port_item = crypto_control.authenticate_clinician;
     }
     action forward_crypto_control_authenticate_patient : Forward {
-      in :>> port_item = crypto_control.authenticate_patient.itm;
+      in :>> port_item = crypto_control.authenticate_patient;
     }
     action forward_crypto_control_authenticate_prescription : Forward {
-      in :>> port_item = crypto_control.authenticate_prescription.itm;
+      in :>> port_item = crypto_control.authenticate_prescription;
     }
     action forward_crypto_control_authentication_fail : Forward {
-      in :>> port_item = crypto_control.authentication_fail.itm;
+      in :>> port_item = crypto_control.authentication_fail;
     }
     action forward_crypto_control_authentication_pass : Forward {
-      in :>> port_item = crypto_control.authentication_pass.itm;
-    }
-    action forward_crypto_control_clinician_name : Forward {
-      in :>> port_item = crypto_control.clinician_name.itm;
-    }
-    action forward_crypto_control_patient_name : Forward {
-      in :>> port_item = crypto_control.patient_name.itm;
-    }
-    action forward_crypto_control_prescription : Forward {
-      in :>> port_item = crypto_control.prescription.itm;
+      in :>> port_item = crypto_control.authentication_pass;
     }
     action forward_crypto_control_scan_data : Forward {
-      in :>> port_item = crypto_control.scan_data.itm;
+      in :>> port_item = crypto_control.scan_data;
     }
     action forward_crypto_control_security_fault : Forward {
-      in :>> port_item = crypto_control.security_fault.itm;
+      in :>> port_item = crypto_control.security_fault;
     }
   }
 
@@ -61,36 +52,27 @@ package iPCA_Security {
     // inherited feature-group connections, typed with iPCA ones (their members' flows)
     interface :>> contol : iPCA_Feature_Groups::Crypto_Control_iPCA_ConnectionIn
         connect crypto_control to controller.crypto_control;
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
     action forward_crypto_control_authenticate_clinician : Forward {
-      in :>> port_item = crypto_control.authenticate_clinician.itm;
+      in :>> port_item = crypto_control.authenticate_clinician;
     }
     action forward_crypto_control_authenticate_patient : Forward {
-      in :>> port_item = crypto_control.authenticate_patient.itm;
+      in :>> port_item = crypto_control.authenticate_patient;
     }
     action forward_crypto_control_authenticate_prescription : Forward {
-      in :>> port_item = crypto_control.authenticate_prescription.itm;
+      in :>> port_item = crypto_control.authenticate_prescription;
     }
     action forward_crypto_control_authentication_fail : Forward {
-      in :>> port_item = crypto_control.authentication_fail.itm;
+      in :>> port_item = crypto_control.authentication_fail;
     }
     action forward_crypto_control_authentication_pass : Forward {
-      in :>> port_item = crypto_control.authentication_pass.itm;
-    }
-    action forward_crypto_control_clinician_name : Forward {
-      in :>> port_item = crypto_control.clinician_name.itm;
-    }
-    action forward_crypto_control_patient_name : Forward {
-      in :>> port_item = crypto_control.patient_name.itm;
-    }
-    action forward_crypto_control_prescription : Forward {
-      in :>> port_item = crypto_control.prescription.itm;
+      in :>> port_item = crypto_control.authentication_pass;
     }
     action forward_crypto_control_scan_data : Forward {
-      in :>> port_item = crypto_control.scan_data.itm;
+      in :>> port_item = crypto_control.scan_data;
     }
     action forward_crypto_control_security_fault : Forward {
-      in :>> port_item = crypto_control.security_fault.itm;
+      in :>> port_item = crypto_control.security_fault;
     }
   }
 

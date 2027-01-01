@@ -34,16 +34,6 @@ Assume Rate_Controller.i [491] << I[[Rate_Controller::BASAL_RATE,now]] =
                                       I[[basal_rate::itm::value,now]] >>
 Assume Rate_Controller.i [492] << I[[Rate_Controller::PRESCRIBED_VTBI,now]] =
                                       I[[vtbi::itm::value,now]] >>
-Assume Rate_Controller.i [489] << I[[Rate_Controller::PATIENT_BOLUS_RATE,now]] =
-                                      I[[Rate_Controller::PATIENT_BOLUS_RATE,instant(seconds(now))]]
-                                      >>
-Assume Rate_Controller.i [490] << I[[Rate_Controller::SQUARE_BOLUS_RATE,now]] =
-                                      I[[Rate_Controller::SQUARE_BOLUS_RATE,instant(seconds(now))]]
-                                      >>
-Assume Rate_Controller.i [491] << I[[Rate_Controller::BASAL_RATE,now]] =
-                                      I[[Rate_Controller::BASAL_RATE,instant(seconds(now))]] >>
-Assume Rate_Controller.i [492] << I[[Rate_Controller::PRESCRIBED_VTBI,now]] =
-                                      I[[Rate_Controller::PRESCRIBED_VTBI,instant(seconds(now))]] >>
 Assume Rate_Controller.i [428] << realOf(I[[square_bolus_rate::itm::value,now]]) =
                                       realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
 Assume Rate_Controller.i [432] << realOf(I[[patient_bolus_rate::itm::value,now]]) =

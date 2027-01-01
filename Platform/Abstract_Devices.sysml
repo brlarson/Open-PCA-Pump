@@ -66,11 +66,11 @@ package Abstract_Devices {
     //--EXTERNAL EFFECT
     port ui_image : Physical_Types::ImagePort { doc /* image seen by clinician */ }
     //--CONTROLLED VARIABLE
-    port image : BLESS_Types::'~UntypedPort' { doc /* image type from controller */ }
+    port image : '~DataPort' { doc /* image type from controller */ }
     //--EXTERNAL PHENOMENON
     port ui_touch : Physical_Types::'~TouchPort' { doc /* finger(s) on screen */ }
     //--MOITORED VARIABLE
-    port finger_location : BLESS_Types::UntypedEventPort;
+    port finger_location : EventDataPort;
   }
 
   //controller for display
@@ -124,12 +124,12 @@ package Abstract_Devices {
   //this represents an optical or RFID scanner to read
   //drug labels, patient wristbands, and clinician badges
   #blackbox part def Abstract_Scanner :> Abstract {
-    port barcode_signal : BLESS_Types::'~UntypedPort' {
+    port barcode_signal : '~DataPort' {
       doc /* light from label(s) bar code (or QR or whatever) */
     }
-    port barcode_illumination : BLESS_Types::UntypedPort { doc /* laser light on barcode */ }
+    port barcode_illumination : DataPort { doc /* laser light on barcode */ }
     port do_scan : '~EventPort' { doc /* tell scanner to scan */ }
     port scan_done : EventPort { doc /* scan completed */ }
-    port scan_data : BLESS_Types::UntypedEventPort { doc /* data from scanner */ }
+    port scan_data : EventDataPort { doc /* data from scanner */ }
   }
 }

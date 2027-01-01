@@ -22,13 +22,13 @@ package iPCA_Feature_Groups {
     port patient_button_press : '~EventPort' {
       doc /* patient presses button indicating desire for more painkiller */
     }
-    port barcode_signal : BLESS_Types::'~UntypedPort' {
+    port barcode_signal : '~DataPort' {
       doc /* light from label(s) bar code (or QR or whatever) */
     }
   }
   port def '~Sensing_iPCA' :> FG::'~Sensing' {
     port patient_button_press : EventPort;
-    port barcode_signal : BLESS_Types::UntypedPort;
+    port barcode_signal : DataPort;
   }
   interface def Sensing_iPCA_ConnectionIn :> FG::Sensing_ConnectionIn {
     doc /* delegates a container's Sensing_iPCA to a contained part's:  in members down, out
@@ -49,7 +49,7 @@ package iPCA_Feature_Groups {
         doc /* Not in BLESS (the pump's physical outlet has no BLESS annex):  the drug flows out at
           * the infusion rate, what the patient's infused_drug assumes (2026-12-08) */}
     }
-    port barcode_illumination : BLESS_Types::UntypedPort { doc /* laser light on barcode */ }
+    port barcode_illumination : DataPort { doc /* laser light on barcode */ }
     //fill_reservoir : in data port Physical_Types::Fluid_Volume;  --put drug in reservoir
   }
   port def '~Actuation_iPCA' :> FG::'~Actuation' {
@@ -60,7 +60,7 @@ package iPCA_Feature_Groups {
         doc /* Not in BLESS (the pump's physical outlet has no BLESS annex):  the drug flows out at
           * the infusion rate, what the patient's infused_drug assumes (2026-12-08) */}
     }
-    port barcode_illumination : BLESS_Types::'~UntypedPort' { doc /* laser light on barcode */ }
+    port barcode_illumination : '~DataPort' { doc /* laser light on barcode */ }
   }
   interface def Actuation_iPCA_ConnectionOut :> FG::Actuation_ConnectionOut {
     doc /* delegates a contained part's Actuation_iPCA to its container's:  out members up, in

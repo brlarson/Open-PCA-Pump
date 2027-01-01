@@ -64,14 +64,14 @@ package FG {
   port def Alarm_Indication :> FeatureGroup {
     //alarm and warning indications from the safety subsystem that need to be communicated to the
     //clinician
-    port alarm : BLESS_Types::UntypedEventPort;
-    port warning : BLESS_Types::UntypedEventPort;
-    port info : BLESS_Types::UntypedEventPort;
+    port alarm : EventDataPort;
+    port warning : EventDataPort;
+    port info : EventDataPort;
   }
   port def '~Alarm_Indication' :> AADLpp::'~FeatureGroup' {
-    port alarm : BLESS_Types::'~UntypedEventPort';
-    port warning : BLESS_Types::'~UntypedEventPort';
-    port info : BLESS_Types::'~UntypedEventPort';
+    port alarm : '~EventDataPort';
+    port warning : '~EventDataPort';
+    port info : '~EventDataPort';
   }
   interface def Alarm_Indication_Connection :> FeatureGroupConnection {
     doc /* connects an Alarm_Indication to a '~Alarm_Indication', each member by its own connection
@@ -119,7 +119,7 @@ package FG {
     //like fault log, event log, drug library, security provisioning
     port get_event_log : EventPort { doc /* ask Event_Logger for event records */ }
     port get_security_log : EventPort { doc /* ask Security_Logger for security records */ }
-    port load_drug_library : BLESS_Types::UntypedEventPort {
+    port load_drug_library : EventDataPort {
       @Assert{k=AssertKind::value; f="<< load_drug_libraryValue : := "+
         "I[[iPCA_Assertions::DRUG_LIBRARY,now]] >>";
         doc /* Not in BLESS (communication has no BLESS annex):  the drug library loaded from the
@@ -127,14 +127,14 @@ package FG {
           * load_drug_library assumes (2026-12-08) */}
     }
     port security_provisioning_response : FeatureGroup;
-    port the_event_log : BLESS_Types::'~UntypedPort' { doc /* logged operation events */ }
-    port the_security_log : BLESS_Types::'~UntypedPort' { doc /* logged security events */ }
+    port the_event_log : '~DataPort' { doc /* logged operation events */ }
+    port the_security_log : '~DataPort' { doc /* logged security events */ }
     port security_provisioning_command : FeatureGroup;
   }
   port def '~Maintenance' :> AADLpp::'~FeatureGroup' {
     port get_event_log : '~EventPort' { doc /* ask Event_Logger for event records */ }
     port get_security_log : '~EventPort' { doc /* ask Security_Logger for security records */ }
-    port load_drug_library : BLESS_Types::'~UntypedEventPort' {
+    port load_drug_library : '~EventDataPort' {
       @Assert{k=AssertKind::value; f="<< load_drug_libraryValue : := "+
         "I[[iPCA_Assertions::DRUG_LIBRARY,now]] >>";
         doc /* Not in BLESS (communication has no BLESS annex):  the drug library loaded from the
@@ -142,8 +142,8 @@ package FG {
           * load_drug_library assumes (2026-12-08) */}
     }
     port security_provisioning_response : AADLpp::'~FeatureGroup';
-    port the_event_log : BLESS_Types::UntypedPort { doc /* logged operation events */ }
-    port the_security_log : BLESS_Types::UntypedPort { doc /* logged security events */ }
+    port the_event_log : DataPort { doc /* logged operation events */ }
+    port the_security_log : DataPort { doc /* logged security events */ }
     port security_provisioning_command : AADLpp::'~FeatureGroup';
   }
   interface def Maintenance_ConnectionIn :> FeatureConnection, AADL::FeatureGroupConnection {

@@ -70,112 +70,97 @@ package iPCA_Safety_Subsystem {
         connect alarm_process.send_alarm to alarm;
     interface :>> tp : iPCA_Feature_Groups::Safety_Peripherals_iPCA_ConnectionOut
         connect alarm_process.to_peripherals to to_peripherals;
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_from_operation_Pumping_Mode : Forward {
-      in :>> port_item = from_operation.Pumping_Mode.itm;
-    }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
     action forward_from_operation_at_max_drug_per_hour : Forward {
-      in :>> port_item = from_operation.at_max_drug_per_hour.itm;
+      in :>> port_item = from_operation.at_max_drug_per_hour;
     }
     action forward_from_operation_bolus_withheld : Forward {
-      in :>> port_item = from_operation.bolus_withheld.itm;
+      in :>> port_item = from_operation.bolus_withheld;
     }
     action forward_from_operation_drug_not_in_library : Forward {
-      in :>> port_item = from_operation.drug_not_in_library.itm;
+      in :>> port_item = from_operation.drug_not_in_library;
     }
     action forward_from_operation_hard_limit_violated : Forward {
-      in :>> port_item = from_operation.hard_limit_violated.itm;
-    }
-    action forward_from_operation_infusion_flow_rate : Forward {
-      in :>> port_item = from_operation.infusion_flow_rate.itm;
+      in :>> port_item = from_operation.hard_limit_violated;
     }
     action forward_from_operation_priming_failure : Forward {
-      in :>> port_item = from_operation.priming_failure.itm;
+      in :>> port_item = from_operation.priming_failure;
     }
     action forward_to_peripherals_bubble : Forward {
-      in :>> port_item = to_peripherals.bubble.itm;
-    }
-    action forward_to_peripherals_door_open : Forward {
-      in :>> port_item = to_peripherals.door_open.itm;
-    }
-    action forward_to_peripherals_downstream_flow_rate : Forward {
-      in :>> port_item = to_peripherals.downstream_flow_rate.itm;
+      in :>> port_item = to_peripherals.bubble;
     }
     action forward_to_peripherals_downstream_occlusion : Forward {
-      in :>> port_item = to_peripherals.downstream_occlusion.itm;
+      in :>> port_item = to_peripherals.downstream_occlusion;
     }
     action forward_from_operation_empty_reservoir : Forward {
-      in :>> port_item = from_operation.empty_reservoir.itm;
+      in :>> port_item = from_operation.empty_reservoir;
     }
     action forward_from_operation_low_reservoir : Forward {
-      in :>> port_item = from_operation.low_reservoir.itm;
+      in :>> port_item = from_operation.low_reservoir;
     }
     action forward_to_peripherals_pump_too_hot : Forward {
-      in :>> port_item = to_peripherals.pump_too_hot.itm;
-    }
-    action forward_to_peripherals_upstream_flow_rate : Forward {
-      in :>> port_item = to_peripherals.upstream_flow_rate.itm;
+      in :>> port_item = to_peripherals.pump_too_hot;
     }
     action forward_to_peripherals_upstream_occlusion : Forward {
-      in :>> port_item = to_peripherals.upstream_occlusion.itm;
+      in :>> port_item = to_peripherals.upstream_occlusion;
     }
     action forward_from_power_defective_btty : Forward {
-      in :>> port_item = from_power.defective_btty.itm;
+      in :>> port_item = from_power.defective_btty;
     }
     action forward_from_power_low_battery_warning : Forward {
-      in :>> port_item = from_power.low_battery_warning.itm;
+      in :>> port_item = from_power.low_battery_warning;
     }
     action forward_from_power_voltage_oor : Forward {
-      in :>> port_item = from_power.voltage_oor.itm;
+      in :>> port_item = from_power.voltage_oor;
     }
     action forward_from_power_supply_failure : Forward {
-      in :>> port_item = from_power.supply_failure.itm;
+      in :>> port_item = from_power.supply_failure;
     }
     action forward_from_power_battery_backup : Forward {
-      in :>> port_item = from_power.battery_backup.itm;
+      in :>> port_item = from_power.battery_backup;
     }
     action forward_from_power_no_power : Forward {
-      in :>> port_item = from_power.no_power.itm;
+      in :>> port_item = from_power.no_power;
     }
     action forward_from_operation_long_pause : Forward {
-      in :>> port_item = from_operation.long_pause.itm;
+      in :>> port_item = from_operation.long_pause;
     }
     action forward_to_peripherals_door_opened : Forward {
-      in :>> port_item = to_peripherals.door_opened.itm;
+      in :>> port_item = to_peripherals.door_opened;
     }
     action forward_from_panel_cp_reset_alarm : Forward {
-      in :>> port_item = from_panel.cp_reset_alarm.itm;
+      in :>> port_item = from_panel.cp_reset_alarm;
     }
     action forward_from_panel_stop_button_pressed : Forward {
-      in :>> port_item = from_panel.stop_button_pressed.itm;
+      in :>> port_item = from_panel.stop_button_pressed;
     }
     action forward_from_panel_start_button_pressed : Forward {
-      in :>> port_item = from_panel.start_button_pressed.itm;
+      in :>> port_item = from_panel.start_button_pressed;
     }
     action forward_from_panel_alarm_inactivation : Forward {
-      in :>> port_item = from_panel.alarm_inactivation.itm;
+      in :>> port_item = from_panel.alarm_inactivation;
     }
     action forward_from_network_alarm_inactivation : Forward {
-      in :>> port_item = from_network.alarm_inactivation.itm;
+      in :>> port_item = from_network.alarm_inactivation;
     }
     action forward_from_network_network_lost : Forward {
-      in :>> port_item = from_network.network_lost.itm;
+      in :>> port_item = from_network.network_lost;
     }
     action forward_security_fault : Forward {
-      in :>> port_item = security_fault.itm;
+      in :>> port_item = security_fault;
     }
-    action forward_from_operation_Halt : Forward { in :>> port_item = from_operation.Halt.itm; }
+    action forward_from_operation_Halt : Forward { in :>> port_item = from_operation.Halt; }
     action forward_from_operation_hw_detected_failure : Forward {
-      in :>> port_item = from_operation.hw_detected_failure.itm;
+      in :>> port_item = from_operation.hw_detected_failure;
     }
     action forward_from_operation_post_done : Forward {
-      in :>> port_item = from_operation.post_done.itm;
+      in :>> port_item = from_operation.post_done;
     }
     action forward_from_operation_post_fail : Forward {
-      in :>> port_item = from_operation.post_fail.itm;
+      in :>> port_item = from_operation.post_fail;
     }
     action forward_from_operation_pump_at_KVO_rate : Forward {
-      in :>> port_item = from_operation.pump_at_KVO_rate.itm;
+      in :>> port_item = from_operation.pump_at_KVO_rate;
     }
   }
 
@@ -346,112 +331,94 @@ package iPCA_Safety_Subsystem {
     //the alarm process is working if the alarm thread is working
     interface pmat : DataConnectionIn
         connect peripheral_malfunction to alarm_thr.peripheral_malfunction;
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_from_operation_Pumping_Mode : Forward {
-      in :>> port_item = from_operation.Pumping_Mode.itm;
-    }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
     action forward_from_operation_at_max_drug_per_hour : Forward {
-      in :>> port_item = from_operation.at_max_drug_per_hour.itm;
+      in :>> port_item = from_operation.at_max_drug_per_hour;
     }
     action forward_from_operation_bolus_withheld : Forward {
-      in :>> port_item = from_operation.bolus_withheld.itm;
+      in :>> port_item = from_operation.bolus_withheld;
     }
     action forward_from_operation_drug_not_in_library : Forward {
-      in :>> port_item = from_operation.drug_not_in_library.itm;
+      in :>> port_item = from_operation.drug_not_in_library;
     }
     action forward_from_operation_hard_limit_violated : Forward {
-      in :>> port_item = from_operation.hard_limit_violated.itm;
-    }
-    action forward_from_operation_infusion_flow_rate : Forward {
-      in :>> port_item = from_operation.infusion_flow_rate.itm;
+      in :>> port_item = from_operation.hard_limit_violated;
     }
     action forward_from_operation_priming_failure : Forward {
-      in :>> port_item = from_operation.priming_failure.itm;
+      in :>> port_item = from_operation.priming_failure;
     }
     action forward_to_peripherals_bubble : Forward {
-      in :>> port_item = to_peripherals.bubble.itm;
-    }
-    action forward_to_peripherals_door_open : Forward {
-      in :>> port_item = to_peripherals.door_open.itm;
-    }
-    action forward_to_peripherals_downstream_flow_rate : Forward {
-      in :>> port_item = to_peripherals.downstream_flow_rate.itm;
+      in :>> port_item = to_peripherals.bubble;
     }
     action forward_to_peripherals_downstream_occlusion : Forward {
-      in :>> port_item = to_peripherals.downstream_occlusion.itm;
+      in :>> port_item = to_peripherals.downstream_occlusion;
     }
     action forward_from_operation_empty_reservoir : Forward {
-      in :>> port_item = from_operation.empty_reservoir.itm;
+      in :>> port_item = from_operation.empty_reservoir;
     }
     action forward_from_operation_low_reservoir : Forward {
-      in :>> port_item = from_operation.low_reservoir.itm;
+      in :>> port_item = from_operation.low_reservoir;
     }
     action forward_to_peripherals_pump_too_hot : Forward {
-      in :>> port_item = to_peripherals.pump_too_hot.itm;
-    }
-    action forward_to_peripherals_upstream_flow_rate : Forward {
-      in :>> port_item = to_peripherals.upstream_flow_rate.itm;
+      in :>> port_item = to_peripherals.pump_too_hot;
     }
     action forward_to_peripherals_upstream_occlusion : Forward {
-      in :>> port_item = to_peripherals.upstream_occlusion.itm;
+      in :>> port_item = to_peripherals.upstream_occlusion;
     }
     action forward_from_power_defective_btty : Forward {
-      in :>> port_item = from_power.defective_btty.itm;
+      in :>> port_item = from_power.defective_btty;
     }
     action forward_from_power_low_battery_warning : Forward {
-      in :>> port_item = from_power.low_battery_warning.itm;
+      in :>> port_item = from_power.low_battery_warning;
     }
     action forward_from_power_voltage_oor : Forward {
-      in :>> port_item = from_power.voltage_oor.itm;
+      in :>> port_item = from_power.voltage_oor;
     }
     action forward_from_power_supply_failure : Forward {
-      in :>> port_item = from_power.supply_failure.itm;
+      in :>> port_item = from_power.supply_failure;
     }
     action forward_from_power_battery_backup : Forward {
-      in :>> port_item = from_power.battery_backup.itm;
+      in :>> port_item = from_power.battery_backup;
     }
     action forward_from_power_no_power : Forward {
-      in :>> port_item = from_power.no_power.itm;
+      in :>> port_item = from_power.no_power;
     }
     action forward_from_operation_long_pause : Forward {
-      in :>> port_item = from_operation.long_pause.itm;
+      in :>> port_item = from_operation.long_pause;
     }
     action forward_to_peripherals_door_opened : Forward {
-      in :>> port_item = to_peripherals.door_opened.itm;
+      in :>> port_item = to_peripherals.door_opened;
     }
     action forward_from_panel_cp_reset_alarm : Forward {
-      in :>> port_item = from_panel.cp_reset_alarm.itm;
+      in :>> port_item = from_panel.cp_reset_alarm;
     }
     action forward_from_panel_stop_button_pressed : Forward {
-      in :>> port_item = from_panel.stop_button_pressed.itm;
+      in :>> port_item = from_panel.stop_button_pressed;
     }
     action forward_from_panel_start_button_pressed : Forward {
-      in :>> port_item = from_panel.start_button_pressed.itm;
+      in :>> port_item = from_panel.start_button_pressed;
     }
     action forward_from_panel_alarm_inactivation : Forward {
-      in :>> port_item = from_panel.alarm_inactivation.itm;
+      in :>> port_item = from_panel.alarm_inactivation;
     }
     action forward_from_network_alarm_inactivation : Forward {
-      in :>> port_item = from_network.alarm_inactivation.itm;
+      in :>> port_item = from_network.alarm_inactivation;
     }
     action forward_from_network_network_lost : Forward {
-      in :>> port_item = from_network.network_lost.itm;
+      in :>> port_item = from_network.network_lost;
     }
     action forward_security_fault : Forward {
-      in :>> port_item = security_fault.itm;
+      in :>> port_item = security_fault;
     }
     action forward_send_alarm_alarm_signals : Forward {
-      in :>> port_item = send_alarm.alarm_signals.itm;
+      in :>> port_item = send_alarm.alarm_signals;
     }
-    action forward_halt : Forward { in :>> port_item = halt.itm; }
-    action forward_peripheral_malfunction : Forward {
-      in :>> port_item = peripheral_malfunction.itm;
-    }
-    action forward_report_hazard : Forward { in :>> port_item = report_hazard.itm; }
-    action forward_send_alarm_alarm : Forward { in :>> port_item = send_alarm.alarm.itm; }
-    action forward_send_alarm_warning : Forward { in :>> port_item = send_alarm.warning.itm; }
+    action forward_halt : Forward { in :>> port_item = halt; }
+    action forward_report_hazard : Forward { in :>> port_item = report_hazard; }
+    action forward_send_alarm_alarm : Forward { in :>> port_item = send_alarm.alarm; }
+    action forward_send_alarm_warning : Forward { in :>> port_item = send_alarm.warning; }
     action forward_from_operation_pump_at_KVO_rate : Forward {
-      in :>> port_item = from_operation.pump_at_KVO_rate.itm;
+      in :>> port_item = from_operation.pump_at_KVO_rate;
     }
   }
 
@@ -710,7 +677,7 @@ package iPCA_Safety_Subsystem {
       state clearing : ExecutionState;  /* clear them all */
       state done_ : FinalState;  /* BLESS done */
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition go : Transition  // initial transition
         first powerOn
@@ -1668,7 +1635,7 @@ package iPCA_Safety_Subsystem {
         @Assert{k=AssertKind::stateAssertion; f="<< not (I[[Alarm_Signal_Thread::choice,now]] = "+
           "AlarmInactivation::On) >>";} }
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition go : Transition
         first powerOn
@@ -2001,7 +1968,7 @@ package iPCA_Safety_Subsystem {
       state ended : ExecutionState;  /* a sequence has ended */
       state ended_alerted : ExecutionState;  /* a sequence has ended, and the next begun */
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition begin : Transition
         first powerOn
@@ -2411,7 +2378,7 @@ package iPCA_Safety_Subsystem {
         @Assert{k=AssertKind::stateAssertion; f="<< COUNTS(0) and "+
           "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>";} }
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition begin : Transition
         first powerOn

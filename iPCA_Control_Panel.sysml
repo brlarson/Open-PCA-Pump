@@ -16,11 +16,11 @@ package iPCA_Control_Panel {
   #blackbox part def UI_Thread :> Thread {
     //thread that controls user interface
     //touch screen and speaker
-    port Image : BLESS_Types::UntypedPort { doc /* image to be shown on control panel */ }
-    port finger_location : BLESS_Types::'~UntypedEventPort' {
+    port Image : DataPort { doc /* image to be shown on control panel */ }
+    port finger_location : '~EventDataPort' {
       doc /* location of finger touch on control panel */
     }
-    port audio_signal : BLESS_Types::UntypedPort { doc /* audible alarm signal to control panel */ }
+    port audio_signal : DataPort { doc /* audible alarm signal to control panel */ }
     //alarms
     port Alarm : iPCA_Types::'~AlarmTypeEventPort' {
       doc /* alarm indication and type to be displayed on the control panel */
@@ -114,11 +114,11 @@ package iPCA_Control_Panel {
   //this holds a thread that controls user interface (a.k.a. control panel)
   #blackbox part def UI_Process :> Process {
     //touch screen and speaker
-    port Image : BLESS_Types::UntypedPort { doc /* image to be shown on screen */ }
-    port finger_location : BLESS_Types::'~UntypedEventPort' {
+    port Image : DataPort { doc /* image to be shown on screen */ }
+    port finger_location : '~EventDataPort' {
       doc /* location of finger touch on screen */
     }
-    port audio_signal : BLESS_Types::UntypedPort { doc /* audible alarm signal to speaker */ }
+    port audio_signal : DataPort { doc /* audible alarm signal to speaker */ }
     //alarms
     port alarm : iPCA_Types::'~AlarmTypeEventPort' {
       doc /* alarm indication and type to be displayed on the control panel */
@@ -241,47 +241,38 @@ package iPCA_Control_Panel {
     interface cn : DataConnectionIn connect clinician_name to ui_thread.clinician_name;
     //annex EMV2 (error model, 41 lines) omitted:  AADL++ has no error model annex
     //end of EMV2
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_Image : Forward { in :>> port_item = Image.itm; }
-    action forward_alarm : Forward { in :>> port_item = alarm.itm; }
-    action forward_audio_signal : Forward { in :>> port_item = audio_signal.itm; }
-    action forward_clinician_name : Forward { in :>> port_item = clinician_name.itm; }
-    action forward_bolus_duration : Forward { in :>> port_item = bolus_duration.itm; }
-    action forward_bolus_refused : Forward { in :>> port_item = bolus_refused.itm; }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
+    action forward_alarm : Forward { in :>> port_item = alarm; }
+    action forward_bolus_duration : Forward { in :>> port_item = bolus_duration; }
+    action forward_bolus_refused : Forward { in :>> port_item = bolus_refused; }
     action forward_clinician_request_bolus : Forward {
-      in :>> port_item = clinician_request_bolus.itm;
+      in :>> port_item = clinician_request_bolus;
     }
     action forward_confirm_soft_limit_exception : Forward {
-      in :>> port_item = confirm_soft_limit_exception.itm;
+      in :>> port_item = confirm_soft_limit_exception;
     }
-    action forward_cp_reset_alarm : Forward { in :>> port_item = cp_reset_alarm.itm; }
-    action forward_display_message : Forward { in :>> port_item = display_message.itm; }
-    action forward_finger_location : Forward { in :>> port_item = finger_location.itm; }
-    action forward_hard_limit_violated : Forward { in :>> port_item = hard_limit_violated.itm; }
-    action forward_low_battery_warning : Forward { in :>> port_item = low_battery_warning.itm; }
-    action forward_patient_name : Forward { in :>> port_item = patient_name.itm; }
+    action forward_cp_reset_alarm : Forward { in :>> port_item = cp_reset_alarm; }
+    action forward_display_message : Forward { in :>> port_item = display_message; }
+    action forward_finger_location : Forward { in :>> port_item = finger_location; }
+    action forward_hard_limit_violated : Forward { in :>> port_item = hard_limit_violated; }
+    action forward_low_battery_warning : Forward { in :>> port_item = low_battery_warning; }
     action forward_patient_request_not_too_soon : Forward {
-      in :>> port_item = patient_request_not_too_soon.itm;
+      in :>> port_item = patient_request_not_too_soon;
     }
     action forward_patient_request_too_soon : Forward {
-      in :>> port_item = patient_request_too_soon.itm;
+      in :>> port_item = patient_request_too_soon;
     }
-    action forward_prescription : Forward { in :>> port_item = prescription.itm; }
     action forward_reject_soft_limit_exception : Forward {
-      in :>> port_item = reject_soft_limit_exception.itm;
+      in :>> port_item = reject_soft_limit_exception;
     }
-    action forward_remaining_battery_time : Forward {
-      in :>> port_item = remaining_battery_time.itm;
-    }
-    action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning.itm; }
-    action forward_sound_type : Forward { in :>> port_item = sound_type.itm; }
-    action forward_start_button_pressed : Forward { in :>> port_item = start_button_pressed.itm; }
-    action forward_flush_button_pressed : Forward { in :>> port_item = flush_button_pressed.itm; }
-    action forward_stop_button_pressed : Forward { in :>> port_item = stop_button_pressed.itm; }
-    action forward_system_status : Forward { in :>> port_item = system_status.itm; }
-    action forward_turn_off : Forward { in :>> port_item = turn_off.itm; }
-    action forward_using_battery_power : Forward { in :>> port_item = using_battery_power.itm; }
-    action forward_warning : Forward { in :>> port_item = warning.itm; }
+    action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning; }
+    action forward_sound_type : Forward { in :>> port_item = sound_type; }
+    action forward_start_button_pressed : Forward { in :>> port_item = start_button_pressed; }
+    action forward_flush_button_pressed : Forward { in :>> port_item = flush_button_pressed; }
+    action forward_stop_button_pressed : Forward { in :>> port_item = stop_button_pressed; }
+    action forward_system_status : Forward { in :>> port_item = system_status; }
+    action forward_turn_off : Forward { in :>> port_item = turn_off; }
+    action forward_warning : Forward { in :>> port_item = warning; }
   }
 
   //this holds the touch screen and speaker devices, and a process which holds the ui control thread
@@ -459,38 +450,35 @@ package iPCA_Control_Panel {
     //otherwise failed
     //annex EMV2 (error model, 45 lines) omitted:  AADL++ has no error model annex
     //end of EMV2
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside (the
-    // HMI's, SFS 2026-12-17)
-    action forward_alarm : Forward { in :>> port_item = alarm.itm; }
-    action forward_bolus_duration : Forward { in :>> port_item = bolus_duration.itm; }
-    action forward_bolus_refused : Forward { in :>> port_item = bolus_refused.itm; }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
+    // (the HMI's, SFS 2026-12-17)
+    action forward_alarm : Forward { in :>> port_item = alarm; }
+    action forward_bolus_duration : Forward { in :>> port_item = bolus_duration; }
+    action forward_bolus_refused : Forward { in :>> port_item = bolus_refused; }
     action forward_clinician_request_bolus : Forward {
-      in :>> port_item = clinician_request_bolus.itm;
+      in :>> port_item = clinician_request_bolus;
     }
     action forward_confirm_soft_limit_exception : Forward {
-      in :>> port_item = confirm_soft_limit_exception.itm;
+      in :>> port_item = confirm_soft_limit_exception;
     }
-    action forward_display_message : Forward { in :>> port_item = display_message.itm; }
-    action forward_hard_limit_violated : Forward { in :>> port_item = hard_limit_violated.itm; }
+    action forward_display_message : Forward { in :>> port_item = display_message; }
+    action forward_hard_limit_violated : Forward { in :>> port_item = hard_limit_violated; }
     action forward_patient_request_not_too_soon : Forward {
-      in :>> port_item = patient_request_not_too_soon.itm;
+      in :>> port_item = patient_request_not_too_soon;
     }
     action forward_patient_request_too_soon : Forward {
-      in :>> port_item = patient_request_too_soon.itm;
+      in :>> port_item = patient_request_too_soon;
     }
     action forward_reject_soft_limit_exception : Forward {
-      in :>> port_item = reject_soft_limit_exception.itm;
+      in :>> port_item = reject_soft_limit_exception;
     }
-    action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning.itm; }
-    action forward_sound_type : Forward { in :>> port_item = sound_type.itm; }
-    action forward_start_button_pressed : Forward { in :>> port_item = start_button_pressed.itm; }
-    action forward_flush_button_pressed : Forward { in :>> port_item = flush_button_pressed.itm; }
-    action forward_stop_button_pressed : Forward { in :>> port_item = stop_button_pressed.itm; }
-    action forward_system_status : Forward { in :>> port_item = system_status.itm; }
-    action forward_turn_off : Forward { in :>> port_item = turn_off.itm; }
-    action forward_ui_image : Forward { in :>> port_item = ui_image.itm; }
-    action forward_ui_sound : Forward { in :>> port_item = ui_sound.itm; }
-    action forward_ui_touch : Forward { in :>> port_item = ui_touch.itm; }
-    action forward_warning : Forward { in :>> port_item = warning.itm; }
+    action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning; }
+    action forward_sound_type : Forward { in :>> port_item = sound_type; }
+    action forward_start_button_pressed : Forward { in :>> port_item = start_button_pressed; }
+    action forward_flush_button_pressed : Forward { in :>> port_item = flush_button_pressed; }
+    action forward_stop_button_pressed : Forward { in :>> port_item = stop_button_pressed; }
+    action forward_system_status : Forward { in :>> port_item = system_status; }
+    action forward_turn_off : Forward { in :>> port_item = turn_off; }
+    action forward_warning : Forward { in :>> port_item = warning; }
   }
 }

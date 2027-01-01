@@ -277,142 +277,121 @@ package iPCA_Operation {
     //a clinician's bolus's duration, set at a clinician console (R5.7.0(3);  added 2026-12-29)
     interface ncbd : EventDataConnectionIn
         connect to_comm.clinician_bolus_duration to operation_process.clinician_bolus_duration;
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_alarm_alarm : Forward { in :>> port_item = alarm.alarm.itm; }
-    action forward_alarm_warning : Forward { in :>> port_item = alarm.warning.itm; }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
+    action forward_alarm_alarm : Forward { in :>> port_item = alarm.alarm; }
+    action forward_alarm_warning : Forward { in :>> port_item = alarm.warning; }
     action forward_crypto_control_authenticate_clinician : Forward {
-      in :>> port_item = crypto_control.authenticate_clinician.itm;
+      in :>> port_item = crypto_control.authenticate_clinician;
     }
     action forward_crypto_control_authenticate_patient : Forward {
-      in :>> port_item = crypto_control.authenticate_patient.itm;
+      in :>> port_item = crypto_control.authenticate_patient;
     }
     action forward_crypto_control_authenticate_prescription : Forward {
-      in :>> port_item = crypto_control.authenticate_prescription.itm;
+      in :>> port_item = crypto_control.authenticate_prescription;
     }
     action forward_crypto_control_authentication_fail : Forward {
-      in :>> port_item = crypto_control.authentication_fail.itm;
+      in :>> port_item = crypto_control.authentication_fail;
     }
     action forward_crypto_control_authentication_pass : Forward {
-      in :>> port_item = crypto_control.authentication_pass.itm;
+      in :>> port_item = crypto_control.authentication_pass;
     }
-    action forward_crypto_control_prescription : Forward {
-      in :>> port_item = crypto_control.prescription.itm;
-    }
-    action forward_to_comm_halt : Forward { in :>> port_item = to_comm.halt.itm; }
+    action forward_to_comm_halt : Forward { in :>> port_item = to_comm.halt; }
     action forward_to_comm_pump_at_KVO_rate : Forward {
-      in :>> port_item = to_comm.pump_at_KVO_rate.itm;
+      in :>> port_item = to_comm.pump_at_KVO_rate;
     }
     action forward_to_comm_clinician_bolus_duration : Forward {
-      in :>> port_item = to_comm.clinician_bolus_duration.itm;
+      in :>> port_item = to_comm.clinician_bolus_duration;
     }
     action forward_from_maintenance_get_event_log : Forward {
-      in :>> port_item = from_maintenance.get_event_log.itm;
+      in :>> port_item = from_maintenance.get_event_log;
     }
     action forward_from_maintenance_load_drug_library : Forward {
-      in :>> port_item = from_maintenance.load_drug_library.itm;
+      in :>> port_item = from_maintenance.load_drug_library;
     }
     action forward_to_peripherals_door_closed : Forward {
-      in :>> port_item = to_peripherals.door_closed.itm;
-    }
-    action forward_to_peripherals_door_open : Forward {
-      in :>> port_item = to_peripherals.door_open.itm;
+      in :>> port_item = to_peripherals.door_closed;
     }
     action forward_to_peripherals_request_bolus : Forward {
-      in :>> port_item = to_peripherals.request_bolus.itm;
+      in :>> port_item = to_peripherals.request_bolus;
     }
-    action forward_to_safety_Halt : Forward { in :>> port_item = to_safety.Halt.itm; }
+    action forward_to_safety_Halt : Forward { in :>> port_item = to_safety.Halt; }
     action forward_to_safety_hw_detected_failure : Forward {
-      in :>> port_item = to_safety.hw_detected_failure.itm;
+      in :>> port_item = to_safety.hw_detected_failure;
     }
-    action forward_to_safety_post_done : Forward { in :>> port_item = to_safety.post_done.itm; }
-    action forward_to_safety_post_fail : Forward { in :>> port_item = to_safety.post_fail.itm; }
+    action forward_to_safety_post_done : Forward { in :>> port_item = to_safety.post_done; }
+    action forward_to_safety_post_fail : Forward { in :>> port_item = to_safety.post_fail; }
     action forward_to_safety_pump_at_KVO_rate : Forward {
-      in :>> port_item = to_safety.pump_at_KVO_rate.itm;
+      in :>> port_item = to_safety.pump_at_KVO_rate;
     }
     action forward_to_user_bolus_refused : Forward {
-      in :>> port_item = to_user.bolus_refused.itm;
+      in :>> port_item = to_user.bolus_refused;
     }
     action forward_to_user_clinician_bolus_duration : Forward {
-      in :>> port_item = to_user.clinician_bolus_duration.itm;
+      in :>> port_item = to_user.clinician_bolus_duration;
     }
     action forward_to_user_clinician_request_bolus : Forward {
-      in :>> port_item = to_user.clinician_request_bolus.itm;
+      in :>> port_item = to_user.clinician_request_bolus;
     }
     action forward_to_user_confirm_soft_limit_exception : Forward {
-      in :>> port_item = to_user.confirm_soft_limit_exception.itm;
+      in :>> port_item = to_user.confirm_soft_limit_exception;
     }
     action forward_to_user_reject_soft_limit_exception : Forward {
-      in :>> port_item = to_user.reject_soft_limit_exception.itm;
+      in :>> port_item = to_user.reject_soft_limit_exception;
     }
     action forward_to_user_start_button_pressed : Forward {
-      in :>> port_item = to_user.start_button_pressed.itm;
+      in :>> port_item = to_user.start_button_pressed;
     }
     action forward_to_user_flush_button_pressed : Forward {
-      in :>> port_item = to_user.flush_button_pressed.itm;
+      in :>> port_item = to_user.flush_button_pressed;
     }
     action forward_to_user_stop_button_pressed : Forward {
-      in :>> port_item = to_user.stop_button_pressed.itm;
+      in :>> port_item = to_user.stop_button_pressed;
     }
-    action forward_to_user_turn_off : Forward { in :>> port_item = to_user.turn_off.itm; }
-    action forward_from_maintenance_the_event_log : Forward {
-      in :>> port_item = from_maintenance.the_event_log.itm;
-    }
-    action forward_to_peripherals_infusion_flow_rate : Forward {
-      in :>> port_item = to_peripherals.infusion_flow_rate.itm;
-    }
-    action forward_to_safety_Pumping_Mode : Forward {
-      in :>> port_item = to_safety.Pumping_Mode.itm;
-    }
-    action forward_to_safety_infusion_flow_rate : Forward {
-      in :>> port_item = to_safety.infusion_flow_rate.itm;
-    }
+    action forward_to_user_turn_off : Forward { in :>> port_item = to_user.turn_off; }
     action forward_to_safety_at_max_drug_per_hour : Forward {
-      in :>> port_item = to_safety.at_max_drug_per_hour.itm;
+      in :>> port_item = to_safety.at_max_drug_per_hour;
     }
     action forward_to_safety_bolus_withheld : Forward {
-      in :>> port_item = to_safety.bolus_withheld.itm;
+      in :>> port_item = to_safety.bolus_withheld;
     }
     action forward_to_safety_long_pause : Forward {
-      in :>> port_item = to_safety.long_pause.itm;
-    }
-    action forward_to_peripherals_upstream_flow_rate : Forward {
-      in :>> port_item = to_peripherals.upstream_flow_rate.itm;
+      in :>> port_item = to_safety.long_pause;
     }
     action forward_to_safety_low_reservoir : Forward {
-      in :>> port_item = to_safety.low_reservoir.itm;
+      in :>> port_item = to_safety.low_reservoir;
     }
     action forward_to_safety_empty_reservoir : Forward {
-      in :>> port_item = to_safety.empty_reservoir.itm;
+      in :>> port_item = to_safety.empty_reservoir;
     }
     action forward_to_safety_drug_not_in_library : Forward {
-      in :>> port_item = to_safety.drug_not_in_library.itm;
+      in :>> port_item = to_safety.drug_not_in_library;
     }
     action forward_to_safety_hard_limit_violated : Forward {
-      in :>> port_item = to_safety.hard_limit_violated.itm;
+      in :>> port_item = to_safety.hard_limit_violated;
     }
     action forward_to_safety_priming_failure : Forward {
-      in :>> port_item = to_safety.priming_failure.itm;
+      in :>> port_item = to_safety.priming_failure;
     }
     action forward_to_user_at_max_drug_per_hour : Forward {
-      in :>> port_item = to_user.at_max_drug_per_hour.itm;
+      in :>> port_item = to_user.at_max_drug_per_hour;
     }
     action forward_to_user_display_message : Forward {
-      in :>> port_item = to_user.display_message.itm;
+      in :>> port_item = to_user.display_message;
     }
     action forward_to_user_hard_limit_violated : Forward {
-      in :>> port_item = to_user.hard_limit_violated.itm;
+      in :>> port_item = to_user.hard_limit_violated;
     }
     action forward_to_user_patient_request_not_too_soon : Forward {
-      in :>> port_item = to_user.patient_request_not_too_soon.itm;
+      in :>> port_item = to_user.patient_request_not_too_soon;
     }
     action forward_to_user_patient_request_too_soon : Forward {
-      in :>> port_item = to_user.patient_request_too_soon.itm;
+      in :>> port_item = to_user.patient_request_too_soon;
     }
     action forward_to_user_soft_limit_warning : Forward {
-      in :>> port_item = to_user.soft_limit_warning.itm;
+      in :>> port_item = to_user.soft_limit_warning;
     }
-    action forward_to_user_sound_type : Forward { in :>> port_item = to_user.sound_type.itm; }
-    action forward_to_user_system_status : Forward { in :>> port_item = to_user.system_status.itm; }
+    action forward_to_user_sound_type : Forward { in :>> port_item = to_user.sound_type; }
+    action forward_to_user_system_status : Forward { in :>> port_item = to_user.system_status; }
   }
 
   #blackbox part def Operation_Process :> Process {
@@ -637,75 +616,70 @@ package iPCA_Operation {
     interface sdo : EventConnectionIn connect scan_done to operation_threads.scan_done;
     //pumping mode
     interface pm : DataConnectionOut connect operation_threads.pumping_mode to pumping_mode;
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_alarm : Forward { in :>> port_item = alarm.itm; }
-    action forward_at_max_drug_per_hour : Forward { in :>> port_item = at_max_drug_per_hour.itm; }
-    action forward_bolus_refused : Forward { in :>> port_item = bolus_refused.itm; }
-    action forward_bolus_withheld : Forward { in :>> port_item = bolus_withheld.itm; }
-    action forward_long_pause : Forward { in :>> port_item = long_pause.itm; }
-    action forward_upstream_flow_rate : Forward { in :>> port_item = upstream_flow_rate.itm; }
-    action forward_low_reservoir : Forward { in :>> port_item = low_reservoir.itm; }
-    action forward_empty_reservoir : Forward { in :>> port_item = empty_reservoir.itm; }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
+    action forward_alarm : Forward { in :>> port_item = alarm; }
+    action forward_at_max_drug_per_hour : Forward { in :>> port_item = at_max_drug_per_hour; }
+    action forward_bolus_refused : Forward { in :>> port_item = bolus_refused; }
+    action forward_bolus_withheld : Forward { in :>> port_item = bolus_withheld; }
+    action forward_long_pause : Forward { in :>> port_item = long_pause; }
+    action forward_low_reservoir : Forward { in :>> port_item = low_reservoir; }
+    action forward_empty_reservoir : Forward { in :>> port_item = empty_reservoir; }
     action forward_authenticate_clinician : Forward {
-      in :>> port_item = authenticate_clinician.itm;
+      in :>> port_item = authenticate_clinician;
     }
-    action forward_authenticate_patient : Forward { in :>> port_item = authenticate_patient.itm; }
+    action forward_authenticate_patient : Forward { in :>> port_item = authenticate_patient; }
     action forward_authenticate_prescription : Forward {
-      in :>> port_item = authenticate_prescription.itm;
+      in :>> port_item = authenticate_prescription;
     }
-    action forward_authentication_fail : Forward { in :>> port_item = authentication_fail.itm; }
-    action forward_authentication_pass : Forward { in :>> port_item = authentication_pass.itm; }
+    action forward_authentication_fail : Forward { in :>> port_item = authentication_fail; }
+    action forward_authentication_pass : Forward { in :>> port_item = authentication_pass; }
     action forward_clinician_bolus_duration : Forward {
-      in :>> port_item = clinician_bolus_duration.itm;
+      in :>> port_item = clinician_bolus_duration;
     }
     action forward_clinician_request_bolus : Forward {
-      in :>> port_item = clinician_request_bolus.itm;
+      in :>> port_item = clinician_request_bolus;
     }
     action forward_confirm_soft_limit_exception : Forward {
-      in :>> port_item = confirm_soft_limit_exception.itm;
+      in :>> port_item = confirm_soft_limit_exception;
     }
-    action forward_display_message : Forward { in :>> port_item = display_message.itm; }
-    action forward_do_scan : Forward { in :>> port_item = do_scan.itm; }
-    action forward_door_closed : Forward { in :>> port_item = door_closed.itm; }
-    action forward_door_open : Forward { in :>> port_item = door_open.itm; }
-    action forward_drug_not_in_library : Forward { in :>> port_item = drug_not_in_library.itm; }
-    action forward_get_event_log : Forward { in :>> port_item = get_event_log.itm; }
-    action forward_hard_limit_violated : Forward { in :>> port_item = hard_limit_violated.itm; }
-    action forward_hw_detected_failure : Forward { in :>> port_item = hw_detected_failure.itm; }
-    action forward_infusion_flow_rate : Forward { in :>> port_item = infusion_flow_rate.itm; }
-    action forward_load_drug_library : Forward { in :>> port_item = load_drug_library.itm; }
+    action forward_display_message : Forward { in :>> port_item = display_message; }
+    action forward_do_scan : Forward { in :>> port_item = do_scan; }
+    action forward_door_closed : Forward { in :>> port_item = door_closed; }
+    action forward_drug_not_in_library : Forward { in :>> port_item = drug_not_in_library; }
+    action forward_get_event_log : Forward { in :>> port_item = get_event_log; }
+    action forward_hard_limit_violated : Forward { in :>> port_item = hard_limit_violated; }
+    action forward_hw_detected_failure : Forward { in :>> port_item = hw_detected_failure; }
+    action forward_load_drug_library : Forward { in :>> port_item = load_drug_library; }
     action forward_patient_button_request : Forward {
-      in :>> port_item = patient_button_request.itm;
+      in :>> port_item = patient_button_request;
     }
     action forward_patient_request_not_too_soon : Forward {
-      in :>> port_item = patient_request_not_too_soon.itm;
+      in :>> port_item = patient_request_not_too_soon;
     }
     action forward_patient_request_too_soon : Forward {
-      in :>> port_item = patient_request_too_soon.itm;
+      in :>> port_item = patient_request_too_soon;
     }
-    action forward_post_done : Forward { in :>> port_item = post_done.itm; }
-    action forward_post_fail : Forward { in :>> port_item = post_fail.itm; }
-    action forward_prescription : Forward { in :>> port_item = prescription.itm; }
-    action forward_priming_failure : Forward { in :>> port_item = priming_failure.itm; }
-    action forward_pump_at_KVO_rate : Forward { in :>> port_item = pump_at_KVO_rate.itm; }
-    action forward_network_KVO_rate : Forward { in :>> port_item = network_KVO_rate.itm; }
-    action forward_pumping_mode : Forward { in :>> port_item = pumping_mode.itm; }
+    action forward_post_done : Forward { in :>> port_item = post_done; }
+    action forward_post_fail : Forward { in :>> port_item = post_fail; }
+    action forward_priming_failure : Forward { in :>> port_item = priming_failure; }
+    action forward_pump_at_KVO_rate : Forward { in :>> port_item = pump_at_KVO_rate; }
+    action forward_network_KVO_rate : Forward { in :>> port_item = network_KVO_rate; }
     action forward_reject_soft_limit_exception : Forward {
-      in :>> port_item = reject_soft_limit_exception.itm;
+      in :>> port_item = reject_soft_limit_exception;
     }
-    action forward_scan_done : Forward { in :>> port_item = scan_done.itm; }
-    action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning.itm; }
-    action forward_sound_type : Forward { in :>> port_item = sound_type.itm; }
-    action forward_start_button_pressed : Forward { in :>> port_item = start_button_pressed.itm; }
-    action forward_flush_button_pressed : Forward { in :>> port_item = flush_button_pressed.itm; }
-    action forward_stop_button_pressed : Forward { in :>> port_item = stop_button_pressed.itm; }
+    action forward_scan_done : Forward { in :>> port_item = scan_done; }
+    action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning; }
+    action forward_sound_type : Forward { in :>> port_item = sound_type; }
+    action forward_start_button_pressed : Forward { in :>> port_item = start_button_pressed; }
+    action forward_flush_button_pressed : Forward { in :>> port_item = flush_button_pressed; }
+    action forward_stop_button_pressed : Forward { in :>> port_item = stop_button_pressed; }
     action forward_stop_pumping_completely : Forward {
-      in :>> port_item = stop_pumping_completely.itm;
+      in :>> port_item = stop_pumping_completely;
     }
-    action forward_system_status : Forward { in :>> port_item = system_status.itm; }
-    action forward_the_event_log : Forward { in :>> port_item = the_event_log.itm; }
-    action forward_turn_off : Forward { in :>> port_item = turn_off.itm; }
-    action forward_warning : Forward { in :>> port_item = warning.itm; }
+    action forward_system_status : Forward { in :>> port_item = system_status; }
+    action forward_the_event_log : Forward { in :>> port_item = the_event_log; }
+    action forward_turn_off : Forward { in :>> port_item = turn_off; }
+    action forward_warning : Forward { in :>> port_item = warning; }
   }
 
   #blackbox part def Operation_Thread_Group :> ThreadGroup {
@@ -1153,73 +1127,68 @@ package iPCA_Operation {
     //  **};  --end of EMV2
     interface hwdf : EventConnectionIn
         connect hw_detected_failure to rate_controller.hw_detected_failure;
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_alarm : Forward { in :>> port_item = alarm.itm; }
-    action forward_at_max_drug_per_hour : Forward { in :>> port_item = at_max_drug_per_hour.itm; }
-    action forward_bolus_refused : Forward { in :>> port_item = bolus_refused.itm; }
-    action forward_bolus_withheld : Forward { in :>> port_item = bolus_withheld.itm; }
-    action forward_long_pause : Forward { in :>> port_item = long_pause.itm; }
-    action forward_upstream_flow_rate : Forward { in :>> port_item = upstream_flow_rate.itm; }
-    action forward_low_reservoir : Forward { in :>> port_item = low_reservoir.itm; }
-    action forward_empty_reservoir : Forward { in :>> port_item = empty_reservoir.itm; }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
+    action forward_alarm : Forward { in :>> port_item = alarm; }
+    action forward_at_max_drug_per_hour : Forward { in :>> port_item = at_max_drug_per_hour; }
+    action forward_bolus_refused : Forward { in :>> port_item = bolus_refused; }
+    action forward_bolus_withheld : Forward { in :>> port_item = bolus_withheld; }
+    action forward_long_pause : Forward { in :>> port_item = long_pause; }
+    action forward_low_reservoir : Forward { in :>> port_item = low_reservoir; }
+    action forward_empty_reservoir : Forward { in :>> port_item = empty_reservoir; }
     action forward_authenticate_clinician : Forward {
-      in :>> port_item = authenticate_clinician.itm;
+      in :>> port_item = authenticate_clinician;
     }
-    action forward_authenticate_patient : Forward { in :>> port_item = authenticate_patient.itm; }
+    action forward_authenticate_patient : Forward { in :>> port_item = authenticate_patient; }
     action forward_authenticate_prescription : Forward {
-      in :>> port_item = authenticate_prescription.itm;
+      in :>> port_item = authenticate_prescription;
     }
-    action forward_authentication_fail : Forward { in :>> port_item = authentication_fail.itm; }
-    action forward_authentication_pass : Forward { in :>> port_item = authentication_pass.itm; }
+    action forward_authentication_fail : Forward { in :>> port_item = authentication_fail; }
+    action forward_authentication_pass : Forward { in :>> port_item = authentication_pass; }
     action forward_confirm_soft_limit_exception : Forward {
-      in :>> port_item = confirm_soft_limit_exception.itm;
+      in :>> port_item = confirm_soft_limit_exception;
     }
-    action forward_cp_bolus_duration : Forward { in :>> port_item = cp_bolus_duration.itm; }
+    action forward_cp_bolus_duration : Forward { in :>> port_item = cp_bolus_duration; }
     action forward_cp_clinician_request_bolus : Forward {
-      in :>> port_item = cp_clinician_request_bolus.itm;
+      in :>> port_item = cp_clinician_request_bolus;
     }
-    action forward_display_message : Forward { in :>> port_item = display_message.itm; }
-    action forward_do_scan : Forward { in :>> port_item = do_scan.itm; }
-    action forward_door_closed : Forward { in :>> port_item = door_closed.itm; }
-    action forward_door_open : Forward { in :>> port_item = door_open.itm; }
-    action forward_get_drug_record : Forward { in :>> port_item = get_drug_record.itm; }
-    action forward_hard_limit_violated : Forward { in :>> port_item = hard_limit_violated.itm; }
-    action forward_hw_detected_failure : Forward { in :>> port_item = hw_detected_failure.itm; }
-    action forward_infusion_flow_rate : Forward { in :>> port_item = infusion_flow_rate.itm; }
-    action forward_log_event : Forward { in :>> port_item = log_event.itm; }
-    action forward_no_drug_found : Forward { in :>> port_item = no_drug_found.itm; }
+    action forward_display_message : Forward { in :>> port_item = display_message; }
+    action forward_do_scan : Forward { in :>> port_item = do_scan; }
+    action forward_door_closed : Forward { in :>> port_item = door_closed; }
+    action forward_get_drug_record : Forward { in :>> port_item = get_drug_record; }
+    action forward_hard_limit_violated : Forward { in :>> port_item = hard_limit_violated; }
+    action forward_hw_detected_failure : Forward { in :>> port_item = hw_detected_failure; }
+    action forward_log_event : Forward { in :>> port_item = log_event; }
+    action forward_no_drug_found : Forward { in :>> port_item = no_drug_found; }
     action forward_patient_button_request : Forward {
-      in :>> port_item = patient_button_request.itm;
+      in :>> port_item = patient_button_request;
     }
     action forward_patient_request_not_too_soon : Forward {
-      in :>> port_item = patient_request_not_too_soon.itm;
+      in :>> port_item = patient_request_not_too_soon;
     }
     action forward_patient_request_too_soon : Forward {
-      in :>> port_item = patient_request_too_soon.itm;
+      in :>> port_item = patient_request_too_soon;
     }
-    action forward_post_done : Forward { in :>> port_item = post_done.itm; }
-    action forward_post_fail : Forward { in :>> port_item = post_fail.itm; }
-    action forward_prescription : Forward { in :>> port_item = prescription.itm; }
-    action forward_priming_failure : Forward { in :>> port_item = priming_failure.itm; }
-    action forward_pump_at_KVO_rate : Forward { in :>> port_item = pump_at_KVO_rate.itm; }
-    action forward_network_KVO_rate : Forward { in :>> port_item = network_KVO_rate.itm; }
-    action forward_pumping_mode : Forward { in :>> port_item = pumping_mode.itm; }
+    action forward_post_done : Forward { in :>> port_item = post_done; }
+    action forward_post_fail : Forward { in :>> port_item = post_fail; }
+    action forward_priming_failure : Forward { in :>> port_item = priming_failure; }
+    action forward_pump_at_KVO_rate : Forward { in :>> port_item = pump_at_KVO_rate; }
+    action forward_network_KVO_rate : Forward { in :>> port_item = network_KVO_rate; }
     action forward_reject_soft_limit_exception : Forward {
-      in :>> port_item = reject_soft_limit_exception.itm;
+      in :>> port_item = reject_soft_limit_exception;
     }
-    action forward_scan_done : Forward { in :>> port_item = scan_done.itm; }
-    action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning.itm; }
-    action forward_sound_type : Forward { in :>> port_item = sound_type.itm; }
-    action forward_start_button_pressed : Forward { in :>> port_item = start_button_pressed.itm; }
-    action forward_flush_button_pressed : Forward { in :>> port_item = flush_button_pressed.itm; }
-    action forward_stop_button_pressed : Forward { in :>> port_item = stop_button_pressed.itm; }
+    action forward_scan_done : Forward { in :>> port_item = scan_done; }
+    action forward_soft_limit_warning : Forward { in :>> port_item = soft_limit_warning; }
+    action forward_sound_type : Forward { in :>> port_item = sound_type; }
+    action forward_start_button_pressed : Forward { in :>> port_item = start_button_pressed; }
+    action forward_flush_button_pressed : Forward { in :>> port_item = flush_button_pressed; }
+    action forward_stop_button_pressed : Forward { in :>> port_item = stop_button_pressed; }
     action forward_stop_pumping_completely : Forward {
-      in :>> port_item = stop_pumping_completely.itm;
+      in :>> port_item = stop_pumping_completely;
     }
-    action forward_system_status : Forward { in :>> port_item = system_status.itm; }
-    action forward_the_drug_record : Forward { in :>> port_item = the_drug_record.itm; }
-    action forward_turn_off : Forward { in :>> port_item = turn_off.itm; }
-    action forward_warning : Forward { in :>> port_item = warning.itm; }
+    action forward_system_status : Forward { in :>> port_item = system_status; }
+    action forward_the_drug_record : Forward { in :>> port_item = the_drug_record; }
+    action forward_turn_off : Forward { in :>> port_item = turn_off; }
+    action forward_warning : Forward { in :>> port_item = warning; }
   }
 
   // stores events
@@ -1310,7 +1279,7 @@ package iPCA_Operation {
           "I[[Event_Logger_Thread::pending,now]] = true >>";} }
       state done_ : FinalState;  /* BLESS done */
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition elt0 : Transition
         first powerOn

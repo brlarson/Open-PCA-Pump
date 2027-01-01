@@ -351,7 +351,6 @@ occurs at the first instant at those seconds, and no port has another. -/
 @[reducible] def arrivals : @ArrivalFn events :=
   letI := events
   { Arrives := Occurs
-    arrives_microstep := fun ⟨_, _, hm⟩ => hm
     arrives_occurs := id }
 
 attribute [local instance] events arrivals
@@ -1152,7 +1151,7 @@ theorem connected (E : Set ℝ) (v w : Occurrence) :
         EventConnectionInSemantics (port h E v) (port h E w) := by
   have he : ∀ {t}, Occurs (port h E v) t → Occurs (port h E w) t := fun {_} ⟨h1, h2⟩ =>
     ⟨by rwa [eventTimes_port] at h1 ⊢, h2⟩
-  exact ⟨fun t ht => ⟨t, le_rfl, he ht⟩, fun _ ht => he ht, fun _ ht => he ht⟩
+  exact ⟨fun t ht => ⟨t, le_rfl, he ht⟩, fun t ht => ⟨t, le_rfl, rfl, he ht⟩, fun t ht => ⟨t, le_rfl, rfl, he ht⟩⟩
 
 /-- A port connected to one whose events are dispatched on, with events at the same seconds. -/
 theorem dispatches (E : Set ℝ) (v q : Occurrence) :
@@ -1294,7 +1293,7 @@ theorem no_model [PortEventFn] [ArrivalFn]
   refine ⟨fun M => ?_⟩
   have hA := M.pca.assume start
   simp only [conj_iff, eq_iff] at hA
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hK⟩ := hA
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hK⟩ := hA
   have he : ¬ ∃ r : ℝ, (∅ : Set Item) = ofReal r := fun ⟨_, hr⟩ =>
     (Set.singleton_ne_empty _) hr.symm
   rw [Get, interpValAt, h0, realOf, dite_eq_right he] at hK

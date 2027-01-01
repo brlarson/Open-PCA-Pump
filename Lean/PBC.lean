@@ -74,13 +74,14 @@ structure Env where
     PATIENT_REQUEST_NOT_TOO_SOON x)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Patient_Bolus_Checker
     last_patient_bolus condNow) (Get iPCA_Assertions LAST_PATIENT_BOLUS condNow))
     (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond patient_button_request) condNow →
+    Assert.DSLEq.eq (Get Patient_Bolus_Checker MINIMUM_TIME_BETWEEN_BOLUS condNow) (Get
+    Patient_Bolus_Checker MINIMUM_TIME_BETWEEN_BOLUS (instant (seconds condNow))))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond patient_button_request) condNow →
     Assert.DSLEq.eq (Get iPCA_Assertions PATIENT_BUTTON_REQUEST condNow) trueItem)
     (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Patient_Bolus_Checker MINIMUM_TIME_BETWEEN_BOLUS
     condNow) (GetIn minimum_time_between_bolus itm value condNow)) (Assert.DSLAnd.conj
     (Assert.DSLOr.disj (Assert.DSLEq.eq (Get Patient_Bolus_Checker bolus_allowed condNow) trueItem)
     (Assert.DSLEq.eq (Get Patient_Bolus_Checker bolus_allowed condNow) falseItem))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Patient_Bolus_Checker MINIMUM_TIME_BETWEEN_BOLUS
-    condNow) (Get Patient_Bolus_Checker MINIMUM_TIME_BETWEEN_BOLUS (instant (seconds condNow))))
     (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn minimum_time_between_bolus itm value
     condNow)) (realOf (Get iPCA_Assertions MINIMUM_TIME_BETWEEN_BOLUS condNow))) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (realOf (GetIn vtbi itm value condNow)) (realOf (Get iPCA_Assertions

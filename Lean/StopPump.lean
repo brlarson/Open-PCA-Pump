@@ -163,7 +163,7 @@ structure Path (src : Occurrence) where
 pump's `halt` no earlier (`SFS.eventConnection_delivers`). -/
 theorem Path.delivers {src : Occurrence} (p : Path src) {t : Time} (h : Occurs src t) :
     ∃ u : Time, t ≤ u ∧ Arrives p.toPump.pump u :=
-  eventConnection_delivers (fun t h => p.ap_halt t (p.spc t h)) p.toPump.ha p.toPump.h h
+  eventConnection_delivers (p.spc.trans p.ap_halt) p.toPump.ha p.toPump.h h
 
 variable {ea : AT.Env} {es : SYS.PCA_Function_i.Env}
 

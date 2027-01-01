@@ -87,10 +87,6 @@ package Platform {
     //		us: feature serv.ui_sound -> act.ui_sound;
     //		ui: feature serv.ui_image -> act.ui_image;
     //		ut: feature sense.ui_touch -> serv.ui_touch;
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_ui_ui_image : Forward { in :>> port_item = ui.ui_image.itm; }
-    action forward_ui_ui_sound : Forward { in :>> port_item = ui.ui_sound.itm; }
-    action forward_ui_ui_touch : Forward { in :>> port_item = ui.ui_touch.itm; }
   }
 
   //system implementation Generic_System.xen

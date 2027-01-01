@@ -24,7 +24,7 @@ namespace FL_2.Failure_LED.i
 ```
 From: Failure_LED.i::led1.1
 By: Assignment
-P [144] << (illuminate@now and (exists v~Item that
+P [139] << (illuminate@now and (exists v~Item that
                                   v in I[[illuminate::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
                   not ((illuminate@u and (exists v~Item that
@@ -32,8 +32,8 @@ P [144] << (illuminate@now and (exists v~Item that
                                                 or (stop@u and (exists v~Item that
                                                       v in I[[stop::incomingBuffer::elements,u]]))))
                                                           >>
-S [149] ->
-Q [150] << (I[[illuminate::itm::value,now]] = true implies HW_FAILED())
+S [144] ->
+Q [145] << (I[[illuminate::itm::value,now]] = true implies HW_FAILED())
                and (HW_FAILED() implies I[[illuminate::itm::value,now]] = true) >>
 ``` -/
 theorem «led1.1.1» : holds (cond% << led1_1_1 : illuminate,stop,run~Occurrence :
@@ -68,7 +68,7 @@ theorem «led1.1.1» : holds (cond% << led1_1_1 : illuminate,stop,run~Occurrence
 ```
 From: Failure_LED.i::led2.1
 By: Accept
-P [157] << (stop@now and (exists v~Item that
+P [152] << (stop@now and (exists v~Item that
                             v in I[[stop::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
                   not ((illuminate@u and (exists v~Item that
@@ -76,8 +76,8 @@ P [157] << (stop@now and (exists v~Item that
                                                 or (stop@u and (exists v~Item that
                                                       v in I[[stop::incomingBuffer::elements,u]]))))
                                                           >>
-S [162] ->
-Q [163] << stop@now >>
+S [157] ->
+Q [158] << stop@now >>
 ``` -/
 theorem «led2.1.1» : holds (cond% << led2_1_1 : illuminate,stop,run~Occurrence :
     (((I[[illuminate::itm::value,now]] = true implies (exists t~Instant that t <= now

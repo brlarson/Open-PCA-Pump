@@ -19,75 +19,75 @@ Occurrences Flow_Rate_Checker.i : infusion_flow_rate, upstream_flow_rate, downst
                                   bolus_underinfusion, square_bolus_underinfusion, powerOn,
                                   checking, compare, count, judge, judge_basal, judge_bolus,
                                   judge_square_bolus, no_fault
-EventPort Flow_Rate_Checker.i::basal_overinfusion [2204] << I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]]
+EventPort Flow_Rate_Checker.i::basal_overinfusion [2171] << I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]]
                                                                 = true >>
-EventPort Flow_Rate_Checker.i::bolus_overinfusion [2208] << I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]]
+EventPort Flow_Rate_Checker.i::bolus_overinfusion [2175] << I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]]
                                                                 = true >>
-EventPort Flow_Rate_Checker.i::square_bolus_overinfusion [2212] << I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]]
+EventPort Flow_Rate_Checker.i::square_bolus_overinfusion [2179] << I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]]
                                                                        = true >>
-EventPort Flow_Rate_Checker.i::basal_underinfusion [2216] << I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]]
+EventPort Flow_Rate_Checker.i::basal_underinfusion [2183] << I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]]
                                                                  = true >>
-EventPort Flow_Rate_Checker.i::bolus_underinfusion [2220] << I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]]
+EventPort Flow_Rate_Checker.i::bolus_underinfusion [2187] << I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]]
                                                                  = true >>
-EventPort Flow_Rate_Checker.i::square_bolus_underinfusion [2224] << I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]]
+EventPort Flow_Rate_Checker.i::square_bolus_underinfusion [2191] << I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]]
                                                                         = true >>
-Assume Flow_Rate_Checker.i [2326] << (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+Assume Flow_Rate_Checker.i [2293] << (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                                          iff (I[[Flow_Rate_Checker::last_mode,now]] =
                                          PumpingMode::Basal
                                          and
                                     OVER_FLOW(valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])))
                                          >>
-Assume Flow_Rate_Checker.i [2331] << (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true)
+Assume Flow_Rate_Checker.i [2298] << (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true)
                                          iff (I[[Flow_Rate_Checker::last_mode,now]] =
                                          PumpingMode::Basal
                                          and
                                    UNDER_FLOW(valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])))
                                          >>
-Assume Flow_Rate_Checker.i [2336] << (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
+Assume Flow_Rate_Checker.i [2303] << (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
                                          iff (I[[Flow_Rate_Checker::last_mode,now]] =
                                          PumpingMode::Patient_Bolus
                                          and
                             OVER_FLOW(valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])))
                                          >>
-Assume Flow_Rate_Checker.i [2341] << (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true)
+Assume Flow_Rate_Checker.i [2308] << (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true)
                                          iff (I[[Flow_Rate_Checker::last_mode,now]] =
                                          PumpingMode::Patient_Bolus
                                          and
                            UNDER_FLOW(valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]])))
                                          >>
-Assume Flow_Rate_Checker.i [2346] << (I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
+Assume Flow_Rate_Checker.i [2313] << (I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
                                          iff (I[[Flow_Rate_Checker::last_mode,now]] =
                                          PumpingMode::Clinician_Bolus
                                          and
                           OVER_FLOW(valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])))
                                          >>
-Assume Flow_Rate_Checker.i [2351] << (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
+Assume Flow_Rate_Checker.i [2318] << (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
                                          iff (I[[Flow_Rate_Checker::last_mode,now]] =
                                          PumpingMode::Clinician_Bolus
                                          and
                          UNDER_FLOW(valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]])))
                                          >>
-Assume Flow_Rate_Checker.i [2356] << 0 <= realOf(I[[Flow_Rate_Checker::SETTING,now]]) >>
-Assume Flow_Rate_Checker.i [2261] << I[[Flow_Rate_Checker::MEASURED,now]] =
+Assume Flow_Rate_Checker.i [2323] << 0 <= realOf(I[[Flow_Rate_Checker::SETTING,now]]) >>
+Assume Flow_Rate_Checker.i [2228] << I[[Flow_Rate_Checker::MEASURED,now]] =
                                          I[[downstream_flow_rate::itm::value,now]] >>
-Assume Flow_Rate_Checker.i [2262] << I[[Flow_Rate_Checker::SETTING,now]] =
+Assume Flow_Rate_Checker.i [2229] << I[[Flow_Rate_Checker::SETTING,now]] =
                                          I[[infusion_flow_rate::itm::value,now]] >>
-Assume Flow_Rate_Checker.i [2263] << I[[Flow_Rate_Checker::MODE,now]] =
+Assume Flow_Rate_Checker.i [2230] << I[[Flow_Rate_Checker::MODE,now]] =
                                          I[[pumping_mode::itm::value,now]] >>
-Assume Flow_Rate_Checker.i [2372] << 0 <= I[[Flow_Rate_Checker::num_settled,now]] >>
-Assume Flow_Rate_Checker.i [2373] << 0 <= I[[Flow_Rate_Checker::num_over,now]] >>
-Assume Flow_Rate_Checker.i [2374] << 0 <= I[[Flow_Rate_Checker::num_under,now]] >>
-Assume Flow_Rate_Checker.i [2261] << I[[Flow_Rate_Checker::MEASURED,now]] =
+Assume Flow_Rate_Checker.i [2339] << 0 <= I[[Flow_Rate_Checker::num_settled,now]] >>
+Assume Flow_Rate_Checker.i [2340] << 0 <= I[[Flow_Rate_Checker::num_over,now]] >>
+Assume Flow_Rate_Checker.i [2341] << 0 <= I[[Flow_Rate_Checker::num_under,now]] >>
+Assume Flow_Rate_Checker.i [2228] << I[[Flow_Rate_Checker::MEASURED,now]] =
                                          (I[[Flow_Rate_Checker::MEASURED,now]])^0 >>
-Assume Flow_Rate_Checker.i [2262] << I[[Flow_Rate_Checker::SETTING,now]] =
+Assume Flow_Rate_Checker.i [2229] << I[[Flow_Rate_Checker::SETTING,now]] =
                                          (I[[Flow_Rate_Checker::SETTING,now]])^0 >>
-Assume Flow_Rate_Checker.i [2263] << I[[Flow_Rate_Checker::MODE,now]] =
+Assume Flow_Rate_Checker.i [2230] << I[[Flow_Rate_Checker::MODE,now]] =
                                          (I[[Flow_Rate_Checker::MODE,now]])^0 >>
-Assume Flow_Rate_Checker.i [2190] << realOf(I[[infusion_flow_rate::itm::value,now]]) =
+Assume Flow_Rate_Checker.i [2157] << realOf(I[[infusion_flow_rate::itm::value,now]]) =
                                          (PUMP_RATE())^0 >>
-Assume Flow_Rate_Checker.i [2195] << realOf(I[[downstream_flow_rate::itm::value,now]]) =
+Assume Flow_Rate_Checker.i [2162] << realOf(I[[downstream_flow_rate::itm::value,now]]) =
                                          (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0 >>
-Assume Flow_Rate_Checker.i [2200] << I[[pumping_mode::itm::value,now]] = (PUMPING_MODE())^0 >>
+Assume Flow_Rate_Checker.i [2167] << I[[pumping_mode::itm::value,now]] = (PUMPING_MODE())^0 >>
 Assume Flow_Rate_Checker.i [83] << realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]])
                                        = (1 / 7200000000) >>
 Assume Flow_Rate_Checker.i [86] << realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])
@@ -111,9 +111,9 @@ Assume Flow_Rate_Checker.i [94] << I[[iPCA_Properties::Clinician_Bolus_Flow_Peri
 -- Flow_Rate_Checker.i: Serban's Theorem:  disjunction of execute conditions leaving state compare,
 --   <<M(compare)>> -> <<e1 or e2 or . . . en>>
 Theorem Flow_Rate_Checker.i::compare_serban
-P [2391] << COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
-S [2390] ->
-Q [2425] << ((I[[pumping_mode::itm::value,now]] = I[[Flow_Rate_Checker::last_mode,now]])
+P [2358] << COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+S [2357] ->
+Q [2392] << ((I[[pumping_mode::itm::value,now]] = I[[Flow_Rate_Checker::last_mode,now]])
                 and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
                 realOf(I[[Flow_Rate_Checker::last_setting,now]])))
             or ((not (I[[pumping_mode::itm::value,now]] = I[[Flow_Rate_Checker::last_mode,now]]))
@@ -123,9 +123,9 @@ Q [2425] << ((I[[pumping_mode::itm::value,now]] = I[[Flow_Rate_Checker::last_mod
 -- Flow_Rate_Checker.i: Serban's Theorem:  disjunction of execute conditions leaving state count,
 --   <<M(count)>> -> <<e1 or e2 or . . . en>>
 Theorem Flow_Rate_Checker.i::count_serban
-P [2394] << COUNTS(1) and CURRENT() >>
-S [2393] ->
-Q [2458] << (realOf(I[[downstream_flow_rate::itm::value,now]]) >
+P [2361] << COUNTS(1) and CURRENT() >>
+S [2360] ->
+Q [2425] << (realOf(I[[downstream_flow_rate::itm::value,now]]) >
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) +
                 ((1 / 7200000000) + (realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 0.01)))
             or (realOf(I[[downstream_flow_rate::itm::value,now]]) <
@@ -141,9 +141,9 @@ Q [2458] << (realOf(I[[downstream_flow_rate::itm::value,now]]) >
 -- Flow_Rate_Checker.i: Serban's Theorem:  disjunction of execute conditions leaving state judge,
 --   <<M(judge)>> -> <<e1 or e2 or . . . en>>
 Theorem Flow_Rate_Checker.i::judge_serban
-P [2396] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
-S [2395] ->
-Q [2555] << (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal)
+P [2363] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
+S [2362] ->
+Q [2522] << (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal)
             or (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus)
             or (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus)
             or (((not (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal))
@@ -153,10 +153,10 @@ Q [2555] << (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal)
 -- Flow_Rate_Checker.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   judge_basal, <<M(judge_basal)>> -> <<e1 or e2 or . . . en>>
 Theorem Flow_Rate_Checker.i::judge_basal_serban
-P [2399] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2366] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal >>
-S [2398] ->
-Q [2577] << ((I[[Flow_Rate_Checker::num_over,now]] > 60000 + 1)
+S [2365] ->
+Q [2544] << ((I[[Flow_Rate_Checker::num_over,now]] > 60000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (I[[Flow_Rate_Checker::num_over,now]] > 0))
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) >
@@ -179,10 +179,10 @@ Q [2577] << ((I[[Flow_Rate_Checker::num_over,now]] > 60000 + 1)
 -- Flow_Rate_Checker.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   judge_bolus, <<M(judge_bolus)>> -> <<e1 or e2 or . . . en>>
 Theorem Flow_Rate_Checker.i::judge_bolus_serban
-P [2403] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2370] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus >>
-S [2402] ->
-Q [2615] << ((I[[Flow_Rate_Checker::num_over,now]] > 2000 + 1)
+S [2369] ->
+Q [2582] << ((I[[Flow_Rate_Checker::num_over,now]] > 2000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (I[[Flow_Rate_Checker::num_over,now]] > 0))
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) >
@@ -205,10 +205,10 @@ Q [2615] << ((I[[Flow_Rate_Checker::num_over,now]] > 2000 + 1)
 -- Flow_Rate_Checker.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   judge_square_bolus, <<M(judge_square_bolus)>> -> <<e1 or e2 or . . . en>>
 Theorem Flow_Rate_Checker.i::judge_square_bolus_serban
-P [2407] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2374] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus >>
-S [2406] ->
-Q [2653] << ((I[[Flow_Rate_Checker::num_over,now]] > 12000 + 1)
+S [2373] ->
+Q [2620] << ((I[[Flow_Rate_Checker::num_over,now]] > 12000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (I[[Flow_Rate_Checker::num_over,now]] > 0))
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) >
@@ -234,7 +234,7 @@ Q [2653] << ((I[[Flow_Rate_Checker::num_over,now]] > 12000 + 1)
 
 -- Flow_Rate_Checker.i: <<M(powerOn) and x>> -> <<M(checking)>> for begin: powerOn-[x]->checking{}
 Theorem Flow_Rate_Checker.i::begin
-P [2378] << I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Off
+P [2345] << I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Off
                 and realOf(I[[Flow_Rate_Checker::last_setting,now]]) = 0
                 and valNat(I[[Flow_Rate_Checker::num_settled,now]]) = 1
                 and valNat(I[[Flow_Rate_Checker::num_over,now]]) = 0
@@ -242,13 +242,13 @@ P [2378] << I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Off
                 and (I[[Flow_Rate_Checker::MODE,now]])^0 = PumpingMode::Off
                 and (realOf(I[[Flow_Rate_Checker::SETTING,now]]))^0 = 0
                 and (realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^0 = 0 >>
-S [2416] ->
-Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+S [2383] ->
+Q [2355] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 
 -- Flow_Rate_Checker.i: <<AGED(M(checking)) and x>> -> <<M(compare)>> for each_period:
 --   checking-[x]->compare{}
 Theorem Flow_Rate_Checker.i::each_period
-P [2388] << ((((forall s~Nat are
+P [2355] << ((((forall s~Nat are
                   s < (valNat(I[[Flow_Rate_Checker::num_settled,now]]))
                       implies ((I[[Flow_Rate_Checker::MODE,now]])^(-((s + 0) + 1)) =
                       I[[Flow_Rate_Checker::last_mode,now]]
@@ -367,25 +367,25 @@ P [2388] << ((((forall s~Nat are
             and ElapsedSince(checking,realOf(I[[Flow_Rate_Checker::period_s,now]]),now)
             and (forall u~Instant in birth(checking) ., now are
                    not ElapsedSince(checking,realOf(I[[Flow_Rate_Checker::period_s,u]]),u)) >>
-S [2420] ->
-Q [2391] << COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+S [2387] ->
+Q [2358] << COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 
 -- Flow_Rate_Checker.i: <<M(compare) and x>> -> <<M(count)>> for same: compare-[x]->count{}
 Theorem Flow_Rate_Checker.i::same
-P [2391] << (COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0)
+P [2358] << (COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0)
             and ((I[[pumping_mode::itm::value,now]] = I[[Flow_Rate_Checker::last_mode,now]])
                 and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]))) >>
-S [2425] ->
-Q [2394] << COUNTS(1) and CURRENT() >>
+S [2392] ->
+Q [2361] << COUNTS(1) and CURRENT() >>
 
 -- Flow_Rate_Checker.i: <<M(compare) and x>> A <<M(count)>> for changed: compare-[x]->count{A}
 Theorem Flow_Rate_Checker.i::changed
-P [2391] << (COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0)
+P [2358] << (COUNTS(1) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0)
             and ((not (I[[pumping_mode::itm::value,now]] = I[[Flow_Rate_Checker::last_mode,now]]))
                 or (not (realOf(I[[infusion_flow_rate::itm::value,now]]) =
                 realOf(I[[Flow_Rate_Checker::last_setting,now]])))) >>
-S [2434] first start;
+S [2401] first start;
          then assign num_settled := 0 {
            @Assert{k=AssertKind::post; f="<< CHANGED() and "+
              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) = 0 >>";} }
@@ -406,15 +406,15 @@ S [2434] first start;
              "I[[Flow_Rate_Checker::MODE,now]] = I[[Flow_Rate_Checker::last_mode,now]] >>";} }
          then assign last_setting := infusion_flow_rate.itm.value;
          then done;
-Q [2394] << COUNTS(1) and CURRENT() >>
+Q [2361] << COUNTS(1) and CURRENT() >>
 
 -- Flow_Rate_Checker.i: <<M(count) and x>> A <<M(judge)>> for too_much: count-[x]->judge{A}
 Theorem Flow_Rate_Checker.i::too_much
-P [2394] << (COUNTS(1) and CURRENT())
+P [2361] << (COUNTS(1) and CURRENT())
             and (realOf(I[[downstream_flow_rate::itm::value,now]]) >
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) +
                 ((1 / 7200000000) + (realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 0.01))) >>
-S [2464] first start;
+S [2431] first start;
          then assign num_settled := num_settled + 1 {
            @Assert{k=AssertKind::post; f="<< SETTLED(0) and "+
              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and "+
@@ -433,15 +433,15 @@ S [2464] first start;
              "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])) >>";} }
          then assign num_under := 0;
          then done;
-Q [2396] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
+Q [2363] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
 
 -- Flow_Rate_Checker.i: <<M(count) and x>> A <<M(judge)>> for too_little: count-[x]->judge{A}
 Theorem Flow_Rate_Checker.i::too_little
-P [2394] << (COUNTS(1) and CURRENT())
+P [2361] << (COUNTS(1) and CURRENT())
             and (realOf(I[[downstream_flow_rate::itm::value,now]]) <
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) -
                 ((1 / 7200000000) + (realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 0.01))) >>
-S [2492] first start;
+S [2459] first start;
          then assign num_settled := num_settled + 1 {
            @Assert{k=AssertKind::post; f="<< SETTLED(0) and "+
              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and "+
@@ -460,18 +460,18 @@ S [2492] first start;
              "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]])) >>";} }
          then assign num_under := num_under + 1;
          then done;
-Q [2396] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
+Q [2363] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
 
 -- Flow_Rate_Checker.i: <<M(count) and x>> A <<M(judge)>> for in_tolerance: count-[x]->judge{A}
 Theorem Flow_Rate_Checker.i::in_tolerance
-P [2394] << (COUNTS(1) and CURRENT())
+P [2361] << (COUNTS(1) and CURRENT())
             and ((realOf(I[[downstream_flow_rate::itm::value,now]]) <=
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) +
                 ((1 / 7200000000) + (realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 0.01)))
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) >=
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) -
                 ((1 / 7200000000) + (realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 0.01)))) >>
-S [2523] first start;
+S [2490] first start;
          then assign num_settled := num_settled + 1 {
            @Assert{k=AssertKind::post; f="<< SETTLED(0) and "+
              "valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() and OVERS(1) and "+
@@ -500,78 +500,78 @@ S [2523] first start;
              "realOf(I[[iPCA_Properties::Measured_Drug_Flow_Rate_Tolerance,now]]))) >>";} }
          then assign num_under := 0;
          then done;
-Q [2396] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
+Q [2363] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT() >>
 
 -- Flow_Rate_Checker.i: <<M(judge) and x>> -> <<M(judge_basal)>> for is_basal:
 --   judge-[x]->judge_basal{}
 Theorem Flow_Rate_Checker.i::is_basal
-P [2396] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
+P [2363] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
             and (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal) >>
-S [2555] ->
-Q [2399] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+S [2522] ->
+Q [2366] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal >>
 
 -- Flow_Rate_Checker.i: <<M(judge) and x>> -> <<M(judge_bolus)>> for is_bolus:
 --   judge-[x]->judge_bolus{}
 Theorem Flow_Rate_Checker.i::is_bolus
-P [2396] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
+P [2363] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
             and (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus) >>
-S [2560] ->
-Q [2403] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+S [2527] ->
+Q [2370] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus >>
 
 -- Flow_Rate_Checker.i: <<M(judge) and x>> -> <<M(judge_square_bolus)>> for is_square_bolus:
 --   judge-[x]->judge_square_bolus{}
 Theorem Flow_Rate_Checker.i::is_square_bolus
-P [2396] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
+P [2363] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
             and (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus) >>
-S [2565] ->
-Q [2407] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+S [2532] ->
+Q [2374] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus >>
 
 -- Flow_Rate_Checker.i: <<M(judge) and x>> -> <<M(no_fault)>> for unchecked: judge-[x]->no_fault{}
 Theorem Flow_Rate_Checker.i::unchecked
-P [2396] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
+P [2363] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT())
             and (((not (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal))
                 and (not (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus)))
                 and (not (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus))) >>
-S [2570] ->
-Q [2411] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
+S [2537] ->
+Q [2378] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
 
 -- Flow_Rate_Checker.i: <<M(judge_basal) and x>> A <<M(checking)>> for basal_over:
 --   judge_basal-[x]->checking{A}
 Theorem Flow_Rate_Checker.i::basal_over
-P [2399] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2366] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal)
             and ((I[[Flow_Rate_Checker::num_over,now]] > 60000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (I[[Flow_Rate_Checker::num_over,now]] > 0))
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) >
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 2))) >>
-S [2583] first start;
+S [2550] first start;
          then send new AadlEvent() via basal_overinfusion;
          then done;
-Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+Q [2355] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 
 -- Flow_Rate_Checker.i: <<M(judge_basal) and x>> A <<M(checking)>> for basal_under:
 --   judge_basal-[x]->checking{A}
 Theorem Flow_Rate_Checker.i::basal_under
-P [2399] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2366] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal)
             and ((I[[Flow_Rate_Checker::num_under,now]] > 60000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) - (1 / 36000000000) <= 0))
                 and (realOf(I[[Flow_Rate_Checker::last_setting,now]]) - ((1 / 36000000000) * 2) >
                 0))) >>
-S [2597] first start;
+S [2564] first start;
          then send new AadlEvent() via basal_underinfusion;
          then done;
-Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+Q [2355] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 
 -- Flow_Rate_Checker.i: <<M(judge_basal) and x>> -> <<M(no_fault)>> for basal_well:
 --   judge_basal-[x]->no_fault{}
 Theorem Flow_Rate_Checker.i::basal_well
-P [2399] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2366] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal)
             and (((I[[Flow_Rate_Checker::num_over,now]] <= 60000 + 1)
                 and (I[[Flow_Rate_Checker::num_under,now]] <= 60000 + 1))
@@ -582,43 +582,43 @@ P [2399] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 a
                 and ((realOf(I[[downstream_flow_rate::itm::value,now]]) - (1 / 36000000000) > 0)
                 or (realOf(I[[Flow_Rate_Checker::last_setting,now]]) - ((1 / 36000000000) * 2) <=
                 0))))) >>
-S [2603] ->
-Q [2411] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
+S [2570] ->
+Q [2378] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
 
 -- Flow_Rate_Checker.i: <<M(judge_bolus) and x>> A <<M(checking)>> for bolus_over:
 --   judge_bolus-[x]->checking{A}
 Theorem Flow_Rate_Checker.i::bolus_over
-P [2403] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2370] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus)
             and ((I[[Flow_Rate_Checker::num_over,now]] > 2000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (I[[Flow_Rate_Checker::num_over,now]] > 0))
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) >
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 2))) >>
-S [2621] first start;
+S [2588] first start;
          then send new AadlEvent() via bolus_overinfusion;
          then done;
-Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+Q [2355] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 
 -- Flow_Rate_Checker.i: <<M(judge_bolus) and x>> A <<M(checking)>> for bolus_under:
 --   judge_bolus-[x]->checking{A}
 Theorem Flow_Rate_Checker.i::bolus_under
-P [2403] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2370] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus)
             and ((I[[Flow_Rate_Checker::num_under,now]] > 2000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) - (1 / 36000000000) <= 0))
                 and (realOf(I[[Flow_Rate_Checker::last_setting,now]]) - ((1 / 36000000000) * 2) >
                 0))) >>
-S [2635] first start;
+S [2602] first start;
          then send new AadlEvent() via bolus_underinfusion;
          then done;
-Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+Q [2355] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 
 -- Flow_Rate_Checker.i: <<M(judge_bolus) and x>> -> <<M(no_fault)>> for bolus_well:
 --   judge_bolus-[x]->no_fault{}
 Theorem Flow_Rate_Checker.i::bolus_well
-P [2403] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2370] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus)
             and (((I[[Flow_Rate_Checker::num_over,now]] <= 2000 + 1)
                 and (I[[Flow_Rate_Checker::num_under,now]] <= 2000 + 1))
@@ -629,43 +629,43 @@ P [2403] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 a
                 and ((realOf(I[[downstream_flow_rate::itm::value,now]]) - (1 / 36000000000) > 0)
                 or (realOf(I[[Flow_Rate_Checker::last_setting,now]]) - ((1 / 36000000000) * 2) <=
                 0))))) >>
-S [2641] ->
-Q [2411] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
+S [2608] ->
+Q [2378] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
 
 -- Flow_Rate_Checker.i: <<M(judge_square_bolus) and x>> A <<M(checking)>> for square_bolus_over:
 --   judge_square_bolus-[x]->checking{A}
 Theorem Flow_Rate_Checker.i::square_bolus_over
-P [2407] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2374] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus)
             and ((I[[Flow_Rate_Checker::num_over,now]] > 12000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (I[[Flow_Rate_Checker::num_over,now]] > 0))
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) >
                 realOf(I[[Flow_Rate_Checker::last_setting,now]]) * 2))) >>
-S [2659] first start;
+S [2626] first start;
          then send new AadlEvent() via square_bolus_overinfusion;
          then done;
-Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+Q [2355] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 
 -- Flow_Rate_Checker.i: <<M(judge_square_bolus) and x>> A <<M(checking)>> for square_bolus_under:
 --   judge_square_bolus-[x]->checking{A}
 Theorem Flow_Rate_Checker.i::square_bolus_under
-P [2407] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2374] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus)
             and ((I[[Flow_Rate_Checker::num_under,now]] > 12000 + 1)
                 or (((I[[Flow_Rate_Checker::num_settled,now]] > 200)
                 and (realOf(I[[downstream_flow_rate::itm::value,now]]) - (1 / 36000000000) <= 0))
                 and (realOf(I[[Flow_Rate_Checker::last_setting,now]]) - ((1 / 36000000000) * 2) >
                 0))) >>
-S [2673] first start;
+S [2640] first start;
          then send new AadlEvent() via square_bolus_underinfusion;
          then done;
-Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+Q [2355] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 
 -- Flow_Rate_Checker.i: <<M(judge_square_bolus) and x>> -> <<M(no_fault)>> for square_bolus_well:
 --   judge_square_bolus-[x]->no_fault{}
 Theorem Flow_Rate_Checker.i::square_bolus_well
-P [2407] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
+P [2374] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and CURRENT()
                 and I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus)
             and (((I[[Flow_Rate_Checker::num_over,now]] <= 12000 + 1)
                 and (I[[Flow_Rate_Checker::num_under,now]] <= 12000 + 1))
@@ -676,36 +676,36 @@ P [2407] << (COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 a
                 and ((realOf(I[[downstream_flow_rate::itm::value,now]]) - (1 / 36000000000) > 0)
                 or (realOf(I[[Flow_Rate_Checker::last_setting,now]]) - ((1 / 36000000000) * 2) <=
                 0))))) >>
-S [2679] ->
-Q [2411] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
+S [2646] ->
+Q [2378] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
 
 -- Flow_Rate_Checker.i: <<M(no_fault) and x>> -> <<M(checking)>> for checked:
 --   no_fault-[x]->checking{}
 Theorem Flow_Rate_Checker.i::checked
-P [2411] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
-S [2691] ->
-Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
+P [2378] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 and NO_FAULT() >>
+S [2658] ->
+Q [2355] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
 
 -- Labelled assertions
 
 -- infusion_flow_rateValue:  on Flow_Rate_Checker::infusion_flow_rate, for Flow_Rate_Checker.i, value
-[2190] << infusion_flow_rateValue : := PUMP_RATE() >>
+[2157] << infusion_flow_rateValue : := PUMP_RATE() >>
 
 -- downstream_flow_rateValue:  on Flow_Rate_Checker::downstream_flow_rate, for Flow_Rate_Checker.i, value
-[2195] << downstream_flow_rateValue : := realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
+[2162] << downstream_flow_rateValue : := realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
 
 -- pumping_modeValue:  on Flow_Rate_Checker::pumping_mode, for Flow_Rate_Checker.i, value
-[2200] << pumping_modeValue : := PUMPING_MODE() >>
+[2167] << pumping_modeValue : := PUMPING_MODE() >>
 
 -- SAME:  on Flow_Rate_Checker.i
-[2265] << SAME : k,d~Nat : forall s~Nat are
+[2232] << SAME : k,d~Nat : forall s~Nat are
                              s < k implies ((I[[Flow_Rate_Checker::MODE,now]])^(-(s + d)) =
                                  I[[Flow_Rate_Checker::last_mode,now]]
                                  and (realOf(I[[Flow_Rate_Checker::SETTING,now]]))^(-(s + d)) =
                                  realOf(I[[Flow_Rate_Checker::last_setting,now]])) >>
 
 -- OVER:  on Flow_Rate_Checker.i
-[2270] << OVER : k,d~Nat : SAME(k, d) and (forall s~Nat are
+[2237] << OVER : k,d~Nat : SAME(k, d) and (forall s~Nat are
                                              s < k
                                                  implies
                                                  (realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^(-(s
@@ -717,7 +717,7 @@ Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
                                                  >>
 
 -- UNDER:  on Flow_Rate_Checker.i
-[2277] << UNDER : k,d~Nat : SAME(k, d) and (forall s~Nat are
+[2244] << UNDER : k,d~Nat : SAME(k, d) and (forall s~Nat are
                                               s < k
                                                   implies
                                                  (realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^(-(s
@@ -729,37 +729,37 @@ Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
                                                   >>
 
 -- SETTLED:  on Flow_Rate_Checker.i
-[2284] << SETTLED : d~Nat : SAME(valNat(I[[Flow_Rate_Checker::num_settled,now]]), d)
+[2251] << SETTLED : d~Nat : SAME(valNat(I[[Flow_Rate_Checker::num_settled,now]]), d)
               and (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Off
               or not SAME(valNat(I[[Flow_Rate_Checker::num_settled,now]]) + 1, d)) >>
 
 -- OVERS:  on Flow_Rate_Checker.i
-[2290] << OVERS : d~Nat : OVER(valNat(I[[Flow_Rate_Checker::num_over,now]]), d)
+[2257] << OVERS : d~Nat : OVER(valNat(I[[Flow_Rate_Checker::num_over,now]]), d)
               and not OVER(valNat(I[[Flow_Rate_Checker::num_over,now]]) + 1, d) >>
 
 -- UNDERS:  on Flow_Rate_Checker.i
-[2293] << UNDERS : d~Nat : UNDER(valNat(I[[Flow_Rate_Checker::num_under,now]]), d)
+[2260] << UNDERS : d~Nat : UNDER(valNat(I[[Flow_Rate_Checker::num_under,now]]), d)
               and not UNDER(valNat(I[[Flow_Rate_Checker::num_under,now]]) + 1, d) >>
 
 -- COUNTS:  on Flow_Rate_Checker.i
-[2297] << COUNTS : d~Nat : SETTLED(d) and OVERS(d) and UNDERS(d) >>
+[2264] << COUNTS : d~Nat : SETTLED(d) and OVERS(d) and UNDERS(d) >>
 
 -- CURRENT:  on Flow_Rate_Checker.i
-[2299] << CURRENT : : I[[Flow_Rate_Checker::MODE,now]] = I[[Flow_Rate_Checker::last_mode,now]]
+[2266] << CURRENT : : I[[Flow_Rate_Checker::MODE,now]] = I[[Flow_Rate_Checker::last_mode,now]]
               and realOf(I[[Flow_Rate_Checker::SETTING,now]]) =
               realOf(I[[Flow_Rate_Checker::last_setting,now]]) >>
 
 -- CHANGED:  on Flow_Rate_Checker.i
-[2303] << CHANGED : : not ((I[[Flow_Rate_Checker::MODE,now]])^(-1) =
+[2270] << CHANGED : : not ((I[[Flow_Rate_Checker::MODE,now]])^(-1) =
               I[[Flow_Rate_Checker::MODE,now]] and
               (realOf(I[[Flow_Rate_Checker::SETTING,now]]))^(-1) =
               realOf(I[[Flow_Rate_Checker::SETTING,now]])) >>
 
 -- STEADY:  on Flow_Rate_Checker.i
-[2307] << STEADY : : SAME(valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1, 0) >>
+[2274] << STEADY : : SAME(valNat(I[[iPCA_Properties::Flow_Settling_Periods,now]]) + 1, 0) >>
 
 -- OVER_FLOW:  on Flow_Rate_Checker.i
-[2310] << OVER_FLOW : n~Nat : OVER(n + 2, 0) or (STEADY()
+[2277] << OVER_FLOW : n~Nat : OVER(n + 2, 0) or (STEADY()
               and (realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^0 >
               realOf(I[[Flow_Rate_Checker::last_setting,now]]) +
               (realOf(I[[iPCA_Properties::Commanded_Drug_Flow_Rate_Tolerance,now]]) +
@@ -770,47 +770,47 @@ Q [2388] << COUNTS(0) and valNat(I[[Flow_Rate_Checker::num_settled,now]]) > 0 >>
               valNat(I[[iPCA_Properties::Free_Flow_Factor,now]])) >>
 
 -- UNDER_FLOW:  on Flow_Rate_Checker.i
-[2320] << UNDER_FLOW : n~Nat : UNDER(n + 2, 0) or (STEADY()
+[2287] << UNDER_FLOW : n~Nat : UNDER(n + 2, 0) or (STEADY()
               and (realOf(I[[Flow_Rate_Checker::MEASURED,now]]))^0 <=
               realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]])
               and realOf(I[[Flow_Rate_Checker::last_setting,now]]) >
               realOf(I[[iPCA_Properties::Least_Measured_Flow_Rate,now]]) * 2) >>
 
 -- BASAL_OVER:  on Flow_Rate_Checker.i, assume
-[2326] << BASAL_OVER : : (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+[2293] << BASAL_OVER : : (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
               iff (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal
               and OVER_FLOW(valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]]))) >>
 
 -- BASAL_UNDER:  on Flow_Rate_Checker.i, assume
-[2331] << BASAL_UNDER : : (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true)
+[2298] << BASAL_UNDER : : (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true)
               iff (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Basal
               and UNDER_FLOW(valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]]))) >>
 
 -- BOLUS_OVER:  on Flow_Rate_Checker.i, assume
-[2336] << BOLUS_OVER : : (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
+[2303] << BOLUS_OVER : : (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
               iff (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus
               and OVER_FLOW(valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))) >>
 
 -- BOLUS_UNDER:  on Flow_Rate_Checker.i, assume
-[2341] << BOLUS_UNDER : : (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true)
+[2308] << BOLUS_UNDER : : (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true)
               iff (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Patient_Bolus
               and UNDER_FLOW(valNat(I[[iPCA_Properties::Patient_Bolus_Flow_Periods,now]]))) >>
 
 -- SQUARE_OVER:  on Flow_Rate_Checker.i, assume
-[2346] << SQUARE_OVER : : (I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
+[2313] << SQUARE_OVER : : (I[[iPCA_Assertions::SQUARE_OVER_INFUSION,now]] = true)
               iff (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus
               and OVER_FLOW(valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))) >>
 
 -- SQUARE_UNDER:  on Flow_Rate_Checker.i, assume
-[2351] << SQUARE_UNDER : : (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
+[2318] << SQUARE_UNDER : : (I[[iPCA_Assertions::SQUARE_UNDER_INFUSION,now]] = true)
               iff (I[[Flow_Rate_Checker::last_mode,now]] = PumpingMode::Clinician_Bolus
               and UNDER_FLOW(valNat(I[[iPCA_Properties::Clinician_Bolus_Flow_Periods,now]]))) >>
 
 -- FORWARD:  on Flow_Rate_Checker.i, assume
-[2356] << FORWARD : : 0 <= realOf(I[[Flow_Rate_Checker::SETTING,now]]) >>
+[2323] << FORWARD : : 0 <= realOf(I[[Flow_Rate_Checker::SETTING,now]]) >>
 
 -- NO_FAULT:  on Flow_Rate_Checker.i
-[2359] << NO_FAULT : : not (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+[2326] << NO_FAULT : : not (I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
               and not (I[[iPCA_Assertions::BASAL_UNDER_INFUSION,now]] = true)
               and not (I[[iPCA_Assertions::BOLUS_OVER_INFUSION,now]] = true)
               and not (I[[iPCA_Assertions::BOLUS_UNDER_INFUSION,now]] = true)

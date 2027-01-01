@@ -80,30 +80,24 @@ package iPCA_Power {
     interface psv : DataConnection connect vcc.power_voltage to pwr.Power_Voltage;
     //annex EMV2 (error model, 15 lines) omitted:  AADL++ has no error model annex
     //end of EMV2
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_to_operation_Remaining_Battery_Time : Forward {
-      in :>> port_item = to_operation.Remaining_Battery_Time.itm;
-    }
-    action forward_to_operation_Using_Battery_Power : Forward {
-      in :>> port_item = to_operation.Using_Battery_Power.itm;
-    }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
     action forward_to_operation_low_battery_warning : Forward {
-      in :>> port_item = to_operation.low_battery_warning.itm;
+      in :>> port_item = to_operation.low_battery_warning;
     }
     action forward_to_safety_defective_btty : Forward {
-      in :>> port_item = to_safety.defective_btty.itm;
+      in :>> port_item = to_safety.defective_btty;
     }
     action forward_to_safety_low_battery_warning : Forward {
-      in :>> port_item = to_safety.low_battery_warning.itm;
+      in :>> port_item = to_safety.low_battery_warning;
     }
-    action forward_to_safety_voltage_oor : Forward { in :>> port_item = to_safety.voltage_oor.itm; }
+    action forward_to_safety_voltage_oor : Forward { in :>> port_item = to_safety.voltage_oor; }
     action forward_to_safety_supply_failure : Forward {
-      in :>> port_item = to_safety.supply_failure.itm;
+      in :>> port_item = to_safety.supply_failure;
     }
     action forward_to_safety_battery_backup : Forward {
-      in :>> port_item = to_safety.battery_backup.itm;
+      in :>> port_item = to_safety.battery_backup;
     }
-    action forward_to_safety_no_power : Forward { in :>> port_item = to_safety.no_power.itm; }
+    action forward_to_safety_no_power : Forward { in :>> port_item = to_safety.no_power; }
   }
 
   //this represents the physical battery, it has voltage and current outputs that really are
@@ -241,7 +235,7 @@ package iPCA_Power {
       state run : CompleteState;
       state done_ : FinalState;  /* never used */
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition bbc0 : Transition
         first powerOn

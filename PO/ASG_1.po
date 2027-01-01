@@ -3,16 +3,16 @@
 Occurrences Alarm_Signal_Thread.i : cp_inactivation, network_inactivation, network_lost,
                                     stop_button_pressed, alarm_signals, powerOn, sounding, paused,
                                     silenced, chosen, lost_paused, lost_silenced
-EventPort Alarm_Signal_Thread.i::alarm_signals [1639]
-Assume Alarm_Signal_Thread.i [1645] << I[[Alarm_Signal_Thread::by_network,now]] = true
+EventPort Alarm_Signal_Thread.i::alarm_signals [1606]
+Assume Alarm_Signal_Thread.i [1612] << I[[Alarm_Signal_Thread::by_network,now]] = true
                                            or I[[Alarm_Signal_Thread::by_network,now]] = false >>
 
 -- Alarm_Signal_Thread.i: Serban's Theorem:  disjunction of execute conditions leaving state chosen,
 --   <<M(chosen)>> -> <<e1 or e2 or . . . en>>
 Theorem Alarm_Signal_Thread.i::chosen_serban
-P [1662] << true >>
-S [1662] ->
-Q [1779] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
+P [1629] << true >>
+S [1629] ->
+Q [1746] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
             or ((I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused)
                 or (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused))
             or (((not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
@@ -23,51 +23,51 @@ Q [1779] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
 -- Alarm_Signal_Thread.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   lost_paused, <<M(lost_paused)>> -> <<e1 or e2 or . . . en>>
 Theorem Alarm_Signal_Thread.i::lost_paused_serban
-P [1664] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1631] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
-S [1663] ->
-Q [1898] << (I[[Alarm_Signal_Thread::by_network,now]] = true)
+S [1630] ->
+Q [1865] << (I[[Alarm_Signal_Thread::by_network,now]] = true)
             or (not (I[[Alarm_Signal_Thread::by_network,now]] = true)) >>
 
 -- Alarm_Signal_Thread.i: Serban's Theorem:  disjunction of execute conditions leaving state
 --   lost_silenced, <<M(lost_silenced)>> -> <<e1 or e2 or . . . en>>
 Theorem Alarm_Signal_Thread.i::lost_silenced_serban
-P [1668] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
-S [1667] ->
-Q [1933] << (I[[Alarm_Signal_Thread::by_network,now]] = true)
+P [1635] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+S [1634] ->
+Q [1900] << (I[[Alarm_Signal_Thread::by_network,now]] = true)
             or (not (I[[Alarm_Signal_Thread::by_network,now]] = true)) >>
 
 -- Alarm_Signal_Thread.i: <<P>> S1 <<Q1>> in sequential composition for go
 Theorem Alarm_Signal_Thread.i::go.1
 From: Alarm_Signal_Thread.i::go
 By: reduce succession
-P [1673] << true >>
-S [1677] assign choice := iPCA_Types::AlarmInactivation::On
-Q [1678] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+P [1640] << true >>
+S [1644] assign choice := iPCA_Types::AlarmInactivation::On
+Q [1645] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for go
 Theorem Alarm_Signal_Thread.i::go.2
 From: Alarm_Signal_Thread.i::go
 By: reduce succession
-P [1678] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1680] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
-Q [1681] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1645] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1647] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
+Q [1648] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for go
 Theorem Alarm_Signal_Thread.i::go.3
 From: Alarm_Signal_Thread.i::go
 By: reduce succession
-P [1681] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1648] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
-S [1684] send alarm_signals.itm via alarm_signals
-Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1651] send alarm_signals.itm via alarm_signals
+Q [1620] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<P>> S1 <<Q1>> in sequential composition for cp_sounding
 Theorem Alarm_Signal_Thread.i::cp_sounding.1
 From: Alarm_Signal_Thread.i::cp_sounding
 By: reduce succession
-P [1653] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
+P [1620] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
             and (cp_inactivation@now and (exists v~Item that
                                             v in
                                                 I[[cp_inactivation::incomingBuffer::elements,now]]))
@@ -81,30 +81,30 @@ P [1653] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
                                                             v in
                                            I[[network_inactivation::incomingBuffer::elements,u]]))))
                                                                 >>
-S [1694] accept AadlEvent via cp_inactivation
-Q [1695] << cp_inactivation@now >>
+S [1661] accept AadlEvent via cp_inactivation
+Q [1662] << cp_inactivation@now >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for cp_sounding
 Theorem Alarm_Signal_Thread.i::cp_sounding.2
 From: Alarm_Signal_Thread.i::cp_sounding
 By: reduce succession
-P [1695] << cp_inactivation@now >>
-S [1696] assign choice := cp_inactivation.itm.value
-Q [1697] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
+P [1662] << cp_inactivation@now >>
+S [1663] assign choice := cp_inactivation.itm.value
+Q [1664] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
 
 -- Alarm_Signal_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for cp_sounding
 Theorem Alarm_Signal_Thread.i::cp_sounding.3
 From: Alarm_Signal_Thread.i::cp_sounding
 By: reduce succession
-P [1697] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
-S [1699] assign by_network := false
-Q [1662] << true >>
+P [1664] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
+S [1666] assign by_network := false
+Q [1629] << true >>
 
 -- Alarm_Signal_Thread.i: <<P>> S1 <<Q1>> in sequential composition for net_sounding
 Theorem Alarm_Signal_Thread.i::net_sounding.1
 From: Alarm_Signal_Thread.i::net_sounding
 By: reduce succession
-P [1653] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
+P [1620] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
             and (network_inactivation@now and (exists v~Item that
                                                  v in
                                            I[[network_inactivation::incomingBuffer::elements,now]]))
@@ -118,30 +118,30 @@ P [1653] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On)
                                                             v in
                                            I[[network_inactivation::incomingBuffer::elements,u]]))))
                                                                 >>
-S [1709] accept AadlEvent via network_inactivation
-Q [1710] << network_inactivation@now >>
+S [1676] accept AadlEvent via network_inactivation
+Q [1677] << network_inactivation@now >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for net_sounding
 Theorem Alarm_Signal_Thread.i::net_sounding.2
 From: Alarm_Signal_Thread.i::net_sounding
 By: reduce succession
-P [1710] << network_inactivation@now >>
-S [1711] assign choice := network_inactivation.itm.value
-Q [1712] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
+P [1677] << network_inactivation@now >>
+S [1678] assign choice := network_inactivation.itm.value
+Q [1679] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
 
 -- Alarm_Signal_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for net_sounding
 Theorem Alarm_Signal_Thread.i::net_sounding.3
 From: Alarm_Signal_Thread.i::net_sounding
 By: reduce succession
-P [1712] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
-S [1714] assign by_network := true
-Q [1662] << true >>
+P [1679] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
+S [1681] assign by_network := true
+Q [1629] << true >>
 
 -- Alarm_Signal_Thread.i: <<P>> S1 <<Q1>> in sequential composition for cp_paused
 Theorem Alarm_Signal_Thread.i::cp_paused.1
 From: Alarm_Signal_Thread.i::cp_paused
 By: reduce succession
-P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1623] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (cp_inactivation@now and (exists v~Item that
                                             v in
@@ -167,30 +167,30 @@ P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1724] accept AadlEvent via cp_inactivation
-Q [1725] << cp_inactivation@now >>
+S [1691] accept AadlEvent via cp_inactivation
+Q [1692] << cp_inactivation@now >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for cp_paused
 Theorem Alarm_Signal_Thread.i::cp_paused.2
 From: Alarm_Signal_Thread.i::cp_paused
 By: reduce succession
-P [1725] << cp_inactivation@now >>
-S [1726] assign choice := cp_inactivation.itm.value
-Q [1727] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
+P [1692] << cp_inactivation@now >>
+S [1693] assign choice := cp_inactivation.itm.value
+Q [1694] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
 
 -- Alarm_Signal_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for cp_paused
 Theorem Alarm_Signal_Thread.i::cp_paused.3
 From: Alarm_Signal_Thread.i::cp_paused
 By: reduce succession
-P [1727] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
-S [1729] assign by_network := false
-Q [1662] << true >>
+P [1694] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
+S [1696] assign by_network := false
+Q [1629] << true >>
 
 -- Alarm_Signal_Thread.i: <<P>> S1 <<Q1>> in sequential composition for net_paused
 Theorem Alarm_Signal_Thread.i::net_paused.1
 From: Alarm_Signal_Thread.i::net_paused
 By: reduce succession
-P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1623] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (network_inactivation@now and (exists v~Item that
                                                  v in
@@ -216,30 +216,30 @@ P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1739] accept AadlEvent via network_inactivation
-Q [1740] << network_inactivation@now >>
+S [1706] accept AadlEvent via network_inactivation
+Q [1707] << network_inactivation@now >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for net_paused
 Theorem Alarm_Signal_Thread.i::net_paused.2
 From: Alarm_Signal_Thread.i::net_paused
 By: reduce succession
-P [1740] << network_inactivation@now >>
-S [1741] assign choice := network_inactivation.itm.value
-Q [1742] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
+P [1707] << network_inactivation@now >>
+S [1708] assign choice := network_inactivation.itm.value
+Q [1709] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
 
 -- Alarm_Signal_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for net_paused
 Theorem Alarm_Signal_Thread.i::net_paused.3
 From: Alarm_Signal_Thread.i::net_paused
 By: reduce succession
-P [1742] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
-S [1744] assign by_network := true
-Q [1662] << true >>
+P [1709] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
+S [1711] assign by_network := true
+Q [1629] << true >>
 
 -- Alarm_Signal_Thread.i: <<P>> S1 <<Q1>> in sequential composition for cp_silenced
 Theorem Alarm_Signal_Thread.i::cp_silenced.1
 From: Alarm_Signal_Thread.i::cp_silenced
 By: reduce succession
-P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1627] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (cp_inactivation@now and (exists v~Item that
                                             v in
                                                 I[[cp_inactivation::incomingBuffer::elements,now]]))
@@ -263,30 +263,30 @@ P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1754] accept AadlEvent via cp_inactivation
-Q [1755] << cp_inactivation@now >>
+S [1721] accept AadlEvent via cp_inactivation
+Q [1722] << cp_inactivation@now >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for cp_silenced
 Theorem Alarm_Signal_Thread.i::cp_silenced.2
 From: Alarm_Signal_Thread.i::cp_silenced
 By: reduce succession
-P [1755] << cp_inactivation@now >>
-S [1756] assign choice := cp_inactivation.itm.value
-Q [1757] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
+P [1722] << cp_inactivation@now >>
+S [1723] assign choice := cp_inactivation.itm.value
+Q [1724] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
 
 -- Alarm_Signal_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for cp_silenced
 Theorem Alarm_Signal_Thread.i::cp_silenced.3
 From: Alarm_Signal_Thread.i::cp_silenced
 By: reduce succession
-P [1757] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
-S [1759] assign by_network := false
-Q [1662] << true >>
+P [1724] << I[[Alarm_Signal_Thread::choice,now]] = I[[cp_inactivation::itm::value,now]] >>
+S [1726] assign by_network := false
+Q [1629] << true >>
 
 -- Alarm_Signal_Thread.i: <<P>> S1 <<Q1>> in sequential composition for net_silenced
 Theorem Alarm_Signal_Thread.i::net_silenced.1
 From: Alarm_Signal_Thread.i::net_silenced
 By: reduce succession
-P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1627] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (network_inactivation@now and (exists v~Item that
                                                  v in
                                            I[[network_inactivation::incomingBuffer::elements,now]]))
@@ -310,24 +310,24 @@ P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1769] accept AadlEvent via network_inactivation
-Q [1770] << network_inactivation@now >>
+S [1736] accept AadlEvent via network_inactivation
+Q [1737] << network_inactivation@now >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for net_silenced
 Theorem Alarm_Signal_Thread.i::net_silenced.2
 From: Alarm_Signal_Thread.i::net_silenced
 By: reduce succession
-P [1770] << network_inactivation@now >>
-S [1771] assign choice := network_inactivation.itm.value
-Q [1772] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
+P [1737] << network_inactivation@now >>
+S [1738] assign choice := network_inactivation.itm.value
+Q [1739] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
 
 -- Alarm_Signal_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for net_silenced
 Theorem Alarm_Signal_Thread.i::net_silenced.3
 From: Alarm_Signal_Thread.i::net_silenced
 By: reduce succession
-P [1772] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
-S [1774] assign by_network := true
-Q [1662] << true >>
+P [1739] << I[[Alarm_Signal_Thread::choice,now]] = I[[network_inactivation::itm::value,now]] >>
+S [1741] assign by_network := true
+Q [1629] << true >>
 
 -- Alarm_Signal_Thread.i: <<P>> -> <<P1>> in sequential composition for turn_on
 --   trivially true:  P is P1
@@ -336,80 +336,80 @@ Q [1662] << true >>
 Theorem Alarm_Signal_Thread.i::turn_on.1
 From: Alarm_Signal_Thread.i::turn_on
 By: reduce succession
-P [1785] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1784] assign alarm_signals.itm.value := choice
-Q [1787] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+P [1752] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1751] assign alarm_signals.itm.value := choice
+Q [1754] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> S2 <<Q>> in sequential composition for turn_on
 Theorem Alarm_Signal_Thread.i::turn_on.2
 From: Alarm_Signal_Thread.i::turn_on
 By: reduce succession
-P [1787] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1789] send alarm_signals.itm via alarm_signals
-Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+P [1754] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1756] send alarm_signals.itm via alarm_signals
+Q [1620] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<P>> -> <<P1>> in sequential composition for pause
 Theorem Alarm_Signal_Thread.i::pause.1
 From: Alarm_Signal_Thread.i::pause
 By: reduce succession
-P [1794] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused)
+P [1761] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused)
                 or (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused) >>
-S [1800] ->
-Q [1801] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+S [1767] ->
+Q [1768] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
 
 -- Alarm_Signal_Thread.i: <<P1>> S1 <<Q1>> in sequential composition for pause
 Theorem Alarm_Signal_Thread.i::pause.2
 From: Alarm_Signal_Thread.i::pause
 By: reduce succession
-P [1801] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1768] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
-S [1800] assign alarm_signals.itm.value := choice
-Q [1804] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+S [1767] assign alarm_signals.itm.value := choice
+Q [1771] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> S2 <<Q>> in sequential composition for pause
 Theorem Alarm_Signal_Thread.i::pause.3
 From: Alarm_Signal_Thread.i::pause
 By: reduce succession
-P [1804] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1771] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
-S [1807] send alarm_signals.itm via alarm_signals
-Q [1656] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+S [1774] send alarm_signals.itm via alarm_signals
+Q [1623] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
 
 -- Alarm_Signal_Thread.i: <<P>> -> <<P1>> in sequential composition for turn_off
 Theorem Alarm_Signal_Thread.i::turn_off.1
 From: Alarm_Signal_Thread.i::turn_off
 By: reduce succession
-P [1812] << ((not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1779] << ((not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                 and (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused)))
                 and (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused))
                 >>
-S [1819] ->
-Q [1820] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+S [1786] ->
+Q [1787] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
 
 -- Alarm_Signal_Thread.i: <<P1>> S1 <<Q1>> in sequential composition for turn_off
 Theorem Alarm_Signal_Thread.i::turn_off.2
 From: Alarm_Signal_Thread.i::turn_off
 By: reduce succession
-P [1820] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
-S [1819] assign alarm_signals.itm.value := choice
-Q [1822] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+P [1787] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+S [1786] assign alarm_signals.itm.value := choice
+Q [1789] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> S2 <<Q>> in sequential composition for turn_off
 Theorem Alarm_Signal_Thread.i::turn_off.3
 From: Alarm_Signal_Thread.i::turn_off
 By: reduce succession
-P [1822] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
-S [1824] send alarm_signals.itm via alarm_signals
-Q [1660] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+P [1789] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+S [1791] send alarm_signals.itm via alarm_signals
+Q [1627] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
 
 -- Alarm_Signal_Thread.i: <<P>> S1 <<Q1>> in sequential composition for pause_ends
 Theorem Alarm_Signal_Thread.i::pause_ends.1
 From: Alarm_Signal_Thread.i::pause_ends
 By: reduce succession
-P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1623] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and TimedOut({alarm_signals},600.0,now)
             and (forall u~Instant in birth(paused) ., now are
@@ -433,32 +433,32 @@ P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1834] assign choice := iPCA_Types::AlarmInactivation::On
-Q [1835] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1801] assign choice := iPCA_Types::AlarmInactivation::On
+Q [1802] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for pause_ends
 Theorem Alarm_Signal_Thread.i::pause_ends.2
 From: Alarm_Signal_Thread.i::pause_ends
 By: reduce succession
-P [1835] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1837] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
-Q [1838] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1802] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1804] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
+Q [1805] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for pause_ends
 Theorem Alarm_Signal_Thread.i::pause_ends.3
 From: Alarm_Signal_Thread.i::pause_ends
 By: reduce succession
-P [1838] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1805] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
-S [1841] send alarm_signals.itm via alarm_signals
-Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1808] send alarm_signals.itm via alarm_signals
+Q [1620] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<P>> S1 <<Q1>> in sequential composition for stop_paused
 Theorem Alarm_Signal_Thread.i::stop_paused.1
 From: Alarm_Signal_Thread.i::stop_paused
 By: reduce succession
-P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1623] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (stop_button_pressed@now and (exists v~Item that
                                                 v in
@@ -484,40 +484,40 @@ P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1851] accept AadlEvent via stop_button_pressed
-Q [1852] << stop_button_pressed@now >>
+S [1818] accept AadlEvent via stop_button_pressed
+Q [1819] << stop_button_pressed@now >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for stop_paused
 Theorem Alarm_Signal_Thread.i::stop_paused.2
 From: Alarm_Signal_Thread.i::stop_paused
 By: reduce succession
-P [1852] << stop_button_pressed@now >>
-S [1853] assign choice := iPCA_Types::AlarmInactivation::On
-Q [1854] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+P [1819] << stop_button_pressed@now >>
+S [1820] assign choice := iPCA_Types::AlarmInactivation::On
+Q [1821] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<Q2>> S3 <<Q3>> in sequential composition for stop_paused
 Theorem Alarm_Signal_Thread.i::stop_paused.3
 From: Alarm_Signal_Thread.i::stop_paused
 By: reduce succession
-P [1854] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1856] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
-Q [1857] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1821] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1823] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
+Q [1824] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<Q3>> S4 <<Q>> in sequential composition for stop_paused
 Theorem Alarm_Signal_Thread.i::stop_paused.4
 From: Alarm_Signal_Thread.i::stop_paused
 By: reduce succession
-P [1857] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1824] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
-S [1860] send alarm_signals.itm via alarm_signals
-Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1827] send alarm_signals.itm via alarm_signals
+Q [1620] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<P>> S1 <<Q1>> in sequential composition for stop_silenced
 Theorem Alarm_Signal_Thread.i::stop_silenced.1
 From: Alarm_Signal_Thread.i::stop_silenced
 By: reduce succession
-P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1627] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (stop_button_pressed@now and (exists v~Item that
                                                 v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
@@ -541,40 +541,40 @@ P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1870] accept AadlEvent via stop_button_pressed
-Q [1871] << stop_button_pressed@now >>
+S [1837] accept AadlEvent via stop_button_pressed
+Q [1838] << stop_button_pressed@now >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for stop_silenced
 Theorem Alarm_Signal_Thread.i::stop_silenced.2
 From: Alarm_Signal_Thread.i::stop_silenced
 By: reduce succession
-P [1871] << stop_button_pressed@now >>
-S [1872] assign choice := iPCA_Types::AlarmInactivation::On
-Q [1873] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+P [1838] << stop_button_pressed@now >>
+S [1839] assign choice := iPCA_Types::AlarmInactivation::On
+Q [1840] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<Q2>> S3 <<Q3>> in sequential composition for stop_silenced
 Theorem Alarm_Signal_Thread.i::stop_silenced.3
 From: Alarm_Signal_Thread.i::stop_silenced
 By: reduce succession
-P [1873] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1875] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
-Q [1876] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1840] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1842] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
+Q [1843] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<Q3>> S4 <<Q>> in sequential composition for stop_silenced
 Theorem Alarm_Signal_Thread.i::stop_silenced.4
 From: Alarm_Signal_Thread.i::stop_silenced
 By: reduce succession
-P [1876] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1843] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
-S [1879] send alarm_signals.itm via alarm_signals
-Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1846] send alarm_signals.itm via alarm_signals
+Q [1620] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<P>> S1 <<Q1>> in sequential composition for network_lost_paused
 Theorem Alarm_Signal_Thread.i::network_lost_paused.1
 From: Alarm_Signal_Thread.i::network_lost_paused
 By: reduce succession
-P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1623] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (network_lost@now and (exists v~Item that
                                          v in I[[network_lost::incomingBuffer::elements,now]]))
@@ -599,8 +599,8 @@ P [1656] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1889] accept AadlEvent via network_lost
-Q [1890] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+S [1856] accept AadlEvent via network_lost
+Q [1857] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
                 and network_lost@now >>
 
@@ -608,56 +608,56 @@ Q [1890] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Pau
 Theorem Alarm_Signal_Thread.i::network_lost_paused.2
 From: Alarm_Signal_Thread.i::network_lost_paused
 By: reduce succession
-P [1890] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1857] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
                 and network_lost@now >>
-S [1894] ->
-Q [1664] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+S [1861] ->
+Q [1631] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
 
 -- Alarm_Signal_Thread.i: <<P>> S1 <<Q1>> in sequential composition for reactivate_paused
 Theorem Alarm_Signal_Thread.i::reactivate_paused.1
 From: Alarm_Signal_Thread.i::reactivate_paused
 By: reduce succession
-P [1664] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1631] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (I[[Alarm_Signal_Thread::by_network,now]] = true) >>
-S [1903] assign choice := iPCA_Types::AlarmInactivation::On
-Q [1904] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1870] assign choice := iPCA_Types::AlarmInactivation::On
+Q [1871] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for reactivate_paused
 Theorem Alarm_Signal_Thread.i::reactivate_paused.2
 From: Alarm_Signal_Thread.i::reactivate_paused
 By: reduce succession
-P [1904] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1906] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
-Q [1907] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1871] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1873] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
+Q [1874] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for reactivate_paused
 Theorem Alarm_Signal_Thread.i::reactivate_paused.3
 From: Alarm_Signal_Thread.i::reactivate_paused
 By: reduce succession
-P [1907] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1874] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
-S [1910] send alarm_signals.itm via alarm_signals
-Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1877] send alarm_signals.itm via alarm_signals
+Q [1620] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<M(lost_paused) and x>> -> <<M(paused)>> for keep_paused:
 --   lost_paused-[x]->paused{}
 Theorem Alarm_Signal_Thread.i::keep_paused
-P [1664] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+P [1631] << (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused)
             and (not (I[[Alarm_Signal_Thread::by_network,now]] = true)) >>
-S [1915] ->
-Q [1656] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
+S [1882] ->
+Q [1623] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Alarm_Paused
                 or I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::Audio_Paused >>
 
 -- Alarm_Signal_Thread.i: <<P>> S1 <<Q1>> in sequential composition for network_lost_silenced
 Theorem Alarm_Signal_Thread.i::network_lost_silenced.1
 From: Alarm_Signal_Thread.i::network_lost_silenced
 By: reduce succession
-P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1627] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (network_lost@now and (exists v~Item that
                                          v in I[[network_lost::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(silenced) ., now are
@@ -680,50 +680,50 @@ P [1660] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                                                                                 v in
                                                    I[[network_lost::incomingBuffer::elements,u]]))))
                                                                                     >>
-S [1925] accept AadlEvent via network_lost
-Q [1926] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+S [1892] accept AadlEvent via network_lost
+Q [1893] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                 and network_lost@now >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> -> <<Q>> in sequential composition for network_lost_silenced
 Theorem Alarm_Signal_Thread.i::network_lost_silenced.2
 From: Alarm_Signal_Thread.i::network_lost_silenced
 By: reduce succession
-P [1926] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1893] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
                 and network_lost@now >>
-S [1929] ->
-Q [1668] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+S [1896] ->
+Q [1635] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
 
 -- Alarm_Signal_Thread.i: <<P>> S1 <<Q1>> in sequential composition for reactivate_silenced
 Theorem Alarm_Signal_Thread.i::reactivate_silenced.1
 From: Alarm_Signal_Thread.i::reactivate_silenced
 By: reduce succession
-P [1668] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1635] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (I[[Alarm_Signal_Thread::by_network,now]] = true) >>
-S [1938] assign choice := iPCA_Types::AlarmInactivation::On
-Q [1939] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1905] assign choice := iPCA_Types::AlarmInactivation::On
+Q [1906] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for reactivate_silenced
 Theorem Alarm_Signal_Thread.i::reactivate_silenced.2
 From: Alarm_Signal_Thread.i::reactivate_silenced
 By: reduce succession
-P [1939] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
-S [1941] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
-Q [1942] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1906] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1908] assign alarm_signals.itm.value := iPCA_Types::AlarmInactivation::On
+Q [1909] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for reactivate_silenced
 Theorem Alarm_Signal_Thread.i::reactivate_silenced.3
 From: Alarm_Signal_Thread.i::reactivate_silenced
 By: reduce succession
-P [1942] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
+P [1909] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On
                 and I[[alarm_signals::itm::value,now]] = AlarmInactivation::On >>
-S [1945] send alarm_signals.itm via alarm_signals
-Q [1653] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
+S [1912] send alarm_signals.itm via alarm_signals
+Q [1620] << I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On >>
 
 -- Alarm_Signal_Thread.i: <<M(lost_silenced) and x>> -> <<M(silenced)>> for keep_silenced:
 --   lost_silenced-[x]->silenced{}
 Theorem Alarm_Signal_Thread.i::keep_silenced
-P [1668] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
+P [1635] << (not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On))
             and (not (I[[Alarm_Signal_Thread::by_network,now]] = true)) >>
-S [1950] ->
-Q [1660] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>
+S [1917] ->
+Q [1627] << not (I[[Alarm_Signal_Thread::choice,now]] = AlarmInactivation::On) >>

@@ -185,7 +185,7 @@ package iPCA_Drug_Library {
         @Assert{k=AssertKind::stateAssertion; f="<< DLL() >>";} }
       state done_ : FinalState;  /* BLESS done */
 
-      entry; then powerOn;
+      // powerOn, the InitialState, is entered at start
 
       transition dlt0 : Transition  // wait until first drug library is loaded
         first powerOn

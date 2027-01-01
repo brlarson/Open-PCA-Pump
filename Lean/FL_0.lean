@@ -24,7 +24,7 @@ Failure_LED.i: <<M(run) and x>> A <<M(run)>> for led1: run-[x]->run{A}
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [144] << (illuminate@now and (exists v~Item that
+P [139] << (illuminate@now and (exists v~Item that
                                   v in I[[illuminate::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
                   not ((illuminate@u and (exists v~Item that
@@ -32,13 +32,13 @@ P [144] << (illuminate@now and (exists v~Item that
                                                 or (stop@u and (exists v~Item that
                                                       v in I[[stop::incomingBuffer::elements,u]]))))
                                                           >>
-S [148] first start;
+S [143] first start;
         then assign light.itm.value := illuminate.itm.value {  // BLESS light!(true)
           @Assert{k=AssertKind::post; f="<< (I[[light::itm::value,now]] = true implies "+
             "HW_FAILED()) and (HW_FAILED() implies I[[light::itm::value,now]] = true) >>";} }
         then send light.itm via light;
         then done;
-Q [135] << true >>
+Q [130] << true >>
 ```
 
 Reduced in `FL_1` (its obligations derived from `Failure_LED.i::led1`):  no theorem.  As a theorem
@@ -53,7 +53,7 @@ Failure_LED.i: <<M(run) and x>> A <<M(done_)>> for led2: run-[x]->done_{A}
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [157] << (stop@now and (exists v~Item that
+P [152] << (stop@now and (exists v~Item that
                             v in I[[stop::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
                   not ((illuminate@u and (exists v~Item that
@@ -61,11 +61,11 @@ P [157] << (stop@now and (exists v~Item that
                                                 or (stop@u and (exists v~Item that
                                                       v in I[[stop::incomingBuffer::elements,u]]))))
                                                           >>
-S [161] first start;
+S [156] first start;
         then accept AadlEvent via stop {
           @Assert{k=AssertKind::post; f="<< stop@now >>";} }
         then done;
-Q [136] << true >>
+Q [131] << true >>
 ```
 
 Reduced in `FL_1` (its obligations derived from `Failure_LED.i::led2`):  no theorem.  As a theorem

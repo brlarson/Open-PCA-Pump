@@ -114,26 +114,19 @@ structure Env where
     value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Rate_Controller BASAL_RATE condNow)
     (GetIn basal_rate itm value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Rate_Controller
     PRESCRIBED_VTBI condNow) (GetIn vtbi itm value condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (Get Rate_Controller PATIENT_BOLUS_RATE condNow) (Get Rate_Controller PATIENT_BOLUS_RATE
-    (instant (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Rate_Controller
-    SQUARE_BOLUS_RATE condNow) (Get Rate_Controller SQUARE_BOLUS_RATE (instant (seconds condNow))))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Rate_Controller BASAL_RATE condNow) (Get
-    Rate_Controller BASAL_RATE (instant (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (Get Rate_Controller PRESCRIBED_VTBI condNow) (Get Rate_Controller PRESCRIBED_VTBI (instant
-    (seconds condNow)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn square_bolus_rate itm
-    value condNow)) (realOf (Get iPCA_Assertions SQUARE_BOLUS_RATE condNow))) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (GetIn patient_bolus_rate itm value condNow)) (realOf (Get
-    iPCA_Assertions PATIENT_BOLUS_RATE condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf
-    (GetIn basal_rate itm value condNow)) (realOf (Get iPCA_Assertions BASAL_RATE condNow)))
-    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn vtbi itm value condNow)) (realOf (Get
-    iPCA_Assertions PRESCRIBED_VTBI condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn
-    minimum_time_between_bolus itm value condNow)) (realOf (Get iPCA_Assertions
-    MINIMUM_TIME_BETWEEN_BOLUS condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get
-    iPCA_Properties Prime_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (realOf (Get iPCA_Properties Max_Rate condNow)) (1 / 6000000 : ℝ)) (Assert.DSLAnd.conj
-    (Assert.DSLEq.eq (realOf (Get iPCA_Properties Maximum_Bolus_Duration condNow)) (21600 : ℝ))
-    (Assert.DSLEq.eq (realOf (Get iPCA_Properties KVO_Rate condNow)) (1 /
-    3600000000 : ℝ)))))))))))))))))))))))
+    (realOf (GetIn square_bolus_rate itm value condNow)) (realOf (Get iPCA_Assertions
+    SQUARE_BOLUS_RATE condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn
+    patient_bolus_rate itm value condNow)) (realOf (Get iPCA_Assertions PATIENT_BOLUS_RATE
+    condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn basal_rate itm value condNow))
+    (realOf (Get iPCA_Assertions BASAL_RATE condNow))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf
+    (GetIn vtbi itm value condNow)) (realOf (Get iPCA_Assertions PRESCRIBED_VTBI condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn minimum_time_between_bolus itm value
+    condNow)) (realOf (Get iPCA_Assertions MINIMUM_TIME_BETWEEN_BOLUS condNow))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get iPCA_Properties Prime_Rate condNow)) (1 / 6000000 : ℝ))
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get iPCA_Properties Max_Rate condNow)) (1 /
+    6000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get iPCA_Properties
+    Maximum_Bolus_Duration condNow)) (21600 : ℝ)) (Assert.DSLEq.eq (realOf (Get iPCA_Properties
+    KVO_Rate condNow)) (1 / 3600000000 : ℝ)))))))))))))))))))
 
 /-! ## Its conditions, as `cond%` elaborates them -/
 

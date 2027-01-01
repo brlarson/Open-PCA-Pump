@@ -113,44 +113,29 @@ package iPCA_Peripherals {
     //			cpal_op: feature group cpal.from_operation <-> from_operation;
     //			cpal_halt: feature halt -> cpal.halt;
     //annex EMV2 (error model, 10 lines) omitted:  AADL++ has no error model annex
-    // forwarding (IPI::Forward):  ports with connections on both sides, here and outside
-    action forward_from_operation_infusion_flow_rate : Forward {
-      in :>> port_item = from_operation.infusion_flow_rate.itm;
-    }
-    action forward_halt : Forward { in :>> port_item = halt.itm; }
+    // forwarding (IPI::Forward):  event ports with connections on both sides, here and outside
+    action forward_halt : Forward { in :>> port_item = halt; }
     action forward_sense_patient_button_press : Forward {
-      in :>> port_item = sense.patient_button_press.itm;
+      in :>> port_item = sense.patient_button_press;
     }
     action forward_from_operation_door_closed : Forward {
-      in :>> port_item = from_operation.door_closed.itm;
-    }
-    action forward_from_operation_door_open : Forward {
-      in :>> port_item = from_operation.door_open.itm;
+      in :>> port_item = from_operation.door_closed;
     }
     action forward_from_operation_request_bolus : Forward {
-      in :>> port_item = from_operation.request_bolus.itm;
+      in :>> port_item = from_operation.request_bolus;
     }
-    action forward_from_safety_bubble : Forward { in :>> port_item = from_safety.bubble.itm; }
-    action forward_from_safety_downstream_flow_rate : Forward {
-      in :>> port_item = from_safety.downstream_flow_rate.itm;
-    }
+    action forward_from_safety_bubble : Forward { in :>> port_item = from_safety.bubble; }
     action forward_from_safety_downstream_occlusion : Forward {
-      in :>> port_item = from_safety.downstream_occlusion.itm;
-    }
-    action forward_from_operation_upstream_flow_rate : Forward {
-      in :>> port_item = from_operation.upstream_flow_rate.itm;
+      in :>> port_item = from_safety.downstream_occlusion;
     }
     action forward_from_safety_door_opened : Forward {
-      in :>> port_item = from_safety.door_opened.itm;
+      in :>> port_item = from_safety.door_opened;
     }
     action forward_from_safety_pump_too_hot : Forward {
-      in :>> port_item = from_safety.pump_too_hot.itm;
-    }
-    action forward_from_safety_upstream_flow_rate : Forward {
-      in :>> port_item = from_safety.upstream_flow_rate.itm;
+      in :>> port_item = from_safety.pump_too_hot;
     }
     action forward_from_safety_upstream_occlusion : Forward {
-      in :>> port_item = from_safety.upstream_occlusion.itm;
+      in :>> port_item = from_safety.upstream_occlusion;
     }
   }
 

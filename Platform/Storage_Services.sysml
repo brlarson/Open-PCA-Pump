@@ -122,13 +122,13 @@ package Storage_Services {
 
   //volume for logging
   #blackbox part def Logging_Volume :> Thread {
-    port sec_log : BLESS_Types::'~UntypedEventPort' { doc /* security occurrence log type */ }
-    port fault_log : BLESS_Types::'~UntypedEventPort' { doc /* fault occurrence log type */ }
+    port sec_log : '~EventDataPort' { doc /* security occurrence log type */ }
+    port fault_log : '~EventDataPort' { doc /* fault occurrence log type */ }
     port bg : '~Block_Group' { doc /* to block multiplexer */ }
     port get_security_log : '~EventPort';
-    port the_security_log : BLESS_Types::UntypedEventPort { doc /* security log type */ }
+    port the_security_log : EventDataPort { doc /* security log type */ }
     port get_fault_log : '~EventPort';
-    port the_fault_log : BLESS_Types::UntypedEventPort { doc /* fault log type */ }
+    port the_fault_log : EventDataPort { doc /* fault log type */ }
   }
 
   //volumes for database and file system
@@ -149,12 +149,12 @@ package Storage_Services {
 
   //this should be in its own partition or virtual machine
   #blackbox part def Storage_Process :> Process {
-    port sec_log : BLESS_Types::'~UntypedEventPort' { doc /* security occurrence log type */ }
-    port fault_log : BLESS_Types::'~UntypedEventPort' { doc /* fault occurrence log type */ }
+    port sec_log : '~EventDataPort' { doc /* security occurrence log type */ }
+    port fault_log : '~EventDataPort' { doc /* fault occurrence log type */ }
     port get_security_log : '~EventPort';
-    port the_security_log : BLESS_Types::UntypedEventPort { doc /* security log type */ }
+    port the_security_log : EventDataPort { doc /* security log type */ }
     port get_fault_log : '~EventPort';
-    port the_fault_log : BLESS_Types::UntypedEventPort { doc /* fault log type */ }
+    port the_fault_log : EventDataPort { doc /* fault log type */ }
     port filesystem : File_System_Interface;
     port database : Database_Interface;
   }

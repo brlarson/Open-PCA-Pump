@@ -24,12 +24,12 @@ namespace PWC_2.Power_Control.i
 ```
 From: Power_Control.i::bbc1.1.1.1
 By: SendEventPort
-P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [244] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and (realOf(I[[Battery_Voltage::itm::value,now]]) < 0.5) >>
-S [267] ->
-Q [166] << BTTY_FAIL() >>
+S [261] ->
+Q [160] << BTTY_FAIL() >>
 ``` -/
 theorem «bbc1.1.1.1.1» : holds (cond% << bbc1_1_1_1_1 : run~Occurrence :
     (((I[[Power_Control::remaining_btty_time,now]] = I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]]))
@@ -64,13 +64,13 @@ theorem «bbc1.1.1.1.1» : holds (cond% << bbc1_1_1_1_1 : run~Occurrence :
 ```
 From: Power_Control.i::bbc1.2.1.1
 By: SendEventPort
-P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [244] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and ((realOf(I[[Battery_Voltage::itm::value,now]]) < 1.5)
                and (realOf(I[[Battery_Voltage::itm::value,now]]) >= 0.5)) >>
-S [275] ->
-Q [161] << LOW_BATTERY() >>
+S [269] ->
+Q [155] << LOW_BATTERY() >>
 ``` -/
 theorem «bbc1.2.1.1.1» : holds (cond% << bbc1_2_1_1_1 : run~Occurrence :
     (((I[[Power_Control::remaining_btty_time,now]] = I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]]))
@@ -106,13 +106,13 @@ theorem «bbc1.2.1.1.1» : holds (cond% << bbc1_2_1_1_1 : run~Occurrence :
 ```
 From: Power_Control.i::bbc1.3.1.1
 By: SendEventPort
-P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [244] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and ((realOf(I[[Power_Voltage::itm::value,now]]) < 4.0)
                or (realOf(I[[Power_Voltage::itm::value,now]]) > 6.0)) >>
-S [283] ->
-Q [171] << VOLTAGE_OOR() >>
+S [277] ->
+Q [165] << VOLTAGE_OOR() >>
 ``` -/
 theorem «bbc1.3.1.1.1» : holds (cond% << bbc1_3_1_1_1 : run~Occurrence :
     (((I[[Power_Control::remaining_btty_time,now]] = I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]]))
@@ -148,12 +148,12 @@ theorem «bbc1.3.1.1.1» : holds (cond% << bbc1_3_1_1_1 : run~Occurrence :
 ```
 From: Power_Control.i::bbc1.4.1.1
 By: SendEventPort
-P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [244] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and (realOf(I[[Power_Voltage::itm::value,now]]) < 1.0) >>
-S [290] ->
-Q [175] << PS_FAIL() >>
+S [284] ->
+Q [169] << PS_FAIL() >>
 ``` -/
 theorem «bbc1.4.1.1.1» : holds (cond% << bbc1_4_1_1_1 : run~Occurrence :
     (((I[[Power_Control::remaining_btty_time,now]] = I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]]))
@@ -187,14 +187,14 @@ theorem «bbc1.4.1.1.1» : holds (cond% << bbc1_4_1_1_1 : run~Occurrence :
 ```
 From: Power_Control.i::bbc1.5.1.1
 By: SendEventPort
-P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [244] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and ((realOf(I[[Battery_Voltage::itm::value,now]]) < 0.5)
                and ((realOf(I[[Power_Voltage::itm::value,now]]) < 4.0)
                or (realOf(I[[Power_Voltage::itm::value,now]]) > 6.0))) >>
-S [299] ->
-Q [184] << BTTY_FAIL() and VOLTAGE_OOR() >>
+S [293] ->
+Q [178] << BTTY_FAIL() and VOLTAGE_OOR() >>
 ``` -/
 theorem «bbc1.5.1.1.1» : holds (cond% << bbc1_5_1_1_1 : run~Occurrence :
     (((I[[Power_Control::remaining_btty_time,now]] = I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]]))
@@ -236,12 +236,12 @@ theorem «bbc1.5.1.1.1» : holds (cond% << bbc1_5_1_1_1 : run~Occurrence :
 ```
 From: Power_Control.i::bbc1.6.1.1
 By: SendEventPort
-P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [244] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and (realOf(I[[Battery_Current::itm::value,now]]) > 0.0) >>
-S [306] ->
-Q [179] << BTTY_BACKUP() >>
+S [300] ->
+Q [173] << BTTY_BACKUP() >>
 ``` -/
 theorem «bbc1.6.1.1.1» : holds (cond% << bbc1_6_1_1_1 : run~Occurrence :
     (((I[[Power_Control::remaining_btty_time,now]] = I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]]))
@@ -276,12 +276,12 @@ theorem «bbc1.6.1.1.1» : holds (cond% << bbc1_6_1_1_1 : run~Occurrence :
 ```
 From: Power_Control.i::bbc1.7.1.1
 By: Assignment
-P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [244] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and (realOf(I[[Battery_Current::itm::value,now]]) > 0.0) >>
-S [313] ->
-Q [318] << (true = true implies realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0)
+S [307] ->
+Q [312] << (true = true implies realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0)
                and (realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0 implies true = true) >>
 ``` -/
 theorem «bbc1.7.1.1.1» : holds (cond% << bbc1_7_1_1_1 : run~Occurrence :
@@ -320,12 +320,12 @@ theorem «bbc1.7.1.1.1» : holds (cond% << bbc1_7_1_1_1 : run~Occurrence :
 ```
 From: Power_Control.i::bbc1.7.1.2
 By: Assignment
-P [250] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [244] << (ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
                and (forall u~Instant in birth(run) ., now are
                       not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)))
            and (not (realOf(I[[Battery_Current::itm::value,now]]) > 0.0)) >>
-S [315] ->
-Q [318] << (false = true implies realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0)
+S [309] ->
+Q [312] << (false = true implies realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0)
                and (realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0 implies false = true) >>
 ``` -/
 theorem «bbc1.7.1.2.1» : holds (cond% << bbc1_7_1_2_1 : run~Occurrence :
@@ -365,11 +365,11 @@ theorem «bbc1.7.1.2.1» : holds (cond% << bbc1_7_1_2_1 : run~Occurrence :
 ```
 From: Power_Control.i::bbc1
 By: reduce fork
-P [250] << ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
+P [244] << ElapsedSince(run,realOf(I[[Power_Control::period_s,now]]),now)
            and (forall u~Instant in birth(run) ., now are
                   not ElapsedSince(run,realOf(I[[Power_Control::period_s,u]]),u)) >>
-S [324] ->
-Q [325] << AXIOM_RBT() >>
+S [318] ->
+Q [319] << AXIOM_RBT() >>
 ``` -/
 theorem «bbc1.8» : holds (cond% << bbc1_8 : run~Occurrence :
     (((I[[Power_Control::remaining_btty_time,now]] = I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]]))
@@ -397,9 +397,9 @@ theorem «bbc1.8» : holds (cond% << bbc1_8 : run~Occurrence :
 ```
 From: Power_Control.i::bbc1.9.1
 By: Assignment
-P [325] << AXIOM_RBT() >>
-S [327] ->
-Q [328] << realOf(I[[Power_Control::remaining_btty_time,now]]) =
+P [319] << AXIOM_RBT() >>
+S [321] ->
+Q [322] << realOf(I[[Power_Control::remaining_btty_time,now]]) =
                realOf(I[[iPCA_Assertions::REMAINING_BATTERY_TIME,now]]) >>
 ``` -/
 theorem «bbc1.9.1.1» : holds (cond% << bbc1_9_1_1 :  :

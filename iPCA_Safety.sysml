@@ -2155,7 +2155,8 @@ package iPCA_Safety_Subsystem {
     attribute props : iPCA_Properties::iPCA_Properties { doc /* the pump's properties */ }
     //flow information
     port infusion_flow_rate : iPCA_Types::'~FlowRatePort' {
-      doc /* intended */
+      doc /* intended;  0 until Rate_Controller puts one out, as the first sample is at power on (2027-01-02) */
+      in item :>> itm { attribute :>> value := 0.0 [SI::mL/SI::h]; }
       @Assert{k=AssertKind::value; f="<< infusion_flow_rateValue : := PUMP_RATE() >>";}
     }
     port upstream_flow_rate : iPCA_Types::'~FlowRatePort' { doc /* measured */ }
@@ -2165,7 +2166,8 @@ package iPCA_Safety_Subsystem {
         "realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>";}
     }
     port pumping_mode : iPCA_Types::'~PumpingModePort' {
-      doc /* off,KVO,patient-bolus,priming,clinician-bolus */
+      doc /* off,KVO,patient-bolus,priming,clinician-bolus;  off until Rate_Controller puts one out */
+      in item :>> itm { attribute :>> value := iPCA_Types::PumpingMode::Off; }
       @Assert{k=AssertKind::value; f="<< pumping_modeValue : := PUMPING_MODE() >>";}
     }
     //errors detected

@@ -125,7 +125,7 @@ open Classical in
 /-- Why the pump pumps as it does, for a last action. -/
 noncomputable def modeFor (a : Set Item) : Set Item :=
   if a = enumItem "LastAction" "SafetyStopPump" ∨ a = enumItem "LastAction" "StopButton" ∨
-    a = enumItem "LastAction" "EndPriming" then enumItem "PumpingMode" "Off"
+    a = enumItem "LastAction" "EndPriming" ∨ a = enumItem "LastAction" "PowerOn" then enumItem "PumpingMode" "Off"
   else if a = enumItem "LastAction" "KVOcommand" ∨ a = enumItem "LastAction" "KVOalarm" ∨
     a = enumItem "LastAction" "TooMuchJuice" then enumItem "PumpingMode" "KVO"
   else if a = enumItem "LastAction" "PatientButton" then enumItem "PumpingMode" "Patient_Bolus"
@@ -139,7 +139,7 @@ open Classical in
 per hour and a clinician's of 1 ml over 900 s, 4 ml per hour, are each with the basal 2. -/
 noncomputable def rateFor (a : Set Item) : ℝ :=
   if a = enumItem "LastAction" "SafetyStopPump" ∨ a = enumItem "LastAction" "StopButton" ∨
-    a = enumItem "LastAction" "EndPriming" then 0
+    a = enumItem "LastAction" "EndPriming" ∨ a = enumItem "LastAction" "PowerOn" then 0
   else if a = enumItem "LastAction" "KVOcommand" ∨ a = enumItem "LastAction" "KVOalarm" ∨
     a = enumItem "LastAction" "TooMuchJuice" then mlph 1
   else if a = enumItem "LastAction" "PatientButton" then mlph 62

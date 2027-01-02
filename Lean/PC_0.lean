@@ -22,9 +22,9 @@ namespace PC_0.Prescription_Checker.i
 `P implies Q` at every instant `now`.
 
 ```
-P [1946] << true >>
-S [1946] ->
-Q [2013] << (((I[[Prescription_Checker::myRx::code,now]] =
+P [1965] << true >>
+S [1965] ->
+Q [2032] << (((I[[Prescription_Checker::myRx::code,now]] =
                 I[[Prescription_Checker::myDrugRecord::code,now]])
                 and (I[[Prescription_Checker::myRx::drug_name,now]] =
                 I[[Prescription_Checker::myDrugRecord::name,now]]))
@@ -133,9 +133,9 @@ theorem CheckRx_serban :
 `P implies Q` at every instant `now`.
 
 ```
-P [1948] << Rx_VALID() >>
-S [1947] ->
-Q [2025] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+P [1967] << Rx_VALID() >>
+S [1966] ->
+Q [2044] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])))
@@ -270,10 +270,10 @@ theorem RxValid_serban :
 `P implies Q` at every instant `now`.
 
 ```
-P [1950] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1969] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
-S [1949] ->
-Q [2045] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+S [1968] ->
+Q [2064] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
@@ -478,7 +478,7 @@ Prescription_Checker.i: <<M(WaitForRx) and x>> A <<M(GettingDrugRecord)>> for ge
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1971] << (check_prescription@now and (exists v~Item that
+P [1990] << (check_prescription@now and (exists v~Item that
                                            v in
                                              I[[check_prescription::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(WaitForRx) ., now are
@@ -494,7 +494,7 @@ P [1971] << (check_prescription@now and (exists v~Item that
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [1975] first start;
+S [1994] first start;
          then accept AadlEvent via check_prescription {
            @Assert{k=AssertKind::post; f="<< check_prescription@now >>";} }
          then assign myRx := prescription.itm.value {
@@ -504,7 +504,7 @@ S [1975] first start;
              "I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>";} }
          then send get_drug_record.itm via get_drug_record;
          then done;
-Q [1945] << true >>
+Q [1964] << true >>
 ```
 
 Reduced in `PC_1` (its obligations derived from `Prescription_Checker.i::getrx`):  no theorem.  As a theorem
@@ -519,7 +519,7 @@ Prescription_Checker.i: <<M(GettingDrugRecord) and x>> A <<M(CheckRx)>> for getd
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1988] << (the_drug_record@now and (exists v~Item that
+P [2007] << (the_drug_record@now and (exists v~Item that
                                         v in I[[the_drug_record::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(GettingDrugRecord) ., now are
                    not ((the_drug_record@u and (exists v~Item that
@@ -533,14 +533,14 @@ P [1988] << (the_drug_record@now and (exists v~Item that
                                                                       v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                           >>
-S [1992] first start;
+S [2011] first start;
          then accept AadlEvent via the_drug_record {
            @Assert{k=AssertKind::post; f="<< the_drug_record@now and "+
              "I[[the_drug_record::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>";} }
          then assign myDrugRecord := the_drug_record.itm.value {
            @Assert{k=AssertKind::post; f="<< DRUG_RECORD_HAS_CODE() >>";} }
          then done;
-Q [1946] << true >>
+Q [1965] << true >>
 ```
 
 Reduced in `PC_1` (its obligations derived from `Prescription_Checker.i::getdr`):  no theorem.  As a theorem
@@ -555,7 +555,7 @@ Prescription_Checker.i: <<M(GettingDrugRecord) and x>> A <<M(BadRx)>> for dnil: 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2002] << (drug_not_in_library@now and (exists v~Item that
+P [2021] << (drug_not_in_library@now and (exists v~Item that
                                             v in
                                             I[[drug_not_in_library::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(GettingDrugRecord) ., now are
@@ -570,11 +570,11 @@ P [2002] << (drug_not_in_library@now and (exists v~Item that
                                                                       v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                           >>
-S [2006] first start;
+S [2025] first start;
          then accept AadlEvent via drug_not_in_library {
            @Assert{k=AssertKind::post; f="<< drug_not_in_library@now >>";} }
          then done;
-Q [1959] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+Q [1978] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 ```
@@ -589,14 +589,14 @@ effect by its action's rules from `PC_1`'s obligations, as a proof of the part p
 `P implies Q` at every instant `now`.
 
 ```
-P [2013] << ((I[[Prescription_Checker::myRx::code,now]] =
+P [2032] << ((I[[Prescription_Checker::myRx::code,now]] =
                 I[[Prescription_Checker::myDrugRecord::code,now]])
                 and (I[[Prescription_Checker::myRx::drug_name,now]] =
                 I[[Prescription_Checker::myDrugRecord::name,now]]))
                 and (I[[Prescription_Checker::myRx::concentration,now]] =
                 I[[Prescription_Checker::myDrugRecord::concentration,now]]) >>
-S [2013] ->
-Q [1948] << Rx_VALID() >>
+S [2032] ->
+Q [1967] << Rx_VALID() >>
 ``` -/
 theorem check :
     holds (cond% << check : drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
@@ -696,14 +696,14 @@ theorem check :
 `P implies Q` at every instant `now`.
 
 ```
-P [2019] << not (((I[[Prescription_Checker::myRx::code,now]] =
+P [2038] << not (((I[[Prescription_Checker::myRx::code,now]] =
                 I[[Prescription_Checker::myDrugRecord::code,now]])
                 and (I[[Prescription_Checker::myRx::drug_name,now]] =
                 I[[Prescription_Checker::myDrugRecord::name,now]]))
                 and (I[[Prescription_Checker::myRx::concentration,now]] =
                 I[[Prescription_Checker::myDrugRecord::concentration,now]])) >>
-S [2019] ->
-Q [1959] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+S [2038] ->
+Q [1978] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 ``` -/
@@ -828,7 +828,7 @@ theorem badrx :
 `P implies Q` at every instant `now`.
 
 ```
-P [1948] << Rx_VALID()
+P [1967] << Rx_VALID()
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
@@ -840,8 +840,8 @@ P [1948] << Rx_VALID()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
                 >>
-S [2025] ->
-Q [1950] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+S [2044] ->
+Q [1969] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
 ``` -/
 theorem okhard :
@@ -1024,7 +1024,7 @@ Prescription_Checker.i: <<M(RxValid) and x>> A <<M(BadRx)>> for badhard: RxValid
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1948] << Rx_VALID()
+P [1967] << Rx_VALID()
             and (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
@@ -1036,11 +1036,11 @@ P [1948] << Rx_VALID()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]]))))
                 >>
-S [2038] first start;
+S [2057] first start;
          then send new AadlEvent() via hard_limit_violated {
            @Assert{k=AssertKind::pre; f="<< HARD_LIMIT_VIOLATED() >>";} }
          then done;
-Q [1959] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+Q [1978] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 ```
@@ -1057,7 +1057,7 @@ Prescription_Checker.i: <<M(HardLimitsMet) and x>> A <<M(OutputRx)>> for oksoft:
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1950] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1969] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -1070,7 +1070,7 @@ P [1950] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
                 >>
-S [2050] // BLESS's concurrent composition (&):  a fork of disjoint branches
+S [2069] // BLESS's concurrent composition (&):  a fork of disjoint branches
                  first start;
                  then fork concurrently;
                    then okay;
@@ -1149,7 +1149,7 @@ S [2050] // BLESS's concurrent composition (&):  a fork of disjoint branches
                  first minimum_time_between_bolus_out then joined;
                  join joined;
                  then done;
-Q [1953] << Rx_APPROVED() >>
+Q [1972] << Rx_APPROVED() >>
 ```
 
 Reduced in `PC_1` (its obligations derived from `Prescription_Checker.i::oksoft`):  no theorem.  As a theorem
@@ -1164,7 +1164,7 @@ Prescription_Checker.i: <<M(HardLimitsMet) and x>> A <<M(SoftLimit)>> for badsof
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1950] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1969] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -1177,13 +1177,13 @@ P [1950] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))
                 >>
-S [2138] first start;
+S [2157] first start;
          then send new AadlEvent() via soft_limit_warning {
            @Assert{k=AssertKind::pre; f="<< SOFT_LIMIT_VIOLATED() and Rx_VALID() and "+
              "AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED() and "+
              "AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>";} }
          then done;
-Q [1955] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+Q [1974] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
 ```
 
@@ -1199,7 +1199,7 @@ Prescription_Checker.i: <<M(SoftLimit) and x>> A <<M(OutputRx)>> for yessoft: So
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1955] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1974] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (confirm_soft_limit_exception@now and (exists v~Item that
                   v in I[[confirm_soft_limit_exception::incomingBuffer::elements,now]]))
@@ -1215,7 +1215,7 @@ P [1955] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not H
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [2150] // BLESS's concurrent composition (&):  a fork of disjoint branches
+S [2169] // BLESS's concurrent composition (&):  a fork of disjoint branches
                  first start;
                  then accept AadlEvent via confirm_soft_limit_exception {
                    @Assert{k=AssertKind::post; f="<< SOFT_LIMIT_VIOLATED() and Rx_VALID() and "+
@@ -1302,7 +1302,7 @@ S [2150] // BLESS's concurrent composition (&):  a fork of disjoint branches
                    then done;
                  }
                  then done;
-Q [1953] << Rx_APPROVED() >>
+Q [1972] << Rx_APPROVED() >>
 ```
 
 Reduced in `PC_1` (its obligations derived from `Prescription_Checker.i::yessoft`):  no theorem.  As a theorem
@@ -1317,7 +1317,7 @@ Prescription_Checker.i: <<M(SoftLimit) and x>> A <<M(WaitForRx)>> for nosoft: So
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1955] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1974] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (reject_soft_limit_exception@now and (exists v~Item that
                   v in I[[reject_soft_limit_exception::incomingBuffer::elements,now]]))
@@ -1333,13 +1333,13 @@ P [1955] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not H
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [2244] first start;
+S [2263] first start;
          then accept AadlEvent via reject_soft_limit_exception {
            @Assert{k=AssertKind::post; f="<< SOFT_LIMIT_VIOLATED() and Rx_VALID() and "+
              "AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED() and "+
              "AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and reject_soft_limit_exception@now >>";} }
          then done;
-Q [1944] << true >>
+Q [1963] << true >>
 ```
 
 Reduced in `PC_1` (its obligations derived from `Prescription_Checker.i::nosoft`):  no theorem.  As a theorem
@@ -1354,7 +1354,7 @@ Prescription_Checker.i: <<M(SoftLimit) and x>> A <<M(WaitForRx)>> for inactive: 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1955] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1974] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (long_pause@now and (exists v~Item that
                                        v in I[[long_pause::incomingBuffer::elements,now]]))
@@ -1370,10 +1370,10 @@ P [1955] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not H
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [2257] first start;
+S [2276] first start;
          then accept AadlEvent via long_pause;
          then done;
-Q [1944] << true >>
+Q [1963] << true >>
 ```
 
 Reduced in `PC_1` (its obligations derived from `Prescription_Checker.i::inactive`):  no theorem.  As a theorem
@@ -1388,7 +1388,7 @@ Prescription_Checker.i: <<M(WaitForRx) and x>> A <<M(WaitForRx)>> for late_confi
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2263] << (confirm_soft_limit_exception@now and (exists v~Item that
+P [2282] << (confirm_soft_limit_exception@now and (exists v~Item that
                   v in I[[confirm_soft_limit_exception::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(WaitForRx) ., now are
                    not ((check_prescription@u and (exists v~Item that
@@ -1403,10 +1403,10 @@ P [2263] << (confirm_soft_limit_exception@now and (exists v~Item that
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [2267] first start;
+S [2286] first start;
          then accept AadlEvent via confirm_soft_limit_exception;
          then done;
-Q [1944] << true >>
+Q [1963] << true >>
 ```
 
 Reduced in `PC_1` (its obligations derived from `Prescription_Checker.i::late_confirm`):  no theorem.  As a theorem
@@ -1421,7 +1421,7 @@ Prescription_Checker.i: <<M(WaitForRx) and x>> A <<M(WaitForRx)>> for late_rejec
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2273] << (reject_soft_limit_exception@now and (exists v~Item that
+P [2292] << (reject_soft_limit_exception@now and (exists v~Item that
                   v in I[[reject_soft_limit_exception::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(WaitForRx) ., now are
                    not ((check_prescription@u and (exists v~Item that
@@ -1436,10 +1436,10 @@ P [2273] << (reject_soft_limit_exception@now and (exists v~Item that
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [2277] first start;
+S [2296] first start;
          then accept AadlEvent via reject_soft_limit_exception;
          then done;
-Q [1944] << true >>
+Q [1963] << true >>
 ```
 
 Reduced in `PC_1` (its obligations derived from `Prescription_Checker.i::late_reject`):  no theorem.  As a theorem
@@ -1454,7 +1454,7 @@ Prescription_Checker.i: <<M(WaitForRx) and x>> A <<M(Done)>> for quit_WaitForRx:
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2283] << (quit@now and (exists v~Item that
+P [2302] << (quit@now and (exists v~Item that
                              v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(WaitForRx) ., now are
                    not ((check_prescription@u and (exists v~Item that
@@ -1469,11 +1469,11 @@ P [2283] << (quit@now and (exists v~Item that
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [2287] first start;
+S [2306] first start;
          then accept AadlEvent via quit {
            @Assert{k=AssertKind::post; f="<< quit@now >>";} }
          then done;
-Q [1963] << true >>
+Q [1982] << true >>
 ```
 
 Reduced in `PC_1` (its obligations derived from `Prescription_Checker.i::quit_WaitForRx`):  no theorem.  As a theorem
@@ -1488,7 +1488,7 @@ Prescription_Checker.i: <<M(GettingDrugRecord) and x>> A <<M(Done)>> for quit_Ge
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2294] << (quit@now and (exists v~Item that
+P [2313] << (quit@now and (exists v~Item that
                              v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(GettingDrugRecord) ., now are
                    not ((the_drug_record@u and (exists v~Item that
@@ -1502,11 +1502,11 @@ P [2294] << (quit@now and (exists v~Item that
                                                                       v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                           >>
-S [2298] first start;
+S [2317] first start;
          then accept AadlEvent via quit {
            @Assert{k=AssertKind::post; f="<< quit@now >>";} }
          then done;
-Q [1963] << true >>
+Q [1982] << true >>
 ```
 
 Reduced in `PC_1` (its obligations derived from `Prescription_Checker.i::quit_GettingDrugRecord`):  no theorem.  As a theorem
@@ -1521,17 +1521,17 @@ Prescription_Checker.i: <<M(OutputRx) and x>> A <<M(Done)>> for quit_OutputRx: O
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1953] << Rx_APPROVED()
+P [1972] << Rx_APPROVED()
             and (quit@now and (exists v~Item that
                                  v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(OutputRx) ., now are
                    not (quit@u and (exists v~Item that
                                       v in I[[quit::incomingBuffer::elements,u]]))) >>
-S [2309] first start;
+S [2328] first start;
          then accept AadlEvent via quit {
            @Assert{k=AssertKind::post; f="<< Rx_APPROVED() and quit@now >>";} }
          then done;
-Q [1963] << true >>
+Q [1982] << true >>
 ```
 
 Reduced in `PC_1` (its obligations derived from `Prescription_Checker.i::quit_OutputRx`):  no theorem.  As a theorem
@@ -1546,7 +1546,7 @@ Prescription_Checker.i: <<M(SoftLimit) and x>> A <<M(Done)>> for quit_SoftLimit:
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1955] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1974] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (quit@now and (exists v~Item that
                                  v in I[[quit::incomingBuffer::elements,now]]))
@@ -1562,13 +1562,13 @@ P [1955] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not H
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [2320] first start;
+S [2339] first start;
          then accept AadlEvent via quit {
            @Assert{k=AssertKind::post; f="<< SOFT_LIMIT_VIOLATED() and Rx_VALID() and "+
              "AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED() and "+
              "AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and quit@now >>";} }
          then done;
-Q [1963] << true >>
+Q [1982] << true >>
 ```
 
 Reduced in `PC_1` (its obligations derived from `Prescription_Checker.i::quit_SoftLimit`):  no theorem.  As a theorem
@@ -1583,7 +1583,7 @@ Prescription_Checker.i: <<M(BadRx) and x>> A <<M(Done)>> for quit_BadRx: BadRx-[
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1959] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+P [1978] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (quit@now and (exists v~Item that
@@ -1591,14 +1591,14 @@ P [1959] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_
             and (forall u~Instant in birth(BadRx) ., now are
                    not (quit@u and (exists v~Item that
                                       v in I[[quit::incomingBuffer::elements,u]]))) >>
-S [2333] first start;
+S [2352] first start;
          then accept AadlEvent via quit {
            @Assert{k=AssertKind::post; f="<< "+
              "(NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID() or "+
              "HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED() and "+
              "I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false)) and quit@now >>";} }
          then done;
-Q [1963] << true >>
+Q [1982] << true >>
 ```
 
 Reduced in `PC_1` (its obligations derived from `Prescription_Checker.i::quit_BadRx`):  no theorem.  As a theorem

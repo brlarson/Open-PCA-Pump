@@ -113,7 +113,7 @@ namespace SYS_0.PCA_Function.i
 ```
 P [858] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 S [119] ->
-Q [1844] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+Q [1863] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem cryp_o_sec_10 : holds (cond% << cryp_o_sec_10 :  :
     (I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
@@ -129,7 +129,7 @@ theorem cryp_o_sec_10 : holds (cond% << cryp_o_sec_10 :  :
 Values: cryp_o_sec
 P [856] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 S [119] ->
-Q [1842] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+Q [1861] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 ``` -/
 theorem cryp_o_sec_10_value : holds (cond% << cryp_o_sec_10_value :  :
     (cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
@@ -144,7 +144,7 @@ theorem cryp_o_sec_10_value : holds (cond% << cryp_o_sec_10_value :  :
 ```
 P [858] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 S [119] ->
-Q [1844] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+Q [1863] << I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem cryp_o_sec_12 : holds (cond% << cryp_o_sec_12 :  :
     (I[[cryp_o_sec::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
@@ -160,7 +160,7 @@ theorem cryp_o_sec_12 : holds (cond% << cryp_o_sec_12 :  :
 Values: cryp_o_sec
 P [856] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 S [119] ->
-Q [1842] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
+Q [1861] << cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]] >>
 ``` -/
 theorem cryp_o_sec_12_value : holds (cond% << cryp_o_sec_12_value :  :
     (cryp_o_sec = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
@@ -189,7 +189,7 @@ theorem mo_t_c_1_value : holds (cond% << mo_t_c_1_value :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2429] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2448] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 I[[patient_bolus_checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -249,7 +249,7 @@ theorem o_g_9 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) : holds (cond% << o
 `P implies Q` at every instant `now`.
 
 ```
-P [2438] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2457] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 I[[patient_bolus_checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -325,7 +325,7 @@ theorem o_g_10 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 `P implies Q` at every instant `now`.
 
 ```
-P [476] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [480] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (realOf(I[[rate_controller::square_duration,now]]) =
                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
@@ -432,7 +432,7 @@ P [57] << (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOO
           and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
           and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true) >>
 S [123] ->
-Q [1910] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true >>
+Q [1929] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = true >>
 ``` -/
 theorem o_g_21 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << o_g_21 : bolus_refused,patient_request_not_too_soon,patient_request_too_soon~Occurrence :
@@ -482,7 +482,7 @@ P [66] << (patient_request_not_too_soon@now implies (PATIENT_REQUEST_NOT_TOO_SOO
           and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
           and (I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 S [123] ->
-Q [1915] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false >>
+Q [1934] << I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false >>
 ``` -/
 theorem o_g_23 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << o_g_23 : bolus_refused,patient_request_not_too_soon,patient_request_too_soon~Occurrence :
@@ -517,7 +517,7 @@ theorem o_g_23 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 
 ```
 Values: o_s
-P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [415] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (realOf(I[[rate_controller::square_duration,now]]) =
                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
@@ -548,7 +548,8 @@ P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
            and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
            and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
                or I[[rate_controller::la,now]] = LastAction::StopButton
-               or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
+               or I[[rate_controller::la,now]] = LastAction::EndPriming
+               or I[[rate_controller::la,now]] = LastAction::PowerOn) then 0
                else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
                or I[[rate_controller::la,now]] = LastAction::KVOalarm
                or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
@@ -574,9 +575,10 @@ P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                then realOf(I[[iPCA_Properties::Prime_Rate,now]])
                else realOf(I[[rate_controller::BASAL_RATE,now]]))) >>
 S [125] ->
-Q [2159] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+Q [2160] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -635,8 +637,9 @@ theorem o_s_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
       and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
       and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
-      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
-      then 0 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming
+      or I[[rate_controller::la,now]] = LastAction::PowerOn) then 0
+      else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
       then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) + realOf(I[[rate_controller::BASAL_RATE,now]]) <=
@@ -653,7 +656,8 @@ theorem o_s_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     implies
     (o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -681,7 +685,7 @@ theorem o_s_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 
 ```
 Values: o_s
-P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [415] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (realOf(I[[rate_controller::square_duration,now]]) =
                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
@@ -712,7 +716,8 @@ P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
            and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
            and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
                or I[[rate_controller::la,now]] = LastAction::StopButton
-               or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
+               or I[[rate_controller::la,now]] = LastAction::EndPriming
+               or I[[rate_controller::la,now]] = LastAction::PowerOn) then 0
                else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
                or I[[rate_controller::la,now]] = LastAction::KVOalarm
                or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
@@ -740,7 +745,8 @@ P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
 S [125] ->
 Q [650] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -799,8 +805,9 @@ theorem o_s_2_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
       and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
       and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
-      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
-      then 0 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming
+      or I[[rate_controller::la,now]] = LastAction::PowerOn) then 0
+      else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
       then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) + realOf(I[[rate_controller::BASAL_RATE,now]]) <=
@@ -817,7 +824,8 @@ theorem o_s_2_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     implies
     (o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -915,7 +923,7 @@ theorem o_s_5 : holds (cond% << o_s_5 :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1926] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+P [1945] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
                 and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
@@ -1132,7 +1140,8 @@ P [32] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
           and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
               ((if (I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump
               or I[[Rate_Controller::la,now]] = LastAction::StopButton
-              or I[[Rate_Controller::la,now]] = LastAction::EndPriming) then 0
+              or I[[Rate_Controller::la,now]] = LastAction::EndPriming
+              or I[[Rate_Controller::la,now]] = LastAction::PowerOn) then 0
               else if (I[[Rate_Controller::la,now]] = LastAction::KVOcommand
               or I[[Rate_Controller::la,now]] = LastAction::KVOalarm
               or I[[Rate_Controller::la,now]] = LastAction::TooMuchJuice)
@@ -1177,8 +1186,9 @@ theorem o_s_9 : holds (cond% << o_s_9 :  :
       implies I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true) and (0 <= I[[max_drug_watcher::num_samples,now]])
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump
-      or I[[Rate_Controller::la,now]] = LastAction::StopButton or I[[Rate_Controller::la,now]] = LastAction::EndPriming)
-      then 0 else if (I[[Rate_Controller::la,now]] = LastAction::KVOcommand
+      or I[[Rate_Controller::la,now]] = LastAction::StopButton or I[[Rate_Controller::la,now]] = LastAction::EndPriming
+      or I[[Rate_Controller::la,now]] = LastAction::PowerOn) then 0
+      else if (I[[Rate_Controller::la,now]] = LastAction::KVOcommand
       or I[[Rate_Controller::la,now]] = LastAction::KVOalarm or I[[Rate_Controller::la,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[Rate_Controller::la,now]] = LastAction::PatientButton)
       then (if realOf(I[[Rate_Controller::PATIENT_BOLUS_RATE,now]]) + realOf(I[[Rate_Controller::BASAL_RATE,now]]) <=
@@ -1209,7 +1219,7 @@ theorem o_s_9 : holds (cond% << o_s_9 :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2434] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2453] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 I[[patient_bolus_checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -1272,7 +1282,7 @@ theorem o_s_11 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 `P implies Q` at every instant `now`.
 
 ```
-P [2434] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2453] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 I[[patient_bolus_checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -1336,7 +1346,7 @@ theorem o_s_12 (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 
 ```
 Values: o_s
-P [416] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [420] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (realOf(I[[rate_controller::square_duration,now]]) =
                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
@@ -1367,7 +1377,8 @@ P [416] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
            and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
            and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
                or I[[rate_controller::la,now]] = LastAction::StopButton
-               or I[[rate_controller::la,now]] = LastAction::EndPriming) then PumpingMode::Off
+               or I[[rate_controller::la,now]] = LastAction::EndPriming
+               or I[[rate_controller::la,now]] = LastAction::PowerOn) then PumpingMode::Off
                else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
                or I[[rate_controller::la,now]] = LastAction::KVOalarm
                or I[[rate_controller::la,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -1379,9 +1390,10 @@ P [416] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                (I[[rate_controller::la,now]] = LastAction::StartPriming) then PumpingMode::Priming
                else PumpingMode::Basal)) >>
 S [125] ->
-Q [2169] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
+Q [2171] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn)
                 then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                 LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                 LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
@@ -1427,8 +1439,9 @@ theorem o_s_17_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
       and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
       and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
-      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
-      then PumpingMode::Off else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming
+      or I[[rate_controller::la,now]] = LastAction::PowerOn) then PumpingMode::Off
+      else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then PumpingMode::KVO else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
       then PumpingMode::Patient_Bolus else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
@@ -1438,7 +1451,8 @@ theorem o_s_17_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     implies
     (o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then PumpingMode::Off
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -1458,7 +1472,7 @@ theorem o_s_17_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 
 ```
 Values: o_s
-P [416] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [420] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (realOf(I[[rate_controller::square_duration,now]]) =
                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
@@ -1489,7 +1503,8 @@ P [416] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
            and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
            and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
                or I[[rate_controller::la,now]] = LastAction::StopButton
-               or I[[rate_controller::la,now]] = LastAction::EndPriming) then PumpingMode::Off
+               or I[[rate_controller::la,now]] = LastAction::EndPriming
+               or I[[rate_controller::la,now]] = LastAction::PowerOn) then PumpingMode::Off
                else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
                or I[[rate_controller::la,now]] = LastAction::KVOalarm
                or I[[rate_controller::la,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -1503,7 +1518,8 @@ P [416] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
 S [125] ->
 Q [516] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn)
                then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
@@ -1549,8 +1565,9 @@ theorem o_s_18_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
       and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
       and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
-      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
-      then PumpingMode::Off else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming
+      or I[[rate_controller::la,now]] = LastAction::PowerOn) then PumpingMode::Off
+      else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then PumpingMode::KVO else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
       then PumpingMode::Patient_Bolus else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
@@ -1560,7 +1577,8 @@ theorem o_s_18_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     implies
     (o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then PumpingMode::Off
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -1580,7 +1598,7 @@ theorem o_s_18_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 
 ```
 Values: o_s
-P [416] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [420] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (realOf(I[[rate_controller::square_duration,now]]) =
                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
@@ -1611,7 +1629,8 @@ P [416] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
            and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
            and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
                or I[[rate_controller::la,now]] = LastAction::StopButton
-               or I[[rate_controller::la,now]] = LastAction::EndPriming) then PumpingMode::Off
+               or I[[rate_controller::la,now]] = LastAction::EndPriming
+               or I[[rate_controller::la,now]] = LastAction::PowerOn) then PumpingMode::Off
                else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
                or I[[rate_controller::la,now]] = LastAction::KVOalarm
                or I[[rate_controller::la,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -1625,7 +1644,8 @@ P [416] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
 S [125] ->
 Q [663] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn)
                then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
@@ -1671,8 +1691,9 @@ theorem o_s_19_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
       and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
       and (o_s = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
-      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
-      then PumpingMode::Off else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming
+      or I[[rate_controller::la,now]] = LastAction::PowerOn) then PumpingMode::Off
+      else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then PumpingMode::KVO else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
       then PumpingMode::Patient_Bolus else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
@@ -1682,7 +1703,8 @@ theorem o_s_19_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     implies
     (o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then PumpingMode::Off
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -1701,12 +1723,13 @@ theorem o_s_19_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 `P implies Q` at every instant `now`.
 
 ```
-P [2616] << (TimedOut({authentication_pass},180.0,now)
+P [2635] << (TimedOut({authentication_pass},180.0,now)
                 implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and (I[[pumping_mode::itm::value,now]] =
                 (if (I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump
                 or I[[Rate_Controller::la,now]] = LastAction::StopButton
-                or I[[Rate_Controller::la,now]] = LastAction::EndPriming) then PumpingMode::Off
+                or I[[Rate_Controller::la,now]] = LastAction::EndPriming
+                or I[[Rate_Controller::la,now]] = LastAction::PowerOn) then PumpingMode::Off
                 else if (I[[Rate_Controller::la,now]] = LastAction::KVOcommand
                 or I[[Rate_Controller::la,now]] = LastAction::KVOalarm
                 or I[[Rate_Controller::la,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -1724,8 +1747,9 @@ Q [602] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 theorem o_s_34 : holds (cond% << o_s_34 : authentication_pass~Occurrence :
     ((TimedOut({authentication_pass},180.0,now) implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
       and (I[[pumping_mode::itm::value,now]] = (if (I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump
-      or I[[Rate_Controller::la,now]] = LastAction::StopButton or I[[Rate_Controller::la,now]] = LastAction::EndPriming)
-      then PumpingMode::Off else if (I[[Rate_Controller::la,now]] = LastAction::KVOcommand
+      or I[[Rate_Controller::la,now]] = LastAction::StopButton or I[[Rate_Controller::la,now]] = LastAction::EndPriming
+      or I[[Rate_Controller::la,now]] = LastAction::PowerOn) then PumpingMode::Off
+      else if (I[[Rate_Controller::la,now]] = LastAction::KVOcommand
       or I[[Rate_Controller::la,now]] = LastAction::KVOalarm or I[[Rate_Controller::la,now]] = LastAction::TooMuchJuice)
       then PumpingMode::KVO else if (I[[Rate_Controller::la,now]] = LastAction::PatientButton)
       then PumpingMode::Patient_Bolus else if (I[[Rate_Controller::la,now]] = LastAction::StartSquareBolus
@@ -1741,12 +1765,13 @@ theorem o_s_34 : holds (cond% << o_s_34 : authentication_pass~Occurrence :
 `P implies Q` at every instant `now`.
 
 ```
-P [2616] << (TimedOut({authentication_pass},180.0,now)
+P [2635] << (TimedOut({authentication_pass},180.0,now)
                 implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and (I[[pumping_mode::itm::value,now]] =
                 (if (I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump
                 or I[[Rate_Controller::la,now]] = LastAction::StopButton
-                or I[[Rate_Controller::la,now]] = LastAction::EndPriming) then PumpingMode::Off
+                or I[[Rate_Controller::la,now]] = LastAction::EndPriming
+                or I[[Rate_Controller::la,now]] = LastAction::PowerOn) then PumpingMode::Off
                 else if (I[[Rate_Controller::la,now]] = LastAction::KVOcommand
                 or I[[Rate_Controller::la,now]] = LastAction::KVOalarm
                 or I[[Rate_Controller::la,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -1764,8 +1789,9 @@ Q [671] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 theorem o_s_35 : holds (cond% << o_s_35 : authentication_pass~Occurrence :
     ((TimedOut({authentication_pass},180.0,now) implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
       and (I[[pumping_mode::itm::value,now]] = (if (I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump
-      or I[[Rate_Controller::la,now]] = LastAction::StopButton or I[[Rate_Controller::la,now]] = LastAction::EndPriming)
-      then PumpingMode::Off else if (I[[Rate_Controller::la,now]] = LastAction::KVOcommand
+      or I[[Rate_Controller::la,now]] = LastAction::StopButton or I[[Rate_Controller::la,now]] = LastAction::EndPriming
+      or I[[Rate_Controller::la,now]] = LastAction::PowerOn) then PumpingMode::Off
+      else if (I[[Rate_Controller::la,now]] = LastAction::KVOcommand
       or I[[Rate_Controller::la,now]] = LastAction::KVOalarm or I[[Rate_Controller::la,now]] = LastAction::TooMuchJuice)
       then PumpingMode::KVO else if (I[[Rate_Controller::la,now]] = LastAction::PatientButton)
       then PumpingMode::Patient_Bolus else if (I[[Rate_Controller::la,now]] = LastAction::StartSquareBolus
@@ -1841,7 +1867,7 @@ theorem o_s_37 :
 `P implies Q` at every instant `now`.
 
 ```
-P [2850] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2869] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -1876,7 +1902,7 @@ theorem o_s_38 : holds (cond% << o_s_38 :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2850] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2869] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -1911,7 +1937,7 @@ theorem o_s_39 : holds (cond% << o_s_39 :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2854] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2873] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -1946,7 +1972,7 @@ theorem o_s_40 : holds (cond% << o_s_40 :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2854] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2873] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -1982,7 +2008,7 @@ theorem o_s_41 : holds (cond% << o_s_41 :  :
 
 ```
 Values: o_sa
-P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [415] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (realOf(I[[rate_controller::square_duration,now]]) =
                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
@@ -2013,7 +2039,8 @@ P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
            and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
            and (o_sa = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
                or I[[rate_controller::la,now]] = LastAction::StopButton
-               or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
+               or I[[rate_controller::la,now]] = LastAction::EndPriming
+               or I[[rate_controller::la,now]] = LastAction::PowerOn) then 0
                else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
                or I[[rate_controller::la,now]] = LastAction::KVOalarm
                or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
@@ -2041,7 +2068,8 @@ P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
 S [127] ->
 Q [188] << o_sa = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -2100,8 +2128,9 @@ theorem o_sa_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
       and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
       and (o_sa = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
-      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
-      then 0 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming
+      or I[[rate_controller::la,now]] = LastAction::PowerOn) then 0
+      else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
       then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) + realOf(I[[rate_controller::BASAL_RATE,now]]) <=
@@ -2118,7 +2147,8 @@ theorem o_sa_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     implies
     (o_sa = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -2147,7 +2177,7 @@ theorem o_sa_1_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 ```
 P [148] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 S [127] ->
-Q [2424] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
+Q [2443] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 ``` -/
 theorem o_sa_5 : holds (cond% << o_sa_5 :  :
     (I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true)
@@ -2163,7 +2193,7 @@ theorem o_sa_5 : holds (cond% << o_sa_5 :  :
 Values: o_sa
 P [209] << o_sa = realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>
 S [127] ->
-Q [2845] << o_sa = realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>
+Q [2864] << o_sa = realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>
 ``` -/
 theorem o_sa_7_value : holds (cond% << o_sa_7_value :  :
     (o_sa = realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]))
@@ -2440,7 +2470,7 @@ theorem s_p_1 : holds (cond% << s_p_1 :  :
 Values: s_p
 P [227] << s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
 S [135] ->
-Q [2164] << s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
+Q [2165] << s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>
 ``` -/
 theorem s_p_3_value : holds (cond% << s_p_3_value :  :
     (s_p = realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))
@@ -2473,7 +2503,8 @@ P [196] << (halt@now implies ((I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true
            and (realOf(I[[rate::itm::value,now]]) =
                (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
                else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -2516,7 +2547,8 @@ theorem s_p_4 : holds (cond% << s_p_4 : halt~Occurrence :
       or I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))) and
       (realOf(I[[rate::itm::value,now]]) = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -2684,7 +2716,8 @@ P [450] << (max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,n
            and (I[[pumping_mode::itm::value,now]] =
                (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn)
                then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
@@ -2806,7 +2839,8 @@ theorem sa_c_1_value :
       or I[[alarm_thr::issued_square_bolus_under,now]] = false)
       and (I[[pumping_mode::itm::value,now]] = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then PumpingMode::Off
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -2939,7 +2973,8 @@ P [455] << (max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,n
            and (I[[pumping_mode::itm::value,now]] =
                (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn)
                then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
@@ -3059,7 +3094,8 @@ theorem sa_c_2_value :
       or I[[alarm_thr::issued_square_bolus_under,now]] = false)
       and (I[[pumping_mode::itm::value,now]] = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then PumpingMode::Off
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -3203,7 +3239,8 @@ P [461] << (max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,n
            and (I[[pumping_mode::itm::value,now]] =
                (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+               or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn)
                then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
@@ -3305,7 +3342,8 @@ theorem ha_1 :
       or I[[alarm_thr::issued_square_bolus_under,now]] = false)
       and (I[[pumping_mode::itm::value,now]] = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then PumpingMode::Off
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -3397,7 +3435,7 @@ namespace SYS_0.Operation_Process.i
 
 ```
 Values: gdr
-P [1890] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+P [1909] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
                 and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
@@ -3592,7 +3630,7 @@ P [89] << ((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
           and (I[[iPCA_Properties::Drug_Library_Size,now]] = 500)
           and (I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
 S [518] ->
-Q [1895] << I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+Q [1914] << I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem tdr : holds (cond% << tdr :  :
     (((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
@@ -3629,7 +3667,7 @@ P [95] << ((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
                           and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
                           I[[iPCA_Assertions::DRUG_CODE,now]])) >>
 S [520] ->
-Q [1901] << (not (exists j~Nat that
+Q [1920] << (not (exists j~Nat that
                     j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                         and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
                         I[[iPCA_Assertions::DRUG_CODE,now]])) >>
@@ -3698,7 +3736,7 @@ P [72] << (TimedOut({begin_priming},6.0,now) implies I[[iPCA_Assertions::PRIME_F
           and (empty_reservoir@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
           and (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
 S [863] ->
-Q [423] << (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
+Q [427] << (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
 ``` -/
 theorem bi :
     holds (cond% << bi : begin_priming,check_prescription,display_message,empty_reservoir,low_reservoir,prescription_okay~Occurrence :
@@ -3719,7 +3757,7 @@ theorem bi :
 `P implies Q` at every instant `now`.
 
 ```
-P [2429] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2448] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 I[[patient_bolus_checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -3743,7 +3781,7 @@ P [2429] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
                 realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))) >>
 S [874] ->
-Q [461] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
+Q [465] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 ``` -/
 theorem rcprnts (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
     holds (cond% << rcprnts : patient_button_request~Occurrence :
@@ -3781,7 +3819,7 @@ theorem rcprnts (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 
 ```
 Values: bapm
-P [416] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [420] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (realOf(I[[rate_controller::square_duration,now]]) =
                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
@@ -3812,7 +3850,8 @@ P [416] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
            and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
            and (bapm = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
                or I[[rate_controller::la,now]] = LastAction::StopButton
-               or I[[rate_controller::la,now]] = LastAction::EndPriming) then PumpingMode::Off
+               or I[[rate_controller::la,now]] = LastAction::EndPriming
+               or I[[rate_controller::la,now]] = LastAction::PowerOn) then PumpingMode::Off
                else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
                or I[[rate_controller::la,now]] = LastAction::KVOalarm
                or I[[rate_controller::la,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -3824,9 +3863,10 @@ P [416] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                (I[[rate_controller::la,now]] = LastAction::StartPriming) then PumpingMode::Priming
                else PumpingMode::Basal)) >>
 S [905] ->
-Q [2603] << bapm = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
+Q [2622] << bapm = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
                 or I[[rate_controller::la,now]] = LastAction::StopButton
-                or I[[rate_controller::la,now]] = LastAction::EndPriming) then PumpingMode::Off
+                or I[[rate_controller::la,now]] = LastAction::EndPriming
+                or I[[rate_controller::la,now]] = LastAction::PowerOn) then PumpingMode::Off
                 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
                 or I[[rate_controller::la,now]] = LastAction::KVOalarm
                 or I[[rate_controller::la,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -3871,8 +3911,9 @@ theorem bapm_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
       and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
       and (bapm = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
-      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
-      then PumpingMode::Off else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming
+      or I[[rate_controller::la,now]] = LastAction::PowerOn) then PumpingMode::Off
+      else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then PumpingMode::KVO else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
       then PumpingMode::Patient_Bolus else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
@@ -3881,8 +3922,9 @@ theorem bapm_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       else PumpingMode::Basal)))
     implies
     (bapm = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
-      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
-      then PumpingMode::Off else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming
+      or I[[rate_controller::la,now]] = LastAction::PowerOn) then PumpingMode::Off
+      else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then PumpingMode::KVO else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
       then PumpingMode::Patient_Bolus else if (I[[rate_controller::la,now]] = LastAction::StartSquareBolus
@@ -3905,7 +3947,7 @@ P [95] << (TimedOut({begin_priming},6.0,now) implies I[[iPCA_Assertions::PRIME_F
           and (empty_reservoir@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
           and (I[[iPCA_Assertions::LONG_PAUSE,now]] = true) >>
 S [920] ->
-Q [3094] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+Q [3113] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem relp :
     holds (cond% << relp : begin_priming,check_prescription,display_message,empty_reservoir,low_reservoir,prescription_okay~Occurrence :
@@ -3926,7 +3968,7 @@ theorem relp :
 `P implies Q` at every instant `now`.
 
 ```
-P [2850] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2869] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -3961,7 +4003,7 @@ theorem blr : holds (cond% << blr :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2854] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2873] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -4010,7 +4052,8 @@ P [32] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
           and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
               ((if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
               or I[[rate_controller::la,now]] = LastAction::StopButton
-              or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
+              or I[[rate_controller::la,now]] = LastAction::EndPriming
+              or I[[rate_controller::la,now]] = LastAction::PowerOn) then 0
               else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
               or I[[rate_controller::la,now]] = LastAction::KVOalarm
               or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
@@ -4043,7 +4086,7 @@ P [32] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
               (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
               realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 S [956] ->
-Q [483] << (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+Q [487] << (((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
                (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >=
                realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 ``` -/
@@ -4057,8 +4100,9 @@ theorem pom : holds (cond% << pom :  :
       implies I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true) and (0 <= I[[max_drug_watcher::num_samples,now]])
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
-      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
-      then 0 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming
+      or I[[rate_controller::la,now]] = LastAction::PowerOn) then 0
+      else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
       then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) + realOf(I[[rate_controller::BASAL_RATE,now]]) <=
@@ -4088,7 +4132,7 @@ theorem pom : holds (cond% << pom :  :
 
 ```
 Values: ifl
-P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
+P [415] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now]])
            and (realOf(I[[rate_controller::square_duration,now]]) =
                realOf(I[[iPCA_Assertions::SQUARE_BOLUS_DURATION,now]]))
            and (begin_infusion@now implies ((I[[iPCA_Assertions::RxOKAY,now]] = true)))
@@ -4119,7 +4163,8 @@ P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
            and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
            and (ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
                or I[[rate_controller::la,now]] = LastAction::StopButton
-               or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
+               or I[[rate_controller::la,now]] = LastAction::EndPriming
+               or I[[rate_controller::la,now]] = LastAction::PowerOn) then 0
                else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
                or I[[rate_controller::la,now]] = LastAction::KVOalarm
                or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
@@ -4147,7 +4192,8 @@ P [411] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
 S [963] ->
 Q [45] << ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
               or I[[rate_controller::la,now]] = LastAction::StopButton
-              or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
+              or I[[rate_controller::la,now]] = LastAction::EndPriming
+              or I[[rate_controller::la,now]] = LastAction::PowerOn) then 0
               else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
               or I[[rate_controller::la,now]] = LastAction::KVOalarm
               or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
@@ -4206,8 +4252,9 @@ theorem ifl_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       and (realOf(I[[iPCA_Properties::Maximum_Bolus_Duration,now]]) = 21600)
       and (realOf(I[[iPCA_Properties::KVO_Rate,now]]) = (1 / 3600000000))
       and (ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
-      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
-      then 0 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming
+      or I[[rate_controller::la,now]] = LastAction::PowerOn) then 0
+      else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
       then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) + realOf(I[[rate_controller::BASAL_RATE,now]]) <=
@@ -4223,8 +4270,9 @@ theorem ifl_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
       then realOf(I[[iPCA_Properties::Prime_Rate,now]]) else realOf(I[[rate_controller::BASAL_RATE,now]]))))
     implies
     (ifl = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
-      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
-      then 0 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming
+      or I[[rate_controller::la,now]] = LastAction::PowerOn) then 0
+      else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
       then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) + realOf(I[[rate_controller::BASAL_RATE,now]]) <=
@@ -4246,7 +4294,7 @@ theorem ifl_value (PATIENT_REQUEST_NOT_TOO_SOON : Time → Prop) :
 
 ```
 Values: mdh
-P [1882] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+P [1901] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
                 and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
@@ -4428,7 +4476,7 @@ theorem mdh_value :
 
 ```
 Values: pbr
-P [1866] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+P [1885] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
                 and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
@@ -4519,7 +4567,7 @@ P [1866] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]])) >>
 S [969] ->
-Q [436] << pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
+Q [440] << pbr = realOf(I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]) >>
 ``` -/
 theorem pbr_value :
     holds (cond% << pbr_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception~Occurrence :
@@ -4610,7 +4658,7 @@ theorem pbr_value :
 
 ```
 Values: sbr
-P [1861] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+P [1880] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
                 and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
@@ -4701,7 +4749,7 @@ P [1861] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]])) >>
 S [971] ->
-Q [432] << sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
+Q [436] << sbr = realOf(I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]]) >>
 ``` -/
 theorem sbr_value :
     holds (cond% << sbr_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception~Occurrence :
@@ -4792,7 +4840,7 @@ theorem sbr_value :
 
 ```
 Values: bar
-P [1871] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+P [1890] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
                 and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
@@ -4883,7 +4931,7 @@ P [1871] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]])) >>
 S [973] ->
-Q [440] << bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
+Q [444] << bar = realOf(I[[iPCA_Assertions::BASAL_RATE,now]]) >>
 ``` -/
 theorem bar_value :
     holds (cond% << bar_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception~Occurrence :
@@ -4974,7 +5022,7 @@ theorem bar_value :
 
 ```
 Values: vtb
-P [1856] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+P [1875] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
                 and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
@@ -5065,7 +5113,7 @@ P [1856] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])) >>
 S [975] ->
-Q [444] << vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+Q [448] << vtb = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 ``` -/
 theorem vtb_value :
     holds (cond% << vtb_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception~Occurrence :
@@ -5156,7 +5204,7 @@ theorem vtb_value :
 
 ```
 Values: mtbr
-P [1876] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+P [1895] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
                 and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
@@ -5247,7 +5295,7 @@ P [1876] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (mtbr = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
 S [976] ->
-Q [449] << mtbr = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
+Q [453] << mtbr = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 ``` -/
 theorem mtbr_value :
     holds (cond% << mtbr_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception~Occurrence :
@@ -5338,7 +5386,7 @@ theorem mtbr_value :
 
 ```
 Values: mtbb
-P [1876] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+P [1895] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
                 and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
@@ -5429,7 +5477,7 @@ P [1876] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
 S [979] ->
-Q [2405] << mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
+Q [2424] << mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 ``` -/
 theorem mtbb_value :
     holds (cond% << mtbb_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception~Occurrence :
@@ -5520,7 +5568,7 @@ theorem mtbb_value :
 
 ```
 Values: pvt
-P [1856] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+P [1875] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
                 and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
@@ -5611,7 +5659,7 @@ P [1856] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])) >>
 S [981] ->
-Q [2410] << pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+Q [2429] << pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 ``` -/
 theorem pvt_value :
     holds (cond% << pvt_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception~Occurrence :
@@ -5702,7 +5750,7 @@ theorem pvt_value :
 
 ```
 Values: pmd
-P [1882] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+P [1901] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
                 and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
@@ -5793,7 +5841,7 @@ P [1882] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 S [983] ->
-Q [2415] << pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
+Q [2434] << pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 ``` -/
 theorem pmd_value :
     holds (cond% << pmd_value : confirm_soft_limit_exception,drug_not_in_library,reject_soft_limit_exception~Occurrence :
@@ -5898,7 +5946,8 @@ P [36] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
           and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
               ((if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
               or I[[rate_controller::la,now]] = LastAction::StopButton
-              or I[[rate_controller::la,now]] = LastAction::EndPriming) then 0
+              or I[[rate_controller::la,now]] = LastAction::EndPriming
+              or I[[rate_controller::la,now]] = LastAction::PowerOn) then 0
               else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
               or I[[rate_controller::la,now]] = LastAction::KVOalarm
               or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
@@ -5929,7 +5978,7 @@ P [36] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
           and (I[[iPCA_Properties::Samples_Per_Hour,now]] = 3600)
           and (dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]])) >>
 S [986] ->
-Q [2420] << dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) >>
+Q [2439] << dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) >>
 ``` -/
 theorem dlh_value : holds (cond% << dlh_value :  :
     ((realOf(I[[infusion_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^0)
@@ -5941,8 +5990,9 @@ theorem dlh_value : holds (cond% << dlh_value :  :
       implies I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true) and (0 <= I[[max_drug_watcher::num_samples,now]])
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
-      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming)
-      then 0 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
+      or I[[rate_controller::la,now]] = LastAction::StopButton or I[[rate_controller::la,now]] = LastAction::EndPriming
+      or I[[rate_controller::la,now]] = LastAction::PowerOn) then 0
+      else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
       or I[[rate_controller::la,now]] = LastAction::KVOalarm or I[[rate_controller::la,now]] = LastAction::TooMuchJuice)
       then realOf(I[[iPCA_Properties::KVO_Rate,now]]) else if (I[[rate_controller::la,now]] = LastAction::PatientButton)
       then (if realOf(I[[rate_controller::PATIENT_BOLUS_RATE,now]]) + realOf(I[[rate_controller::BASAL_RATE,now]]) <=
@@ -5969,7 +6019,7 @@ theorem dlh_value : holds (cond% << dlh_value :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1851] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
+P [1870] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_lower_hard,now]])
                 and realOf(I[[prescription_checker::myRx::vtbi,now]]) <=
                 realOf(I[[prescription_checker::myDrugRecord::vtbi_upper_hard,now]])
@@ -6239,7 +6289,7 @@ namespace SYS_0.PCA_Alarm_Process.i
 `P implies Q` at every instant `now`.
 
 ```
-P [2173] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+P [2175] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
                       s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
                           implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
@@ -6439,7 +6489,8 @@ P [2173] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
             and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
                 ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -6469,7 +6520,8 @@ P [2173] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
             and (I[[pumping_mode::itm::value,now]] =
                 ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn)
                 then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                 LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                 LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
@@ -6598,7 +6650,8 @@ theorem baso : holds (cond% << baso :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -6618,7 +6671,8 @@ theorem baso : holds (cond% << baso :  :
       (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
       and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
       LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then PumpingMode::Off
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -6643,7 +6697,7 @@ theorem baso : holds (cond% << baso :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2177] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+P [2179] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
                       s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
                           implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
@@ -6843,7 +6897,8 @@ P [2177] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
             and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
                 ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -6873,7 +6928,8 @@ P [2177] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
             and (I[[pumping_mode::itm::value,now]] =
                 ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn)
                 then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                 LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                 LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
@@ -7002,7 +7058,8 @@ theorem bolo : holds (cond% << bolo :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -7022,7 +7079,8 @@ theorem bolo : holds (cond% << bolo :  :
       (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
       and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
       LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then PumpingMode::Off
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -7047,7 +7105,7 @@ theorem bolo : holds (cond% << bolo :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2181] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+P [2183] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
                       s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
                           implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
@@ -7247,7 +7305,8 @@ P [2181] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
             and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
                 ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -7277,7 +7336,8 @@ P [2181] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
             and (I[[pumping_mode::itm::value,now]] =
                 ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn)
                 then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                 LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                 LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
@@ -7406,7 +7466,8 @@ theorem sbo : holds (cond% << sbo :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -7426,7 +7487,8 @@ theorem sbo : holds (cond% << sbo :  :
       (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
       and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
       LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then PumpingMode::Off
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -7451,7 +7513,7 @@ theorem sbo : holds (cond% << sbo :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2185] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+P [2187] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
                       s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
                           implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
@@ -7651,7 +7713,8 @@ P [2185] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
             and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
                 ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -7681,7 +7744,8 @@ P [2185] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
             and (I[[pumping_mode::itm::value,now]] =
                 ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn)
                 then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                 LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                 LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
@@ -7810,7 +7874,8 @@ theorem basu : holds (cond% << basu :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -7830,7 +7895,8 @@ theorem basu : holds (cond% << basu :  :
       (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
       and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
       LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then PumpingMode::Off
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -7855,7 +7921,7 @@ theorem basu : holds (cond% << basu :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2189] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+P [2191] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
                       s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
                           implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
@@ -8055,7 +8121,8 @@ P [2189] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
             and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
                 ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -8085,7 +8152,8 @@ P [2189] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
             and (I[[pumping_mode::itm::value,now]] =
                 ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn)
                 then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                 LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                 LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
@@ -8214,7 +8282,8 @@ theorem bolu : holds (cond% << bolu :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -8234,7 +8303,8 @@ theorem bolu : holds (cond% << bolu :  :
       (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
       and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
       LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then PumpingMode::Off
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -8259,7 +8329,7 @@ theorem bolu : holds (cond% << bolu :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [2193] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
+P [2195] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
                 iff (I[[flow_rate::last_mode,now]] = PumpingMode::Basal and (((forall s~Nat are
                       s < (((valNat(I[[iPCA_Properties::Basal_Flow_Periods,now]])) + 2))
                           implies ((I[[flow_rate::MODE,now]])^(-(s + 0)) =
@@ -8459,7 +8529,8 @@ P [2193] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
             and (realOf(I[[infusion_flow_rate::itm::value,now]]) =
                 ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
                 else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -8489,7 +8560,8 @@ P [2193] << ((I[[iPCA_Assertions::BASAL_OVER_INFUSION,now]] = true)
             and (I[[pumping_mode::itm::value,now]] =
                 ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
                 or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming)
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+                or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn)
                 then PumpingMode::Off else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                 LastAction::KVOcommand or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
                 LastAction::KVOalarm or I[[iPCA_Assertions::LAST_ACTION_A,now]] =
@@ -8618,7 +8690,8 @@ theorem sbu : holds (cond% << sbu :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -8638,7 +8711,8 @@ theorem sbu : holds (cond% << sbu :  :
       (realOf(I[[downstream_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]))^0)
       and (I[[pumping_mode::itm::value,now]] = ((if (I[[iPCA_Assertions::LAST_ACTION_A,now]] =
       LastAction::SafetyStopPump or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then PumpingMode::Off
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO

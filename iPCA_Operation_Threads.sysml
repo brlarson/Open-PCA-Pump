@@ -340,13 +340,17 @@ package iPCA_Operation_Threads {
      *     flushing liquid (Flushing.lean).
      *   - in ports pause_infusion, resume_infusion and network_stop_pump, which no transition read,
      *     are removed (2026-12-29).
+     *   - from power on until the pump is primed it puts out rate 0 and mode Off (go, 2027-01-02).  The
+     *     annex put out neither until priming, though Flow_Rate_Checker compares both every 5 ms, and
+     *     Alarm_Thread reads the mode when the door is opened, as it is to insert the vial.  The last
+     *     action is then PowerOn, for which HALT() holds, as it does in every state before Priming.
      * A formula writes an enumeration literal as SysML names it, LastAction::StartPriming (or
      * iPCA_Types::LastAction::StartPriming;  Lean SFS.enumItem).
      */
     @Assert{n="HALT"; f="<< HALT : : I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump or "+
       "I[[Rate_Controller::la,now]] = LastAction::StopButton or I[[Rate_Controller::la,now]] = "+
-        "LastAction::EndPriming >>";
-      doc /* pump at 0 if stop button, or safety architecture says, or done priming */}
+        "LastAction::EndPriming or I[[Rate_Controller::la,now]] = LastAction::PowerOn >>";
+      doc /* pump at 0 if stop button, or safety architecture says, or done priming, or not yet primed */}
     @Assert{n="KVO_RATE"; f="<< KVO_RATE : : I[[Rate_Controller::la,now]] = LastAction::KVOcommand or "+
       "I[[Rate_Controller::la,now]] = LastAction::KVOalarm or I[[Rate_Controller::la,now]] = "+
         "LastAction::TooMuchJuice >>";
@@ -500,7 +504,7 @@ package iPCA_Operation_Threads {
       "I[[iPCA_Assertions::LAST_ACTION_A,now]] >>";
       doc /* BLESS's AXIOM_LA:  the ghost last action is la (2026-12-08, for the system's
         * composition:  the pump's rate is stated over LAST_ACTION_A) */}
-    attribute la : iPCA_Types::LastAction {
+    attribute la : iPCA_Types::LastAction := iPCA_Types::LastAction::PowerOn {
       doc /* last action (BLESS AXIOM_LA:  la = LAST_ACTION_A) */ }
     attribute pb_duration : ISQBase::DurationValue {
       doc /* patient button duration = vtbi / patient_bolus_rate (PB_DURATION_A) */ }
@@ -521,12 +525,15 @@ package iPCA_Operation_Threads {
   #whitebox part def 'Rate_Controller.i' :> Rate_Controller {
     attribute props : iPCA_Properties::iPCA_Properties { doc /* the pump's properties */ }
     state Rate_Controller_States : StateMachine {
-      state powerOn : InitialState;  /* power-on (BLESS PowerOn) */
-      state WaitForRx : CompleteState;  /* wait for valid prescription */
+      // nothing is infused before priming (2027-01-02)
+      state powerOn : InitialState {  /* power-on (BLESS PowerOn) */
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[Rate_Controller::la,now]] = LastAction::PowerOn >>";} }
+      state WaitForRx : CompleteState {  /* wait for valid prescription */
+        @Assert{k=AssertKind::stateAssertion; f="<< HALT() >>";} }
       state CheckPBR : ExecutionState {  /* check patient_bolus_rate is positive */
-        @Assert{k=AssertKind::stateAssertion; f="<< RxOKAY() >>";} }
+        @Assert{k=AssertKind::stateAssertion; f="<< HALT() and RxOKAY() >>";} }
       state RxApproved : CompleteState {  /* prescription verified */
-        @Assert{k=AssertKind::stateAssertion; f="<< RxOKAY() and PB_DURATION_A() >>";} }
+        @Assert{k=AssertKind::stateAssertion; f="<< HALT() and RxOKAY() and PB_DURATION_A() >>";} }
       state Priming : CompleteState {  /* priming the pump, 1 ml in 6 sec */
         @Assert{k=AssertKind::stateAssertion; f="<< PRIME_RATE() and PB_DURATION_A() >>";} }
       state WaitForStart : CompleteState {  /* primed, or stopped:  wait for 'start' button */
@@ -551,14 +558,26 @@ package iPCA_Operation_Threads {
         @Assert{k=AssertKind::stateAssertion; f="<< HALT() >>";} }
       state Flushing : CompleteState {  /* pumping flushing liquid, the infusion ended (UC8.5) */
         @Assert{k=AssertKind::stateAssertion; f="<< PRIME_RATE() >>";} }
-      state Crash : FinalState;  /* abnormal termination */
+      state Crash : FinalState {  /* abnormal termination */
+        @Assert{k=AssertKind::stateAssertion; f="<< HALT() >>";} }
       state Done : FinalState {  /* normal termination */
         @Assert{k=AssertKind::stateAssertion; f="<< HALT() >>";} }
 
       // powerOn, the InitialState, is entered at start
 
-      transition go : Transition  // wait for valid prescription
+      transition go : Transition  // wait for valid prescription, pumping nothing
         first powerOn
+        do action {  // so that what reads the rate and mode has them before priming (2027-01-02)
+          first start;
+          then assign infusion_flow_rate.itm.value := 0.0 [SI::mL/SI::h] {
+            @Assert{k=AssertKind::post; f="<< HALT() and RATE_OUT() >>";} }
+          then send infusion_flow_rate.itm via infusion_flow_rate {
+            @Assert{k=AssertKind::post; f="<< HALT() >>";} }
+          then assign Pumping_Mode.itm.value := iPCA_Types::PumpingMode::Off {
+            @Assert{k=AssertKind::post; f="<< HALT() and MODE_OUT() >>";} }
+          then send Pumping_Mode.itm via Pumping_Mode;
+          then done;
+        }
         then WaitForRx;
 
       transition rxo : DispatchTransition  // prescription validated
@@ -567,7 +586,7 @@ package iPCA_Operation_Threads {
         do action {
           first start;
           then accept AadlEvent via begin_infusion {
-            @Assert{k=AssertKind::post; f="<< begin_infusion@now >>";} }
+            @Assert{k=AssertKind::post; f="<< HALT() and begin_infusion@now >>";} }
           then done;
         }
         then CheckPBR;
@@ -585,9 +604,9 @@ package iPCA_Operation_Threads {
         do action {
           first start;
           then assign pb_duration := vtbi.itm.value / patient_bolus_rate.itm.value {
-            @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() >>";} }
+            @Assert{k=AssertKind::post; f="<< HALT() and RxOKAY() and PB_DURATION_A() >>";} }
           then assign square_duration := vtbi.itm.value / square_bolus_rate.itm.value {
-            @Assert{k=AssertKind::post; f="<< RxOKAY() and PB_DURATION_A() >>";} }
+            @Assert{k=AssertKind::post; f="<< HALT() and RxOKAY() and PB_DURATION_A() >>";} }
           then done;
         }
         then RxApproved;

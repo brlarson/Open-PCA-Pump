@@ -221,13 +221,14 @@ structure Env where
     pumping_mode itm value condNow) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions
     LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction"
-    "StopButton")) (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem
-    "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow)
-    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow)
-    (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode" "KVO" else if
-    Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow)
+    (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A
+    condNow) (enumItem "LastAction" "PowerOn")))) then enumItem "PumpingMode" "Off" else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem
+    "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions
+    LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get iPCA_Assertions
+    LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
+    "KVO" else if Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction"
     "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction"
     "StartSquareBolus")) (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem

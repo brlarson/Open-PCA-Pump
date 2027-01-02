@@ -38,7 +38,8 @@ theorem watching_invariant : holds (cond% << watching_invariant :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -109,7 +110,8 @@ theorem check_max_serban : holds (cond% << check_max_serban :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -171,7 +173,8 @@ theorem check_near_serban : holds (cond% << check_near_serban :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -231,7 +234,8 @@ theorem sample_serban : holds (cond% << sample_serban :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -304,7 +308,8 @@ theorem begin : holds (cond% << begin :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -387,7 +392,8 @@ theorem each_second : holds (cond% << each_second : watching~Occurrence :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -464,7 +470,8 @@ theorem «at_max.1.1» : holds (cond% << at_max_1_1 :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -563,7 +570,8 @@ theorem «at_max.2.1» : holds (cond% << at_max_2_1 :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -628,7 +636,8 @@ theorem «at_max.2.2» : holds (cond% << at_max_2_2 : at_max_drug_per_hour~Occur
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -700,7 +709,8 @@ theorem below_max : holds (cond% << below_max :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -772,7 +782,8 @@ theorem «near_max.1.1» : holds (cond% << near_max_1_1 :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -873,7 +884,8 @@ theorem «near_max.2.1» : holds (cond% << near_max_2_1 :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -940,7 +952,8 @@ theorem «near_max.2.2» : holds (cond% << near_max_2_2 : near_max_drug_per_hour
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -1013,7 +1026,8 @@ theorem below_near : holds (cond% << below_near :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -1091,7 +1105,8 @@ theorem «fill.1.1» : holds (cond% << fill_1_1 :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -1199,7 +1214,8 @@ theorem «fill.2.1» : holds (cond% << fill_2_1 :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -1277,7 +1293,8 @@ theorem «fill.3.1» : holds (cond% << fill_3_1 :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -1349,7 +1366,8 @@ theorem «fill.3.2» : holds (cond% << fill_3_2 :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -1428,7 +1446,8 @@ theorem «fill.4.1» : holds (cond% << fill_4_1 :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -1517,7 +1536,8 @@ theorem «fill.5.1» : holds (cond% << fill_5_1 :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -1607,7 +1627,8 @@ theorem «slide.1.1» : holds (cond% << slide_1_1 :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -1710,7 +1731,8 @@ theorem «slide.2.1» : holds (cond% << slide_2_1 :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -1781,7 +1803,8 @@ theorem «slide.3.1» : holds (cond% << slide_3_1 :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -1848,7 +1871,8 @@ theorem «slide.3.2» : holds (cond% << slide_3_2 :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -1922,7 +1946,8 @@ theorem «slide.4.1» : holds (cond% << slide_4_1 :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)

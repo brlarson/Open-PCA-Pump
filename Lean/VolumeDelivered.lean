@@ -257,7 +257,7 @@ end
 section
 open ModelExists Timeline Timeouts
 
-variable (T : Ticks when_ 24) (h : Function.Surjective
+variable (T : Ticks when_ 32) (h : Function.Surjective
   (featureAccess : Occurrence → KerML.Root.Element → Occurrence))
 
 include T h in
@@ -341,13 +341,13 @@ theorem a_bolus :
         have hf : flow (ml 1) 900 (mlph 2) (mlph 600) = mlph 6 := by
           rw [flow, min_eq_left] <;> norm_num [ml, mlph]
         rw [hf]
-        have lt : ∀ {a a' : ℝ} {b b' : ℕ}, a ∈ when_ → b ≤ 24 → a' ∈ when_ → b' ≤ 24 →
+        have lt : ∀ {a a' : ℝ} {b b' : ℕ}, a ∈ when_ → b ≤ 32 → a' ∈ when_ → b' ≤ 32 →
             (a < a' ∨ a = a' ∧ b < b') → moment a b < moment a' b' :=
           fun ha hb ha' hb' hh => (moment_lt T ha hb ha' hb').mpr hh
         interval_cases k
         · rw [s10] at hu; rw [p10] at hu'
           have hb : u < moment 1010 8 := hu'.trans_lt (lt (by simp) (by simp) (by simp) (by simp) (by norm_num))
-          have ha : ∀ {a b}, a ∈ when_ → b ≤ 24 → (a < 1000 ∨ a = 1000 ∧ b < 19) → ¬ u < moment a b :=
+          have ha : ∀ {a b}, a ∈ when_ → b ≤ 32 → (a < 1000 ∨ a = 1000 ∧ b < 19) → ¬ u < moment a b :=
             fun h1 h2 h3 => not_lt.mpr ((lt h1 h2 (by simp) (by simp) h3).le.trans hu)
           rw [story, change_after (tick T (by simp) (by simp)) (ha (by simp) (by simp) (by norm_num)),
             change_after (tick T (by simp) (by simp)) (ha (by simp) (by simp) (by norm_num)),
@@ -360,7 +360,7 @@ theorem a_bolus :
         · cases hs
         · rw [s12] at hu; rw [p12] at hu'
           have hb : u < moment 1960 5 := hu'.trans_lt (lt (by simp) (by simp) (by simp) (by simp) (by norm_num))
-          have ha : ∀ {a b}, a ∈ when_ → b ≤ 24 → (a < 1070 ∨ a = 1070 ∧ b < 13) → ¬ u < moment a b :=
+          have ha : ∀ {a b}, a ∈ when_ → b ≤ 32 → (a < 1070 ∨ a = 1070 ∧ b < 13) → ¬ u < moment a b :=
             fun h1 h2 h3 => not_lt.mpr ((lt h1 h2 (by simp) (by simp) h3).le.trans hu)
           rw [story, change_after (tick T (by simp) (by simp)) (ha (by simp) (by simp) (by norm_num)),
             change_after (tick T (by simp) (by simp)) (ha (by simp) (by simp) (by norm_num)),
@@ -375,7 +375,7 @@ theorem a_bolus :
   have hno : ∀ k, 9 < k → k < 12 → (run T h).step k ≠ Trans.square_bolus := fun k h1 h2 => by
     interval_cases k <;> intro hs <;> cases hs
   refine ⟨ModelExists.events, ModelExists.arrivals, ModelExists.model h (story T), run T h, io,
-    PCA.PCA_correct (env T h) (run T h) fun _ => ⟨rfl, trivial⟩,
+    PCA.PCA_correct (env T h) (run T h) fun _ => ⟨rfl, starts_off T h⟩,
     ⟨rfl, by rw [p9, moment_seconds T (by simp) (by simp)]⟩, rfl, rfl,
     ⟨rfl, by rw [p12, moment_seconds T (by simp) (by simp)]⟩, K, ?_, ?_⟩
   · exact (lasts_its_duration K (by decide) (by decide) rfl rfl hno).trans K.duration

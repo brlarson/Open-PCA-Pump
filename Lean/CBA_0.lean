@@ -22,16 +22,17 @@ namespace CBA_0.Clinician_Bolus_Authorizer.i
 `P implies Q` at every instant `now`.
 
 ```
-P [2631] << true >>
-S [2631] ->
-Q [2654] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
+P [2650] << true >>
+S [2650] ->
+Q [2673] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
             or (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)) >>
 ``` -/
 theorem requested_serban : holds (cond% << requested_serban : authentication_pass~Occurrence :
     ((TimedOut({authentication_pass},180.0,now) implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
       and (I[[pumping_mode::itm::value,now]] = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then PumpingMode::Off
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -51,16 +52,17 @@ theorem requested_serban : holds (cond% << requested_serban : authentication_pas
 `P implies Q` at every instant `now`.
 
 ```
-P [2635] << true >>
-S [2635] ->
-Q [2732] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
+P [2654] << true >>
+S [2654] ->
+Q [2751] << (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)
             or (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Basal)) >>
 ``` -/
 theorem started_serban : holds (cond% << started_serban : authentication_pass~Occurrence :
     ((TimedOut({authentication_pass},180.0,now) implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
       and (I[[pumping_mode::itm::value,now]] = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then PumpingMode::Off
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then PumpingMode::Off
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice) then PumpingMode::KVO
@@ -82,15 +84,15 @@ Clinician_Bolus_Authorizer.i: <<M(ready) and x>> A <<M(requested)>> for request:
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2644] << (cp_clinician_request_bolus@now and (exists v~Item that
+P [2663] << (cp_clinician_request_bolus@now and (exists v~Item that
                   v in I[[cp_clinician_request_bolus::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(ready) ., now are
                    not (cp_clinician_request_bolus@u and (exists v~Item that
                          v in I[[cp_clinician_request_bolus::incomingBuffer::elements,u]]))) >>
-S [2648] first start;
+S [2667] first start;
          then accept AadlEvent via cp_clinician_request_bolus;
          then done;
-Q [2631] << true >>
+Q [2650] << true >>
 ```
 
 Reduced in `CBA_1` (its obligations derived from `Clinician_Bolus_Authorizer.i::request`):  no theorem.  As a theorem
@@ -105,8 +107,8 @@ Clinician_Bolus_Authorizer.i: <<M(requested) and x>> A <<M(scanning)>> for scan:
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2654] << I[[pumping_mode::itm::value,now]] = PumpingMode::Basal >>
-S [2658] first start;
+P [2673] << I[[pumping_mode::itm::value,now]] = PumpingMode::Basal >>
+S [2677] first start;
          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::Scan_Badge >>";} }
@@ -115,7 +117,7 @@ S [2658] first start;
              "Message::Scan_Badge >>";} }
          then send new AadlEvent() via do_scan;
          then done;
-Q [2632] << true >>
+Q [2651] << true >>
 ```
 
 Reduced in `CBA_1` (its obligations derived from `Clinician_Bolus_Authorizer.i::scan`):  no theorem.  As a theorem
@@ -130,7 +132,7 @@ Clinician_Bolus_Authorizer.i: <<M(scanning) and x>> A <<M(authenticating)>> for 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2675] << (scan_done@now and (exists v~Item that
+P [2694] << (scan_done@now and (exists v~Item that
                                   v in I[[scan_done::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
@@ -140,12 +142,12 @@ P [2675] << (scan_done@now and (exists v~Item that
                                                       v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                           >>
-S [2679] first start;
+S [2698] first start;
          then accept AadlEvent via scan_done {
            @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
          then send new AadlEvent() via authenticate_clinician;
          then done;
-Q [2633] << true >>
+Q [2652] << true >>
 ```
 
 Reduced in `CBA_1` (its obligations derived from `Clinician_Bolus_Authorizer.i::scanned`):  no theorem.  As a theorem
@@ -160,7 +162,7 @@ Clinician_Bolus_Authorizer.i: <<M(authenticating) and x>> A <<M(authenticated)>>
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2687] << (authentication_pass@now and (exists v~Item that
+P [2706] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -173,7 +175,7 @@ P [2687] << (authentication_pass@now and (exists v~Item that
                                              v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                  >>
-S [2691] first start;
+S [2710] first start;
          then accept AadlEvent via authentication_pass {
            @Assert{k=AssertKind::post; f="<< authentication_pass@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::Press_Start_To_Begin_Bolus {
@@ -181,7 +183,7 @@ S [2691] first start;
              "Message::Press_Start_To_Begin_Bolus >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [2634] << true >>
+Q [2653] << true >>
 ```
 
 Reduced in `CBA_1` (its obligations derived from `Clinician_Bolus_Authorizer.i::pass`):  no theorem.  As a theorem
@@ -196,7 +198,7 @@ Clinician_Bolus_Authorizer.i: <<M(authenticating) and x>> A <<M(ready)>> for fai
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2702] << (authentication_fail@now and (exists v~Item that
+P [2721] << (authentication_fail@now and (exists v~Item that
                                             v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -209,7 +211,7 @@ P [2702] << (authentication_fail@now and (exists v~Item that
                                              v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                  >>
-S [2706] first start;
+S [2725] first start;
          then accept AadlEvent via authentication_fail {
            @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated {
@@ -217,7 +219,7 @@ S [2706] first start;
              "Message::Clinician_Not_Authenticated >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [2630] << true >>
+Q [2649] << true >>
 ```
 
 Reduced in `CBA_1` (its obligations derived from `Clinician_Bolus_Authorizer.i::fail`):  no theorem.  As a theorem
@@ -232,7 +234,7 @@ Clinician_Bolus_Authorizer.i: <<M(authenticated) and x>> A <<M(started)>> for st
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2717] << (start_button_pressed@now and (exists v~Item that
+P [2736] << (start_button_pressed@now and (exists v~Item that
                                              v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticated) ., now are
@@ -241,7 +243,7 @@ P [2717] << (start_button_pressed@now and (exists v~Item that
                              or TimedOut({authentication_pass},180.0,u)
                              or (stop_button_pressed@u and (exists v~Item that
                                    v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [2721] first start;
+S [2740] first start;
          then accept AadlEvent via start_button_pressed {
            @Assert{k=AssertKind::post; f="<< start_button_pressed@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::No_Message {
@@ -249,7 +251,7 @@ S [2721] first start;
              "Message::No_Message >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [2635] << true >>
+Q [2654] << true >>
 ```
 
 Reduced in `CBA_1` (its obligations derived from `Clinician_Bolus_Authorizer.i::start_`):  no theorem.  As a theorem
@@ -264,11 +266,11 @@ Clinician_Bolus_Authorizer.i: <<M(started) and x>> A <<M(ready)>> for begin_bolu
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2732] << I[[pumping_mode::itm::value,now]] = PumpingMode::Basal >>
-S [2736] first start;
+P [2751] << I[[pumping_mode::itm::value,now]] = PumpingMode::Basal >>
+S [2755] first start;
          then send new AadlEvent() via clinician_request_bolus;
          then done;
-Q [2630] << true >>
+Q [2649] << true >>
 ```
 
 Reduced in `CBA_1` (its obligations derived from `Clinician_Bolus_Authorizer.i::begin_bolus`):  no theorem.  As a theorem
@@ -283,14 +285,14 @@ Clinician_Bolus_Authorizer.i: <<M(authenticated) and x>> A <<M(timed_out)>> for 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2747] << TimedOut({authentication_pass},180.0,now)
+P [2766] << TimedOut({authentication_pass},180.0,now)
             and (forall u~Instant in birth(authenticated) ., now are
                    not ((start_button_pressed@u and (exists v~Item that
                          v in I[[start_button_pressed::incomingBuffer::elements,u]]))
                              or TimedOut({authentication_pass},180.0,u)
                              or (stop_button_pressed@u and (exists v~Item that
                                    v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [2751] first start;
+S [2770] first start;
          then send new AadlEvent() via long_pause {
            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::Inactivity_Timeout {
@@ -298,7 +300,7 @@ S [2751] first start;
              "Message::Inactivity_Timeout >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [2636] << true >>
+Q [2655] << true >>
 ```
 
 Reduced in `CBA_1` (its obligations derived from `Clinician_Bolus_Authorizer.i::stall`):  no theorem.  As a theorem
@@ -313,16 +315,16 @@ Clinician_Bolus_Authorizer.i: <<M(timed_out) and x>> A <<M(ready)>> for displaye
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2762] << TimedOut({long_pause},3.0,now)
+P [2781] << TimedOut({long_pause},3.0,now)
             and (forall u~Instant in birth(timed_out) ., now are
                    not TimedOut({long_pause},3.0,u)) >>
-S [2766] first start;
+S [2785] first start;
          then assign display_message.itm.value := iPCA_Types::Message::No_Message {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::No_Message >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [2630] << true >>
+Q [2649] << true >>
 ```
 
 Reduced in `CBA_1` (its obligations derived from `Clinician_Bolus_Authorizer.i::displayed`):  no theorem.  As a theorem
@@ -337,7 +339,7 @@ Clinician_Bolus_Authorizer.i: <<M(scanning) and x>> A <<M(ready)>> for no_badge:
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2775] << TimedOut({do_scan},180.0,now)
+P [2794] << TimedOut({do_scan},180.0,now)
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
@@ -346,13 +348,13 @@ P [2775] << TimedOut({do_scan},180.0,now)
                                                       v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                           >>
-S [2779] first start;
+S [2798] first start;
          then assign display_message.itm.value := iPCA_Types::Message::No_Message {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::No_Message >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [2630] << true >>
+Q [2649] << true >>
 ```
 
 Reduced in `CBA_1` (its obligations derived from `Clinician_Bolus_Authorizer.i::no_badge`):  no theorem.  As a theorem
@@ -367,7 +369,7 @@ Clinician_Bolus_Authorizer.i: <<M(authenticating) and x>> A <<M(ready)>> for no_
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2788] << TimedOut({authenticate_clinician},180.0,now)
+P [2807] << TimedOut({authenticate_clinician},180.0,now)
             and (forall u~Instant in birth(authenticating) ., now are
                    not ((authentication_pass@u and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
@@ -378,13 +380,13 @@ P [2788] << TimedOut({authenticate_clinician},180.0,now)
                                              v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                  >>
-S [2792] first start;
+S [2811] first start;
          then assign display_message.itm.value := iPCA_Types::Message::No_Message {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::No_Message >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [2630] << true >>
+Q [2649] << true >>
 ```
 
 Reduced in `CBA_1` (its obligations derived from `Clinician_Bolus_Authorizer.i::no_answer`):  no theorem.  As a theorem
@@ -399,7 +401,7 @@ Clinician_Bolus_Authorizer.i: <<M(scanning) and x>> A <<M(ready)>> for stop_scan
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2801] << (stop_button_pressed@now and (exists v~Item that
+P [2820] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(scanning) ., now are
@@ -410,10 +412,10 @@ P [2801] << (stop_button_pressed@now and (exists v~Item that
                                                       v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                           >>
-S [2805] first start;
+S [2824] first start;
          then accept AadlEvent via stop_button_pressed;
          then done;
-Q [2630] << true >>
+Q [2649] << true >>
 ```
 
 Reduced in `CBA_1` (its obligations derived from `Clinician_Bolus_Authorizer.i::stop_scanning`):  no theorem.  As a theorem
@@ -428,7 +430,7 @@ Clinician_Bolus_Authorizer.i: <<M(authenticating) and x>> A <<M(ready)>> for sto
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2811] << (stop_button_pressed@now and (exists v~Item that
+P [2830] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -441,10 +443,10 @@ P [2811] << (stop_button_pressed@now and (exists v~Item that
                                              v in
                                             I[[stop_button_pressed::incomingBuffer::elements,u]]))))
                                                  >>
-S [2815] first start;
+S [2834] first start;
          then accept AadlEvent via stop_button_pressed;
          then done;
-Q [2630] << true >>
+Q [2649] << true >>
 ```
 
 Reduced in `CBA_1` (its obligations derived from `Clinician_Bolus_Authorizer.i::stop_authenticating`):  no theorem.  As a theorem
@@ -459,7 +461,7 @@ Clinician_Bolus_Authorizer.i: <<M(authenticated) and x>> A <<M(ready)>> for stop
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [2821] << (stop_button_pressed@now and (exists v~Item that
+P [2840] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticated) ., now are
@@ -468,10 +470,10 @@ P [2821] << (stop_button_pressed@now and (exists v~Item that
                              or TimedOut({authentication_pass},180.0,u)
                              or (stop_button_pressed@u and (exists v~Item that
                                    v in I[[stop_button_pressed::incomingBuffer::elements,u]])))) >>
-S [2825] first start;
+S [2844] first start;
          then accept AadlEvent via stop_button_pressed;
          then done;
-Q [2630] << true >>
+Q [2649] << true >>
 ```
 
 Reduced in `CBA_1` (its obligations derived from `Clinician_Bolus_Authorizer.i::stop_authenticated`):  no theorem.  As a theorem

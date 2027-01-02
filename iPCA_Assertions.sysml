@@ -260,7 +260,8 @@ package iPCA_Assertions {
     "seconds(I[[iPCA_Assertions::LAST_PATIENT_BOLUS,x]]) >>";}
   @Assert{n="HALT"; f="<< HALT : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump or "+
     "I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton or "+
-    "I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming >>";
+    "I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming or "+
+    "I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn >>";
     doc /* pump at 0 if stop button, or safety architecture says, or done priming */}
   @Assert{n="KVO_RATE"; f="<< KVO_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand or "+
     "I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm or "+

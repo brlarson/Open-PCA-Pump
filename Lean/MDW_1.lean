@@ -38,7 +38,8 @@ theorem watching_invariant : holds (cond% << watching_invariant :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -109,7 +110,8 @@ theorem check_max_serban : holds (cond% << check_max_serban :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -171,7 +173,8 @@ theorem check_near_serban : holds (cond% << check_near_serban :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -231,7 +234,8 @@ theorem sample_serban : holds (cond% << sample_serban :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -304,7 +308,8 @@ theorem begin : holds (cond% << begin :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -387,7 +392,8 @@ theorem each_second : holds (cond% << each_second : watching~Occurrence :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -502,7 +508,8 @@ theorem below_max : holds (cond% << below_max :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)
@@ -612,7 +619,8 @@ theorem below_near : holds (cond% << below_near :  :
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming) then 0
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+      or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn) then 0
       else if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
       or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice)

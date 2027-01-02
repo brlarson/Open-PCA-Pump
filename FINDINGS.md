@@ -22,6 +22,7 @@ testing, as nothing has been built.
 | 10 | [An alarm stopped the pump, but not its controller](#10-an-alarm-stopped-the-pump-but-not-its-controller) | looking for endless loops | 2027-01-01 |
 | 11 | [The failure LED was never lit](#11-the-failure-led-was-never-lit) | looking for endless loops | 2027-01-01 |
 | 12 | [Nobody guaranteed what the alarms assume](#12-nobody-guaranteed-what-the-alarms-assume) | correcting a check | 2027-01-01 |
+| 13 | [The pump had no rate until it was primed](#13-the-pump-had-no-rate-until-it-was-primed) | executing `Rate_Controller` | 2027-01-02 |
 
 ## 1. The pump never began to infuse
 
@@ -193,6 +194,25 @@ which are relied on, not proved. The assumption about reset is gone; no proof ne
 
 **Now proved.** All 88 obligations of the whole system (`SYS`), 24 more than before. VCgen warns when a thread assumes
 something of a port that no connection leads to.
+
+## 13. The pump had no rate until it was primed
+
+**Wrong.** `Rate_Controller` first put out a rate and a mode when priming began, as its BLESS does. Until then nothing said
+what they were, though other parts read them:
+
+- the mechanical pump, which pumps at that rate;
+- `Flow_Rate_Checker`, which compares them with the last ones every 5 ms from power on, and supposed that the
+  mode was `Off` and the rate 0 then;
+- `Alarm_Thread`, which reads the mode when the reservoir door is opened, as it is to insert the vial, before priming.
+
+**Found** by executing `Rate_Controller` alone, then looking for who reads its ports before it is primed.
+
+**Fixed.** From power on it puts out rate 0 and mode `Off`. Its last action is then `PowerOn`, a new one, for none of the
+others had been done. `Flow_Rate_Checker`'s two ports start with those values, as its first sample is at power on.
+
+**Now proved.** `PCA.PCA_correct`: in each state before priming, and in the one a bad prescription ends in, `HALT()`
+holds, for which the rate is 0 and the mode `Off`. What `Flow_Rate_Checker`'s ports hold at the first instant is
+written in the model, not proved of it.
 
 ## Smaller ones
 

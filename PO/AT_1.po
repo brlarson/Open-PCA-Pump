@@ -8499,51 +8499,52 @@ Q [1576] << quit@now >>
 -- HALT:  on iPCA_Assertions, for Alarm_Thread.i
 [261] << HALT : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
              or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StopButton
-             or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming >>
+             or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::EndPriming
+             or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PowerOn >>
 
 -- KVO_RATE:  on iPCA_Assertions, for Alarm_Thread.i
-[265] << KVO_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
+[266] << KVO_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOcommand
              or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::KVOalarm
              or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::TooMuchJuice >>
 
 -- PB_RATE:  on iPCA_Assertions, for Alarm_Thread.i
-[269] << PB_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton >>
+[270] << PB_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::PatientButton >>
 
 -- CCB_RATE:  on iPCA_Assertions, for Alarm_Thread.i
-[271] << CCB_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
+[272] << CCB_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartSquareBolus
              or I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::ResumeSquareBolus >>
 
 -- PRIME_RATE:  on iPCA_Assertions, for Alarm_Thread.i
-[274] << PRIME_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming >>
+[275] << PRIME_RATE : : I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::StartPriming >>
 
 -- PUMPING_MODE:  on iPCA_Assertions, for Alarm_Thread.i, value
-[314] << PUMPING_MODE : returns PumpingMode := if HALT() then PumpingMode::Off else if KVO_RATE()
+[315] << PUMPING_MODE : returns PumpingMode := if HALT() then PumpingMode::Off else if KVO_RATE()
              then PumpingMode::KVO else if PB_RATE() then PumpingMode::Patient_Bolus
              else if CCB_RATE() then PumpingMode::Clinician_Bolus else if PRIME_RATE()
              then PumpingMode::Priming else PumpingMode::Basal >>
 
 -- LOW_BATTERY:  on iPCA_Assertions, for Alarm_Thread.i
-[326] << LOW_BATTERY : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+[327] << LOW_BATTERY : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
              realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]]) >>
 
 -- BTTY_FAIL:  on iPCA_Assertions, for Alarm_Thread.i
-[328] << BTTY_FAIL : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+[329] << BTTY_FAIL : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
              realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]) >>
 
 -- PS_FAIL:  on iPCA_Assertions, for Alarm_Thread.i
-[330] << PS_FAIL : : realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
+[331] << PS_FAIL : : realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
              realOf(I[[iPCA_Properties::Power_Failure_Voltage,now]]) >>
 
 -- BTTY_BACKUP:  on iPCA_Assertions, for Alarm_Thread.i
-[333] << BTTY_BACKUP : : realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0 >>
+[334] << BTTY_BACKUP : : realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0 >>
 
 -- VOLTAGE_OOR:  on iPCA_Assertions, for Alarm_Thread.i
-[336] << VOLTAGE_OOR : : realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
+[337] << VOLTAGE_OOR : : realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
              realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]])
              or realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >
              realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]) >>
 
 -- BOLUS_PASSES_MAX_DRUG_PER_HOUR:  on iPCA_Assertions, for Alarm_Thread.i
-[348] << BOLUS_PASSES_MAX_DRUG_PER_HOUR : : realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
+[349] << BOLUS_PASSES_MAX_DRUG_PER_HOUR : : realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
              realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >
              realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>

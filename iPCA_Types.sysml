@@ -120,6 +120,7 @@ package iPCA_Types {
   }
   enum def LastAction {
     doc /* the last action of the rate controller (BLESS last_action) */
+    enum PowerOn { doc /* none since power on:  nothing is to be infused (2027-01-02) */ }
     enum SafetyStopPump;
     enum StopButton;
     enum KVOcommand;

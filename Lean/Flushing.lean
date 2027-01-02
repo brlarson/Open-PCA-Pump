@@ -87,9 +87,9 @@ theorem prime_of {t : Time} (h : «flush_WaitForStart.3/Q» e t) :
   assumption
 
 /-- A halted pump's rate is 0. -/
-theorem zero_of {t : Time} (h : «end_flush.3/Q» e t) :
+theorem zero_of {t : Time} (h : «go.1/Q» e t) :
     realOf (GetIn e.infusion_flow_rate e.itm e.value t) = 0 := by
-  simp only [«end_flush.3/Q», PO.dsl_and, PO.dsl_eq] at h
+  simp only [«go.1/Q», PO.dsl_and, PO.dsl_eq] at h
   rw [h.2, ite_eq_left h.1]
 
 open PCA_2.Rate_Controller.i in

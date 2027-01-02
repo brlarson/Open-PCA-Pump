@@ -24,13 +24,13 @@ namespace CRA_2.Clinician_Reauthenticator.i
 ```
 From: Clinician_Reauthenticator.i::pause.1
 By: Accept
-P [3122] << (long_pause@now and (exists v~Item that
+P [3141] << (long_pause@now and (exists v~Item that
                                    v in I[[long_pause::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(ready) ., now are
                    not (long_pause@u and (exists v~Item that
                                             v in I[[long_pause::incomingBuffer::elements,u]]))) >>
-S [3127] ->
-Q [3128] << long_pause@now >>
+S [3146] ->
+Q [3147] << long_pause@now >>
 ``` -/
 theorem «pause.1.1» : holds (cond% << pause_1_1 : long_pause,ready~Occurrence :
     ((long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)))
@@ -49,9 +49,9 @@ theorem «pause.1.1» : holds (cond% << pause_1_1 : long_pause,ready~Occurrence 
 ```
 From: Clinician_Reauthenticator.i::pause.2
 By: Assignment
-P [3128] << long_pause@now >>
-S [3129] ->
-Q [3130] << (Message::Inactivity_Timeout) = Message::Inactivity_Timeout >>
+P [3147] << long_pause@now >>
+S [3148] ->
+Q [3149] << (Message::Inactivity_Timeout) = Message::Inactivity_Timeout >>
 ``` -/
 theorem «pause.2.1» : holds (cond% << pause_2_1 : long_pause~Occurrence :
     ((long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)))
@@ -68,11 +68,11 @@ theorem «pause.2.1» : holds (cond% << pause_2_1 : long_pause~Occurrence :
 ```
 From: Clinician_Reauthenticator.i::ask.1
 By: Assignment
-P [3137] << TimedOut({long_pause},3.0,now)
+P [3156] << TimedOut({long_pause},3.0,now)
             and (forall u~Instant in birth(timed_out) ., now are
                    not TimedOut({long_pause},3.0,u)) >>
-S [3142] ->
-Q [3143] << (Message::Scan_Badge) = Message::Scan_Badge >>
+S [3161] ->
+Q [3162] << (Message::Scan_Badge) = Message::Scan_Badge >>
 ``` -/
 theorem «ask.1.1» : holds (cond% << ask_1_1 : long_pause,timed_out~Occurrence :
     ((long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)))
@@ -90,11 +90,11 @@ theorem «ask.1.1» : holds (cond% << ask_1_1 : long_pause,timed_out~Occurrence 
 ```
 From: Clinician_Reauthenticator.i::ask.2
 By: SendEventPort
-P [3143] << (I[[display_message::itm::value,now]] = Message::Scan_Badge)
+P [3162] << (I[[display_message::itm::value,now]] = Message::Scan_Badge)
             and display_message@now
             and Occurs(display_message,now) >>
-S [3145] ->
-Q [3146] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [3164] ->
+Q [3165] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
 ``` -/
 theorem «ask.2.1» : holds (cond% << ask_2_1 : long_pause,display_message~Occurrence :
     ((long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)))
@@ -112,14 +112,14 @@ theorem «ask.2.1» : holds (cond% << ask_2_1 : long_pause,display_message~Occur
 ```
 From: Clinician_Reauthenticator.i::scanned.1
 By: Accept
-P [3153] << (scan_done@now and (exists v~Item that
+P [3172] << (scan_done@now and (exists v~Item that
                                   v in I[[scan_done::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({do_scan},60.0,u))) >>
-S [3158] ->
-Q [3159] << scan_done@now >>
+S [3177] ->
+Q [3178] << scan_done@now >>
 ``` -/
 theorem «scanned.1.1» : holds (cond% << scanned_1_1 : long_pause,do_scan,scan_done,scanning~Occurrence :
     ((long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)))
@@ -138,13 +138,13 @@ theorem «scanned.1.1» : holds (cond% << scanned_1_1 : long_pause,do_scan,scan_
 ```
 From: Clinician_Reauthenticator.i::check_scanner.1
 By: Assignment
-P [3165] << TimedOut({do_scan},60.0,now)
+P [3184] << TimedOut({do_scan},60.0,now)
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({do_scan},60.0,u))) >>
-S [3170] ->
-Q [3171] << (Message::Scan_Badge_Or_Check_Scanner) = Message::Scan_Badge_Or_Check_Scanner >>
+S [3189] ->
+Q [3190] << (Message::Scan_Badge_Or_Check_Scanner) = Message::Scan_Badge_Or_Check_Scanner >>
 ``` -/
 theorem «check_scanner.1.1» : holds (cond% << check_scanner_1_1 : long_pause,do_scan,scan_done,scanning~Occurrence :
     ((long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)))
@@ -163,11 +163,11 @@ theorem «check_scanner.1.1» : holds (cond% << check_scanner_1_1 : long_pause,d
 ```
 From: Clinician_Reauthenticator.i::check_scanner.2
 By: SendEventPort
-P [3171] << (I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner)
+P [3190] << (I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner)
             and display_message@now
             and Occurs(display_message,now) >>
-S [3173] ->
-Q [3174] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
+S [3192] ->
+Q [3193] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
 ``` -/
 theorem «check_scanner.2.1» : holds (cond% << check_scanner_2_1 : long_pause,display_message~Occurrence :
     ((long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)))
@@ -185,7 +185,7 @@ theorem «check_scanner.2.1» : holds (cond% << check_scanner_2_1 : long_pause,d
 ```
 From: Clinician_Reauthenticator.i::fail.1
 By: Accept
-P [3191] << (authentication_fail@now and (exists v~Item that
+P [3210] << (authentication_fail@now and (exists v~Item that
                                             v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -194,8 +194,8 @@ P [3191] << (authentication_fail@now and (exists v~Item that
                              or (authentication_fail@u and (exists v~Item that
                                    v in I[[authentication_fail::incomingBuffer::elements,u]]))
                                        or TimedOut({authenticate_clinician},180.0,u))) >>
-S [3196] ->
-Q [3197] << authentication_fail@now >>
+S [3215] ->
+Q [3216] << authentication_fail@now >>
 ``` -/
 theorem «fail.1.1» :
     holds (cond% << fail_1_1 : long_pause,authenticate_clinician,authentication_pass,authentication_fail,authenticating~Occurrence :
@@ -217,9 +217,9 @@ theorem «fail.1.1» :
 ```
 From: Clinician_Reauthenticator.i::fail.2
 By: Assignment
-P [3197] << authentication_fail@now >>
-S [3198] ->
-Q [3199] << (Message::Clinician_Not_Authenticated) = Message::Clinician_Not_Authenticated >>
+P [3216] << authentication_fail@now >>
+S [3217] ->
+Q [3218] << (Message::Clinician_Not_Authenticated) = Message::Clinician_Not_Authenticated >>
 ``` -/
 theorem «fail.2.1» : holds (cond% << fail_2_1 : long_pause,authentication_fail~Occurrence :
     ((long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)))
@@ -236,11 +236,11 @@ theorem «fail.2.1» : holds (cond% << fail_2_1 : long_pause,authentication_fail
 ```
 From: Clinician_Reauthenticator.i::ask_again.1
 By: Assignment
-P [3206] << TimedOut({authentication_fail},3.0,now)
+P [3225] << TimedOut({authentication_fail},3.0,now)
             and (forall u~Instant in birth(refused) ., now are
                    not TimedOut({authentication_fail},3.0,u)) >>
-S [3211] ->
-Q [3212] << (Message::Scan_Badge) = Message::Scan_Badge >>
+S [3230] ->
+Q [3231] << (Message::Scan_Badge) = Message::Scan_Badge >>
 ``` -/
 theorem «ask_again.1.1» : holds (cond% << ask_again_1_1 : long_pause,authentication_fail,refused~Occurrence :
     ((long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)))
@@ -258,11 +258,11 @@ theorem «ask_again.1.1» : holds (cond% << ask_again_1_1 : long_pause,authentic
 ```
 From: Clinician_Reauthenticator.i::ask_again.2
 By: SendEventPort
-P [3212] << (I[[display_message::itm::value,now]] = Message::Scan_Badge)
+P [3231] << (I[[display_message::itm::value,now]] = Message::Scan_Badge)
             and display_message@now
             and Occurs(display_message,now) >>
-S [3214] ->
-Q [3215] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [3233] ->
+Q [3234] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
 ``` -/
 theorem «ask_again.2.1» : holds (cond% << ask_again_2_1 : long_pause,display_message~Occurrence :
     ((long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)))
@@ -280,15 +280,15 @@ theorem «ask_again.2.1» : holds (cond% << ask_again_2_1 : long_pause,display_m
 ```
 From: Clinician_Reauthenticator.i::no_answer.1
 By: Assignment
-P [3222] << TimedOut({authenticate_clinician},180.0,now)
+P [3241] << TimedOut({authenticate_clinician},180.0,now)
             and (forall u~Instant in birth(authenticating) ., now are
                    not ((authentication_pass@u and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
                              or (authentication_fail@u and (exists v~Item that
                                    v in I[[authentication_fail::incomingBuffer::elements,u]]))
                                        or TimedOut({authenticate_clinician},180.0,u))) >>
-S [3227] ->
-Q [3228] << (Message::Scan_Badge) = Message::Scan_Badge >>
+S [3246] ->
+Q [3247] << (Message::Scan_Badge) = Message::Scan_Badge >>
 ``` -/
 theorem «no_answer.1.1» :
     holds (cond% << no_answer_1_1 : long_pause,authenticate_clinician,authentication_pass,authentication_fail,authenticating~Occurrence :
@@ -309,11 +309,11 @@ theorem «no_answer.1.1» :
 ```
 From: Clinician_Reauthenticator.i::no_answer.2
 By: SendEventPort
-P [3228] << (I[[display_message::itm::value,now]] = Message::Scan_Badge)
+P [3247] << (I[[display_message::itm::value,now]] = Message::Scan_Badge)
             and display_message@now
             and Occurs(display_message,now) >>
-S [3230] ->
-Q [3231] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [3249] ->
+Q [3250] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
 ``` -/
 theorem «no_answer.2.1» : holds (cond% << no_answer_2_1 : long_pause,display_message~Occurrence :
     ((long_pause@now implies (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)))

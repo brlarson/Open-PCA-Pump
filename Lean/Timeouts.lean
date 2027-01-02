@@ -13,7 +13,8 @@ threads dispatched on time passing are Rate_Controller's `vtbi_delivered`, `squa
 
 | at | Rate_Controller | it then infuses at, ml per hour |
 |---|---|---|
-| 0 s | `go`, `rxo`, `pbrok`, `rxpri`:  the prescription is checked and priming starts | 600 |
+| 0 s | `go`:  power on | 0 |
+| 0 s | `rxo`, `pbrok`, `rxpri`:  the prescription is checked and priming starts | 600 |
 | 6 s | **`prd_timeout`**:  priming has lasted 6 s | 0 |
 | 10 s | `sap`:  the clinician starts the infusion | 2, basal |
 | 20 s | `patient_button`:  the patient requests a bolus, 1 ml at 60 ml per hour, with the basal | 62 |
@@ -66,7 +67,7 @@ noncomputable def when_ : Finset ℝ := {0, 1, 6, 7, 10, 11, 20, 21, 60, 80, 81,
 @[simp] theorem mem_1960 : (1960 : ℝ) ∈ when_ := by simp [when_]
 @[simp] theorem mem_1961 : (1961 : ℝ) ∈ when_ := by simp [when_]
 
-variable (T : Ticks when_ 24)
+variable (T : Ticks when_ 32)
 
 /-- The last action `a`. -/
 noncomputable abbrev action (a : String) : Occurrence := .const (enumItem "LastAction" a)
@@ -134,18 +135,18 @@ noncomputable def story : Story where
   bolus := there
   button := button
   overheated := no
-  pbDuration := change (moment 0 8) nothing (real 60)
+  pbDuration := change (moment 0 16) nothing (real 60)
   squareRemaining := change (moment 1000 7) nothing (change (moment 1010 4) (real 900) (real 890))
   tla := change (moment 1000 9) nothing (change (moment 1070 3) (real 1000) (real 1070))
   lastAction :=
-    change (moment 0 16) (action "StopButton") (change (moment 6 3) (action "StartPriming")
+    change (moment 0 24) (action "PowerOn") (change (moment 6 3) (action "StartPriming")
     (change (moment 10 4) (action "EndPriming") (change (moment 20 4) (action "StartButton")
     (change (moment 80 3) (action "PatientButton") (change (moment 1000 11) (action "ResumeBasal")
     (change (moment 1010 6) (action "StartSquareBolus")
     (change (moment 1070 5) (action "PatientButton")
     (change (moment 1960 3) (action "ResumeSquareBolus") (action "ResumeBasal")))))))))
   rate :=
-    change (moment 0 18) (real 0) (change (moment 6 5) (real (mlph 600))
+    change (moment 0 26) (real 0) (change (moment 6 5) (real (mlph 600))
     (change (moment 10 6) (real 0) (change (moment 20 6) (real (mlph 2))
     (change (moment 80 5) (real (mlph 62)) (change (moment 1000 13) (real (mlph 2))
     (change (moment 1010 8) (real (mlph 6)) (change (moment 1070 7) (real (mlph 62))
@@ -217,15 +218,19 @@ noncomputable abbrev env : PCA.Env := rateControllerEnv h (story T)
 
 /-! ## The transitions -/
 
-theorem does_rxo : PCA.«sem:rxo» (env T h) (during 0 2 0 4) := by
-  refine ⟨during 0 3 0 3, ?_, ?_, ?_⟩ <;> intro _ <;> holds_at T story [PCA.«rxo.1/Q»]
+theorem does_go : PCA.«sem:go» (env T h) (during 0 1 0 8) := by
+  refine ⟨during 0 2 0 3, during 0 4 0 4, during 0 5 0 6, during 0 7 0 7, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    intro _ <;> holds_at T story [PCA.M_powerOn, PCA.M_WaitForRx, PCA.«go.1/W», PCA.«go.1/Q», PCA.«go.3/Q»]
 
-theorem does_pbrok : PCA.«sem:pbrok» (env T h) (during 0 6 0 11) := by
-  refine ⟨during 0 7 0 8, during 0 9 0 10, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
+theorem does_rxo : PCA.«sem:rxo» (env T h) (during 0 10 0 12) := by
+  refine ⟨during 0 11 0 11, ?_, ?_, ?_⟩ <;> intro _ <;> holds_at T story [PCA.«rxo.1/Q»]
+
+theorem does_pbrok : PCA.«sem:pbrok» (env T h) (during 0 14 0 19) := by
+  refine ⟨during 0 15 0 16, during 0 17 0 18, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
     holds_at T story [PCA.«pbrok/P», PCA.M_RxApproved]
 
-theorem does_rxpri : PCA.«sem:rxpri» (env T h) (during 0 13 0 23) := by
-  refine ⟨during 0 14 0 14, during 0 15 0 16, during 0 17 0 18, during 0 19 0 19, during 0 20 0 21, during 0 22 0 22,
+theorem does_rxpri : PCA.«sem:rxpri» (env T h) (during 0 21 0 31) := by
+  refine ⟨during 0 22 0 22, during 0 23 0 24, during 0 25 0 26, during 0 27 0 27, during 0 28 0 29, during 0 30 0 30,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro _ <;>
     holds_at T story [PCA.«rxpri.1/Q», PCA.«rxpri.2/Q», PCA.«rxpri.3/Q», PCA.«rxpri.4/Q», PCA.«rxpri.5/Q», PCA.M_Priming]
 
@@ -278,13 +283,13 @@ theorem does_square_delivered : PCA.«sem:square_delivered» (env T h) (during 1
 /-! ## The timeouts -/
 
 include T in
-theorem after_zero {u : Time} (hu : 0 < seconds u) {k : ℕ} (hk : k ≤ 24) : ¬ u < moment 0 k :=
+theorem after_zero {u : Time} (hu : 0 < seconds u) {k : ℕ} (hk : k ≤ 32) : ¬ u < moment 0 k :=
   fun hl => absurd ((seconds_le_of_lt hl).trans_eq (moment_seconds T (s := 0) (by simp) hk)) (not_le.mpr hu)
 
 /-- A patient's bolus lasts 60 s. -/
 theorem pb_lasts {u : Time} (hu : 0 < seconds u) :
     realOf (Get (env T h).Rate_Controller (env T h).pb_duration u) = 60 := by
-  have h1 := after_zero T hu (k := 8) (by simp)
+  have h1 := after_zero T hu (k := 16) (by simp)
   simp [Get, interpValAt, rateControllerEnv, access_obj, look, rateController, story, change_after, tick T, h1, real,
     const, const_apply, realOf_ofReal]
 /-- A clinician's lasts 900 s, until a patient's interrupts it. -/
@@ -332,7 +337,7 @@ macro "not_then" : tactic => `(tactic|
 
 variable {o : Occurrence}
 
-theorem X_prd_timeout (ho : birth o = moment 0 24) :
+theorem X_prd_timeout (ho : birth o = moment 0 32) :
     PCA.X_prd_timeout (env T h) o (moment 6 0) := by
   have h6 : (6.0 : ℝ) = 6 := by norm_num
   rw [PCA.X_prd_timeout, h6]
@@ -470,19 +475,25 @@ def at_ : ℕ → ℝ
   | 9 => 1000 | 10 => 1010 | 11 => 1070 | _ => 1960
 /-- The microstep each starts at. -/
 def first : ℕ → ℕ
-  | 1 => 1 | 2 => 5 | 3 => 12 | 9 => 4 | _ => 0
+  | 1 => 9 | 2 => 13 | 3 => 20 | 9 => 4 | _ => 0
 /-- The microstep each is done at. -/
 def last : ℕ → ℕ
-  | 0 => 0 | 1 => 4 | 2 => 11 | 3 => 23 | 5 => 11 | 6 => 11 | 8 => 3 | 9 => 18 | 10 => 13
+  | 0 => 8 | 1 => 12 | 2 => 19 | 3 => 31 | 5 => 11 | 6 => 11 | 8 => 3 | 9 => 18 | 10 => 13
   | 11 => 12 | _ => 10
 
-theorem layout : Layout when_ 24 13 at_ first last where
+theorem layout : Layout when_ 32 13 at_ first last where
   mem := fun i hi => by interval_cases i <;> simp [at_]
   le := fun i hi => by interval_cases i <;> simp [first, last]
   room := fun i hi => by interval_cases i <;> simp [last]
   follows := fun i hi => by
     have hi : i < 12 := by omega
     interval_cases i <;> norm_num [at_, first, last]
+
+/-- At power on its last action is `PowerOn`. -/
+theorem starts_off : PCA.M_powerOn (env T h) (birth ((perfs at_ first last) 0)) := by
+  rw [perfs_birth T layout (by decide)]
+  show PCA.M_powerOn (env T h) (moment 0 0)
+  holds_at T story [PCA.M_powerOn]
 
 include T in
 theorem eff_end {i : ℕ} (hi : i < 13) {k : ℕ} (hk : k ≤ last i) :
@@ -503,12 +514,13 @@ noncomputable def run : Run (PCA.machine (env T h)) 13 where
   performs := fun i hi => by
     have he : ∀ {k}, k ≤ last i → _ := fun {k} => eff_end T hi (k := k)
     interval_cases i
-    · trivial
-    · refine ⟨during 0 2 0 4, ?_, he (by decide), does_rxo T h⟩
+    · refine ⟨during 0 1 0 8, ?_, he (by decide), does_go T h⟩
+      intro _; holds_at T story [PCA.M_powerOn]
+    · refine ⟨during 0 10 0 12, ?_, he (by decide), does_rxo T h⟩
       intro _; holds_at T story [PCA.«rxo.1/Q»]
-    · refine ⟨during 0 6 0 11, ?_, he (by decide), does_pbrok T h⟩
+    · refine ⟨during 0 14 0 19, ?_, he (by decide), does_pbrok T h⟩
       intro _; holds_at T story [PCA.«pbrok/P»]
-    · refine ⟨during 0 13 0 23, ?_, he (by decide), does_rxpri T h⟩
+    · refine ⟨during 0 21 0 31, ?_, he (by decide), does_rxpri T h⟩
       intro _; holds_at T story [PCA.«rxpri.1/Q»]
     · refine ⟨during 6 1 6 10, ?_, he (by decide), does_prd_timeout T h⟩
       intro _; holds_at T story [PCA.«prd_end_priming.2/W»]
@@ -534,14 +546,14 @@ noncomputable def run : Run (PCA.machine (env T h)) 13 where
       fun {j} hj => by subst hj; exact stateOccs_birth T layout hi
     interval_cases i
     · trivial
-    · show PCA.X_rxo (env T h) _ (moment 0 1)
+    · show PCA.X_rxo (env T h) _ (moment 0 9)
       have ho := hb (j := 0) rfl
       rw [PCA.X_rxo, ho]
       simp only [at_, last, Nat.zero_add, Set.Ico_self]
       holds_at T story [conj_iff]
-    · show PCA.X_pbrok (env T h) (moment 0 5)
+    · show PCA.X_pbrok (env T h) (moment 0 13)
       holds_at T story [PCA.X_pbrok]
-    · show PCA.X_rxpri (env T h) _ (moment 0 12)
+    · show PCA.X_rxpri (env T h) _ (moment 0 20)
       have ho := hb (j := 2) rfl
       rw [PCA.X_rxpri, ho]
       simp only [at_, last, Nat.reduceAdd, Set.Ico_self]
@@ -560,10 +572,11 @@ noncomputable def run : Run (PCA.machine (env T h)) 13 where
     rw [perfs_birth T layout hi]
     have hi : i < 12 := by omega
     interval_cases i
-    · trivial
-    · show PCA.M_CheckPBR (env T h) (moment 0 5)
+    · show PCA.M_WaitForRx (env T h) (moment 0 9)
+      holds_at T story [PCA.M_WaitForRx]
+    · show PCA.M_CheckPBR (env T h) (moment 0 13)
       holds_at T story [PCA.M_CheckPBR]
-    · show PCA.M_RxApproved (env T h) (moment 0 12)
+    · show PCA.M_RxApproved (env T h) (moment 0 20)
       holds_at T story [PCA.M_RxApproved]
     · show PCA.M_Priming (env T h) (moment 6 0)
       holds_at T story [PCA.M_Priming]
@@ -596,7 +609,7 @@ def powerAt : ℕ → ℝ
 def powerLast : ℕ → ℕ
   | 0 => 0 | _ => 3
 
-theorem powerLayout : Layout when_ 24 3 powerAt (fun _ => 0) powerLast where
+theorem powerLayout : Layout when_ 32 3 powerAt (fun _ => 0) powerLast where
   mem := fun i hi => by interval_cases i <;> simp [powerAt]
   le := fun _ _ => Nat.zero_le _
   room := fun i hi => by interval_cases i <;> simp [powerLast]
@@ -609,7 +622,7 @@ theorem period (u : Time) :
   simp [Get, interpValAt, powerEnv, powerControl, access_obj, look, real, const, const_apply,
     realOf_ofReal]
 
-theorem X_bbc1 {o : Occurrence} {s s' : ℝ} {k : ℕ} (hs : s ∈ when_) (hk : k ≤ 24)
+theorem X_bbc1 {o : Occurrence} {s s' : ℝ} {k : ℕ} (hs : s ∈ when_) (hk : k ≤ 32)
     (hs' : s' ∈ when_) (hd : s' - s = 60) (ho : birth o = moment s k) :
     PWC.X_bbc1 (powerEnv h (story T)) o (moment s' 0) := by
   have hb : seconds (birth o) = s := by rw [ho, moment_seconds T hs hk]
@@ -772,7 +785,7 @@ theorem takes_timeouts :
   refine ⟨events, arrivals, ModelExists.model h (story T),
     ⟨run T h, rfl, (perfs_birth T layout (by decide)).trans moment_start,
       inOrder_of_layout T layout _ rfl rfl,
-      PCA.PCA_correct (env T h) (run T h) fun _ => ⟨rfl, trivial⟩,
+      PCA.PCA_correct (env T h) (run T h) fun _ => ⟨rfl, starts_off T h⟩,
       ⟨rfl, hs (by decide)⟩, ⟨rfl, hs (by decide)⟩, ⟨rfl, hs (by decide)⟩, ⟨rfl, hs (by decide)⟩,
       fun i hi ρ hρ => rate_at T h hi hρ⟩,
     ⟨powerRun T h, rfl, (perfs_birth T powerLayout (by decide)).trans moment_start,

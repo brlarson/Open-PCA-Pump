@@ -746,23 +746,24 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 / 3600000000 : ℝ)) (Assert.DSLEq.eq (show ℝ from
     val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
     "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la
-    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.rate_controller e.la
-    condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "KVOcommand"))
-    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq
-    (Get e.rate_controller e.la condNow) (enumItem "LastAction" "PatientButton") then if
-    Assert.DSLLe.le (realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf (Get
-    e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate condNow))
-    then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.rate_controller
-    e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if
+    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "PowerOn")))) then (0 : ℝ) else if
     Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
-    "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get e.rate_controller
-    e.PRESCRIBED_VTBI condNow) / realOf (Get e.rate_controller e.square_duration condNow) + realOf
-    (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate
-    condNow)) then realOf (Get e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.rate_controller e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get
+    e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.rate_controller e.square_duration
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get
     e.rate_controller e.square_duration condNow) + realOf (Get e.rate_controller e.BASAL_RATE
     condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get
@@ -801,23 +802,24 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 / 3600000000 : ℝ)) (Assert.DSLEq.eq (show ℝ from
     val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
     "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la
-    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.rate_controller e.la
-    condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "KVOcommand"))
-    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq
-    (Get e.rate_controller e.la condNow) (enumItem "LastAction" "PatientButton") then if
-    Assert.DSLLe.le (realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf (Get
-    e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate condNow))
-    then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.rate_controller
-    e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if
+    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "PowerOn")))) then (0 : ℝ) else if
     Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
-    "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get e.rate_controller
-    e.PRESCRIBED_VTBI condNow) / realOf (Get e.rate_controller e.square_duration condNow) + realOf
-    (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate
-    condNow)) then realOf (Get e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.rate_controller e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get
+    e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.rate_controller e.square_duration
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get
     e.rate_controller e.square_duration condNow) + realOf (Get e.rate_controller e.BASAL_RATE
     condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get
@@ -979,13 +981,14 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm e.value
     condNow)) ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
     e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
-    e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
-    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
-    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
-    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
-    else if Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    e.Rate_Controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming"))
+    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "PowerOn")))) then
+    (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller
+    e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la
+    condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate
+    condNow) else if Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
     "PatientButton") then if Assert.DSLLe.le (realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE
     condNow) + realOf (Get e.Rate_Controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
     e.Max_Rate condNow)) then realOf (Get e.Rate_Controller e.PATIENT_BOLUS_RATE condNow) + realOf
@@ -1089,10 +1092,11 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 / 3600000000 : ℝ)) (Assert.DSLEq.eq (show Set
     Item from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
     (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then enumItem
-    "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la
-    condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "PowerOn")))) then
+    enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
+    e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem
     "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
@@ -1135,10 +1139,11 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 / 3600000000 : ℝ)) (Assert.DSLEq.eq (show Set
     Item from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
     (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then enumItem
-    "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la
-    condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "PowerOn")))) then
+    enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
+    e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem
     "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
@@ -1181,10 +1186,11 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 / 3600000000 : ℝ)) (Assert.DSLEq.eq (show Set
     Item from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
     (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then enumItem
-    "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la
-    condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "PowerOn")))) then
+    enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
+    e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem
     "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
@@ -1200,8 +1206,9 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     e.pumping_mode e.itm e.value condNow) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.Rate_Controller e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "StopButton"))
-    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming")))
-    then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "EndPriming")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "PowerOn")))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOalarm"))
     (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "TooMuchJuice")))
@@ -1219,8 +1226,9 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     e.pumping_mode e.itm e.value condNow) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.Rate_Controller e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "StopButton"))
-    (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "EndPriming")))
-    then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "EndPriming")) (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction"
+    "PowerOn")))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "KVOalarm"))
     (Assert.DSLEq.eq (Get e.Rate_Controller e.la condNow) (enumItem "LastAction" "TooMuchJuice")))
@@ -1351,23 +1359,24 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 / 3600000000 : ℝ)) (Assert.DSLEq.eq (show ℝ from
     val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
     "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la
-    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.rate_controller e.la
-    condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "KVOcommand"))
-    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq
-    (Get e.rate_controller e.la condNow) (enumItem "LastAction" "PatientButton") then if
-    Assert.DSLLe.le (realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf (Get
-    e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate condNow))
-    then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.rate_controller
-    e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if
+    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "PowerOn")))) then (0 : ℝ) else if
     Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
-    "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get e.rate_controller
-    e.PRESCRIBED_VTBI condNow) / realOf (Get e.rate_controller e.square_duration condNow) + realOf
-    (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate
-    condNow)) then realOf (Get e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.rate_controller e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get
+    e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.rate_controller e.square_duration
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get
     e.rate_controller e.square_duration condNow) + realOf (Get e.rate_controller e.BASAL_RATE
     condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get
@@ -1504,29 +1513,31 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Assert.DSLEq.eq (realOf (GetIn e.rate e.itm e.value condNow)) (if Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
     "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf
-    (Get e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "PatientButton") then if Assert.DSLLe.le (realOf
-    (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.iPCA_Assertions
-    e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get
-    e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE
-    condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLOr.disj
+    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions
-    e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) +
-    realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate
-    condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get
-    e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE
-    condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartPriming") then realOf
-    (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE
-    condNow))) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.PUMP_OVERHEATED condNow) trueItem))
+    "PowerOn")))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le
+    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions
+    e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf
+    (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
+    condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
+    e.iPCA_Assertions e.BASAL_RATE condNow))) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.PUMP_OVERHEATED condNow) trueItem))
   | .s_p_5, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.DOWNSTREAM_OCCLUSION condNow) trueItem
   | .s_p_6, _ => fun condNow =>
@@ -1625,44 +1636,46 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.pumping_mode e.itm e.value condNow) (if
     Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
     "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem
-    "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "PatientButton") then enumItem
-    "PumpingMode" "Patient_Bolus" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then
-    enumItem "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode"
-    "Priming" else enumItem "PumpingMode" "Basal")) (Assert.DSLEq.eq (show Set Item from val) (if
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.PUMP_OVERHEATED condNow) trueItem then enumItem
-    "AlarmType" "Pump_Overheated" else if Assert.DSLLt.lt (realOf (Get e.iPCA_Assertions
-    e.BATTERY_VOLTAGE condNow)) (realOf (Get e.iPCA_Properties e.Defective_Battery_Voltage condNow))
-    then enumItem "AlarmType" "Defective_Battery" else if Assert.DSLLt.lt (realOf (Get
-    e.iPCA_Assertions e.BATTERY_VOLTAGE condNow)) (realOf (Get e.iPCA_Properties
-    e.Low_Battery_Voltage condNow)) then enumItem "AlarmType" "Low_Battery" else if Assert.DSLEq.eq
-    (Get e.iPCA_Assertions e.POST_FAIL condNow) trueItem then enumItem "AlarmType" "POST_Failure"
-    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.AIR_IN_LINE condNow) trueItem then enumItem
-    "AlarmType" "Air_In_Line" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.UPSTREAM_OCCLUSION
-    condNow) trueItem then enumItem "AlarmType" "upstream_occlusion" else if Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.DOWNSTREAM_OCCLUSION condNow) trueItem then enumItem "AlarmType"
-    "downstream_occlusion" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.EMPTY_RESERVOIR condNow)
-    trueItem then enumItem "AlarmType" "Empty_Reservoir" else if Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.BASAL_OVER_INFUSION condNow) trueItem then enumItem "AlarmType"
-    "basal_overinfusion" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.BOLUS_OVER_INFUSION
-    condNow) trueItem then enumItem "AlarmType" "bolus_overinfusion" else if Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.SQUARE_OVER_INFUSION condNow) trueItem then enumItem "AlarmType"
-    "square_bolus_overinfusion" else if Assert.DSLLt.lt (realOf (Get e.iPCA_Assertions
-    e.POWER_VOLTAGE condNow)) (realOf (Get e.iPCA_Properties e.Power_Failure_Voltage condNow)) then
-    enumItem "AlarmType" "Power_Supply_Failure" else if Assert.DSLLe.le (seconds condNow - realOf
-    (Get e.iPCA_Assertions e.FIRST_OF_THREE condNow)) (realOf (Get e.iPCA_Properties
-    e.Alert_Sequence_Period_s condNow)) then enumItem "AlarmType" "Alert_Stop_Start" else if
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.DOOR_OPEN condNow) trueItem then enumItem "AlarmType"
-    "Open_Door" else enumItem "AlarmType" "No_Alarm")))))))))))))))))))))))))))))))))))))))))
+    "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "PowerOn")))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
+    "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode"
+    "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem
+    "PumpingMode" "Basal")) (Assert.DSLEq.eq (show Set Item from val) (if Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.PUMP_OVERHEATED condNow) trueItem then enumItem "AlarmType"
+    "Pump_Overheated" else if Assert.DSLLt.lt (realOf (Get e.iPCA_Assertions e.BATTERY_VOLTAGE
+    condNow)) (realOf (Get e.iPCA_Properties e.Defective_Battery_Voltage condNow)) then enumItem
+    "AlarmType" "Defective_Battery" else if Assert.DSLLt.lt (realOf (Get e.iPCA_Assertions
+    e.BATTERY_VOLTAGE condNow)) (realOf (Get e.iPCA_Properties e.Low_Battery_Voltage condNow)) then
+    enumItem "AlarmType" "Low_Battery" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.POST_FAIL
+    condNow) trueItem then enumItem "AlarmType" "POST_Failure" else if Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.AIR_IN_LINE condNow) trueItem then enumItem "AlarmType" "Air_In_Line" else
+    if Assert.DSLEq.eq (Get e.iPCA_Assertions e.UPSTREAM_OCCLUSION condNow) trueItem then enumItem
+    "AlarmType" "upstream_occlusion" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.DOWNSTREAM_OCCLUSION condNow) trueItem then enumItem "AlarmType" "downstream_occlusion" else
+    if Assert.DSLEq.eq (Get e.iPCA_Assertions e.EMPTY_RESERVOIR condNow) trueItem then enumItem
+    "AlarmType" "Empty_Reservoir" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.BASAL_OVER_INFUSION condNow) trueItem then enumItem "AlarmType" "basal_overinfusion" else if
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.BOLUS_OVER_INFUSION condNow) trueItem then enumItem
+    "AlarmType" "bolus_overinfusion" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.SQUARE_OVER_INFUSION condNow) trueItem then enumItem "AlarmType" "square_bolus_overinfusion"
+    else if Assert.DSLLt.lt (realOf (Get e.iPCA_Assertions e.POWER_VOLTAGE condNow)) (realOf (Get
+    e.iPCA_Properties e.Power_Failure_Voltage condNow)) then enumItem "AlarmType"
+    "Power_Supply_Failure" else if Assert.DSLLe.le (seconds condNow - realOf (Get e.iPCA_Assertions
+    e.FIRST_OF_THREE condNow)) (realOf (Get e.iPCA_Properties e.Alert_Sequence_Period_s condNow))
+    then enumItem "AlarmType" "Alert_Stop_Start" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.DOOR_OPEN condNow) trueItem then enumItem "AlarmType" "Open_Door" else enumItem "AlarmType"
+    "No_Alarm")))))))))))))))))))))))))))))))))))))))))
   | .sa_c_2_value, val => fun condNow =>
     Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond e.max_dose_warning) condNow →
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.MAX_DOSE_INFUSED condNow) trueItem) (Assert.DSLAnd.conj
@@ -1753,27 +1766,29 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.pumping_mode e.itm e.value condNow) (if
     Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
     "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem
-    "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "PatientButton") then enumItem
-    "PumpingMode" "Patient_Bolus" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then
-    enumItem "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode"
-    "Priming" else enumItem "PumpingMode" "Basal")) (Assert.DSLEq.eq (show Set Item from val) (if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.MAX_DOSE_INFUSED condNow) trueItem)
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.BOLUS_WITHHELD condNow) trueItem) then enumItem
-    "WarningType" "at_max_drug_per_hour" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.SOFT_LIMIT
-    condNow) trueItem then enumItem "WarningType" "Soft_Limit" else if Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LOW_RESERVOIR condNow) trueItem then enumItem "WarningType" "Low_Reservoir"
-    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_UNDER_INFUSION condNow) trueItem then
-    enumItem "WarningType" "basal_underinfusion" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
+    "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "PowerOn")))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
+    "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode"
+    "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem
+    "PumpingMode" "Basal")) (Assert.DSLEq.eq (show Set Item from val) (if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.MAX_DOSE_INFUSED condNow) trueItem) (Assert.DSLEq.eq
+    (Get e.iPCA_Assertions e.BOLUS_WITHHELD condNow) trueItem) then enumItem "WarningType"
+    "at_max_drug_per_hour" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.SOFT_LIMIT condNow)
+    trueItem then enumItem "WarningType" "Soft_Limit" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LOW_RESERVOIR condNow) trueItem then enumItem "WarningType" "Low_Reservoir" else if
+    Assert.DSLEq.eq (Get e.iPCA_Assertions e.BASAL_UNDER_INFUSION condNow) trueItem then enumItem
+    "WarningType" "basal_underinfusion" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.BOLUS_UNDER_INFUSION condNow) trueItem then enumItem "WarningType" "bolus_underinfusion" else
     if Assert.DSLEq.eq (Get e.iPCA_Assertions e.SQUARE_UNDER_INFUSION condNow) trueItem then
     enumItem "WarningType" "square_bolus_underinfusion" else if Assert.DSLEq.eq (Get
@@ -1884,24 +1899,26 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn e.pumping_mode e.itm e.value condNow) (if
     Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
     "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then enumItem
-    "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "PatientButton") then enumItem
-    "PumpingMode" "Patient_Bolus" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then
-    enumItem "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode"
-    "Priming" else enumItem "PumpingMode" "Basal")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.PUMP_OVERHEATED condNow) trueItem) (Assert.DSLOr.disj (Assert.DSLAnd.conj
-    (Assert.DSLLt.lt (realOf (Get e.iPCA_Assertions e.BATTERY_VOLTAGE condNow)) (realOf (Get
-    e.iPCA_Properties e.Defective_Battery_Voltage condNow))) (Assert.DSLOr.disj (Assert.DSLLt.lt
-    (realOf (Get e.iPCA_Assertions e.POWER_VOLTAGE condNow)) (realOf (Get e.iPCA_Properties
+    "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "PowerOn")))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
+    "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode"
+    "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem
+    "PumpingMode" "Basal")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.PUMP_OVERHEATED condNow) trueItem) (Assert.DSLOr.disj (Assert.DSLAnd.conj (Assert.DSLLt.lt
+    (realOf (Get e.iPCA_Assertions e.BATTERY_VOLTAGE condNow)) (realOf (Get e.iPCA_Properties
+    e.Defective_Battery_Voltage condNow))) (Assert.DSLOr.disj (Assert.DSLLt.lt (realOf (Get
+    e.iPCA_Assertions e.POWER_VOLTAGE condNow)) (realOf (Get e.iPCA_Properties
     e.Minimum_Power_Voltage condNow))) (Assert.DSLLt.lt (realOf (Get e.iPCA_Properties
     e.Maximum_Power_Voltage condNow)) (realOf (Get e.iPCA_Assertions e.POWER_VOLTAGE condNow)))))
     (Assert.DSLOr.disj (Assert.DSLLe.le (seconds condNow - realOf (Get e.iPCA_Assertions
@@ -1958,54 +1975,58 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand"))
-    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
-    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
-    condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
-    e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
-    (Get e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
-    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le
-    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions
-    e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf
-    (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
-    condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get
-    e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow)
-    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
-    e.iPCA_Assertions e.BASAL_RATE condNow))
+    "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "PowerOn")))) then (0 : ℝ) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf
+    (Get e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "PatientButton") then if Assert.DSLLe.le (realOf
+    (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.iPCA_Assertions
+    e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get
+    e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE
+    condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) +
+    realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE
+    condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartPriming") then realOf
+    (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE
+    condNow))
   | .o_s_2_value, val => fun condNow =>
     Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand"))
-    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
-    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
-    condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
-    e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
-    (Get e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
-    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le
-    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions
-    e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf
-    (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
-    condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get
-    e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow)
-    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
-    e.iPCA_Assertions e.BASAL_RATE condNow))
+    "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "PowerOn")))) then (0 : ℝ) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf
+    (Get e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "PatientButton") then if Assert.DSLLe.le (realOf
+    (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.iPCA_Assertions
+    e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get
+    e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE
+    condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) +
+    realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE
+    condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartPriming") then realOf
+    (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE
+    condNow))
   | .o_s_3, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.PRIME_FAIL condNow) trueItem
   | .o_s_5, _ => fun condNow =>
@@ -2026,56 +2047,59 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     Assert.DSLEq.eq (show Set Item from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump"))
     (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
-    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
-    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
-    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
-    enumItem "PumpingMode" "Basal")
+    "LastAction" "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "PowerOn")))) then enumItem
+    "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "PatientButton") then enumItem
+    "PumpingMode" "Patient_Bolus" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then
+    enumItem "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode"
+    "Priming" else enumItem "PumpingMode" "Basal")
   | .o_s_18_value, val => fun condNow =>
     Assert.DSLEq.eq (show Set Item from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump"))
     (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
-    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
-    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
-    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
-    enumItem "PumpingMode" "Basal")
+    "LastAction" "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "PowerOn")))) then enumItem
+    "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "PatientButton") then enumItem
+    "PumpingMode" "Patient_Bolus" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then
+    enumItem "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode"
+    "Priming" else enumItem "PumpingMode" "Basal")
   | .o_s_19_value, val => fun condNow =>
     Assert.DSLEq.eq (show Set Item from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump"))
     (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
-    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
-    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
-    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
-    enumItem "PumpingMode" "Basal")
+    "LastAction" "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "PowerOn")))) then enumItem
+    "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "PatientButton") then enumItem
+    "PumpingMode" "Patient_Bolus" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then
+    enumItem "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode"
+    "Priming" else enumItem "PumpingMode" "Basal")
   | .o_s_34, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.LONG_PAUSE condNow) trueItem
   | .o_s_35, _ => fun condNow =>
@@ -2096,28 +2120,30 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand"))
-    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
-    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
-    condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
-    e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
-    (Get e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
-    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le
-    (realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions
-    e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf
-    (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI
-    condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get
-    e.iPCA_Assertions e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow)
-    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "StartPriming") then realOf (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get
-    e.iPCA_Assertions e.BASAL_RATE condNow))
+    "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "PowerOn")))) then (0 : ℝ) else if
+    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf
+    (Get e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "PatientButton") then if Assert.DSLLe.le (realOf
+    (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.iPCA_Assertions
+    e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate condNow)) then realOf (Get
+    e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE
+    condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions
+    e.PRESCRIBED_VTBI condNow) / realOf (Get e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) +
+    realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow)) then realOf (Get e.iPCA_Assertions e.PRESCRIBED_VTBI condNow) / realOf (Get
+    e.iPCA_Assertions e.SQUARE_BOLUS_DURATION condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE
+    condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StartPriming") then realOf
+    (Get e.iPCA_Properties e.Prime_Rate condNow) else realOf (Get e.iPCA_Assertions e.BASAL_RATE
+    condNow))
   | .o_sa_5, _ => fun condNow =>
     Assert.DSLEq.eq (Get e.iPCA_Assertions e.PATIENT_BUTTON_REQUEST condNow) trueItem
   | .o_sa_7_value, val => fun condNow =>
@@ -3122,10 +3148,11 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 / 3600000000 : ℝ)) (Assert.DSLEq.eq (show Set
     Item from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
     (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then enumItem
-    "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la
-    condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "PowerOn")))) then
+    enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
+    e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem
     "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
@@ -3194,13 +3221,14 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm e.value
     condNow)) ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
     e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
-    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
-    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
-    else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "PowerOn")))) then
+    (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
+    e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la
+    condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate
+    condNow) else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
     "PatientButton") then if Assert.DSLLe.le (realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE
     condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
     e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf
@@ -3258,23 +3286,24 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     (Get e.iPCA_Properties e.KVO_Rate condNow)) (1 / 3600000000 : ℝ)) (Assert.DSLEq.eq (show ℝ from
     val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
     "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la
-    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get e.rate_controller e.la
-    condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "KVOcommand"))
-    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if Assert.DSLEq.eq
-    (Get e.rate_controller e.la condNow) (enumItem "LastAction" "PatientButton") then if
-    Assert.DSLLe.le (realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf (Get
-    e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate condNow))
-    then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf (Get e.rate_controller
-    e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if
+    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get
+    e.rate_controller e.la condNow) (enumItem "LastAction" "PowerOn")))) then (0 : ℝ) else if
     Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem
-    "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get e.rate_controller
-    e.PRESCRIBED_VTBI condNow) / realOf (Get e.rate_controller e.square_duration condNow) + realOf
-    (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties e.Max_Rate
-    condNow)) then realOf (Get e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get
+    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    "PatientButton") then if Assert.DSLLe.le (realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf
+    (Get e.rate_controller e.BASAL_RATE condNow) else realOf (Get e.iPCA_Properties e.Max_Rate
+    condNow) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.rate_controller e.la
+    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then if Assert.DSLLe.le (realOf (Get
+    e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get e.rate_controller e.square_duration
+    condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
+    e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PRESCRIBED_VTBI condNow) / realOf (Get
     e.rate_controller e.square_duration condNow) + realOf (Get e.rate_controller e.BASAL_RATE
     condNow) else realOf (Get e.iPCA_Properties e.Max_Rate condNow) else if Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "StartPriming") then realOf (Get
@@ -4196,13 +4225,14 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     condNow)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (GetIn e.infusion_flow_rate e.itm e.value
     condNow)) ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
     e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
-    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
-    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
-    else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "PowerOn")))) then
+    (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
+    e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la
+    condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate
+    condNow) else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
     "PatientButton") then if Assert.DSLLe.le (realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE
     condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
     e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf
@@ -4335,8 +4365,9 @@ def target (e : Env) : (k : Conn) → Val k → Condition
     Assert.DSLEq.eq (show Set Item from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton"))
-    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming")))
-    then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    "EndPriming")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    "PowerOn")))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.rate_controller e.la condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "KVOalarm"))
     (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "TooMuchJuice")))
@@ -4361,13 +4392,14 @@ def target (e : Env) : (k : Conn) → Val k → Condition
   | .ifl_value, val => fun condNow =>
     Assert.DSLEq.eq (show ℝ from val) (if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
     e.la condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get
-    e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
-    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
-    (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
-    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
-    else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
+    e.rate_controller e.la condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "EndPriming"))
+    (Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction" "PowerOn")))) then
+    (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller e.la condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.rate_controller
+    e.la condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.rate_controller e.la
+    condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate
+    condNow) else if Assert.DSLEq.eq (Get e.rate_controller e.la condNow) (enumItem "LastAction"
     "PatientButton") then if Assert.DSLLe.le (realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE
     condNow) + realOf (Get e.rate_controller e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
     e.Max_Rate condNow)) then realOf (Get e.rate_controller e.PATIENT_BOLUS_RATE condNow) + realOf
@@ -5008,13 +5040,14 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
     (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton"))
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "PowerOn")))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq
+    (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
     "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
     condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
     e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
@@ -5036,22 +5069,23 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
-    "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode"
-    "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem
-    "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (1 /
-    7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
+    "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "PowerOn")))) then enumItem "PumpingMode" "Off"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
+    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
+    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
+    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
+    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
     e.Measured_Drug_Flow_Rate_Tolerance condNow)) (1e-2 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
     (Get e.iPCA_Properties e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item))
@@ -5225,13 +5259,14 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
     (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton"))
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "PowerOn")))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq
+    (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
     "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
     condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
     e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
@@ -5253,22 +5288,23 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
-    "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode"
-    "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem
-    "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (1 /
-    7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
+    "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "PowerOn")))) then enumItem "PumpingMode" "Off"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
+    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
+    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
+    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
+    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
     e.Measured_Drug_Flow_Rate_Tolerance condNow)) (1e-2 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
     (Get e.iPCA_Properties e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item))
@@ -5442,13 +5478,14 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
     (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton"))
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "PowerOn")))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq
+    (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
     "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
     condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
     e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
@@ -5470,22 +5507,23 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
-    "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode"
-    "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem
-    "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (1 /
-    7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
+    "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "PowerOn")))) then enumItem "PumpingMode" "Off"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
+    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
+    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
+    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
+    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
     e.Measured_Drug_Flow_Rate_Tolerance condNow)) (1e-2 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
     (Get e.iPCA_Properties e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item))
@@ -5659,13 +5697,14 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
     (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton"))
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "PowerOn")))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq
+    (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
     "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
     condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
     e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
@@ -5687,22 +5726,23 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
-    "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode"
-    "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem
-    "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (1 /
-    7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
+    "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "PowerOn")))) then enumItem "PumpingMode" "Off"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
+    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
+    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
+    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
+    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
     e.Measured_Drug_Flow_Rate_Tolerance condNow)) (1e-2 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
     (Get e.iPCA_Properties e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item))
@@ -5876,13 +5916,14 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
     (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton"))
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "PowerOn")))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq
+    (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
     "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
     condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
     e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
@@ -5904,22 +5945,23 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
-    "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode"
-    "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem
-    "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (1 /
-    7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
+    "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "PowerOn")))) then enumItem "PumpingMode" "Off"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
+    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
+    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
+    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
+    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
     e.Measured_Drug_Flow_Rate_Tolerance condNow)) (1e-2 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
     (Get e.iPCA_Properties e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item))
@@ -6093,13 +6135,14 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
     (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
     e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "StopButton"))
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "EndPriming"))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow) else if
-    Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "PowerOn")))) then (0 : ℝ) else if Assert.DSLOr.disj (Assert.DSLEq.eq
+    (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOcommand"))
+    (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
+    "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get e.iPCA_Properties e.KVO_Rate condNow)
+    else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
     "PatientButton") then if Assert.DSLLe.le (realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE
     condNow) + realOf (Get e.iPCA_Assertions e.BASAL_RATE condNow)) (realOf (Get e.iPCA_Properties
     e.Max_Rate condNow)) then realOf (Get e.iPCA_Assertions e.PATIENT_BOLUS_RATE condNow) + realOf
@@ -6121,22 +6164,23 @@ def source (e : Env) : (k : Conn) → Val k → Condition
     ((fun (condNow : Time) => if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
     e.LAST_ACTION_A condNow) (enumItem "LastAction" "SafetyStopPump")) (Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "StopButton")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "EndPriming"))) then enumItem "PumpingMode" "Off" else if Assert.DSLOr.disj
-    (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction"
-    "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
-    e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then enumItem "PumpingMode"
-    "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus" else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem
-    "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
-    condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode"
-    "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
-    (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem
-    "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj (Assert.DSLEq.eq
-    (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow)) (1 /
-    7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
+    "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "PowerOn")))) then enumItem "PumpingMode" "Off"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get
+    e.iPCA_Assertions e.LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then
+    enumItem "PumpingMode" "KVO" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "PatientButton") then enumItem "PumpingMode" "Patient_Bolus"
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A condNow)
+    (enumItem "LastAction" "StartSquareBolus")) (Assert.DSLEq.eq (Get e.iPCA_Assertions
+    e.LAST_ACTION_A condNow) (enumItem "LastAction" "ResumeSquareBolus")) then enumItem
+    "PumpingMode" "Clinician_Bolus" else if Assert.DSLEq.eq (Get e.iPCA_Assertions e.LAST_ACTION_A
+    condNow) (enumItem "LastAction" "StartPriming") then enumItem "PumpingMode" "Priming" else
+    enumItem "PumpingMode" "Basal") (ago e.Period condNow (0 : ℕ)))) (Assert.DSLAnd.conj
+    (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties e.Commanded_Drug_Flow_Rate_Tolerance condNow))
+    (1 / 7200000000 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq (realOf (Get e.iPCA_Properties
     e.Measured_Drug_Flow_Rate_Tolerance condNow)) (1e-2 : ℝ)) (Assert.DSLAnd.conj (Assert.DSLEq.eq
     (Get e.iPCA_Properties e.Basal_Flow_Periods condNow) (60000 : Set Item)) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (Get e.iPCA_Properties e.Flow_Settling_Periods condNow) (200 : Set Item))

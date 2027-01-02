@@ -217,22 +217,22 @@ Q [318] << true >>
              >>
 
 -- LOW_BATTERY:  on iPCA_Assertions, for Power_Control.i
-[326] << LOW_BATTERY : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+[327] << LOW_BATTERY : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
              realOf(I[[iPCA_Properties::Low_Battery_Voltage,now]]) >>
 
 -- BTTY_FAIL:  on iPCA_Assertions, for Power_Control.i
-[328] << BTTY_FAIL : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
+[329] << BTTY_FAIL : : realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
              realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]) >>
 
 -- PS_FAIL:  on iPCA_Assertions, for Power_Control.i
-[330] << PS_FAIL : : realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
+[331] << PS_FAIL : : realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
              realOf(I[[iPCA_Properties::Power_Failure_Voltage,now]]) >>
 
 -- BTTY_BACKUP:  on iPCA_Assertions, for Power_Control.i
-[333] << BTTY_BACKUP : : realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0 >>
+[334] << BTTY_BACKUP : : realOf(I[[iPCA_Assertions::BATTERY_CURRENT,now]]) > 0 >>
 
 -- VOLTAGE_OOR:  on iPCA_Assertions, for Power_Control.i
-[336] << VOLTAGE_OOR : : realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
+[337] << VOLTAGE_OOR : : realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) <
              realOf(I[[iPCA_Properties::Minimum_Power_Voltage,now]])
              or realOf(I[[iPCA_Assertions::POWER_VOLTAGE,now]]) >
              realOf(I[[iPCA_Properties::Maximum_Power_Voltage,now]]) >>

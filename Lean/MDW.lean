@@ -82,9 +82,10 @@ structure Env where
     (GetIn infusion_flow_rate itm value condNow)) ((fun (condNow : Time) => if Assert.DSLOr.disj
     (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction"
     "SafetyStopPump")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A
-    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLEq.eq (Get iPCA_Assertions
-    LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming"))) then (0 : ℝ) else if
-    Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem
+    condNow) (enumItem "LastAction" "StopButton")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get
+    iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction" "EndPriming")) (Assert.DSLEq.eq
+    (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction" "PowerOn")))) then (0 : ℝ)
+    else if Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem
     "LastAction" "KVOcommand")) (Assert.DSLOr.disj (Assert.DSLEq.eq (Get iPCA_Assertions
     LAST_ACTION_A condNow) (enumItem "LastAction" "KVOalarm")) (Assert.DSLEq.eq (Get iPCA_Assertions
     LAST_ACTION_A condNow) (enumItem "LastAction" "TooMuchJuice"))) then realOf (Get iPCA_Properties
